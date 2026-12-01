@@ -88,7 +88,7 @@ describe('settings', function (this: Mocha.Suite) {
       )
     ).not.toContain(phoneNumberDigits);
 
-    const showPhoneNumber = window.getByRole('button', {
+    const showPhoneNumber = profileNumber.getByRole('button', {
       name: 'Show phone number',
     });
     await showPhoneNumber.focus();
@@ -97,7 +97,7 @@ describe('settings', function (this: Mocha.Suite) {
       phoneNumberDigits
     );
 
-    const hidePhoneNumber = window.getByRole('button', {
+    const hidePhoneNumber = profileNumber.getByRole('button', {
       name: 'Hide phone number',
     });
     await hidePhoneNumber.focus();
@@ -107,7 +107,9 @@ describe('settings', function (this: Mocha.Suite) {
       phoneNumberDigits
     );
 
-    await window.getByRole('button', { name: 'Show phone number' }).focus();
+    await profileNumber
+      .getByRole('button', { name: 'Show phone number' })
+      .focus();
     await window.keyboard.press('Enter');
 
     await window.getByRole('button', { name: 'Appearance' }).click();
