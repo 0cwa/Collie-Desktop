@@ -143,6 +143,7 @@ export type StorageAccessType = {
   pni: string;
   version: string;
   linkPreviews: boolean;
+  webLinkPreviewImages: boolean;
   universalExpireTimer: number;
   retryPlaceholders: ReadonlyArray<RetryItemType>;
   donationPermits: string;
@@ -398,6 +399,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'emojiSkinToneDefault',
   'textFormatting',
   'unreadCountBadgeType',
+  'webLinkPreviewImages',
   'zoomFactor',
 
   // Bookkeeping keys
