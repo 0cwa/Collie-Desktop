@@ -11466,6 +11466,10 @@
     "messageformat": "Context menu",
     "description": "(Deleted 2026/10/28) Default aria-label for the context menu buttons"
   },
+  "icu:EditUsernameModalBody__generate-nickname": {
+    "messageformat": "Generate nickname",
+    "description": "Button to generate a random username nickname"
+  },
   "icu:EditUsernameModalBody__username-label": {
     "messageformat": "Username",
     "description": "Accessibility label for the nickname portion of the username editor"
