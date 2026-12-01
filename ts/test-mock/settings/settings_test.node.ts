@@ -132,6 +132,10 @@ describe('settings', function (this: Mocha.Suite) {
 
     await window.getByRole('button', { name: 'Appearance' }).click();
     await expect(profileNumber).toContainText('••••••••');
+
+    await window.getByRole('button', { name: 'General' }).click();
+    await expect(generalPhoneNumber).toContainText('••••••••');
+    await expect(profileNumber).toContainText('••••••••');
   });
 
   it('can change the theme', async () => {

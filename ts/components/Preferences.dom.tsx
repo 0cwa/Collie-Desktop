@@ -666,10 +666,8 @@ export function Preferences({
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [phoneNumberVisibility, setPhoneNumberVisibility] = useState<{
-    location: SettingsLocation;
-    revealed: boolean;
-  }>();
+  const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
+    useState<SettingsLocation>();
   const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
   const [confirmStoriesOff, setConfirmStoriesOff] = useState(false);
   const [confirmContentProtection, setConfirmContentProtection] =
@@ -689,15 +687,17 @@ export function Preferences({
   const [isSignalPinDisablePending, setIsSignalPinDisablePending] =
     useState(false);
 
-  const phoneNumberRevealed =
-    phoneNumberVisibility?.location === settingsLocation &&
-    phoneNumberVisibility.revealed;
+  const phoneNumberRevealed = phoneNumberRevealedAt === settingsLocation;
+  if (phoneNumberRevealedAt !== undefined && !phoneNumberRevealed) {
+    // Forget the reveal before rendering a different settings location.
+    setPhoneNumberRevealedAt(undefined);
+  }
 
-  useEffect(() => {
-    // Parent-driven navigation can change settingsLocation without using the local setter.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setPhoneNumberVisibility({ location: settingsLocation, revealed: false });
-  }, [settingsLocation]);
+  const togglePhoneNumber = () => {
+    setPhoneNumberRevealedAt(revealedAt =>
+      revealedAt === settingsLocation ? undefined : settingsLocation
+    );
+  };
 
   const handleDisableSignalPin = useCallback(async () => {
     if (isSignalPinDisablePending) {
@@ -902,12 +902,7 @@ export function Preferences({
                       ? 'icu:Preferences--hide-phone-number'
                       : 'icu:Preferences--show-phone-number'
                   )}
-                  onClick={() =>
-                    setPhoneNumberVisibility({
-                      location: settingsLocation,
-                      revealed: !phoneNumberRevealed,
-                    })
-                  }
+                  onClick={togglePhoneNumber}
                 >
                   {i18n(
                     phoneNumberRevealed
@@ -2606,12 +2601,7 @@ export function Preferences({
                             ? 'icu:Preferences--hide-phone-number'
                             : 'icu:Preferences--show-phone-number'
                         )}
-                        onClick={() =>
-                          setPhoneNumberVisibility({
-                            location: settingsLocation,
-                            revealed: !phoneNumberRevealed,
-                          })
-                        }
+                        onClick={togglePhoneNumber}
                       >
                         {i18n(
                           phoneNumberRevealed
