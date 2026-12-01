@@ -90,6 +90,7 @@ import type { ContactNameColorType } from '../types/ContactNameColor.std.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
 import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import type { StickerReferenceType } from '../types/Stickers.preload.ts';
+import type { ComposerTextSizeType } from '../types/StorageKeys.std.ts';
 
 export type OwnProps = Readonly<{
   acceptedMessageRequest: boolean | null;
@@ -112,7 +113,7 @@ export type OwnProps = Readonly<{
     bodyRanges: DraftBodyRanges | undefined
   ) => HydratedBodyRangesType | undefined;
   conversationId: string;
-  composerTextSize: number;
+  composerTextSize: ComposerTextSizeType;
   conversationSelector: GetConversationByIdType;
   discardEditMessage: (id: string) => unknown;
   draftEditMessage: DraftEditMessageType | null;

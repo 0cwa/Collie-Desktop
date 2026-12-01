@@ -48,6 +48,7 @@ import {
 } from '../types/BodyRange.std.ts';
 import type { LocalizerType, ThemeType } from '../types/Util.std.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
+import type { ComposerTextSizeType } from '../types/StorageKeys.std.ts';
 import type { PreferredBadgeSelectorType } from '../state/selectors/badges.preload.ts';
 import { isAciString } from '../util/isAciString.std.ts';
 import { MentionBlot } from '../quill/mentions/blot.dom.tsx';
@@ -144,7 +145,7 @@ export type InputApi = {
 
 export type Props = Readonly<{
   children?: ReactNode;
-  composerTextSize?: number;
+  composerTextSize?: ComposerTextSizeType;
   conversationId: string | null;
   i18n: LocalizerType;
   disabled?: boolean;
@@ -1045,11 +1046,9 @@ export function CompositionInput(props: Props): ReactElement {
         className
       )}
       style={
-        composerTextSize == null
-          ? undefined
-          : ({
-              '--composition-input-font-size': `${composerTextSize}px`,
-            } as CSSProperties)
+        {
+          '--composition-input-font-size': `${composerTextSize ?? 14}px`,
+        } as CSSProperties
       }
       data-supertab
       ref={inputContainerRef}

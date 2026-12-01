@@ -126,7 +126,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'axo-browser',
-          include: ['ts/axo/**/*.dom.test.{ts,tsx}'],
+          include: [
+            'ts/axo/**/*.dom.test.{ts,tsx}',
+            'ts/components/CompositionInput.dom.test.tsx',
+          ],
           // Reruns failed tests to record a trace, see `trace` above
           retry: IS_CI ? 1 : 0,
           benchmark: {
