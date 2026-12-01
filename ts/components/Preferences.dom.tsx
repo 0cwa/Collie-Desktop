@@ -186,6 +186,8 @@ export type PropsDataType = {
   osName: 'linux' | 'macos' | 'windows' | undefined;
   sentMediaQualitySetting: SentMediaQualitySettingType;
   themeSetting: ThemeSettingType | undefined;
+  pureBlack: boolean | undefined;
+  onPureBlackChange: (value: boolean) => void;
   universalExpireTimer: DurationInSeconds;
   unreadCountBadgeType: UnreadCountBadgeType;
   whoCanFindMe: PhoneNumberDiscoverability;
@@ -625,6 +627,8 @@ export function Preferences({
   localeOverride,
   theme,
   themeSetting,
+  pureBlack,
+  onPureBlackChange,
   universalExpireTimer,
   unreadCountBadgeType,
   validateBackup,
@@ -1193,6 +1197,12 @@ export function Preferences({
                 value: 'dark',
               },
             ]}
+          />
+          <AxoSwitchItem.Root
+            label={i18n('icu:themePureBlack')}
+            checked={pureBlack ?? false}
+            disabled={pureBlack === undefined}
+            onCheckedChange={onPureBlackChange}
           />
           <AxoClickableItem.Root
             symbol="palette"
