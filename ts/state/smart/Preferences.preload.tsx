@@ -792,6 +792,12 @@ export function SmartPreferences(): JSX.Element | null {
       }
     );
 
+  const [hasReactionNotificationSound, onReactionNotificationSoundChange] =
+    createItemsAccess(
+      'reaction-notification-sound',
+      STORAGE_KEY_DEFAULTS['reaction-notification-sound']
+    );
+
   const [notificationContent, onNotificationContentChange] = createItemsAccess(
     'notification-setting',
     STORAGE_KEY_DEFAULTS['notification-setting']
@@ -832,6 +838,9 @@ export function SmartPreferences(): JSX.Element | null {
       STORAGE_KEY_DEFAULTS['notification-draw-attention']
     );
     onAudioNotificationsChange(STORAGE_KEY_DEFAULTS['audio-notification']);
+    onReactionNotificationSoundChange(
+      STORAGE_KEY_DEFAULTS['reaction-notification-sound']
+    );
     onMessageAudioChange(STORAGE_KEY_DEFAULTS.audioMessage);
     onUnreadCountBadgeTypeChange(STORAGE_KEY_DEFAULTS.unreadCountBadgeType);
     onCountMutedConversationsChange(
@@ -1096,6 +1105,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasPinReminders={hasPinReminders}
         hasPreferContactAvatars={hasPreferContactAvatars}
         hasReactionNotifications={hasReactionNotifications}
+        hasReactionNotificationSound={hasReactionNotificationSound}
         hasReadReceipts={hasReadReceipts}
         hasRegistrationLock={hasRegistrationLock}
         hasRelayCalls={hasRelayCalls}
@@ -1169,6 +1179,7 @@ export function SmartPreferences(): JSX.Element | null {
         onStartUpdate={startUpdate}
         onPreferContactAvatarsChange={onPreferContactAvatarsChange}
         onReactionNotificationsChange={onReactionNotificationsChange}
+        onReactionNotificationSoundChange={onReactionNotificationSoundChange}
         onReadReceiptsChange={onReadReceiptsChange}
         onRegistrationLockChange={onRegistrationLockChange}
         onRelayCallsChange={onRelayCallsChange}
