@@ -39,7 +39,7 @@ function Text(props: { id: string; children: ReactNode }) {
 function Image(props: { id: string; src: string; 'hint-crop': string }) {
   return createElement('image', props);
 }
-function Audio(props: { src: string } | { silent: 'true' }) {
+function Audio(props: { src?: string; silent?: 'true' }) {
   return createElement('audio', props);
 }
 
