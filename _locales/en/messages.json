@@ -2226,6 +2226,14 @@
     "messageformat": "Phone Number",
     "description": "The label in settings panel shown for the phone number associated with user's account"
   },
+  "icu:Preferences--show-phone-number": {
+    "messageformat": "Show phone number",
+    "description": "Button in settings to reveal the user's masked phone number"
+  },
+  "icu:Preferences--hide-phone-number": {
+    "messageformat": "Hide phone number",
+    "description": "Button in settings to mask the user's revealed phone number"
+  },
   "icu:Preferences--device-name": {
     "messageformat": "Device Name",
     "description": "The label in settings panel shown for the user-provided name for this desktop instance"
