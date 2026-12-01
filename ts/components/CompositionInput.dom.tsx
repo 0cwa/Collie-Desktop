@@ -10,6 +10,7 @@ import {
   useMemo,
 } from 'react';
 import type {
+  CSSProperties,
   MouseEvent,
   ReactNode,
   RefObject,
@@ -143,6 +144,7 @@ export type InputApi = {
 
 export type Props = Readonly<{
   children?: ReactNode;
+  composerTextSize?: number;
   conversationId: string | null;
   i18n: LocalizerType;
   disabled?: boolean;
@@ -195,6 +197,7 @@ export type Props = Readonly<{
 export function CompositionInput(props: Props): ReactElement {
   const {
     children,
+    composerTextSize,
     conversationId,
     disabled,
     draftBodyRanges,
@@ -1041,6 +1044,13 @@ export function CompositionInput(props: Props): ReactElement {
         isViewOnceActive && 'module-composition-input__input--view-once-active',
         className
       )}
+      style={
+        composerTextSize == null
+          ? undefined
+          : ({
+              '--composition-input-font-size': `${composerTextSize}px`,
+            } as CSSProperties)
+      }
       data-supertab
       ref={inputContainerRef}
       data-testid="CompositionInput"

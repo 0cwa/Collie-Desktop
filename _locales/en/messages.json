@@ -8756,6 +8756,14 @@
     "messageformat": "Zoom level",
     "description": "Label for changing the zoom level"
   },
+  "icu:Preferences__composer-text-size--title": {
+    "messageformat": "Message composer text size",
+    "description": "Label for changing the message composer text size"
+  },
+  "icu:Preferences__composer-text-size--description": {
+    "messageformat": "Adjust the text size in the message composer only.",
+    "description": "Description of the message composer text size setting"
+  },
   "icu:Preferences__link-previews--title": {
     "messageformat": "Generate link previews",
     "description": "Title for the generate link previews setting"

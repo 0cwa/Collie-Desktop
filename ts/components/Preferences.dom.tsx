@@ -50,6 +50,7 @@ import type {
 import type { ValidationResultType as BackupValidationResultType } from '../services/backups/index.preload.ts';
 import type {
   AutoDownloadAttachmentType,
+  ComposerTextSizeType,
   UnreadCountBadgeType,
   NotificationSettingType,
   SentMediaQualitySettingType,
@@ -175,6 +176,7 @@ export type PropsDataType = {
   hasStoriesDisabled: boolean;
   hasSvrPin: boolean;
   hasTextFormatting: boolean;
+  composerTextSize: ComposerTextSizeType;
   hasTypingIndicators: boolean;
   hasUnreadReminders: boolean;
   hasKeepMutedChatsArchived: boolean;
@@ -375,6 +377,7 @@ type PropsFunctionType = {
   onSentMediaQualityChange: SelectChangeHandlerType<SentMediaQualityType>;
   onSpellCheckChange: CheckboxChangeHandlerType;
   onTextFormattingChange: CheckboxChangeHandlerType;
+  onComposerTextSizeChange: SelectChangeHandlerType<ComposerTextSizeType>;
   onThemeChange: SelectChangeHandlerType<ThemeType>;
   onToggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   onTypingIndicatorsChange: CheckboxChangeHandlerType;
@@ -508,6 +511,7 @@ export function Preferences({
   hasStoriesDisabled,
   hasSvrPin,
   hasTextFormatting,
+  composerTextSize,
   hasTypingIndicators,
   hasUnreadReminders,
   hasKeepMutedChatsArchived,
@@ -575,6 +579,7 @@ export function Preferences({
   onSentMediaQualityChange,
   onSpellCheckChange,
   onTextFormattingChange,
+  onComposerTextSizeChange,
   onThemeChange,
   onToggleNavTabsCollapse,
   onTypingIndicatorsChange,
@@ -1284,6 +1289,21 @@ export function Preferences({
         <PreferencesList
           label={i18n('icu:Preferences__Chats__TextInputSection__Title')}
         >
+          <AxoSelectItem.Root
+            label={i18n('icu:Preferences__composer-text-size--title')}
+            description={i18n(
+              'icu:Preferences__composer-text-size--description'
+            )}
+            value={String(composerTextSize)}
+            placeholder=""
+            onValueChange={value => {
+              onComposerTextSizeChange(Number(value) as ComposerTextSizeType);
+            }}
+            options={[14, 16, 22, 28].map(size => ({
+              label: `${size} px`,
+              value: String(size),
+            }))}
+          />
           <AxoSwitchItem.Root
             label={i18n('icu:spellCheckDescription')}
             description={spellCheckDirtyText}
