@@ -34,6 +34,15 @@ import {
   testPlaintextHash,
 } from '../test-helpers/attachments.node.ts';
 import { generateAci } from '../test-helpers/serviceIdUtils.std.ts';
+import { removeLocalAttachment } from '../util/removeLocalAttachment.preload.ts';
+import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { DurationInSeconds } from '../util/durations/index.std.ts';
+import {
+  addAttachmentToMessage,
+  AttachmentNotNeededForMessageError,
+} from '../messageModifiers/AttachmentDownloads.preload.ts';
+import { getLocalAttachmentId } from '../util/localAttachmentRemoval.std.ts';
+import { getMessageById } from '../messages/getMessageById.preload.ts';
 
 const { emptyDir, ensureFile } = fsExtra;
 
@@ -162,6 +171,102 @@ describe('deleteMessageAttachments', () => {
       conversationId: generateUuid(),
     };
   }
+
+  it('removes local attachments through edits and stale saves without deleting shared files', async () => {
+    const ourAci = generateAci();
+    await itemStorage.put('uuid_id', `${ourAci}.1`);
+    const conversation = await window.ConversationController.getOrCreateAndWait(
+      generateAci(),
+      'private'
+    );
+    const attachment: AttachmentType = {
+      contentType: IMAGE_JPEG,
+      size: 128,
+      path: 'shared-local-removal-image',
+      localKey: testAttachmentLocalKey(),
+      plaintextHash: testPlaintextHash(),
+      clientUuid: generateUuid(),
+      thumbnail: {
+        contentType: IMAGE_JPEG,
+        size: 128,
+        path: 'local-removal-thumbnail',
+      },
+    };
+    const source = composeMessage();
+    const message = {
+      ...source,
+      conversationId: conversation.id,
+      type: 'incoming' as const,
+      body: 'Original caption',
+      expireTimer: DurationInSeconds.fromSeconds(600),
+      expirationStartTimestamp: source.timestamp,
+      attachments: [attachment],
+      editHistory: [
+        {
+          timestamp: source.timestamp,
+          received_at: source.received_at,
+          attachments: [attachment],
+        },
+      ],
+    };
+    strictAssert(attachment.path, 'test attachment path');
+    strictAssert(attachment.thumbnail?.path, 'test thumbnail path');
+    await writeFile(attachment.path, 'attachment');
+    await writeFile(attachment.thumbnail.path, 'attachment');
+    const options = { ourAci, postSaveUpdates: () => Promise.resolve() };
+    await DataWriter.saveMessage(message, { ...options, forceSave: true });
+    await DataWriter.saveMessage(
+      {
+        ...composeMessage(),
+        attachments: [{ ...attachment, thumbnail: undefined }],
+      },
+      { ...options, forceSave: true }
+    );
+
+    const attachmentId = getLocalAttachmentId(attachment);
+    strictAssert(attachmentId, 'test attachment must have an identity');
+    await removeLocalAttachment({
+      conversationId: conversation.id,
+      messageId: message.id,
+      attachmentId,
+    });
+
+    assert.sameMembers(listFiles('attachment'), [attachment.path]);
+    await assert.isRejected(
+      addAttachmentToMessage(message.id, attachment, 'local removal test', {
+        type: 'attachment',
+      }),
+      AttachmentNotNeededForMessageError
+    );
+
+    const model = await getMessageById(message.id);
+    strictAssert(model, 'message is still available');
+    model.set({
+      attachments: message.attachments,
+      editHistory: message.editHistory,
+    });
+    assert.isEmpty(model.get('attachments') ?? []);
+    assert.isEmpty(model.get('editHistory')?.[0]?.attachments ?? []);
+
+    // A snapshot taken before removal can still update the caption.
+    await DataWriter.saveMessage(
+      { ...message, body: 'Edited caption' },
+      options
+    );
+    window.MessageCache.unregister(message.id);
+    const reloaded = await getMessageById(message.id);
+    strictAssert(reloaded, 'message survived removal');
+    assert.equal(reloaded.get('body'), 'Edited caption');
+    assert.equal(reloaded.get('expireTimer'), message.expireTimer);
+    assert.equal(
+      reloaded.get('expirationStartTimestamp'),
+      message.expirationStartTimestamp
+    );
+    assert.isEmpty(reloaded.get('attachments') ?? []);
+    assert.isEmpty(reloaded.get('editHistory')?.[0]?.attachments ?? []);
+    assert.lengthOf(reloaded.get('locallyRemovedAttachmentIds') ?? [], 1);
+    window.MessageCache.unregister(message.id);
+  });
 
   // Update these if more paths are added to composeMessageWithAllAttachments
   const NUM_ATTACHMENT_FILES_IN_MESSAGE = 42;
