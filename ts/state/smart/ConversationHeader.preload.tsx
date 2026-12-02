@@ -261,7 +261,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
         return false;
       }
       await scrollToMessage(conversation.id, messageId, signal);
-      return true;
+      return !signal.aborted;
     },
     [conversation.id, scrollToMessage]
   );
