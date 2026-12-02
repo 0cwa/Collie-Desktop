@@ -10,6 +10,7 @@ import { resetLocalTimeZone as intlDateResetLocalTimeZone } from '@international
 import { setTimeout, clearTimeout } from 'node:timers';
 
 import { applyAppearancePalette } from './windows/applyAppearancePalette.dom.ts';
+import { getChatTypingPolicy } from './util/chatTypingIndicators.preload.ts';
 import * as Registration from './util/registration.preload.ts';
 import MessageReceiver from './textsecure/MessageReceiver.preload.ts';
 import { signalProtocolStore } from './SignalProtocolStore.preload.ts';
@@ -2449,8 +2450,14 @@ async function startApp(): Promise<void> {
     const { typing, sender, senderAci, senderDevice } = ev;
     const { groupV2Id, started } = typing || {};
 
-    // We don't do anything with incoming typing messages if the setting is disabled
-    if (!itemStorage.get('typingIndicators')) {
+    const knownConversation = window.ConversationController.get(
+      groupV2Id ?? senderAci ?? sender
+    );
+    if (
+      knownConversation
+        ? !getChatTypingPolicy(knownConversation.id).show
+        : !itemStorage.get('typingIndicators')
+    ) {
       return;
     }
 
@@ -2480,6 +2487,9 @@ async function startApp(): Promise<void> {
       log.warn(
         `onTyping: Did not find conversation for typing indicator (groupv2(${groupV2Id}), ${sender}, ${senderAci})`
       );
+      return;
+    }
+    if (!getChatTypingPolicy(conversation.id).show) {
       return;
     }
 

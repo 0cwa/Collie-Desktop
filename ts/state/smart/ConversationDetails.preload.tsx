@@ -28,7 +28,7 @@ import {
 } from '../selectors/conversations.dom.ts';
 import { getAreWeASubscriber, getItems } from '../selectors/items.dom.ts';
 import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
-import { SmartChatReadReceiptSettings } from './ChatReadReceiptSettings.preload.tsx';
+import { SmartChatPrivacySettings } from './ChatPrivacySettings.preload.tsx';
 import { getBubbleColorResolver } from '../selectors/chatColors.std.ts';
 import { getBubbleColorRenderDataBackground } from '../../util/getCustomColorStyle.std.ts';
 import { getSelectedNavTab } from '../selectors/nav.std.ts';
@@ -294,12 +294,20 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
 
   return (
     <ConversationDetails
-      chatReadReceiptSettings={
+      chatPrivacySettings={
         conversation.isMe ? undefined : (
-          <SmartChatReadReceiptSettings
-            key={conversationId}
-            conversationId={conversationId}
-          />
+          <>
+            <SmartChatPrivacySettings
+              key={`${conversationId}:receipts`}
+              conversationId={conversationId}
+              signal="readReceipts"
+            />
+            <SmartChatPrivacySettings
+              key={`${conversationId}:typing`}
+              conversationId={conversationId}
+              signal="typingIndicators"
+            />
+          </>
         )
       }
       messageTextFiltersRow={

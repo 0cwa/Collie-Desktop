@@ -280,7 +280,7 @@ import {
   waitThenRespondToGroupV2Migration,
 } from '../groups.preload.ts';
 import { safeSetTimeout } from '../util/timeout.std.ts';
-import { getTypingIndicatorSetting } from '../util/Settings.preload.ts';
+import { getChatTypingSendToken } from '../util/chatTypingIndicators.preload.ts';
 import { INITIAL_EXPIRE_TIMER_VERSION } from '../util/expirationTimer.std.ts';
 import { maybeNotify } from '../messages/maybeNotify.preload.ts';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
@@ -387,7 +387,8 @@ export class ConversationModel {
 
   public isFetchingUUID?: boolean;
 
-  #lastIsTyping?: boolean;
+  #lastIsTyping?: { isTyping: boolean; sendToken: string };
+  #typingActivityToken?: string;
   #muteTimer?: NodeJS.Timeout;
   readonly #privVerifiedEnum?: typeof signalProtocolStore.VerifiedStatus;
   #isShuttingDown = false;
@@ -1287,15 +1288,20 @@ export class ConversationModel {
   }
 
   bumpTyping(): void {
-    // We don't send typing messages if the setting is disabled
-    if (!getTypingIndicatorSetting()) {
+    const sendToken = getChatTypingSendToken(this.id);
+    if (sendToken === undefined) {
+      this.cancelPendingTyping();
       return;
+    }
+    if (this.#typingActivityToken !== sendToken) {
+      this.cancelPendingTyping();
+      this.#typingActivityToken = sendToken;
     }
 
     if (!this.typingRefreshTimer) {
       const isTyping = true;
       this.setTypingRefreshTimer();
-      void this.sendTypingMessage(isTyping);
+      void this.sendTypingMessage(isTyping, sendToken);
     }
 
     this.setTypingPauseTimer();
@@ -1310,8 +1316,15 @@ export class ConversationModel {
   }
 
   onTypingRefreshTimeout(): void {
-    const isTyping = true;
-    void this.sendTypingMessage(isTyping);
+    const sendToken = this.#typingActivityToken;
+    if (
+      sendToken === undefined ||
+      sendToken !== getChatTypingSendToken(this.id)
+    ) {
+      this.cancelPendingTyping();
+      return;
+    }
+    void this.sendTypingMessage(true, sendToken);
 
     // This timer will continue to reset itself until the pause timer stops it
     this.setTypingRefreshTimer();
@@ -1326,8 +1339,10 @@ export class ConversationModel {
   }
 
   onTypingPauseTimeout(): void {
-    const isTyping = false;
-    void this.sendTypingMessage(isTyping);
+    const sendToken = this.#typingActivityToken;
+    if (sendToken !== undefined) {
+      void this.sendTypingMessage(false, sendToken);
+    }
 
     this.clearTypingTimers();
   }
@@ -1337,6 +1352,12 @@ export class ConversationModel {
     this.typingPauseTimer = null;
     clearTimeoutIfNecessary(this.typingRefreshTimer);
     this.typingRefreshTimer = null;
+    this.#typingActivityToken = undefined;
+  }
+
+  cancelPendingTyping(): void {
+    this.clearTypingTimers();
+    this.#lastIsTyping = undefined;
   }
 
   async fetchLatestGroupV2Data(
@@ -1474,7 +1495,10 @@ export class ConversationModel {
     return undefined;
   }
 
-  async sendTypingMessage(isTyping: boolean): Promise<void> {
+  async sendTypingMessage(isTyping: boolean, sendToken: string): Promise<void> {
+    if (sendToken !== getChatTypingSendToken(this.id)) {
+      return;
+    }
     // We don't send typing messages to our other devices
     if (isMe(this.attributes)) {
       return;
@@ -1494,7 +1518,7 @@ export class ConversationModel {
     // `sendTypingMessage`. The first 'sendTypingMessage' job to run will
     // pick it and reset it back to `undefined` so that later jobs will
     // in effect be ignored.
-    this.#lastIsTyping = isTyping;
+    this.#lastIsTyping = { isTyping, sendToken };
 
     // If captchas are active, then we should drop typing messages because
     // they're less important and could overwhelm the queue.
@@ -1520,7 +1544,12 @@ export class ConversationModel {
         return;
       }
 
-      if (this.#lastIsTyping === undefined) {
+      const pendingTyping = this.#lastIsTyping;
+      this.#lastIsTyping = undefined;
+      if (
+        pendingTyping === undefined ||
+        pendingTyping.sendToken !== getChatTypingSendToken(this.id)
+      ) {
         log.info(`sendTypingMessage(${this.idForLogging()}): ignoring`);
         return;
       }
@@ -1535,10 +1564,9 @@ export class ConversationModel {
         recipientId,
         groupId,
         groupMembers,
-        isTyping: this.#lastIsTyping,
+        isTyping: pendingTyping.isTyping,
         timestamp,
       };
-      this.#lastIsTyping = undefined;
 
       log.info(
         `sendTypingMessage(${this.idForLogging()}): sending ${content.isTyping}`
@@ -1550,6 +1578,14 @@ export class ConversationModel {
         ...(await getSendOptions(this.attributes)),
         online: true,
       };
+      if (
+        pendingTyping.sendToken !== getChatTypingSendToken(this.id) ||
+        this.isBlocked() ||
+        this.get('terminated') ||
+        (!isDirectConversation(this.attributes) && !this.areWeAGroupMember())
+      ) {
+        return;
+      }
       if (isDirectConversation(this.attributes)) {
         await handleMessageSend(
           messageSender.sendMessageProtoAndWait({
@@ -6201,6 +6237,16 @@ export class ConversationModel {
       // User was previously typing, but timed out or we received message. State change!
       window.ConversationController.conversationUpdated(this, this.attributes);
     }
+  }
+
+  clearContactTypingTimers(): void {
+    const timers = Object.values(this.contactTypingTimers ?? {});
+    if (timers.length === 0) {
+      return;
+    }
+    timers.forEach(({ timer }) => clearTimeout(timer));
+    this.contactTypingTimers = undefined;
+    window.ConversationController.conversationUpdated(this, this.attributes);
   }
 
   pin(): void {
