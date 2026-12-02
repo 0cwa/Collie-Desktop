@@ -152,6 +152,7 @@ export type PropsDataType = {
   customChatColors: ReadonlyArray<ChatStyle.CustomChatColor>;
   defaultBubbleColor: ChatStyle['bubbleColor'];
   deviceName?: string;
+  discardUnknownDirectMessages: boolean;
   emojiSkinToneDefault: Emoji.SkinTone;
   hasAllowSealedSenderFromAnyone: boolean;
   hasAnyCurrentCustomChatFolders: boolean;
@@ -366,6 +367,7 @@ type PropsFunctionType = {
   onKeepMutedChatsArchivedChange: CheckboxChangeHandlerType;
   onLastSyncTimeChange: (time: number) => unknown;
   onLinkPreviewsChange: CheckboxChangeHandlerType;
+  onDiscardUnknownDirectMessagesChange: CheckboxChangeHandlerType;
   onWebLinkPreviewImagesChange: CheckboxChangeHandlerType;
   onLocaleChange: (locale: string | null | undefined) => void;
   onMediaCameraPermissionsChange: CheckboxChangeHandlerType;
@@ -498,6 +500,7 @@ export function Preferences({
   customChatColors,
   defaultBubbleColor,
   deviceName = '',
+  discardUnknownDirectMessages,
   disableLocalBackups,
   disableSignalPin,
   doDeleteAllData,
@@ -587,6 +590,7 @@ export function Preferences({
   onKeepMutedChatsArchivedChange,
   onLastSyncTimeChange,
   onLinkPreviewsChange,
+  onDiscardUnknownDirectMessagesChange,
   onWebLinkPreviewImagesChange,
   onLocaleChange,
   onMediaCameraPermissionsChange,
@@ -1902,6 +1906,14 @@ export function Preferences({
             label={i18n('icu:Preferences--typing-indicators')}
             checked={hasTypingIndicators}
             onCheckedChange={onTypingIndicatorsChange}
+          />
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences--discard-unknown-direct-messages')}
+            description={i18n(
+              'icu:Preferences--discard-unknown-direct-messages-description'
+            )}
+            checked={discardUnknownDirectMessages}
+            onCheckedChange={onDiscardUnknownDirectMessagesChange}
           />
         </PreferencesList>
         {messageTextFiltersRow != null && (
