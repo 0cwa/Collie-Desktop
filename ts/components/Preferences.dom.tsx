@@ -14,6 +14,11 @@ import classNames from 'classnames';
 import type { MutableRefObject, ReactNode, JSX, CSSProperties } from 'react';
 import type { RowType } from '@signalapp/sqlcipher';
 import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
+import {
+  APPEARANCE_PALETTES,
+  type AppearancePalette,
+  getAppearancePalette,
+} from '../util/appearancePalette.std.ts';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
 import { WidthBreakpoint } from './_util.std.ts';
 import { DisappearingTimeDialog } from './DisappearingTimeDialog.dom.tsx';
@@ -191,6 +196,8 @@ export type PropsDataType = {
   osName: 'linux' | 'macos' | 'windows' | undefined;
   sentMediaQualitySetting: SentMediaQualitySettingType;
   themeSetting: ThemeSettingType | undefined;
+  appearancePalette: AppearancePalette | undefined;
+  onAppearancePaletteChange: (value: AppearancePalette) => void;
   pureBlack: boolean | undefined;
   onPureBlackChange: (value: boolean) => void;
   universalExpireTimer: DurationInSeconds;
@@ -420,6 +427,14 @@ type PropsFunctionType = {
   i18n: LocalizerType;
 };
 
+const appearancePaletteLabels = {
+  collie: 'icu:appearancePaletteCollie',
+  blue: 'icu:appearancePaletteBlue',
+  teal: 'icu:appearancePaletteTeal',
+  plum: 'icu:appearancePalettePlum',
+  slate: 'icu:appearancePaletteSlate',
+} as const satisfies Record<AppearancePalette, string>;
+
 export type PropsType = PropsDataType & PropsFunctionType;
 
 export type PropsPreloadType = Omit<PropsType, 'i18n'>;
@@ -645,6 +660,8 @@ export function Preferences({
   localeOverride,
   theme,
   themeSetting,
+  appearancePalette,
+  onAppearancePaletteChange,
   pureBlack,
   onPureBlackChange,
   universalExpireTimer,
@@ -1254,6 +1271,20 @@ export function Preferences({
                 value: 'dark',
               },
             ]}
+          />
+          <AxoSelectItem.Root
+            symbol="palette"
+            label={i18n('icu:Preferences--appearancePalette')}
+            disabled={appearancePalette === undefined}
+            value={appearancePalette ?? 'collie'}
+            placeholder=""
+            onValueChange={value => {
+              onAppearancePaletteChange(getAppearancePalette(value));
+            }}
+            options={APPEARANCE_PALETTES.map(value => ({
+              value,
+              label: i18n(appearancePaletteLabels[value]),
+            }))}
           />
           <AxoSwitchItem.Root
             label={i18n('icu:themePureBlack')}

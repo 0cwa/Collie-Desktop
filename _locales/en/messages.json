@@ -3384,6 +3384,30 @@
     "messageformat": "Dark",
     "description": "Label text for dark theme"
   },
+  "icu:Preferences--appearancePalette": {
+    "messageformat": "Color palette",
+    "description": "Label for the setting that changes the app’s appearance colors, separate from chat bubble colors"
+  },
+  "icu:appearancePaletteCollie": {
+    "messageformat": "Collie",
+    "description": "The default appearance color palette. Collie is the product name."
+  },
+  "icu:appearancePaletteBlue": {
+    "messageformat": "Blue",
+    "description": "The name of a built-in appearance color palette"
+  },
+  "icu:appearancePaletteTeal": {
+    "messageformat": "Teal",
+    "description": "The name of a built-in appearance color palette"
+  },
+  "icu:appearancePalettePlum": {
+    "messageformat": "Plum",
+    "description": "The name of a built-in purple appearance color palette"
+  },
+  "icu:appearancePaletteSlate": {
+    "messageformat": "Slate",
+    "description": "The name of a built-in blue-gray appearance color palette"
+  },
   "icu:themePureBlack": {
     "messageformat": "Pure black",
     "description": "Appearance setting for black base surfaces in dark mode"

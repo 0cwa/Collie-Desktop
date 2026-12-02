@@ -202,6 +202,60 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(theme).toContainText('Light');
     await expect(window.locator('body')).not.toContainClass('dark-theme');
   });
+  it('keeps the appearance palette across theme changes and restart', async () => {
+    const openAppearance = async (target: App) => {
+      const window = await target.getWindow();
+      await window.locator('.NavTabs__ItemIcon--Settings').click();
+      await window.getByRole('button', { name: 'Appearance' }).click();
+      return window;
+    };
+
+    let window = await openAppearance(app);
+    let palette = window.getByRole('combobox', { name: 'Color palette' });
+    const theme = window.getByRole('combobox', { name: 'Theme' });
+    const pureBlack = window.getByRole('switch', { name: 'Pure black' });
+    const body = window.locator('body');
+    await expect(palette).toContainText('Collie');
+
+    await selectAxoOption(window, theme, { name: 'Light', exact: true });
+    await selectAxoOption(window, palette, { name: 'Teal', exact: true });
+    await expect(body).toHaveCSS('background-color', 'rgb(238, 253, 248)');
+
+    await selectAxoOption(window, theme, { name: 'Dark', exact: true });
+    await expect(body).toHaveCSS('background-color', 'rgb(9, 22, 19)');
+    await pureBlack.check();
+    await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+
+    await selectAxoOption(window, palette, { name: 'Plum', exact: true });
+    await expect(palette).toContainText('Plum');
+    await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    await expect(window.locator('.NavTabs')).toHaveCSS(
+      'background-color',
+      'rgb(31, 27, 16)'
+    );
+
+    await app.close();
+    app = await bootstrap.startApp();
+    window = await openAppearance(app);
+    palette = window.getByRole('combobox', { name: 'Color palette' });
+    await expect(palette).toContainText('Plum');
+    await expect(window.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(0, 0, 0)'
+    );
+    await window.getByRole('switch', { name: 'Pure black' }).uncheck();
+    await expect(window.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(22, 19, 9)'
+    );
+
+    await selectAxoOption(window, palette, { name: 'Collie', exact: true });
+    await expect(window.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(25, 25, 25)'
+    );
+  });
+
   it('keeps pure black across theme changes and restart', async () => {
     let window = await app.getWindow();
     await window.locator('.NavTabs__ItemIcon--Settings').click();

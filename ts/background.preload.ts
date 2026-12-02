@@ -9,6 +9,7 @@ import { v7 as generateUuid } from 'uuid';
 import { resetLocalTimeZone as intlDateResetLocalTimeZone } from '@internationalized/date';
 import { setTimeout, clearTimeout } from 'node:timers';
 
+import { applyAppearancePalette } from './windows/applyAppearancePalette.dom.ts';
 import * as Registration from './util/registration.preload.ts';
 import MessageReceiver from './textsecure/MessageReceiver.preload.ts';
 import { signalProtocolStore } from './SignalProtocolStore.preload.ts';
@@ -335,13 +336,17 @@ export async function cleanupSessionResets(): Promise<void> {
 }
 
 async function startApp(): Promise<void> {
-  const pureBlack: unknown =
-    await window.SignalContext.Settings.pureBlack.getValue();
+  const { pureBlack, appearancePalette } = window.SignalContext.Settings;
+  const [pureBlackValue, paletteValue] = await Promise.all([
+    pureBlack.getValue(),
+    appearancePalette.getValue(),
+  ]);
+  applyAppearancePalette(paletteValue);
   // Defined in the Axo Tailwind theme.
   document.body.classList.toggle(
     // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
     'pure-black',
-    pureBlack === true
+    pureBlackValue === true
   );
   if (window.initialTheme === ThemeType.light) {
     // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
