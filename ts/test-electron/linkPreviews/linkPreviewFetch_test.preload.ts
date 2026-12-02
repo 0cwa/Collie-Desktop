@@ -16,6 +16,7 @@ import type { LoggerType } from '../../types/Logging.std.ts';
 import {
   fetchLinkPreviewImage,
   fetchLinkPreviewMetadata,
+  fetchWebLinkPreview,
 } from '../../linkPreviews/linkPreviewFetch.preload.ts';
 
 async function readFixtureImage(
@@ -109,6 +110,125 @@ describe('link preview fetching', () => {
         url,
       };
     };
+
+    it('requests a website thumbnail only when images are enabled', async () => {
+      const pageUrl = 'https://signal.org/article';
+      const thumbnailUrl = 'https://signal.org/thumbnail.gif';
+      const fixture = await readFixtureImage('giphy-GVNvOUpeYmI7e.gif');
+      const fakeFetch = sinon.stub();
+      fakeFetch.withArgs(pageUrl).callsFake(() =>
+        Promise.resolve(
+          makeResponse({
+            url: pageUrl,
+            body: makeHtml([
+              '<title>Article title</title>',
+              '<meta property="og:description" content="Article description">',
+              '<meta property="og:image" content="/thumbnail.gif">',
+            ]),
+          })
+        )
+      );
+      fakeFetch.withArgs(thumbnailUrl).callsFake(() =>
+        Promise.resolve(
+          new Response(fixture, {
+            headers: { 'Content-Type': 'image/gif' },
+          })
+        )
+      );
+
+      const textOnly = await fetchWebLinkPreview(
+        fakeFetch,
+        pageUrl,
+        new AbortController().signal,
+        false
+      );
+      assert.deepEqual(textOnly, {
+        title: 'Article title',
+        description: 'Article description',
+        date: null,
+        image: null,
+      });
+      assert.deepEqual(
+        fakeFetch.getCalls().map(call => call.args[0]),
+        [pageUrl]
+      );
+
+      fakeFetch.resetHistory();
+      const full = await fetchWebLinkPreview(
+        fakeFetch,
+        pageUrl,
+        new AbortController().signal,
+        true
+      );
+      assert.strictEqual(full?.title, textOnly?.title);
+      assert.strictEqual(full?.description, textOnly?.description);
+      assert.strictEqual(full?.image?.contentType, 'image/gif');
+      assert.deepEqual(
+        fakeFetch.getCalls().map(call => call.args[0]),
+        [pageUrl, thumbnailUrl]
+      );
+    });
+
+    it('keeps description-only metadata in text-only mode', async () => {
+      const url = 'https://signal.org/article';
+      const fakeFetch = stub().resolves(
+        makeResponse({
+          url,
+          body: makeHtml([
+            '<meta name="description" content="Article description">',
+            '<meta property="og:image" content="/thumbnail.gif">',
+          ]),
+        })
+      );
+      assert.deepEqual(
+        await fetchWebLinkPreview(
+          fakeFetch,
+          url,
+          new AbortController().signal,
+          false
+        ),
+        {
+          title: '',
+          description: 'Article description',
+          date: null,
+          image: null,
+        }
+      );
+      sinon.assert.calledOnce(fakeFetch);
+    });
+
+    it('closes the image stream without reading it in text-only mode', async () => {
+      const url = 'https://signal.org/photo.webp';
+      const destroy = sinon.stub();
+      const arrayBuffer = sinon
+        .stub()
+        .rejects(new Error('Unexpected image read'));
+      const fakeFetch = stub().resolves({
+        ...makeResponse({
+          url,
+          headers: { 'Content-Type': IMAGE_WEBP },
+        }),
+        body: { destroy },
+        arrayBuffer,
+      });
+      assert.deepEqual(
+        await fetchWebLinkPreview(
+          fakeFetch,
+          url,
+          new AbortController().signal,
+          false
+        ),
+        {
+          title: 'photo.webp',
+          description: null,
+          date: null,
+          image: null,
+        }
+      );
+      sinon.assert.calledOnce(fakeFetch);
+      sinon.assert.calledOnce(destroy);
+      sinon.assert.notCalled(arrayBuffer);
+    });
 
     it('handles the "kitchen sink" of results', async () => {
       const fakeFetch = stub().resolves(

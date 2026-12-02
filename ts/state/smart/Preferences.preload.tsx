@@ -32,6 +32,7 @@ import {
   itemStorage,
   DEFAULT_AUTO_DOWNLOAD_ATTACHMENT,
 } from '../../textsecure/Storage.preload.ts';
+import { refreshWebLinkPreview } from '../../services/LinkPreview.preload.ts';
 import {
   onHasStoriesDisabledChange,
   setPhoneNumberDiscoverability,
@@ -673,6 +674,8 @@ export function SmartPreferences(): JSX.Element | null {
       account.captureChange('linkPreviews');
     }
   );
+  const [hasWebLinkPreviewImages, onWebLinkPreviewImagesChange] =
+    createItemsAccess('webLinkPreviewImages', true, refreshWebLinkPreview);
   const [hasPreferContactAvatars, onPreferContactAvatarsChange] =
     createItemsAccess('preferContactAvatars', false, () => {
       const account = window.ConversationController.getOurConversationOrThrow();
@@ -1086,6 +1089,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasIncomingCallNotifications={hasIncomingCallNotifications}
         hasKeyTransparencyDisabled={hasKeyTransparencyDisabled}
         hasLinkPreviews={hasLinkPreviews}
+        hasWebLinkPreviewImages={hasWebLinkPreviewImages}
         hasMediaCameraPermissions={hasMediaCameraPermissions}
         hasMediaPermissions={hasMediaPermissions}
         hasMessageAudio={hasMessageAudio}
@@ -1154,6 +1158,7 @@ export function SmartPreferences(): JSX.Element | null {
         onKeepMutedChatsArchivedChange={onKeepMutedChatsArchivedChange}
         onLastSyncTimeChange={onLastSyncTimeChange}
         onLinkPreviewsChange={onLinkPreviewsChange}
+        onWebLinkPreviewImagesChange={onWebLinkPreviewImagesChange}
         onLocaleChange={onLocaleChange}
         onMediaCameraPermissionsChange={onMediaCameraPermissionsChange}
         onMediaPermissionsChange={onMediaPermissionsChange}
