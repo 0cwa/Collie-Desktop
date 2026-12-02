@@ -118,6 +118,7 @@ import {
 import OS from '../../util/os/osPreload.sandbox.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { SmartLeftPaneChatFolders } from './LeftPaneChatFolders.preload.tsx';
+import { SmartGroupHubs } from './GroupHubs.preload.tsx';
 import { SmartLeftPaneConversationListItemContextMenu } from './LeftPaneConversationListItemContextMenu.preload.tsx';
 import type { RenderConversationListItemContextMenuProps } from '../../components/conversationList/BaseConversationListItem.dom.tsx';
 import {
@@ -171,7 +172,12 @@ function renderExpiredBuildDialog(
   return <DialogExpiredBuild {...props} />;
 }
 function renderLeftPaneChatFolders(): JSX.Element {
-  return <SmartLeftPaneChatFolders />;
+  return (
+    <>
+      <SmartLeftPaneChatFolders />
+      <SmartGroupHubs />
+    </>
+  );
 }
 function renderUnsupportedOSDialog(
   props: Readonly<SmartUnsupportedOSDialogPropsType>

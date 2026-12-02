@@ -159,6 +159,34 @@
     "messageformat": "Membership is pending",
     "description": "Shown below the group name when selecting a group to invite a contact to, when the group item is disabled"
   },
+  "icu:GroupHubs__Title": {
+    "messageformat": "Group Hubs",
+    "description": "Heading for the local group hubs section in the chats list"
+  },
+  "icu:GroupHubs__Manage": {
+    "messageformat": "Manage",
+    "description": "Button that opens group hub setup from the chats list"
+  },
+  "icu:GroupHubs__Edit": {
+    "messageformat": "Edit group hub",
+    "description": "Group information action that edits the local group hub"
+  },
+  "icu:GroupHubs__EditForGroup": {
+    "messageformat": "Edit hub for {groupName}",
+    "description": "Accessible label for editing a group hub in the chats list"
+  },
+  "icu:GroupHubs__OnlyOnThisDevice": {
+    "messageformat": "Only on this device",
+    "description": "Privacy note explaining that group hub selections are local to this device"
+  },
+  "icu:GroupHubs__Editor__Title": {
+    "messageformat": "Group Hub",
+    "description": "Title of the dialog for selecting groups in a local group hub"
+  },
+  "icu:GroupHubs__Editor__GeneralGroup": {
+    "messageformat": "General group",
+    "description": "Label for choosing which joined group owns a local group hub"
+  },
   "icu:Preferences__sent-media-quality": {
     "messageformat": "Sent media quality",
     "description": "Title for the sent media quality setting"
