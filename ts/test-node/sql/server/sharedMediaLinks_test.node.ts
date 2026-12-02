@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { cwd } from 'node:process';
+import { useFakeTimers } from 'sinon';
 import type { MessageAttributesType } from '../../../model-types.std.ts';
 import type { WritableDB } from '../../../sql/Interface.std.ts';
 import {
@@ -152,15 +153,27 @@ describe('sql/server Shared Media links', () => {
       body: 'https://signal.org/view-once',
       isViewOnce: true,
     });
-    save('expired', 4, {
-      body: 'https://signal.org/expired',
-      expirationStartTimestamp: 1,
-      expireTimer: DurationInSeconds.fromSeconds(1),
-    });
-    assert.deepEqual(
-      links().map(item => item.message.id),
-      ['deleted', 'edited']
-    );
+    const expiresAt = Date.now() + 1_000;
+    const clock = useFakeTimers({ now: expiresAt - 1, toFake: ['Date'] });
+    try {
+      save('expiring', 4, {
+        body: 'https://signal.org/expiring',
+        expirationStartTimestamp: expiresAt - 1_000,
+        expireTimer: DurationInSeconds.fromSeconds(1),
+      });
+      assert.deepEqual(
+        links().map(item => item.message.id),
+        ['expiring', 'deleted', 'edited']
+      );
+      clock.tick(1);
+      assert.deepEqual(
+        links().map(item => item.message.id),
+        ['deleted', 'edited']
+      );
+      DataWriter.removeMessages(db, ['expiring']);
+    } finally {
+      clock.restore();
+    }
 
     save(
       'edited',
