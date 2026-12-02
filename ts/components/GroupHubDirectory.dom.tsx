@@ -5,6 +5,7 @@ import { useState, type JSX } from 'react';
 import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
 import type { LocalizerType } from '../types/I18N.std.ts';
+import { drop } from '../util/drop.std.ts';
 import {
   formatGroupHubDirectory,
   type DirectoryGroup,
@@ -82,6 +83,8 @@ export function GroupHubDirectory({
       } else {
         setStageFailed(true);
       }
+    } catch {
+      setStageFailed(true);
     } finally {
       setIsStaging(false);
     }
@@ -143,7 +146,7 @@ export function GroupHubDirectory({
             <p
               data-testid="GroupHubDirectory__Preview"
               className={tw(
-                'max-h-60 overflow-y-auto whitespace-pre-wrap break-all'
+                'max-h-60 overflow-y-auto break-all whitespace-pre-wrap'
               )}
             >
               {preview}
@@ -195,7 +198,7 @@ export function GroupHubDirectory({
               <AxoDialog.Action
                 variant="strong-primary"
                 disabled={isStaging || isStale}
-                onClick={() => void stage()}
+                onClick={() => drop(stage())}
               >
                 {i18n('icu:GroupHubDirectory__UseDraft')}
               </AxoDialog.Action>

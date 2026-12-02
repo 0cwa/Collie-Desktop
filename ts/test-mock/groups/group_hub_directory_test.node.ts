@@ -230,7 +230,7 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
     assert.notInclude(reviewed, OMITTED);
     await stage.click();
     await expect(dialog).toBeHidden();
-    await expect(input).toHaveText(reviewed);
+    await expect(input).toHaveText(reviewed, { useInnerText: true });
 
     // A real control message traverses the same General timeline before Send.
     const marker = 'Ordinary message after directory cancel and stage';
@@ -246,6 +246,6 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
     const { dataMessage } = await waitForNonProfileKeyUpdateMessage(inviter);
     assert.equal(dataMessage.body, reviewed);
     await expect(received).toHaveCount(1);
-    await expect(received).toHaveText(reviewed);
+    await expect(received).toHaveText(reviewed, { useInnerText: true });
   });
 });
