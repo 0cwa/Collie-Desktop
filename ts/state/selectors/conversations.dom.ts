@@ -1260,6 +1260,9 @@ export const getContactNameColor = (
 type TimelinePropsWithRawItems = Omit<TimelinePropsType, 'items'> & {
   items: ReadonlyArray<string>;
 };
+
+const EMPTY_TIMELINE_ITEMS: ReadonlyArray<string> = [];
+
 function _conversationMessagesSelector(
   conversation: ConversationMessageType
 ): TimelinePropsWithRawItems {
@@ -1342,7 +1345,7 @@ export const getConversationMessagesSelector = createSelector(
           messageLoadingState: TimelineMessageLoadingState.DoingInitialLoad,
           scrollToIndexCounter: 0,
           totalUnseen: 0,
-          items: [],
+          items: EMPTY_TIMELINE_ITEMS,
           isNearBottom: null,
           oldestUnseenIndex: null,
           scrollToIndex: null,
