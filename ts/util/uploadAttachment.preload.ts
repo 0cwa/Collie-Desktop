@@ -26,6 +26,7 @@ import {
   getConfig,
 } from '../textsecure/WebAPI.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 import {
   type EncryptedAttachmentV2,
   decryptAttachmentV2ToSink,
@@ -56,8 +57,12 @@ const log = createLogger('uploadAttachment');
 
 export async function uploadAttachment(
   attachment: AttachmentType,
-  { allowFileName = false }: { allowFileName?: boolean } = {}
+  {
+    allowFileName = false,
+    beforeRequest,
+  }: { allowFileName?: boolean; beforeRequest?: () => void } = {}
 ): Promise<UploadedAttachmentType> {
+  beforeRequest?.();
   strictAssert(
     attachment.transcodingTargetQuality == null,
     'Attachment needs transcoding'
@@ -66,6 +71,7 @@ export async function uploadAttachment(
   const existingPointer = await getReusableAttachmentPointer(attachment, {
     allowFileName,
   });
+  beforeRequest?.();
   if (existingPointer) {
     return existingPointer;
   }
@@ -88,6 +94,7 @@ export async function uploadAttachment(
     },
   ] = await Promise.all([
     encryptAndUploadAttachment({
+      beforeRequest,
       keys,
       needIncrementalMac: supportsIncrementalMac(attachment.contentType),
       plaintext: { stream: passthrough, size: attachment.size },
@@ -237,11 +244,13 @@ function getAttachmentPointer(
 }
 
 export async function encryptAndUploadAttachment({
+  beforeRequest,
   keys,
   needIncrementalMac,
   plaintext,
   uploadType,
 }: {
+  beforeRequest?: () => void;
   keys: Uint8Array<ArrayBuffer>;
   needIncrementalMac: boolean;
   plaintext: PlaintextSourceType;
@@ -267,6 +276,7 @@ export async function encryptAndUploadAttachment({
     switch (uploadType) {
       case 'standard':
         uploadForm = await getAttachmentUploadForm({
+          beforeRequest,
           uploadSize: encrypted.ciphertextSize,
         });
         break;
@@ -280,6 +290,7 @@ export async function encryptAndUploadAttachment({
     }
 
     await uploadFile({
+      beforeRequest,
       absoluteCiphertextPath,
       ciphertextFileSize: encrypted.ciphertextSize,
       uploadForm,
@@ -307,16 +318,18 @@ export async function encryptAndUploadAttachment({
 }
 
 export async function uploadFile({
+  beforeRequest,
   absoluteCiphertextPath,
   ciphertextFileSize,
   uploadForm,
 }: {
+  beforeRequest?: () => void;
   absoluteCiphertextPath: string;
   ciphertextFileSize: number;
   uploadForm: AttachmentUploadFormType;
 }): Promise<void> {
   if (CDNS_SUPPORTING_TUS.has(uploadForm.cdn)) {
-    const fetchFn = createFetchForAttachmentUpload(uploadForm);
+    const fetchFn = createFetchForAttachmentUpload(uploadForm, beforeRequest);
     await tusUpload({
       endpoint: uploadForm.signedUploadLocation,
       // the upload form headers are already included in the created fetch function
@@ -325,13 +338,21 @@ export async function uploadFile({
       filePath: absoluteCiphertextPath,
       fileSize: ciphertextFileSize,
       reader: defaultFileReader,
+      onCaughtError: beforeRequest
+        ? error => {
+            if (isGroupAdmissionSendError(error)) {
+              throw error;
+            }
+          }
+        : undefined,
       fetchFn,
     });
   } else {
     await putEncryptedAttachment(
       (start, end) => createReadStream(absoluteCiphertextPath, { start, end }),
       ciphertextFileSize,
-      uploadForm
+      uploadForm,
+      beforeRequest
     );
   }
 }

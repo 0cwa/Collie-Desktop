@@ -35,6 +35,7 @@ import type { LoggerType } from '../types/Logging.std.ts';
 import { ConversationVerificationState } from '../state/ducks/conversationsEnums.std.ts';
 import { MINUTE } from '../util/durations/index.std.ts';
 import {
+  isGroupAdmissionSendError,
   OutgoingIdentityKeyError,
   SendMessageChallengeError,
   SendMessageProtoError,
@@ -65,6 +66,11 @@ import { parseUnknown } from '../util/schemas.std.ts';
 import { challengeHandler } from '../services/challengeHandler.preload.ts';
 import { sendPinMessage } from './helpers/sendPinMessage.preload.ts';
 import { sendUnpinMessage } from './helpers/sendUnpinMessage.preload.ts';
+import {
+  type GroupSendGuard,
+  getGroupSendApproval,
+  getGroupSendGuard,
+} from '../util/groupSendAdmission.preload.ts';
 
 const globalLogger = createLogger('conversationJobQueue');
 
@@ -307,7 +313,7 @@ const unpinMessageJobDataSchema = z.object({
 });
 export type UnpinMessageJobData = z.infer<typeof unpinMessageJobDataSchema>;
 
-export const conversationQueueJobDataSchema = z.union([
+const conversationQueueJobTypeSchema = z.union([
   callingMessageJobDataSchema,
   deleteForEveryoneJobDataSchema,
   deleteStoryForEveryoneJobDataSchema,
@@ -328,11 +334,18 @@ export const conversationQueueJobDataSchema = z.union([
   receiptsJobDataSchema,
   unpinMessageJobDataSchema,
 ]);
+export const conversationQueueJobDataSchema =
+  conversationQueueJobTypeSchema.and(
+    z.object({
+      groupSendApproval: z.union([z.string(), z.literal(false)]).optional(),
+    })
+  );
 export type ConversationQueueJobData = z.infer<
   typeof conversationQueueJobDataSchema
 >;
 
 export type ConversationQueueJobBundle = {
+  beforeGroupSend?: GroupSendGuard;
   isFinalAttempt: boolean;
   log: LoggerType;
   messaging: MessageSender;
@@ -501,7 +514,10 @@ class ConversationJobQueue extends JobQueue<ConversationQueueJobData> {
       });
     }
 
-    return super.add(data, insert);
+    const groupSendApproval = Object.hasOwn(data, 'groupSendApproval')
+      ? data.groupSendApproval
+      : getGroupSendApproval(conversationId);
+    return super.add({ ...data, groupSendApproval }, insert);
   }
 
   protected parseData(data: unknown): ConversationQueueJobData {
@@ -992,6 +1008,7 @@ class ConversationJobQueue extends JobQueue<ConversationQueueJobData> {
     }
 
     const jobBundle: ConversationQueueJobBundle = {
+      beforeGroupSend: getGroupSendGuard(conversation, data.groupSendApproval),
       messaging: messageSender,
       isFinalAttempt,
       shouldContinue,
@@ -1076,6 +1093,9 @@ class ConversationJobQueue extends JobQueue<ConversationQueueJobData> {
 
       return undefined;
     } catch (error: unknown) {
+      if (isGroupAdmissionSendError(error)) {
+        return undefined;
+      }
       const untrustedServiceIds: Array<ServiceIdString> = [];
 
       const processError = (

@@ -388,7 +388,11 @@ async function sendToGroupViaSenderKey(
     emptyServiceIds.length > 0 &&
     emptyServiceIds.some(isServiceIdRegistered)
   ) {
-    await fetchKeysForServiceIds(emptyServiceIds, groupSendEndorsementState);
+    await fetchKeysForServiceIds(
+      emptyServiceIds,
+      groupSendEndorsementState,
+      sendOptions?.beforeSend
+    );
 
     // Restart here to capture devices for accounts we just started sessions with
     return startOver('fetched prekey bundles');
@@ -675,7 +679,8 @@ async function sendToGroupViaSenderKey(
             fetchKeysForServiceId(
               serviceId,
               devices,
-              groupSendEndorsementState
+              groupSendEndorsementState,
+              sendOptions?.beforeSend
             ),
           log,
           ourAci,
@@ -714,13 +719,23 @@ async function sendToGroupViaSenderKey(
     }
 
     if (error.code === ERROR_EXPIRED_OR_MISSING_DEVICES) {
-      await handle409Response(sendTarget, groupSendEndorsementState, error);
+      await handle409Response(
+        sendTarget,
+        groupSendEndorsementState,
+        error,
+        sendOptions?.beforeSend
+      );
 
       // Restart here to capture the right set of devices for our next send.
       return startOver('error: expired or missing devices');
     }
     if (error.code === ERROR_STALE_DEVICES) {
-      await handle410Response(sendTarget, groupSendEndorsementState, error);
+      await handle410Response(
+        sendTarget,
+        groupSendEndorsementState,
+        error,
+        sendOptions?.beforeSend
+      );
 
       // Restart here to use the right registrationIds for devices we already knew about,
       //   as well as send our sender key to these re-registered or re-linked devices.
@@ -1070,7 +1085,8 @@ function isServiceIdRegistered(serviceId: ServiceIdString) {
 async function handle409Response(
   sendTarget: SenderKeyTargetType,
   groupSendEndorsementState: GroupSendEndorsementState | null,
-  error: HTTPError
+  error: HTTPError,
+  beforeRequest?: () => void
 ) {
   const logId = sendTarget.idForLogging();
   const parsed = safeParseUnknown(
@@ -1087,7 +1103,8 @@ async function handle409Response(
           await fetchKeysForServiceId(
             uuid,
             devices.missingDevices,
-            groupSendEndorsementState
+            groupSendEndorsementState,
+            beforeRequest
           );
         }
 
@@ -1118,7 +1135,8 @@ async function handle409Response(
 async function handle410Response(
   sendTarget: SenderKeyTargetType,
   groupSendEndorsementState: GroupSendEndorsementState | null,
-  error: HTTPError
+  error: HTTPError,
+  beforeRequest?: () => void
 ) {
   const logId = sendTarget.idForLogging();
 
@@ -1146,7 +1164,8 @@ async function handle410Response(
           await fetchKeysForServiceId(
             uuid,
             devices.staleDevices,
-            groupSendEndorsementState
+            groupSendEndorsementState,
+            beforeRequest
           );
 
           // Forget that we've sent our sender key to these devices, since they've
@@ -1455,7 +1474,8 @@ function getAccessKey(
 
 async function fetchKeysForServiceIds(
   serviceIds: Array<ServiceIdString>,
-  groupSendEndorsementState: GroupSendEndorsementState | null
+  groupSendEndorsementState: GroupSendEndorsementState | null,
+  beforeRequest?: () => void
 ): Promise<void> {
   log.info(
     `fetchKeysForServiceIds: Fetching keys for ${serviceIds.length} serviceIds`
@@ -1466,7 +1486,12 @@ async function fetchKeysForServiceIds(
       maxConcurrency: 50,
       tasks: serviceIds.map(
         serviceId => async () =>
-          fetchKeysForServiceId(serviceId, null, groupSendEndorsementState)
+          fetchKeysForServiceId(
+            serviceId,
+            null,
+            groupSendEndorsementState,
+            beforeRequest
+          )
       ),
     });
   } catch (error) {
@@ -1481,8 +1506,10 @@ async function fetchKeysForServiceIds(
 async function fetchKeysForServiceId(
   serviceId: ServiceIdString,
   devices: Array<number> | null,
-  groupSendEndorsementState: GroupSendEndorsementState | null
+  groupSendEndorsementState: GroupSendEndorsementState | null,
+  beforeRequest?: () => void
 ): Promise<void> {
+  beforeRequest?.();
   const logId = `fetchKeysForServiceId/${serviceId}`;
   log.info(`${logId}: Fetching ${devices?.join(', ') || 'all'} devices`);
 
@@ -1520,7 +1547,8 @@ async function fetchKeysForServiceId(
       },
       devices,
       accessKey,
-      groupSendToken
+      groupSendToken,
+      beforeRequest
     );
     if (accessKeyFailed) {
       log.info(

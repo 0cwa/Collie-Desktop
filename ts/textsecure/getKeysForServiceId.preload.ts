@@ -46,7 +46,8 @@ export async function getKeysForServiceId(
   server: ServerType,
   devicesToUpdate: Array<number> | null,
   accessKey: string | null,
-  groupSendToken: GroupSendToken | null
+  groupSendToken: GroupSendToken | null,
+  beforeRequest?: () => void
 ): Promise<{ accessKeyFailed?: boolean }> {
   try {
     const { preKeyBundles, accessKeyFailed } = await getServerKeys(
@@ -54,7 +55,8 @@ export async function getKeysForServiceId(
       server,
       devicesToUpdate,
       accessKey,
-      groupSendToken
+      groupSendToken,
+      beforeRequest
     );
 
     await handleServerKeys(serviceId, preKeyBundles, devicesToUpdate);
@@ -103,7 +105,8 @@ async function getServerKeys(
   server: ServerType,
   devicesToUpdate: ReadonlyArray<number> | null,
   accessKey: string | null,
-  groupSendToken: GroupSendToken | null
+  groupSendToken: GroupSendToken | null,
+  beforeRequest?: () => void
 ): Promise<{
   accessKeyFailed: boolean;
   preKeyBundles: ReadonlyArray<PreKeyBundle>;
@@ -116,7 +119,8 @@ async function getServerKeys(
     try {
       const { preKeyBundles } = await server.getKeysForServiceIdUnauth(
         serviceId,
-        toPreKeysAuth(accessKey)
+        toPreKeysAuth(accessKey),
+        beforeRequest
       );
       return { preKeyBundles, accessKeyFailed };
     } catch (error) {
@@ -131,7 +135,8 @@ async function getServerKeys(
     try {
       const { preKeyBundles } = await server.getKeysForServiceIdUnauth(
         serviceId,
-        new GroupSendFullToken(groupSendToken)
+        new GroupSendFullToken(groupSendToken),
+        beforeRequest
       );
       return { preKeyBundles, accessKeyFailed };
     } catch (error) {
@@ -141,7 +146,11 @@ async function getServerKeys(
     }
   }
 
-  const keys = await server.getKeysForServiceId(serviceId);
+  const keys = await server.getKeysForServiceId(
+    serviceId,
+    undefined,
+    beforeRequest
+  );
   return {
     preKeyBundles: toPreKeyBundles(serviceId, keys, devicesToUpdate),
     accessKeyFailed,
