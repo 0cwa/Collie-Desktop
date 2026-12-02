@@ -4934,6 +4934,10 @@
     "messageformat": "Chat marked unread",
     "description": "A toast that shows up when user marks a conversation as unread"
   },
+  "icu:conversationsMarkedUnread": {
+    "messageformat": "{count, plural, one {# chat marked unread} other {# chats marked unread}}",
+    "description": "A toast showing how many chats were newly marked unread by a bulk action"
+  },
   "icu:ArtCreator--Authentication--error": {
     "messageformat": "Please set up Signal on your phone and desktop to use the Sticker Pack Creator",
     "description": "The error message which appears when the user has not linked their account and attempts to use the Sticker Creator"

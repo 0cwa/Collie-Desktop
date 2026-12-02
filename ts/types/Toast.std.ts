@@ -171,7 +171,10 @@ export type AnyToast =
         archived?: Array<{ conversationId: string; wasPinned: boolean }>;
       };
     }
-  | { toastType: ToastType.ConversationMarkedUnread }
+  | {
+      toastType: ToastType.ConversationMarkedUnread;
+      parameters?: { count: number };
+    }
   | { toastType: ToastType.ConversationRemoved; parameters: { title: string } }
   | { toastType: ToastType.ConversationUnarchived }
   | { toastType: ToastType.CopiedBackupKey }

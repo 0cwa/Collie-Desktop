@@ -197,6 +197,7 @@ export type PropsType = {
   }) => void;
   archiveConversations: (conversationIds: ReadonlyArray<string>) => void;
   moveConversationsToInbox: (conversationIds: ReadonlyArray<string>) => void;
+  markConversationsUnread: (conversationIds: ReadonlyArray<string>) => void;
 
   // Render Props
   renderMessageSearchResult: (id: string) => JSX.Element;
@@ -322,6 +323,7 @@ export function LeftPane({
   updateMessageSearchFilters,
   archiveConversations,
   moveConversationsToInbox,
+  markConversationsUnread,
 }: PropsType): JSX.Element {
   const [bulkSelectionEnabled, setBulkSelectionEnabled] = useState(false);
   const [bulkSelectedIds, setBulkSelectedIds] = useState<Set<string>>(
@@ -1075,7 +1077,7 @@ export function LeftPane({
         ) : null}
         {preRowsNode && <Fragment key={0}>{preRowsNode}</Fragment>}
         {canBulkSelect && (
-          <div className={tw('flex shrink-0 items-center gap-2 p-2')}>
+          <div className={tw('flex shrink-0 flex-wrap items-center gap-2 p-2')}>
             <button
               ref={bulkSelectionToggleRef}
               data-testid="bulk-selection-toggle"
@@ -1113,6 +1115,17 @@ export function LeftPane({
                       ? 'icu:archiveConversation'
                       : 'icu:moveConversationToInbox'
                   )}
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkSelectedIds.size === 0}
+                  onClick={() => {
+                    markConversationsUnread([...bulkSelectedIds]);
+                    setBulkSelectionEnabled(false);
+                    setBulkSelectedIds(new Set());
+                  }}
+                >
+                  {i18n('icu:markUnread')}
                 </button>
               </>
             )}
