@@ -837,14 +837,15 @@ function HeaderDropdownMenuContent({
               {i18n('icu:ConversationHeader__MenuItem--Unblock')}
             </AxoDropdownMenu.Item>
           )}
-          {!conversation.isBlocked && (
-            <AxoDropdownMenu.Item
-              symbol="message-thread"
-              onSelect={onConversationAccept}
-            >
-              {i18n('icu:ConversationHeader__MenuItem--Accept')}
-            </AxoDropdownMenu.Item>
-          )}
+          {!conversation.isBlocked &&
+            typeof conversation.groupAdmissionReviewId === 'undefined' && (
+              <AxoDropdownMenu.Item
+                symbol="message-thread"
+                onSelect={onConversationAccept}
+              >
+                {i18n('icu:ConversationHeader__MenuItem--Accept')}
+              </AxoDropdownMenu.Item>
+            )}
           <AxoDropdownMenu.Item
             symbol="error-octagon"
             onSelect={onConversationReportAndMaybeBlock}

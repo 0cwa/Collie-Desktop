@@ -7,6 +7,7 @@ import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import {
   evaluateGroupAdmission,
   getKnownJoinRevision,
+  hasVerifiedCurrentMembership,
   type GroupAdmissionEvidence,
 } from '../../util/groupAdmission.std.ts';
 
@@ -55,6 +56,30 @@ function snapshot(
 }
 
 describe('group admission evidence', () => {
+  it('only offers review for an authenticated current membership', () => {
+    const snapshotAt6 = { ...snapshot(6), confirmedOwnMembership: true };
+    const evaluateReview = (evidence: ReadonlyArray<GroupAdmissionEvidence>) =>
+      hasVerifiedCurrentMembership({
+        previousRevision: 5,
+        previouslyVerified: false,
+        evidence,
+        finalRevision: 6,
+      });
+
+    assert.isFalse(evaluateReview([change(6)]));
+    assert.isFalse(evaluateReview([snapshot(6)]));
+    assert.isTrue(evaluateReview([snapshotAt6]));
+    assert.isFalse(evaluateReview([snapshotAt6, snapshot(5)]));
+    assert.isTrue(
+      evaluateReview([change(6, { confirmedOwnMembership: true })])
+    );
+    assert.isFalse(
+      evaluateReview([
+        change(6, { confirmedOwnMembership: true, incomplete: true }),
+      ])
+    );
+  });
+
   it('extends an approval across complete changes and a matching snapshot', () => {
     assert.deepEqual(evaluate({ evidence: [change(6), snapshot(6, 3)] }), {
       kind: 'admitted',
@@ -70,6 +95,29 @@ describe('group admission evidence', () => {
       evaluate({
         previousJoin: getKnownJoinRevision(0, 5),
         finalJoin: getKnownJoinRevision(0, 6),
+      }),
+      { kind: 'held' }
+    );
+  });
+
+  it('keeps explicit approval of an ambiguous join only at the confirmed revision', () => {
+    const approval = { revision: 5, approvedAt: 123 };
+    const previous = { kind: 'admitted' as const, approval };
+    const currentSnapshot = { ...snapshot(5), confirmedFullMember: true };
+    const options = { previous, previousJoin: undefined, finalJoin: undefined };
+    assert.deepEqual(
+      evaluate({ ...options, evidence: [currentSnapshot], finalRevision: 5 }),
+      previous
+    );
+    assert.deepEqual(evaluate({ ...options, evidence: [change(6)] }), {
+      kind: 'held',
+    });
+    assert.deepEqual(
+      evaluate({
+        ...options,
+        previous: { kind: 'updating', approval },
+        finalRevision: 5,
+        evidence: [],
       }),
       { kind: 'held' }
     );
