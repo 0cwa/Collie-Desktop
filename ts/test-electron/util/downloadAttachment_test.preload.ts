@@ -46,6 +46,88 @@ describe('utils/downloadAttachment', () => {
   };
   const abortController = new AbortController();
 
+  it('rechecks group permission at the backup and transit request boundaries', async () => {
+    const getAttachment = sinon.stub();
+    const getAttachmentFromBackupTier = sinon.stub();
+    const downloadAttachmentFromLocalBackup = sinon.stub();
+    for (const mediaTier of [MediaTier.BACKUP, MediaTier.STANDARD]) {
+      let permitted = true;
+      // oxlint-disable-next-line no-await-in-loop
+      await assert.isRejected(
+        downloadAttachment({
+          attachment: backupableAttachment,
+          options: {
+            hasMediaBackups: mediaTier === MediaTier.BACKUP,
+            onSizeUpdate: noop,
+            abortSignal: abortController.signal,
+            messageExpiresAt: null,
+            logId: '',
+            canDownload: () => permitted,
+          },
+          dependencies: {
+            getAttachment,
+            getAttachmentFromBackupTier,
+            downloadAttachmentFromLocalBackup,
+            async downloadAttachmentFromServer(network, request) {
+              assert.equal(request.mediaTier, mediaTier);
+              permitted = false;
+              if (mediaTier === MediaTier.BACKUP) {
+                await network.getAttachmentFromBackupTier({
+                  cdnNumber: 2,
+                  backupDir: 'backup',
+                  mediaDir: 'media',
+                  mediaId: 'attachment',
+                  headers: {},
+                });
+              } else {
+                await network.getAttachment({ cdnKey: 'attachment' });
+              }
+              throw new Error('Download unexpectedly reached the CDN');
+            },
+          },
+        }),
+        /Group media is held/
+      );
+    }
+
+    sinon.assert.notCalled(getAttachment);
+    sinon.assert.notCalled(getAttachmentFromBackupTier);
+    sinon.assert.notCalled(downloadAttachmentFromLocalBackup);
+  });
+
+  it('passes the admission check through to CDN dispatch', async () => {
+    let permitted = true;
+    const request = sinon.stub();
+    await assert.isRejected(
+      downloadAttachment({
+        attachment: baseAttachment,
+        options: {
+          hasMediaBackups: false,
+          onSizeUpdate: noop,
+          abortSignal: abortController.signal,
+          messageExpiresAt: null,
+          logId: '',
+          canDownload: () => permitted,
+        },
+        dependencies: {
+          downloadAttachmentFromLocalBackup: sinon.stub(),
+          async downloadAttachmentFromServer(network) {
+            await network.getAttachment({ cdnKey: 'attachment' });
+            throw new Error('Download unexpectedly reached the CDN');
+          },
+          async getAttachment({ options }) {
+            await Promise.resolve();
+            permitted = false;
+            options?.beforeRequest?.();
+            return request();
+          },
+        },
+      }),
+      /Group media is held/
+    );
+    sinon.assert.notCalled(request);
+  });
+
   function assertDownloadArgs(
     actual: Array<unknown>,
     expected: Array<unknown>

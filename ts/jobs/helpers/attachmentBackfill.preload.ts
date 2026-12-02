@@ -42,6 +42,7 @@ import { isTestOrMockEnvironment } from '../../environment.std.ts';
 import { BackfillFailureModalKind } from '../../components/BackfillFailureModal.dom.tsx';
 import { markAttachmentAsErrored } from '../../util/attachments/markAttachmentAsErrored.std.ts';
 import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
+import { isGroupAdmissionHeld } from '../../util/groupAdmission.preload.ts';
 
 const log = createLogger('attachmentBackfill');
 
@@ -83,6 +84,10 @@ export class AttachmentBackfill {
 
     const convo = window.ConversationController.get(message.conversationId);
     strictAssert(convo != null, 'Missing message conversation');
+
+    if (isGroupAdmissionHeld(convo.attributes)) {
+      return;
+    }
 
     if (isSignalConversation(convo.attributes)) {
       log.info(
