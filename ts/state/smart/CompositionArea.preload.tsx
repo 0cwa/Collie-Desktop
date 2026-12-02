@@ -134,6 +134,8 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
     isViewOnce,
     linkPreviewLoading,
     linkPreviewResult,
+    draftLoadCounter,
+    pendingStagedDraftLoad,
     sendCounter,
     shouldSendHighQualityAttachments,
   } = composerState;
@@ -240,6 +242,7 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
     sendMultiMediaMessage,
     sendPoll,
     setComposerFocus,
+    stagedDraftLoaded,
   } = useComposerActions();
   const {
     discardEditMessage,
@@ -305,6 +308,9 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
       conversationId={id}
       composerTextSize={composerTextSize}
       draftBodyRanges={hydratedDraftBodyRanges ?? null}
+      draftLoadCounter={draftLoadCounter}
+      pendingStagedDraftLoad={pendingStagedDraftLoad}
+      stagedDraftLoaded={stagedDraftLoaded}
       draftEditMessage={draftEditMessage ?? null}
       draftText={conversation.draftText ?? null}
       focusCounter={focusCounter}

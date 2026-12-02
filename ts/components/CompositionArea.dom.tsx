@@ -262,6 +262,12 @@ export type Props = Pick<
   Pick<GroupV1DisabledActionsPropsType, 'showGV2MigrationDialog'> &
   Pick<GroupV2PendingApprovalActionsPropsType, 'cancelJoinRequest'> & {
     pushPanelForConversation: PushPanelForConversationActionType;
+    draftLoadCounter?: number;
+    pendingStagedDraftLoad?: number;
+    stagedDraftLoaded?: (
+      conversationId: string,
+      draftLoadCounter: number
+    ) => void;
   } & OwnProps;
 
 export const CompositionArea = memo(function CompositionArea({
@@ -272,6 +278,9 @@ export const CompositionArea = memo(function CompositionArea({
   convertDraftBodyRangesIntoHydrated,
   discardEditMessage,
   draftEditMessage,
+  draftLoadCounter = 0,
+  pendingStagedDraftLoad,
+  stagedDraftLoaded,
   focusCounter,
   i18n,
   imageToBlurHash,
@@ -631,9 +640,17 @@ export const CompositionArea = memo(function CompositionArea({
     }
   }, [draftBodyRanges, draftEditMessageBody, draftEditMessage]);
 
-  const setDraftTextRef = useRef<{ conversationId: string }>(null);
+  const setDraftTextRef = useRef<{
+    conversationId: string;
+    draftLoadCounter: number;
+  }>(null);
   useEffect(() => {
-    if (setDraftTextRef.current?.conversationId === conversationId) {
+    const loadingStagedDraft = pendingStagedDraftLoad === draftLoadCounter;
+    if (
+      (setDraftTextRef.current?.conversationId === conversationId &&
+        setDraftTextRef.current.draftLoadCounter === draftLoadCounter) ||
+      (loadingStagedDraft && (!inputApiRef.current || !draftText))
+    ) {
       return;
     }
     // oxlint-disable-next-line react/todo
@@ -646,16 +663,25 @@ export const CompositionArea = memo(function CompositionArea({
       inputApiRef.current?.setContents(
         draftText,
         draftBodyRanges ?? undefined,
-        true
+        true,
+        // A staged directory is already saved. Do not fetch a link preview or
+        // generate typing activity just because we loaded it into the editor.
+        !loadingStagedDraft
       );
+      if (loadingStagedDraft) {
+        stagedDraftLoaded?.(conversationId, draftLoadCounter);
+      }
     } finally {
-      setDraftTextRef.current = { conversationId };
+      setDraftTextRef.current = { conversationId, draftLoadCounter };
     }
   }, [
     conversationId,
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
     draftBodyRanges,
     draftText,
+    draftLoadCounter,
+    pendingStagedDraftLoad,
+    stagedDraftLoaded,
   ]);
 
   const handleToggleLarge = useCallback(() => {

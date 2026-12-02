@@ -187,6 +187,42 @@
     "messageformat": "General group",
     "description": "Label for choosing which joined group owns a local group hub"
   },
+  "icu:GroupHubDirectory__Open": {
+    "messageformat": "Share directory for {groupName}",
+    "description": "Opens the directory sharing dialog for this hub's General group"
+  },
+  "icu:GroupHubDirectory__Title": {
+    "messageformat": "Share group directory",
+    "description": "Title of the dialog for preparing a group directory message"
+  },
+  "icu:GroupHubDirectory__Audience": {
+    "messageformat": "When you send, this goes to {groupName}. Recipients can forward names and links.",
+    "description": "Explains the destination and who can share the directory onward"
+  },
+  "icu:GroupHubDirectory__IncludeInviteLink": {
+    "messageformat": "Include invite link for {groupName}",
+    "description": "Checkbox to explicitly include this group's existing enabled invite link"
+  },
+  "icu:GroupHubDirectory__Heading": {
+    "messageformat": "Group directory for {groupName}",
+    "description": "First line of the plain-text group directory message"
+  },
+  "icu:GroupHubDirectory__Preview": {
+    "messageformat": "Preview directory",
+    "description": "Button to review the exact text of the group directory before using it as a draft"
+  },
+  "icu:GroupHubDirectory__UseDraft": {
+    "messageformat": "Use as draft",
+    "description": "Places the reviewed directory text in the General group's composer"
+  },
+  "icu:GroupHubDirectory__Stale": {
+    "messageformat": "The directory changed. Go back to review the current selection.",
+    "description": "Shown when a group name, selected invite link or availability changes after preview"
+  },
+  "icu:GroupHubDirectory__StageFailed": {
+    "messageformat": "Couldn’t open the draft. Check that you can send to this group and its composer is empty, then review the directory again.",
+    "description": "Shown when staging the directory is rejected, including when a draft already exists"
+  },
   "icu:Preferences__sent-media-quality": {
     "messageformat": "Sent media quality",
     "description": "Title for the sent media quality setting"
