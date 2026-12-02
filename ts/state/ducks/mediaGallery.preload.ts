@@ -8,7 +8,9 @@ import { createLogger } from '../../logging/log.std.ts';
 import { DataReader } from '../../sql/Client.preload.ts';
 import type {
   MediaItemDBType,
+  GetSortedNonAttachmentMediaOptionsType,
   NonAttachmentMediaItemDBType,
+  LinkPreviewMediaItemDBType,
   ContactMediaItemDBType,
 } from '../../sql/Interface.std.ts';
 import {
@@ -40,15 +42,26 @@ import {
   isAudio,
 } from '../../util/Attachment.std.ts';
 import { missingCaseError } from '../../util/missingCaseError.std.ts';
+import { getSharedMediaLinks } from '../../util/getSharedMediaLinks.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import { getPropsForAttachment } from '../selectors/message.preload.ts';
 import { getHasMediaBackups } from '../selectors/items.dom.ts';
 import { backupsService } from '../../services/backups/index.preload.ts';
 import type { AsyncStateThunk } from '../types.std.ts';
+import type { StateType as RootStateType } from '../reducer.preload.ts';
 
 const { orderBy } = lodash;
 
 const log = createLogger('mediaGallery');
+
+type LoadRequest = ReadonlyDeep<{
+  id: number;
+  conversationId: string;
+  linkRevision: number;
+  changedMessageIds: ReadonlyArray<string>;
+}>;
+
+let nextLoadRequestId = 0;
 
 export type MediaGalleryStateType = ReadonlyDeep<{
   tab: MediaTabType;
@@ -59,6 +72,7 @@ export type MediaGalleryStateType = ReadonlyDeep<{
   haveOldestLink: boolean;
   haveOldestDocument: boolean;
   loading: boolean;
+  loadRequest?: LoadRequest;
   media: ReadonlyArray<MediaItemType>;
   audio: ReadonlyArray<MediaItemType>;
   links: ReadonlyArray<LinkPreviewMediaItemType>;
@@ -87,6 +101,7 @@ type LoadMoreActionType = ReadonlyDeep<{
   type: typeof LOAD_MORE;
   payload: {
     conversationId: string;
+    tab: MediaTabType;
     media: ReadonlyArray<MediaItemType>;
     audio: ReadonlyArray<MediaItemType>;
     links: ReadonlyArray<LinkPreviewMediaItemType>;
@@ -95,9 +110,7 @@ type LoadMoreActionType = ReadonlyDeep<{
 }>;
 type SetLoadingActionType = ReadonlyDeep<{
   type: typeof SET_LOADING;
-  payload: {
-    loading: boolean;
-  };
+  payload: LoadRequest;
 }>;
 type SetTabActionType = ReadonlyDeep<{
   type: typeof SET_TAB;
@@ -169,8 +182,13 @@ function _updateMedia<ItemType extends GenericMediaItemType>({
     inMediaTimeRange = true;
   } else if (sortOrder === 'date') {
     inMediaTimeRange =
-      message.received_at >= oldest.message.receivedAt &&
-      message.sent_at >= oldest.message.sentAt;
+      haveOldest ||
+      difference > 0 ||
+      message.received_at > oldest.message.receivedAt ||
+      (message.received_at === oldest.message.receivedAt &&
+        (message.sent_at > oldest.message.sentAt ||
+          (message.sent_at === oldest.message.sentAt &&
+            message.id >= oldest.message.id)));
   } else if (sortOrder === 'size') {
     const messageLatest = _sortItems(newMedia, sortOrder).at(-1);
     inMediaTimeRange =
@@ -209,6 +227,7 @@ function _sortItems<
     return orderBy(items, [
       'message.receivedAt',
       'message.sentAt',
+      'message.id',
       'message.index',
     ]);
   }
@@ -240,6 +259,17 @@ function _cleanMessage(
     readStatus: message.readStatus,
     sendStateByConversationId: message.sendStateByConversationId,
   };
+}
+
+function getLinksForMessage(
+  message: ReadonlyMessageAttributesType
+): Array<LinkPreviewMediaItemDBType> {
+  const links = getSharedMediaLinks(message);
+  return links.map(link => ({
+    type: 'link',
+    message: _cleanMessage(message),
+    ...link,
+  }));
 }
 
 function _cleanAttachment(
@@ -317,9 +347,10 @@ function _cleanLinkPreviews(
   return rawPreviews.map(raw => {
     strictAssert(raw.type === 'link', 'Expected link preview');
 
-    const { message, preview } = raw;
+    const { message, preview, isTextOnly } = raw;
     return {
       type: 'link',
+      isTextOnly,
       preview: {
         ...preview,
         image:
@@ -332,6 +363,100 @@ function _cleanLinkPreviews(
       message,
     };
   });
+}
+
+async function loadCurrentLinks(
+  getState: () => RootStateType,
+  requestId: number,
+  options: GetSortedNonAttachmentMediaOptionsType,
+  apply: (links: ReadonlyArray<LinkPreviewMediaItemType>) => void
+): Promise<void> {
+  let page = options;
+  let request = getState().mediaGallery.loadRequest;
+  while (request?.id === requestId) {
+    const revision = request.linkRevision;
+    // Retry only when a source message changed while the query was in flight.
+    // oxlint-disable-next-line no-await-in-loop
+    const raw = await DataReader.getSortedNonAttachmentMedia(page);
+    request = getState().mediaGallery.loadRequest;
+    if (request?.id === requestId && request.linkRevision === revision) {
+      const lastMessage = raw.at(-1)?.message;
+      const changedIds = new Set(request.changedMessageIds);
+      const links = raw.filter(item => !changedIds.has(item.message.id));
+
+      // MESSAGE_CHANGED can arrive before an edit is written to SQLite.
+      // Resolve these IDs in the live cache before displaying the SQL page.
+      for (const id of changedIds) {
+        const message = window.MessageCache.getById(id)?.attributes;
+        if (
+          message &&
+          isBeforeLinkCursor(message, page) &&
+          (!lastMessage ||
+            !isBeforeLinkCursor(message, {
+              receivedAt: lastMessage.receivedAt,
+              sentAt: lastMessage.sentAt,
+              messageId: lastMessage.id,
+            }))
+        ) {
+          links.push(...getLinksForMessage(message));
+        }
+      }
+
+      if (links.length > 0 || !lastMessage) {
+        apply(
+          _cleanLinkPreviews(links, {
+            hasMediaBackups: getHasMediaBackups(getState()),
+          })
+        );
+        return;
+      }
+
+      // A stale page may contain only messages whose links have disappeared.
+      page = {
+        ...options,
+        messageId: lastMessage.id,
+        receivedAt: lastMessage.receivedAt,
+        sentAt: lastMessage.sentAt,
+      };
+    }
+  }
+}
+
+function isBeforeLinkCursor(
+  message: ReadonlyMessageAttributesType,
+  {
+    receivedAt = Number.MAX_SAFE_INTEGER,
+    sentAt = Number.MAX_SAFE_INTEGER,
+    messageId = '',
+  }: Pick<
+    GetSortedNonAttachmentMediaOptionsType,
+    'receivedAt' | 'sentAt' | 'messageId'
+  >
+): boolean {
+  return (
+    message.received_at < receivedAt ||
+    (message.received_at === receivedAt &&
+      (message.sent_at < sentAt ||
+        (message.sent_at === sentAt && message.id < messageId)))
+  );
+}
+
+function invalidateLinkLoad(
+  request: LoadRequest | undefined,
+  conversationId: string,
+  changedMessageId?: string
+): LoadRequest | undefined {
+  if (request?.conversationId !== conversationId) {
+    return request;
+  }
+  return {
+    ...request,
+    linkRevision: request.linkRevision + 1,
+    changedMessageIds:
+      changedMessageId && !request.changedMessageIds.includes(changedMessageId)
+        ? [...request.changedMessageIds, changedMessageId]
+        : request.changedMessageIds,
+  };
 }
 
 function sortOrderToOrder(sortOrder: MediaSortOrderType): 'older' | 'bigger' {
@@ -349,9 +474,16 @@ function initialLoad(
   conversationId: string
 ): AsyncStateThunk<InitialLoadActionType | SetLoadingActionType> {
   return async (dispatch, getState) => {
+    nextLoadRequestId += 1;
+    const requestId = nextLoadRequestId;
     dispatch({
       type: SET_LOADING,
-      payload: { loading: true },
+      payload: {
+        id: requestId,
+        conversationId,
+        linkRevision: 0,
+        changedMessageIds: [],
+      },
     });
 
     const {
@@ -359,50 +491,42 @@ function initialLoad(
     } = getState();
     const order = sortOrderToOrder(sortOrder);
 
-    const [rawMedia, rawAudio, rawDocuments, rawLinkPreviews] =
-      await Promise.all([
-        DataReader.getSortedMedia({
-          conversationId,
-          limit: FETCH_CHUNK_COUNT,
-          type: 'media',
-          order,
-        }),
-        DataReader.getSortedMedia({
-          conversationId,
-          limit: FETCH_CHUNK_COUNT,
-          type: 'audio',
-          order,
-        }),
-        // Note: `getSortedDocuments` mixes in contacts
-        DataReader.getSortedDocuments({
-          conversationId,
-          limit: FETCH_CHUNK_COUNT,
-          order,
-        }),
-        DataReader.getSortedNonAttachmentMedia({
-          conversationId,
-          limit: FETCH_CHUNK_COUNT,
-          type: 'links',
-          order,
-        }),
-      ]);
+    const [rawMedia, rawAudio, rawDocuments] = await Promise.all([
+      DataReader.getSortedMedia({
+        conversationId,
+        limit: FETCH_CHUNK_COUNT,
+        type: 'media',
+        order,
+      }),
+      DataReader.getSortedMedia({
+        conversationId,
+        limit: FETCH_CHUNK_COUNT,
+        type: 'audio',
+        order,
+      }),
+      // Note: `getSortedDocuments` mixes in contacts
+      DataReader.getSortedDocuments({
+        conversationId,
+        limit: FETCH_CHUNK_COUNT,
+        order,
+      }),
+    ]);
 
     const hasMediaBackups = getHasMediaBackups(getState());
     const media = _cleanAttachments('media', rawMedia, { hasMediaBackups });
     const audio = _cleanAttachments('audio', rawAudio, { hasMediaBackups });
     const documents = _cleanDocuments(rawDocuments, { hasMediaBackups });
-    const links = _cleanLinkPreviews(rawLinkPreviews, { hasMediaBackups });
-
-    dispatch({
-      type: INITIAL_LOAD,
-      payload: {
-        conversationId,
-        media,
-        audio,
-        links,
-        documents,
-      },
-    });
+    await loadCurrentLinks(
+      getState,
+      requestId,
+      { conversationId, limit: FETCH_CHUNK_COUNT, type: 'links', order },
+      links => {
+        dispatch({
+          type: INITIAL_LOAD,
+          payload: { conversationId, media, audio, links, documents },
+        });
+      }
+    );
   };
 }
 
@@ -444,9 +568,16 @@ function loadMore(
       return;
     }
 
+    nextLoadRequestId += 1;
+    const requestId = nextLoadRequestId;
     dispatch({
       type: SET_LOADING,
-      payload: { loading: true },
+      payload: {
+        id: requestId,
+        conversationId,
+        linkRevision: 0,
+        changedMessageIds: [],
+      },
     });
 
     const { sentAt, receivedAt, id: messageId } = oldestLoadedItem.message;
@@ -464,7 +595,15 @@ function loadMore(
     let media: ReadonlyArray<MediaItemType> = [];
     let audio: ReadonlyArray<MediaItemType> = [];
     let documents: ReadonlyArray<MediaItemType | ContactMediaItemType> = [];
-    let links: ReadonlyArray<LinkPreviewMediaItemType> = [];
+    const apply = (links: ReadonlyArray<LinkPreviewMediaItemType>) => {
+      if (getState().mediaGallery.loadRequest?.id !== requestId) {
+        return;
+      }
+      dispatch({
+        type: LOAD_MORE,
+        payload: { conversationId, tab: type, media, audio, documents, links },
+      });
+    };
     const hasMediaBackups = getHasMediaBackups(getState());
     if (type === 'media' || type === 'audio') {
       strictAssert(oldestLoadedItem.type === type, 'must be a media item');
@@ -488,25 +627,18 @@ function loadMore(
 
       documents = _cleanDocuments(rawDocuments, { hasMediaBackups });
     } else if (type === 'links') {
-      const rawPreviews = await DataReader.getSortedNonAttachmentMedia({
-        ...sharedOptions,
-        type,
-      });
-      links = _cleanLinkPreviews(rawPreviews, { hasMediaBackups });
+      await loadCurrentLinks(
+        getState,
+        requestId,
+        { ...sharedOptions, type },
+        apply
+      );
+      return;
     } else {
       throw missingCaseError(type);
     }
 
-    dispatch({
-      type: LOAD_MORE,
-      payload: {
-        conversationId,
-        media,
-        audio,
-        documents,
-        links,
-      },
-    });
+    apply([]);
   };
 }
 
@@ -563,11 +695,10 @@ export function reducer(
   action: Readonly<MediaGalleryActionType>
 ): MediaGalleryStateType {
   if (action.type === SET_LOADING) {
-    const { loading } = action.payload;
-
     return {
       ...state,
-      loading,
+      loading: true,
+      loadRequest: action.payload,
     };
   }
 
@@ -591,7 +722,8 @@ export function reducer(
   }
 
   if (action.type === LOAD_MORE) {
-    const { conversationId, media, audio, documents, links } = action.payload;
+    const { conversationId, tab, media, audio, documents, links } =
+      action.payload;
     if (state.conversationId !== conversationId) {
       return state;
     }
@@ -599,10 +731,15 @@ export function reducer(
     return {
       ...state,
       loading: false,
-      haveOldestMedia: media.length === 0,
-      haveOldestAudio: audio.length === 0,
-      haveOldestDocument: documents.length === 0,
-      haveOldestLink: links.length === 0,
+      loadRequest: undefined,
+      haveOldestMedia:
+        tab === 'media' ? media.length === 0 : state.haveOldestMedia,
+      haveOldestAudio:
+        tab === 'audio' ? audio.length === 0 : state.haveOldestAudio,
+      haveOldestDocument:
+        tab === 'documents' ? documents.length === 0 : state.haveOldestDocument,
+      haveOldestLink:
+        tab === 'links' ? links.length === 0 : state.haveOldestLink,
       media: _sortItems(media.concat(state.media), state.sortOrder),
       audio: _sortItems(audio.concat(state.audio), state.sortOrder),
       links: _sortItems(links.concat(state.links), 'date'),
@@ -636,9 +773,16 @@ export function reducer(
   if (action.type === MESSAGE_CHANGED) {
     const { payload } = action;
     const { conversationId, data: message } = payload;
+    const loadRequest = invalidateLinkLoad(
+      state.loadRequest,
+      conversationId,
+      message.id
+    );
 
     if (conversationId !== state.conversationId) {
-      return state;
+      return loadRequest === state.loadRequest
+        ? state
+        : { ...state, loadRequest };
     }
 
     const messageMediaItems: Array<MediaItemDBType> = (
@@ -665,19 +809,9 @@ export function reducer(
       ),
       { hasMediaBackups }
     );
-    const newLinks = _cleanLinkPreviews(
-      message.preview != null && message.preview.length > 0
-        ? [
-            {
-              type: 'link',
-              // oxlint-disable-next-line typescript/no-non-null-assertion
-              preview: message.preview[0]!,
-              message: _cleanMessage(message),
-            },
-          ]
-        : [],
-      { hasMediaBackups }
-    );
+    const newLinks = _cleanLinkPreviews(getLinksForMessage(message), {
+      hasMediaBackups,
+    });
     let newDocuments: ReadonlyArray<MediaItemType | ContactMediaItemType> =
       _cleanAttachments(
         'documents',
@@ -730,6 +864,7 @@ export function reducer(
     });
 
     if (
+      loadRequest !== state.loadRequest ||
       state.haveOldestMedia !== haveOldestMedia ||
       state.haveOldestAudio !== haveOldestAudio ||
       state.haveOldestLink !== haveOldestLink ||
@@ -741,6 +876,7 @@ export function reducer(
     ) {
       return {
         ...state,
+        loadRequest,
         haveOldestMedia,
         haveOldestAudio,
         haveOldestLink,
@@ -758,6 +894,10 @@ export function reducer(
   if (action.type === MESSAGE_DELETED) {
     return {
       ...state,
+      loadRequest: invalidateLinkLoad(
+        state.loadRequest,
+        action.payload.conversationId
+      ),
       media: state.media.filter(item => item.message.id !== action.payload.id),
       audio: state.audio.filter(item => item.message.id !== action.payload.id),
       links: state.links.filter(item => item.message.id !== action.payload.id),

@@ -708,6 +708,7 @@ export type LinkPreviewMediaItemDBType = Readonly<{
   type: 'link';
   preview: LinkPreviewType;
   message: MediaItemMessageType;
+  isTextOnly?: true;
 }>;
 
 export type ContactMediaItemDBType = Readonly<{
