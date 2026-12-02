@@ -31,7 +31,7 @@ describe('state/ducks/audioRecorder', () => {
       .resolves(undefined);
     resumeStub = sandbox.stub(AudioRecorder.prototype, 'resume').resolves(true);
     state = rootReducer(undefined, noopAction('audioRecorder test'));
-    dispatch = action => {
+    dispatch = <A>(action: A): A => {
       state = rootReducer(state, action as never);
       return action;
     };

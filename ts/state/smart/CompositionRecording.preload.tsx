@@ -9,7 +9,10 @@ import { useComposerActions } from '../ducks/composer.preload.ts';
 import { useToastActions } from '../ducks/toast.dom.ts';
 import { getSelectedConversationId } from '../selectors/nav.std.ts';
 import { getIntl } from '../selectors/user.std.ts';
-import { getRecordingPeaks } from '../selectors/audioRecorder.std.ts';
+import {
+  getRecordingPeaks,
+  getRecordingState,
+} from '../selectors/audioRecorder.std.ts';
 import { RecordingState } from '../../types/AudioRecorder.std.ts';
 
 export const SmartCompositionRecording = memo(
@@ -24,9 +27,7 @@ export const SmartCompositionRecording = memo(
       resumeRecording,
     } = useAudioRecorderActions();
     const peaks = useSelector(getRecordingPeaks);
-    const isPaused = useSelector(
-      state => state.audioRecorder.recordingState === RecordingState.Paused
-    );
+    const isPaused = useSelector(getRecordingState) === RecordingState.Paused;
 
     const { sendMultiMediaMessage, saveDraftRecordingIfNeeded: saveDraft } =
       useComposerActions();
