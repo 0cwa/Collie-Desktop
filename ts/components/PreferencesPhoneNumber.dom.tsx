@@ -132,11 +132,23 @@ export function PreferencesPhoneNumber({
             ? 'icu:Preferences__pnp__sharing--title'
             : 'icu:Preferences__pnp__discoverability--title'
         )}
-        description={i18n(
-          confirmPnpEveryone === 'sharing'
-            ? 'icu:Preferences__pnp__sharing--description--everyone'
-            : 'icu:Preferences__pnp__discoverability--description--everyone'
-        )}
+        description={
+          confirmPnpEveryone === 'sharing' ? (
+            <>
+              {i18n('icu:Preferences__pnp__sharing--description--everyone')}
+              {whoCanFindMe === PhoneNumberDiscoverability.NotDiscoverable && (
+                <>
+                  {' '}
+                  {i18n(
+                    'icu:Preferences__pnp__discoverability--description--everyone'
+                  )}
+                </>
+              )}
+            </>
+          ) : (
+            i18n('icu:Preferences__pnp__discoverability--description--everyone')
+          )
+        }
       >
         <AxoConfirmDialog.Cancel />
         <AxoConfirmDialog.Action

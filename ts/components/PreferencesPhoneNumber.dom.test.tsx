@@ -14,16 +14,24 @@ const i18n = setupI18n('en', messages);
 
 describe('phone number privacy confirmations', () => {
   test.each([
-    { setting: 'sharing', index: 0, sharingCalls: 1, discoverabilityCalls: 0 },
+    {
+      setting: 'sharing',
+      index: 0,
+      sharingCalls: 1,
+      discoverabilityCalls: 0,
+      expectedCopy:
+        /Your phone number will be visible.*Anyone who has your phone number/,
+    },
     {
       setting: 'discoverability',
       index: 1,
       sharingCalls: 0,
       discoverabilityCalls: 1,
+      expectedCopy: /Anyone who has your phone number/,
     },
   ])(
     '$setting: cancel restores focus and confirm writes once',
-    async ({ index, sharingCalls, discoverabilityCalls }) => {
+    async ({ index, sharingCalls, discoverabilityCalls, expectedCopy }) => {
       const onWhoCanSeeMeChange =
         vi.fn<(value: PhoneNumberSharingMode) => void>();
       const onWhoCanFindMeChange =
@@ -42,6 +50,9 @@ describe('phone number privacy confirmations', () => {
       const nobody = page.getByRole('radio', { name: 'Nobody' }).nth(index);
       await everyone.click();
       await expect.element(page.getByRole('alertdialog')).toBeVisible();
+      await expect
+        .element(page.getByRole('alertdialog'))
+        .toHaveTextContent(expectedCopy);
       await expect.element(nobody).toBeChecked();
       expect(onWhoCanSeeMeChange).not.toHaveBeenCalled();
       expect(onWhoCanFindMeChange).not.toHaveBeenCalled();
