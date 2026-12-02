@@ -350,6 +350,21 @@ export function LeftPane({
   const hiddenBulkSelectionCount = Array.from(bulkSelectedIds).filter(
     id => !visibleConversationIds.has(id)
   ).length;
+  let bulkSelectionLabel: string | undefined;
+  if (bulkSelectionEnabled) {
+    const selected = i18n('icu:bulkConversationSelectionCount', {
+      count: bulkSelectedIds.size,
+    });
+    bulkSelectionLabel =
+      hiddenBulkSelectionCount === 0
+        ? selected
+        : i18n('icu:bulkConversationSelectionWithHiddenCount', {
+            selected,
+            hidden: i18n('icu:bulkConversationHiddenCount', {
+              count: hiddenBulkSelectionCount,
+            }),
+          });
+  }
   // Changing views invalidates IDs from the previous Inbox/Archived list.
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
@@ -1078,12 +1093,7 @@ export function LeftPane({
             </button>
             {bulkSelectionEnabled && (
               <>
-                <span aria-live="polite">
-                  {i18n('icu:bulkConversationSelectionCount', {
-                    count: bulkSelectedIds.size,
-                    hidden: hiddenBulkSelectionCount,
-                  })}
-                </span>
+                <span aria-live="polite">{bulkSelectionLabel}</span>
                 <button
                   type="button"
                   disabled={bulkSelectedIds.size === 0}
