@@ -213,6 +213,7 @@ const reactionJobDataSchema = z.object({
   type: z.literal(conversationQueueJobEnum.enum.Reaction),
   conversationId: z.string(),
   messageId: z.string(),
+  reactionTimestamp: z.number().optional(),
   // Note: recipients are baked into the message itself
   revision: z.number().optional(),
 });

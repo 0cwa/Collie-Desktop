@@ -16,6 +16,8 @@ import type {
 } from '../conversationJobQueue.preload.ts';
 import { isConversationUnregistered } from '../../util/isConversationUnregistered.std.ts';
 import {
+  GroupAdmissionSendError,
+  isGroupAdmissionSendError,
   NoSenderKeyError,
   OutgoingIdentityKeyError,
   UnregisteredUserError,
@@ -87,15 +89,17 @@ export async function sendSenderKeyDistribution(
 
   try {
     await conversation.queueJob('sendSenderKeyDistribution', async () => {
-      if (isGroupRepairHeld(groupId, serviceId, timestamp, distributionId)) {
-        return;
-      }
+      const beforeSend = () => {
+        if (isGroupRepairHeld(groupId, serviceId, timestamp, distributionId)) {
+          throw new GroupAdmissionSendError();
+        }
+      };
+      beforeSend();
       const sendOptions = await getSendOptions(conversation.attributes, {
+        beforeSend,
         groupId,
       });
-      if (isGroupRepairHeld(groupId, serviceId, timestamp, distributionId)) {
-        return;
-      }
+      beforeSend();
       await handleMessageSend(
         messaging.sendSenderKeyDistributionMessage(
           {
@@ -111,6 +115,9 @@ export async function sendSenderKeyDistribution(
       );
     });
   } catch (error: unknown) {
+    if (isGroupAdmissionSendError(error)) {
+      return;
+    }
     if (
       error instanceof NoSenderKeyError ||
       error instanceof OutgoingIdentityKeyError ||

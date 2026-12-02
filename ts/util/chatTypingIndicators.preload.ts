@@ -9,6 +9,7 @@ import {
   updateChatPrivacyOverride,
 } from './chatPrivacyPolicy.std.ts';
 import { getTypingIndicatorSetting } from './Settings.preload.ts';
+import { getGroupSendApproval } from './groupSendAdmission.preload.ts';
 
 export function getChatTypingPolicy(
   conversationId: string
@@ -32,10 +33,15 @@ export function getChatTypingSendToken(
   if (!resolveChatPrivacyPolicy(override, getTypingIndicatorSetting()).send) {
     return undefined;
   }
+  const approval = getGroupSendApproval(conversationId);
+  if (approval === false) {
+    return undefined;
+  }
   const globalGeneration = override?.custom
     ? 'custom'
     : itemStorage.getTypingIndicatorGeneration();
-  return `${override?.sendGeneration ?? 0}:${globalGeneration}`;
+  const token = `${override?.sendGeneration ?? 0}:${globalGeneration}`;
+  return approval ? `${token}:${approval}` : token;
 }
 
 export async function setChatTypingPolicy(

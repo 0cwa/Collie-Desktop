@@ -12,6 +12,7 @@ import { incrementMessageCounter } from '../../util/incrementMessageCounter.prel
 import { ourProfileKeyService } from '../../services/ourProfileKey.std.ts';
 import { send, sendSyncMessageOnly } from '../../messages/send.preload.ts';
 import { handleMultipleSendErrors } from './handleMultipleSendErrors.std.ts';
+import { isGroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { getMessageById } from '../../messages/getMessageById.preload.ts';
 import {
   isSent,
@@ -38,6 +39,7 @@ import {
 export async function sendPollVote(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -67,6 +69,7 @@ export async function sendPollVote(
   let pendingVote: MessagePollVoteType | undefined;
 
   try {
+    beforeGroupSend?.();
     const pollMessageConversation = window.ConversationController.get(
       pollMessage.get('conversationId')
     );
@@ -199,6 +202,7 @@ export async function sendPollVote(
       });
 
       await sendSyncMessageOnly(ephemeral, {
+        beforeSend: beforeGroupSend,
         dataMessage,
         saveErrors,
         targetTimestamp: currentTimestamp,
@@ -293,7 +297,11 @@ export async function sendPollVote(
               throw new Error('sendPollVote was aborted');
             }
 
-            const sendOptions = await getSendOptions(conversation.attributes);
+            const sendOptions = await getSendOptions(conversation.attributes, {
+              beforeSend:
+                beforeGroupSend &&
+                (() => beforeGroupSend(recipientServiceIdsWithoutMe)),
+            });
             return sendContentMessageToGroup({
               contentHint: ContentHint.Resendable,
               contentMessage,
@@ -310,6 +318,7 @@ export async function sendPollVote(
       }
 
       const messageSendPromise = send(ephemeral, {
+        beforeSend: beforeGroupSend,
         promise: handleMessageSend(promise, {
           messageIds: [pollMessageId],
           sendType: 'pollVote',
@@ -366,6 +375,13 @@ export async function sendPollVote(
       throw new Error('poll vote did not fully send');
     }
   } catch (thrownError: unknown) {
+    if (
+      isGroupAdmissionSendError(thrownError) ||
+      isGroupAdmissionSendError(originalError)
+    ) {
+      setMessagePollVoteFailed(pollMessage, pendingVote);
+      return;
+    }
     await handleMultipleSendErrors({
       errors: [thrownError, ...sendErrors],
       isFinalAttempt,

@@ -28,6 +28,7 @@ import { findAndFormatContact } from '../../util/findAndFormatContact.preload.ts
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { isAciString } from '../../util/isAciString.std.ts';
 import { handleMultipleSendErrors } from './handleMultipleSendErrors.std.ts';
+import { isGroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { incrementMessageCounter } from '../../util/incrementMessageCounter.preload.ts';
 import { generateMessageId } from '../../util/generateMessageId.node.ts';
 
@@ -47,6 +48,7 @@ const { isNumber } = lodash;
 export async function sendReaction(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -55,7 +57,7 @@ export async function sendReaction(
   }: ConversationQueueJobBundle,
   data: ReactionJobData
 ): Promise<void> {
-  const { messageId, revision } = data;
+  const { messageId, reactionTimestamp, revision } = data;
   const ourAci = itemStorage.user.getCheckedAci();
 
   await window.ConversationController.load();
@@ -110,6 +112,7 @@ export async function sendReaction(
   let originalError: Error | undefined;
 
   try {
+    beforeGroupSend?.();
     const messageConversation = window.ConversationController.get(
       message.get('conversationId')
     );
@@ -217,6 +220,7 @@ export async function sendReaction(
         timestamp: pendingReaction.timestamp,
       });
       await sendSyncMessageOnly(ephemeralMessageForReactionSend, {
+        beforeSend: beforeGroupSend,
         dataMessage,
         saveErrors,
         targetTimestamp: pendingReaction.timestamp,
@@ -271,7 +275,11 @@ export async function sendReaction(
             if (isNumber(revision)) {
               groupV2Info.revision = revision;
             }
-            const sendOptions = await getSendOptions(conversation.attributes);
+            const sendOptions = await getSendOptions(conversation.attributes, {
+              beforeSend:
+                beforeGroupSend &&
+                (() => beforeGroupSend(recipientServiceIdsWithoutMe)),
+            });
             return sendToGroup({
               abortSignal,
               contentHint: ContentHint.Resendable,
@@ -293,6 +301,7 @@ export async function sendReaction(
       }
 
       await send(ephemeralMessageForReactionSend, {
+        beforeSend: beforeGroupSend,
         promise: handleMessageSend(promise, {
           messageIds: [messageId],
           sendType: 'reaction',
@@ -357,6 +366,15 @@ export async function sendReaction(
       throw new Error('reaction did not fully send');
     }
   } catch (thrownError: unknown) {
+    if (
+      isGroupAdmissionSendError(thrownError) ||
+      isGroupAdmissionSendError(originalError)
+    ) {
+      if (reactionTimestamp === pendingReaction.timestamp) {
+        markReactionFailed(message, pendingReaction);
+      }
+      return;
+    }
     await handleMultipleSendErrors({
       errors: [thrownError, ...sendErrors],
       isFinalAttempt,
