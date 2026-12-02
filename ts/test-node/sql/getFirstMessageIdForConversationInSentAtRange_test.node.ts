@@ -18,9 +18,7 @@ describe('sql/getFirstMessageIdForConversationInSentAtRange', () => {
     db = createDB();
     const latestVersion = SCHEMA_VERSIONS.at(-1)?.version;
     assert.isNumber(latestVersion, 'latest SQL schema version is available');
-    updateToVersion(db, latestVersion, {
-      userDataPath: '/home/x/agent-scratch/Collie-Desktop/jump-to-date',
-    });
+    updateToVersion(db, latestVersion);
   });
 
   afterEach(() => {
