@@ -125,6 +125,14 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
     await expect
       .poll(async () => (await getAdmission(group.id))?.kind)
       .toBe('held');
+    await page.getByRole('button', { name: 'More Info', exact: true }).click();
+    await expect(
+      page.getByRole('menuitem', { name: 'Block', exact: true })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('menuitem', { name: 'Accept', exact: true })
+    ).toHaveCount(0);
+    await page.keyboard.press('Escape');
     await acceptConversation(page);
     await waitForEnabledComposer(page);
     await expect

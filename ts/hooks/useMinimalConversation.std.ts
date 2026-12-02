@@ -27,6 +27,7 @@ export type MinimalConversation = Satisfies<
     | 'canChangeTimer'
     | 'color'
     | 'expireTimer'
+    | 'groupAdmissionReviewId'
     | 'groupVersion'
     | 'hasAvatar'
     | 'id'
@@ -62,6 +63,7 @@ export function useMinimalConversation(
     canChangeTimer,
     color,
     expireTimer,
+    groupAdmissionReviewId,
     groupVersion,
     hasAvatar,
     id,
@@ -94,6 +96,7 @@ export function useMinimalConversation(
       canChangeTimer,
       color,
       expireTimer,
+      groupAdmissionReviewId,
       groupVersion,
       hasAvatar,
       id,
@@ -123,6 +126,7 @@ export function useMinimalConversation(
     canChangeTimer,
     color,
     expireTimer,
+    groupAdmissionReviewId,
     groupVersion,
     hasAvatar,
     id,
