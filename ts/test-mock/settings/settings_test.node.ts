@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { expect } from 'playwright/test';
+import { format as formatPhoneNumber } from '../../types/PhoneNumber.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
@@ -72,6 +73,18 @@ describe('settings', function (this: Mocha.Suite) {
       throw new Error('Expected the synthetic account to have a phone number');
     }
     const phoneNumberDigits = phoneNumber.replace(/\D/g, '');
+    const expectedProfilePhoneNumber = formatPhoneNumber(phoneNumber, {
+      ourRegionCode: 'US',
+    });
+    const expectedProfilePhoneNumberDigits = expectedProfilePhoneNumber.replace(
+      /\D/g,
+      ''
+    );
+    const expectedGeneralPhoneNumber = formatPhoneNumber(phoneNumber, {});
+    const expectedGeneralPhoneNumberDigits = expectedGeneralPhoneNumber.replace(
+      /\D/g,
+      ''
+    );
 
     await window.locator('.NavTabs__ItemIcon--Settings').click();
     await window.getByRole('heading', { name: 'Settings' }).waitFor();
@@ -81,19 +94,33 @@ describe('settings', function (this: Mocha.Suite) {
     expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
       phoneNumberDigits
     );
+    expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
+      expectedProfilePhoneNumberDigits
+    );
     expect(
       (await profileNumber.evaluate(element => element.outerHTML)).replace(
         /\D/g,
         ''
       )
     ).not.toContain(phoneNumberDigits);
+    expect(
+      (await profileNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(expectedProfilePhoneNumberDigits);
 
     const showPhoneNumber = profileNumber.getByRole('button', {
       name: 'Show phone number',
     });
     await showPhoneNumber.focus();
     await window.keyboard.press('Enter');
-    expect((await profileNumber.innerText()).replace(/\D/g, '')).toContain(
+    const revealedProfilePhoneNumber = await profileNumber.innerText();
+    expect(revealedProfilePhoneNumber).toContain(expectedProfilePhoneNumber);
+    expect(revealedProfilePhoneNumber.replace(/\D/g, '')).toContain(
+      expectedProfilePhoneNumberDigits
+    );
+    expect(revealedProfilePhoneNumber.replace(/\D/g, '')).not.toContain(
       phoneNumberDigits
     );
 
@@ -105,6 +132,9 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(profileNumber).toContainText('••••••••');
     expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
       phoneNumberDigits
+    );
+    expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
+      expectedProfilePhoneNumberDigits
     );
 
     await profileNumber
@@ -120,13 +150,30 @@ describe('settings', function (this: Mocha.Suite) {
       name: 'Phone Number',
     });
     await expect(generalPhoneNumber).toContainText('••••••••');
+    expect(
+      (await generalPhoneNumber.innerText()).replace(/\D/g, '')
+    ).not.toContain(expectedGeneralPhoneNumberDigits);
+    expect(
+      (await generalPhoneNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(phoneNumberDigits);
+    expect(
+      (await generalPhoneNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(expectedGeneralPhoneNumberDigits);
 
     const showGeneralPhoneNumber = generalPhoneNumber.getByRole('button', {
       name: 'Show phone number',
     });
     await showGeneralPhoneNumber.focus();
     await window.keyboard.press('Enter');
-    expect((await generalPhoneNumber.innerText()).replace(/\D/g, '')).toContain(
+    const revealedGeneralPhoneNumber = await generalPhoneNumber.innerText();
+    expect(revealedGeneralPhoneNumber).toContain(expectedGeneralPhoneNumber);
+    expect(revealedGeneralPhoneNumber.replace(/\D/g, '')).toContain(
       phoneNumberDigits
     );
 
