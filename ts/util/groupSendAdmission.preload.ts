@@ -23,6 +23,16 @@ export function getGroupSendApproval(
   return approval ? getGroupApprovalId(approval) : approval;
 }
 
+export function isGroupSendApprovalCurrent(
+  groupId: string,
+  capturedApproval: GroupSendApproval
+): boolean {
+  return (
+    capturedApproval !== false &&
+    capturedApproval === getGroupSendApproval(groupId)
+  );
+}
+
 export function getGroupSendGuard(
   conversation: ConversationModel,
   capturedApproval: GroupSendApproval

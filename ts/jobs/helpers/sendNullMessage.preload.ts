@@ -22,6 +22,8 @@ import type {
 import type { SessionResetsType } from '../../textsecure/Types.d.ts';
 import { isConversationUnregistered } from '../../util/isConversationUnregistered.std.ts';
 import {
+  GroupAdmissionSendError,
+  isGroupAdmissionSendError,
   OutgoingIdentityKeyError,
   UnregisteredUserError,
 } from '../../textsecure/Errors.std.ts';
@@ -29,6 +31,11 @@ import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { sendToGroup } from '../../util/sendToGroup.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { strictAssert } from '../../util/assert.std.ts';
+import {
+  isGroupAdmissionEnabled,
+  isGroupRepairHeld,
+} from '../../util/groupAdmission.preload.ts';
+import { isGroupSendApprovalCurrent } from '../../util/groupSendAdmission.preload.ts';
 
 async function clearResetsTracking(idForTracking: string | undefined) {
   if (!idForTracking) {
@@ -46,6 +53,8 @@ async function clearResetsTracking(idForTracking: string | undefined) {
 export async function sendNullMessage(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
+    groupSendApproval,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -55,7 +64,7 @@ export async function sendNullMessage(
   }: ConversationQueueJobBundle,
   data: NullMessageJobData
 ): Promise<void> {
-  const { idForTracking } = data;
+  const { idForTracking, repairGroupId, repairTimestamp } = data;
 
   if (!shouldContinue) {
     log.info('Ran out of time. Giving up on sending null message');
@@ -69,11 +78,29 @@ export async function sendNullMessage(
 
   const contentHint = ContentHint.Resendable;
   const sendType = 'nullMessage';
+  const beforeRepair = repairGroupId
+    ? () => {
+        if (groupSendApproval === undefined && !isGroupAdmissionEnabled()) {
+          return;
+        }
+        const serviceId = conversation.getServiceId();
+        if (
+          !serviceId ||
+          repairTimestamp == null ||
+          !isGroupSendApprovalCurrent(repairGroupId, groupSendApproval) ||
+          isGroupRepairHeld(repairGroupId, serviceId, repairTimestamp)
+        ) {
+          throw new GroupAdmissionSendError();
+        }
+      }
+    : undefined;
 
   // Note: we will send to blocked users, to those still in message request state, etc.
   //   Any needed blocking should still apply once the decryption error is fixed.
 
   try {
+    beforeGroupSend?.();
+    beforeRepair?.();
     const proto = MessageSender.getNullMessage();
     if (isDirectConversation(conversation.attributes)) {
       if (isConversationUnregistered(conversation.attributes)) {
@@ -94,7 +121,9 @@ export async function sendNullMessage(
       await conversation.queueJob(
         'conversationQueue/sendNullMessage/direct',
         async _abortSignal => {
-          const sendOptions = await getSendOptions(conversation.attributes);
+          const sendOptions = await getSendOptions(conversation.attributes, {
+            beforeSend: beforeRepair,
+          });
 
           return handleMessageSend(
             messaging.sendIndividualProto({
@@ -120,7 +149,10 @@ export async function sendNullMessage(
       await conversation.queueJob(
         'conversationQueue/sendNullMessage/group',
         async abortSignal => {
-          const sendOptions = await getSendOptions(conversation.attributes);
+          const sendOptions = await getSendOptions(conversation.attributes, {
+            beforeSend:
+              beforeGroupSend && (() => beforeGroupSend(groupV2Info.members)),
+          });
           return sendToGroup({
             abortSignal,
             contentHint: ContentHint.Resendable,
@@ -152,6 +184,9 @@ export async function sendNullMessage(
       );
     }
   } catch (error: unknown) {
+    if (isGroupAdmissionSendError(error) && repairGroupId) {
+      return;
+    }
     if (
       error instanceof OutgoingIdentityKeyError ||
       error instanceof UnregisteredUserError

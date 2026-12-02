@@ -25,6 +25,7 @@ import {
   handleMultipleSendErrors,
   maybeExpandErrors,
 } from './handleMultipleSendErrors.std.ts';
+import { isGroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { getRecipients } from '../../util/getRecipients.dom.ts';
 import type { MessageModel } from '../../models/messages.preload.ts';
 import type { LoggerType } from '../../types/Logging.std.ts';
@@ -43,6 +44,7 @@ const { isNumber } = lodash;
 export async function sendPollTerminate(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -84,6 +86,7 @@ export async function sendPollTerminate(
   const expireTimer = conversation.get('expireTimer');
 
   try {
+    beforeGroupSend?.();
     const isGroupV2Conversation = isGroupV2(conversation.attributes);
     const shouldSendSyncOnly =
       (isDirectConversation(conversation.attributes) &&
@@ -125,7 +128,9 @@ export async function sendPollTerminate(
         },
       });
 
-      const sendOptions = await getSendOptions(conversation.attributes);
+      const sendOptions = await getSendOptions(conversation.attributes, {
+        beforeSend: beforeGroupSend,
+      });
       await handleMessageSend(
         messaging.sendSyncMessage({
           encodedDataMessage: Proto.DataMessage.encode(dataMessage),
@@ -253,11 +258,18 @@ export async function sendPollTerminate(
           }
 
           await wrapWithSyncMessageSend({
+            beforeSend: beforeGroupSend,
             conversation,
             logId,
             messageIds: [pollMessageId],
             send: async () => {
-              const sendOptions = await getSendOptions(conversation.attributes);
+              const sendOptions = await getSendOptions(
+                conversation.attributes,
+                {
+                  beforeSend:
+                    beforeGroupSend && (() => beforeGroupSend(recipients)),
+                }
+              );
               return sendContentMessageToGroup({
                 contentHint: ContentHint.Resendable,
                 contentMessage,
@@ -280,6 +292,10 @@ export async function sendPollTerminate(
       );
     }
   } catch (error: unknown) {
+    if (isGroupAdmissionSendError(error)) {
+      await markTerminateFailed(pollMessage, jobLog);
+      return;
+    }
     const errors = maybeExpandErrors(error);
     await handleMultipleSendErrors({
       errors,

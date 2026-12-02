@@ -11,10 +11,13 @@ import type { ConversationAttributesType } from '../../model-types.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { DataReader } from '../../sql/Client.preload.ts';
+import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
+import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
+import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
   beginGroupAdmissionUpdate,
   canReplaySavedGroupMessage,
@@ -186,25 +189,34 @@ describe('group admission durability and replay', () => {
     assert.isTrue(canReplaySavedGroupMessage(replay));
     assert.isFalse(canReplaySavedGroupMessage({ ...replay, timestamp: 100 }));
 
-    const job = await beginGroupAdmissionUpdate(group);
-    try {
-      assert.isFalse(canReplaySavedGroupMessage(replay));
-      const direct = sandbox.createStubInstance(ConversationModel);
-      Object.defineProperty(direct, 'attributes', {
-        value: {
-          id: 'group-admission-recipient',
-          type: 'private',
-          serviceId: recipient,
-        },
-      });
-      direct.getServiceId.returns(recipient);
-      direct.queueJob.callsFake(async (_name, callback) =>
-        callback(new AbortController().signal)
-      );
-      const messaging = sandbox.createStubInstance(MessageSender);
-      await sendSavedProto(
+    const getCertificate = sandbox
+      .stub(senderCertificateService, 'get')
+      .resolves();
+    sandbox
+      .stub(window.ConversationController, 'getOurConversation')
+      .returns(undefined);
+    const direct = sandbox.createStubInstance(ConversationModel);
+    Object.defineProperty(direct, 'attributes', {
+      value: {
+        id: 'group-admission-recipient',
+        type: 'private',
+        serviceId: recipient,
+      },
+    });
+    direct.getServiceId.returns(recipient);
+    direct.queueJob.callsFake(async (_name, callback) =>
+      callback(new AbortController().signal)
+    );
+    const messaging = sandbox.createStubInstance(MessageSender);
+    messaging.sendMessageProtoAndWait.resolves({
+      dataMessage: undefined,
+      editMessage: undefined,
+    });
+    const send = () =>
+      sendSavedProto(
         direct,
         {
+          groupSendApproval: '100',
           isFinalAttempt: true,
           messaging,
           shouldContinue: true,
@@ -222,8 +234,42 @@ describe('group admission durability and replay', () => {
           urgent: false,
         }
       );
-      sinon.assert.calledOnce(direct.queueJob);
-      sinon.assert.notCalled(messaging.sendMessageProtoAndWait);
+    await send();
+    sinon.assert.calledOnce(messaging.sendMessageProtoAndWait);
+    const { options } = messaging.sendMessageProtoAndWait.firstCall.args[0];
+    assert.isDefined(options?.beforeSend);
+    assert.doesNotThrow(options.beforeSend);
+
+    const started = explodePromise<void>();
+    const certificate = explodePromise<undefined>();
+    getCertificate.callsFake(() => {
+      started.resolve();
+      return certificate.promise;
+    });
+    const queued = send();
+    await started.promise;
+    const job = await beginGroupAdmissionUpdate(group);
+    try {
+      assert.isFalse(canReplaySavedGroupMessage(replay));
+      assert.throws(options.beforeSend, GroupAdmissionSendError);
+      job?.finish();
+      await itemStorage.putGroupAdmission({
+        ownerAci,
+        mode: 'contacts',
+        groups: {
+          [groupId]: {
+            kind: 'admitted',
+            approval: { ...admitted.approval, id: 'a-new-grant' },
+          },
+        },
+      });
+      assert.isTrue(canReplaySavedGroupMessage(replay));
+      certificate.resolve(undefined);
+      await queued;
+      assert.throws(options.beforeSend, GroupAdmissionSendError);
+      await send();
+      sinon.assert.calledThrice(direct.queueJob);
+      sinon.assert.calledOnce(messaging.sendMessageProtoAndWait);
     } finally {
       job?.finish();
     }

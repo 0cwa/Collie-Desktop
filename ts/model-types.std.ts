@@ -132,6 +132,7 @@ export type MessageReactionType = {
   fromId: string;
   targetTimestamp: number;
   timestamp: number;
+  localSendId?: string;
   isSentByConversationId?: Record<string, boolean>;
 };
 

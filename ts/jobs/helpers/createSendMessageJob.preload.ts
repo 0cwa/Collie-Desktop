@@ -57,6 +57,8 @@ export function createSendMessageJob<Data>(
       return;
     }
 
+    job.beforeGroupSend?.();
+
     const {
       allRecipientServiceIds,
       recipientServiceIdsWithoutMe,
@@ -106,6 +108,7 @@ export function createSendMessageJob<Data>(
             const sendOptions = await getSendOptions(
               ourConversation.attributes,
               {
+                beforeSend: job.beforeGroupSend,
                 syncMessage: true,
               }
             );
@@ -176,13 +179,18 @@ export function createSendMessageJob<Data>(
         await conversation.queueJob(
           `conversationQueue/${sendName}/group`,
           async abortSignal => {
-            const sendOptions = await getSendOptions(conversation.attributes);
+            const sendOptions = await getSendOptions(conversation.attributes, {
+              beforeSend:
+                job.beforeGroupSend &&
+                (() => job.beforeGroupSend?.(recipientServiceIdsWithoutMe)),
+            });
             const groupV2Info = conversation.getGroupV2Info({
               members: recipientServiceIdsWithoutMe,
             });
             strictAssert(groupV2Info, 'Missing groupV2Info');
 
             return wrapWithSyncMessageSend({
+              beforeSend: job.beforeGroupSend,
               conversation,
               logId,
               messageIds: messageId != null ? [messageId] : [],

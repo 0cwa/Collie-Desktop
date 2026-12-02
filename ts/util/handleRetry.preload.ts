@@ -15,7 +15,15 @@ import { isProduction } from './version.std.ts';
 import { strictAssert } from './assert.std.ts';
 import { lightSessionResetQueue } from './lightSessionResetQueue.std.ts';
 import { isGroupV2 } from './whatTypeOfConversation.dom.ts';
-import { isGroupRepairHeld } from './groupAdmission.preload.ts';
+import {
+  getSavedGroupId,
+  isGroupRepairHeld,
+} from './groupAdmission.preload.ts';
+import {
+  getGroupSendApproval,
+  isGroupSendApprovalCurrent,
+  type GroupSendApproval,
+} from './groupSendAdmission.preload.ts';
 import { isOlderThan } from './timestamp.std.ts';
 import { parseIntOrThrow } from './parseIntOrThrow.std.ts';
 import * as RemoteConfig from '../RemoteConfig.std.ts';
@@ -137,6 +145,9 @@ export async function onRetryRequest(event: RetryRequestEvent): Promise<void> {
     sentAt,
   } = retryRequest;
   const logId = `${requesterAci}.${requesterDevice} ${sentAt}.${senderDevice}`;
+  const requestApproval = requestGroupId
+    ? getGroupSendApproval(requestGroupId)
+    : undefined;
 
   log.info(`onRetryRequest/${logId}: Starting...`);
 
@@ -197,7 +208,12 @@ export async function onRetryRequest(event: RetryRequestEvent): Promise<void> {
     log.info(
       `onRetryRequest/${logId}: Message is too old, refusing to send again.`
     );
-    await sendDistributionMessageOrNullMessage(logId, retryRequest, didArchive);
+    await sendDistributionMessageOrNullMessage(
+      logId,
+      retryRequest,
+      didArchive,
+      requestApproval
+    );
     confirm();
     return;
   }
@@ -210,7 +226,12 @@ export async function onRetryRequest(event: RetryRequestEvent): Promise<void> {
 
   if (!sentProto) {
     log.info(`onRetryRequest/${logId}: Did not find sent proto`);
-    await sendDistributionMessageOrNullMessage(logId, retryRequest, didArchive);
+    await sendDistributionMessageOrNullMessage(
+      logId,
+      retryRequest,
+      didArchive,
+      requestApproval
+    );
     confirm();
     return;
   }
@@ -218,10 +239,16 @@ export async function onRetryRequest(event: RetryRequestEvent): Promise<void> {
   log.info(`onRetryRequest/${logId}: Resending message`);
 
   const { contentHint, messageIds, proto, timestamp, urgent } = sentProto;
+  const decoded = Proto.Content.decode(proto);
+  const savedGroupId = getSavedGroupId(decoded);
+  const groupSendApproval =
+    !requestGroupId && savedGroupId
+      ? getGroupSendApproval(savedGroupId)
+      : requestApproval;
 
   // Only applies to sender key sends in groups. See below for story distribution lists.
   const addSenderKeyResult = await maybeAddSenderKeyDistributionMessage({
-    contentProto: Proto.Content.decode(proto),
+    contentProto: decoded,
     logId,
     messageIds,
     requestGroupId,
@@ -259,6 +286,7 @@ export async function onRetryRequest(event: RetryRequestEvent): Promise<void> {
     conversationId: recipientConversation.id,
     contentHint,
     groupId,
+    groupSendApproval,
     protoBase64: Bytes.toBase64(Proto.Content.encode(contentProto)),
     story,
     timestamp,
@@ -379,9 +407,10 @@ async function archiveSessionOnMatch({
 async function sendDistributionMessageOrNullMessage(
   logId: string,
   options: RetryRequestEventData,
-  didArchive: boolean
+  didArchive: boolean,
+  groupSendApproval: GroupSendApproval
 ): Promise<void> {
-  const { groupId, requesterAci } = options;
+  const { groupId, requesterAci, sentAt } = options;
   let sentDistributionMessage = false;
   log.info(`sendDistributionMessageOrNullMessage/${logId}: Starting...`);
 
@@ -391,6 +420,12 @@ async function sendDistributionMessageOrNullMessage(
   );
 
   if (groupId) {
+    if (
+      !isGroupSendApprovalCurrent(groupId, groupSendApproval) ||
+      isGroupRepairHeld(groupId, requesterAci, sentAt)
+    ) {
+      return;
+    }
     const group = window.ConversationController.get(groupId);
     const distributionId = group?.get('senderKeyInfo')?.distributionId;
 
@@ -410,6 +445,9 @@ async function sendDistributionMessageOrNullMessage(
           type: 'SenderKeyDistribution',
           conversationId: conversation.id,
           groupId,
+          distributionId,
+          originalTimestamp: sentAt,
+          groupSendApproval,
         });
         sentDistributionMessage = true;
       } catch (error) {
@@ -438,6 +476,11 @@ async function sendDistributionMessageOrNullMessage(
       await conversationJobQueue.add({
         type: 'NullMessage',
         conversationId: conversation.id,
+        ...(groupId && {
+          repairGroupId: groupId,
+          repairTimestamp: sentAt,
+          groupSendApproval,
+        }),
       });
     } catch (error) {
       log.error(

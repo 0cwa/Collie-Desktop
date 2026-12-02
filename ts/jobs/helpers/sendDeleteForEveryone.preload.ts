@@ -30,7 +30,10 @@ import { getMessageById } from '../../messages/getMessageById.preload.ts';
 import { isNotNil } from '../../util/isNotNil.std.ts';
 import type { CallbackResultType } from '../../textsecure/Types.d.ts';
 import type { MessageModel } from '../../models/messages.preload.ts';
-import { SendMessageProtoError } from '../../textsecure/Errors.std.ts';
+import {
+  isGroupAdmissionSendError,
+  SendMessageProtoError,
+} from '../../textsecure/Errors.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import type { LoggerType } from '../../types/Logging.std.ts';
 import type { ServiceIdString } from '../../types/ServiceId.std.ts';
@@ -47,6 +50,7 @@ const { isNumber } = lodash;
 export async function sendDeleteForEveryone(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -142,10 +146,12 @@ export async function sendDeleteForEveryone(
       }
 
       const sendOptions = await getSendOptions(conversation.attributes, {
+        beforeSend: beforeGroupSend && (() => beforeGroupSend(recipients)),
         story,
       });
 
       try {
+        beforeGroupSend?.();
         if (isMe(conversation.attributes)) {
           if (!window.ConversationController.doWeHaveOtherDevices()) {
             log.info(`${logId}: We have no other devices; not sending sync`);
@@ -227,6 +233,7 @@ export async function sendDeleteForEveryone(
           }
 
           await wrapWithSyncMessageSend({
+            beforeSend: beforeGroupSend,
             conversation,
             logId,
             messageIds,
@@ -255,6 +262,10 @@ export async function sendDeleteForEveryone(
           await updateMessageWithSuccessfulSends(message);
         }
       } catch (error: unknown) {
+        if (isGroupAdmissionSendError(error)) {
+          await updateMessageWithFailure(message, [error], log);
+          return;
+        }
         if (error instanceof SendMessageProtoError) {
           await updateMessageWithSuccessfulSends(message, error);
         }

@@ -451,7 +451,8 @@ export class SocketManager extends EventListener {
   // of node-fetch despite being API compatible.
   public async fetch(
     url: string,
-    init: RequestInit & { timeout?: number }
+    init: RequestInit & { timeout?: number },
+    beforeRequest?: () => void
   ): Promise<Response> {
     const headers = new Headers(init.headers);
 
@@ -481,6 +482,7 @@ export class SocketManager extends EventListener {
       throw new Error(`Unsupported body type: ${typeof body}`);
     }
 
+    beforeRequest?.();
     const { promise: abortPromise, reject } = explodePromise<Response>();
 
     const onAbort = () => reject(new Error('Aborted'));
