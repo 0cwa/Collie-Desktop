@@ -705,6 +705,8 @@ export function Preferences({
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
+    useState<SettingsLocation>();
   const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
   const [confirmStoriesOff, setConfirmStoriesOff] = useState(false);
   const [confirmContentProtection, setConfirmContentProtection] =
@@ -721,6 +723,18 @@ export function Preferences({
     useState<'backups' | 'reg-lock' | undefined>();
   const [isSignalPinDisablePending, setIsSignalPinDisablePending] =
     useState(false);
+
+  const phoneNumberRevealed = phoneNumberRevealedAt === settingsLocation;
+  if (phoneNumberRevealedAt !== undefined && !phoneNumberRevealed) {
+    // Forget the reveal before rendering a different settings location.
+    setPhoneNumberRevealedAt(undefined);
+  }
+
+  const togglePhoneNumber = () => {
+    setPhoneNumberRevealedAt(revealedAt =>
+      revealedAt === settingsLocation ? undefined : settingsLocation
+    );
+  };
 
   const handleDisableSignalPin = useCallback(async () => {
     if (isSignalPinDisablePending) {
@@ -915,7 +929,25 @@ export function Preferences({
           {phoneNumber && (
             <AxoTextItem.Root
               label={i18n('icu:Preferences--phone-number')}
-              value={phoneNumber}
+              value={phoneNumberRevealed ? phoneNumber : '••••••••'}
+              trailing={
+                <button
+                  type="button"
+                  className="Preferences__phone-number-toggle"
+                  aria-label={i18n(
+                    phoneNumberRevealed
+                      ? 'icu:Preferences--hide-phone-number'
+                      : 'icu:Preferences--show-phone-number'
+                  )}
+                  onClick={togglePhoneNumber}
+                >
+                  {i18n(
+                    phoneNumberRevealed
+                      ? 'icu:Preferences--hide-phone-number'
+                      : 'icu:Preferences--show-phone-number'
+                  )}
+                </button>
+              }
             />
           )}
           <AxoTextItem.Root
@@ -2555,7 +2587,25 @@ export function Preferences({
                   </div>
                   {me.phoneNumber && (
                     <div className="Preferences__profile-chip__number">
-                      {me.phoneNumber}
+                      <span>
+                        {phoneNumberRevealed ? me.phoneNumber : '••••••••'}
+                      </span>
+                      <button
+                        type="button"
+                        className="Preferences__phone-number-toggle"
+                        aria-label={i18n(
+                          phoneNumberRevealed
+                            ? 'icu:Preferences--hide-phone-number'
+                            : 'icu:Preferences--show-phone-number'
+                        )}
+                        onClick={togglePhoneNumber}
+                      >
+                        {i18n(
+                          phoneNumberRevealed
+                            ? 'icu:Preferences--hide-phone-number'
+                            : 'icu:Preferences--show-phone-number'
+                        )}
+                      </button>
                     </div>
                   )}
                   {me.username && (
