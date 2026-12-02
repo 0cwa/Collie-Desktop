@@ -1023,6 +1023,17 @@ type ReadableInterface = {
     storyId?: string;
     includeStoryReplies: boolean;
   }) => ConversationMetricsType;
+  getConversationHistoryScrubberMetrics: (options: {
+    conversationId: string;
+    includeStoryReplies: boolean;
+  }) =>
+    | { count: number; oldestSentAt: number; newestSentAt: number }
+    | undefined;
+  getMessageIdNearestToSentAt: (options: {
+    conversationId: string;
+    includeStoryReplies: boolean;
+    sentAt: number;
+  }) => string | undefined;
   // getConversationRangeCenteredOnMessage is JSON on server, full message on client
   getConversationMessageStats: (options: {
     conversationId: string;

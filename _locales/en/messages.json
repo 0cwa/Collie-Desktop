@@ -623,6 +623,10 @@
     "messageformat": "Archive",
     "description": "Shown in menu for conversation, and moves conversation out of main conversation list"
   },
+  "icu:conversationsArchived": {
+    "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
+    "description": "Shown after archiving multiple conversations"
+  },
   "icu:markUnread": {
     "messageformat": "Mark as unread",
     "description": "Shown in menu for conversation, and marks conversation as unread"
@@ -702,6 +706,22 @@
   "icu:moveConversationToInbox": {
     "messageformat": "Unarchive",
     "description": "Undoes Archive Conversation action, and moves archived conversation back to the main conversation list"
+  },
+  "icu:selectConversations": {
+    "messageformat": "Select chats",
+    "description": "Button that enters conversation selection mode"
+  },
+  "icu:bulkConversationSelectionCount": {
+    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}{hidden, plural, =0 {} other {; # hidden by filters}}",
+    "description": "Shows how many chats are selected for a bulk action and how many are hidden by filters"
+  },
+  "icu:selectConversation": {
+    "messageformat": "Select conversation {name}",
+    "description": "Accessible label for an unchecked conversation in bulk selection mode"
+  },
+  "icu:deselectConversation": {
+    "messageformat": "Deselect conversation {name}",
+    "description": "Accessible label for a checked conversation in bulk selection mode"
   },
   "icu:pinConversation": {
     "messageformat": "Pin chat",
@@ -5050,6 +5070,10 @@
     "messageformat": "The only official chat from Signal.",
     "description": "Description text at the bottom of the official Signal conversation"
   },
+  "icu:Timeline__historyScrubber--label": {
+    "messageformat": "Conversation history",
+    "description": "Timeline > History scrubber > Accessibility label"
+  },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Keep up to date with news and release notes.",
     "description": "Text explaining the purpose of the Signal official conversation"
@@ -8780,6 +8804,14 @@
     "messageformat": "Retrieve link previews directly from websites for messages you send.",
     "description": "Description for the generate link previews setting"
   },
+  "icu:Preferences__web-link-preview-images--title": {
+    "messageformat": "Include website thumbnails",
+    "description": "Title for the setting that includes images in outgoing website link previews"
+  },
+  "icu:Preferences__web-link-preview-images--description": {
+    "messageformat": "Download thumbnails for website previews you send. Turn off to keep previews text only.",
+    "description": "Description for the setting that includes images in outgoing website link previews"
+  },
   "icu:Preferences__address-book-photos--title": {
     "messageformat": "Use address book photos",
     "description": "Title for the generate link previews setting"
@@ -11473,6 +11505,10 @@
   "icu:ContextMenu--button": {
     "messageformat": "Context menu",
     "description": "(Deleted 2026/10/28) Default aria-label for the context menu buttons"
+  },
+  "icu:EditUsernameModalBody__generate-nickname": {
+    "messageformat": "Generate nickname",
+    "description": "Button to generate a random username nickname"
   },
   "icu:EditUsernameModalBody__username-label": {
     "messageformat": "Username",

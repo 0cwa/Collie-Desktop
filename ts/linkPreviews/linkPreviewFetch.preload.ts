@@ -370,15 +370,11 @@ const getLinkHrefAttribute = (
 const parseMetadata = (
   document: HTMLDocument,
   href: string,
-  logger: Pick<LoggerType, 'warn'> = log
+  logger: Pick<LoggerType, 'warn'>,
+  includeImages: boolean
 ): LinkPreviewMetadata | null => {
   const title =
     getOpenGraphContent(document, ['og:title']) || document.title.trim();
-  if (!title) {
-    logger.warn("parseMetadata: HTML document doesn't have a title; bailing");
-    return null;
-  }
-
   const description =
     getOpenGraphContent(document, ['og:description']) ||
     document
@@ -387,16 +383,25 @@ const parseMetadata = (
       ?.trim() ||
     null;
 
-  const rawImageHref =
-    getOpenGraphContent(document, ['og:image', 'og:image:url']) ||
-    getLinkHrefAttribute(document, [
-      'apple-touch-icon',
-      'apple-touch-icon-precomposed',
-      'shortcut icon',
-      'icon',
-    ]);
-  const imageUrl = rawImageHref ? maybeParseUrl(rawImageHref, href) : null;
-  const imageHref = imageUrl ? imageUrl.href : null;
+  if (!title && (includeImages || !description)) {
+    logger.warn("parseMetadata: HTML document doesn't have a title; bailing");
+    return null;
+  }
+
+  let imageHref: string | null = null;
+  if (includeImages) {
+    const rawImageHref =
+      getOpenGraphContent(document, ['og:image', 'og:image:url']) ||
+      getLinkHrefAttribute(document, [
+        'apple-touch-icon',
+        'apple-touch-icon-precomposed',
+        'shortcut icon',
+        'icon',
+      ]);
+    imageHref = rawImageHref
+      ? (maybeParseUrl(rawImageHref, href)?.href ?? null)
+      : null;
+  }
 
   let date: number | null = null;
   const rawDate = getOpenGraphContent(document, [
@@ -420,6 +425,47 @@ const parseMetadata = (
   };
 };
 
+export async function fetchWebLinkPreview(
+  fetchFn: FetchFn,
+  href: string,
+  abortSignal: AbortSignal,
+  includeImages: boolean
+): Promise<
+  | (Omit<LinkPreviewMetadata, 'image'> & { image: LinkPreviewImage | null })
+  | null
+> {
+  const metadata = await fetchLinkPreviewMetadata(
+    fetchFn,
+    href,
+    abortSignal,
+    log,
+    {
+      includeImages,
+    }
+  );
+  if (!metadata || abortSignal.aborted) {
+    return null;
+  }
+
+  const { image, ...text } = metadata;
+  if (typeof image !== 'string') {
+    return { ...text, image };
+  }
+
+  if (!shouldPreviewHref(image)) {
+    log.warn('refusing to fetch image from provided URL');
+    return { ...text, image: null };
+  }
+
+  try {
+    const thumbnail = await fetchLinkPreviewImage(fetchFn, image, abortSignal);
+    return abortSignal.aborted ? null : { ...text, image: thumbnail };
+  } catch (error) {
+    log.warn('getPreview failed to get image for link preview:', error.message);
+    return abortSignal.aborted ? null : { ...text, image: null };
+  }
+}
+
 /**
  * This attempts to fetch link preview metadata, resolving with `null` if it cannot
  * be found for any reason.
@@ -441,7 +487,8 @@ export async function fetchLinkPreviewMetadata(
   fetchFn: FetchFn,
   href: string,
   abortSignal: AbortSignal,
-  logger: Pick<LoggerType, 'warn'> = log
+  logger: Pick<LoggerType, 'warn'> = log,
+  { includeImages = true } = {}
 ): Promise<null | LinkPreviewMetadata> {
   let response: Response;
   try {
@@ -503,6 +550,16 @@ export async function fetchLinkPreviewMetadata(
   const contentType = parseContentType(response.headers.get('Content-Type'));
   if (contentType.type !== 'text/html') {
     if (contentType.type && VALID_IMAGE_MIME_TYPES.has(contentType.type)) {
+      // When the link itself is an image, the metadata request has already
+      // received the headers. Close the stream without reading the image body.
+      if (!includeImages) {
+        destroyResponseBody(response);
+        const title = lastPathComponentOfUrl(response.url);
+        return title
+          ? { title, description: null, image: null, date: null }
+          : null;
+      }
+
       const image = await processImageResponse(response, abortSignal, logger);
       if (image) {
         // The best we can do for a title is the URL file name.
@@ -527,6 +584,16 @@ export async function fetchLinkPreviewMetadata(
     logger
   );
 
+  destroyResponseBody(response);
+
+  if (abortSignal.aborted) {
+    return null;
+  }
+
+  return parseMetadata(document, response.url, logger, includeImages);
+}
+
+function destroyResponseBody(response: Response): void {
   // [The Node docs about `ReadableStream.prototype[Symbol.asyncIterator]`][0] say that
   //   the stream will be destroyed if you `break` out of the loop, but I could not
   //   reproduce this. Also [`destroy` is a documented method][1] but it is not in the
@@ -539,12 +606,6 @@ export async function fetchLinkPreviewMetadata(
   } catch (err) {
     // Ignored.
   }
-
-  if (abortSignal.aborted) {
-    return null;
-  }
-
-  return parseMetadata(document, response.url, logger);
 }
 
 /**

@@ -28,6 +28,7 @@ export type RenderConversationListItemContextMenuProps = Readonly<{
 type PropsType = {
   buttonAriaLabel?: string;
   checked?: boolean;
+  onBulkSelect?: () => void;
   conversationType: 'group' | 'direct';
   disabled?: boolean;
   headerDate?: number;
@@ -79,6 +80,7 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
       avatarSize,
       buttonAriaLabel,
       checked,
+      onBulkSelect,
       color,
       conversationType,
       disabled,
@@ -130,13 +132,19 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
           name: title,
         });
       } else if (checked) {
-        ariaLabel = i18n('icu:deselectContact', {
-          name: title,
-        });
+        ariaLabel = i18n(
+          onBulkSelect ? 'icu:deselectConversation' : 'icu:deselectContact',
+          {
+            name: title,
+          }
+        );
       } else {
-        ariaLabel = i18n('icu:selectContact', {
-          name: title,
-        });
+        ariaLabel = i18n(
+          onBulkSelect ? 'icu:selectConversation' : 'icu:selectContact',
+          {
+            name: title,
+          }
+        );
       }
       actionNode = (
         <div className="module-conversation-list__item--contact-or-conversation__checkbox--container">
@@ -146,9 +154,15 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
             className="module-conversation-list__item--contact-or-conversation__checkbox"
             disabled={disabled}
             id={htmlId}
-            onChange={onClick}
+            tabIndex={0}
+            onChange={onBulkSelect ?? onClick}
             onKeyDown={event => {
-              if (onClick && !disabled && event.key === 'Enter') {
+              if (
+                onClick &&
+                !onBulkSelect &&
+                !disabled &&
+                event.key === 'Enter'
+              ) {
                 onClick();
               }
             }}

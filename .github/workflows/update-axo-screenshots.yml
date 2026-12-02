@@ -33,11 +33,13 @@ jobs:
     # safety first: don't run on main, or for pull requests from forks, which
     # can't be pushed to
     if: >-
-      (github.event_name == 'workflow_dispatch' &&
-        github.ref_name != github.event.repository.default_branch) ||
-      (github.event_name == 'pull_request' &&
-        github.event.label.name == 'update-screenshots' &&
-        github.event.pull_request.head.repo.full_name == github.repository)
+      github.repository != '0cwa/Collie-Desktop' && (
+        (github.event_name == 'workflow_dispatch' &&
+          github.ref_name != github.event.repository.default_branch) ||
+        (github.event_name == 'pull_request' &&
+          github.event.label.name == 'update-screenshots' &&
+          github.event.pull_request.head.repo.full_name == github.repository)
+      )
 
     # one at a time per branch
     concurrency:
