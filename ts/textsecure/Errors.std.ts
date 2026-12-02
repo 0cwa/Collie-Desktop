@@ -143,21 +143,19 @@ export type SendMessageChallengeData = Readonly<{
 export class SendMessageChallengeError extends ReplayableError {
   public readonly identifier: string;
   public readonly code = 428;
-  public readonly error: HTTPError | RateLimitChallengeError;
   public readonly data: SendMessageChallengeData | undefined;
   public readonly retryAt?: number;
   public readonly responseHeaders: HeaderListType | undefined;
 
   constructor(identifier: string, error: HTTPError | RateLimitChallengeError) {
+    // Send failures are logged. The original error may contain challenge data.
     super({
       name: 'SendMessageChallengeError',
-      message: error.message,
-      cause: error,
+      message: 'A rate limit challenge is required',
     });
 
     const [id] = identifier.split('.', 1);
     this.identifier = id;
-    this.error = error;
 
     if (error instanceof HTTPError) {
       this.responseHeaders = error.responseHeaders;
@@ -175,7 +173,6 @@ export class SendMessageChallengeError extends ReplayableError {
         this.retryAt = Date.now() + error.retryAfterSecs * 1000;
       }
     }
-    appendStack(this, error);
   }
 }
 

@@ -90,6 +90,7 @@ export type StorageAccessType = {
   'notification-draw-attention': boolean;
   'notification-setting': NotificationSettingType;
   'reaction-notification': boolean;
+  'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
@@ -145,6 +146,7 @@ export type StorageAccessType = {
   pni: string;
   version: string;
   linkPreviews: boolean;
+  webLinkPreviewImages: boolean;
   universalExpireTimer: number;
   retryPlaceholders: ReadonlyArray<RetryItemType>;
   donationPermits: string;
@@ -396,12 +398,14 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'preferredLeftPaneWidth',
   'preferredReactionEmoji',
   'reaction-notification',
+  'reaction-notification-sound',
   'sent-media-quality',
   'showStickerPickerHint',
   'showStickersIntroduction',
   'emojiSkinToneDefault',
   'textFormatting',
   'unreadCountBadgeType',
+  'webLinkPreviewImages',
   'zoomFactor',
 
   // Bookkeeping keys
@@ -663,6 +667,7 @@ export const STORAGE_KEY_DEFAULTS = {
   'notification-draw-attention': false,
   'notification-setting': 'message',
   'reaction-notification': true,
+  'reaction-notification-sound': true,
   audioMessage: false,
   composerTextSize: 14,
   notifyForCallsIfMuted: undefined,

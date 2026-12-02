@@ -21,6 +21,9 @@ export type Props = Readonly<{
   i18n: LocalizerType;
   onCancel: () => void;
   onSend: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  isPaused: boolean;
   errorRecording: (e: ErrorDialogAudioRecorderType) => unknown;
   errorDialogAudioRecorderType?: ErrorDialogAudioRecorderType;
   peaks: ReadonlyArray<PeakType>;
@@ -33,6 +36,9 @@ export function CompositionRecording({
   i18n,
   onCancel,
   onSend,
+  onPause,
+  onResume,
+  isPaused,
   errorRecording,
   errorDialogAudioRecorderType,
   peaks,
@@ -58,33 +64,32 @@ export function CompositionRecording({
   }, [showToast, hideToast]);
 
   // oxlint-disable-next-line react/purity
-  const startTime = useRef(Date.now());
+  const segmentStartTime = useRef(Date.now());
+  const elapsedMs = useRef(0);
+  const didTimeout = useRef(false);
   const [duration, setDuration] = useState(0);
-  const drift = useRef(0);
 
-  // update recording duration
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      const now = Date.now();
-      const newDurationMs = now - startTime.current;
-      drift.current = newDurationMs % SECOND;
-      setDuration(newDurationMs / SECOND);
-
+    if (isPaused) {
+      elapsedMs.current += Date.now() - segmentStartTime.current;
+      setDuration(elapsedMs.current / SECOND);
+      return;
+    }
+    segmentStartTime.current = Date.now();
+    const intervalId = setInterval(() => {
+      const activeDuration =
+        elapsedMs.current + Date.now() - segmentStartTime.current;
+      setDuration(activeDuration / SECOND);
       if (
-        DurationInSeconds.fromMillis(newDurationMs) >= DurationInSeconds.HOUR
+        !didTimeout.current &&
+        DurationInSeconds.fromMillis(activeDuration) >= DurationInSeconds.HOUR
       ) {
+        didTimeout.current = true;
         errorRecording(ErrorDialogAudioRecorderType.Timeout);
       }
-    }, SECOND - drift.current);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-    duration,
-    errorRecording,
-  ]);
+    }, SECOND);
+    return () => clearInterval(intervalId);
+  }, [errorRecording, isPaused]);
 
   let confirmationDialog: JSX.Element | undefined;
   if (errorDialogAudioRecorderType === ErrorDialogAudioRecorderType.Timeout) {
@@ -119,7 +124,14 @@ export function CompositionRecording({
   }
 
   return (
-    <RecordingComposer i18n={i18n} onCancel={onCancel} onSend={onSend}>
+    <RecordingComposer
+      i18n={i18n}
+      onCancel={onCancel}
+      onSend={onSend}
+      onPause={onPause}
+      onResume={onResume}
+      isPaused={isPaused}
+    >
       <div className="CompositionRecording__microphone" />
       <div className="CompositionRecording__timer">
         {durationToPlaybackText(duration)}

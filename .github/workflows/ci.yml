@@ -159,6 +159,8 @@ jobs:
 
   lint:
     name: Lint
+    # Collie runs its quality checks on a standard runner.
+    if: github.repository != '0cwa/Collie-Desktop'
     runs-on: ubuntu-22.04-8-cores
     timeout-minutes: 8
     steps:
@@ -328,7 +330,7 @@ jobs:
   linux:
     name: Linux
     needs: changes
-    if: ${{ needs.changes.outputs.changesets-release != 'true' }}
+    if: ${{ github.repository != '0cwa/Collie-Desktop' && needs.changes.outputs.changesets-release != 'true' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -429,7 +431,7 @@ jobs:
   windows:
     name: Windows
     needs: changes
-    if: ${{ needs.changes.outputs.changesets-release != 'true' }}
+    if: ${{ github.repository != '0cwa/Collie-Desktop' && needs.changes.outputs.changesets-release != 'true' }}
     runs-on: windows-latest-8-cores
     timeout-minutes: 15
     steps:
@@ -510,7 +512,7 @@ jobs:
   sticker-creator:
     name: Sticker Creator
     needs: changes
-    if: ${{ needs.changes.outputs.sticker-creator == 'true' && needs.changes.outputs.changesets-release != 'true' }}
+    if: ${{ github.repository != '0cwa/Collie-Desktop' && needs.changes.outputs.sticker-creator == 'true' && needs.changes.outputs.changesets-release != 'true' }}
     runs-on: ubuntu-22.04-8-cores
     timeout-minutes: 5
 
@@ -857,7 +859,7 @@ jobs:
   storybook:
     name: Storybook
     needs: changes
-    if: ${{ needs.changes.outputs.changesets-release != 'true' }}
+    if: ${{ github.repository != '0cwa/Collie-Desktop' && needs.changes.outputs.changesets-release != 'true' }}
     runs-on: ubuntu-latest-16-cores
     timeout-minutes: 10
     steps:
@@ -895,7 +897,7 @@ jobs:
   axo:
     name: Axo
     needs: changes
-    if: ${{ needs.changes.outputs.axo == 'true' && needs.changes.outputs.changesets-release != 'true' }}
+    if: ${{ github.repository != '0cwa/Collie-Desktop' && needs.changes.outputs.axo == 'true' && needs.changes.outputs.changesets-release != 'true' }}
     runs-on: ubuntu-latest-8-cores
     timeout-minutes: 15
     steps:
@@ -934,7 +936,7 @@ jobs:
   axo-visual:
     name: Axo Visual
     needs: changes
-    if: ${{ needs.changes.outputs.axo == 'true' && needs.changes.outputs.changesets-release != 'true' }}
+    if: ${{ github.repository != '0cwa/Collie-Desktop' && needs.changes.outputs.axo == 'true' && needs.changes.outputs.changesets-release != 'true' }}
     # Reference screenshots are updated by update-axo-screenshots.yml, which
     # must use the same runner as this job
     runs-on: ubuntu-latest-8-cores

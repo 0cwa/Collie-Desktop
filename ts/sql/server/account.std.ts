@@ -50,6 +50,10 @@ export function updateAccountDefaultBubbleColor(
   bubbleColor: ChatStyle['bubbleColor'] | null
 ): void {
   const preset = bubbleColor?.bubbleColorPreset ?? null;
+  strictAssert(
+    preset !== 'system',
+    'System bubble color requires a conversation'
+  );
   const customChatColorId = bubbleColor?.customChatColorId ?? null;
 
   // Deleted colors intentionally fail the foreign key constraint.

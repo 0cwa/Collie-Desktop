@@ -529,3 +529,8 @@
   --axo-color-legacy-official-chat-badge-text: light-dark(#030FFC, #C2C5FE);
   --axo-color-legacy-signal-chat-message-bg:   light-dark(#8889B4, #444664);
 }
+
+/* Pure black affects base surfaces while preserving elevated colors. */
+body.dark-theme.pure-black {
+  --axo-color-surface-primary: #000000;
+}

@@ -5,6 +5,12 @@ async function applyTheme() {
   const themeSetting =
     await window.SignalContext.Settings.themeSetting.getValue();
 
+  const pureBlack: unknown =
+    await window.SignalContext.Settings.pureBlack.getValue();
+  // Defined in the Axo Tailwind theme.
+  // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
+  document.body.classList.toggle('pure-black', pureBlack === true);
+
   // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
   document.body.classList.remove('light-theme');
   document.body.classList.remove('dark-theme');

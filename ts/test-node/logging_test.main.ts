@@ -8,14 +8,55 @@ import * as path from 'node:path';
 import { assert } from 'chai';
 
 import {
+  createLogDestination,
   eliminateOutOfDateFiles,
   eliminateOldEntries,
   isLineAfterDate,
   fetchLog,
   fetchLogs,
 } from '../logging/main_process_logging.main.ts';
+import { log, setPinoDestination } from '../logging/log.std.ts';
 
 describe('logging', () => {
+  describe('disabled file destination', () => {
+    it('does not create the log directory or rotating destination when disabled', async () => {
+      const logPath = path.join(tmpDir, 'logs');
+      const destination = await createLogDestination(logPath, false);
+
+      assert.isUndefined(destination);
+      assert.isFalse(fs.existsSync(logPath));
+    });
+
+    it('preserves and reads old log entries when disabled', async () => {
+      const logPath = path.join(tmpDir, 'logs');
+      const logFile = path.join(logPath, 'main.log');
+      const entry = fakeLogEntry({
+        msg: 'previous startup',
+        time: '2018-01-04T19:17:00.000Z',
+      });
+      const contents = `${JSON.stringify(entry)}\n`;
+      await fs.promises.mkdir(logPath);
+      await fs.promises.writeFile(logFile, contents);
+
+      assert.isUndefined(await createLogDestination(logPath, false));
+
+      assert.strictEqual(await fs.promises.readFile(logFile, 'utf8'), contents);
+      assert.deepInclude(await fetchLogs(logPath), entry);
+    });
+
+    it('discards buffered and subsequent log records when no destination is configured', () => {
+      setPinoDestination(undefined, value => value);
+      log.info('[disabled-file-destination-probe]');
+
+      const received: Array<string> = [];
+      setPinoDestination({ write: msg => received.push(msg) }, value => value);
+
+      assert.deepStrictEqual(received, []);
+      // Keep later tests from accumulating records in the unconfigured buffer.
+      setPinoDestination({ write: () => undefined }, value => value);
+    });
+  });
+
   const fakeLogEntry = ({
     level = 30,
     msg = 'hello world',
@@ -282,6 +323,12 @@ describe('logging', () => {
   });
 
   describe('#fetchLogs', () => {
+    it('returns an empty list when the log directory does not exist', async () => {
+      const missingDirectory = path.join(tmpDir, 'missing');
+      const results = await fetchLogs(missingDirectory);
+      assert.deepStrictEqual(results, []);
+    });
+
     it('returns single entry if no files', () => {
       // oxlint-disable-next-line signal-desktop/no-then
       return fetchLogs(tmpDir).then(results => {

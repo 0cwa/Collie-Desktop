@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie upstream preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/collie-upstream-preview.yml'
+      - '.nvmrc'
+      - 'tooling/upstream/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collie-upstream-preview.yml'
+      - '.nvmrc'
+      - 'tooling/upstream/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Verify the upstream preview
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Test synthetic Git histories
+        env:
+          TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          node --version
+          git --version
+          node --test tooling/upstream/preview_test.node.mjs
+
+      - name: Verify a historical merge's shared paths
+        shell: bash
+        env:
+          FIXTURE_REMOTE: https://github.com/0cwa/Collie-Desktop.git
+          FIXTURE_MERGE: d57d0cea1947e3e4b8fc7e5802e20e18502e26f7
+          FIXTURE_BASE: 3eed6cb350f5e54df09e18a9012f4db74cecb7b6
+          FIXTURE_LEFT: a5497fcab8c3fbe5d707e93d6e14605fb332d0f0
+          FIXTURE_RIGHT: 13ff8fd32e0695a2cdb10df9fcae801922c02894
+        run: |
+          # These Signal commits are all reachable through Collie main. The
+          # original merge parents give a stable, known path overlap.
+          fixture=$(mktemp -d "$RUNNER_TEMP/upstream-preview.XXXXXX")
+          trap 'rm -rf -- "$fixture"' EXIT
+          git init --quiet --bare --template= "$fixture"
+          cd "$fixture"
+          git -c protocol.version=2 fetch --no-tags --no-recurse-submodules \
+            --filter=blob:none "$FIXTURE_REMOTE" "$FIXTURE_MERGE"
+          fetched_sha=$(git rev-parse --verify FETCH_HEAD)
+          test "$fetched_sha" = "$FIXTURE_MERGE"
+          commit_and_parents=$(git --no-replace-objects --no-lazy-fetch rev-list --parents -n 1 "$FIXTURE_MERGE")
+          test "$commit_and_parents" = "$FIXTURE_MERGE $FIXTURE_LEFT $FIXTURE_RIGHT"
+
+          preview="$GITHUB_WORKSPACE/tooling/upstream/preview.node.mjs"
+          node "$preview" "$FIXTURE_BASE" "$FIXTURE_LEFT" "$FIXTURE_RIGHT" > preview.json
+          node "$preview" "$FIXTURE_BASE" "$FIXTURE_LEFT" "$FIXTURE_RIGHT" | cmp - preview.json
+          jq -e '
+            .conflictReviewNeeded and
+            .overlap.directoryFilePrefixes == [] and
+            .overlap.exact == [
+              "ts/components/CallsTab.tsx",
+              "ts/components/LeftPane.tsx",
+              "ts/components/NavTabs.tsx",
+              "ts/components/SendStoryModal.tsx",
+              "ts/components/StoryViewsNRepliesModal.tsx"
+            ]
+          ' preview.json
+          {
+            printf '### Historical Signal merge fixture\n\n'
+            printf 'Tested preview commit `%s`\n\n' "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+            printf 'Integration commit `%s`\n\n```json\n' "$FIXTURE_MERGE"
+            jq '{pins, overlap, conflictReviewNeeded}' preview.json
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
