@@ -15,6 +15,8 @@ import { messageSender } from '../textsecure/SendMessage.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
 import { shouldSendToDirectConversation } from '../jobs/helpers/shouldSendToConversation.preload.ts';
 import { strictAssert } from './assert.std.ts';
+import { isConversationAccepted } from './isConversationAccepted.preload.ts';
+import { getChatReadReceiptSendGeneration } from './chatReadReceipts.preload.ts';
 
 const { chunk, map } = lodash;
 
@@ -24,10 +26,12 @@ export async function sendReceipts({
   log,
   receipts,
   type,
+  readReceiptSendGeneration,
 }: Readonly<{
   log: LoggerType;
   receipts: ReadonlyArray<Receipt>;
   type: ReceiptType;
+  readReceiptSendGeneration?: number;
 }>): Promise<void> {
   let requiresUserSetting: boolean;
   let methodName:
@@ -40,7 +44,7 @@ export async function sendReceipts({
       methodName = 'sendDeliveryReceipt';
       break;
     case ReceiptType.Read:
-      requiresUserSetting = true;
+      requiresUserSetting = false;
       methodName = 'sendReadReceipt';
       break;
     case ReceiptType.Viewed:
@@ -105,6 +109,14 @@ export async function sendReceipts({
   await Promise.all(
     Array.from(allGroups.values(), async group => {
       const { conversationId, sender, receipts: receiptsForSender } = group;
+      const readReceiptIsAllowed = () =>
+        type !== ReceiptType.Read ||
+        getChatReadReceiptSendGeneration(conversationId) ===
+          (readReceiptSendGeneration ?? 0);
+
+      if (!readReceiptIsAllowed()) {
+        return;
+      }
 
       const [ok, refusal] = shouldSendToDirectConversation(sender);
       if (!ok) {
@@ -131,6 +143,15 @@ export async function sendReceipts({
         const sendOptions = await getSendOptions(sender.attributes, {
           groupId,
         });
+        if (
+          type === ReceiptType.Read &&
+          (!readReceiptIsAllowed() ||
+            conversation.isBlocked() ||
+            !isConversationAccepted(conversation.attributes) ||
+            !shouldSendToDirectConversation(sender)[0])
+        ) {
+          return;
+        }
 
         const batches = chunk(receiptsForSender, CHUNK_SIZE);
         await Promise.all(

@@ -9960,6 +9960,33 @@
     "messageformat": "If you change “{settingTitle}” to “{nobodyLabel}” it will make it harder for people to find you on Signal.",
     "description": "Description for the confirmation modal when turning the phone number discoverability setting to nobody"
   },
+  "icu:ChatReadReceipts__title": {
+    "messageformat": "Read receipts"
+  },
+  "icu:ChatReadReceipts__description": {
+    "messageformat": "Applies to this chat on this device."
+  },
+  "icu:ChatReadReceipts__inherit": {
+    "messageformat": "Use global settings"
+  },
+  "icu:ChatReadReceipts__custom": {
+    "messageformat": "Custom"
+  },
+  "icu:ChatReadReceipts__send": {
+    "messageformat": "Send read receipts"
+  },
+  "icu:ChatReadReceipts__show": {
+    "messageformat": "Show read receipts"
+  },
+  "icu:ChatReadReceipts__confirm-title": {
+    "messageformat": "Allow read receipts in this chat?"
+  },
+  "icu:ChatReadReceipts__confirm-description": {
+    "messageformat": "Your global settings will allow contacts in this chat to see when you read new messages."
+  },
+  "icu:ChatReadReceipts__confirm-action": {
+    "messageformat": "Use global settings and allow sending"
+  },
   "icu:MessageTextFilters__title": {
     "messageformat": "Text filters",
     "description": "Label and title for local message text filters"

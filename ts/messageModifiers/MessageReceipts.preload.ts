@@ -36,6 +36,7 @@ import { getMessageById } from '../messages/getMessageById.preload.ts';
 import { MessageModel } from '../models/messages.preload.ts';
 import { areStoryViewReceiptsEnabled } from '../util/Settings.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { getChatReadReceiptPolicy } from '../util/chatReadReceipts.preload.ts';
 
 const { groupBy } = lodash;
 
@@ -400,7 +401,7 @@ const shouldDropReceipt = (
     case messageReceiptTypeSchema.enum.Delivery:
       return false;
     case messageReceiptTypeSchema.enum.Read:
-      return !itemStorage.get('read-receipt-setting');
+      return !getChatReadReceiptPolicy(message.conversationId).show;
     case messageReceiptTypeSchema.enum.View:
       if (isStory(message)) {
         return !areStoryViewReceiptsEnabled();

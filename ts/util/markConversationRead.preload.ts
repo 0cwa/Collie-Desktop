@@ -29,6 +29,7 @@ import { isSignalConversation } from './isSignalConversation.dom.ts';
 import type { MessageModel } from '../models/messages.preload.ts';
 import { postSaveUpdates } from './cleanup.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { getChatReadReceiptSendGeneration } from './chatReadReceipts.preload.ts';
 
 const { isNumber, pick } = lodash;
 
@@ -45,6 +46,7 @@ export async function markConversationRead(
   }
 ): Promise<boolean> {
   const { id: conversationId } = conversationAttrs;
+  const sendGeneration = getChatReadReceiptSendGeneration(conversationId);
 
   const [
     unreadMessages,
@@ -260,11 +262,16 @@ export async function markConversationRead(
       drop(readSyncJobQueue.add({ readSyncs }));
     }
 
-    if (isConversationAccepted(conversationAttrs)) {
+    if (
+      sendGeneration !== undefined &&
+      sendGeneration === getChatReadReceiptSendGeneration(conversationId) &&
+      isConversationAccepted(conversationAttrs)
+    ) {
       await conversationJobQueue.add({
         type: conversationQueueJobEnum.enum.Receipts,
         conversationId,
         receiptsType: ReceiptType.Read,
+        readReceiptSendGeneration: sendGeneration,
         receipts: allReadMessagesSync,
       });
     }

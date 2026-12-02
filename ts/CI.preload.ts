@@ -73,6 +73,10 @@ export type CIType = {
   fetchManifestForPrimary: () => void;
   pauseStorageService: () => Promise<void>;
   resumeStorageService: () => void;
+  setConversationQueuePaused: (
+    conversationId: string,
+    paused: boolean
+  ) => Promise<void>;
 };
 
 export type GetCIOptionsType = Readonly<{
@@ -86,6 +90,7 @@ export function getCI({
 }: GetCIOptionsType): CIType {
   const eventListeners = new Map<string, Array<ResolveType>>();
   const completedEvents = new Map<string, Array<unknown>>();
+  const releaseConversationQueues = new Map<string, () => void>();
 
   ipcRenderer.on('ci:event', (_, event, data) => {
     handleEvent(event, data);
@@ -193,6 +198,39 @@ export function getCI({
 
   function getConversationId(address: string | null): string | null {
     return window.ConversationController.getConversationId(address);
+  }
+
+  async function setConversationQueuePaused(
+    conversationId: string,
+    paused: boolean
+  ): Promise<void> {
+    if (!paused) {
+      releaseConversationQueues.get(conversationId)?.();
+      releaseConversationQueues.delete(conversationId);
+      return;
+    }
+
+    strictAssert(
+      !releaseConversationQueues.has(conversationId),
+      'Conversation queue already paused'
+    );
+    const conversation = window.ConversationController.get(conversationId);
+    strictAssert(conversation, 'Expected a synthetic conversation');
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    releaseConversationQueues.set(conversationId, release.resolve);
+    void (async () => {
+      try {
+        await conversation.queueJob('ci-hold-conversation-queue', () => {
+          started.resolve();
+          return release.promise;
+        });
+      } catch (error) {
+        releaseConversationQueues.delete(conversationId);
+        started.reject(error);
+      }
+    })();
+    await started.promise;
   }
 
   function createNotificationToken(address: string): string | undefined {
@@ -379,5 +417,6 @@ export function getCI({
     fetchManifestForPrimary,
     pauseStorageService,
     resumeStorageService,
+    setConversationQueuePaused,
   };
 }

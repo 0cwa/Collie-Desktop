@@ -74,6 +74,7 @@ enum ModalState {
 
 export type StateProps = {
   messageTextFiltersRow?: ReactNode;
+  chatReadReceiptSettings?: ReactNode;
   areWeASubscriber: boolean;
   badges?: ReadonlyArray<BadgeType>;
   callHistoryGroup?: CallHistoryGroup | null;
@@ -190,6 +191,7 @@ export function ConversationDetails({
   hasActiveCall,
   i18n,
   messageTextFiltersRow,
+  chatReadReceiptSettings,
   isAdmin,
   isEditMemberLabelEnabled,
   isGroup,
@@ -572,6 +574,7 @@ export function ConversationDetails({
               </AxoItem.Root>
             )}
             {messageTextFiltersRow}
+            {chatReadReceiptSettings}
             {canHaveNicknameAndNote(conversation) && (
               <AxoClickableItem.Root
                 symbol="pencil"
