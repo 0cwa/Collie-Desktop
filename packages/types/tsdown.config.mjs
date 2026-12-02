@@ -6,6 +6,7 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
   entry: 'src/index.std.ts',
   outDir: 'dist',
+  deps: { resolveDepSubpath: true },
   dts: true,
   sourcemap: true,
   format: {
@@ -13,5 +14,5 @@ export default defineConfig({
     cjs: {},
   },
   publint: true,
-  attw: true,
+  attw: { profile: 'strict' },
 });
