@@ -133,8 +133,10 @@ import {
 import {
   beginGroupAdmissionUpdate,
   getDisplayedGroupAdmission,
+  getGroupAdmissionEffectGuard,
   isGroupAdmissionEnabled,
   isGroupAdmissionHeld,
+  prepareLocalGroupAdmission,
 } from './util/groupAdmission.preload.ts';
 import {
   getGroupSendApproval,
@@ -1583,6 +1585,7 @@ export async function modifyGroupV2({
   inviteLinkPassword,
   name,
   pendingAdmissionReviewId,
+  selfJoinViaLink,
   selfRemoval,
   syncMessageOnly = false,
 }: {
@@ -1595,6 +1598,7 @@ export async function modifyGroupV2({
   inviteLinkPassword?: string;
   name: string;
   pendingAdmissionReviewId?: string;
+  selfJoinViaLink?: 'member' | 'join-request';
   selfRemoval?: GroupSelfRemoval & { displayedReviewId?: string };
   syncMessageOnly?: boolean;
 }): Promise<void> {
@@ -1613,6 +1617,16 @@ export async function modifyGroupV2({
     getGroupSendApproval(conversation.id)
   );
   const beforeMutation = () => {
+    if (selfJoinViaLink && isGroupAdmissionEnabled()) {
+      if (
+        !inviteLinkPassword ||
+        conversation.isBlocked() ||
+        conversation.isTerminated()
+      ) {
+        throw new GroupAdmissionSendError();
+      }
+      return;
+    }
     if (pendingAdmissionReviewId) {
       const { membership } = getDisplayedGroupAdmission(
         conversation.attributes,
@@ -1705,6 +1719,46 @@ export async function modifyGroupV2({
               throw new GroupAdmissionSendError();
             }
             removal.restricted = true;
+          }
+          if (selfJoinViaLink && isGroupAdmissionEnabled()) {
+            const ourAci = itemStorage.user.getCheckedAci();
+            const decoded = Actions.decode(Actions.encode(actions));
+            const field =
+              selfJoinViaLink === 'member'
+                ? 'addMembers'
+                : 'addMembersPendingAdminApproval';
+            const [addition] = decoded[field];
+            const allowed = new Set(['version', field]);
+            if (
+              conversation.hasMember(ourAci) ||
+              conversation.isMemberAwaitingApproval(ourAci) ||
+              decoded[field].length !== 1 ||
+              !addition?.added ||
+              addition.$unknown.length !== 0 ||
+              addition.added.$unknown.length !== 0 ||
+              addition.added.userId.length !== 0 ||
+              addition.added.profileKey.length !== 0 ||
+              (selfJoinViaLink === 'member' &&
+                decoded.addMembers[0]?.added?.role !== MemberRole.DEFAULT) ||
+              Object.entries(decoded).some(
+                ([key, value]) =>
+                  !allowed.has(key) &&
+                  value != null &&
+                  (!(Array.isArray(value) || value instanceof Uint8Array) ||
+                    value.length !== 0)
+              )
+            ) {
+              throw new GroupAdmissionSendError();
+            }
+            const { userId } = decodeProfileKeyCredentialPresentation(
+              addition.added.presentation
+            );
+            if (
+              decryptServiceId(getClientZkGroupCipher(secretParams), userId) !==
+              ourAci
+            ) {
+              throw new GroupAdmissionSendError();
+            }
           }
         };
         const groupChangeResponse = await uploadGroupChange({
@@ -1965,6 +2019,8 @@ export async function createGroupV2(
     refreshedCredentials = false,
   } = options;
 
+  const approveCreatedGroup = prepareLocalGroupAdmission();
+
   // Ensure we have the credentials we need before attempting GroupsV2 operations
   await maybeFetchNewCredentials();
 
@@ -2173,6 +2229,13 @@ export async function createGroupV2(
     }
   );
 
+  await approveCreatedGroup?.(conversation.attributes);
+  if (approveCreatedGroup) {
+    window.ConversationController.conversationUpdated(
+      conversation,
+      conversation.attributes
+    );
+  }
   conversation.captureChange('createGroupV2');
 
   const timestamp = Date.now();
@@ -3337,6 +3400,7 @@ async function updateGroup(
 
   const { newAttributes, groupChangeMessages, newProfileKeys } = updates;
   const admissionHeld = isGroupAdmissionHeld(newAttributes);
+  const checkGroupEffects = getGroupAdmissionEffectGuard(newAttributes);
   const ourAci = itemStorage.user.getCheckedAci();
   const ourPni = itemStorage.user.getOptionalPni();
 
@@ -3424,6 +3488,7 @@ async function updateGroup(
           serviceId: contact.getServiceId() ?? null,
           e164: contact.get('e164') ?? null,
           groupId: newAttributes.groupId ?? null,
+          beforeRequest: checkGroupEffects,
         });
       })
     );
@@ -3519,8 +3584,10 @@ async function updateGroup(
     await appendChangeMessages(conversation, changeMessagesToSave);
   }
 
+  const previousAvatar = conversation.get('avatar');
   conversation.set({
     ...omit(newAttributes, FIELDS_UNRELATED_TO_GROUP_STATE),
+    ...checkGroupAvatarPublication(newAttributes, previousAvatar),
     active_at: activeAt,
 
     // Reset `needsGroupUpdate` so that group can be synced to storage service
@@ -3538,6 +3605,7 @@ async function updateGroup(
 
   // Save these most recent updates to conversation
   await updateConversation(conversation.attributes);
+  conversation.cleanupReplacedGroupAvatar(previousAvatar?.path);
 
   // Do these checks after group was updated - we want areWeInGroupWith to be accurate
   const profileKey = itemStorage.get('profileKey');
@@ -6315,9 +6383,11 @@ async function applyGroupChange({
 
 export async function decryptGroupAvatar(
   avatarKey: string,
-  secretParamsBase64: string
+  secretParamsBase64: string,
+  beforeRequest?: () => void
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const ciphertext = await getGroupAvatar(avatarKey);
+  const ciphertext = await getGroupAvatar(avatarKey, beforeRequest);
+  beforeRequest?.();
   const clientZkGroupCipher = getClientZkGroupCipher(secretParamsBase64);
   const plaintext = decryptGroupBlob(clientZkGroupCipher, ciphertext);
   const blob = Proto.GroupAttributeBlob.decode(plaintext);
@@ -6332,7 +6402,48 @@ export async function decryptGroupAvatar(
   return blob.content.avatar;
 }
 
-// Overwriting result.avatar as part of functionality
+type GroupAvatarPatch = Pick<
+  ConversationAttributesType,
+  'avatar' | 'remoteAvatarUrl'
+>;
+
+// Keep the download's authorization with the in-memory candidate through
+// replay of multiple group changes. The guard never enters conversation data.
+const groupAvatarGuards = new WeakMap<
+  NonNullable<GroupAvatarPatch['avatar']>,
+  () => void
+>();
+
+export function checkGroupAvatarPublication(
+  patch: GroupAvatarPatch,
+  previousAvatar: GroupAvatarPatch['avatar']
+): GroupAvatarPatch {
+  const { avatar } = patch;
+  const guard = avatar && groupAvatarGuards.get(avatar);
+  if (avatar && guard) {
+    try {
+      guard();
+    } catch (error) {
+      if (!(error instanceof GroupAdmissionSendError)) {
+        throw error;
+      }
+      if (avatar.path && avatar.path !== previousAvatar?.path) {
+        drop(maybeDeleteAttachmentFile(avatar.path));
+      }
+      return { avatar: previousAvatar, remoteAvatarUrl: avatar.url };
+    } finally {
+      groupAvatarGuards.delete(avatar);
+    }
+  }
+  // The caller can supply a full conversation during group state updates.
+  return {
+    ...(Object.hasOwn(patch, 'avatar') && { avatar }),
+    ...(Object.hasOwn(patch, 'remoteAvatarUrl') && {
+      remoteAvatarUrl: patch.remoteAvatarUrl,
+    }),
+  };
+}
+
 export async function applyNewAvatar(
   options:
     | {
@@ -6347,27 +6458,22 @@ export async function applyNewAvatar(
         logId: string;
         forceDownload?: false | undefined;
       }
-): Promise<Pick<ConversationAttributesType, 'avatar' | 'remoteAvatarUrl'>> {
+): Promise<GroupAvatarPatch> {
   const { newAvatarUrl, attributes, logId, forceDownload } = options;
+  const avatarUrlToUse =
+    newAvatarUrl ||
+    ('remoteAvatarUrl' in attributes ? attributes.remoteAvatarUrl : undefined);
   if ('type' in attributes && isGroupAdmissionHeld(attributes)) {
-    return { remoteAvatarUrl: newAvatarUrl };
+    return { remoteAvatarUrl: avatarUrlToUse };
   }
-  const result: Pick<ConversationAttributesType, 'avatar' | 'remoteAvatarUrl'> =
-    {};
+  const beforeRequest =
+    'type' in attributes ? getGroupAdmissionEffectGuard(attributes) : undefined;
+  const result: GroupAvatarPatch = {};
   try {
     // Avatar has been dropped
     if (!newAvatarUrl && attributes.avatar) {
-      if (attributes.avatar.path) {
-        await maybeDeleteAttachmentFile(attributes.avatar.path);
-      }
       result.avatar = undefined;
     }
-
-    const avatarUrlToUse =
-      newAvatarUrl ||
-      ('remoteAvatarUrl' in attributes
-        ? attributes.remoteAvatarUrl
-        : undefined);
 
     // Group has avatar; has it changed?
     if (
@@ -6388,7 +6494,8 @@ export async function applyNewAvatar(
 
       const data: Uint8Array<ArrayBuffer> = await decryptGroupAvatar(
         avatarUrlToUse,
-        attributes.secretParams
+        attributes.secretParams,
+        beforeRequest
       );
 
       const hash = computeHash(data);
@@ -6401,20 +6508,46 @@ export async function applyNewAvatar(
           ...attributes.avatar,
           url: avatarUrlToUse,
         };
+        if (beforeRequest) {
+          groupAvatarGuards.set(result.avatar, beforeRequest);
+        }
         return result;
       }
 
-      if (attributes.avatar?.path) {
-        await maybeDeleteAttachmentFile(attributes.avatar.path);
-      }
+      beforeRequest?.();
       const local = await writeNewAttachmentData(data);
+      try {
+        beforeRequest?.();
+      } catch (error) {
+        await maybeDeleteAttachmentFile(local.path);
+        throw error;
+      }
       result.avatar = {
         url: avatarUrlToUse,
         ...local,
         hash,
       };
+      if (beforeRequest) {
+        groupAvatarGuards.set(result.avatar, beforeRequest);
+      }
+    }
+    // Applying a change log may produce an intermediate image with no model
+    // reference. Keep the model's avatar until its replacement is published.
+    const previousPath = attributes.avatar?.path;
+    if (
+      'type' in attributes &&
+      Object.hasOwn(result, 'avatar') &&
+      previousPath &&
+      result.avatar?.path !== previousPath &&
+      window.ConversationController.get(attributes.id)?.get('avatar')?.path !==
+        previousPath
+    ) {
+      drop(maybeDeleteAttachmentFile(previousPath));
     }
   } catch (error) {
+    if (error instanceof GroupAdmissionSendError) {
+      return { remoteAvatarUrl: avatarUrlToUse };
+    }
     log.warn(
       `applyNewAvatar/${logId} Failed to handle avatar, clearing it`,
       Errors.toLogFormat(error)

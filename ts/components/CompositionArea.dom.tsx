@@ -1130,7 +1130,9 @@ export const CompositionArea = memo(function CompositionArea({
   if (
     isBlocked ||
     areWePending ||
-    (!acceptedMessageRequest && removalStage !== 'justNotification')
+    (!acceptedMessageRequest &&
+      !(groupAdmissionReviewId === false && areWePendingApproval) &&
+      removalStage !== 'justNotification')
   ) {
     return (
       <MessageRequestActions

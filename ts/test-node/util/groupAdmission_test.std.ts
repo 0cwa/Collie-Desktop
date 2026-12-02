@@ -51,7 +51,7 @@ function change(
 function snapshot(
   revision: number,
   joinedAtRevision?: number
-): GroupAdmissionEvidence {
+): Extract<GroupAdmissionEvidence, { kind: 'snapshot' }> {
   return { kind: 'snapshot', revision, joinedAtRevision };
 }
 
@@ -95,6 +95,48 @@ describe('group admission evidence', () => {
       evaluate({
         previousJoin: getKnownJoinRevision(0, 5),
         finalJoin: getKnownJoinRevision(0, 6),
+      }),
+      { kind: 'held' }
+    );
+  });
+
+  it('extends authenticated local creation only through gapless membership history', () => {
+    const approval = {
+      revision: 0,
+      approvedAt: 123,
+      createdLocally: true as const,
+    };
+    const input = {
+      previous: { kind: 'admitted' as const, approval },
+      previousRevision: 0,
+      previousJoin: undefined,
+      finalRevision: 1,
+      finalJoin: undefined,
+    };
+    assert.deepEqual(evaluate({ ...input, evidence: [change(1)] }), {
+      kind: 'admitted',
+      approval: { ...approval, revision: 1 },
+    });
+    assert.deepEqual(
+      evaluate({
+        ...input,
+        evidence: [{ ...snapshot(1), confirmedFullMember: true }],
+      }),
+      { kind: 'held' }
+    );
+    assert.deepEqual(
+      evaluate({
+        ...input,
+        evidence: [change(1, { membershipChanged: true })],
+      }),
+      { kind: 'held' }
+    );
+    assert.deepEqual(
+      evaluate({
+        ...input,
+        previous: { kind: 'updating', approval },
+        finalRevision: 0,
+        evidence: [],
       }),
       { kind: 'held' }
     );

@@ -15,6 +15,7 @@ import { isInSystemContacts } from './isInSystemContacts.std.ts';
 import { deriveGroupID, deriveGroupSecretParams } from './zkgroup.node.ts';
 import {
   evaluateGroupAdmission,
+  getGroupApprovalId,
   getKnownJoinRevision,
   hasVerifiedCurrentMembership,
   type GroupAdmissionDocument,
@@ -24,9 +25,13 @@ import {
   type GroupAdmissionReview,
   type GroupApproval,
 } from './groupAdmission.std.ts';
+import { GroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 
 const writes = new PQueue({ concurrency: 1 });
-const activeUpdates = new Map<string, { committed: boolean }>();
+const activeUpdates = new Map<
+  string,
+  { policy: GroupAdmissionDocument; committed: boolean }
+>();
 
 function getPolicy(): GroupAdmissionDocument | undefined {
   const policy = itemStorage.get('groupAdmission');
@@ -41,6 +46,94 @@ function getPolicy(): GroupAdmissionDocument | undefined {
 
 export function isGroupAdmissionEnabled(): boolean {
   return getPolicy() != null;
+}
+
+function isSamePolicy(
+  current: GroupAdmissionDocument | undefined,
+  previous: GroupAdmissionDocument
+): current is GroupAdmissionDocument {
+  return (
+    current != null &&
+    current.ownerAci === previous.ownerAci &&
+    current.generation === previous.generation
+  );
+}
+
+export async function setGroupAdmissionEnabled(
+  enabled: boolean
+): Promise<boolean> {
+  const ownerAci = itemStorage.user.getCheckedAci();
+  return (
+    (await writes.add(async () => {
+      if (itemStorage.user.getAci() !== ownerAci) {
+        throw new Error('Group admission account changed');
+      }
+      if (enabled === isGroupAdmissionEnabled()) {
+        return false;
+      }
+      if (enabled) {
+        await itemStorage.putGroupAdmission({
+          generation: generateUuid(),
+          groups: {},
+          mode: 'contacts',
+          ownerAci,
+        });
+      } else {
+        await itemStorage.removeGroupAdmission();
+      }
+      return true;
+    })) ?? false
+  );
+}
+
+// Capture the policy before creating a new group. Only the authenticated
+// creation of this group can approve our initial membership at revision zero.
+export function prepareLocalGroupAdmission():
+  | ((group: ConversationAttributesType) => Promise<void>)
+  | undefined {
+  const policy = getPolicy();
+  if (!policy) {
+    return undefined;
+  }
+  return async group => {
+    const { groupId } = group;
+    if (
+      !groupId ||
+      !isGroupV2(group) ||
+      group.revision !== 0 ||
+      !isCurrentFullMember(group, policy.ownerAci)
+    ) {
+      throw new Error(
+        'Local group creation must establish own membership at revision zero'
+      );
+    }
+    await writes.add(async () => {
+      const current = getPolicy();
+      if (!isSamePolicy(current, policy) || current.groups[groupId]) {
+        return;
+      }
+      await itemStorage.putGroupAdmission({
+        ...current,
+        groups: {
+          ...current.groups,
+          [groupId]: {
+            kind: 'admitted',
+            approval: {
+              id: generateUuid(),
+              revision: 0,
+              approvedAt: Date.now(),
+              createdLocally: true,
+            },
+          },
+        },
+      });
+    });
+  };
+}
+
+function isUpdating(groupId: string, policy: GroupAdmissionDocument): boolean {
+  const update = activeUpdates.get(groupId);
+  return update?.committed === false && isSamePolicy(update.policy, policy);
 }
 
 function getMemberJoin(
@@ -102,7 +195,7 @@ function getApproval(
   policy: GroupAdmissionDocument
 ): GroupApproval | undefined {
   const { groupId } = group;
-  if (groupId == null || activeUpdates.get(groupId)?.committed === false) {
+  if (groupId == null || isUpdating(groupId, policy)) {
     return undefined;
   }
   const record = policy.groups?.[groupId];
@@ -123,11 +216,7 @@ function getReview(
   policy: GroupAdmissionDocument
 ): GroupAdmissionReview | undefined {
   const { groupId } = group;
-  if (
-    !isGroupV2(group) ||
-    !groupId ||
-    activeUpdates.get(groupId)?.committed === false
-  ) {
+  if (!isGroupV2(group) || !groupId || isUpdating(groupId, policy)) {
     return undefined;
   }
   const record = policy.groups?.[groupId];
@@ -198,6 +287,28 @@ export function isGroupAdmissionHeld(
   group: ConversationAttributesType | undefined
 ): boolean {
   return getGroupAdmissionPermission(group) === false;
+}
+
+export function getGroupAdmissionEffectGuard(
+  group: ConversationAttributesType
+): (() => void) | undefined {
+  if (!isGroupV2(group)) {
+    return undefined;
+  }
+  const approval = getGroupAdmissionPermission(group);
+  const approvalId = approval ? getGroupApprovalId(approval) : approval;
+  return () => {
+    const current = getGroupAdmissionPermission(group);
+    if (current === undefined) {
+      return;
+    }
+    if (
+      current === false ||
+      (current ? getGroupApprovalId(current) : current) !== approvalId
+    ) {
+      throw new GroupAdmissionSendError();
+    }
+  };
 }
 
 export function getGroupAdmissionPermission(
@@ -354,8 +465,9 @@ export async function beginGroupAdmissionUpdate(
     return undefined;
   }
 
-  const update = { committed: false };
-  if (activeUpdates.has(groupId)) {
+  const update = { policy, committed: false };
+  const active = activeUpdates.get(groupId);
+  if (active && isSamePolicy(active.policy, policy)) {
     throw new Error('Already processing a group admission decision');
   }
   activeUpdates.set(groupId, update);
@@ -372,11 +484,16 @@ export async function beginGroupAdmissionUpdate(
   ) => {
     await writes.add(async () => {
       const current = getPolicy();
+      if (itemStorage.user.getAci() !== policy.ownerAci) {
+        throw new Error('Group admission account changed');
+      }
       if (
         activeUpdates.get(groupId) !== update ||
-        current?.ownerAci !== policy.ownerAci
+        !isSamePolicy(current, policy)
       ) {
-        throw new Error('Group admission account or update changed');
+        // A setting change superseded this decision. Continue processing the
+        // group state and evaluate effects against the current policy.
+        return;
       }
       const record = getRecord(current);
       await itemStorage.putGroupAdmission({

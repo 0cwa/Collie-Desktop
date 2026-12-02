@@ -63,6 +63,7 @@ import { itemStorage } from '../textsecure/Storage.preload.ts';
 import { runMegaphoneCheck } from './megaphone.preload.ts';
 import { Emoji } from '../axo/emoji.std.ts';
 import { isAciString } from '../util/isAciString.std.ts';
+import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 
 const log = createLogger('profiles');
 
@@ -100,7 +101,7 @@ export class ProfileService {
   readonly #fetchProfile: typeof doGetProfile;
   readonly #fetchProfileKeyCredential: typeof getProfileKeyCredential;
   readonly #jobQueue: PQueue;
-  readonly #jobsByConversationId = new Map<string, JobType>();
+  readonly #jobs = new Map<string, JobType>();
   #isPaused = false;
 
   constructor(
@@ -114,14 +115,15 @@ export class ProfileService {
       concurrency,
       timeout: MINUTE * 2,
     });
-    this.#jobsByConversationId = new Map();
+    this.#jobs = new Map();
 
     log.info('Profile Service initialized');
   }
 
   public async get(
     conversationId: string,
-    groupId: string | null
+    groupId: string | null,
+    beforeRequest?: () => void
   ): Promise<void> {
     const preCheckConversation =
       window.ConversationController.get(conversationId);
@@ -142,7 +144,11 @@ export class ProfileService {
       return;
     }
 
-    const existing = this.#jobsByConversationId.get(conversationId);
+    // A group denial must not cancel an independent direct profile lookup.
+    const jobKey = beforeRequest
+      ? `${conversationId}:${groupId}`
+      : conversationId;
+    const existing = this.#jobs.get(conversationId) ?? this.#jobs.get(jobKey);
     if (existing) {
       return existing.promise;
     }
@@ -161,16 +167,25 @@ export class ProfileService {
         log.warn(
           `ProfileServices.get: Conversation ${conversationId} not found`
         );
-        this.#jobsByConversationId.delete(conversationId);
+        this.#jobs.delete(jobKey);
         resolve();
         return;
       }
 
       try {
-        await this.#fetchProfile(conversation, groupId);
+        await this.#fetchProfile(
+          conversation,
+          groupId,
+          undefined,
+          beforeRequest
+        );
         resolve();
       } catch (error) {
         resolve();
+
+        if (isGroupAdmissionSendError(error)) {
+          return;
+        }
 
         if (this.#isPaused) {
           log.warn(
@@ -198,7 +213,7 @@ export class ProfileService {
           );
         }
       } finally {
-        this.#jobsByConversationId.delete(conversationId);
+        this.#jobs.delete(jobKey);
 
         const now = Date.now();
         const delta = now - jobData.startTime;
@@ -216,7 +231,7 @@ export class ProfileService {
       }
     };
 
-    this.#jobsByConversationId.set(conversationId, jobData);
+    this.#jobs.set(jobKey, jobData);
     drop(this.#jobQueue.add(job));
 
     return promise;
@@ -314,12 +329,12 @@ export class ProfileService {
       this.#isPaused = true;
       this.#jobQueue.pause();
 
-      this.#jobsByConversationId.forEach(job => {
+      this.#jobs.forEach(job => {
         log.error(`ProfileService.clearAll: job canceled because '${reason}'`);
         job.resolve();
       });
 
-      this.#jobsByConversationId.clear();
+      this.#jobs.clear();
       this.#jobQueue.clear();
 
       this.#jobQueue.start();
@@ -597,7 +612,8 @@ async function doGetProfile(
   }: {
     ignoreProfileKey: boolean;
     ignoreGroupSendToken: boolean;
-  } = { ignoreProfileKey: false, ignoreGroupSendToken: false }
+  } = { ignoreProfileKey: false, ignoreGroupSendToken: false },
+  beforeRequest?: () => void
 ): Promise<void> {
   const logId = groupId
     ? `getProfile(${c.idForLogging()} in groupv2(${groupId}))`
@@ -623,6 +639,7 @@ async function doGetProfile(
   const lastProfile = c.get('lastProfile');
 
   // Step #: Build the request options we will use for fetching and decrypting the profile
+  beforeRequest?.();
   const options = await buildProfileFetchOptions({
     conversation: c,
     lastProfile: lastProfile ?? null,
@@ -641,9 +658,9 @@ async function doGetProfile(
   let profile: ProfileType;
   try {
     if (request.accessKey != null || request.groupSendToken != null) {
-      profile = await getProfileUnauth(serviceId, request);
+      profile = await getProfileUnauth(serviceId, request, beforeRequest);
     } else {
-      profile = await getProfile(serviceId, request);
+      profile = await getProfile(serviceId, request, beforeRequest);
     }
   } catch (error) {
     if (error instanceof HTTPError) {
@@ -666,19 +683,23 @@ async function doGetProfile(
             }
 
             // Retry fetch using last known profileKey or fetch unversioned profile.
-            return doGetProfile(c, groupId, {
-              ignoreProfileKey: true,
-              ignoreGroupSendToken,
-            });
+            return doGetProfile(
+              c,
+              groupId,
+              { ignoreProfileKey: true, ignoreGroupSendToken },
+              beforeRequest
+            );
           }
 
           // Fallback from failed unauth (group send token) request
           if (request.groupSendToken != null) {
             log.warn(`${logId}: Got ${error.code} when using group send token`);
-            return doGetProfile(c, null, {
-              ignoreProfileKey,
-              ignoreGroupSendToken: true,
-            });
+            return doGetProfile(
+              c,
+              null,
+              { ignoreProfileKey, ignoreGroupSendToken: true },
+              beforeRequest
+            );
           }
         }
 
@@ -689,7 +710,10 @@ async function doGetProfile(
       if (error.code === 404) {
         log.info(`${logId}: Profile not found; checking account existence`);
 
-        const doesAccountExist = await checkAccountExistence(serviceId);
+        const doesAccountExist = await checkAccountExistence(
+          serviceId,
+          beforeRequest
+        );
         if (!doesAccountExist) {
           c.setUnregistered();
         }
@@ -703,6 +727,8 @@ async function doGetProfile(
     // throw all unhandled errors
     throw error;
   }
+
+  beforeRequest?.();
 
   // Step #: Save `identityKey` to SignalProtocolStore
   if (isFieldDefined(profile.identityKey)) {
@@ -922,9 +948,13 @@ async function doGetProfile(
       await c.setAndMaybeFetchProfileAvatar({
         avatarUrl: profile.avatar,
         decryptionKey: requestDecryptionKey,
+        beforeRequest,
       });
     }
   } catch (error) {
+    if (isGroupAdmissionSendError(error)) {
+      return;
+    }
     if (error instanceof HTTPError) {
       // Forbidden/Not Found
       if (error.code === 403 || error.code === 404) {

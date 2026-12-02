@@ -56,7 +56,8 @@ export function getGroupBackfillGuard(
 
 export function getGroupSendGuard(
   conversation: ConversationModel,
-  capturedApproval: GroupSendApproval
+  capturedApproval: GroupSendApproval,
+  { allowPendingInvitees = false } = {}
 ): GroupSendGuard | undefined {
   if (conversation.get('groupVersion') !== 2) {
     return undefined;
@@ -78,7 +79,11 @@ export function getGroupSendGuard(
         (liveConversation.isBlocked() ||
           recipients.some(
             recipient =>
-              !liveConversation.isMember(recipient) ||
+              (!liveConversation.isMember(recipient) &&
+                !(
+                  allowPendingInvitees &&
+                  liveConversation.isMemberPending(recipient)
+                )) ||
               window.ConversationController.get(recipient)?.isBlocked()
           )))
     ) {

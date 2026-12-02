@@ -128,6 +128,12 @@ export class Storage implements StorageInterface {
     window.reduxActions?.items.putItemExternal('groupAdmission', value);
   }
 
+  public async removeGroupAdmission(): Promise<void> {
+    await DataWriter.removeItemById('groupAdmission');
+    delete this.#items.groupAdmission;
+    window.reduxActions?.items.removeItemExternal('groupAdmission');
+  }
+
   // Regular methods
 
   public getTypingIndicatorGeneration(): number {
