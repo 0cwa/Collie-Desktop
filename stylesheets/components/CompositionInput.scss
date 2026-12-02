@@ -73,6 +73,8 @@
       // Inherit global font stack
       font-family: inherit;
       @include mixins.font-body-1;
+      font-size: var(--composition-input-font-size, 14px);
+      line-height: calc(var(--composition-input-font-size, 14px) * 1.428571);
     }
 
     .ql-blank::before {

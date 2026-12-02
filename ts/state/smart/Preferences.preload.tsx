@@ -938,6 +938,10 @@ export function SmartPreferences(): JSX.Element | null {
     'textFormatting',
     true
   );
+  const [composerTextSize, onComposerTextSizeChange] = createItemsAccess(
+    'composerTextSize',
+    14
+  );
   const [lastSyncTime, onLastSyncTimeChange] = createItemsAccess(
     'synced_at',
     undefined
@@ -1163,6 +1167,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasStoriesDisabled={hasStoriesDisabled}
         hasSvrPin={hasSvrPin}
         hasTextFormatting={hasTextFormatting}
+        composerTextSize={composerTextSize}
         hasTypingIndicators={hasTypingIndicators}
         hasUnreadReminders={hasUnreadReminders}
         i18n={i18n}
@@ -1242,6 +1247,7 @@ export function SmartPreferences(): JSX.Element | null {
         onSentMediaQualityChange={onSentMediaQualityChange}
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
+        onComposerTextSizeChange={onComposerTextSizeChange}
         onThemeChange={onThemeChange}
         onPureBlackChange={onPureBlackChange}
         pureBlack={pureBlack}

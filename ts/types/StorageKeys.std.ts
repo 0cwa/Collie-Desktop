@@ -71,6 +71,8 @@ export type BlockedNumber = {
   readonly e164: string;
 };
 
+export type ComposerTextSizeType = 14 | 16 | 22 | 28;
+
 export type StorageAccessType = {
   'always-relay-calls': boolean;
   'audio-notification': boolean;
@@ -158,6 +160,7 @@ export type StorageAccessType = {
   pinnedConversationIds: ReadonlyArray<string>;
   preferContactAvatars: boolean;
   textFormatting: boolean;
+  composerTextSize: ComposerTextSizeType;
   typingIndicators: boolean;
   sealedSenderIndicators: boolean;
   storageFetchComplete: boolean;
@@ -379,6 +382,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'audioMessage',
   'auto-download-update',
   'autoConvertEmoji',
+  'composerTextSize',
   'badge-count-muted-conversations',
   'call-ringtone-notification',
   'existingOnboardingStoryMessageIds',
@@ -668,6 +672,7 @@ export const STORAGE_KEY_DEFAULTS = {
   'reaction-notification': true,
   'reaction-notification-sound': true,
   audioMessage: false,
+  composerTextSize: 14,
   notifyForCallsIfMuted: undefined,
   notifyForMentionsIfMuted: undefined,
   notifyForRepliesIfMuted: undefined,
