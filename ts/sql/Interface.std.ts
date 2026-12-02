@@ -935,6 +935,10 @@ type ReadableInterface = {
   ) => GroupSendMemberEndorsementRecord | null;
 
   getMessageCount: (conversationId?: string) => number;
+  hasDirectConversationHistory: (
+    conversationId: string,
+    enabledAt: number
+  ) => boolean;
   getStoryCount: (conversationId: string) => number;
 
   pageMessages: (cursor?: PageMessagesCursorType) => PageMessagesResultType;

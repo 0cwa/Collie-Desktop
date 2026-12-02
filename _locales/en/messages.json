@@ -10122,6 +10122,14 @@
     "messageformat": "Typing indicators",
     "description": "Label for the typing indicators setting"
   },
+  "icu:Preferences--discard-unknown-direct-messages": {
+    "messageformat": "Discard first messages from unknown senders",
+    "description": "Label for the device-local setting to discard first incoming direct messages from unknown senders"
+  },
+  "icu:Preferences--discard-unknown-direct-messages-description": {
+    "messageformat": "When enabled, this device discards first direct messages from people outside your contacts and existing chats before they appear as Message Requests. Turning this off allows future requests. Discarded messages can’t be recovered.",
+    "description": "Explain the consequence of opting in to discard first direct messages from unknown senders"
+  },
   "icu:Preferences--messaging-help": {
     "messageformat": "Choose the default for read receipts and typing indicators. You can override these defaults in individual chats.",
     "description": "Help text at the bottom of the messaging section of privacy preferences"
