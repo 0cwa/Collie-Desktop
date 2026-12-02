@@ -22,16 +22,22 @@ export function getChatReadReceiptPolicy(
   );
 }
 
-export function getChatReadReceiptSendGeneration(
+export const LEGACY_READ_RECEIPT_SEND_TOKEN = '0:0';
+
+export function getChatReadReceiptSendToken(
   conversationId: string
-): number | undefined {
+): string | undefined {
   const override = getChatPrivacyOverride(
     itemStorage.get('chatReadReceiptPolicies'),
     conversationId
   );
-  return resolveChatPrivacyPolicy(override, getReadReceiptSetting()).send
-    ? (override?.sendGeneration ?? 0)
-    : undefined;
+  if (!resolveChatPrivacyPolicy(override, getReadReceiptSetting()).send) {
+    return undefined;
+  }
+  const globalGeneration = override?.custom
+    ? 'custom'
+    : itemStorage.get('readReceiptGlobalSendGeneration', 0);
+  return `${override?.sendGeneration ?? 0}:${globalGeneration}`;
 }
 
 export async function setChatReadReceiptPolicy(

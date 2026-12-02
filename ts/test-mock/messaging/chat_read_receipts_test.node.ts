@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import assert from 'node:assert/strict';
-import { Proto, ReceiptType } from '@signalapp/mock-server';
+import { Proto, ReceiptType, type PrimaryDevice } from '@signalapp/mock-server';
 import type { Page } from 'playwright';
 import { expect } from 'playwright/test';
 import { spy } from 'sinon';
@@ -27,6 +27,54 @@ async function openChatSettings(page: Page): Promise<void> {
     .getByRole('button', { name: 'More Info' })
     .click();
   await page.getByRole('menuitem', { name: 'Chat settings' }).click();
+}
+
+async function withQueuedReadReceipt(
+  app: App,
+  bootstrap: Bootstrap,
+  friend: PrimaryDevice,
+  changeSettings: () => Promise<void>
+): Promise<void> {
+  const window = await app.getWindow();
+  const { desktop, phone } = bootstrap;
+  await window.getByTestId('NavTabsItem--Settings').click();
+  const queuedTimestamp = bootstrap.getTimestamp();
+  await friend.sendText(desktop, 'Read before revoking send permission', {
+    timestamp: queuedTimestamp,
+  });
+  await app.waitForMessage({
+    timestamp: queuedTimestamp,
+    predicate: () => true,
+  });
+
+  const conversationId = await window.evaluate(
+    aci => globalThis.window.SignalCI?.getConversationId(aci),
+    friend.device.aci
+  );
+  strictAssert(conversationId, 'Expected a synthetic conversation ID');
+  const setQueuePaused = (paused: boolean) =>
+    window.evaluate(
+      ({ id, pause }) =>
+        globalThis.window.SignalCI?.setConversationQueuePaused(id, pause),
+      { id: conversationId, pause: paused }
+    );
+  await setQueuePaused(true);
+
+  try {
+    await window.getByTestId('NavTabsItem--Chats').click();
+    await clickOnConversation(window, friend);
+    await expect(
+      getMessageInTimelineByTimestamp(window, queuedTimestamp)
+    ).toBeVisible();
+    await phone.waitForSyncMessage(({ syncMessage }) =>
+      (syncMessage.read ?? []).some(
+        item => item.timestamp === BigInt(queuedTimestamp)
+      )
+    );
+    await changeSettings();
+  } finally {
+    await setQueuePaused(false);
+  }
 }
 
 describe('chat read receipts', function (this: Mocha.Suite) {
@@ -133,51 +181,37 @@ describe('chat read receipts', function (this: Mocha.Suite) {
     await expect(send).toBeChecked();
     await window.getByRole('button', { name: 'Go back', exact: true }).click();
 
-    await window.getByTestId('NavTabsItem--Settings').click();
-    const queuedTimestamp = bootstrap.getTimestamp();
-    await friend.sendText(desktop, 'Read before revoking send permission', {
-      timestamp: queuedTimestamp,
-    });
-    await app.waitForMessage({
-      timestamp: queuedTimestamp,
-      predicate: () => true,
-    });
-
-    const conversationId = await window.evaluate(
-      aci => globalThis.window.SignalCI?.getConversationId(aci),
-      friend.device.aci
-    );
-    strictAssert(conversationId, 'Expected a synthetic conversation ID');
-    const setQueuePaused = (paused: boolean) =>
-      window.evaluate(
-        ({ id, pause }) =>
-          globalThis.window.SignalCI?.setConversationQueuePaused(id, pause),
-        { id: conversationId, pause: paused }
-      );
-    await setQueuePaused(true);
-
-    try {
-      await window.getByTestId('NavTabsItem--Chats').click();
-      await clickOnConversation(window, friend);
-      await expect(
-        getMessageInTimelineByTimestamp(window, queuedTimestamp)
-      ).toBeVisible();
-      await phone.waitForSyncMessage(({ syncMessage }) =>
-        (syncMessage.read ?? []).some(
-          item => item.timestamp === BigInt(queuedTimestamp)
-        )
-      );
+    await withQueuedReadReceipt(app, bootstrap, friend, async () => {
       await openChatSettings(window);
       await send.click();
       await expect(send).not.toBeChecked();
       await send.click();
       await expect(send).toBeChecked();
+      await selectAxoOption(window, mode, {
+        name: 'Use global settings',
+        exact: true,
+      });
+      await expect(mode).toContainText('Use global settings');
       await window
         .getByRole('button', { name: 'Go back', exact: true })
         .click();
-    } finally {
-      await setQueuePaused(false);
-    }
+    });
+
+    await withQueuedReadReceipt(app, bootstrap, friend, async () => {
+      await window.getByTestId('NavTabsItem--Settings').click();
+      await window
+        .getByRole('button', { name: 'Privacy', exact: true })
+        .click();
+      const globalReadReceipts = window.getByRole('switch', {
+        name: 'Read receipts',
+        exact: true,
+      });
+      await globalReadReceipts.click();
+      await expect(globalReadReceipts).not.toBeChecked();
+      await globalReadReceipts.click();
+      await expect(globalReadReceipts).toBeChecked();
+      await window.getByTestId('NavTabsItem--Chats').click();
+    });
 
     const freshTimestamp = bootstrap.getTimestamp();
     await friend.sendText(desktop, 'Read after explicit consent', {

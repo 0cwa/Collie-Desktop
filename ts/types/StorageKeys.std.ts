@@ -94,6 +94,7 @@ export type StorageAccessType = {
   'reaction-notification': boolean;
   'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
+  readReceiptGlobalSendGeneration: number;
   chatReadReceiptPolicies: ChatPrivacyOverrides;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
@@ -501,6 +502,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'chatReadReceiptPolicies',
+  'readReceiptGlobalSendGeneration',
   'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',

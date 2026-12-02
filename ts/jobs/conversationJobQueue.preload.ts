@@ -287,7 +287,7 @@ const receiptsJobDataSchema = z.object({
   type: z.literal(conversationQueueJobEnum.enum.Receipts),
   conversationId: z.string(),
   receiptsType: z.nativeEnum(ReceiptType),
-  readReceiptSendGeneration: z.number().optional(),
+  readReceiptSendToken: z.string().optional(),
   receipts: receiptSchema.array(),
 });
 export type ReceiptsJobData = z.infer<typeof receiptsJobDataSchema>;

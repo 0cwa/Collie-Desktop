@@ -16,7 +16,10 @@ import { itemStorage } from '../textsecure/Storage.preload.ts';
 import { shouldSendToDirectConversation } from '../jobs/helpers/shouldSendToConversation.preload.ts';
 import { strictAssert } from './assert.std.ts';
 import { isConversationAccepted } from './isConversationAccepted.preload.ts';
-import { getChatReadReceiptSendGeneration } from './chatReadReceipts.preload.ts';
+import {
+  getChatReadReceiptSendToken,
+  LEGACY_READ_RECEIPT_SEND_TOKEN,
+} from './chatReadReceipts.preload.ts';
 
 const { chunk, map } = lodash;
 
@@ -26,12 +29,12 @@ export async function sendReceipts({
   log,
   receipts,
   type,
-  readReceiptSendGeneration,
+  readReceiptSendToken,
 }: Readonly<{
   log: LoggerType;
   receipts: ReadonlyArray<Receipt>;
   type: ReceiptType;
-  readReceiptSendGeneration?: number;
+  readReceiptSendToken?: string;
 }>): Promise<void> {
   let requiresUserSetting: boolean;
   let methodName:
@@ -111,8 +114,8 @@ export async function sendReceipts({
       const { conversationId, sender, receipts: receiptsForSender } = group;
       const readReceiptIsAllowed = () =>
         type !== ReceiptType.Read ||
-        getChatReadReceiptSendGeneration(conversationId) ===
-          (readReceiptSendGeneration ?? 0);
+        getChatReadReceiptSendToken(conversationId) ===
+          (readReceiptSendToken ?? LEGACY_READ_RECEIPT_SEND_TOKEN);
 
       if (!readReceiptIsAllowed()) {
         return;
