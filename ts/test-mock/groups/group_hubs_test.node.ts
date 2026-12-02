@@ -33,7 +33,9 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
   it('opens a selected subgroup and keeps the hub after restart', async () => {
     assert.isDefined(app);
     let page = await app.getWindow();
-    const [member] = bootstrap.unknownContacts;
+    const [contact] = bootstrap.unknownContacts;
+    assert.isDefined(contact);
+    const member = contact;
     const { desktop, phone, server } = bootstrap;
     const generalTitle = 'Synthetic General hub';
     const subgroupTitle = 'Synthetic selected subgroup';
@@ -58,6 +60,8 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
               content: {
                 messageRequestResponse: {
                   groupId: Buffer.from(group.id, 'base64'),
+                  threadAci: null,
+                  threadAciBinary: null,
                   type: Proto.SyncMessage.MessageRequestResponse.Type.ACCEPT,
                 },
               },
@@ -98,7 +102,7 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
       )
     );
     assert.deepEqual(
-      serverGroups.map(group => group.revision),
+      serverGroups.map(group => group?.revision),
       [0, 0, 0]
     );
 

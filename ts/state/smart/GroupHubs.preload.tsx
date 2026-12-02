@@ -5,6 +5,7 @@ import { memo, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
 import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
+import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import { GroupHubEditor } from '../../components/GroupHubEditor.dom.tsx';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
@@ -118,31 +119,33 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
           );
           return (
             <div key={ownerGroup.groupId} className={tw('mt-2')}>
-              <AxoClickableItem.Root
-                symbol="group"
-                label={ownerGroup.title}
-                onClick={() => openGroup(ownerGroup.groupId)}
-                accessory={
-                  <AxoButton.Root
-                    size="sm"
-                    variant="implied-secondary"
-                    onClick={() => openEditor(ownerGroup.groupId)}
-                  >
-                    {i18n('icu:GroupHubs__EditForGroup', {
-                      groupName: ownerGroup.title,
-                    })}
-                  </AxoButton.Root>
-                }
-              />
-              {members.map(group => (
+              <AxoItem.Group spacing="sm">
                 <AxoClickableItem.Root
-                  key={group.groupId}
                   symbol="group"
-                  label={group.title}
-                  arrow="next"
-                  onClick={() => openGroup(group.groupId)}
+                  label={ownerGroup.title}
+                  onClick={() => openGroup(ownerGroup.groupId)}
+                  accessory={
+                    <AxoButton.Root
+                      size="sm"
+                      variant="implied-secondary"
+                      onClick={() => openEditor(ownerGroup.groupId)}
+                    >
+                      {i18n('icu:GroupHubs__EditForGroup', {
+                        groupName: ownerGroup.title,
+                      })}
+                    </AxoButton.Root>
+                  }
                 />
-              ))}
+                {members.map(group => (
+                  <AxoClickableItem.Root
+                    key={group.groupId}
+                    symbol="group"
+                    label={group.title}
+                    arrow="next"
+                    onClick={() => openGroup(group.groupId)}
+                  />
+                ))}
+              </AxoItem.Group>
             </div>
           );
         })}

@@ -215,6 +215,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
       !ourAci ||
       !isRegistrationDone() ||
       itemStorage.user.getAci() !== ourAci ||
+      !conversation ||
       !isJoinedGroupV2(conversation)
     ) {
       return;
