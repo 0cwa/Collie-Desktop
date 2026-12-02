@@ -194,7 +194,9 @@ export async function addAttachmentToMessage(
     }
 
     foundPlaceForAttachment = true;
-    return attachment;
+    return type === 'attachment' && existing.clientUuid
+      ? { ...attachment, clientUuid: existing.clientUuid }
+      : attachment;
   };
 
   if (type === 'attachment') {

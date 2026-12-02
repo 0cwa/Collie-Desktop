@@ -32,6 +32,11 @@ import { getIntl } from '../selectors/user.std.ts';
 import { getResolveSharedContactSelector } from '../selectors/sharedContact.dom.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import { useGlobalModalActions } from '../ducks/globalModals.preload.ts';
+import { removeLocalAttachment } from '../../util/removeLocalAttachment.preload.ts';
+import {
+  canRemoveLocalAttachmentFromMessage,
+  getLocalAttachmentId,
+} from '../../util/localAttachmentRemoval.std.ts';
 
 const log = createLogger('MediaContextMenu');
 
@@ -175,6 +180,21 @@ function AttachmentContextMenu({
   const removeAttachment = useCallback(() => {
     drop(doRemoveAttachment(mediaItem));
   }, [mediaItem]);
+  const removeAttachmentFromDevice = useCallback(() => {
+    const attachmentId = getLocalAttachmentId(mediaItem.attachment);
+    if (attachmentId) {
+      drop(
+        removeLocalAttachment({
+          conversationId: mediaItem.message.conversationId,
+          messageId: mediaItem.message.id,
+          attachmentId,
+        })
+      );
+    }
+  }, [mediaItem]);
+  const canRemoveFromDevice =
+    canRemoveLocalAttachmentFromMessage(mediaItem.message) &&
+    getLocalAttachmentId(mediaItem.attachment) != null;
 
   return (
     <MediaContextMenu
@@ -184,6 +204,9 @@ function AttachmentContextMenu({
         mediaItem.attachment.path ? forwardAttachment : undefined
       }
       removeAttachment={removeAttachment}
+      removeAttachmentFromDevice={
+        canRemoveFromDevice ? removeAttachmentFromDevice : undefined
+      }
     >
       {children}
     </MediaContextMenu>

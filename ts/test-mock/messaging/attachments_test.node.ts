@@ -8,6 +8,7 @@ import {
   type PrimaryDevice,
   type Proto,
   StorageState,
+  EMPTY_DATA_MESSAGE,
 } from '@signalapp/mock-server';
 import { join } from 'node:path';
 import { access, readFile } from 'node:fs/promises';
@@ -21,6 +22,8 @@ import {
   getTimelineMessageWithText,
   sendMessageWithAttachments,
   sendTextMessage,
+  typeIntoInput,
+  waitForEnabledComposer,
 } from '../helpers.node.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
@@ -82,6 +85,106 @@ describe('attachments', function (this: Mocha.Suite) {
     await bootstrap.maybeSaveLogs(this.currentTest, app);
     await app.close();
     await bootstrap.teardown();
+  });
+
+  it('removes an attachment only on this device and keeps the original timer after restart', async () => {
+    let page = await app.getWindow();
+    const { desktop, phone } = bootstrap;
+    await page.getByTestId(pinned.device.aci).click();
+
+    const timestamp = bootstrap.getTimestamp();
+    const pointer = await bootstrap.encryptAndStoreAttachmentOnCDN(
+      await readFile(CAT_PATH),
+      IMAGE_PNG
+    );
+    await pinned.sendRaw(
+      desktop,
+      {
+        content: {
+          dataMessage: {
+            ...EMPTY_DATA_MESSAGE,
+            body: 'Keep this caption',
+            attachments: [pointer],
+            timestamp: BigInt(timestamp),
+            expireTimer: 600,
+          },
+        },
+        pniSignatureMessage: null,
+        senderKeyDistributionMessage: null,
+      },
+      { timestamp }
+    );
+
+    const timelineMessage = getMessageInTimelineByTimestamp(page, timestamp);
+    await expect(getLoadedImagesInside(timelineMessage)).toBeVisible();
+    const [original] = await app.getMessagesInDBBySentAt(timestamp);
+    strictAssert(original, 'message exists');
+    const attachmentPath = original.attachments?.[0]?.path;
+    strictAssert(attachmentPath, 'downloaded attachment exists');
+    strictAssert(original.expirationStartTimestamp, 'timer is running');
+    assert.equal(original.expireTimer, 600);
+
+    await page
+      .locator('.module-ConversationHeader')
+      .getByRole('button', { name: 'More Info', exact: true })
+      .click();
+    await page
+      .getByRole('menuitem', { name: 'All media', exact: true })
+      .click();
+    const attachment = page.getByRole('button', {
+      name: 'Open this attachment in a larger view',
+    });
+    await attachment.click({ button: 'right' });
+    await page
+      .getByRole('menuitem', { name: 'Remove from this device', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Remove attachment', exact: true })
+      .click();
+    await expect(attachment).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        try {
+          await access(bootstrap.getAbsoluteAttachmentPath(attachmentPath));
+          return true;
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            return false;
+          }
+          throw error;
+        }
+      })
+      .toBe(false);
+
+    await app.close();
+    app = await bootstrap.startApp();
+    page = await app.getWindow();
+    await page.getByTestId(pinned.device.aci).click();
+    const reloadedMessage = getMessageInTimelineByTimestamp(page, timestamp);
+    await expect(reloadedMessage.getByText('Keep this caption')).toBeVisible();
+    await expect(
+      reloadedMessage.getByText('Attachment removed from this device')
+    ).toBeVisible();
+    await expect(getLoadedImagesInside(reloadedMessage)).toHaveCount(0);
+    const [reloaded] = await app.getMessagesInDBBySentAt(timestamp);
+    strictAssert(reloaded, 'message kept across restart');
+    assert.equal(reloaded.id, original.id);
+    assert.isEmpty(reloaded.attachments ?? []);
+    assert.equal(reloaded.expireTimer, original.expireTimer);
+    assert.equal(
+      reloaded.expirationStartTimestamp,
+      original.expirationStartTimestamp
+    );
+
+    // Observe the linked phone until it receives a separate outgoing sent-sync.
+    const sentinel = 'Sent-sync after local removal';
+    const input = await waitForEnabledComposer(page);
+    await typeIntoInput(input, sentinel, '');
+    await input.press('Enter');
+    await phone.waitForSyncMessage(({ syncMessage }) => {
+      assert.isNotOk(syncMessage.content?.deleteForMe);
+      return syncMessage.content?.sent?.message?.body === sentinel;
+    });
   });
 
   it('can upload attachment to CDN3 and download incoming attachment', async () => {

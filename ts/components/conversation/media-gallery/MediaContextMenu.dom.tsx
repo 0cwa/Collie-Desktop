@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode, JSX } from 'react';
 
 import type { LocalizerType } from '../../../types/Util.std.ts';
@@ -15,6 +15,7 @@ export type PropsType = Readonly<{
   showMessage: () => void;
 
   removeAttachment?: () => void;
+  removeAttachmentFromDevice?: () => void;
   saveAttachment?: () => void;
   forwardAttachment?: () => void;
   copyLink?: () => void;
@@ -30,24 +31,30 @@ export function MediaContextMenu(props: PropsType): JSX.Element {
     saveAttachment,
     forwardAttachment,
     removeAttachment,
+    removeAttachmentFromDevice,
     copyLink,
     messageContact,
   } = props;
 
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-
-  const confirmDelete = useCallback(() => {
-    setIsConfirmingDelete(true);
-  }, []);
+  const [confirmation, setConfirmation] = useState<'device' | 'delete' | null>(
+    null
+  );
+  const confirmAction =
+    confirmation === 'device' ? removeAttachmentFromDevice : removeAttachment;
 
   return (
     <>
-      {removeAttachment && (
+      {confirmAction && (
         <DeleteAttachmentConfirmationDialog
           i18n={i18n}
-          onDestroyAttachment={removeAttachment}
-          open={isConfirmingDelete}
-          onOpenChange={setIsConfirmingDelete}
+          deviceOnly={confirmation === 'device'}
+          onDestroyAttachment={confirmAction}
+          open={confirmation != null}
+          onOpenChange={open => {
+            if (!open) {
+              setConfirmation(null);
+            }
+          }}
         />
       )}
       <AxoContextMenu.Root>
@@ -80,13 +87,26 @@ export function MediaContextMenu(props: PropsType): JSX.Element {
             </AxoContextMenu.Item>
           )}
 
-          {removeAttachment && (
+          {(removeAttachmentFromDevice || removeAttachment) && (
             <>
               <AxoContextMenu.Separator />
 
-              <AxoContextMenu.Item symbol="trash" onSelect={confirmDelete}>
-                {i18n('icu:MediaGallery__ContextMenu__Delete')}
-              </AxoContextMenu.Item>
+              {removeAttachmentFromDevice && (
+                <AxoContextMenu.Item
+                  symbol="trash"
+                  onSelect={() => setConfirmation('device')}
+                >
+                  {i18n('icu:MediaGallery__ContextMenu__RemoveFromDevice')}
+                </AxoContextMenu.Item>
+              )}
+              {removeAttachment && (
+                <AxoContextMenu.Item
+                  symbol="trash"
+                  onSelect={() => setConfirmation('delete')}
+                >
+                  {i18n('icu:MediaGallery__ContextMenu__Delete')}
+                </AxoContextMenu.Item>
+              )}
             </>
           )}
         </AxoContextMenu.Content>

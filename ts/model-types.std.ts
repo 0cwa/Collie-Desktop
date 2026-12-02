@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ReadonlyDeep } from 'type-fest';
+import type { LocalAttachmentId } from './util/localAttachmentRemoval.std.ts';
 import type { GroupId, MuteExpiration } from '@signalapp/types';
 
 import type { GroupV2ChangeType } from './types/groups.std.ts';
@@ -214,6 +215,7 @@ export type MessageAttributesType = {
   editMessageReceivedAtMs?: number;
   key_changed?: string;
   local?: boolean;
+  locallyRemovedAttachmentIds?: ReadonlyArray<LocalAttachmentId>;
   logger?: unknown;
   message?: unknown;
   messageTimer?: unknown;

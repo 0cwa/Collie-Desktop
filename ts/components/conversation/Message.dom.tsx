@@ -257,6 +257,7 @@ export type PropsData = {
   >;
   conversationType: ConversationTypeType;
   attachments?: ReadonlyArray<AttachmentForUIType>;
+  hasLocallyRemovedAttachment?: boolean;
   giftBadge?: GiftBadgeType;
   payment?: AnyPaymentEvent;
   poll?: PollWithResolvedVotersType;
@@ -3003,7 +3004,14 @@ export class Message extends PureComponent<Props, State> {
   }
 
   #renderContents(): ReactNode {
-    const { deletedForEveryone, giftBadge, isTapToView } = this.props;
+    const {
+      deletedForEveryone,
+      direction,
+      giftBadge,
+      hasLocallyRemovedAttachment,
+      i18n,
+      isTapToView,
+    } = this.props;
 
     if (deletedForEveryone) {
       return (
@@ -3032,6 +3040,18 @@ export class Message extends PureComponent<Props, State> {
         {this.#renderQuote()}
         {this.#renderStoryReplyContext()}
         {this.#renderAttachment()}
+        {hasLocallyRemovedAttachment && (
+          <div
+            className={classNames(
+              'module-message__text',
+              direction === 'incoming'
+                ? 'module-message__text--incoming'
+                : 'module-message__text--outgoing'
+            )}
+          >
+            {i18n('icu:message--attachmentRemovedFromDevice')}
+          </div>
+        )}
         {this.#renderPreview()}
         {this.#renderAttachmentTooBig()}
         {this.#renderPayment()}
