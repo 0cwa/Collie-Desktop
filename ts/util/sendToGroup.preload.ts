@@ -49,6 +49,7 @@ import {
   SendMessageProtoError,
   UnknownRecipientError,
   UnregisteredUserError,
+  isGroupAdmissionSendError,
 } from '../textsecure/Errors.std.ts';
 import { IdentityKeys, SenderKeys, Sessions } from '../LibSignalStores.node.ts';
 import type { ConversationModel } from '../models/conversations.preload.ts';
@@ -147,6 +148,7 @@ export async function sendToGroup({
   const recipients = getRecipients(groupSendOptions);
 
   // First, do the attachment upload and prepare the proto we'll be sending
+  sendOptions?.beforeSend?.();
   const protoAttributes =
     messageSender.getAttrsFromGroupOptions(groupSendOptions);
   const contentMessage = await messageSender.getContentMessage(protoAttributes);
@@ -205,6 +207,7 @@ export async function sendContentMessageToGroup(
     urgent,
   } = options;
   const logId = sendTarget.idForLogging();
+  sendOptions?.beforeSend?.();
 
   if (accountManager.areKeysOutOfDate(ServiceIdKind.ACI)) {
     log.warn(`${logId}: Keys are out of date; updating before send`);
@@ -247,6 +250,7 @@ export async function sendContentMessageToGroup(
     hasPniSignatureMessage: false,
   });
   const groupId = sendTarget.isGroupV2() ? sendTarget.getGroupId() : undefined;
+  sendOptions?.beforeSend?.();
   return messageSender.sendGroupProto({
     contentHint,
     groupId,
@@ -455,6 +459,7 @@ async function sendToGroupViaSenderKey(
   // 8. If there are new members or new devices in the group, we need to ensure that they
   //   have our sender key before we send sender key messages to them.
   if (newToMemberServiceIds.length > 0) {
+    sendOptions?.beforeSend?.();
     log.info(
       `${logId}: Sending sender key to ${
         newToMemberServiceIds.length
@@ -561,8 +566,10 @@ async function sendToGroupViaSenderKey(
       groupId,
     });
 
+    sendOptions?.beforeSend?.();
     if (isAccessKeySendRetired) {
       const result = await sendMulti(messageBuffer, groupSendToken, timestamp, {
+        beforeRequest: sendOptions?.beforeSend,
         online,
         story,
         urgent,
@@ -580,7 +587,7 @@ async function sendToGroupViaSenderKey(
         accessKeys,
         groupSendToken,
         timestamp,
-        { online, story, urgent }
+        { online, story, urgent, beforeRequest: sendOptions?.beforeSend }
       );
 
       const parsed = safeParseStrict(multiRecipient200ResponseSchema, result);
@@ -807,6 +814,7 @@ async function sendToGroupViaSenderKey(
   };
 
   try {
+    sendOptions?.beforeSend?.();
     const normalSendResult = await messageSender.sendGroupProto({
       contentHint,
       groupId,
@@ -922,6 +930,9 @@ function getSenderKeyExpireDuration(): number {
 }
 
 export function _shouldFailSend(error: unknown, logId: string): boolean {
+  if (isGroupAdmissionSendError(error)) {
+    return true;
+  }
   const logError = (message: string) => {
     log.error(`_shouldFailSend/${logId}: ${message}`);
   };

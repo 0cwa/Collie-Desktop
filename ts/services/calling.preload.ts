@@ -75,6 +75,17 @@ import type {
 } from '../state/ducks/calling.preload.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import { getConversationCallMode } from '../util/getConversationCallMode.std.ts';
+import {
+  canSendGroupCall,
+  getGroupCallApprovalId,
+  getGroupCallGuard,
+  getGroupIdFromOpaqueCall,
+  isKnownCallLink,
+  requireGroupCallAdmission,
+} from '../util/groupCallAdmission.preload.ts';
+import { GroupCallSfuScopes } from '../util/groupCallSfuScope.preload.ts';
+import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
+import { isGroupAdmissionEnabled } from '../util/groupAdmission.preload.ts';
 import { isMe } from '../util/whatTypeOfConversation.dom.ts';
 import { getAbsoluteTempPath } from '../util/migrations.preload.ts';
 import { isKnownProtoEnumMember } from '../util/isKnownProtoEnumMember.std.ts';
@@ -601,6 +612,7 @@ class CallingClass {
   #localPreview: HTMLVideoElement | undefined;
   #reduxInterface?: CallingReduxInterface;
   #_sfuUrl?: string;
+  readonly #groupCallSfuScopes = new GroupCallSfuScopes();
 
   public get sfuUrl(): string | undefined {
     return itemStorage.get('sfuUrl') ?? this.#_sfuUrl;
@@ -665,7 +677,7 @@ class CallingClass {
     RingRTC.handleSendCallMessageToGroup =
       this.#handleSendCallMessageToGroup.bind(this);
     RingRTC.handleGroupCallRingUpdate =
-      this.#handleGroupCallRingUpdate.bind(this);
+      this.handleGroupCallRingUpdate.bind(this);
 
     this.#attemptToGiveOurServiceIdToRingRtc();
     window.Whisper.events.on('userChanged', () => {
@@ -735,6 +747,13 @@ class CallingClass {
     log.info(logId);
 
     const callMode = getConversationCallMode(conversation);
+    const canUseGroupCall =
+      callMode === CallMode.Group
+        ? getGroupCallGuard(conversation.id)
+        : undefined;
+    if (canUseGroupCall?.() === false) {
+      return;
+    }
     switch (callMode) {
       case null:
         log.error(
@@ -780,6 +799,9 @@ class CallingClass {
     }
 
     const hasLocalVideo = preferLocalVideo && (await checkCameraPermission());
+    if (canUseGroupCall?.() === false) {
+      return;
+    }
 
     const haveMediaPermissions = await this.#requestPermissions(hasLocalVideo);
     if (!haveMediaPermissions) {
@@ -789,6 +811,9 @@ class CallingClass {
 
     log.info(`${logId}: Starting lobby`);
     await ensureSystemPermissions({ hasLocalAudio, hasLocalVideo });
+    if (canUseGroupCall?.() === false) {
+      return;
+    }
     muteStateChange.setIsMuted(!hasLocalAudio);
 
     // It's important that this function comes before any calls to
@@ -854,7 +879,11 @@ class CallingClass {
           groupId: conversation.groupId,
           publicParams: conversation.publicParams,
           secretParams: conversation.secretParams,
+          canUseGroupCall,
         });
+        if (!groupCall) {
+          return;
+        }
 
         log.info(`${logId}: setOutgoingAudioMuted(${!hasLocalAudio})`);
         groupCall.setOutgoingAudioMuted(!hasLocalAudio);
@@ -912,6 +941,19 @@ class CallingClass {
 
     if (conversationId) {
       this.#getGroupCall(conversationId)?.disconnect();
+    }
+  }
+
+  disconnectHeldGroupCall(conversationId: string): void {
+    this.#groupCallSfuScopes.closeForConversation(conversationId);
+    const call = this.#getGroupCall(conversationId);
+    if (call) {
+      try {
+        call.setOutgoingAudioMuted(true);
+        call.setOutgoingVideoMuted(true);
+      } finally {
+        call.disconnect();
+      }
     }
   }
 
@@ -1389,6 +1431,10 @@ class CallingClass {
   public async peekGroupCall(
     conversationId: string
   ): Promise<PeekInfo | undefined> {
+    const canUseGroupCall = getGroupCallGuard(conversationId);
+    if (!canUseGroupCall()) {
+      return undefined;
+    }
     // This can be undefined in two cases:
     //
     // 1. There is no group call instance. This is "stateless peeking", and is expected
@@ -1424,17 +1470,40 @@ class CallingClass {
       );
     }
 
-    const proof = await fetchMembershipProof({ publicParams, secretParams });
+    let proof: string | undefined;
+    try {
+      proof = await fetchMembershipProof({
+        publicParams,
+        secretParams,
+        beforeRequest: () => requireGroupCallAdmission(canUseGroupCall),
+      });
+    } catch (error) {
+      if (isGroupAdmissionSendError(error)) {
+        return undefined;
+      }
+      throw error;
+    }
+    if (!canUseGroupCall()) {
+      return undefined;
+    }
     if (!proof) {
       throw new Error('No membership proof. Cannot peek group call');
     }
-    const membershipProof = Bytes.fromString(proof);
-
-    return RingRTC.peekGroupCall(
+    const scope = this.#groupCallSfuScopes.open(
       this.sfuUrl,
-      membershipProof,
-      this.#getGroupCallMembers(conversationId)
+      conversationId,
+      canUseGroupCall
     );
+    try {
+      const peek = await RingRTC.peekGroupCall(
+        scope.nativeUrl,
+        Bytes.fromString(proof),
+        this.#getGroupCallMembers(conversationId)
+      );
+      return canUseGroupCall() ? peek : undefined;
+    } finally {
+      scope.close();
+    }
   }
 
   public async peekCallLinkCall(
@@ -1488,12 +1557,17 @@ class CallingClass {
       groupId,
       publicParams,
       secretParams,
+      canUseGroupCall = getGroupCallGuard(conversationId),
     }: {
       groupId: string;
       publicParams: string;
       secretParams: string;
+      canUseGroupCall?: () => boolean;
     }
-  ): GroupCall {
+  ): GroupCall | undefined {
+    if (!canUseGroupCall()) {
+      return undefined;
+    }
     const existing = this.#getGroupCall(conversationId);
     if (existing) {
       const isExistingCallNotConnected =
@@ -1528,17 +1602,27 @@ class CallingClass {
           }
         : undefined;
 
+    const scope = this.#groupCallSfuScopes.open(
+      this.sfuUrl,
+      conversationId,
+      canUseGroupCall
+    );
+    const observer = this.#getGroupCallObserver(conversationId, CallMode.Group);
     const outerGroupCall = RingRTC.getGroupCall(
       groupIdBuffer,
-      this.sfuUrl,
+      scope.nativeUrl,
       new Uint8Array(),
       AUDIO_LEVEL_INTERVAL_MS,
       config.dredDuration,
       svcConfig,
       {
-        ...this.#getGroupCallObserver(conversationId, CallMode.Group),
+        ...observer,
+        onEnded(...args) {
+          scope.close();
+          observer.onEnded(...args);
+        },
         async requestMembershipProof(groupCall) {
-          if (isRequestingMembershipProof) {
+          if (isRequestingMembershipProof || !canUseGroupCall()) {
             return;
           }
           isRequestingMembershipProof = true;
@@ -1546,12 +1630,15 @@ class CallingClass {
             const proof = await fetchMembershipProof({
               publicParams,
               secretParams,
+              beforeRequest: () => requireGroupCallAdmission(canUseGroupCall),
             });
-            if (proof) {
+            if (proof && canUseGroupCall()) {
               groupCall.setMembershipProof(Bytes.fromString(proof));
             }
           } catch (err) {
-            log.error(`${logId}: Failed to fetch membership proof`, err);
+            if (!isGroupAdmissionSendError(err)) {
+              log.error(`${logId}: Failed to fetch membership proof`, err);
+            }
           } finally {
             isRequestingMembershipProof = false;
           }
@@ -1560,6 +1647,7 @@ class CallingClass {
     );
 
     if (!outerGroupCall) {
+      scope.close();
       // This should be very rare, likely due to RingRTC not being able to get a lock
       //   or memory or something like that.
       throw new Error(
@@ -1658,6 +1746,10 @@ class CallingClass {
       log.error('joinGroupCall: Missing conversation; not joining group call');
       return;
     }
+    const canUseGroupCall = getGroupCallGuard(conversationId);
+    if (!canUseGroupCall()) {
+      return;
+    }
 
     const logId = getLogId({
       source: 'joinGroupCall',
@@ -1681,14 +1773,24 @@ class CallingClass {
     }
 
     await ensureSystemPermissions({ hasLocalAudio, hasLocalVideo });
+    if (!canUseGroupCall()) {
+      return;
+    }
     await this.#startDeviceReselectionTimer();
+    if (!canUseGroupCall()) {
+      return;
+    }
     muteStateChange.setIsMuted(!hasLocalAudio);
 
     const groupCall = this.connectGroupCall(conversationId, {
       groupId,
       publicParams,
       secretParams,
+      canUseGroupCall,
     });
+    if (!groupCall) {
+      return;
+    }
 
     // Set the camera disposition as we transition from the lobby to the group call.
     this.#cameraEnabled = hasLocalVideo;
@@ -2471,6 +2573,13 @@ class CallingClass {
       log.error(`${logId}: Conversation lacks groupV2 info!`);
       return false;
     }
+    const groupApprovalId = getGroupCallApprovalId(conversation.attributes);
+    if (
+      groupApprovalId === false ||
+      !canSendGroupCall(conversation.get('groupId') ?? '', groupApprovalId)
+    ) {
+      return false;
+    }
 
     try {
       await conversationJobQueue.add({
@@ -2478,6 +2587,7 @@ class CallingClass {
         conversationId: conversation.id,
         eraId,
         urgent: true,
+        groupApprovalId,
       });
       return true;
     } catch (err) {
@@ -3572,6 +3682,38 @@ class CallingClass {
     const message = new CallingMessage();
     message.opaque = new OpaqueMessage();
     message.opaque.data = data;
+
+    const opaqueId = getGroupIdFromOpaqueCall(data);
+    if (opaqueId) {
+      const admissionGroupId = Bytes.toBase64(opaqueId);
+      const group = window.ConversationController.get(admissionGroupId);
+      if (group?.get('groupVersion') === 2) {
+        const groupApprovalId = getGroupCallApprovalId(group.attributes);
+        if (
+          groupApprovalId === false ||
+          !canSendGroupCall(admissionGroupId, groupApprovalId)
+        ) {
+          return false;
+        }
+        return this.#handleOutgoingSignaling(userId, message, urgency, {
+          admissionGroupId,
+          groupApprovalId,
+        });
+      }
+
+      const roomId = Bytes.toHex(opaqueId);
+      if (this.#getGroupCall(roomId) || isKnownCallLink(opaqueId)) {
+        return this.#handleOutgoingSignaling(userId, message, urgency, {
+          isCallLink: true,
+        });
+      }
+      if (isGroupAdmissionEnabled()) {
+        return false;
+      }
+    } else if (isGroupAdmissionEnabled()) {
+      return false;
+    }
+
     return this.#handleOutgoingSignaling(userId, message, urgency);
   }
 
@@ -3586,6 +3728,13 @@ class CallingClass {
     const conversation = window.ConversationController.get(groupId);
     if (!conversation) {
       log.error('handleSendCallMessageToGroup(): could not find conversation');
+      return false;
+    }
+    const groupApprovalId = getGroupCallApprovalId(conversation.attributes);
+    if (
+      groupApprovalId === false ||
+      !canSendGroupCall(groupId, groupApprovalId)
+    ) {
       return false;
     }
 
@@ -3634,6 +3783,8 @@ class CallingClass {
         isPartialSend,
         recipients,
         groupId,
+        admissionGroupId: groupId,
+        groupApprovalId,
       });
 
       log.info('handleSendCallMessageToGroup() completed successfully');
@@ -3647,7 +3798,8 @@ class CallingClass {
     }
   }
 
-  async #handleGroupCallRingUpdate(
+  /** @internal RingRTC callback for group ring state changes. */
+  async handleGroupCallRingUpdate(
     groupIdBytes: Uint8Array<ArrayBuffer>,
     ringId: bigint,
     ringerBytes: Uint8Array<ArrayBuffer>,
@@ -3667,6 +3819,18 @@ class CallingClass {
     const conversation = window.ConversationController.get(groupId);
     if (!conversation) {
       log.error('handleGroupCallRingUpdate(): could not find conversation');
+      return;
+    }
+
+    const canUseGroupCall = getGroupCallGuard(conversation.id);
+    if (!canUseGroupCall()) {
+      if (update !== RingUpdate.Requested) {
+        await processGroupCallRingCancellation(ringId);
+        this.#reduxInterface?.cancelIncomingGroupCallRing({
+          conversationId: conversation.id,
+          ringId,
+        });
+      }
       return;
     }
 
@@ -3723,7 +3887,11 @@ class CallingClass {
     let shouldRing = false;
 
     if (update === RingUpdate.Requested) {
-      if (await wasGroupCallRingPreviouslyCanceled(ringId)) {
+      const wasCanceled = await wasGroupCallRingPreviouslyCanceled(ringId);
+      if (!canUseGroupCall()) {
+        return;
+      }
+      if (wasCanceled) {
         RingRTC.cancelGroupRing(groupIdBytes, ringId, null);
       } else if (this.#areAnyCallsActiveOrRinging()) {
         RingRTC.cancelGroupRing(groupIdBytes, ringId, RingCancelReason.Busy);
@@ -3796,7 +3964,10 @@ class CallingClass {
   async #handleOutgoingSignaling(
     remoteUserId: UserId,
     message: CallingMessage,
-    urgency?: CallMessageUrgency
+    urgency?: CallMessageUrgency,
+    localCallContext?:
+      | { admissionGroupId: string; groupApprovalId: string | null }
+      | { isCallLink: true }
   ): Promise<boolean> {
     assertDev(
       isServiceIdString(remoteUserId),
@@ -3822,6 +3993,7 @@ class CallingClass {
         conversationId: conversation.id,
         protoBase64,
         urgent,
+        ...localCallContext,
       });
 
       const failAfterTimeout = async () => {
@@ -4185,9 +4357,20 @@ class CallingClass {
 
     let result;
     try {
-      result = await makeSfuRequest(url, httpMethod, headers, body);
+      const scope = this.#groupCallSfuScopes.resolve(url);
+      result = await makeSfuRequest(
+        scope?.sfuUrl ?? url,
+        httpMethod,
+        headers,
+        body,
+        scope?.assertAdmission
+      );
+      // A late join response can cause RingRTC to open a media connection.
+      scope?.assertAdmission();
     } catch (err) {
-      if (err.code !== -1) {
+      if (isGroupAdmissionSendError(err)) {
+        RingRTC.httpRequestFailed(requestId, 'Group admission is held');
+      } else if (err.code !== -1) {
         // WebAPI treats certain response codes as errors, but RingRTC still needs to
         // see them. It does not currently look at the response body, so we're giving
         // it an empty one.

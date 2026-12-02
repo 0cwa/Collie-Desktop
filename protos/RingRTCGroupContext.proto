@@ -1,0 +1,18 @@
+// Copyright 2026 Signal Messenger, LLC
+// SPDX-License-Identifier: AGPL-3.0-only
+
+syntax = "proto2";
+
+package RingRTCGroupContext;
+
+// Read the group identity from existing opaque signaling without changing its bytes.
+// https://github.com/signalapp/ringrtc/blob/v2.75.0/protobuf/protobuf/signaling.proto
+message CallMessage {
+  message Group {
+    optional bytes groupId = 1;
+  }
+
+  optional Group groupCallMessage = 1;
+  optional Group ringIntention = 2;
+  optional Group ringResponse = 3;
+}

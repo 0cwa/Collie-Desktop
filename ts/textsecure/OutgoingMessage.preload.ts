@@ -409,12 +409,14 @@ export default class OutgoingMessage {
       }
 
       return sendSealedSenderMessage(serviceId, messages, timestamp, auth, {
+        beforeRequest: this.#beforeSend,
         online: this.online,
         urgent: this.urgent,
       });
     }
 
     return sendMessagesUnauthLegacy(serviceId, messages, timestamp, {
+      beforeRequest: this.#beforeSend,
       accessKey: sealedSenderAuth.accessKey ?? null,
       groupSendToken: sealedSenderAuth.groupSendToken ?? null,
       online: this.online,
@@ -436,6 +438,7 @@ export default class OutgoingMessage {
 
     if (useLibsignal) {
       return sendUnsealedMessage(serviceId, messages, timestamp, {
+        beforeRequest: this.#beforeSend,
         online: this.online,
         urgent: this.urgent,
         ourAci: itemStorage.user.getCheckedAci(),
@@ -443,6 +446,7 @@ export default class OutgoingMessage {
     }
 
     return sendMessagesLegacy(serviceId, messages, timestamp, {
+      beforeRequest: this.#beforeSend,
       online: this.online,
       story: this.story,
       urgent: this.urgent,

@@ -124,6 +124,7 @@ import { profileService } from './services/profiles.preload.ts';
 import { generateMessageId } from './util/generateMessageId.node.ts';
 import { postSaveUpdates } from './util/cleanup.preload.ts';
 import { MessageModel } from './models/messages.preload.ts';
+import { calling } from './services/calling.preload.ts';
 import { areWePending } from './util/groupMembershipUtils.preload.ts';
 import {
   isConversationAccepted,
@@ -1821,10 +1822,13 @@ async function makeRequestWithCredentials<T>({
 export async function fetchMembershipProof({
   publicParams,
   secretParams,
+  beforeRequest,
 }: {
   publicParams: string;
   secretParams: string;
+  beforeRequest?: () => void;
 }): Promise<string | undefined> {
+  beforeRequest?.();
   // Ensure we have the credentials we need before attempting GroupsV2 operations
   await maybeFetchNewCredentials();
 
@@ -1839,7 +1843,7 @@ export async function fetchMembershipProof({
     logId: 'fetchMembershipProof',
     publicParams,
     secretParams,
-    request: options => getExternalGroupCredential(options),
+    request: options => getExternalGroupCredential(options, beforeRequest),
   });
   return dropNull(response.token);
 }
@@ -3147,7 +3151,18 @@ export async function maybeUpdateGroup(
   { viaFirstStorageSync = false } = {}
 ): Promise<void> {
   const logId = `maybeUpdateGroup/${conversation.idForLogging()}`;
-  const admission = await beginGroupAdmissionUpdate(conversation.attributes);
+  const startingAdmission = beginGroupAdmissionUpdate(conversation.attributes);
+  if (isGroupAdmissionHeld(conversation.attributes)) {
+    try {
+      calling.disconnectHeldGroupCall(conversation.id);
+    } catch (error) {
+      log.error(
+        `${logId}: Failed to disconnect held group call`,
+        Errors.toLogFormat(error)
+      );
+    }
+  }
+  const admission = await startingAdmission;
 
   try {
     // Ensure we have the credentials we need before attempting GroupsV2 operations

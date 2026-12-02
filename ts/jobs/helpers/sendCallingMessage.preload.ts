@@ -22,13 +22,22 @@ import type {
 } from '../conversationJobQueue.preload.ts';
 import { isConversationUnregistered } from '../../util/isConversationUnregistered.std.ts';
 import {
+  isGroupAdmissionSendError,
   OutgoingIdentityKeyError,
   UnregisteredUserError,
 } from '../../textsecure/Errors.std.ts';
+import type { ServiceIdString } from '../../types/ServiceId.std.ts';
 import { getUntrustedConversationServiceIds } from './getUntrustedConversationServiceIds.dom.ts';
 import { sendContentMessageToGroup } from '../../util/sendToGroup.preload.ts';
 import * as Bytes from '../../Bytes.std.ts';
 import { getValidRecipients } from './getValidRecipients.dom.ts';
+import { isGroupAdmissionEnabled } from '../../util/groupAdmission.preload.ts';
+import {
+  canSendGroupCall,
+  getGroupIdFromOpaqueCall,
+  isKnownCallLink,
+  requireGroupCallAdmission,
+} from '../../util/groupCallAdmission.preload.ts';
 
 export async function sendCallingMessage(
   conversation: ConversationModel,
@@ -64,7 +73,39 @@ export async function sendCallingMessage(
     recipients: jobRecipients,
     isPartialSend,
     groupId,
+    admissionGroupId,
+    groupApprovalId,
+    isCallLink,
   } = data;
+
+  const callMessage = Proto.CallMessage.decode(Bytes.fromBase64(protoBase64));
+  const opaque = callMessage.opaque?.data;
+  const opaqueId = opaque && getGroupIdFromOpaqueCall(opaque);
+  const nativeGroupId = opaqueId && Bytes.toBase64(opaqueId);
+  const targetGroupId =
+    admissionGroupId ?? groupId ?? conversation.get('groupId');
+  const canSend = (recipients?: ReadonlyArray<ServiceIdString>) => {
+    if (!isGroupAdmissionEnabled()) {
+      return true;
+    }
+    if (targetGroupId) {
+      return (
+        (nativeGroupId == null || nativeGroupId === targetGroupId) &&
+        canSendGroupCall(targetGroupId, groupApprovalId, recipients)
+      );
+    }
+    if (!opaque) {
+      return true;
+    }
+    return Boolean(
+      opaqueId &&
+      !window.ConversationController.get(nativeGroupId) &&
+      (isCallLink || isKnownCallLink(opaqueId))
+    );
+  };
+  if (!canSend()) {
+    return;
+  }
 
   const recipients = getValidRecipients(
     jobRecipients || conversation.getRecipients(),
@@ -88,12 +129,24 @@ export async function sendCallingMessage(
   }
 
   await conversation.queueJob('sendCallingMessage', async () => {
+    const canSendToRecipients = () => canSend(recipients);
+    if (!canSendToRecipients()) {
+      return;
+    }
     const sendType = 'callingMessage';
-    const sendOptions = await getSendOptions(conversation.attributes, {
+    const metadata = await getSendOptions(conversation.attributes, {
       groupId,
     });
-
-    const callMessage = Proto.CallMessage.decode(Bytes.fromBase64(protoBase64));
+    if (!canSendToRecipients()) {
+      return;
+    }
+    const sendOptions =
+      targetGroupId || opaque
+        ? {
+            ...metadata,
+            beforeSend: () => requireGroupCallAdmission(canSendToRecipients),
+          }
+        : metadata;
 
     try {
       if (isGroup(conversation.attributes)) {
@@ -134,6 +187,9 @@ export async function sendCallingMessage(
         );
       }
     } catch (error: unknown) {
+      if (isGroupAdmissionSendError(error)) {
+        return;
+      }
       if (
         error instanceof OutgoingIdentityKeyError ||
         error instanceof UnregisteredUserError
