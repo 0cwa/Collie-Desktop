@@ -823,7 +823,8 @@ jobs:
     name: Danger
     runs-on: ubuntu-slim
     timeout-minutes: 5
-    if: github.event_name == 'pull_request'
+    # Danger comments through Signal's automation credential.
+    if: github.repository != '0cwa/Collie-Desktop' && github.event_name == 'pull_request'
     steps:
       - name: Checkout code
         id: checkout

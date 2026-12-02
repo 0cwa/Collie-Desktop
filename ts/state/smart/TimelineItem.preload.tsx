@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { RefObject, JSX } from 'react';
-import { useCallback, useEffect, useMemo, memo } from 'react';
+import { useCallback, useEffect, useMemo, useState, memo } from 'react';
 import { shallowEqual, useSelector } from 'react-redux';
 
 import { TimelineItem } from '../../components/conversation/TimelineItem.dom.tsx';
@@ -51,6 +51,8 @@ import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { useStickersActions } from '../ducks/stickers.preload.ts';
+import { drop } from '../../util/drop.std.ts';
+import { setMessageStarred } from '../../services/starredMessages.preload.ts';
 
 const log = createLogger('TimelineItem');
 
@@ -97,6 +99,18 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
   } = props;
 
   const messageId = item.id;
+  const [starState, setStarState] = useState<{
+    messageId: string;
+    starred: boolean;
+  }>();
+  const hasLoadedStar = starState?.messageId === messageId;
+  const isStarred = hasLoadedStar && starState.starred;
+  const onToggleStarred = useCallback(async () => {
+    const result = await setMessageStarred(messageId, !isStarred);
+    if (result) {
+      setStarState({ messageId, starred: !isStarred });
+    }
+  }, [isStarred, messageId]);
   const i18n = useSelector(getIntl);
   const getPreferredBadge = useSelector(getPreferredBadgeSelector);
   const theme = useSelector(getTheme);
@@ -116,6 +130,34 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       parseMessageTextFilters(globalTextFilters ?? '', chatTextFilters ?? ''),
     [globalTextFilters, chatTextFilters]
   );
+  const messageData =
+    itemFromSelector?.type === 'message' ? itemFromSelector.data : undefined;
+  const canStarMessage = Boolean(
+    messageData &&
+    (messageData.direction === 'incoming' ||
+      messageData.direction === 'outgoing') &&
+    !messageData.isTapToView &&
+    !messageData.isTapToViewExpired &&
+    !messageData.isErased &&
+    !messageData.isStory &&
+    !messageData.deletedForEveryone
+  );
+  useEffect(() => {
+    let active = true;
+    async function refreshStarred(): Promise<void> {
+      const value =
+        canStarMessage && (await DataReader.isMessageStarred(messageId));
+      if (active) {
+        setStarState({ messageId, starred: value });
+      }
+    }
+    if (canStarMessage) {
+      drop(refreshStarred());
+    }
+    return () => {
+      active = false;
+    };
+  }, [canStarMessage, messageId]);
   const previousItem = useTimelineItem(previousMessageId, conversationId);
   const nextItem = useTimelineItem(nextMessageId, conversationId);
   const [matchesTextFilter, previousMatchesTextFilter, nextMatchesTextFilter] =
@@ -325,6 +367,9 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
             ])
           : undefined
       }
+      isStarred={isStarred}
+      canStarMessage={canStarMessage && hasLoadedStar}
+      onToggleStarred={onToggleStarred}
       id={messageId}
       containerElementRef={containerElementRef}
       containerWidthBreakpoint={containerWidthBreakpoint}

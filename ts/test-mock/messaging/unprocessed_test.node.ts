@@ -3,8 +3,10 @@
 
 import createDebug from 'debug';
 import type { PrimaryDevice } from '@signalapp/mock-server';
-import { StorageState } from '@signalapp/mock-server';
+import { Proto, StorageState } from '@signalapp/mock-server';
+import { assert } from 'chai';
 
+import { strictAssert } from '../../util/assert.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
@@ -50,7 +52,7 @@ describe('unprocessed', function (this: Mocha.Suite) {
   });
 
   it('generates and loads unprocessed envelopes', async () => {
-    const { desktop, contacts } = bootstrap;
+    const { desktop, contacts, phone, server } = bootstrap;
     const [alice] = contacts as [PrimaryDevice];
 
     debug('closing');
@@ -58,10 +60,13 @@ describe('unprocessed', function (this: Mocha.Suite) {
 
     debug('queueing messages');
     const sends = new Array<Promise<void>>();
+    const timestamps = new Array<number>();
     for (let i = 0; i < 100; i += 1) {
+      const timestamp = bootstrap.getTimestamp();
+      timestamps.push(timestamp);
       sends.push(
         alice.sendText(desktop, `hello: ${i}`, {
-          timestamp: bootstrap.getTimestamp(),
+          timestamp,
           sealed: i % 2 === 0,
         })
       );
@@ -78,6 +83,46 @@ describe('unprocessed', function (this: Mocha.Suite) {
     debug('waiting for the window');
     await app.getWindow();
 
+    debug('queueing an authenticated envelope without an explicit device ID');
+    const fallbackTimestamp = bootstrap.getTimestamp();
+    const fallbackEnvelope = Proto.Envelope.decode(
+      await alice.encryptText(desktop, 'No explicit source device', {
+        timestamp: fallbackTimestamp,
+      })
+    );
+    assert.strictEqual(fallbackEnvelope.sourceDeviceId, alice.device.deviceId);
+    await server.send(
+      desktop,
+      Buffer.from(
+        Proto.Envelope.encode({ ...fallbackEnvelope, sourceDeviceId: null })
+      )
+    );
+
+    debug('queueing an authenticated sent transcript from this account');
+    const syncTimestamp = bootstrap.getTimestamp();
+    await phone.addSingleUseKey(desktop, await desktop.popSingleUseKey());
+    await server.send(
+      desktop,
+      await phone.encryptSyncSent(desktop, 'Sent from the linked phone', {
+        destinationServiceId: alice.device.aci,
+        timestamp: syncTimestamp,
+      })
+    );
+
+    const sealedTimestamp = timestamps[4];
+    const directTimestamp = timestamps[5];
+    strictAssert(sealedTimestamp, 'Expected a sealed test message');
+    strictAssert(directTimestamp, 'Expected a direct test message');
+    for (const timestamp of [
+      sealedTimestamp,
+      directTimestamp,
+      fallbackTimestamp,
+      syncTimestamp,
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop
+      assert.isEmpty(await app.getMessagesInDBBySentAt(timestamp));
+    }
+
     debug('restarting normally');
     await app.close();
     app = await bootstrap.startApp();
@@ -89,5 +134,26 @@ describe('unprocessed', function (this: Mocha.Suite) {
 
     await page.locator('.module-message__text >> "hello: 4"').waitFor();
     await page.locator('.module-message__text >> "hello: 5"').waitFor();
+    await page
+      .getByText('No explicit source device', { exact: true })
+      .waitFor();
+    await page
+      .getByText('Sent from the linked phone', { exact: true })
+      .waitFor();
+
+    const senderDevice = alice.device.deviceId;
+    const phoneDevice = phone.device.deviceId;
+    for (const [timestamp, routingDevice, verifiedDevice] of [
+      [sealedTimestamp, senderDevice, senderDevice],
+      [directTimestamp, senderDevice, senderDevice],
+      [fallbackTimestamp, 1, undefined],
+      [syncTimestamp, phoneDevice, phoneDevice],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop
+      const [message] = await app.getMessagesInDBBySentAt(timestamp);
+      strictAssert(message, `Expected a stored message at ${timestamp}`);
+      assert.strictEqual(message.sourceDevice, routingDevice);
+      assert.strictEqual(message.verifiedSourceDevice, verifiedDevice);
+    }
   });
 });

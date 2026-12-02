@@ -293,6 +293,11 @@ import {
   deleteAllExpiredPinnedMessagesBefore,
 } from './server/pinnedMessages.std.ts';
 import {
+  getStarredMessages,
+  isMessageStarred,
+  setMessageStarred,
+} from './server/starredMessages.std.ts';
+import {
   getAllMegaphones,
   getAllMegaphoneIds,
   createMegaphone,
@@ -568,6 +573,8 @@ export const DataReader: ServerReadableInterface = {
   getAllPinnedMessages,
   getPinnedMessagesPreloadDataForConversation,
   getNextExpiringPinnedMessageAcrossConversations,
+  getStarredMessages,
+  isMessageStarred,
 
   callLinkExists,
   getAllCallLinks,
@@ -676,6 +683,7 @@ export const DataWriter: ServerWritableInterface = {
   removeAllSignedPreKeys,
 
   createOrUpdateItem,
+  setReadReceiptSettingAndGeneration,
   removeItemById,
   removeAllItems,
 
@@ -887,6 +895,7 @@ export const DataWriter: ServerWritableInterface = {
   appendPinnedMessage,
   deletePinnedMessageByMessageId,
   deleteAllExpiredPinnedMessagesBefore,
+  setMessageStarred,
 
   removeAll,
   removeAllConfiguration,
@@ -1396,6 +1405,20 @@ function createOrUpdateItem<K extends ItemKeyType>(
   data: StoredItemType<K>
 ): void {
   return createOrUpdate(db, ITEMS_TABLE, data);
+}
+
+function setReadReceiptSettingAndGeneration(
+  db: WritableDB,
+  enabled: boolean,
+  generation: number
+): void {
+  db.transaction(() => {
+    createOrUpdateItem(db, { id: 'read-receipt-setting', value: enabled });
+    createOrUpdateItem(db, {
+      id: 'readReceiptGlobalSendGeneration',
+      value: generation,
+    });
+  })();
 }
 function getItemById<K extends ItemKeyType>(
   db: ReadableDB,
@@ -2268,12 +2291,22 @@ function searchMessages(
     conversationId,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   }: {
     query: string;
     options?: { limit?: number };
     conversationId?: string;
     contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
     filterByUnread: boolean;
+    receivedAtStart?: number;
+    receivedAtEnd?: number;
+    authorServiceId?: ServiceIdString;
+    authorPhone?: string;
+    authorIsSelf?: boolean;
   }
 ): Array<ServerSearchResultMessageType> {
   const { limit = conversationId ? 100 : 500 } = options ?? {};
@@ -2332,6 +2365,21 @@ function searchMessages(
       ? sqlFragment`messages.readStatus = ${sqlConstant(ReadStatus.Unread)}`
       : sqlFragment`TRUE`;
 
+    const dateFilter = sqlFragment`
+      (${receivedAtStart ?? null} IS NULL OR
+        COALESCE(messages.received_at_ms, messages.sent_at) >= ${receivedAtStart ?? null}) AND
+      (${receivedAtEnd ?? null} IS NULL OR
+        COALESCE(messages.received_at_ms, messages.sent_at) < ${receivedAtEnd ?? null})`;
+    let authorFilter: QueryFragment;
+    if (authorIsSelf) {
+      authorFilter = sqlFragment`messages.type IS 'outgoing'`;
+    } else if (authorServiceId || authorPhone) {
+      authorFilter = sqlFragment`((${authorServiceId ?? null} IS NOT NULL AND messages.sourceServiceId = ${authorServiceId ?? null}) OR
+        (${authorPhone ?? null} IS NOT NULL AND messages.sourceServiceId IS NULL AND messages.source = ${authorPhone ?? null}))`;
+    } else {
+      authorFilter = sqlFragment`TRUE`;
+    }
+
     const [insertTempQuery, insertTempParams] = sql`
       INSERT INTO tmp_filtered_results (rowid)
       SELECT
@@ -2342,7 +2390,9 @@ function searchMessages(
         messages ON messages.rowid = tmp_results.rowid
       WHERE
         ${conversationFilter} AND
-        ${unreadFilter}
+        ${unreadFilter} AND
+        ${dateFilter} AND
+        ${authorFilter}
       ORDER BY messages.received_at DESC, messages.sent_at DESC
       LIMIT ${limit};
     `;
@@ -2417,6 +2467,8 @@ function searchMessages(
           }
           AND messages.isViewOnce IS NOT 1
           AND messages.storyId IS NULL
+          AND ${dateFilter}
+          AND ${authorFilter}
         FULL OUTER JOIN (
           ${ftsFragment}
         ) as ftsResults
@@ -6564,6 +6616,7 @@ function saveUnprocessed(db: WritableDB, data: UnprocessedType): string {
     source,
     sourceServiceId,
     sourceDevice,
+    sourceDeviceProvenance,
     destinationServiceId,
     updatedPni,
     serverGuid,
@@ -6593,6 +6646,7 @@ function saveUnprocessed(db: WritableDB, data: UnprocessedType): string {
       source,
       sourceServiceId,
       sourceDevice,
+      sourceDeviceProvenance,
       destinationServiceId,
       updatedPni,
       serverGuid,
@@ -6615,6 +6669,7 @@ function saveUnprocessed(db: WritableDB, data: UnprocessedType): string {
       $source,
       $sourceServiceId,
       $sourceDevice,
+      $sourceDeviceProvenance,
       $destinationServiceId,
       $updatedPni,
       $serverGuid,
@@ -6639,6 +6694,7 @@ function saveUnprocessed(db: WritableDB, data: UnprocessedType): string {
     source: source || null,
     sourceServiceId: sourceServiceId || null,
     sourceDevice: sourceDevice || null,
+    sourceDeviceProvenance: sourceDeviceProvenance ?? null,
     destinationServiceId,
     updatedPni: updatedPni || null,
     serverGuid,

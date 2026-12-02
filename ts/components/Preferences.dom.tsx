@@ -14,6 +14,14 @@ import classNames from 'classnames';
 import type { MutableRefObject, ReactNode, JSX, CSSProperties } from 'react';
 import type { RowType } from '@signalapp/sqlcipher';
 import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
+import {
+  APPEARANCE_PALETTES,
+  type AppearancePalette,
+  type PresetAppearancePalette,
+  getAppearancePalette,
+  parseCustomAppearanceColor,
+} from '../util/appearancePalette.std.ts';
+import { CustomAppearanceColorDialog } from './CustomAppearanceColorDialog.dom.tsx';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
 import { WidthBreakpoint } from './_util.std.ts';
 import { DisappearingTimeDialog } from './DisappearingTimeDialog.dom.tsx';
@@ -50,6 +58,7 @@ import type {
 import type { ValidationResultType as BackupValidationResultType } from '../services/backups/index.preload.ts';
 import type {
   AutoDownloadAttachmentType,
+  ComposerTextSizeType,
   UnreadCountBadgeType,
   NotificationSettingType,
   SentMediaQualitySettingType,
@@ -178,6 +187,7 @@ export type PropsDataType = {
   hasStoriesDisabled: boolean;
   hasSvrPin: boolean;
   hasTextFormatting: boolean;
+  composerTextSize: ComposerTextSizeType;
   hasTypingIndicators: boolean;
   hasUnreadReminders: boolean;
   hasKeepMutedChatsArchived: boolean;
@@ -189,6 +199,8 @@ export type PropsDataType = {
   osName: 'linux' | 'macos' | 'windows' | undefined;
   sentMediaQualitySetting: SentMediaQualitySettingType;
   themeSetting: ThemeSettingType | undefined;
+  appearancePalette: AppearancePalette | undefined;
+  onAppearancePaletteChange: (value: AppearancePalette) => void;
   pureBlack: boolean | undefined;
   onPureBlackChange: (value: boolean) => void;
   universalExpireTimer: DurationInSeconds;
@@ -258,6 +270,7 @@ type PropsFunctionType = {
   renderNotificationProfilesCreateFlow: (
     props: SmartNotificationProfilesProps
   ) => JSX.Element;
+  renderStarredMessages: () => JSX.Element;
   renderProfileEditor: () => JSX.Element;
   renderToastManager: (
     _: Readonly<{ containerWidthBreakpoint: WidthBreakpoint }>
@@ -383,6 +396,7 @@ type PropsFunctionType = {
   onSentMediaQualityChange: SelectChangeHandlerType<SentMediaQualityType>;
   onSpellCheckChange: CheckboxChangeHandlerType;
   onTextFormattingChange: CheckboxChangeHandlerType;
+  onComposerTextSizeChange: SelectChangeHandlerType<ComposerTextSizeType>;
   onThemeChange: SelectChangeHandlerType<ThemeType>;
   onToggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   onTypingIndicatorsChange: CheckboxChangeHandlerType;
@@ -416,6 +430,15 @@ type PropsFunctionType = {
   // Localization
   i18n: LocalizerType;
 };
+
+const appearancePaletteLabels = {
+  collie: 'icu:appearancePaletteCollie',
+  blue: 'icu:appearancePaletteBlue',
+  teal: 'icu:appearancePaletteTeal',
+  plum: 'icu:appearancePalettePlum',
+  slate: 'icu:appearancePaletteSlate',
+  custom: 'icu:Preferences--customAppearanceColorOption',
+} as const satisfies Record<PresetAppearancePalette | 'custom', string>;
 
 export type PropsType = PropsDataType & PropsFunctionType;
 
@@ -519,6 +542,7 @@ export function Preferences({
   hasStoriesDisabled,
   hasSvrPin,
   hasTextFormatting,
+  composerTextSize,
   hasTypingIndicators,
   hasUnreadReminders,
   hasKeepMutedChatsArchived,
@@ -590,6 +614,7 @@ export function Preferences({
   onSentMediaQualityChange,
   onSpellCheckChange,
   onTextFormattingChange,
+  onComposerTextSizeChange,
   onThemeChange,
   onToggleNavTabsCollapse,
   onTypingIndicatorsChange,
@@ -611,6 +636,7 @@ export function Preferences({
   renderDonationsPane,
   renderNotificationProfilesCreateFlow,
   renderNotificationProfilesHome,
+  renderStarredMessages,
   renderProfileEditor,
   renderToastManager,
   renderUpdateDialog,
@@ -640,6 +666,8 @@ export function Preferences({
   localeOverride,
   theme,
   themeSetting,
+  appearancePalette,
+  onAppearancePaletteChange,
   pureBlack,
   onPureBlackChange,
   universalExpireTimer,
@@ -683,6 +711,11 @@ export function Preferences({
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [customAppearanceColorOpen, setCustomAppearanceColorOpen] =
+    useState(false);
+  const customAppearanceColor = parseCustomAppearanceColor(appearancePalette);
+  const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
+    useState<SettingsLocation>();
   const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
   const [confirmStoriesOff, setConfirmStoriesOff] = useState(false);
   const [confirmContentProtection, setConfirmContentProtection] =
@@ -699,6 +732,18 @@ export function Preferences({
     useState<'backups' | 'reg-lock' | undefined>();
   const [isSignalPinDisablePending, setIsSignalPinDisablePending] =
     useState(false);
+
+  const phoneNumberRevealed = phoneNumberRevealedAt === settingsLocation;
+  if (phoneNumberRevealedAt !== undefined && !phoneNumberRevealed) {
+    // Forget the reveal before rendering a different settings location.
+    setPhoneNumberRevealedAt(undefined);
+  }
+
+  const togglePhoneNumber = () => {
+    setPhoneNumberRevealedAt(revealedAt =>
+      revealedAt === settingsLocation ? undefined : settingsLocation
+    );
+  };
 
   const handleDisableSignalPin = useCallback(async () => {
     if (isSignalPinDisablePending) {
@@ -788,6 +833,8 @@ export function Preferences({
 
   if (settingsLocation.page === SettingsPage.Profile) {
     content = renderProfileEditor();
+  } else if (settingsLocation.page === SettingsPage.StarredMessages) {
+    content = renderStarredMessages();
   } else if (settingsLocation.page === SettingsPage.Account) {
     const pageContents = (
       <AxoList.Group>
@@ -893,7 +940,25 @@ export function Preferences({
           {phoneNumber && (
             <AxoTextItem.Root
               label={i18n('icu:Preferences--phone-number')}
-              value={phoneNumber}
+              value={phoneNumberRevealed ? phoneNumber : '••••••••'}
+              trailing={
+                <button
+                  type="button"
+                  className="Preferences__phone-number-toggle"
+                  aria-label={i18n(
+                    phoneNumberRevealed
+                      ? 'icu:Preferences--hide-phone-number'
+                      : 'icu:Preferences--show-phone-number'
+                  )}
+                  onClick={togglePhoneNumber}
+                >
+                  {i18n(
+                    phoneNumberRevealed
+                      ? 'icu:Preferences--hide-phone-number'
+                      : 'icu:Preferences--show-phone-number'
+                  )}
+                </button>
+              }
             />
           )}
           <AxoTextItem.Root
@@ -1218,6 +1283,42 @@ export function Preferences({
               },
             ]}
           />
+          <AxoSelectItem.Root
+            symbol="palette"
+            label={i18n('icu:Preferences--appearancePalette')}
+            disabled={appearancePalette === undefined}
+            value={
+              customAppearanceColor ? 'custom' : (appearancePalette ?? 'collie')
+            }
+            placeholder=""
+            onValueChange={value => {
+              if (value === 'custom') {
+                setCustomAppearanceColorOpen(true);
+              } else {
+                onAppearancePaletteChange(getAppearancePalette(value));
+              }
+            }}
+            options={[...APPEARANCE_PALETTES, 'custom' as const].map(value => ({
+              value,
+              label: i18n(appearancePaletteLabels[value]),
+            }))}
+          />
+          {customAppearanceColor != null && (
+            <AxoClickableItem.Root
+              label={i18n('icu:Preferences--editCustomAppearanceColor')}
+              description={customAppearanceColor}
+              arrow="next"
+              onClick={() => setCustomAppearanceColorOpen(true)}
+            />
+          )}
+          {customAppearanceColorOpen && (
+            <CustomAppearanceColorDialog
+              i18n={i18n}
+              initialColor={customAppearanceColor}
+              onClose={() => setCustomAppearanceColorOpen(false)}
+              onSave={onAppearancePaletteChange}
+            />
+          )}
           <AxoSwitchItem.Root
             label={i18n('icu:themePureBlack')}
             checked={pureBlack ?? false}
@@ -1314,6 +1415,21 @@ export function Preferences({
         <PreferencesList
           label={i18n('icu:Preferences__Chats__TextInputSection__Title')}
         >
+          <AxoSelectItem.Root
+            label={i18n('icu:Preferences__composer-text-size--title')}
+            description={i18n(
+              'icu:Preferences__composer-text-size--description'
+            )}
+            value={String(composerTextSize)}
+            placeholder=""
+            onValueChange={value => {
+              onComposerTextSizeChange(Number(value) as ComposerTextSizeType);
+            }}
+            options={[14, 16, 22, 28].map(size => ({
+              label: `${size} px`,
+              value: String(size),
+            }))}
+          />
           <AxoSwitchItem.Root
             label={i18n('icu:spellCheckDescription')}
             description={spellCheckDirtyText}
@@ -2504,7 +2620,25 @@ export function Preferences({
                   </div>
                   {me.phoneNumber && (
                     <div className="Preferences__profile-chip__number">
-                      {me.phoneNumber}
+                      <span>
+                        {phoneNumberRevealed ? me.phoneNumber : '••••••••'}
+                      </span>
+                      <button
+                        type="button"
+                        className="Preferences__phone-number-toggle"
+                        aria-label={i18n(
+                          phoneNumberRevealed
+                            ? 'icu:Preferences--hide-phone-number'
+                            : 'icu:Preferences--show-phone-number'
+                        )}
+                        onClick={togglePhoneNumber}
+                      >
+                        {i18n(
+                          phoneNumberRevealed
+                            ? 'icu:Preferences--hide-phone-number'
+                            : 'icu:Preferences--show-phone-number'
+                        )}
+                      </button>
                     </div>
                   )}
                   {me.username && (
@@ -2576,6 +2710,14 @@ export function Preferences({
                 }
               />
               <div className={tw('mx-3.5 my-2 border-be border-primary')} />
+              <PreferencesButton
+                symbol="star"
+                label={i18n('icu:Preferences__button--starred-messages')}
+                current={settingsLocation.page === SettingsPage.StarredMessages}
+                onClick={() =>
+                  setSettingsLocation({ page: SettingsPage.StarredMessages })
+                }
+              />
               <PreferencesButton
                 symbol="settings"
                 label={i18n('icu:Preferences__button--general')}

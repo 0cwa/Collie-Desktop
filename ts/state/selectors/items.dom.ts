@@ -10,6 +10,7 @@ import type {
   BlockedGroup,
   BlockedNumber,
   BlockedServiceId,
+  ComposerTextSizeType,
   UnreadCountBadgeType,
 } from '../../types/StorageKeys.std.ts';
 import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
@@ -22,10 +23,34 @@ import { BackupLevel } from '../../services/backups/types.std.ts';
 import type { StateSelector } from '../types.std.ts';
 import { Emoji } from '../../axo/emoji.std.ts';
 import { DEFAULT_SHOW_UNREAD_REMINDERS } from '../../util/unreadReminders.std.ts';
+import {
+  getChatPrivacyOverride,
+  resolveChatPrivacyPolicy,
+} from '../../util/chatPrivacyPolicy.std.ts';
 
 const DEFAULT_PREFERRED_LEFT_PANE_WIDTH = 320;
 
 export const getItems = (state: StateType): ItemsStateType => state.items;
+
+export const getChatReadReceiptPolicySelector = createSelector(
+  (state: StateType) => getItems(state).chatReadReceiptPolicies,
+  (state: StateType) => getItems(state)['read-receipt-setting'] ?? false,
+  (overrides, globalEnabled) => (conversationId: string) =>
+    resolveChatPrivacyPolicy(
+      getChatPrivacyOverride(overrides, conversationId),
+      globalEnabled
+    )
+);
+
+export const getChatTypingPolicySelector = createSelector(
+  (state: StateType) => getItems(state).chatTypingPolicies,
+  (state: StateType) => getItems(state).typingIndicators ?? false,
+  (overrides, globalEnabled) => (conversationId: string) =>
+    resolveChatPrivacyPolicy(
+      getChatPrivacyOverride(overrides, conversationId),
+      globalEnabled
+    )
+);
 
 export const getAreWeASubscriber = createSelector(
   getItems,
@@ -209,6 +234,19 @@ export const getUnreadCountBadgeType = createSelector(
 export const getTextFormattingEnabled = createSelector(
   getItems,
   (state: ItemsStateType): boolean => state.textFormatting ?? true
+);
+
+export const getComposerTextSize = createSelector(
+  getItems,
+  (state: ItemsStateType): ComposerTextSizeType => {
+    const composerTextSize = state.composerTextSize;
+    return composerTextSize === 14 ||
+      composerTextSize === 16 ||
+      composerTextSize === 22 ||
+      composerTextSize === 28
+      ? composerTextSize
+      : STORAGE_KEY_DEFAULTS.composerTextSize;
+  }
 );
 
 export const getNavTabsCollapsed = createSelector(

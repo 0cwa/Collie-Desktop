@@ -1,14 +1,14 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { cwd } from 'node:process';
 import { assert } from 'chai';
 import { v4 as generateUuid } from 'uuid';
 
 import type { MessageAttributesType } from '../../model-types.std.ts';
 import type { WritableDB } from '../../sql/Interface.std.ts';
-import { DataReader, DataWriter } from '../../sql/Server.node.ts';
-import { SCHEMA_VERSIONS } from '../../sql/migrations/index.node.ts';
-import { createDB, updateToVersion } from './helpers.node.ts';
+import { DataReader, DataWriter, setupTests } from '../../sql/Server.node.ts';
+import { createDB } from './helpers.node.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 
 describe('sql/getFirstMessageIdForConversationInSentAtRange', () => {
@@ -16,9 +16,7 @@ describe('sql/getFirstMessageIdForConversationInSentAtRange', () => {
 
   beforeEach(() => {
     db = createDB();
-    const latestVersion = SCHEMA_VERSIONS.at(-1)?.version;
-    assert.isNumber(latestVersion, 'latest SQL schema version is available');
-    updateToVersion(db, latestVersion);
+    setupTests(db, { userDataPath: cwd() });
   });
 
   afterEach(() => {

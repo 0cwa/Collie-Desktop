@@ -272,10 +272,14 @@ export const ConversationHeader = memo(function ConversationHeader({
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [isJumpToDateOpen, setIsJumpToDateOpen] = useState(false);
+  const [jumpToDateConversationId, setJumpToDateConversationId] = useState(
+    conversation.id
+  );
 
-  useEffect(() => {
+  if (jumpToDateConversationId !== conversation.id) {
+    setJumpToDateConversationId(conversation.id);
     setIsJumpToDateOpen(false);
-  }, [conversation.id]);
+  }
 
   const isTerminated = Boolean(conversation.terminated);
   const areWeMember =

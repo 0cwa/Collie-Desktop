@@ -8,6 +8,8 @@ import { v4 as generateGuid } from 'uuid';
 import type { AudioDeviceList } from '@signalapp/ringrtc';
 import type { MutableRefObject, JSX } from 'react';
 
+import type { AppearancePalette } from '../../util/appearancePalette.std.ts';
+import { applyAppearancePalette } from '../../windows/applyAppearancePalette.dom.ts';
 import { useItemsActions } from '../ducks/items.preload.ts';
 import { useChatColorsActions } from '../ducks/chatColors.preload.ts';
 import { useAccountActions } from '../ducks/account.preload.ts';
@@ -100,6 +102,7 @@ import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { SmartPreferencesChatFoldersPage } from './PreferencesChatFoldersPage.preload.tsx';
 import { SmartPreferencesEditChatFolderPage } from './PreferencesEditChatFolderPage.preload.tsx';
 import { SmartPreferencesLinkedDevicesPage } from './PreferencesLinkedDevicesPage.preload.tsx';
+import { SmartStarredMessagesPanel } from './StarredMessagesPanel.preload.tsx';
 import {
   getCurrentChatFoldersCount,
   getHasAnyCurrentCustomChatFolders,
@@ -198,6 +201,10 @@ function renderNotificationProfilesCreateFlow(
 
 function renderProfileEditor(): JSX.Element {
   return <SmartProfileEditor />;
+}
+
+function renderStarredMessages(): JSX.Element {
+  return <SmartStarredMessagesPanel />;
 }
 
 function renderDonationsPane({
@@ -452,6 +459,8 @@ export function SmartPreferences(): JSX.Element | null {
   const [hasSpellCheck, setSpellCheck] = useState<boolean>();
   const [themeSetting, setThemeSetting] = useState<ThemeType>();
   const [pureBlack, setPureBlack] = useState<boolean>();
+  const [appearancePalette, setAppearancePalette] =
+    useState<AppearancePalette>();
 
   useEffect(() => {
     let canceled = false;
@@ -504,6 +513,13 @@ export function SmartPreferences(): JSX.Element | null {
       }
     };
     drop(loadPureBlack());
+    const loadAppearancePalette = async () => {
+      const value = await window.Events.getAppearancePalette();
+      if (!canceled) {
+        setAppearancePalette(value);
+      }
+    };
+    drop(loadAppearancePalette());
 
     return () => {
       canceled = true;
@@ -539,6 +555,11 @@ export function SmartPreferences(): JSX.Element | null {
   const onContentProtectionChange = async (value: boolean) => {
     setContentProtection(value);
     await window.Events.setContentProtection(value);
+  };
+  const onAppearancePaletteChange = async (value: AppearancePalette) => {
+    await window.Events.setAppearancePalette(value);
+    applyAppearancePalette(value);
+    setAppearancePalette(value);
   };
   const onPureBlackChange = (value: boolean) => {
     setPureBlack(value);
@@ -938,6 +959,10 @@ export function SmartPreferences(): JSX.Element | null {
     'textFormatting',
     true
   );
+  const [composerTextSize, onComposerTextSizeChange] = createItemsAccess(
+    'composerTextSize',
+    14
+  );
   const [lastSyncTime, onLastSyncTimeChange] = createItemsAccess(
     'synced_at',
     undefined
@@ -1163,6 +1188,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasStoriesDisabled={hasStoriesDisabled}
         hasSvrPin={hasSvrPin}
         hasTextFormatting={hasTextFormatting}
+        composerTextSize={composerTextSize}
         hasTypingIndicators={hasTypingIndicators}
         hasUnreadReminders={hasUnreadReminders}
         i18n={i18n}
@@ -1242,7 +1268,10 @@ export function SmartPreferences(): JSX.Element | null {
         onSentMediaQualityChange={onSentMediaQualityChange}
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
+        onComposerTextSizeChange={onComposerTextSizeChange}
         onThemeChange={onThemeChange}
+        appearancePalette={appearancePalette}
+        onAppearancePaletteChange={onAppearancePaletteChange}
         onPureBlackChange={onPureBlackChange}
         pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}
@@ -1269,6 +1298,7 @@ export function SmartPreferences(): JSX.Element | null {
           renderNotificationProfilesCreateFlow
         }
         renderProfileEditor={renderProfileEditor}
+        renderStarredMessages={renderStarredMessages}
         renderToastManager={renderToastManagerWithoutMegaphone}
         renderUpdateDialog={renderUpdateDialog}
         renderPreferencesBlockedPage={renderPreferencesBlockedPage}

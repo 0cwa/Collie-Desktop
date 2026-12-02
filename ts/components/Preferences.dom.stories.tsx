@@ -279,6 +279,10 @@ function renderProfileEditor(): JSX.Element {
   );
 }
 
+function renderStarredMessages(): JSX.Element {
+  return <div>{i18n('icu:StarredMessagesPanel__Title')}</div>;
+}
+
 function renderDonationsPane(props: {
   contentsRef: MutableRefObject<HTMLDivElement | null>;
   settingsLocation: SettingsLocation;
@@ -538,6 +542,7 @@ export default {
     hasStoriesDisabled: false,
     hasSvrPin: false,
     hasTextFormatting: true,
+    composerTextSize: 14,
     hasTypingIndicators: true,
     hasUnreadReminders: true,
     hasKeepMutedChatsArchived: false,
@@ -583,8 +588,10 @@ export default {
     sentMediaQualitySetting: 'standard',
     shouldShowUpdateDialog: false,
     themeSetting: 'system',
+    appearancePalette: 'collie',
+    onAppearancePaletteChange: action('onAppearancePaletteChange'),
     pureBlack: false,
-    onPureBlackChange: () => {},
+    onPureBlackChange: action('onPureBlackChange'),
     theme: ThemeType.light,
     universalExpireTimer: DurationInSeconds.HOUR,
     unreadCountBadgeType: 'unread-messages',
@@ -621,6 +628,7 @@ export default {
       }),
     renderNotificationProfilesCreateFlow,
     renderNotificationProfilesHome,
+    renderStarredMessages,
     renderProfileEditor,
     renderToastManager,
     renderUpdateDialog,
@@ -699,6 +707,7 @@ export default {
     onSpellCheckChange: action('onSpellCheckChange'),
     onStartUpdate: action('onStartUpdate'),
     onTextFormattingChange: action('onTextFormattingChange'),
+    onComposerTextSizeChange: action('onComposerTextSizeChange'),
     onThemeChange: action('onThemeChange'),
     onToggleNavTabsCollapse: action('onToggleNavTabsCollapse'),
     onTypingIndicatorsChange: action('onTypingIndicatorsChange'),

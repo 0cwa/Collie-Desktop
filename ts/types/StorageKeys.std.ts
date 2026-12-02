@@ -16,7 +16,7 @@ import type {
   BackupsSubscriptionType,
   BackupStatusType,
 } from './backups.node.ts';
-import type { ServiceIdString } from './ServiceId.std.ts';
+import type { AciString, ServiceIdString } from './ServiceId.std.ts';
 import type { RegisteredChallengeType } from '../challenge.dom.ts';
 import type { NotificationProfileOverride } from './NotificationProfile.std.ts';
 import type { PhoneNumberSharingMode } from './PhoneNumberSharingMode.std.ts';
@@ -28,6 +28,7 @@ import type { PartialRegistrationType } from './StandaloneRegistration.std.ts';
 import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.preload.ts';
 import type { AudioDevicePref } from './Calling.std.ts';
 import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
+import type { ChatPrivacyOverrides } from '../util/chatPrivacyPolicy.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -71,6 +72,8 @@ export type BlockedNumber = {
   readonly e164: string;
 };
 
+export type ComposerTextSizeType = 14 | 16 | 22 | 28;
+
 export type StorageAccessType = {
   'always-relay-calls': boolean;
   'audio-notification': boolean;
@@ -91,6 +94,9 @@ export type StorageAccessType = {
   'reaction-notification': boolean;
   'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
+  readReceiptGlobalSendGeneration: number;
+  chatReadReceiptPolicies: ChatPrivacyOverrides;
+  chatTypingPolicies: ChatPrivacyOverrides;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
   messageTextFilters: MessageTextFilters;
@@ -156,8 +162,13 @@ export type StorageAccessType = {
   phoneNumberSharingMode: PhoneNumberSharingMode;
   phoneNumberDiscoverability: PhoneNumberDiscoverability;
   pinnedConversationIds: ReadonlyArray<string>;
+  groupHubs: Readonly<{
+    ownerAci: AciString;
+    byGroupId: Readonly<Record<string, ReadonlyArray<string>>>;
+  }>;
   preferContactAvatars: boolean;
   textFormatting: boolean;
+  composerTextSize: ComposerTextSizeType;
   typingIndicators: boolean;
   sealedSenderIndicators: boolean;
   storageFetchComplete: boolean;
@@ -379,6 +390,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'audioMessage',
   'auto-download-update',
   'autoConvertEmoji',
+  'composerTextSize',
   'badge-count-muted-conversations',
   'call-ringtone-notification',
   'existingOnboardingStoryMessageIds',
@@ -494,6 +506,9 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'chatReadReceiptPolicies',
+  'chatTypingPolicies',
+  'readReceiptGlobalSendGeneration',
   'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
@@ -618,6 +633,7 @@ const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'pinReminderNextInterval',
   'backupKeyViewed',
   'payments',
+  'groupHubs',
   'call-system-notification',
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
@@ -668,6 +684,7 @@ export const STORAGE_KEY_DEFAULTS = {
   'reaction-notification': true,
   'reaction-notification-sound': true,
   audioMessage: false,
+  composerTextSize: 14,
   notifyForCallsIfMuted: undefined,
   notifyForMentionsIfMuted: undefined,
   notifyForRepliesIfMuted: undefined,

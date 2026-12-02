@@ -29,6 +29,16 @@ type BasePropsType = {
   showConversation: ShowConversationType;
   startSearchCounter: number;
   updateSearchTerm: (searchTerm: string) => void;
+  dateFrom?: string;
+  dateThrough?: string;
+  authorConversationId?: string;
+  authorOptions?: Array<{ id: string; title: string }>;
+  updateMessageSearchFilters?: (filters: {
+    dateFrom?: string;
+    dateThrough?: string;
+    authorConversationId?: string;
+  }) => void;
+  messageFiltersEnabled?: boolean;
 };
 
 type NoFilterPropsType = BasePropsType & {
@@ -62,6 +72,12 @@ export function LeftPaneSearchInput({
   filterButtonEnabled = false,
   filterPressed = false,
   onFilterClick,
+  dateFrom,
+  dateThrough,
+  authorConversationId,
+  authorOptions = [],
+  updateMessageSearchFilters,
+  messageFiltersEnabled = false,
 }: PropsType): JSX.Element {
   const inputRef = useRef<null | HTMLInputElement>(null);
 
@@ -209,6 +225,73 @@ export function LeftPaneSearchInput({
           />
         </div>
       )}
+      {messageFiltersEnabled &&
+        searchTerm.trim() &&
+        updateMessageSearchFilters && (
+          <div className="LeftPaneSearchInput__messageFilters">
+            <label>
+              {i18n('icu:searchDateFrom')}{' '}
+              <input
+                aria-label={i18n('icu:searchDateFrom')}
+                type="date"
+                max={dateThrough || undefined}
+                value={dateFrom ?? ''}
+                onChange={event =>
+                  updateMessageSearchFilters({
+                    dateFrom: event.currentTarget.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              {i18n('icu:searchDateThrough')}{' '}
+              <input
+                aria-label={i18n('icu:searchDateThrough')}
+                type="date"
+                min={dateFrom || undefined}
+                value={dateThrough ?? ''}
+                onChange={event =>
+                  updateMessageSearchFilters({
+                    dateThrough: event.currentTarget.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              {i18n('icu:searchAuthor')}{' '}
+              <select
+                aria-label={i18n('icu:searchAuthor')}
+                value={authorConversationId ?? ''}
+                onChange={event =>
+                  updateMessageSearchFilters({
+                    authorConversationId: event.currentTarget.value,
+                  })
+                }
+              >
+                <option value="">{i18n('icu:searchAnyAuthor')}</option>
+                {authorOptions.map(author => (
+                  <option key={author.id} value={author.id}>
+                    {author.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {(dateFrom || dateThrough || authorConversationId) && (
+              <button
+                type="button"
+                onClick={() =>
+                  updateMessageSearchFilters({
+                    dateFrom: '',
+                    dateThrough: '',
+                    authorConversationId: '',
+                  })
+                }
+              >
+                {i18n('icu:searchClearFilters')}
+              </button>
+            )}
+          </div>
+        )}
     </>
   );
 }

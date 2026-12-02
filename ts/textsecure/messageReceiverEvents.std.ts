@@ -245,6 +245,7 @@ export type SentEventData = Readonly<{
   timestamp: SentTimestampMs;
   serverTimestamp: ServerTimestampMs;
   device: number | undefined;
+  verifiedSourceDevice?: number;
   unidentifiedStatus: ProcessedSent['unidentifiedStatus'];
   message: ProcessedDataMessage;
   isRecipientUpdate: boolean;
@@ -290,6 +291,7 @@ export type MessageEventData = Readonly<{
   source?: string;
   sourceAci: AciString;
   sourceDevice?: number;
+  verifiedSourceDevice?: number;
   destinationServiceId: ServiceIdString;
   timestamp: SentTimestampMs;
   serverGuid: string;

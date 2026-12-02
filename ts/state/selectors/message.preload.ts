@@ -105,6 +105,7 @@ import {
 import { isVoiceMessagePlayed } from '../../util/isVoiceMessagePlayed.std.ts';
 
 import {
+  getChatReadReceiptPolicySelector,
   getHasMediaBackups,
   getHasUnidentifiedDeliveryIndicators,
 } from './items.dom.ts';
@@ -217,6 +218,7 @@ type PropsForUnsupportedMessage = {
 };
 
 export type GetPropsForBubbleOptions = Readonly<{
+  showChatReadReceipts?: boolean;
   conversationSelector: GetConversationByIdType;
   resolveSharedContact: ResolveSharedContactType;
   ourConversationId?: string;
@@ -876,6 +878,7 @@ export const getPropsForQuote = (
 
 export type GetPropsForMessageOptions = Pick<
   GetPropsForBubbleOptions,
+  | 'showChatReadReceipts'
   | 'activeCall'
   | 'conversationSelector'
   | 'resolveSharedContact'
@@ -1130,7 +1133,9 @@ const getPropsForMessage = (
     isEditedMessage: Boolean(message.editHistory),
     isFavoriteSticker,
     isMessageRequestAccepted: conversation?.acceptedMessageRequest ?? true,
+    isErased: Boolean(message.isErased),
     isPinned,
+    isStory: message.type === 'story',
     isSelected,
     isSelectMode,
     isSMS: message.sms === true,
@@ -1148,7 +1153,11 @@ const getPropsForMessage = (
     isVoiceMessagePlayed: isVoiceMessagePlayed(message, ourConversationId),
     readStatus: message.readStatus ?? ReadStatus.Read,
     selectedReaction,
-    status: getMessagePropStatus(message, ourConversationId),
+    status: getMessagePropStatus(
+      message,
+      ourConversationId,
+      options.showChatReadReceipts
+    ),
     stickerRef,
     text: message.body,
     textDirection: getTextDirection(message.body),
@@ -1176,6 +1185,7 @@ export const getMessagePropsSelector = createSelector(
   getHasMediaBackups,
   getIsFavoriteStickerSelector,
   getStoryReplyAttachmentSelector,
+  getChatReadReceiptPolicySelector,
   (
     conversationSelector,
     resolveSharedContact,
@@ -1190,7 +1200,8 @@ export const getMessagePropsSelector = createSelector(
     bubbleColorResolver,
     hasMediaBackups,
     getIsFavoriteSticker,
-    getStoryReplyAttachment
+    getStoryReplyAttachment,
+    getChatReadReceiptPolicy
   ) =>
     (message: MessageWithUIFieldsType) => {
       const contactNameColors = cachedConversationMemberColorsSelector(
@@ -1213,6 +1224,8 @@ export const getMessagePropsSelector = createSelector(
         hasMediaBackups,
         getIsFavoriteSticker,
         getStoryReplyAttachment,
+        showChatReadReceipts: getChatReadReceiptPolicy(message.conversationId)
+          .show,
       });
     }
 );
@@ -2191,7 +2204,8 @@ export function getMessagePropStatus(
     | 'sendStateByConversationId'
     | 'type'
   >,
-  ourConversationId: string | undefined
+  ourConversationId: string | undefined,
+  showChatReadReceipts = true
 ): LastMessageStatus | undefined {
   const {
     deletedForEveryone,
@@ -2264,7 +2278,7 @@ export function getMessagePropStatus(
     return 'viewed';
   }
   if (isRead(highestSuccessfulStatus)) {
-    return 'read';
+    return showChatReadReceipts ? 'read' : 'delivered';
   }
   if (isDelivered(highestSuccessfulStatus)) {
     return 'delivered';
@@ -2917,6 +2931,7 @@ function getMessageDetailRecipients(
     ourAci: AciString | undefined;
     ourConversationId: string;
     ourNumber: string | undefined;
+    showChatReadReceipts: boolean;
   }
 ): ReadonlyArray<SmartMessageDetailContact> {
   const {
@@ -2925,6 +2940,7 @@ function getMessageDetailRecipients(
     ourAci,
     ourConversationId,
     ourNumber,
+    showChatReadReceipts,
   } = options;
 
   const {
@@ -2996,6 +3012,13 @@ function getMessageDetailRecipients(
     const sendState = getOwn(sendStateByConversationId, id);
 
     let status = sendState?.status;
+    const hideRead =
+      !showChatReadReceipts &&
+      status === SendStatus.Read &&
+      id !== ourConversationId;
+    if (hideRead) {
+      status = SendStatus.Delivered;
+    }
 
     // If a message was only sent to yourself (Note to Self or a lonely group), it
     // is shown read.
@@ -3005,7 +3028,9 @@ function getMessageDetailRecipients(
 
     const statusUpdatedAt = sendState?.updatedAt;
     const statusTimestamp =
-      statusUpdatedAt === message.timestamp ? undefined : statusUpdatedAt;
+      hideRead || statusUpdatedAt === message.timestamp
+        ? undefined
+        : statusUpdatedAt;
 
     return {
       ...conversationSelector(id),
@@ -3035,6 +3060,7 @@ export const getMessageDetailsSelector = createSelector(
   getHasMediaBackups,
   getIsFavoriteStickerSelector,
   getStoryReplyAttachmentSelector,
+  getChatReadReceiptPolicySelector,
   (
     cachedConversationMemberColorsSelector,
     conversationSelector,
@@ -3051,7 +3077,8 @@ export const getMessageDetailsSelector = createSelector(
     hasUnidentifiedDeliveryIndicators,
     hasMediaBackups,
     getIsFavoriteSticker,
-    getStoryReplyAttachment
+    getStoryReplyAttachment,
+    getChatReadReceiptPolicy
   ): ((messageId: string) => SmartMessageDetailPropsType | undefined) =>
     (messageId: string) => {
       if (!messageLookup || !ourConversationId) {
@@ -3062,6 +3089,9 @@ export const getMessageDetailsSelector = createSelector(
       if (!message) {
         return;
       }
+      const { show: showChatReadReceipts } = getChatReadReceiptPolicy(
+        message.conversationId
+      );
 
       let errors: ReadonlyArray<CustomError>;
       let contacts: ReadonlyArray<SmartMessageDetailContact>;
@@ -3084,6 +3114,7 @@ export const getMessageDetailsSelector = createSelector(
           ourAci,
           ourConversationId,
           ourNumber,
+          showChatReadReceipts,
         });
       }
 
@@ -3109,6 +3140,7 @@ export const getMessageDetailsSelector = createSelector(
           hasMediaBackups,
           getIsFavoriteSticker,
           getStoryReplyAttachment,
+          showChatReadReceipts,
         }),
         receivedAt: message.received_at_ms ?? message.received_at ?? 0,
       };

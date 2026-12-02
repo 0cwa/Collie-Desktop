@@ -10,6 +10,7 @@ import { Blocked } from './storage/Blocked.std.ts';
 
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
 import { createLogger } from '../logging/log.std.ts';
+import { getChatPrivacyOverride } from '../util/chatPrivacyPolicy.std.ts';
 
 const log = createLogger('Storage');
 
@@ -26,6 +27,7 @@ export class Storage implements StorageInterface {
   public readonly blocked: Blocked;
 
   #ready = false;
+  #typingIndicatorGeneration = 0;
   #readyCallbacks: Array<() => void> = [];
   #items: Partial<Access> = Object.create(null);
 
@@ -69,6 +71,40 @@ export class Storage implements StorageInterface {
       log.error('Called storage.put before storage is ready. key:', key);
     }
 
+    if (
+      key === 'typingIndicators' &&
+      typeof value === 'boolean' &&
+      value !== (this.#items.typingIndicators ?? false)
+    ) {
+      this.#typingIndicatorGeneration += 1;
+      if (!value) {
+        window.ConversationController?.getAll().forEach(conversation => {
+          if (
+            !getChatPrivacyOverride(
+              this.#items.chatTypingPolicies,
+              conversation.id
+            )?.custom
+          ) {
+            conversation.cancelPendingTyping();
+            conversation.clearContactTypingTimers();
+          }
+        });
+      }
+    }
+
+    const readReceiptSettingChanged =
+      key === 'read-receipt-setting' &&
+      typeof value === 'boolean' &&
+      value !== (this.#items['read-receipt-setting'] ?? false);
+    if (readReceiptSettingChanged) {
+      const generation = (this.#items.readReceiptGlobalSendGeneration ?? 0) + 1;
+      this.#items.readReceiptGlobalSendGeneration = generation;
+      this.#items[key] = value;
+      window.reduxActions?.items.putItemExternal(key, value);
+      await DataWriter.setReadReceiptSettingAndGeneration(value, generation);
+      return;
+    }
+
     this.#items[key] = value;
     window.reduxActions?.items.putItemExternal(key, value);
     await DataWriter.createOrUpdateItem({ id: key, value });
@@ -86,6 +122,10 @@ export class Storage implements StorageInterface {
   }
 
   // Regular methods
+
+  public getTypingIndicatorGeneration(): number {
+    return this.#typingIndicatorGeneration;
+  }
 
   public onready(callback: () => void): void {
     if (this.#ready) {

@@ -336,6 +336,9 @@ export const TimelineItem = memo(function TimelineItem({
         i18n={i18n}
         theme={theme}
         toggleSelectMessage={toggleSelectMessage}
+        isStarred={reducedProps.isStarred}
+        canStarMessage={reducedProps.canStarMessage}
+        onToggleStarred={reducedProps.onToggleStarred}
       />
     );
     if (textFilterKey != null) {
