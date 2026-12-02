@@ -69,7 +69,7 @@ function fixture(t) {
   return { cwd, git, write, commit, run, reject, base };
 }
 
-test('reports net differences, rename endpoints and both file/directory overlap directions', t => {
+void test('reports net differences, rename endpoints and both file/directory overlap directions', t => {
   const { base, commit, cwd, git, run, write } = fixture(t);
   mkdirSync(join(cwd, 'fork-file'));
   write('fork-file/child');
@@ -127,7 +127,7 @@ test('reports net differences, rename endpoints and both file/directory overlap 
   assert.equal(git('count-objects', '-v'), objects);
 });
 
-test('reports fast-forward and no-op previews', t => {
+void test('reports fast-forward and no-op previews', t => {
   const { base, commit, run, write } = fixture(t);
   write('only-signal');
   const signal = commit('signal update');
@@ -140,7 +140,7 @@ test('reports fast-forward and no-op previews', t => {
   });
 });
 
-test('rejects revisions, non-commits, missing objects and stale baselines', t => {
+void test('rejects revisions, non-commits, missing objects and stale baselines', t => {
   const { base, commit, git, reject, write } = fixture(t);
   write('change');
   const signal = commit('signal update');
@@ -153,7 +153,7 @@ test('rejects revisions, non-commits, missing objects and stale baselines', t =>
   reject(/unique merge-base/, base, signal, signal);
 });
 
-test('rejects unrelated or ambiguous histories', t => {
+void test('rejects unrelated or ambiguous histories', t => {
   const { base, git, reject } = fixture(t);
   const tree = git('rev-parse', 'HEAD^{tree}');
   const commitTree = (message, ...parents) =>
@@ -173,7 +173,7 @@ test('rejects unrelated or ambiguous histories', t => {
   reject(/unique merge-base/, base, collie, signal);
 });
 
-test('ignores replacement refs and rejects shallow history', t => {
+void test('ignores replacement refs and rejects shallow history', t => {
   const { base, commit, cwd, git, reject, run, write } = fixture(t);
   write('signal-path');
   const signal = commit('signal update');
@@ -184,7 +184,7 @@ test('ignores replacement refs and rejects shallow history', t => {
   reject(/Shallow history/, base, base, signal);
 });
 
-test(
+void test(
   'preserves newlines and non-UTF-8 Git path bytes',
   { skip: process.platform === 'win32' },
   t => {
