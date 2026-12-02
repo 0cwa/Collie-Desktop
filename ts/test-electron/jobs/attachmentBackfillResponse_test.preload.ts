@@ -13,7 +13,11 @@ import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { MessageCache } from '../../services/MessageCache.preload.ts';
 import { DataWriter } from '../../sql/Client.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
-import type { SingleProtoJobData } from '../../textsecure/SendMessage.preload.ts';
+import {
+  MessageSender,
+  messageSender,
+  type SingleProtoJobData,
+} from '../../textsecure/SendMessage.preload.ts';
 import { AttachmentBackfillRequestSyncEvent } from '../../textsecure/messageReceiverEvents.std.ts';
 import type {
   AttachmentType,
@@ -22,7 +26,11 @@ import type {
 import { IMAGE_JPEG, LONG_MESSAGE } from '../../types/MIME.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
-import { singleProtoJobQueue } from '../../jobs/singleProtoJobQueue.preload.ts';
+import {
+  SingleProtoJobQueue,
+  singleProtoJobQueue,
+} from '../../jobs/singleProtoJobQueue.preload.ts';
+import { jobQueueDatabaseStore } from '../../jobs/JobQueueDatabaseStore.preload.ts';
 import {
   attachmentBackfillResponseJobQueue,
   handleAttachmentBackfillRequest,
@@ -34,6 +42,15 @@ import {
 } from '../../jobs/helpers/attachmentBackfillResponse.preload.ts';
 import { writeNewAttachmentData } from '../../util/migrations.preload.ts';
 import { DAY } from '../../util/durations/index.std.ts';
+import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
+import { SocketManager } from '../../textsecure/SocketManager.preload.ts';
+import { explodePromise } from '../../util/explodePromise.std.ts';
+
+class TestSingleProtoJobQueue extends SingleProtoJobQueue {
+  runSingle(data: SingleProtoJobData) {
+    return this.run({ data, timestamp: Date.now() }, { attempt: 1, log });
+  }
+}
 
 const log = createLogger('attachmentBackfillResponse_test');
 
@@ -157,6 +174,181 @@ describe('attachmentBackfillResponse', () => {
       targetConversation: { type: 'aci' as const, aci: senderAci },
     };
   }
+
+  async function createGroup() {
+    const ownerAci = itemStorage.user.getCheckedAci();
+    const groupId = Bytes.toBase64(getRandomBytes(32));
+    const group = await window.ConversationController.getOrCreateAndWait(
+      groupId,
+      'group',
+      {
+        groupVersion: 2,
+        revision: 3,
+        membersV2: [
+          {
+            aci: ownerAci,
+            joinedAtVersion: 2,
+            role: Proto.Member.Role.DEFAULT,
+          },
+        ],
+      }
+    );
+    const setApproval = (id: string | false) =>
+      itemStorage.putGroupAdmission({
+        ownerAci,
+        mode: 'contacts',
+        groups: {
+          [groupId]:
+            id === false
+              ? { kind: 'held' }
+              : {
+                  kind: 'admitted',
+                  approval: {
+                    id,
+                    revision: 3,
+                    joinedAtRevision: 2,
+                    approvedAt: 100,
+                  },
+                },
+        },
+      });
+    const getGroupTarget = (sentAt: number) => ({
+      ...getTarget(sentAt),
+      targetConversation: { type: 'group' as const, groupId },
+    });
+    return { group, getGroupTarget, setApproval };
+  }
+
+  it('does not upload or reply for a held group backfill job', async () => {
+    const { group, getGroupTarget, setApproval } = await createGroup();
+    await setApproval(false);
+    const message = await saveMessage({
+      conversationId: group.id,
+      attachments: [await downloadedAttachment(staleCdnFields())],
+    });
+    const upload = sandbox.stub().callsFake(fakeUpload);
+    const target = getGroupTarget(message.sent_at);
+    await assert.isRejected(
+      runAttachmentBackfillResponseJob(
+        { messageId: message.id, ...target, groupSendApproval: 'old-grant' },
+        { isFinalAttempt: false, log, upload }
+      ),
+      GroupAdmissionSendError
+    );
+    sinon.assert.notCalled(upload);
+    assert.isEmpty(sent);
+    await handleAttachmentBackfillRequest(
+      new AttachmentBackfillRequestSyncEvent(
+        target,
+        Date.now(),
+        v7(),
+        () => undefined
+      )
+    );
+    assert.isEmpty(sent);
+  });
+
+  it('refuses a backfill upload delayed past the linked request’s group approval', async () => {
+    const { group, getGroupTarget, setApproval } = await createGroup();
+    await setApproval('first-grant');
+    const message = await saveMessage({
+      conversationId: group.id,
+      attachments: [await downloadedAttachment(staleCdnFields())],
+    });
+    const preparing = explodePromise<void>();
+    const resume = explodePromise<void>();
+    const transport = sandbox.spy();
+    const upload = sandbox
+      .stub()
+      .callsFake(
+        async (
+          attachment: AttachmentType,
+          options: { beforeRequest?: () => void }
+        ) => {
+          preparing.resolve();
+          await resume.promise;
+          assert.isDefined(options.beforeRequest);
+          options.beforeRequest();
+          transport();
+          return fakeUpload(attachment);
+        }
+      );
+    const job = runAttachmentBackfillResponseJob(
+      {
+        messageId: message.id,
+        ...getGroupTarget(message.sent_at),
+        groupSendApproval: 'first-grant',
+      },
+      { isFinalAttempt: false, log, upload }
+    );
+    await Promise.race([
+      preparing.promise,
+      (async () => {
+        await job;
+        throw new Error('Backfill job did not reach upload preparation');
+      })(),
+    ]);
+    await setApproval(false);
+    await setApproval('second-grant');
+    resume.resolve();
+    await assert.isRejected(job, GroupAdmissionSendError);
+    sinon.assert.notCalled(transport);
+    assert.isEmpty(sent);
+  });
+
+  it('does not send old saved linked backfill requests or responses after a new group grant', async () => {
+    const { getGroupTarget, setApproval } = await createGroup();
+    await window.ConversationController.getOrCreateAndWait(
+      itemStorage.user.getCheckedAci(),
+      'private'
+    );
+    sandbox.stub(SocketManager.prototype, 'isOnline').get(() => true);
+    sandbox
+      .stub(itemStorage, 'get')
+      .callThrough()
+      .withArgs('chromiumRegistrationDone')
+      .returns('');
+    const { targetConversation, targetMessage } = getGroupTarget(Date.now());
+    const rawRequest = MessageSender.getAttachmentBackfillSyncMessage(
+      targetConversation,
+      targetMessage
+    );
+    const rawResponse = MessageSender.getAttachmentBackfillResponseSyncMessage(
+      targetConversation,
+      targetMessage,
+      { error: MESSAGE_NOT_FOUND }
+    );
+    const sendProto = sandbox
+      .stub(messageSender, 'sendIndividualProto')
+      .resolves({
+        dataMessage: undefined,
+        editMessage: undefined,
+      });
+    const queue = new TestSingleProtoJobQueue({
+      maxAttempts: 1,
+      queueType: 'test attachment backfill proto',
+      store: jobQueueDatabaseStore,
+    });
+    await setApproval('first-grant');
+    await queue.runSingle({ ...rawRequest, groupSendApproval: 'first-grant' });
+    sinon.assert.calledOnce(sendProto);
+    const { options } = sendProto.firstCall.args[0];
+    assert.isDefined(options?.beforeSend);
+    assert.doesNotThrow(options.beforeSend);
+    await setApproval(false);
+    assert.throws(options.beforeSend, GroupAdmissionSendError);
+    await setApproval('second-grant');
+    assert.throws(options.beforeSend, GroupAdmissionSendError);
+    await queue.runSingle({ ...rawRequest, groupSendApproval: 'first-grant' });
+    await queue.runSingle({ ...rawResponse, groupSendApproval: 'first-grant' });
+    await queue.runSingle(rawResponse);
+    sinon.assert.calledOnce(sendProto);
+    await queue.runSingle({
+      ...rawResponse,
+      groupSendApproval: 'second-grant',
+    });
+    sinon.assert.calledTwice(sendProto);
+  });
 
   function getLastSentAttachments() {
     return sent.at(-1)?.data?.attachments;

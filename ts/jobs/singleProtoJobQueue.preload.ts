@@ -27,6 +27,8 @@ import {
 } from './helpers/handleMultipleSendErrors.std.ts';
 import { parseUnknown } from '../util/schemas.std.ts';
 import { shouldSendToDirectConversation } from './helpers/shouldSendToConversation.preload.ts';
+import { getGroupBackfillGuard } from '../util/groupSendAdmission.preload.ts';
+import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 
 const { isBoolean } = lodash;
 
@@ -34,7 +36,8 @@ const MAX_RETRY_TIME = DAY;
 const MAX_PARALLEL_JOBS = 5;
 const MAX_ATTEMPTS = exponentialBackoffMaxAttempts(MAX_RETRY_TIME);
 
-class SingleProtoJobQueue extends JobQueue<SingleProtoJobData> {
+/** @internal Exported for isolated job testing. */
+export class SingleProtoJobQueue extends JobQueue<SingleProtoJobData> {
   readonly #parallelQueue = new PQueue({ concurrency: MAX_PARALLEL_JOBS });
 
   protected override getQueues(): ReadonlySet<PQueue> {
@@ -73,6 +76,7 @@ class SingleProtoJobQueue extends JobQueue<SingleProtoJobData> {
 
     const {
       contentHint,
+      groupSendApproval,
       serviceId,
       isSyncMessage,
       messageIds = [],
@@ -97,11 +101,22 @@ class SingleProtoJobQueue extends JobQueue<SingleProtoJobData> {
 
     return conversation.queueJob('singleProtoJobQueue.run', async () => {
       const proto = Proto.Content.decode(Bytes.fromBase64(protoBase64));
-      const options = await getSendOptions(conversation.attributes, {
-        syncMessage: isSyncMessage,
-      });
-
       try {
+        const sync = proto.content?.syncMessage?.content;
+        const backfillGroup =
+          sync?.attachmentBackfillRequest?.targetConversation?.identifier
+            ?.threadGroupId ??
+          sync?.attachmentBackfillResponse?.targetConversation?.identifier
+            ?.threadGroupId;
+        const beforeSend = getGroupBackfillGuard(
+          backfillGroup ? Bytes.toBase64(backfillGroup) : undefined,
+          groupSendApproval
+        );
+        beforeSend?.();
+        const options = await getSendOptions(conversation.attributes, {
+          beforeSend,
+          syncMessage: isSyncMessage,
+        });
         await handleMessageSend(
           messageSender.sendIndividualProto({
             contentHint,
@@ -114,6 +129,9 @@ class SingleProtoJobQueue extends JobQueue<SingleProtoJobData> {
           { messageIds, sendType: type }
         );
       } catch (error: unknown) {
+        if (isGroupAdmissionSendError(error)) {
+          return undefined;
+        }
         await handleMultipleSendErrors({
           errors: maybeExpandErrors(error),
           isFinalAttempt,
