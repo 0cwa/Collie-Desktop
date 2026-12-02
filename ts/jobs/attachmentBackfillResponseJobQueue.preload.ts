@@ -27,6 +27,11 @@ import { JobQueue } from './JobQueue.std.ts';
 import { jobQueueDatabaseStore } from './JobQueueDatabaseStore.preload.ts';
 import { findMessageFromTarget } from '../util/syncIdentifiers.preload.ts';
 import { MessageModel } from '../models/messages.preload.ts';
+import {
+  getGroupBackfillGuard,
+  getGroupSendApproval,
+} from '../util/groupSendAdmission.preload.ts';
+import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 
 const log = createLogger('attachmentBackfillResponseJobQueue');
 
@@ -36,6 +41,7 @@ const attachmentBackfillResponseJobDataSchema = z.object({
   messageId: z.string(),
   targetMessage: addressableMessageSchema,
   targetConversation: conversationIdentifierSchema,
+  groupSendApproval: z.union([z.string(), z.literal(false)]).optional(),
 });
 
 export type AttachmentBackfillResponseJobData = z.infer<
@@ -62,10 +68,16 @@ class AttachmentBackfillResponseJobQueue extends JobQueue<AttachmentBackfillResp
       return;
     }
 
-    await runAttachmentBackfillResponseJob(data, {
-      log: jobLog,
-      isFinalAttempt: attempt >= MAX_ATTEMPTS,
-    });
+    try {
+      await runAttachmentBackfillResponseJob(data, {
+        log: jobLog,
+        isFinalAttempt: attempt >= MAX_ATTEMPTS,
+      });
+    } catch (error) {
+      if (!isGroupAdmissionSendError(error)) {
+        throw error;
+      }
+    }
 
     return undefined;
   }
@@ -89,47 +101,77 @@ export async function handleAttachmentBackfillRequest({
     return;
   }
 
-  const attributes = await findMessageFromTarget(request);
+  const groupId =
+    request.targetConversation.type === 'group'
+      ? request.targetConversation.groupId
+      : undefined;
+  const groupSendApproval = groupId ? getGroupSendApproval(groupId) : undefined;
 
-  if (!attributes) {
-    log.warn(`${logId}: message not found`);
-    await sendAttachmentBackfillResponse(request, MESSAGE_NOT_FOUND_RESPONSE);
-    return;
-  }
+  try {
+    getGroupBackfillGuard(groupId, groupSendApproval)?.();
+    const attributes = await findMessageFromTarget(request);
 
-  const message = window.MessageCache.register(new MessageModel(attributes));
+    if (!attributes) {
+      log.warn(`${logId}: message not found`);
+      await sendAttachmentBackfillResponse(
+        request,
+        MESSAGE_NOT_FOUND_RESPONSE,
+        groupSendApproval
+      );
+      return;
+    }
 
-  await writeNewBodyAttachmentIfNeeded(message);
+    const message = window.MessageCache.register(new MessageModel(attributes));
 
-  const { attachments, longText } = getAttachmentsForBackfill(
-    message.attributes
-  );
+    await writeNewBodyAttachmentIfNeeded(message);
 
-  if (attachments.length === 0 && longText == null) {
-    log.warn(`${logId}: message has no backfillable attachments`);
-    await sendAttachmentBackfillResponse(request, MESSAGE_NOT_FOUND_RESPONSE);
-    return;
-  }
+    const { attachments, longText } = getAttachmentsForBackfill(
+      message.attributes
+    );
 
-  const { response: initialResponse, attachmentsNeedingUpload } =
-    await getAttachmentBackfillResponseData(message.attributes, {
-      isFinalResponse: false,
+    if (attachments.length === 0 && longText == null) {
+      log.warn(`${logId}: message has no backfillable attachments`);
+      await sendAttachmentBackfillResponse(
+        request,
+        MESSAGE_NOT_FOUND_RESPONSE,
+        groupSendApproval
+      );
+      return;
+    }
+
+    const { response: initialResponse, attachmentsNeedingUpload } =
+      await getAttachmentBackfillResponseData(message.attributes, {
+        isFinalResponse: false,
+      });
+
+    if (attachmentsNeedingUpload.length === 0) {
+      log.info(`${logId}: sending completed response`);
+      await sendAttachmentBackfillResponse(
+        request,
+        initialResponse,
+        groupSendApproval
+      );
+      return;
+    }
+
+    log.info(
+      `${logId}: sending initial response and queuing attachment backfill job`
+    );
+    await sendAttachmentBackfillResponse(
+      request,
+      initialResponse,
+      groupSendApproval
+    );
+
+    await attachmentBackfillResponseJobQueue.add({
+      messageId: message.id,
+      targetMessage: request.targetMessage,
+      targetConversation: request.targetConversation,
+      ...(groupSendApproval === undefined ? undefined : { groupSendApproval }),
     });
-
-  if (attachmentsNeedingUpload.length === 0) {
-    log.info(`${logId}: sending completed response`);
-    await sendAttachmentBackfillResponse(request, initialResponse);
-    return;
+  } catch (error) {
+    if (!isGroupAdmissionSendError(error)) {
+      throw error;
+    }
   }
-
-  log.info(
-    `${logId}: sending initial response and queuing attachment backfill job`
-  );
-  await sendAttachmentBackfillResponse(request, initialResponse);
-
-  await attachmentBackfillResponseJobQueue.add({
-    messageId: message.id,
-    targetMessage: request.targetMessage,
-    targetConversation: request.targetConversation,
-  });
 }

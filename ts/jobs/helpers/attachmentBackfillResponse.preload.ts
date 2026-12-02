@@ -35,6 +35,15 @@ import { getPlaintextHashForInMemoryAttachment } from '../../AttachmentCrypto.no
 import { drop } from '../../util/drop.std.ts';
 import type { AttachmentBackfillResponseJobData } from '../attachmentBackfillResponseJobQueue.preload.ts';
 import { ensureBodyAttachmentsAreSeparated } from '../../util/queueAttachmentDownloads.preload.ts';
+import {
+  getGroupBackfillGuard,
+  type GroupSendApproval,
+} from '../../util/groupSendAdmission.preload.ts';
+import {
+  GroupAdmissionSendError,
+  isGroupAdmissionSendError,
+} from '../../textsecure/Errors.std.ts';
+import { isGroupAdmissionEnabled } from '../../util/groupAdmission.preload.ts';
 
 type ResponseDataType = NonNullable<
   Proto.SyncMessage.AttachmentBackfillResponse.Params['data']
@@ -51,15 +60,23 @@ const PROGRESS_INTERVAL = 2 * SECOND;
 
 export async function sendAttachmentBackfillResponse(
   { targetMessage, targetConversation }: AttachmentBackfillRequestSyncEventData,
-  response: ResponseDataType
+  response: ResponseDataType,
+  groupSendApproval?: GroupSendApproval
 ): Promise<Job<SingleProtoJobData>> {
-  return singleProtoJobQueue.add(
-    MessageSender.getAttachmentBackfillResponseSyncMessage(
+  getGroupBackfillGuard(
+    targetConversation.type === 'group'
+      ? targetConversation.groupId
+      : undefined,
+    groupSendApproval
+  )?.();
+  return singleProtoJobQueue.add({
+    ...MessageSender.getAttachmentBackfillResponseSyncMessage(
       targetConversation,
       targetMessage,
       response
-    )
-  );
+    ),
+    ...(groupSendApproval === undefined ? undefined : { groupSendApproval }),
+  });
 }
 
 export const MESSAGE_NOT_FOUND_RESPONSE: ResponseDataType = {
@@ -98,7 +115,11 @@ export async function getAttachmentBackfillResponseData(
 }
 
 export async function runAttachmentBackfillResponseJob(
-  { messageId, ...target }: AttachmentBackfillResponseJobData,
+  {
+    messageId,
+    groupSendApproval,
+    ...target
+  }: AttachmentBackfillResponseJobData,
   {
     isFinalAttempt,
     log,
@@ -109,11 +130,32 @@ export async function runAttachmentBackfillResponseJob(
     upload?: typeof uploadAttachment;
   }
 ): Promise<void> {
+  const { targetConversation } = target;
+  const groupId =
+    targetConversation.type === 'group'
+      ? targetConversation.groupId
+      : undefined;
+  const beforeRequest = getGroupBackfillGuard(groupId, groupSendApproval);
+  beforeRequest?.();
   const message = await getMessageById(messageId);
   if (message == null) {
     log.info('message not found');
-    await sendAttachmentBackfillResponse(target, MESSAGE_NOT_FOUND_RESPONSE);
+    await sendAttachmentBackfillResponse(
+      target,
+      MESSAGE_NOT_FOUND_RESPONSE,
+      groupSendApproval
+    );
     return;
+  }
+  if (
+    groupId !== undefined &&
+    isGroupAdmissionEnabled() &&
+    groupId !==
+      window.ConversationController.get(message.get('conversationId'))?.get(
+        'groupId'
+      )
+  ) {
+    throw new GroupAdmissionSendError();
   }
 
   await writeNewBodyAttachmentIfNeeded(message);
@@ -125,7 +167,11 @@ export async function runAttachmentBackfillResponseJob(
 
   if (!attachmentsNeedingUpload.length) {
     log.info('No attachments need uploading, sending response');
-    await sendAttachmentBackfillResponse(target, responseBeforeUpload);
+    await sendAttachmentBackfillResponse(
+      target,
+      responseBeforeUpload,
+      groupSendApproval
+    );
     return;
   }
 
@@ -140,7 +186,11 @@ export async function runAttachmentBackfillResponseJob(
             message.attributes,
             { isFinalResponse: false }
           );
-          const job = await sendAttachmentBackfillResponse(target, response);
+          const job = await sendAttachmentBackfillResponse(
+            target,
+            response,
+            groupSendApproval
+          );
           await job.completion;
         } catch (error) {
           log.warn('failed to send response', Errors.toLogFormat(error));
@@ -157,44 +207,50 @@ export async function runAttachmentBackfillResponseJob(
 
   let uploadedCount = 0;
   let failedCount = 0;
-  for (const [i, attachment] of attachmentsNeedingUpload.entries()) {
-    try {
-      // oxlint-disable-next-line no-await-in-loop
-      const uploaded = await upload(attachment, {
-        allowFileName: true,
-      });
-      // Save the upload data on the message, so later responses (and sends) can reuse it
-      const { updatedCount } = updateAttachmentOnMessage(
-        message,
-        attachment,
-        copyCdnFields(uploaded)
-      );
-      if (updatedCount === 0) {
-        throw new Error('No attachments found to update');
+  try {
+    for (const [i, attachment] of attachmentsNeedingUpload.entries()) {
+      try {
+        // oxlint-disable-next-line no-await-in-loop
+        const uploaded = await upload(attachment, {
+          allowFileName: true,
+          beforeRequest,
+        });
+        // Save the upload data on the message, so later responses (and sends) can reuse it
+        const { updatedCount } = updateAttachmentOnMessage(
+          message,
+          attachment,
+          copyCdnFields(uploaded)
+        );
+        if (updatedCount === 0) {
+          throw new Error('No attachments found to update');
+        }
+
+        // oxlint-disable-next-line no-await-in-loop
+        await window.MessageCache.saveMessage(message.attributes);
+        uploadedCount += 1;
+      } catch (error) {
+        if (isGroupAdmissionSendError(error)) {
+          throw error;
+        }
+        failedCount += 1;
+        log.warn('failed to upload attachment', Errors.toLogFormat(error));
       }
 
-      // oxlint-disable-next-line no-await-in-loop
-      await window.MessageCache.saveMessage(message.attributes);
-      uploadedCount += 1;
-    } catch (error) {
-      failedCount += 1;
-      log.warn('failed to upload attachment', Errors.toLogFormat(error));
+      if (i < attachmentsNeedingUpload.length - 1) {
+        drop(sendProgressUpdate());
+      }
     }
-
-    if (i < attachmentsNeedingUpload.length - 1) {
-      drop(sendProgressUpdate());
-    }
+  } finally {
+    sendProgressUpdate.cancel();
+    await sendPromiseChain;
   }
-
-  sendProgressUpdate.cancel();
-  await sendPromiseChain;
 
   // Send a final response for this run
   const { response } = await getAttachmentBackfillResponseData(
     message.attributes,
     { isFinalResponse: isFinalAttempt }
   );
-  await sendAttachmentBackfillResponse(target, response);
+  await sendAttachmentBackfillResponse(target, response, groupSendApproval);
 
   log.info(
     `done; successfulUploads=${uploadedCount} failedUploads=${failedCount}`

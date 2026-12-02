@@ -43,6 +43,7 @@ import { BackfillFailureModalKind } from '../../components/BackfillFailureModal.
 import { markAttachmentAsErrored } from '../../util/attachments/markAttachmentAsErrored.std.ts';
 import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
 import { isGroupAdmissionHeld } from '../../util/groupAdmission.preload.ts';
+import { getGroupSendApproval } from '../../util/groupSendAdmission.preload.ts';
 
 const log = createLogger('attachmentBackfill');
 
@@ -111,12 +112,14 @@ export class AttachmentBackfill {
       setTimeout(() => drop(this.#onTimeout(message.id)), REQUEST_TIMEOUT)
     );
 
-    await singleProtoJobQueue.add(
-      MessageSender.getAttachmentBackfillSyncMessage(
+    const groupSendApproval = getGroupSendApproval(convo.id);
+    await singleProtoJobQueue.add({
+      ...MessageSender.getAttachmentBackfillSyncMessage(
         getConversationIdentifier(convo.attributes),
         addr
-      )
-    );
+      ),
+      ...(groupSendApproval === undefined ? undefined : { groupSendApproval }),
+    });
   }
 
   public async handleResponse({
