@@ -92,7 +92,8 @@ describe('message text filters', function (this: Mocha.Suite) {
     await window.getByTestId('NavTabsItem--Settings').click();
     await window.getByRole('button', { name: 'Privacy', exact: true }).click();
     await saveFilter(window, 'global secret');
-    await openChat(window, alice);
+    // Returning to Chats restores the conversation that was already open.
+    await window.getByTestId('NavTabsItem--Chats').click();
 
     await expect(timeline.show).toHaveCount(1);
     await expect(timeline.globalMessage).toHaveCount(0);
