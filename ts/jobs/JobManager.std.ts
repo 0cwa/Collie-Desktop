@@ -68,6 +68,7 @@ export type JobManagerParamsType<
 const DEFAULT_TICK_INTERVAL = MINUTE;
 export type JobManagerJobResultType<CoreJobType> =
   | { status: 'retry'; updatedJob?: CoreJobType & JobManagerJobType }
+  | { status: 'deferred'; retryAfter: number }
   | { status: 'finished' }
   | { status: 'rate-limited'; pauseDurationMs: number };
 
@@ -319,6 +320,13 @@ export abstract class JobManager<CoreJobType> {
       switch (status) {
         case 'finished':
           await this.params.removeJob(job);
+          return;
+        case 'deferred':
+          await this.params.saveJob({
+            ...job,
+            active: false,
+            retryAfter: jobRunResult.retryAfter,
+          });
           return;
         case 'retry':
           if (isLastAttempt) {
