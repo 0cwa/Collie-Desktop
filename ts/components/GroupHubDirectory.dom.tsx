@@ -5,7 +5,11 @@ import { useState, type JSX } from 'react';
 import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
 import type { LocalizerType } from '../types/I18N.std.ts';
-import { formatGroupHubDirectory } from '../util/groupHubDirectory.std.ts';
+import {
+  formatGroupHubDirectory,
+  type DirectoryGroup,
+  type DirectorySelection,
+} from '../util/groupHubDirectory.std.ts';
 import { Checkbox } from './Checkbox.dom.tsx';
 
 type Props = Readonly<{

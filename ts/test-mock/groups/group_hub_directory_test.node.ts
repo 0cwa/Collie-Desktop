@@ -3,7 +3,6 @@
 
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { Proto, type Group, type PrimaryDevice } from '@signalapp/mock-server';
 import { assert } from 'chai';
 import { expect, type Page } from 'playwright/test';
@@ -73,17 +72,10 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
   const stockRoot = process.env.SIGNAL_TEST_STOCK_DESKTOP_ROOT;
 
   beforeEach(async () => {
-    const ReceiverBootstrap = stockRoot
-      ? (
-          (await import(
-            pathToFileURL(resolve(stockRoot, 'ts/test-mock/bootstrap.node.ts'))
-              .href
-          )) as typeof import('../bootstrap.node.ts')
-        ).Bootstrap
-      : Bootstrap;
     sender = new Bootstrap({ contactCount: 0, unknownContactCount: 1 });
     await sender.init();
-    recipient = new ReceiverBootstrap({
+    recipient = new Bootstrap({
+      appEntryPoint: stockRoot ? resolve(stockRoot, 'ci.js') : undefined,
       contactCount: 0,
       server: sender.server,
     });
@@ -227,7 +219,9 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
     await linkOption.check();
     await previewButton.click();
     const reviewed = await preview.textContent();
-    assert.isString(reviewed);
+    if (reviewed == null) {
+      throw new Error('Expected the directory preview to contain plain text');
+    }
     assert.match(reviewed, /\nhttps:\/\/signal\.group\/#/u);
     assert.notInclude(reviewed, OMITTED);
     await stage.click();
