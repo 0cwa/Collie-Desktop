@@ -522,6 +522,8 @@ export const DataReader: ServerReadableInterface = {
   getUnremindedUnreadMessageTimeRanges,
   getUnreadReminderSummaryData,
   getMessageMetricsForConversation,
+  getConversationHistoryScrubberMetrics,
+  getMessageIdNearestToSentAt,
   getConversationRangeCenteredOnMessage,
   getConversationMessageStats,
   getLastConversationMessage,
@@ -4379,6 +4381,102 @@ function getNewestMessageForConversation(
   }
 
   return row;
+}
+
+function getConversationHistoryScrubberMetrics(
+  db: ReadableDB,
+  {
+    conversationId,
+    includeStoryReplies,
+  }: {
+    conversationId: string;
+    includeStoryReplies: boolean;
+  }
+): { count: number; oldestSentAt: number; newestSentAt: number } | undefined {
+  const predicate = _storyIdPredicate(undefined, includeStoryReplies);
+  const [countQuery, countParams] = sql`
+    SELECT count(1) FROM (
+      SELECT 1 FROM messages
+      WHERE
+        conversationId = ${conversationId} AND
+        isStory IS 0 AND
+        (${predicate})
+      LIMIT 50
+    );
+  `;
+  const count = db
+    .prepare(countQuery, { pluck: true })
+    .get<number>(countParams);
+  if (!count || count < 50) {
+    return undefined;
+  }
+
+  const getEndpoint = (direction: 'ASC' | 'DESC'): number | undefined => {
+    const order = direction === 'ASC' ? sqlFragment`ASC` : sqlFragment`DESC`;
+    const [query, params] = sql`
+      SELECT sent_at FROM messages
+      WHERE
+        conversationId = ${conversationId} AND
+        isStory IS 0 AND
+        (${predicate})
+      ORDER BY sent_at ${order}, received_at ${order}
+      LIMIT 1;
+    `;
+    return db.prepare(query, { pluck: true }).get<number>(params);
+  };
+
+  const oldestSentAt = getEndpoint('ASC');
+  const newestSentAt = getEndpoint('DESC');
+  if (oldestSentAt == null || newestSentAt == null) {
+    return undefined;
+  }
+
+  return {
+    count,
+    oldestSentAt,
+    newestSentAt,
+  };
+}
+
+function getMessageIdNearestToSentAt(
+  db: ReadableDB,
+  {
+    conversationId,
+    includeStoryReplies,
+    sentAt,
+  }: {
+    conversationId: string;
+    includeStoryReplies: boolean;
+    sentAt: number;
+  }
+): string | undefined {
+  const predicate = _storyIdPredicate(undefined, includeStoryReplies);
+  const getEndpoint = (comparison: '<' | '>=', direction: 'ASC' | 'DESC') => {
+    const comparisonFragment =
+      comparison === '<' ? sqlFragment`<` : sqlFragment`>=`;
+    const order = direction === 'ASC' ? sqlFragment`ASC` : sqlFragment`DESC`;
+    const [query, params] = sql`
+      SELECT id, sent_at FROM messages
+      WHERE
+        conversationId = ${conversationId} AND
+        isStory IS 0 AND
+        (${predicate}) AND
+        sent_at ${comparisonFragment} ${sentAt}
+      ORDER BY sent_at ${order}, received_at ${order}
+      LIMIT 1;
+    `;
+    return db.prepare(query).get<{ id: string; sent_at: number }>(params);
+  };
+
+  const older = getEndpoint('<', 'DESC');
+  const newer = getEndpoint('>=', 'ASC');
+  if (!older) {
+    return newer?.id;
+  }
+  if (!newer) {
+    return older.id;
+  }
+  return sentAt - older.sent_at <= newer.sent_at - sentAt ? older.id : newer.id;
 }
 
 function getMessagesBetween(

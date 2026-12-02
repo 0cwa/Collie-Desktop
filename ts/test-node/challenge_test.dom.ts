@@ -10,6 +10,9 @@ import type {
   ChallengeAnswerResult,
   RegisteredChallengeType,
 } from '../challenge.dom.ts';
+import { SendMessageChallengeError } from '../textsecure/Errors.std.ts';
+import { HTTPError } from '../types/HTTPError.std.ts';
+import { toLogFormat } from '../types/errors.std.ts';
 import { DAY, MINUTE, SECOND } from '../util/durations/index.std.ts';
 
 const { noop } = lodash;
@@ -133,6 +136,74 @@ describe('ChallengeHandler', () => {
     );
   };
 
+  it('should log why a challenge is waiting without logging the response', async function (this: Mocha.Context) {
+    const handler = await createHandler();
+    const errorLog = this.sandbox.stub(console, 'error');
+    const sentinel = 'synthetic-challenge-response-secret';
+
+    await handler.register(createChallenge('unsupported'), {
+      options: [sentinel],
+    });
+
+    const malformed = new SendMessageChallengeError(
+      'malformed',
+      new HTTPError('Challenge required', {
+        code: 428,
+        headers: {},
+        response: { options: { value: sentinel } },
+      })
+    );
+    await handler.register(createChallenge('malformed'), malformed.data);
+
+    await handler.register(
+      createChallenge('missing-token', { token: undefined }),
+      {
+        options: ['captcha', sentinel],
+      }
+    );
+
+    const logs = errorLog.args.flat().join(' ');
+    assert.include(
+      logs,
+      'unsupported is waiting; no supported challenge option'
+    );
+    assert.include(logs, 'malformed is waiting; no supported challenge option');
+    assert.include(logs, 'missing-token is waiting; no challenge token');
+    assert.isFalse(
+      logs.includes(sentinel),
+      'Challenge data reached diagnostics'
+    );
+    assert.isTrue(handler.isRegistered('unsupported'));
+    assert.isTrue(handler.isRegistered('malformed'));
+    assert.isTrue(handler.isRegistered('missing-token'));
+  });
+
+  it('should format a send challenge error without including the original error', () => {
+    const sentinel = 'synthetic-send-challenge-secret';
+    const data = { token: sentinel, options: ['captcha'] };
+    const error = new SendMessageChallengeError(
+      'synthetic-user.1',
+      new HTTPError(sentinel, {
+        code: 428,
+        headers: { 'retry-after': '5' },
+        response: data,
+        stack: sentinel,
+        cause: new Error(sentinel),
+      })
+    );
+
+    const formatted = toLogFormat(error);
+    assert.include(formatted, 'SendMessageChallengeError');
+    assert.isFalse(
+      formatted.includes(sentinel),
+      'Challenge error reached diagnostics'
+    );
+    assert.equal(error.code, 428);
+    assert.equal(error.identifier, 'synthetic-user');
+    assert.equal(error.retryAt, NOW + 5 * SECOND);
+    assert.deepEqual(error.data, data);
+  });
+
   it('should automatically start queue after timeout', async function (this: Mocha.Context) {
     const handler = await createHandler();
 
@@ -154,7 +225,7 @@ describe('ChallengeHandler', () => {
     const one = createChallenge('1', {
       retryAt: NEVER_RETRY,
     });
-    await handler.register(one);
+    await handler.register(one, { token: one.token, options: ['captcha'] });
     assert.equal(challengeStatus, 'required');
 
     await this.clock.nextAsync();
@@ -301,10 +372,12 @@ describe('ChallengeHandler', () => {
 
   it('should trigger onChallengeFailed', async function (this: Mocha.Context) {
     const onChallengeFailed = sinon.stub();
+    const errorLog = this.sandbox.stub(console, 'error');
+    const sentinel = 'synthetic-challenge-answer-secret';
 
     const handler = await createHandler({
       autoSolve: true,
-      challengeError: new Error('custom failure'),
+      challengeError: new Error(sentinel),
       onChallengeFailed,
     });
 
@@ -317,6 +390,12 @@ describe('ChallengeHandler', () => {
     await this.clock.nextAsync();
 
     sinon.assert.calledOnce(onChallengeFailed);
+    const logs = errorLog.args.flat().join(' ');
+    assert.include(logs, 'failed to send challenge answer');
+    assert.isFalse(
+      logs.includes(sentinel),
+      'Challenge answer reached diagnostics'
+    );
   });
 
   it('should let the user retry right away when the answer is rejected', async function (this: Mocha.Context) {

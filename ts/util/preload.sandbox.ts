@@ -26,6 +26,7 @@ export type EphemeralSettings = {
   contentProtection: boolean;
   systemTraySetting: SystemTraySetting;
   themeSetting: ThemeType;
+  pureBlack: boolean;
 };
 
 export type SettingsValuesType = IPCEventsValuesType & EphemeralSettings;

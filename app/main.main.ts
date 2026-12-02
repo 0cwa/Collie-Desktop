@@ -359,11 +359,10 @@ async function getResolvedThemeSetting(
   options?: GetThemeSettingOptionsType
 ): Promise<ThemeType> {
   const theme = await getThemeSetting(options);
+  nativeTheme.themeSource = theme;
   if (theme === 'system') {
     return nativeTheme.shouldUseDarkColors ? ThemeType.dark : ThemeType.light;
   }
-  // Set window theme from setting as early as possible
-  nativeTheme.themeSource = theme;
   return ThemeType[theme];
 }
 
@@ -388,7 +387,9 @@ async function getBackgroundColor(
   }
 
   if (theme === 'dark') {
-    return AXO_COLOR_SURFACE_PRIMARY_DARK;
+    return ephemeralConfig.get('pure-black') === true
+      ? '#000000'
+      : AXO_COLOR_SURFACE_PRIMARY_DARK;
   }
 
   throw missingCaseError(theme);
@@ -3129,6 +3130,10 @@ const sendPreferencesChangedEventToWindows = () => {
 ipc.on('preferences-changed', sendPreferencesChangedEventToWindows);
 
 const onEphemeralSettingChanged = (name: string) => {
+  if (name === 'themeSetting') {
+    void getResolvedThemeSetting();
+  }
+
   if (name !== 'contentProtection') {
     return;
   }

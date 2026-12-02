@@ -65,6 +65,7 @@ export const MinimalSignalContext: MinimalSignalContextType = {
   },
   Settings: {
     themeSetting: createSetting('themeSetting', { setter: false }),
+    pureBlack: createSetting('pureBlack', { setter: false }),
     waitForChange: waitForSettingsChange,
   },
   Emojify: undefined,

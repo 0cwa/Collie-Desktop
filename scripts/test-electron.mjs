@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import path, { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { cpus, tmpdir } from 'node:os';
-import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import crypto from 'node:crypto';
 import z from 'zod';
 import split2 from 'split2';
@@ -259,6 +259,19 @@ console.log(
   `Passed ${pass} | Failed ${failures.length} | ` +
     `Total ${pass + failures.length}`
 );
+
+const resultsPath = process.env.COLLIE_ELECTRON_RESULTS;
+if (resultsPath) {
+  await writeFile(
+    resultsPath,
+    `${JSON.stringify({
+      suite: 'electron',
+      passed: pass,
+      failed: failures.length,
+      total: pass + failures.length,
+    })}\n`
+  );
+}
 
 if (failures.length !== 0) {
   process.exit(1);
