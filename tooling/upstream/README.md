@@ -70,8 +70,10 @@ Check that the result has the original Collie and Signal commits as its first
 and second parent, and inspect the source author of the Signal commit:
 
 ```sh
-test "$(git show -s --format=%P HEAD)" = "$collie_head $signal_head"
-git show -s --format='%H %an <%ae>' HEAD^2
+merge_head=$(git --no-replace-objects --no-lazy-fetch rev-parse --verify HEAD) &&
+  commit_and_parents=$(git --no-replace-objects --no-lazy-fetch rev-list --parents -n 1 "$merge_head") &&
+  test "$commit_and_parents" = "$merge_head $collie_head $signal_head" &&
+  git --no-replace-objects --no-lazy-fetch show -s --format='%H %an <%ae>' "$signal_head"
 ```
 
 For an update with zero overlapping paths, do the same integration and run the
