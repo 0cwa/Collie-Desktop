@@ -4710,6 +4710,18 @@
     "messageformat": "Remove reaction",
     "description": "Shown when you want to remove a reaction you've made"
   },
+  "icu:Reactions--react-with": {
+    "messageformat": "React with {emoji}",
+    "description": "Accessible label for adding a reaction. The emoji placeholder is the reaction emoji."
+  },
+  "icu:Reactions--remove-emoji": {
+    "messageformat": "Remove {emoji} reaction",
+    "description": "Accessible label for removing your reaction. The emoji placeholder is the reaction emoji."
+  },
+  "icu:Reactions--more-reactions": {
+    "messageformat": "More reactions",
+    "description": "Accessible label for opening the full emoji picker from the reaction bar"
+  },
   "icu:Reactions--error": {
     "messageformat": "Failed to send reaction. Please try again.",
     "description": "Shown when a reaction fails to send"
