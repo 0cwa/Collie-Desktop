@@ -3,7 +3,10 @@
 
 import * as z from 'zod';
 import type { LoggerType } from '../types/Logging.std.ts';
-import { applyNewAvatar } from '../groups.preload.ts';
+import {
+  applyNewAvatar,
+  checkGroupAvatarPublication,
+} from '../groups.preload.ts';
 import { isGroupV2 } from '../util/whatTypeOfConversation.dom.ts';
 import { DataWriter } from '../sql/Client.preload.ts';
 
@@ -59,8 +62,9 @@ class GroupAvatarJobQueue extends JobQueue<GroupAvatarJobData> {
         logId,
       });
 
-      convo.set(patch);
+      convo.set(checkGroupAvatarPublication(patch, attributes.avatar));
       await DataWriter.updateConversation(convo.attributes);
+      convo.cleanupReplacedGroupAvatar(attributes.avatar?.path);
     });
 
     return undefined;

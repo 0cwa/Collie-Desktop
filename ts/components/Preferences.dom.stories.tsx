@@ -505,6 +505,8 @@ export default {
     defaultBubbleColor: DEFAULT_BUBBLE_COLOR,
     deviceName: 'Work Windows ME',
     discardUnknownDirectMessages: false,
+    groupAdmissionEnabled: false,
+    groupAdmissionSaving: false,
     emojiSkinToneDefault: Emoji.SkinTone.None,
     phoneNumber: '+1 555 123-4567',
     e164: '+15551234567',
@@ -681,6 +683,7 @@ export default {
     onDiscardUnknownDirectMessagesChange: action(
       'onDiscardUnknownDirectMessagesChange'
     ),
+    onGroupAdmissionChange: action('onGroupAdmissionChange'),
     onWebLinkPreviewImagesChange: action('onWebLinkPreviewImagesChange'),
     onMediaCameraPermissionsChange: action('onMediaCameraPermissionsChange'),
     onMediaPermissionsChange: action('onMediaPermissionsChange'),

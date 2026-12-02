@@ -46,7 +46,7 @@ export function canSendGroupCall(
   recipients: ReadonlyArray<ServiceIdString> = []
 ): boolean {
   if (!isGroupAdmissionEnabled()) {
-    return true;
+    return approvalId == null;
   }
   const group = window.ConversationController.get(groupId);
   const approval = getGroupAdmissionPermission(group?.attributes);
