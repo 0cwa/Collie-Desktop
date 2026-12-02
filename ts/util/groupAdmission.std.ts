@@ -10,10 +10,15 @@ export type GroupAdmissionDocument = Readonly<{
 }>;
 
 export type GroupApproval = Readonly<{
+  id?: string;
   revision: number;
   joinedAtRevision?: number;
   approvedAt: number;
 }>;
+
+export function getGroupApprovalId(approval: GroupApproval): string {
+  return approval.id ?? String(approval.approvedAt);
+}
 
 export type GroupAdmissionMembership =
   | Readonly<{ kind: 'full'; joinedAtRevision?: number }>
@@ -122,6 +127,7 @@ export function evaluateGroupAdmission({
   finalJoin,
   isAddressBookContact,
   now,
+  newApprovalId,
 }: {
   previous: GroupAdmissionRecord | undefined;
   previousRevision: number | undefined;
@@ -131,6 +137,7 @@ export function evaluateGroupAdmission({
   finalJoin: number | undefined;
   isAddressBookContact: (aci: AciString) => boolean;
   now: number;
+  newApprovalId?: string;
 }): GroupAdmissionRecord {
   let approval = previous?.kind === 'held' ? undefined : previous?.approval;
   // Explicit approval can cover the displayed revision even if the snapshot
@@ -190,6 +197,7 @@ export function evaluateGroupAdmission({
         isAddressBookContact(observation.addedBy)
       ) {
         approval = {
+          ...(newApprovalId && { id: newApprovalId }),
           revision: observation.revision,
           joinedAtRevision: observation.revision,
           approvedAt: now,
