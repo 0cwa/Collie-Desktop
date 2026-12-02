@@ -199,6 +199,7 @@ export const singleProtoJobDataSchema = z.object({
   protoBase64: z.string(),
   type: sendTypesEnum,
   urgent: z.boolean().optional(),
+  groupSendApproval: z.union([z.string(), z.literal(false)]).optional(),
 });
 
 export type SingleProtoJobData = z.infer<typeof singleProtoJobDataSchema>;

@@ -33,6 +33,27 @@ export function isGroupSendApprovalCurrent(
   );
 }
 
+export function getGroupBackfillGuard(
+  groupId: string | undefined,
+  capturedApproval: GroupSendApproval
+): (() => void) | undefined {
+  if (groupId === undefined) {
+    return undefined;
+  }
+  return () => {
+    if (capturedApproval === undefined && !isGroupAdmissionEnabled()) {
+      return;
+    }
+    if (
+      typeof capturedApproval !== 'string' ||
+      !isGroupSendApprovalCurrent(groupId, capturedApproval) ||
+      window.ConversationController.get(groupId)?.isBlocked()
+    ) {
+      throw new GroupAdmissionSendError();
+    }
+  };
+}
+
 export function getGroupSendGuard(
   conversation: ConversationModel,
   capturedApproval: GroupSendApproval
