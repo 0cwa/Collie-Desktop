@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       SEGMENT_DOWNLOAD_TIMEOUT_MINS: 3
     steps:
       - name: Check out the tested commit
@@ -53,6 +54,7 @@ jobs:
 
       - name: Generate the app and check types
         run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           git log -1 --format='Tested commit %H'
           pnpm run generate
           pnpm run check:types
@@ -63,24 +65,45 @@ jobs:
           pnpm run lint-intl
           pnpm run test-lint-intl
 
-      - name: Run Node and Electron tests
+      - name: Run tests and verify result counts
         shell: bash
-        run: |
-          xvfb-run --auto-servernum pnpm run test-node --fail-zero
-          xvfb-run --auto-servernum pnpm run test-electron | tee "$RUNNER_TEMP/collie-electron.log"
-          grep -Eq '^Passed [1-9][0-9]* \| Failed 0 \| Total [1-9][0-9]*$' "$RUNNER_TEMP/collie-electron.log"
         env:
           WORKER_COUNT: 2
-
-      - name: Smoke-test settings on a mock-linked device
-        env:
-          NODE_ENV: production
-          DEBUG: mock:test:*
         run: |
-          profile="$(mktemp -d "$RUNNER_TEMP/collie.XXXXXX")"
-          trap 'rm -rf -- "$profile"' EXIT
-          export HOME="$profile/home" TMPDIR="$profile/tmp"
-          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data"
-          export XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/run"
-          mkdir -m 700 -- "$HOME" "$TMPDIR" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
-          xvfb-run --auto-servernum ./node_modules/.bin/mocha --fail-zero ts/test-mock/settings/settings_test.node.ts
+          umask 077
+          reports="$(mktemp -d "$RUNNER_TEMP/collie.XXXXXX")"
+          trap 'rm -rf -- "$reports"' EXIT
+          tree="$(git rev-parse --verify "${EXPECTED_SHA}^{tree}")"
+          electron_version="$(ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron -p 'process.versions.electron')"
+
+          run_mocha() {
+            local report="$1" status=0
+            shift
+            "$@" --fail-zero --reporter json --reporter-option "output=$report" || status=$?
+            if (( status != 0 )) && [[ -f "$report" ]]; then
+              node -e '
+                const { failures } = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+                for (const { fullTitle, err } of failures) console.error(fullTitle, err.stack || err.message);
+              ' "$report" || true
+            fi
+            return "$status"
+          }
+
+          run_mocha "$reports/node.json" xvfb-run --auto-servernum pnpm run test-node
+          COLLIE_ELECTRON_RESULTS="$reports/electron.json" \
+            xvfb-run --auto-servernum pnpm run test-electron
+
+          (
+            profile="$reports/profile"
+            export NODE_ENV=production DEBUG='mock:test:*'
+            export HOME="$profile/home" TMPDIR="$profile/tmp"
+            export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data"
+            export XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/run"
+            mkdir -p -- "$HOME" "$TMPDIR" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+            run_mocha "$reports/settings.json" xvfb-run --auto-servernum ./node_modules/.bin/mocha \
+              ts/test-mock/settings/settings_test.node.ts
+          )
+
+          node tooling/ci/check-test-results.node.mjs \
+            --commit "$EXPECTED_SHA" --tree "$tree" --electron-version "$electron_version" \
+            --node "$reports/node.json" --electron "$reports/electron.json" --settings "$reports/settings.json"
