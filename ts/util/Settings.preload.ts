@@ -6,6 +6,10 @@ export function getLinkPreviewSetting(): boolean {
   return itemStorage.get('linkPreviews', false);
 }
 
+export function getWebLinkPreviewImagesSetting(): boolean {
+  return itemStorage.get('webLinkPreviewImages', true);
+}
+
 export function getTypingIndicatorSetting(): boolean {
   return itemStorage.get('typingIndicators', false);
 }

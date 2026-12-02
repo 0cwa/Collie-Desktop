@@ -11,16 +11,17 @@ import type {
   LinkPreviewDraftType,
   LinkPreviewSourceType,
   MaybeGrabLinkPreviewOptionsType,
-  AddLinkPreviewOptionsType,
 } from '../types/LinkPreview.std.ts';
-import type { LinkPreviewImage as LinkPreviewFetchImage } from '../linkPreviews/linkPreviewFetch.preload.ts';
 import * as Errors from '../types/errors.std.ts';
 import type { StickerPackType as StickerPackDBType } from '../sql/Interface.std.ts';
 import type { MIMEType } from '../types/MIME.std.ts';
 import * as Bytes from '../Bytes.std.ts';
 import { sha256 } from '../Crypto.node.ts';
 import * as LinkPreview from '../types/LinkPreview.std.ts';
-import { getLinkPreviewSetting } from '../util/Settings.preload.ts';
+import {
+  getLinkPreviewSetting,
+  getWebLinkPreviewImagesSetting,
+} from '../util/Settings.preload.ts';
 import {
   readTempData,
   readStickerData,
@@ -49,16 +50,20 @@ import { calling } from './calling.preload.ts';
 import { getKeyFromCallLink } from '../util/callLinks.std.ts';
 import { getRoomIdFromCallLink } from '../util/callLinksRingrtc.node.ts';
 import { getExistingAttachmentDataForReuse } from '../util/attachments/deduplicateAttachment.preload.ts';
-import {
-  fetchLinkPreviewImage,
-  fetchLinkPreviewMetadata,
-} from '../textsecure/WebAPI.preload.ts';
+import { fetchWebLinkPreview } from '../textsecure/WebAPI.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
 
 type UnhydratedLinkPreviewDraftType = Pick<
   LinkPreviewDraftType,
   'title' | 'url' | 'image' | 'description' | 'date'
 >;
+
+type LinkPreviewRequest = Readonly<{
+  url: string;
+  source: LinkPreviewSourceType;
+  conversationId?: string;
+  disableFetch: boolean;
+}>;
 
 const { debounce } = lodash;
 
@@ -67,7 +72,7 @@ const { i18n } = window.SignalContext;
 
 const LINK_PREVIEW_TIMEOUT = 60 * SECOND;
 
-let currentlyMatchedLink: string | undefined;
+let currentRequest: LinkPreviewRequest | undefined;
 let disableLinkPreviews = false;
 let excludedPreviewUrls: Array<string> = [];
 let linkPreviewAbortController: AbortController | undefined;
@@ -107,16 +112,15 @@ function _maybeGrabLinkPreview(
     return;
   }
 
-  if (currentlyMatchedLink) {
+  if (currentRequest) {
     const allLinks = LinkPreview.findLinks(message);
 
-    if (allLinks.includes(currentlyMatchedLink)) {
+    if (allLinks.includes(currentRequest.url)) {
       return;
     }
   }
 
   const links = LinkPreview.findLinks(message, caretLocation);
-  currentlyMatchedLink = undefined;
   excludedPreviewUrls ??= [];
 
   const link = links.find(
@@ -129,11 +133,36 @@ function _maybeGrabLinkPreview(
   }
 
   drop(
-    addLinkPreview(link, source, {
+    addLinkPreview({
+      url: link,
+      source,
       conversationId,
       disableFetch: !getLinkPreviewSetting(),
     })
   );
+}
+
+function isWebLink(url: string): boolean {
+  return (
+    !LinkPreview.isStickerPack(url) &&
+    !LinkPreview.isGroupLink(url) &&
+    !LinkPreview.isCallLink(url)
+  );
+}
+
+export function refreshWebLinkPreview(): void {
+  if (
+    !currentRequest ||
+    currentRequest.disableFetch ||
+    !getLinkPreviewSetting() ||
+    !isWebLink(currentRequest.url)
+  ) {
+    return;
+  }
+
+  const request = currentRequest;
+  currentRequest = undefined;
+  drop(addLinkPreview(request));
 }
 
 export function resetLinkPreview(conversationId?: string): void {
@@ -144,19 +173,16 @@ export function resetLinkPreview(conversationId?: string): void {
 
 export function removeLinkPreview(conversationId?: string): void {
   linkPreviewResult = undefined;
-  currentlyMatchedLink = undefined;
+  currentRequest = undefined;
   linkPreviewAbortController?.abort();
   linkPreviewAbortController = undefined;
 
   window.reduxActions.linkPreviews.removeLinkPreview(conversationId);
 }
 
-async function addLinkPreview(
-  url: string,
-  source: LinkPreviewSourceType,
-  { conversationId, disableFetch }: AddLinkPreviewOptionsType = {}
-): Promise<void> {
-  if (currentlyMatchedLink === url) {
+async function addLinkPreview(request: LinkPreviewRequest): Promise<void> {
+  const { url, source, conversationId, disableFetch } = request;
+  if (currentRequest?.url === url) {
     log.warn('addLinkPreview should not be called with the same URL like this');
     return;
   }
@@ -179,7 +205,7 @@ async function addLinkPreview(
     thisRequestAbortController.abort();
   }, LINK_PREVIEW_TIMEOUT);
 
-  currentlyMatchedLink = url;
+  currentRequest = request;
   // Adding just the URL so that we get into a "loading" state
   window.reduxActions.linkPreviews.addLinkPreview(
     {
@@ -209,29 +235,23 @@ async function addLinkPreview(
       result = await getPreview(url, thisRequestAbortController.signal);
     }
 
+    if (linkPreviewAbortController !== thisRequestAbortController) {
+      return;
+    }
+
     if (!result) {
       log.info(
         'addLinkPreview: failed to load preview (not necessarily a problem)'
       );
 
-      // This helps us disambiguate between two kinds of failure:
-      //
-      // 1. We failed to fetch the preview because of (1) a network failure (2) an
-      //    invalid response (3) a timeout
-      // 2. We failed to fetch the preview because we aborted the request because the
-      //    user changed the link (e.g., by continuing to type the URL)
-      const failedToFetch = currentlyMatchedLink === url;
-      if (failedToFetch) {
-        excludedPreviewUrls.push(url);
-        removeLinkPreview(conversationId);
-      }
+      excludedPreviewUrls.push(url);
+      removeLinkPreview(conversationId);
       return;
     }
 
-    if (result.image && !result.image.pending && result.image.data) {
-      // No-op
-    } else if (!result.title && !disableFetch) {
-      // A link preview isn't worth showing unless we have either a title or an image
+    const hasImage = result.image && !result.image.pending && result.image.data;
+    const hasText = result.title || (isWebLink(url) && result.description);
+    if (!hasImage && !hasText && !disableFetch) {
       removeLinkPreview(conversationId);
       return;
     }
@@ -244,6 +264,10 @@ async function addLinkPreview(
     );
     linkPreviewResult = [hydrated];
   } catch (error) {
+    if (linkPreviewAbortController !== thisRequestAbortController) {
+      return;
+    }
+
     log.error(
       'Problem loading link preview, disabling.',
       Errors.toLogFormat(error)
@@ -283,7 +307,11 @@ export async function transferLinkPreviewDraftToDisk(
 ): Promise<LinkPreviewType> {
   const { image, ...rest } = hydrateLinkPreview(draft);
 
-  if (!image || image.pending) {
+  if (
+    !image ||
+    image.pending ||
+    (isWebLink(draft.url) && !getWebLinkPreviewImagesSetting())
+  ) {
     return rest;
   }
 
@@ -354,41 +382,16 @@ async function getPreview(
     return null;
   }
 
-  const linkPreviewMetadata = await fetchLinkPreviewMetadata(url, abortSignal);
+  const linkPreviewMetadata = await fetchWebLinkPreview(
+    url,
+    abortSignal,
+    getWebLinkPreviewImagesSetting()
+  );
   if (!linkPreviewMetadata || abortSignal.aborted) {
     log.warn('aborted');
     return null;
   }
-  const { title, image, description, date } = linkPreviewMetadata;
-
-  let fetchedImage: LinkPreviewFetchImage | null;
-
-  if (typeof image === 'string') {
-    if (!LinkPreview.shouldPreviewHref(image)) {
-      log.warn('refusing to fetch image from provided URL');
-      fetchedImage = null;
-    } else {
-      try {
-        const fullSizeImage = await fetchLinkPreviewImage(image, abortSignal);
-        if (abortSignal.aborted) {
-          return null;
-        }
-        if (!fullSizeImage) {
-          throw new Error('Failed to fetch link preview image');
-        }
-        fetchedImage = fullSizeImage;
-      } catch (error) {
-        // We still want to show the preview if we failed to get an image
-        log.warn(
-          'getPreview failed to get image for link preview:',
-          error.message
-        );
-        fetchedImage = null;
-      }
-    }
-  } else {
-    fetchedImage = image;
-  }
+  const { title, image: fetchedImage, description, date } = linkPreviewMetadata;
 
   let imageAttachment: LinkPreviewDraftImageType | undefined;
   if (fetchedImage) {
