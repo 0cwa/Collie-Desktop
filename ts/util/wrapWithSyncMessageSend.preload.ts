@@ -22,6 +22,7 @@ export async function wrapWithSyncMessageSend({
   conversation,
   logId: parentLogId,
   messageIds,
+  beforeSend,
   send,
   sendType,
   timestamp,
@@ -30,6 +31,7 @@ export async function wrapWithSyncMessageSend({
   conversation: ConversationModel;
   logId: string;
   messageIds: Array<string>;
+  beforeSend?: () => void;
   send: (sender: MessageSender) => Promise<CallbackResultType>;
   sendType: SendTypesType;
   timestamp: number;
@@ -84,13 +86,14 @@ export async function wrapWithSyncMessageSend({
       const options = await getSendOptions(ourConversation.attributes, {
         syncMessage: true,
       });
+      beforeSend?.();
       await handleMessageSend(
         messageSender.sendSyncMessage({
           destinationE164: conversation.get('e164'),
           destinationServiceId: conversation.getServiceId(),
           encodedDataMessage: dataMessage,
           expirationStartTimestamp,
-          options,
+          options: beforeSend ? { ...options, beforeSend } : options,
           timestamp,
           urgent: false,
         }),

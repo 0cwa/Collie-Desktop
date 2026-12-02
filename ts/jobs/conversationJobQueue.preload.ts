@@ -103,6 +103,9 @@ const callingMessageJobDataSchema = z.object({
   recipients: z.array(serviceIdSchema).optional(),
   isPartialSend: z.boolean().optional(),
   groupId: z.string().optional(),
+  admissionGroupId: z.string().optional(),
+  groupApprovalId: z.string().nullable().optional(),
+  isCallLink: z.literal(true).optional(),
 });
 export type CallingMessageJobData = z.infer<typeof callingMessageJobDataSchema>;
 
@@ -152,6 +155,7 @@ const groupCallUpdateJobDataSchema = z.object({
   conversationId: z.string(),
   eraId: z.string(),
   urgent: z.boolean(),
+  groupApprovalId: z.string().nullable().optional(),
 });
 export type GroupCallUpdateJobData = z.infer<
   typeof groupCallUpdateJobDataSchema

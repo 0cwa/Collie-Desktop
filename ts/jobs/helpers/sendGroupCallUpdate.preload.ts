@@ -19,6 +19,11 @@ import { getUntrustedConversationServiceIds } from './getUntrustedConversationSe
 import { sendToGroup } from '../../util/sendToGroup.preload.ts';
 import { wrapWithSyncMessageSend } from '../../util/wrapWithSyncMessageSend.preload.ts';
 import { getValidRecipients } from './getValidRecipients.dom.ts';
+import {
+  canSendGroupCall,
+  requireGroupCallAdmission,
+} from '../../util/groupCallAdmission.preload.ts';
+import { isGroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 
 export async function sendGroupCallUpdate(
   conversation: ConversationModel,
@@ -31,7 +36,7 @@ export async function sendGroupCallUpdate(
   }: ConversationQueueJobBundle,
   data: GroupCallUpdateJobData
 ): Promise<void> {
-  const { eraId, urgent } = data;
+  const { eraId, urgent, groupApprovalId } = data;
   const logId = `sendCallUpdate(${conversation.idForLogging()}.${eraId})`;
   if (!shouldContinue) {
     log.info(`${logId}: Ran out of time. Giving up.`);
@@ -44,11 +49,17 @@ export async function sendGroupCallUpdate(
     log.warn(`${logId}: Conversation is not a group; refusing to send`);
     return;
   }
+  const groupId = conversation.get('groupId');
+  if (!canSendGroupCall(groupId ?? '', groupApprovalId)) {
+    return;
+  }
 
   const recipients = getValidRecipients(conversation.getRecipients(), {
     log,
     logId,
   });
+  const canSend = () =>
+    canSendGroupCall(groupId ?? '', groupApprovalId, recipients);
 
   const untrustedServiceIds = getUntrustedConversationServiceIds(recipients);
   if (untrustedServiceIds.length) {
@@ -69,19 +80,28 @@ export async function sendGroupCallUpdate(
   const sendType = 'callingMessage';
 
   await conversation.queueJob('sendGroupCallUpdate', async () => {
+    if (!canSend()) {
+      return;
+    }
     const groupV2 = conversation.getGroupV2Info();
     if (!groupV2) {
       log.error(`${logId}: Conversation lacks groupV2 info!`);
       return;
     }
 
-    const sendOptions = await getSendOptions(conversation.attributes);
+    const metadata = await getSendOptions(conversation.attributes);
+    if (!canSend()) {
+      return;
+    }
+    const beforeSend = () => requireGroupCallAdmission(canSend);
+    const sendOptions = { ...metadata, beforeSend };
 
     try {
       await wrapWithSyncMessageSend({
         conversation,
         logId,
         messageIds: [],
+        beforeSend,
         send: () =>
           sendToGroup({
             contentHint: ContentHint.Default,
@@ -101,6 +121,9 @@ export async function sendGroupCallUpdate(
         expirationStartTimestamp: null,
       });
     } catch (error: unknown) {
+      if (isGroupAdmissionSendError(error)) {
+        return;
+      }
       await handleMultipleSendErrors({
         errors: maybeExpandErrors(error),
         isFinalAttempt,
