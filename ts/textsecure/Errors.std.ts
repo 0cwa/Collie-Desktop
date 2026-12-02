@@ -18,6 +18,13 @@ import type { HeaderListType } from '../types/WebAPI.d.ts';
 
 import type { CallbackResultType } from './Types.d.ts';
 
+export class GroupAdmissionSendError extends Error {
+  constructor() {
+    super('The current group membership does not authorize this send');
+    this.name = 'GroupAdmissionSendError';
+  }
+}
+
 function appendStack(newError: Error, originalError: Error) {
   // oxlint-disable-next-line no-param-reassign
   newError.stack += `\nOriginal stack:\n${originalError.stack}`;
@@ -235,6 +242,17 @@ export class SendMessageProtoError extends Error implements CallbackResultType {
 
     return errors.map(error => error.toString()).join(', ');
   }
+}
+
+export function isGroupAdmissionSendError(error: unknown): boolean {
+  return (
+    error instanceof GroupAdmissionSendError ||
+    (error instanceof SendMessageProtoError &&
+      Boolean(error.errors?.length) &&
+      error.errors?.every(
+        reason => reason instanceof GroupAdmissionSendError
+      ) === true)
+  );
 }
 
 export class UnregisteredUserError extends Error {

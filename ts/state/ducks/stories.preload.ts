@@ -84,6 +84,7 @@ import {
   conversationQueueJobEnum,
 } from '../../jobs/conversationJobQueue.preload.ts';
 import { ReceiptType } from '../../types/Receipt.std.ts';
+import { getGroupAdmissionPermissionForConversation } from '../../util/groupAdmission.preload.ts';
 import { cleanupMessages } from '../../util/cleanup.preload.ts';
 import { AttachmentDownloadUrgency } from '../../types/AttachmentDownload.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
@@ -448,6 +449,10 @@ function markStoryRead(
     drop(window.MessageCache.saveMessage(message.attributes));
 
     const conversationId = message.get('conversationId');
+    const admission =
+      getGroupAdmissionPermissionForConversation(conversationId);
+    const groupAdmissionAt =
+      admission === false ? false : (admission?.approvedAt ?? null);
 
     const viewedReceipt = {
       messageId,
@@ -472,7 +477,7 @@ function markStoryRead(
           type: conversationQueueJobEnum.enum.Receipts,
           conversationId,
           receiptsType: ReceiptType.Viewed,
-          receipts: [viewedReceipt],
+          receipts: [{ ...viewedReceipt, groupAdmissionAt }],
         })
       );
     }

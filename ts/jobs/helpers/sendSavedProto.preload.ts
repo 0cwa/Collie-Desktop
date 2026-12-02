@@ -17,11 +17,53 @@ import type {
 } from '../conversationJobQueue.preload.ts';
 import { isConversationUnregistered } from '../../util/isConversationUnregistered.std.ts';
 import {
+  GroupAdmissionSendError,
   OutgoingIdentityKeyError,
   UnregisteredUserError,
+  isGroupAdmissionSendError,
 } from '../../textsecure/Errors.std.ts';
 import * as Bytes from '../../Bytes.std.ts';
-import { canReplaySavedGroupMessage } from '../../util/groupAdmission.preload.ts';
+import {
+  canReplaySavedGroupMessage,
+  isGroupAdmissionEnabled,
+} from '../../util/groupAdmission.preload.ts';
+import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
+import type { ServiceIdString } from '../../types/ServiceId.std.ts';
+
+async function isSavedDirectReceipt({
+  bytes,
+  recipient,
+  timestamp,
+}: {
+  bytes: Uint8Array<ArrayBuffer>;
+  recipient: ServiceIdString;
+  timestamp: number;
+}): Promise<boolean> {
+  const sent = await DataWriter.getSentProtoByRecipient({
+    now: Date.now(),
+    recipientServiceId: recipient,
+    timestamp,
+  });
+  if (!sent?.messageIds.length || !Bytes.areEqual(sent.proto, bytes)) {
+    return false;
+  }
+  const messages = await Promise.all(
+    sent.messageIds.map(id => DataReader.getMessageById(id))
+  );
+  const conversationId = messages[0]?.conversationId;
+  if (
+    !conversationId ||
+    !messages.every(message => message?.conversationId === conversationId)
+  ) {
+    return false;
+  }
+  const origin = window.ConversationController.get(conversationId);
+  return Boolean(
+    origin &&
+    isDirectConversation(origin.attributes) &&
+    origin.getServiceId() === recipient
+  );
+}
 
 export async function sendSavedProto(
   conversation: ConversationModel,
@@ -79,28 +121,50 @@ export async function sendSavedProto(
 
   try {
     await conversation.queueJob('sendSavedProto', async () => {
-      const proto = Proto.Content.decode(Bytes.fromBase64(protoBase64));
+      const bytes = Bytes.fromBase64(protoBase64);
+      const proto = Proto.Content.decode(bytes);
       const replay = {
         groupId,
         proto,
         recipient: serviceId,
         timestamp: originalTimestamp,
       };
-      if (!canReplaySavedGroupMessage(replay)) {
+      const isReceipt = proto.content?.receiptMessage != null;
+      const isDirectReceipt =
+        isReceipt &&
+        isGroupAdmissionEnabled() &&
+        (await isSavedDirectReceipt({
+          bytes,
+          recipient: serviceId,
+          timestamp: originalTimestamp,
+        }));
+      const canReplay = () =>
+        (!isReceipt || !isGroupAdmissionEnabled() || isDirectReceipt) &&
+        canReplaySavedGroupMessage(replay);
+      if (!canReplay()) {
         return;
       }
       const sendOptions = await getSendOptions(conversation.attributes, {
         groupId,
         story,
       });
-      if (!canReplaySavedGroupMessage(replay)) {
+      if (!canReplay()) {
         return;
       }
       await handleMessageSend(
         messaging.sendMessageProtoAndWait({
           contentHint,
           groupId,
-          options: sendOptions,
+          options: isReceipt
+            ? {
+                ...sendOptions,
+                beforeSend() {
+                  if (!canReplay()) {
+                    throw new GroupAdmissionSendError();
+                  }
+                },
+              }
+            : sendOptions,
           proto,
           recipients: [serviceId],
           timestamp: originalTimestamp,
@@ -114,6 +178,9 @@ export async function sendSavedProto(
       );
     });
   } catch (error: unknown) {
+    if (isGroupAdmissionSendError(error)) {
+      return;
+    }
     if (
       error instanceof OutgoingIdentityKeyError ||
       error instanceof UnregisteredUserError

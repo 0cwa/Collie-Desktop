@@ -1,6 +1,7 @@
 // Copyright 2021 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getGroupAdmissionPermission } from './groupAdmission.preload.ts';
 import lodash from 'lodash';
 import type { LoggerType } from '../types/Logging.std.ts';
 import type { Receipt } from '../types/Receipt.std.ts';
@@ -12,6 +13,10 @@ import type { ConversationModel } from '../models/conversations.preload.ts';
 import { mapEmplace } from './mapEmplace.std.ts';
 import { isSignalConversation } from './isSignalConversation.dom.ts';
 import { messageSender } from '../textsecure/SendMessage.preload.ts';
+import {
+  GroupAdmissionSendError,
+  isGroupAdmissionSendError,
+} from '../textsecure/Errors.std.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
 import { shouldSendToDirectConversation } from '../jobs/helpers/shouldSendToConversation.preload.ts';
 import { strictAssert } from './assert.std.ts';
@@ -140,7 +145,27 @@ export async function sendReceipts({
         'Must have conversation for sender to send receipt!'
       );
 
+      const getAuthorizedReceipts = () => {
+        const approval = getGroupAdmissionPermission(conversation.attributes);
+        if (
+          approval === false ||
+          (approval &&
+            (conversation.isBlocked() ||
+              !shouldSendToDirectConversation(sender)[0]))
+        ) {
+          return [];
+        }
+        return receiptsForSender.filter(
+          receipt =>
+            receipt.groupAdmissionAt !== false &&
+            (!approval || receipt.groupAdmissionAt === approval.approvedAt)
+        );
+      };
+
       await conversation.queueJob('sendReceipts', async () => {
+        if (getAuthorizedReceipts().length === 0) {
+          return;
+        }
         const groupId = conversation.get('groupId');
 
         const sendOptions = await getSendOptions(sender.attributes, {
@@ -156,7 +181,11 @@ export async function sendReceipts({
           return;
         }
 
-        const batches = chunk(receiptsForSender, CHUNK_SIZE);
+        const authorized = getAuthorizedReceipts();
+        if (authorized.length === 0) {
+          return;
+        }
+        const batches = chunk(authorized, CHUNK_SIZE);
         await Promise.all(
           map(batches, async batch => {
             const timestamps = batch.map(receipt => receipt.timestamp);
@@ -167,15 +196,35 @@ export async function sendReceipts({
 
             const senderAci = sender.getCheckedAci('sendReceipts');
 
-            await handleMessageSend(
-              messageSender[methodName]({
-                senderAci,
-                isDirectConversation,
-                timestamps,
-                options: sendOptions,
-              }),
-              { messageIds, sendType: type }
-            );
+            const options =
+              conversation.get('groupVersion') === 2
+                ? {
+                    ...sendOptions,
+                    beforeSend() {
+                      const current = new Set(getAuthorizedReceipts());
+                      if (!batch.every(receipt => current.has(receipt))) {
+                        throw new GroupAdmissionSendError();
+                      }
+                    },
+                  }
+                : sendOptions;
+
+            try {
+              await handleMessageSend(
+                messageSender[methodName]({
+                  senderAci,
+                  isDirectConversation,
+                  timestamps,
+                  options,
+                }),
+                { messageIds, sendType: type }
+              );
+            } catch (error) {
+              if (isGroupAdmissionSendError(error)) {
+                return;
+              }
+              throw error;
+            }
 
             window.SignalCI?.handleEvent('receipts', {
               type,

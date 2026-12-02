@@ -243,6 +243,7 @@ import type { ChatFolderId } from '../../types/ChatFolder.std.ts';
 import { isConversationInChatFolder } from '../../types/ChatFolder.std.ts';
 import { getCurrentChatFolders } from '../selectors/chatFolders.std.ts';
 import { isConversationUnread } from '../../util/isConversationUnread.std.ts';
+import { getGroupReceiptApprovalTime } from '../../util/groupAdmission.preload.ts';
 import { CurrentChatFolders } from '../../types/CurrentChatFolders.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { enqueuePollVoteForSend as enqueuePollVoteForSendHelper } from '../../polls/enqueuePollVoteForSend.preload.ts';
@@ -2275,6 +2276,7 @@ export const markViewed = (messageId: string): void => {
             conversationId,
             senderE164,
             senderAci,
+            groupAdmissionAt: getGroupReceiptApprovalTime(convo?.attributes),
             timestamp,
             isDirectConversation: convo
               ? isDirectConversation(convo.attributes)
