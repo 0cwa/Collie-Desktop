@@ -98,7 +98,7 @@ import { isDirectConversation } from '../../util/whatTypeOfConversation.dom.ts';
 import { isPrivateReplySendEnabled } from '../../util/isPrivateReplySendEnabled.dom.ts';
 import { getConversationSelector } from '../selectors/conversations.dom.ts';
 import { getIntl } from '../selectors/user.std.ts';
-import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.preload.ts';
+import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.std.ts';
 import {
   formatGroupHubDirectory,
   type DirectorySelection,

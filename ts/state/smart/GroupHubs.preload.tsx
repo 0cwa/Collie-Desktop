@@ -17,7 +17,7 @@ import { getItems } from '../selectors/items.dom.ts';
 import { getIntl, getUserACI } from '../selectors/user.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { isDone as isRegistrationDone } from '../../util/registration.preload.ts';
-import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.preload.ts';
+import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.std.ts';
 import {
   getGroupHubsForAci,
   getResolvedGroupHubMembers,
