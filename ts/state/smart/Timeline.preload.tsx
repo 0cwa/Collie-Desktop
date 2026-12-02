@@ -32,6 +32,7 @@ import { SmartContactSpoofingReviewDialog } from './ContactSpoofingReviewDialog.
 import { SmartHeroRow } from './HeroRow.preload.tsx';
 import { SmartTimelineItem } from './TimelineItem.preload.tsx';
 import { SmartTypingBubble } from './TypingBubble.preload.tsx';
+import { getChatTypingPolicySelector } from '../selectors/items.dom.ts';
 import { AttachmentDownloadManager } from '../../jobs/AttachmentDownloadManager.preload.ts';
 import { getActiveCall, getCallSelector } from '../selectors/calling.std.ts';
 import { getMidnight } from '../../types/NotificationProfile.std.ts';
@@ -87,6 +88,7 @@ export const SmartTimeline = memo(function SmartTimeline({
     getInvitedContactsForNewlyCreatedGroup
   );
   const messages = useSelector(getMessages);
+  const getChatTypingPolicy = useSelector(getChatTypingPolicySelector);
   const selectedConversationId = useSelector(getSelectedConversationId);
   const targetedMessage = useSelector(getTargetedMessage);
   const theme = useSelector(getTheme);
@@ -207,7 +209,9 @@ export const SmartTimeline = memo(function SmartTimeline({
   const isConversationSelected = selectedConversationId === id;
   const isIncomingMessageRequest =
     !acceptedMessageRequest && removalStage !== 'justNotification';
-  const isSomeoneTyping = Object.keys(typingContactIdTimestamps).length > 0;
+  const isSomeoneTyping =
+    getChatTypingPolicy(id).show &&
+    Object.keys(typingContactIdTimestamps).length > 0;
   const targetedMessageId = targetedMessage?.id;
   const isSignalConvo = isSignalConversation(conversation);
   const activeConversationId = isConversationSelected ? id : undefined;
