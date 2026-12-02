@@ -107,6 +107,10 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
     assert.isDefined(recipient);
     const [inviter] = sender.unknownContacts;
     assert.isDefined(inviter);
+    // The inviter is a contact in the sender fixture only. Bootstrap has not
+    // registered the separate receiver's prekey with the inviter.
+    const recipientKey = await recipient.desktop.popSingleUseKey();
+    await inviter.addSingleUseKey(recipient.desktop, recipientKey);
     const from = await senderApp.getWindow();
     const to = await recipientApp.getWindow();
     const general = await inviter.createGroup({
