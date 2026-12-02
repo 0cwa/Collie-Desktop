@@ -1,6 +1,7 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getGroupReceiptApprovalTime } from './groupAdmission.preload.ts';
 import type { AttachmentType } from '../types/Attachment.std.ts';
 import type { EditAttributesType } from '../messageModifiers/Edits.preload.ts';
 import type {
@@ -275,11 +276,15 @@ export async function handleEditMessage(
     // Note: We both queue and batch because we want to wait until we are done
     // processing incoming messages to start sending outgoing delivery receipts.
     // The queue can be paused easily.
+    const groupAdmissionAt = getGroupReceiptApprovalTime(
+      conversation.attributes
+    );
     drop(
       deliveryReceiptQueue.add(() => {
         deliveryReceiptBatcher.add({
           messageId: mainMessage.id,
           conversationId: editAttributes.conversationId,
+          groupAdmissionAt,
           senderE164: editAttributes.message.source,
           senderAci,
           timestamp: editAttributes.message.timestamp,
