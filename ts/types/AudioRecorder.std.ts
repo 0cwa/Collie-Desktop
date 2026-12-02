@@ -10,6 +10,7 @@ export enum ErrorDialogAudioRecorderType {
 
 export enum RecordingState {
   Recording = 'recording',
+  Paused = 'paused',
   Initializing = 'initializing',
   Idle = 'idle',
 }
@@ -35,5 +36,5 @@ export type WorkletMessageType = Readonly<
 
 // Sent by `ts/services/audioRecorder.dom.ts`
 export type RendererMessageType = Readonly<{
-  type: 'stop';
+  type: 'pause' | 'resume' | 'stop';
 }>;

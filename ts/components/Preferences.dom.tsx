@@ -17,8 +17,8 @@ import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
 import { WidthBreakpoint } from './_util.std.ts';
 import { DisappearingTimeDialog } from './DisappearingTimeDialog.dom.tsx';
-import { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';
-import { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
+import type { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';
+import type { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
 import {
   KEY_TRANSPARENCY_URL,
   RESTORE_ACCOUNT_URL,
@@ -35,7 +35,7 @@ import { focusableSelector } from '../util/focusableSelectors.std.ts';
 import { getLocaleDisplayName } from '../util/getLocaleDisplayName.std.ts';
 import { I18n } from './I18n.dom.tsx';
 import { FunSkinTonesList } from './fun/FunSkinTones.dom.tsx';
-import { SettingsRadio, SettingsRow } from './PreferencesUtil.dom.tsx';
+import { PreferencesPhoneNumber } from './PreferencesPhoneNumber.dom.tsx';
 import { PreferencesBackups } from './PreferencesBackups.dom.tsx';
 import { PreferencesInternal } from './PreferencesInternal.dom.tsx';
 import { Avatar, AvatarSize } from './Avatar.dom.tsx';
@@ -50,6 +50,7 @@ import type {
 import type { ValidationResultType as BackupValidationResultType } from '../services/backups/index.preload.ts';
 import type {
   AutoDownloadAttachmentType,
+  ComposerTextSizeType,
   UnreadCountBadgeType,
   NotificationSettingType,
   SentMediaQualitySettingType,
@@ -63,7 +64,6 @@ import type {
 import { getNotifyWhileMutedSummary } from '../util/notifyWhileMuted.std.ts';
 import type { ThemeSettingType } from '../util/theme.std.ts';
 import type { AnyToast } from '../types/Toast.std.ts';
-import { ToastType } from '../types/Toast.std.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import type { ChatStyle } from '../types/ChatStyle.std.ts';
 import { DEFAULT_BUBBLE_COLOR } from '../types/ChatStyle.std.ts';
@@ -122,6 +122,7 @@ type CheckboxChangeHandlerType = (value: boolean) => unknown;
 type SelectChangeHandlerType<T = string | number> = (value: T) => unknown;
 
 export type PropsDataType = {
+  messageTextFiltersRow?: ReactNode;
   // Settings
   backupKey: string | undefined;
   backupKeyHash: string | undefined;
@@ -161,6 +162,7 @@ export type PropsDataType = {
   hasWebLinkPreviewImages: boolean;
   hasMediaCameraPermissions: boolean | undefined;
   hasMediaPermissions: boolean | undefined;
+  hasSaveDebugLogsToDisk: boolean | undefined;
   hasMessageAudio: boolean;
   hasSealedSenderIndicators: boolean;
   hasMinimizeToAndStartInSystemTray: boolean | undefined;
@@ -169,6 +171,7 @@ export type PropsDataType = {
   hasNotifications: boolean;
   hasPreferContactAvatars: boolean;
   hasReactionNotifications: boolean;
+  hasReactionNotificationSound: boolean;
   hasReadReceipts: boolean;
   hasRegistrationLock: boolean | undefined;
   hasRelayCalls?: boolean;
@@ -176,6 +179,7 @@ export type PropsDataType = {
   hasStoriesDisabled: boolean;
   hasSvrPin: boolean;
   hasTextFormatting: boolean;
+  composerTextSize: ComposerTextSizeType;
   hasTypingIndicators: boolean;
   hasUnreadReminders: boolean;
   hasKeepMutedChatsArchived: boolean;
@@ -355,6 +359,7 @@ type PropsFunctionType = {
   onLocaleChange: (locale: string | null | undefined) => void;
   onMediaCameraPermissionsChange: CheckboxChangeHandlerType;
   onMediaPermissionsChange: CheckboxChangeHandlerType;
+  onSaveDebugLogsToDiskChange: CheckboxChangeHandlerType;
   onMessageAudioChange: CheckboxChangeHandlerType;
   onMinimizeToAndStartInSystemTrayChange: CheckboxChangeHandlerType;
   onMinimizeToSystemTrayChange: CheckboxChangeHandlerType;
@@ -368,6 +373,7 @@ type PropsFunctionType = {
   onPinRemindersChange: CheckboxChangeHandlerType;
   onPreferContactAvatarsChange: CheckboxChangeHandlerType;
   onReactionNotificationsChange: CheckboxChangeHandlerType;
+  onReactionNotificationSoundChange: CheckboxChangeHandlerType;
   onReadReceiptsChange: CheckboxChangeHandlerType;
   onRegistrationLockChange: CheckboxChangeHandlerType;
   onRelayCallsChange: CheckboxChangeHandlerType;
@@ -379,6 +385,7 @@ type PropsFunctionType = {
   onSentMediaQualityChange: SelectChangeHandlerType<SentMediaQualityType>;
   onSpellCheckChange: CheckboxChangeHandlerType;
   onTextFormattingChange: CheckboxChangeHandlerType;
+  onComposerTextSizeChange: SelectChangeHandlerType<ComposerTextSizeType>;
   onThemeChange: SelectChangeHandlerType<ThemeType>;
   onToggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   onTypingIndicatorsChange: CheckboxChangeHandlerType;
@@ -497,6 +504,7 @@ export function Preferences({
   hasWebLinkPreviewImages,
   hasMediaCameraPermissions,
   hasMediaPermissions,
+  hasSaveDebugLogsToDisk,
   hasMessageAudio,
   hasMinimizeToAndStartInSystemTray,
   hasMinimizeToSystemTray,
@@ -505,6 +513,7 @@ export function Preferences({
   hasPinReminders,
   hasPreferContactAvatars,
   hasReactionNotifications,
+  hasReactionNotificationSound,
   hasReadReceipts,
   hasRegistrationLock,
   hasRelayCalls,
@@ -513,10 +522,12 @@ export function Preferences({
   hasStoriesDisabled,
   hasSvrPin,
   hasTextFormatting,
+  composerTextSize,
   hasTypingIndicators,
   hasUnreadReminders,
   hasKeepMutedChatsArchived,
   i18n,
+  messageTextFiltersRow,
   initialSpellCheckSetting,
   isAutoDownloadUpdatesSupported,
   isAutoLaunchSupported,
@@ -560,6 +571,7 @@ export function Preferences({
   onLocaleChange,
   onMediaCameraPermissionsChange,
   onMediaPermissionsChange,
+  onSaveDebugLogsToDiskChange,
   onMessageAudioChange,
   onMinimizeToAndStartInSystemTrayChange,
   onMinimizeToSystemTrayChange,
@@ -570,6 +582,7 @@ export function Preferences({
   onPinRemindersChange,
   onPreferContactAvatarsChange,
   onReactionNotificationsChange,
+  onReactionNotificationSoundChange,
   onReadReceiptsChange,
   onRegistrationLockChange,
   onRelayCallsChange,
@@ -581,6 +594,7 @@ export function Preferences({
   onSentMediaQualityChange,
   onSpellCheckChange,
   onTextFormattingChange,
+  onComposerTextSizeChange,
   onThemeChange,
   onToggleNavTabsCollapse,
   onTypingIndicatorsChange,
@@ -685,8 +699,6 @@ export function Preferences({
   const [showDisappearingTimerDialog, setShowDisappearingTimerDialog] =
     useState(false);
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
-  const [confirmPnpNotDiscoverable, setConfirmPnpNoDiscoverable] =
-    useState(false);
   const [linkedDevicesOnboarding, setLinkedDevicesOnboarding] = useState(false);
   const [signalPinAdvancedDisableError, setSignalPinAdvancedDisableError] =
     useState<'backups' | 'reg-lock' | undefined>();
@@ -967,6 +979,15 @@ export function Preferences({
               onCheckedChange={onAutoLaunchChange}
             />
           )}
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences--save-debug-logs-to-disk')}
+            description={i18n(
+              'icu:Preferences--save-debug-logs-to-disk-description'
+            )}
+            disabled={hasSaveDebugLogsToDisk === undefined}
+            checked={hasSaveDebugLogsToDisk ?? true}
+            onCheckedChange={onSaveDebugLogsToDiskChange}
+          />
           {isHideMenuBarSupported && (
             <AxoSwitchItem.Root
               label={i18n('icu:hideMenuBar')}
@@ -1298,6 +1319,21 @@ export function Preferences({
         <PreferencesList
           label={i18n('icu:Preferences__Chats__TextInputSection__Title')}
         >
+          <AxoSelectItem.Root
+            label={i18n('icu:Preferences__composer-text-size--title')}
+            description={i18n(
+              'icu:Preferences__composer-text-size--description'
+            )}
+            value={String(composerTextSize)}
+            placeholder=""
+            onValueChange={value => {
+              onComposerTextSizeChange(Number(value) as ComposerTextSizeType);
+            }}
+            options={[14, 16, 22, 28].map(size => ({
+              label: `${size} px`,
+              value: String(size),
+            }))}
+          />
           <AxoSwitchItem.Root
             label={i18n('icu:spellCheckDescription')}
             description={spellCheckDirtyText}
@@ -1593,6 +1629,15 @@ export function Preferences({
             onCheckedChange={onAudioNotificationsChange}
           />
           <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__reaction-notification-sound')}
+            description={i18n(
+              'icu:Preferences__reaction-notification-sound-description'
+            )}
+            disabled={!hasNotifications || !hasReactionNotifications}
+            checked={hasReactionNotificationSound}
+            onCheckedChange={onReactionNotificationSoundChange}
+          />
+          <AxoSwitchItem.Root
             label={i18n('icu:Preferences__message-audio-title')}
             description={i18n('icu:Preferences__message-audio-description')}
             checked={hasMessageAudio}
@@ -1763,6 +1808,9 @@ export function Preferences({
             onCheckedChange={onTypingIndicatorsChange}
           />
         </PreferencesList>
+        {messageTextFiltersRow != null && (
+          <PreferencesList>{messageTextFiltersRow}</PreferencesList>
+        )}
         {showDisappearingTimerDialog && (
           <DisappearingTimeDialog
             i18n={i18n}
@@ -2108,22 +2156,6 @@ export function Preferences({
       goBack: () => setSettingsLocation({ page: SettingsPage.Privacy }),
     });
   } else if (settingsLocation.page === SettingsPage.PNP) {
-    let sharingDescription: string;
-
-    if (whoCanSeeMe === PhoneNumberSharingMode.Everybody) {
-      sharingDescription = i18n(
-        'icu:Preferences__pnp__sharing--description--everyone'
-      );
-    } else if (whoCanFindMe === PhoneNumberDiscoverability.Discoverable) {
-      sharingDescription = i18n(
-        'icu:Preferences__pnp__sharing--description--nobody'
-      );
-    } else {
-      sharingDescription = i18n(
-        'icu:Preferences__pnp__sharing--description--nobody--not-discoverable'
-      );
-    }
-
     const backButton = (
       <button
         aria-label={i18n('icu:goBack')}
@@ -2133,103 +2165,14 @@ export function Preferences({
       />
     );
     const pageContents = (
-      <>
-        <SettingsRow
-          title={i18n('icu:Preferences__pnp__sharing--title')}
-          className="Preferences__settings-row--pnp-sharing"
-        >
-          <SettingsRadio
-            onChange={onWhoCanSeeMeChange}
-            options={[
-              {
-                text: i18n('icu:Preferences__pnp__sharing__everyone'),
-                value: PhoneNumberSharingMode.Everybody,
-              },
-              {
-                text: i18n('icu:Preferences__pnp__sharing__nobody'),
-                value: PhoneNumberSharingMode.Nobody,
-              },
-            ]}
-            value={whoCanSeeMe}
-          />
-          <div className="Preferences__padding">
-            <div className="Preferences__description">{sharingDescription}</div>
-          </div>
-        </SettingsRow>
-
-        <SettingsRow
-          title={i18n('icu:Preferences__pnp__discoverability--title')}
-        >
-          <SettingsRadio
-            onChange={value => {
-              if (value === PhoneNumberDiscoverability.NotDiscoverable) {
-                setConfirmPnpNoDiscoverable(true);
-              } else {
-                onWhoCanFindMeChange(value);
-              }
-            }}
-            options={[
-              {
-                text: i18n('icu:Preferences__pnp__discoverability__everyone'),
-                value: PhoneNumberDiscoverability.Discoverable,
-              },
-              {
-                text: i18n('icu:Preferences__pnp__discoverability__nobody'),
-                value: PhoneNumberDiscoverability.NotDiscoverable,
-                readOnly: whoCanSeeMe === PhoneNumberSharingMode.Everybody,
-                onClick:
-                  whoCanSeeMe === PhoneNumberSharingMode.Everybody
-                    ? () =>
-                        showToast({ toastType: ToastType.WhoCanFindMeReadOnly })
-                    : noop,
-              },
-            ]}
-            value={whoCanFindMe}
-          />
-          <div className="Preferences__padding">
-            <div className="Preferences__description">
-              {whoCanFindMe === PhoneNumberDiscoverability.Discoverable
-                ? i18n(
-                    'icu:Preferences__pnp__discoverability--description--everyone'
-                  )
-                : i18n(
-                    'icu:Preferences__pnp__discoverability--description--nobody'
-                  )}
-            </div>
-          </div>
-        </SettingsRow>
-        <AxoConfirmDialog.Root
-          open={confirmPnpNotDiscoverable}
-          onOpenChange={() => setConfirmPnpNoDiscoverable(false)}
-          title={i18n(
-            'icu:Preferences__pnp__discoverability__nobody__confirmModal__title'
-          )}
-          description={i18n(
-            'icu:Preferences__pnp__discoverability__nobody__confirmModal__description',
-            {
-              // This is a rare instance where we want to interpolate the exact
-              // text of the string into quotes in the translation as an
-              // explanation.
-              settingTitle: i18n(
-                'icu:Preferences__pnp__discoverability--title'
-              ),
-              nobodyLabel: i18n(
-                'icu:Preferences__pnp__discoverability__nobody'
-              ),
-            }
-          )}
-        >
-          <AxoConfirmDialog.Cancel />
-          <AxoConfirmDialog.Action
-            variant="strong-primary"
-            onClick={() =>
-              onWhoCanFindMeChange(PhoneNumberDiscoverability.NotDiscoverable)
-            }
-          >
-            {i18n('icu:ok')}
-          </AxoConfirmDialog.Action>
-        </AxoConfirmDialog.Root>
-      </>
+      <PreferencesPhoneNumber
+        i18n={i18n}
+        whoCanSeeMe={whoCanSeeMe}
+        whoCanFindMe={whoCanFindMe}
+        onWhoCanSeeMeChange={onWhoCanSeeMeChange}
+        onWhoCanFindMeChange={onWhoCanFindMeChange}
+        showToast={showToast}
+      />
     );
     content = (
       <PreferencesContent

@@ -508,6 +508,7 @@ export const DataReader: ServerReadableInterface = {
   _getAllEditedMessages,
   getAllMessageIds,
   getMessagesBySentAt,
+  getFirstMessageIdForConversationInSentAtRange,
   getExpiredMessages,
   getMessagesUnexpectedlyMissingExpirationStartTimestamp,
   getSoonestMessageExpiry,
@@ -922,7 +923,9 @@ function rowToConversation(row: ConversationRow): ConversationType {
   const { expireTimerVersion } = row;
   const parsedJson = JSON.parse(row.json);
   const bubbleColorPreset =
-    row.bubbleColorPreset != null && isBubbleColorPreset(row.bubbleColorPreset)
+    row.bubbleColorPreset != null &&
+    (row.bubbleColorPreset === 'system' ||
+      isBubbleColorPreset(row.bubbleColorPreset))
       ? row.bubbleColorPreset
       : undefined;
   const customChatColorId =
@@ -6387,6 +6390,43 @@ function getMessagesBySentAt(
 
     return hydrateMessages(db, rows);
   })();
+}
+
+function getFirstMessageIdForConversationInSentAtRange(
+  db: ReadableDB,
+  conversationId: string,
+  start: number,
+  end: number
+): string | undefined {
+  return db
+    .prepare(
+      `
+      SELECT id
+      FROM (
+        SELECT id, received_at, sent_at AS displayTimestamp
+        FROM messages INDEXED BY messages_receipt
+        WHERE conversationId = $conversationId
+          AND isAddressableMessage IS 1
+          AND storyId IS NULL
+          AND sent_at >= $start
+          AND sent_at < $end
+
+        UNION ALL
+
+        SELECT id, received_at, timestamp AS displayTimestamp
+        FROM messages INDEXED BY messages_receipt
+        WHERE conversationId = $conversationId
+          AND isAddressableMessage IS 1
+          AND storyId IS NULL
+          AND sent_at IS NULL
+          AND timestamp >= $start
+          AND timestamp < $end
+      )
+      ORDER BY received_at ASC, displayTimestamp ASC
+      LIMIT 1;
+      `
+    )
+    .get<{ id: string }>({ conversationId, start, end })?.id;
 }
 
 function getExpiredMessages(db: ReadableDB): Array<MessageType> {

@@ -35,6 +35,10 @@ import { ConversationController } from '../../ConversationController.preload.ts'
 import { isEnabled } from '../../RemoteConfig.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { BackupLevel } from '../../services/backups/types.std.ts';
+import {
+  getSystemChatAccent,
+  SYSTEM_CHAT_COLOR_PROPERTY,
+} from '../../util/systemChatColor.std.ts';
 
 const { mapValues } = lodash;
 
@@ -42,6 +46,22 @@ const log = createLogger('phase1-ipc');
 
 // We are comfortable doing this because we verified the type on the other side!
 const { config } = SignalContext;
+
+let systemChatAccent = getSystemChatAccent(config.systemChatAccent);
+const applySystemChatAccent = () => {
+  document.documentElement?.style.setProperty(
+    SYSTEM_CHAT_COLOR_PROPERTY,
+    systemChatAccent
+  );
+};
+applySystemChatAccent();
+document.addEventListener('DOMContentLoaded', applySystemChatAccent, {
+  once: true,
+});
+ipc.on('system-chat-accent-changed', (_event, accent: unknown) => {
+  systemChatAccent = getSystemChatAccent(accent);
+  applySystemChatAccent();
+});
 
 // Flags for testing
 const Flags = {
@@ -119,6 +139,7 @@ const IPC: IPCType = {
   getMediaPermissions: () => ipc.invoke('settings:get:mediaPermissions'),
   getMediaCameraPermissions: () =>
     ipc.invoke('settings:get:mediaCameraPermissions'),
+  getSaveDebugLogsToDisk: () => ipc.invoke('settings:get:saveDebugLogsToDisk'),
   logAppLoadedEvent: ({ processedCount }) =>
     ipc.send('signal-app-loaded', {
       // Sequence of events:
@@ -168,6 +189,8 @@ const IPC: IPCType = {
     ipc.invoke('settings:set:mediaPermissions', value),
   setMediaCameraPermissions: (value: boolean) =>
     ipc.invoke('settings:set:mediaCameraPermissions', value),
+  setSaveDebugLogsToDisk: (value: boolean) =>
+    ipc.invoke('settings:set:saveDebugLogsToDisk', value),
   showSettings: () => ipc.send('show-settings'),
   showWindow: () => {
     log.info('show window');

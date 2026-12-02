@@ -2241,6 +2241,15 @@ electronProtocol.registerSchemesAsPrivileged([
 // Some APIs can only be used after this event occurs.
 let ready = false;
 app.on('ready', async () => {
+  if (OS.isMacOS()) {
+    systemPreferences.subscribeNotification(
+      'AppleColorPreferencesChangedNotification',
+      sendSystemChatAccent
+    );
+  } else {
+    systemPreferences.on('accent-color-changed', sendSystemChatAccent);
+  }
+
   dns.setFallback(await getDNSFallback());
   if (DISABLE_IPV6) {
     dns.setIPv6Enabled(false);
@@ -2270,7 +2279,10 @@ app.on('ready', async () => {
     session: session.defaultSession,
   });
 
-  await mainProcessLogging.initialize(getMainWindow);
+  await mainProcessLogging.initialize(
+    getMainWindow,
+    userConfig.shouldSaveDebugLogsToDiskAtStartup
+  );
 
   const resourceService = OptionalResourceService.create(
     join(userDataPath, 'optionalResources')
@@ -2994,6 +3006,15 @@ function removeDarkOverlay() {
   }
 }
 
+function sendSystemChatAccent(): void {
+  if (mainWindow != null && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send(
+      'system-chat-accent-changed',
+      systemPreferences.getAccentColor()
+    );
+  }
+}
+
 ipc.on('get-config', async event => {
   const theme = await getResolvedThemeSetting();
 
@@ -3044,6 +3065,7 @@ ipc.on('get-config', async event => {
     genericServerPublicParams: config.get<string>('genericServerPublicParams'),
     backupServerPublicParams: config.get<string>('backupServerPublicParams'),
     theme,
+    systemChatAccent: systemPreferences.getAccentColor() || undefined,
     appStartInitialSpellcheckSetting,
 
     // paths
@@ -3117,6 +3139,11 @@ ipc.handle('DebugLogs.upload', async (_event, content: string) => {
 ipc.on('get-user-data-path', event => {
   // oxlint-disable-next-line no-param-reassign
   event.returnValue = app.getPath('userData');
+});
+
+ipc.on('get-save-debug-logs-to-disk', event => {
+  // oxlint-disable-next-line no-param-reassign
+  event.returnValue = userConfig.shouldSaveDebugLogsToDiskAtStartup;
 });
 
 // Refresh the settings window whenever preferences change

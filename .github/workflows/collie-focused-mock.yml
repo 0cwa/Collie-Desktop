@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Focused linked-app tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Tracked ts/test-mock/*_test.node.ts path
+        required: true
+        type: string
+      grep:
+        description: Optional Mocha title pattern
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  linked-app:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0 xvfb xauth
+
+      - name: Install locked dependencies and Electron
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec install-electron
+
+      - name: Run one linked-app suite
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          MOCK_SUITE: ${{ inputs.suite }}
+          MOCK_GREP: ${{ inputs.grep }}
+        run: |
+          args=(--commit "$EXPECTED_SHA" --suite "$MOCK_SUITE")
+          if [[ -n "$MOCK_GREP" ]]; then args+=(--grep "$MOCK_GREP"); fi
+          xvfb-run --auto-servernum node tooling/ci/run-focused-mock.node.mjs "${args[@]}"

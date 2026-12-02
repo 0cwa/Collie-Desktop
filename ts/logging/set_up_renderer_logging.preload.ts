@@ -27,6 +27,12 @@ export function initialize(): void {
   }
   isInitialized = true;
 
+  const shouldSaveLogs = ipc.sendSync('get-save-debug-logs-to-disk');
+  if (!shouldSaveLogs) {
+    setPinoDestination(undefined, redactAll);
+    return;
+  }
+
   const basePath = ipc.sendSync('get-user-data-path');
   const logFile = path.join(basePath, 'logs', 'app.log');
 

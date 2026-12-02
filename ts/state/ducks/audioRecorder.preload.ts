@@ -43,6 +43,8 @@ const ERROR_RECORDING = 'audioRecorder/ERROR_RECORDING';
 const NOW_RECORDING = 'audioRecorder/NOW_RECORDING';
 const START_RECORDING = 'audioRecorder/START_RECORDING';
 const PEAK = 'audioRecorder/PEAK';
+const PAUSE_RECORDING = 'audioRecorder/PAUSE_RECORDING';
+const RESUME_RECORDING = 'audioRecorder/RESUME_RECORDING';
 
 type CancelRecordingAction = ReadonlyDeep<{
   type: typeof CANCEL_RECORDING;
@@ -68,6 +70,14 @@ type PeakAction = ReadonlyDeep<{
   type: typeof PEAK;
   payload: number;
 }>;
+type PauseRecordingAction = ReadonlyDeep<{
+  type: typeof PAUSE_RECORDING;
+  payload: undefined;
+}>;
+type ResumeRecordingAction = ReadonlyDeep<{
+  type: typeof RESUME_RECORDING;
+  payload: undefined;
+}>;
 
 type AudioPlayerActionType = ReadonlyDeep<
   | CancelRecordingAction
@@ -76,10 +86,15 @@ type AudioPlayerActionType = ReadonlyDeep<
   | NowRecordingAction
   | StartRecordingAction
   | PeakAction
+  | PauseRecordingAction
+  | ResumeRecordingAction
 >;
 
 export function getIsRecording(audioRecorder: AudioRecorderStateType): boolean {
-  return audioRecorder.recordingState === RecordingState.Recording;
+  return (
+    audioRecorder.recordingState === RecordingState.Recording ||
+    audioRecorder.recordingState === RecordingState.Paused
+  );
 }
 
 // Action Creators
@@ -90,6 +105,8 @@ export const actions = {
   errorRecording,
   startRecording,
   warmupRecording,
+  pauseRecording,
+  resumeRecording,
 };
 
 export const useAudioRecorderActions = (): BoundActionCreatorsMapObject<
@@ -99,6 +116,43 @@ export const useAudioRecorderActions = (): BoundActionCreatorsMapObject<
 function warmupRecording(): AsyncStateThunk {
   return async () => {
     drop(AudioRecorder.warmup());
+  };
+}
+
+function pauseRecording(): AsyncStateThunk<PauseRecordingAction> {
+  return async dispatch => {
+    recorder?.pause();
+    dispatch({ type: PAUSE_RECORDING, payload: undefined });
+  };
+}
+
+function resumeRecording(): AsyncStateThunk<
+  ResumeRecordingAction | ErrorRecordingAction
+> {
+  return async dispatch => {
+    const recording = recorder;
+    if (!recording) {
+      return;
+    }
+
+    try {
+      const resumed = await recording.resume();
+      if (recorder !== recording || !resumed) {
+        return;
+      }
+      dispatch({ type: RESUME_RECORDING, payload: undefined });
+    } catch (err) {
+      if (recorder !== recording) {
+        return;
+      }
+      log.error('RESUME_RECORDING', Errors.toLogFormat(err));
+      drop(recording.stop());
+      recorder = undefined;
+      dispatch({
+        type: ERROR_RECORDING,
+        payload: ErrorDialogAudioRecorderType.ErrorRecording,
+      });
+    }
   };
 }
 
@@ -177,8 +231,11 @@ export function completeRecording(
       );
     }
 
-    const result = await recorder?.stop();
-    recorder = undefined;
+    const recording = recorder;
+    if (recorder === recording) {
+      recorder = undefined;
+    }
+    const result = await recording?.stop();
 
     try {
       if (result == null) {
@@ -205,7 +262,11 @@ export function completeRecording(
 
 function cancelRecording(): AsyncStateThunk<CancelRecordingAction> {
   return async dispatch => {
-    await recorder?.stop();
+    const recording = recorder;
+    if (recorder === recording) {
+      recorder = undefined;
+    }
+    await recording?.stop();
 
     dispatch({
       type: CANCEL_RECORDING,
@@ -253,6 +314,14 @@ export function reducer(
       recordingState: RecordingState.Recording,
       peaks: [],
     };
+  }
+
+  if (action.type === PAUSE_RECORDING) {
+    return { ...state, recordingState: RecordingState.Paused };
+  }
+
+  if (action.type === RESUME_RECORDING) {
+    return { ...state, recordingState: RecordingState.Recording };
   }
 
   if (action.type === CANCEL_RECORDING || action.type === COMPLETE_RECORDING) {

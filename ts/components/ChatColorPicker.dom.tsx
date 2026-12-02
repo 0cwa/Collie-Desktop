@@ -10,6 +10,7 @@ import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import type { LocalizerType } from '../types/Util.std.ts';
 import { SampleMessageBubbles } from './SampleMessageBubbles.dom.tsx';
 import {
+  getBubbleColorRenderDataBackground,
   getCustomColorBackground,
   resolveBubbleColorRenderData,
 } from '../util/getCustomColorStyle.std.ts';
@@ -21,7 +22,6 @@ import { AxoContainer } from '../axo/AxoContainer.dom.tsx';
 import { AxoList } from '../axo/items/AxoList.dom.tsx';
 import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
 import { AxoClickableItem } from '../axo/items/AxoClickableItem.dom.tsx';
-import { AxoTokens } from '../axo/AxoTokens.std.ts';
 import { INITIAL_CUSTOM_CHAT_COLOR } from './CustomColorEditor.dom.tsx';
 
 type GetConversationsWithCustomChatColor = (
@@ -173,7 +173,14 @@ export function ChatColorPicker({
           <AxoList.Body>
             <div className="ChatColorPicker__bubbles">
               <div role="listbox" className={tw('contents')}>
-                {ConversationColors.map((color, i) => {
+                {(conversationId == null
+                  ? ConversationColors
+                  : [...ConversationColors, 'system' as const]
+                ).map((color, i) => {
+                  const isSystem = color === 'system';
+                  const label = isSystem
+                    ? i18n('icu:ChatColorPicker__system')
+                    : color;
                   const isSelected =
                     selectedBubbleColor.bubbleColorPreset != null &&
                     color === selectedBubbleColor.bubbleColorPreset;
@@ -181,7 +188,7 @@ export function ChatColorPicker({
                     <button
                       type="button"
                       role="option"
-                      aria-label={color}
+                      aria-label={label}
                       aria-selected={isSelected}
                       className={classNames('ChatColorPicker__bubble', {
                         'ChatColorPicker__bubble--selected': isSelected,
@@ -194,12 +201,22 @@ export function ChatColorPicker({
                       style={
                         {
                           '--chat-color-picker-bg':
-                            AxoTokens.ChatBubble.anyColorNameToCssBackground(
-                              color
-                            ),
+                            getBubbleColorRenderDataBackground({
+                              bubbleColorPreset: color,
+                            }),
                         } as CSSProperties
                       }
-                    />
+                    >
+                      {isSystem && (
+                        <span
+                          className={tw(
+                            'truncate type-caption text-primary-oncolor'
+                          )}
+                        >
+                          {label}
+                        </span>
+                      )}
+                    </button>
                   );
                 })}
                 {customChatColors.map(customChatColor => {
