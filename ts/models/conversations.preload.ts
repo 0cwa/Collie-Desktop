@@ -126,7 +126,11 @@ import { challengeHandler } from '../services/challengeHandler.preload.ts';
 import { sendUsernameChangeSyncMessage } from '../services/username.preload.ts';
 import { getSendOptions } from '../util/getSendOptions.preload.ts';
 import type { IsConversationAcceptedOptionsType } from '../util/isConversationAccepted.preload.ts';
-import { isGroupAdmissionHeld } from '../util/groupAdmission.preload.ts';
+import {
+  approveGroupAdmission,
+  getDisplayedGroupAdmission,
+  isGroupAdmissionHeld,
+} from '../util/groupAdmission.preload.ts';
 import {
   isConversationAccepted,
   isTrustedContact,
@@ -276,6 +280,7 @@ import {
   generateGroupInviteLinkPassword,
   hasV1GroupBeenMigrated,
   joinGroupV2ViaLinkAndMigrate,
+  maybeUpdateGroup,
   modifyGroupV2,
   waitThenMaybeUpdateGroup,
   waitThenRespondToGroupV2Migration,
@@ -647,7 +652,8 @@ export class ConversationModel {
   }
 
   async #promotePendingMember(
-    serviceIdKind: ServiceIdKind
+    serviceIdKind: ServiceIdKind,
+    displayedReviewId?: string
   ): Promise<Proto.GroupChange.Actions.Params | undefined> {
     const idLog = this.idForLogging();
 
@@ -667,6 +673,15 @@ export class ConversationModel {
     const profileKeyCredentialBase64 =
       await profileService.getProfileKeyCredential(us);
     strictAssert(profileKeyCredentialBase64, 'Must have profileKeyCredential');
+
+    if (displayedReviewId) {
+      if (this.isBlocked()) {
+        throw new Error('Unblock the group before accepting the invitation');
+      }
+      getDisplayedGroupAdmission(this.attributes, displayedReviewId);
+    } else if (isGroupAdmissionHeld(this.attributes)) {
+      return undefined;
+    }
 
     if (serviceIdKind === ServiceIdKind.ACI) {
       return buildPromoteMemberChange({
@@ -856,6 +871,7 @@ export class ConversationModel {
     extraConversationsForSend,
     inviteLinkPassword,
     name,
+    pendingAdmissionReviewId,
     syncMessageOnly,
   }: {
     usingCredentialsFrom: ReadonlyArray<ConversationModel>;
@@ -865,6 +881,7 @@ export class ConversationModel {
     extraConversationsForSend?: ReadonlyArray<string>;
     inviteLinkPassword?: string;
     name: string;
+    pendingAdmissionReviewId?: string;
     syncMessageOnly?: boolean;
   }): Promise<void> {
     await modifyGroupV2({
@@ -874,6 +891,7 @@ export class ConversationModel {
       extraConversationsForSend,
       inviteLinkPassword,
       name,
+      pendingAdmissionReviewId,
       syncMessageOnly,
     });
   }
@@ -2629,10 +2647,82 @@ export class ConversationModel {
     drop(this.updateLastMessage());
   }
 
+  async acceptGroupAdmission(displayedReviewId: string): Promise<void> {
+    const getReview = () => {
+      if (this.isBlocked()) {
+        throw new Error('Unblock the group before approving admission');
+      }
+      return getDisplayedGroupAdmission(this.attributes, displayedReviewId);
+    };
+    const applyLocalAcceptance = () =>
+      this.applyMessageRequestResponse(
+        Proto.SyncMessage.MessageRequestResponse.Type.ACCEPT,
+        { source: MessageRequestResponseSource.LOCAL, blockedAt: Date.now() },
+        { newlyAdmitted: true }
+      );
+
+    const { membership, revision } = getReview();
+    if (membership.kind === 'full') {
+      await this.queueJob('acceptGroupAdmission', async () => {
+        getReview();
+        await approveGroupAdmission(this.attributes, displayedReviewId);
+        await applyLocalAcceptance();
+      });
+      return;
+    }
+
+    const ourConversation =
+      window.ConversationController.getOurConversationOrThrow();
+    await this.modifyGroupV2({
+      name: 'promotePendingMember',
+      usingCredentialsFrom: [ourConversation],
+      pendingAdmissionReviewId: displayedReviewId,
+      createGroupChange: () => {
+        getReview();
+        return this.#promotePendingMember(
+          isPniString(membership.serviceId)
+            ? ServiceIdKind.PNI
+            : ServiceIdKind.ACI,
+          displayedReviewId
+        );
+      },
+    });
+
+    await this.queueJob('acceptPromotedGroupAdmission', async () => {
+      if (
+        this.isBlocked() ||
+        isGroupAdmissionHeld(this.attributes) ||
+        this.get('revision') !== revision + 1
+      ) {
+        throw new Error('Group membership changed after accepting invitation');
+      }
+      await applyLocalAcceptance();
+    });
+  }
+
+  async refreshGroupAdmission(): Promise<void> {
+    await this.queueJob('refreshGroupAdmission', async () => {
+      if (!this.isBlocked() && isGroupAdmissionHeld(this.attributes)) {
+        await maybeUpdateGroup({
+          conversation: this,
+          fetchAdmissionSnapshot: true,
+        });
+      }
+    });
+  }
+
   async applyMessageRequestResponse(
     response: Proto.SyncMessage.MessageRequestResponse.Type,
     responseInfo: MessageRequestResponseInfo,
-    { shouldSave = true }: { shouldSave?: boolean } = {}
+    {
+      shouldSave = true,
+      newlyAdmitted = false,
+      explicitUnblock = false,
+    }: {
+      shouldSave?: boolean;
+      newlyAdmitted?: boolean;
+      explicitUnblock?: boolean;
+    } = {}
   ): Promise<void> {
     try {
       const messageRequestEnum = Proto.SyncMessage.MessageRequestResponse.Type;
@@ -2640,6 +2730,15 @@ export class ConversationModel {
       const isLocalAction = source === MessageRequestResponseSource.LOCAL;
       const viaStorageServiceSync =
         source === MessageRequestResponseSource.STORAGE_SERVICE;
+
+      if (
+        isLocalAction &&
+        response === messageRequestEnum.ACCEPT &&
+        isGroupAdmissionHeld(this.attributes) &&
+        !(explicitUnblock && this.isBlocked())
+      ) {
+        throw new Error('Review the current group membership before accepting');
+      }
 
       const currentMessageRequestState = this.get('messageRequestResponseType');
       const hasSpam = (messageRequestValue: number | undefined): boolean => {
@@ -2768,6 +2867,9 @@ export class ConversationModel {
         if (!viaStorageServiceSync) {
           await this.restoreContact({ shouldSave: false });
         }
+        if (isGroupAdmissionHeld(this.attributes)) {
+          return;
+        }
         this.enableProfileSharing({
           reason: 'ACCEPT Message Request',
           viaStorageServiceSync,
@@ -2775,7 +2877,7 @@ export class ConversationModel {
 
         // We really don't want to call this if we don't have to. It can take a lot of
         //   time to go through old messages to download attachments.
-        if (didResponseChange && !wasPreviouslyAccepted) {
+        if (newlyAdmitted || (didResponseChange && !wasPreviouslyAccepted)) {
           await this.handleReadAndDownloadAttachments({ isLocalAction });
           if (this.attributes.remoteAvatarUrl) {
             if (isDirectConversation(this.attributes)) {
@@ -2798,7 +2900,7 @@ export class ConversationModel {
           }
         }
 
-        if (isLocalAction) {
+        if (isLocalAction && !isGroupAdmissionHeld(this.attributes)) {
           const ourAci = itemStorage.user.getCheckedAci();
           const ourPni = itemStorage.user.getOptionalPni();
           const ourConversation =
@@ -2984,13 +3086,32 @@ export class ConversationModel {
     });
   }
 
-  async leaveGroupV2(): Promise<void> {
+  async leaveGroupV2(displayedReviewId?: string): Promise<void> {
     if (!isGroupV2(this.attributes)) {
       return;
     }
 
     const ourAci = itemStorage.user.getCheckedAci();
     const ourPni = itemStorage.user.getOptionalPni();
+    if (displayedReviewId) {
+      const getReviewedMembership = () =>
+        getDisplayedGroupAdmission(this.attributes, displayedReviewId)
+          .membership;
+      const membership = getReviewedMembership();
+      await this.modifyGroupV2({
+        name: 'delete',
+        usingCredentialsFrom: [],
+        createGroupChange: () => {
+          const current = getReviewedMembership();
+          return current.kind === 'full'
+            ? this.#removeMember(ourAci)
+            : this.#removePendingMember([current.serviceId]);
+        },
+        syncMessageOnly:
+          membership.kind === 'pending' && isPniString(membership.serviceId),
+      });
+      return;
+    }
 
     if (this.isMemberPending(ourAci)) {
       await this.modifyGroupV2({

@@ -251,6 +251,8 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
     blockConversation,
     reportSpam,
     deleteConversation,
+    leaveGroup,
+    refreshGroupAdmission,
     toggleSelectMode,
     scrollToMessage,
     setMessageToEdit,
@@ -389,6 +391,7 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
       onMarkStickerAsFavorite={markStickerAsFavorite}
       // Message Requests
       acceptedMessageRequest={conversation.acceptedMessageRequest ?? null}
+      groupAdmissionReviewId={conversation.groupAdmissionReviewId}
       removalStage={conversation.removalStage ?? null}
       addedByName={addedByName}
       conversationName={conversationName}
@@ -410,6 +413,8 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
       blockConversation={blockConversation}
       reportSpam={reportSpam}
       deleteConversation={deleteConversation}
+      leaveGroup={leaveGroup}
+      refreshGroupAdmission={refreshGroupAdmission}
       getSharedGroupNames={getSharedGroupNames}
       // Signal Conversation
       isSignalConversation={isSignalConversation(conversation)}

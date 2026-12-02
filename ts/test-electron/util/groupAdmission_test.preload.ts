@@ -14,6 +14,7 @@ import { DataReader } from '../../sql/Client.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
 import {
   beginGroupAdmissionUpdate,
   canReplaySavedGroupMessage,
@@ -64,6 +65,32 @@ describe('group admission durability and replay', () => {
   afterEach(async () => {
     sandbox.restore();
     await itemStorage.remove('groupAdmission');
+  });
+
+  it('refuses tokenless local acceptance before changing a held group', async () => {
+    await itemStorage.putGroupAdmission({
+      ownerAci,
+      mode: 'contacts',
+      groups: { [groupId]: { kind: 'held' } },
+    });
+    const conversation = new ConversationModel(group);
+    const unblock = sandbox.spy(conversation, 'unblock');
+    let caught: unknown;
+    try {
+      await conversation.applyMessageRequestResponse(
+        Proto.SyncMessage.MessageRequestResponse.Type.ACCEPT,
+        { source: MessageRequestResponseSource.LOCAL, blockedAt: Date.now() },
+        { shouldSave: false }
+      );
+    } catch (error) {
+      caught = error;
+    }
+
+    assert.instanceOf(caught, Error);
+    assert.match(caught.message, /Review the current group/);
+    assert.isUndefined(conversation.get('messageRequestResponseType'));
+    assert.isUndefined(conversation.get('profileSharing'));
+    sinon.assert.notCalled(unblock);
   });
 
   it('acknowledges the hold before entering group processing and keeps it after interruption', async () => {

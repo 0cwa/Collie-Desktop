@@ -5198,6 +5198,10 @@
     "messageformat": "Only accept requests from people you trust. <bold>Signal will never</bold> message you for a registration code, PIN, or recovery key.",
     "description": "Body text of confirmation dialog shown before accepting a message request"
   },
+  "icu:GroupAdmission--refresh-membership": {
+    "messageformat": "Review membership",
+    "description": "Refreshes the membership of a group awaiting local approval"
+  },
   "icu:MessageRequests--continue": {
     "messageformat": "Continue",
     "description": "Shown as a button to share your profile, necessary to continue messaging in a conversation"
