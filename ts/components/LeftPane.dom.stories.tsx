@@ -157,6 +157,7 @@ const useProps = (overrideProps: OverridePropsType = {}): PropsType => {
     },
     changeLocation: action('changeLocation'),
     archiveConversations: action('archiveConversations'),
+    markConversationsUnread: action('markConversationsUnread'),
     clearConversationSearch: action('clearConversationSearch'),
     clearGroupCreationError: action('clearGroupCreationError'),
     clearSearchQuery: action('clearSearchQuery'),
