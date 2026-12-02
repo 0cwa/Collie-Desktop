@@ -9,8 +9,26 @@ export const APPEARANCE_PALETTES = [
   'slate',
 ] as const;
 
-export type AppearancePalette = (typeof APPEARANCE_PALETTES)[number];
+export type PresetAppearancePalette = (typeof APPEARANCE_PALETTES)[number];
+export type CustomAppearanceColor = `#${string}`;
+export type AppearancePalette = PresetAppearancePalette | CustomAppearanceColor;
+
+export function parseCustomAppearanceColor(
+  value: unknown
+): CustomAppearanceColor | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const hex = value.startsWith('#') ? value.slice(1) : value;
+  if (hex.length !== 6 || !/^[0-9a-f]{6}$/i.test(hex)) {
+    return undefined;
+  }
+  return `#${hex.toLowerCase()}`;
+}
 
 export function getAppearancePalette(value: unknown): AppearancePalette {
+  if (typeof value === 'string' && value.startsWith('#')) {
+    return parseCustomAppearanceColor(value) ?? 'collie';
+  }
   return APPEARANCE_PALETTES.find(palette => palette === value) ?? 'collie';
 }

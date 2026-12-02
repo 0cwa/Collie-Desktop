@@ -3388,6 +3388,34 @@
     "messageformat": "Color palette",
     "description": "Label for the setting that changes the app’s appearance colors, separate from chat bubble colors"
   },
+  "icu:Preferences--customAppearanceColorOption": {
+    "messageformat": "Custom",
+    "description": "Choice in the color palette menu for picking a custom application color"
+  },
+  "icu:Preferences--customAppearanceColor": {
+    "messageformat": "Custom appearance color",
+    "description": "Title of the dialog for picking the application’s custom color"
+  },
+  "icu:Preferences--editCustomAppearanceColor": {
+    "messageformat": "Edit custom color",
+    "description": "Button to reopen the active custom appearance color"
+  },
+  "icu:Preferences--customAppearanceColorDescription": {
+    "messageformat": "Save to apply this color across the app.",
+    "description": "Description of the custom appearance color dialog"
+  },
+  "icu:Preferences--customAppearanceColorPicker": {
+    "messageformat": "Color picker",
+    "description": "Accessible label for the native color picker"
+  },
+  "icu:Preferences--customAppearanceColorHex": {
+    "messageformat": "Hex color",
+    "description": "Label for the custom appearance color’s text field"
+  },
+  "icu:Preferences--customAppearanceColorHexHint": {
+    "messageformat": "Enter six hexadecimal digits, such as #485D92.",
+    "description": "Input format hint for an RGB hex color. Keep the example a six-digit RGB hex color."
+  },
   "icu:appearancePaletteCollie": {
     "messageformat": "Collie",
     "description": "The default appearance color palette. Collie is the product name."

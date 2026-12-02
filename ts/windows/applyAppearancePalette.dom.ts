@@ -5,9 +5,17 @@ import { getAppearancePalette } from '../util/appearancePalette.std.ts';
 
 export function applyAppearancePalette(value: unknown): void {
   const palette = getAppearancePalette(value);
+  const root = document.documentElement;
+  if (palette.startsWith('#')) {
+    root.style.setProperty('--appearance-seed', palette);
+    root.dataset.appearancePalette = 'custom';
+    return;
+  }
+
+  root.style.removeProperty('--appearance-seed');
   if (palette === 'collie') {
-    delete document.documentElement.dataset.appearancePalette;
+    delete root.dataset.appearancePalette;
   } else {
-    document.documentElement.dataset.appearancePalette = palette;
+    root.dataset.appearancePalette = palette;
   }
 }
