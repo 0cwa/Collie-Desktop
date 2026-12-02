@@ -107,7 +107,7 @@ export const SmartToastManager = memo(function SmartToastManager({
   const { changeLocation } = useNavActions();
   const { setDidResume } = useDonationsActions();
 
-  const { onUndoArchive } = useConversationsActions();
+  const { onUndoArchive, undoArchiveConversations } = useConversationsActions();
   const { retryCallQualitySurvey } = useCallingActions();
   const { openFileInFolder, hideToast } = useToastActions();
   const { togglePinReminder, toggleUsernameOnboarding } =
@@ -176,6 +176,7 @@ export const SmartToastManager = memo(function SmartToastManager({
       megaphone={disableMegaphone ? undefined : megaphone}
       onShowDebugLog={handleShowDebugLog}
       onUndoArchive={onUndoArchive}
+      undoArchiveConversations={undoArchiveConversations}
       onUndoHideStickerPack={onUndoHideStickerPack}
       retryCallQualitySurvey={retryCallQualitySurvey}
       openFileInFolder={openFileInFolder}

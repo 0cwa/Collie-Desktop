@@ -581,6 +581,8 @@ export default {
     sentMediaQualitySetting: 'standard',
     shouldShowUpdateDialog: false,
     themeSetting: 'system',
+    pureBlack: false,
+    onPureBlackChange: () => {},
     theme: ThemeType.light,
     universalExpireTimer: DurationInSeconds.HOUR,
     unreadCountBadgeType: 'unread-messages',

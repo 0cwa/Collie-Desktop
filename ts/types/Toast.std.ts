@@ -165,7 +165,11 @@ export type AnyToast =
     }
   | {
       toastType: ToastType.ConversationArchived;
-      parameters: { conversationId: string; wasPinned: boolean };
+      parameters: {
+        conversationId: string;
+        wasPinned: boolean;
+        archived?: Array<{ conversationId: string; wasPinned: boolean }>;
+      };
     }
   | { toastType: ToastType.ConversationMarkedUnread }
   | { toastType: ToastType.ConversationRemoved; parameters: { title: string } }
