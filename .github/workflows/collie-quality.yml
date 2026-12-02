@@ -6,8 +6,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    # The quality branch lets the fork test this workflow before it reaches main.
-    branches: [main, desktop-ci-quality]
+    branches: [main]
 
 permissions:
   contents: read
