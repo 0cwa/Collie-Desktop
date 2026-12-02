@@ -93,7 +93,14 @@ try {
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     }
   ).trim();
-  requireSuccess('Generate', run('Generate', 'pnpm', ['run', 'generate']));
+  // Use the existing CI generation path, which leaves tracked schema docs alone.
+  requireSuccess(
+    'Generate',
+    run('Generate', 'pnpm', ['run', 'generate'], { ...process.env, CI: 'true' })
+  );
+  if (git('status', '--porcelain', '--untracked-files=normal')) {
+    throw new Error('Generation changed the checkout');
+  }
 
   const scratch = mkdtempSync(join(tmpdir(), 'cm-'));
   try {
