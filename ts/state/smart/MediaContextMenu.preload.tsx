@@ -228,10 +228,15 @@ function LinkPreviewContextMenu({
         hasContact: false,
         isSticker: false,
         messageBody: mediaItem.preview.url,
-        previews: [mediaItem.preview],
+        previews: mediaItem.isTextOnly ? [] : [mediaItem.preview],
       },
     });
-  }, [mediaItem.message.id, mediaItem.preview, toggleForwardMessagesModal]);
+  }, [
+    mediaItem.isTextOnly,
+    mediaItem.message.id,
+    mediaItem.preview,
+    toggleForwardMessagesModal,
+  ]);
 
   const copyLink = useCallback(() => {
     drop(window.navigator.clipboard.writeText(mediaItem.preview.url));
