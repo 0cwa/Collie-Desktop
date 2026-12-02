@@ -160,12 +160,16 @@ async function run() {
     await page.screenshot({ path: process.env.ARTIFACTS_DIR + '/pure-black-plum.png' });
     console.log('Verified Plum keyboard focus with Pure black and captured the Appearance pane.');
 
-    await page.getByTestId('NavTabsItem--Chats').click();
-    await page.locator('#LeftPane').getByTestId(friend.device.aci).click();
     const conversation = page.locator('.Inbox__conversation-stack');
-    await conversation.getByRole('button', { name: 'More Info' }).click();
-    await page.getByRole('menuitem', { name: 'Chat settings' }).click();
-    await conversation.getByRole('button', { name: 'Chat color' }).click();
+    async function openChatColor() {
+      await page.getByTestId('NavTabsItem--Chats').click();
+      await page.locator('#LeftPane').getByTestId(friend.device.aci).click();
+      await conversation.getByRole('button', { name: 'More Info' }).click();
+      await page.getByRole('menuitem', { name: 'Chat settings' }).click();
+      await conversation.getByRole('button', { name: 'Chat color' }).click();
+    }
+
+    await openChatColor();
     const system = conversation.getByRole('option', { name: 'System' });
     await system.click();
     await expect(system).toHaveAttribute('aria-selected', 'true');
@@ -175,7 +179,7 @@ async function run() {
     await page.getByTestId('NavTabsItem--Settings').click();
     await page.getByRole('button', { name: 'Appearance' }).click();
     await selectAxoOption(page, palette, { name: 'Teal', exact: true });
-    await page.getByTestId('NavTabsItem--Chats').click();
+    await openChatColor();
     await expect(system).toHaveAttribute('aria-selected', 'true');
     await expect(sample).toHaveCSS('background-color', systemColor);
     console.log('The actual System bubble picker kept its color and per-chat selection after a chrome palette change.');
