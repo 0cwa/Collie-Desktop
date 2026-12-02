@@ -35,9 +35,17 @@ function run(label, executable, args, env = process.env) {
   if (result.error) {
     throw result.error;
   }
-  if (result.status !== 0) {
-    process.exitCode = result.status ?? 1;
-    throw new Error(`${label} failed (${result.signal ?? result.status})`);
+  return result.status ?? 1;
+}
+
+/**
+ * @param {string} label
+ * @param {number} status
+ */
+function requireSuccess(label, status) {
+  if (status !== 0) {
+    process.exitCode = status;
+    throw new Error(`${label} failed (exit ${status})`);
   }
 }
 
@@ -85,7 +93,7 @@ try {
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     }
   ).trim();
-  run('Generate', 'pnpm', ['run', 'generate']);
+  requireSuccess('Generate', run('Generate', 'pnpm', ['run', 'generate']));
 
   const scratch = mkdtempSync(join(tmpdir(), 'cm-'));
   try {
@@ -118,7 +126,7 @@ try {
 
     const report = join(scratch, 'mock.json');
     for (const suite of suites) {
-      run(
+      const mochaStatus = run(
         suite,
         process.execPath,
         [
@@ -136,7 +144,7 @@ try {
         ],
         env
       );
-      run('Verify test results', process.execPath, [
+      const reportStatus = run('Verify test results', process.execPath, [
         'tooling/ci/check-test-results.node.mjs',
         '--commit',
         commit,
@@ -147,6 +155,8 @@ try {
         '--mock',
         report,
       ]);
+      requireSuccess(suite, mochaStatus);
+      requireSuccess('Verify test results', reportStatus);
       rmSync(report);
     }
   } finally {
