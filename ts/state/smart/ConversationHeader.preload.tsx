@@ -54,6 +54,7 @@ import { SmartMiniPlayer } from './MiniPlayer.preload.tsx';
 import { SmartPinnedMessagesBar } from './PinnedMessagesBar.preload.tsx';
 import { getContactSpoofingWarningSelector } from '../selectors/timeline.preload.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
+import { DataReader } from '../../sql/Client.preload.ts';
 
 function renderCollidingAvatars(
   props: SmartCollidingAvatarsProps
@@ -145,6 +146,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
     setDisappearingMessages,
     setMuteExpiration,
     setPinned,
+    scrollToMessage,
     toggleSelectMode,
     acceptConversation,
     blockAndReportSpam,
@@ -247,6 +249,23 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
     onMoveToInbox(conversation.id);
   }, [onMoveToInbox, conversation.id]);
 
+  const onJumpToDate = useCallback(
+    async (start: number, end: number, signal: AbortSignal) => {
+      const messageId =
+        await DataReader.getFirstMessageIdForConversationInSentAtRange(
+          conversation.id,
+          start,
+          end
+        );
+      if (!messageId || signal.aborted) {
+        return false;
+      }
+      await scrollToMessage(conversation.id, messageId, signal);
+      return !signal.aborted;
+    },
+    [conversation.id, scrollToMessage]
+  );
+
   const onConversationUnpin = useCallback(() => {
     setPinned(conversation.id, false);
   }, [setPinned, conversation.id]);
@@ -323,6 +342,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       onConversationReportSpam={onConversationReportSpam}
       onConversationUnarchive={onConversationUnarchive}
       onConversationUnpin={onConversationUnpin}
+      onJumpToDate={onJumpToDate}
       onOutgoingAudioCall={onOutgoingAudioCall}
       onOutgoingVideoCall={onOutgoingVideoCall}
       onSearchInConversation={onSearchInConversation}

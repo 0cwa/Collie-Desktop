@@ -55,6 +55,19 @@ describe('renderWindowsToast', () => {
     assert.strictEqual(xml, expected);
   });
 
+  it('silences native toast audio for a silent reaction', () => {
+    const xml = renderWindowsToast({
+      body: 'Alice reacted to your message',
+      heading: 'Alice',
+      suppressNativeSound: true,
+      token: 'token',
+      type: NotificationType.Reaction,
+    });
+
+    assert.include(xml, '<audio silent="true"></audio>');
+    assert.notInclude(xml, 'ms-winsoundevent:Notification.IM');
+  });
+
   it('handles toast with messageId and storyId', () => {
     const xml = renderWindowsToast({
       body: 'Hi there!',

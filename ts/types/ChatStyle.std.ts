@@ -34,7 +34,7 @@ export const ConversationColors = [
 export type ChatStyle = Readonly<{
   bubbleColor:
     | {
-        bubbleColorPreset: ChatStyle.BubbleColorPreset;
+        bubbleColorPreset: ChatStyle.ConversationBubbleColorPreset;
         customChatColorId?: never;
       }
     | {
@@ -63,6 +63,8 @@ export namespace ChatStyle {
   export type BubbleColorPreset =
     | AxoTokens.ChatBubble.SolidPresetName
     | AxoTokens.ChatBubble.GradientPresetName;
+
+  export type ConversationBubbleColorPreset = BubbleColorPreset | 'system';
 }
 
 export function isBubbleColorPreset(
@@ -80,7 +82,7 @@ export const DEFAULT_BUBBLE_COLOR = {
 
 export type BubbleColorRenderData = Readonly<
   | {
-      bubbleColorPreset: ChatStyle.BubbleColorPreset;
+      bubbleColorPreset: ChatStyle.ConversationBubbleColorPreset;
       customColor?: never;
     }
   | {

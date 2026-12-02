@@ -73,6 +73,7 @@ import { DAY } from '../../util/durations/index.std.ts';
 import { sendSyncRequests } from '../../textsecure/syncRequests.preload.ts';
 import { SmartUpdateDialog } from './UpdateDialog.dom.tsx';
 import { Preferences } from '../../components/Preferences.dom.tsx';
+import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
 import { useUpdatesActions } from '../ducks/updates.dom.ts';
 import { getUpdateDialogType } from '../selectors/updates.std.ts';
 import { getHasAnyFailedStorySends } from '../selectors/stories.preload.ts';
@@ -86,6 +87,7 @@ import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab } from '../../types/Nav.std.ts';
 import { renderToastManagerWithoutMegaphone } from './ToastManager.preload.tsx';
 import { useToastActions } from '../ducks/toast.dom.ts';
+import { ToastType } from '../../types/Toast.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
 import { deleteAllMyStories } from '../../util/deleteAllMyStories.preload.ts';
 import { SmartPreferencesDonations } from './PreferencesDonations.preload.tsx';
@@ -449,6 +451,7 @@ export function SmartPreferences(): JSX.Element | null {
   const [hasContentProtection, setContentProtection] = useState<boolean>();
   const [hasSpellCheck, setSpellCheck] = useState<boolean>();
   const [themeSetting, setThemeSetting] = useState<ThemeType>();
+  const [pureBlack, setPureBlack] = useState<boolean>();
 
   useEffect(() => {
     let canceled = false;
@@ -494,6 +497,13 @@ export function SmartPreferences(): JSX.Element | null {
       setThemeSetting(value);
     };
     drop(loadThemeSetting());
+    const loadPureBlack = async () => {
+      const value = await window.Events.getPureBlack();
+      if (!canceled) {
+        setPureBlack(value);
+      }
+    };
+    drop(loadPureBlack());
 
     return () => {
       canceled = true;
@@ -530,10 +540,17 @@ export function SmartPreferences(): JSX.Element | null {
     setContentProtection(value);
     await window.Events.setContentProtection(value);
   };
-  const onThemeChange = (value: ThemeType) => {
+  const onPureBlackChange = (value: boolean) => {
+    setPureBlack(value);
+    // Defined in the Axo Tailwind theme.
+    // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
+    document.body.classList.toggle('pure-black', value);
+    drop(window.Events.setPureBlack(value));
+  };
+  const onThemeChange = async (value: ThemeType) => {
     setThemeSetting(value);
-    drop(window.Events.setThemeSetting(value));
-    drop(themeChanged());
+    await window.Events.setThemeSetting(value);
+    await themeChanged();
   };
 
   // Async IPC for electron configuration, all can be modified
@@ -542,6 +559,7 @@ export function SmartPreferences(): JSX.Element | null {
   const [hasMediaCameraPermissions, setMediaCameraPermissions] =
     useState<boolean>();
   const [hasMediaPermissions, setMediaPermissions] = useState<boolean>();
+  const [hasSaveDebugLogsToDisk, setSaveDebugLogsToDisk] = useState<boolean>();
   const [zoomFactor, setZoomFactor] = useState<ZoomFactorType>();
 
   useEffect(() => {
@@ -573,6 +591,15 @@ export function SmartPreferences(): JSX.Element | null {
       setMediaPermissions(value);
     };
     drop(loadMediaPermissions());
+
+    const loadSaveDebugLogsToDisk = async () => {
+      const value = await window.Events.getSaveDebugLogsToDisk();
+      if (canceled) {
+        return;
+      }
+      setSaveDebugLogsToDisk(value);
+    };
+    drop(loadSaveDebugLogsToDisk());
 
     const loadZoomFactor = async () => {
       const value = await window.Events.getZoomFactor();
@@ -612,6 +639,10 @@ export function SmartPreferences(): JSX.Element | null {
   const onMediaPermissionsChange = async (value: boolean) => {
     setMediaPermissions(value);
     await window.IPC.setMediaPermissions(value);
+  };
+  const onSaveDebugLogsToDiskChange = async (value: boolean) => {
+    await window.Events.setSaveDebugLogsToDisk(value);
+    setSaveDebugLogsToDisk(value);
   };
 
   const onBackupKeyViewed = (args: { backupKeyHash: string }) => {
@@ -795,6 +826,12 @@ export function SmartPreferences(): JSX.Element | null {
       }
     );
 
+  const [hasReactionNotificationSound, onReactionNotificationSoundChange] =
+    createItemsAccess(
+      'reaction-notification-sound',
+      STORAGE_KEY_DEFAULTS['reaction-notification-sound']
+    );
+
   const [notificationContent, onNotificationContentChange] = createItemsAccess(
     'notification-setting',
     STORAGE_KEY_DEFAULTS['notification-setting']
@@ -835,6 +872,9 @@ export function SmartPreferences(): JSX.Element | null {
       STORAGE_KEY_DEFAULTS['notification-draw-attention']
     );
     onAudioNotificationsChange(STORAGE_KEY_DEFAULTS['audio-notification']);
+    onReactionNotificationSoundChange(
+      STORAGE_KEY_DEFAULTS['reaction-notification-sound']
+    );
     onMessageAudioChange(STORAGE_KEY_DEFAULTS.audioMessage);
     onUnreadCountBadgeTypeChange(STORAGE_KEY_DEFAULTS.unreadCountBadgeType);
     onCountMutedConversationsChange(
@@ -921,7 +961,7 @@ export function SmartPreferences(): JSX.Element | null {
     'standard'
   );
 
-  const [whoCanFindMe, onWhoCanFindMeChange] = createItemsAccess(
+  const [whoCanFindMe, setWhoCanFindMe] = createItemsAccess(
     'phoneNumberDiscoverability',
     PhoneNumberDiscoverability.NotDiscoverable,
     async (newValue: PhoneNumberDiscoverability) => {
@@ -932,6 +972,18 @@ export function SmartPreferences(): JSX.Element | null {
       account.captureChange('phoneNumberDiscoverability');
     }
   );
+  const onWhoCanFindMeChange = (newValue: PhoneNumberDiscoverability) => {
+    // Linked-device sync can update storage before React renders the new value.
+    if (
+      newValue === PhoneNumberDiscoverability.NotDiscoverable &&
+      itemStorage.get('phoneNumberSharingMode') ===
+        PhoneNumberSharingMode.Everybody
+    ) {
+      showToast({ toastType: ToastType.WhoCanFindMeReadOnly });
+      return;
+    }
+    setWhoCanFindMe(newValue);
+  };
 
   const [whoCanSeeMe, onWhoCanSeeMeChange] = createItemsAccess(
     'phoneNumberSharingMode',
@@ -1034,6 +1086,7 @@ export function SmartPreferences(): JSX.Element | null {
   return (
     <AppProvider>
       <Preferences
+        messageTextFiltersRow={<SmartMessageTextFiltersRow />}
         backupKey={backupKey}
         backupKeyHash={backupKeyHash}
         addCustomColor={addCustomColor}
@@ -1092,6 +1145,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasWebLinkPreviewImages={hasWebLinkPreviewImages}
         hasMediaCameraPermissions={hasMediaCameraPermissions}
         hasMediaPermissions={hasMediaPermissions}
+        hasSaveDebugLogsToDisk={hasSaveDebugLogsToDisk}
         hasMessageAudio={hasMessageAudio}
         hasMinimizeToAndStartInSystemTray={hasMinimizeToAndStartInSystemTray}
         hasMinimizeToSystemTray={hasMinimizeToSystemTray}
@@ -1100,6 +1154,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasPinReminders={hasPinReminders}
         hasPreferContactAvatars={hasPreferContactAvatars}
         hasReactionNotifications={hasReactionNotifications}
+        hasReactionNotificationSound={hasReactionNotificationSound}
         hasReadReceipts={hasReadReceipts}
         hasRegistrationLock={hasRegistrationLock}
         hasRelayCalls={hasRelayCalls}
@@ -1162,6 +1217,7 @@ export function SmartPreferences(): JSX.Element | null {
         onLocaleChange={onLocaleChange}
         onMediaCameraPermissionsChange={onMediaCameraPermissionsChange}
         onMediaPermissionsChange={onMediaPermissionsChange}
+        onSaveDebugLogsToDiskChange={onSaveDebugLogsToDiskChange}
         onMessageAudioChange={onMessageAudioChange}
         onMinimizeToAndStartInSystemTrayChange={
           onMinimizeToAndStartInSystemTrayChange
@@ -1174,6 +1230,7 @@ export function SmartPreferences(): JSX.Element | null {
         onStartUpdate={startUpdate}
         onPreferContactAvatarsChange={onPreferContactAvatarsChange}
         onReactionNotificationsChange={onReactionNotificationsChange}
+        onReactionNotificationSoundChange={onReactionNotificationSoundChange}
         onReadReceiptsChange={onReadReceiptsChange}
         onRegistrationLockChange={onRegistrationLockChange}
         onRelayCallsChange={onRelayCallsChange}
@@ -1186,6 +1243,8 @@ export function SmartPreferences(): JSX.Element | null {
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
         onThemeChange={onThemeChange}
+        onPureBlackChange={onPureBlackChange}
+        pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}
         onTypingIndicatorsChange={onTypingIndicatorsChange}
         onUniversalExpireTimerChange={onUniversalExpireTimerChange}

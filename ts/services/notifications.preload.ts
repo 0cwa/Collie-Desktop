@@ -17,6 +17,7 @@ import { toLogFormat } from '../types/errors.std.ts';
 import type { StorageInterface } from '../types/Storage.d.ts';
 import type { LocalizerType } from '../types/Util.std.ts';
 import { NotificationType } from '../types/notifications.std.ts';
+import { STORAGE_KEY_DEFAULTS } from '../types/StorageKeys.std.ts';
 import { drop } from '../util/drop.std.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
 import {
@@ -68,6 +69,7 @@ export type ProcessedNotificationData = Readonly<
     iconUrl: string | null;
     iconAbsolutePath: string | null;
     silent: boolean;
+    suppressNativeSound?: boolean;
   } & (
     | {
         type: NotificationType.Message | NotificationType.Reaction;
@@ -117,6 +119,7 @@ export type WindowsNotificationData = {
   heading: string;
   token: string;
   type: NotificationType;
+  suppressNativeSound?: boolean;
 };
 
 // The keys and values don't match here. This is because the values correspond to old
@@ -241,6 +244,7 @@ export class NotificationService extends EventEmitter {
       iconAbsolutePath,
       body,
       silent,
+      suppressNativeSound,
       title,
       type,
     } = data;
@@ -271,6 +275,7 @@ export class NotificationService extends EventEmitter {
           heading: title,
           type,
           token,
+          suppressNativeSound,
         })
       );
 
@@ -470,6 +475,25 @@ export class NotificationService extends EventEmitter {
       return;
     }
 
+    const { conversationId, type } = queuedNotificationData;
+    this.#queuedNotification = null;
+
+    if (
+      type === NotificationType.Reaction &&
+      !storage.get(
+        'reaction-notification',
+        STORAGE_KEY_DEFAULTS['reaction-notification']
+      )
+    ) {
+      return;
+    }
+
+    const suppressReactionSound =
+      type === NotificationType.Reaction &&
+      !storage.get(
+        'reaction-notification-sound',
+        STORAGE_KEY_DEFAULTS['reaction-notification-sound']
+      );
     const shouldPlayNotificationSound = Boolean(
       storage.get('audio-notification')
     );
@@ -482,10 +506,6 @@ export class NotificationService extends EventEmitter {
       log.info('NotificationService: drawing attention');
       window.IPC.drawAttention();
     }
-
-    const { conversationId, type } = queuedNotificationData;
-
-    this.#queuedNotification = null;
 
     switch (type) {
       case NotificationType.Message:
@@ -508,7 +528,8 @@ export class NotificationService extends EventEmitter {
           storyId: queuedNotificationData.storyId ?? null,
           reaction: queuedNotificationData.reaction,
           pollVote: queuedNotificationData.pollVote,
-          silent: !shouldPlayNotificationSound,
+          silent: !shouldPlayNotificationSound || suppressReactionSound,
+          suppressNativeSound: suppressReactionSound,
         });
       }
       case NotificationType.UnreadReminder: {

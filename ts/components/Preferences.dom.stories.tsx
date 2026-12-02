@@ -520,6 +520,7 @@ export default {
     hasWebLinkPreviewImages: true,
     hasMediaCameraPermissions: true,
     hasMediaPermissions: true,
+    hasSaveDebugLogsToDisk: true,
     hasMessageAudio: true,
     hasMinimizeToAndStartInSystemTray: true,
     hasMinimizeToSystemTray: true,
@@ -528,6 +529,7 @@ export default {
     hasPinReminders: false,
     hasPreferContactAvatars: true,
     hasReactionNotifications: true,
+    hasReactionNotificationSound: true,
     hasReadReceipts: true,
     hasRegistrationLock: false,
     hasRelayCalls: false,
@@ -581,6 +583,8 @@ export default {
     sentMediaQualitySetting: 'standard',
     shouldShowUpdateDialog: false,
     themeSetting: 'system',
+    pureBlack: false,
+    onPureBlackChange: () => {},
     theme: ThemeType.light,
     universalExpireTimer: DurationInSeconds.HOUR,
     unreadCountBadgeType: 'unread-messages',
@@ -668,6 +672,7 @@ export default {
     onWebLinkPreviewImagesChange: action('onWebLinkPreviewImagesChange'),
     onMediaCameraPermissionsChange: action('onMediaCameraPermissionsChange'),
     onMediaPermissionsChange: action('onMediaPermissionsChange'),
+    onSaveDebugLogsToDiskChange: action('onSaveDebugLogsToDiskChange'),
     onMessageAudioChange: action('onMessageAudioChange'),
     onMinimizeToAndStartInSystemTrayChange: action(
       'onMinimizeToAndStartInSystemTrayChange'
@@ -679,6 +684,9 @@ export default {
     onNotifyWhileMutedChange: action('onNotifyWhileMutedChange'),
     onPreferContactAvatarsChange: action('onPreferContactAvatarsChange'),
     onReactionNotificationsChange: action('onReactionNotificationsChange'),
+    onReactionNotificationSoundChange: action(
+      'onReactionNotificationSoundChange'
+    ),
     onReadReceiptsChange: action('onReadReceiptsChange'),
     onRegistrationLockChange: action('onRegistrationLockChange'),
     onRelayCallsChange: action('onRelayCallsChange'),

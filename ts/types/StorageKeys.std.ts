@@ -27,6 +27,7 @@ import type { Emoji } from '../axo/emoji.std.ts';
 import type { PartialRegistrationType } from './StandaloneRegistration.std.ts';
 import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.preload.ts';
 import type { AudioDevicePref } from './Calling.std.ts';
+import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -88,9 +89,11 @@ export type StorageAccessType = {
   'notification-draw-attention': boolean;
   'notification-setting': NotificationSettingType;
   'reaction-notification': boolean;
+  'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
+  messageTextFilters: MessageTextFilters;
   attachmentMigration_isComplete: boolean;
   attachmentMigration_lastProcessedIndex: number;
   blocked: ReadonlyArray<BlockedNumber>;
@@ -393,6 +396,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'preferredLeftPaneWidth',
   'preferredReactionEmoji',
   'reaction-notification',
+  'reaction-notification-sound',
   'sent-media-quality',
   'showStickerPickerHint',
   'showStickersIntroduction',
@@ -490,6 +494,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
   'lastCallQualityFailureSurveyTime',
@@ -661,6 +666,7 @@ export const STORAGE_KEY_DEFAULTS = {
   'notification-draw-attention': false,
   'notification-setting': 'message',
   'reaction-notification': true,
+  'reaction-notification-sound': true,
   audioMessage: false,
   notifyForCallsIfMuted: undefined,
   notifyForMentionsIfMuted: undefined,

@@ -26,6 +26,7 @@ import {
   getPendingAvatarDownloadSelector,
 } from '../selectors/conversations.dom.ts';
 import { getAreWeASubscriber, getItems } from '../selectors/items.dom.ts';
+import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
 import { getBubbleColorResolver } from '../selectors/chatColors.std.ts';
 import { getBubbleColorRenderDataBackground } from '../../util/getCustomColorStyle.std.ts';
 import { getSelectedNavTab } from '../selectors/nav.std.ts';
@@ -258,6 +259,9 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
 
   return (
     <ConversationDetails
+      messageTextFiltersRow={
+        <SmartMessageTextFiltersRow conversationId={conversationId} />
+      }
       acceptConversation={acceptConversation}
       addMembersToGroup={addMembersToGroup}
       areWeASubscriber={areWeASubscriber}

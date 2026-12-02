@@ -51,3 +51,8 @@ export const userConfig = start({
 export const get = userConfig.get.bind(userConfig);
 export const remove = userConfig.remove.bind(userConfig);
 export const set = userConfig.set.bind(userConfig);
+
+// Logging destinations are selected once at startup. Preference changes take
+// effect the next time the app starts.
+export const shouldSaveDebugLogsToDiskAtStartup =
+  userConfig.get('saveDebugLogsToDisk') !== false;

@@ -990,6 +990,11 @@ type ReadableInterface = {
   _getAllEditedMessages: () => Array<{ messageId: string; sentAt: number }>;
   getAllMessageIds: () => Array<string>;
   getMessagesBySentAt: (sentAt: number) => Array<MessageType>;
+  getFirstMessageIdForConversationInSentAtRange: (
+    conversationId: string,
+    start: number,
+    end: number
+  ) => string | undefined;
   getExpiredMessages: () => Array<MessageType>;
   getMessagesUnexpectedlyMissingExpirationStartTimestamp: () => Array<MessageType>;
   getSoonestMessageExpiry: () => undefined | number;
@@ -1018,6 +1023,17 @@ type ReadableInterface = {
     storyId?: string;
     includeStoryReplies: boolean;
   }) => ConversationMetricsType;
+  getConversationHistoryScrubberMetrics: (options: {
+    conversationId: string;
+    includeStoryReplies: boolean;
+  }) =>
+    | { count: number; oldestSentAt: number; newestSentAt: number }
+    | undefined;
+  getMessageIdNearestToSentAt: (options: {
+    conversationId: string;
+    includeStoryReplies: boolean;
+    sentAt: number;
+  }) => string | undefined;
   // getConversationRangeCenteredOnMessage is JSON on server, full message on client
   getConversationMessageStats: (options: {
     conversationId: string;

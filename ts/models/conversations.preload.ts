@@ -331,6 +331,7 @@ type CachedIdenticon = {
 type StringKey<T> = keyof T & string;
 
 export class ConversationModel {
+  #loadAndScrollGeneration = 0;
   static COLORS: string;
 
   #_attributes: ConversationAttributesType;
@@ -2049,12 +2050,14 @@ export class ConversationModel {
     options: {
       disableScroll?: boolean;
       onFinish?: () => void;
+      signal?: AbortSignal;
       shouldHighlight?: boolean;
     } = {}
   ): Promise<void> {
     const { messagesReset, setMessageLoadingState } =
       window.reduxActions.conversations;
     const conversationId = this.id;
+    const generation = ++this.#loadAndScrollGeneration;
 
     setMessageLoadingState(
       conversationId,
@@ -2094,6 +2097,13 @@ export class ConversationModel {
       const pinnedMessagesPreloadData =
         await getPinnedMessagesPreloadDataForConversation(conversationId);
 
+      if (options.signal?.aborted) {
+        if (generation === this.#loadAndScrollGeneration) {
+          setMessageLoadingState(conversationId, undefined);
+        }
+        return;
+      }
+
       messagesReset({
         conversationId,
         messages: cleaned,
@@ -2103,7 +2113,9 @@ export class ConversationModel {
         shouldHighlight: options.shouldHighlight,
       });
     } catch (error) {
-      setMessageLoadingState(conversationId, undefined);
+      if (generation === this.#loadAndScrollGeneration) {
+        setMessageLoadingState(conversationId, undefined);
+      }
       throw error;
     } finally {
       finish();
