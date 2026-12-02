@@ -43,6 +43,7 @@ import { isNewReactionReplacingPrevious } from '../reactions/util.std.ts';
 import { notificationService } from '../services/notifications.preload.ts';
 import { ReactionReadStatus } from '../types/Reactions.std.ts';
 import type { ConversationQueueJobData } from '../jobs/conversationJobQueue.preload.ts';
+import { getGroupSendApproval } from '../util/groupSendAdmission.preload.ts';
 import {
   conversationJobQueue,
   conversationQueueJobEnum,
@@ -363,6 +364,9 @@ export async function handleReaction(
   }
 
   const isFromThisDevice = reaction.source === ReactionSource.FromThisDevice;
+  const groupSendApproval = isFromThisDevice
+    ? getGroupSendApproval(conversation.id)
+    : undefined;
   const isFromSync = reaction.source === ReactionSource.FromSync;
   const isFromSomeoneElse = reaction.source === ReactionSource.FromSomeoneElse;
   strictAssert(
@@ -608,6 +612,7 @@ export async function handleReaction(
         conversationId: conversation.id,
         messageId: generatedMessage.id,
         revision: conversation.get('revision'),
+        groupSendApproval,
       };
     } else {
       jobData = {
@@ -615,6 +620,7 @@ export async function handleReaction(
         conversationId: conversation.id,
         messageId: message.id,
         revision: conversation.get('revision'),
+        groupSendApproval,
       };
     }
     if (shouldPersist) {

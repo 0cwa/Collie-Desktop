@@ -41,10 +41,12 @@ const log = createLogger('send');
 export async function send(
   message: MessageModel,
   {
+    beforeSend,
     promise,
     saveErrors,
     targetTimestamp,
   }: {
+    beforeSend?: () => void;
     promise: Promise<CallbackResultType | void | null>;
     saveErrors?: (errors: Array<Error>) => void;
     targetTimestamp: number;
@@ -259,7 +261,7 @@ export async function send(
   updateLeftPane();
 
   if (sentToAtLeastOneRecipient && !message.doNotSendSyncMessage) {
-    promises.push(sendSyncMessage(message, targetTimestamp));
+    promises.push(sendSyncMessage(message, targetTimestamp, beforeSend));
   }
 
   await Promise.all(promises);
@@ -270,10 +272,12 @@ export async function send(
 export async function sendSyncMessageOnly(
   message: MessageModel,
   {
+    beforeSend,
     targetTimestamp,
     dataMessage,
     saveErrors,
   }: {
+    beforeSend?: () => void;
     targetTimestamp: number;
     dataMessage: Uint8Array<ArrayBuffer>;
     saveErrors?: (errors: Array<Error>) => void;
@@ -293,7 +297,7 @@ export async function sendSyncMessageOnly(
         message.get('expirationStartTimestamp') ?? Date.now(),
       errors: [],
     });
-    const result = await sendSyncMessage(message, targetTimestamp);
+    const result = await sendSyncMessage(message, targetTimestamp, beforeSend);
     message.set({
       // We have to do this afterward, since we didn't have a previous send!
       unidentifiedDeliveries:
@@ -327,8 +331,10 @@ export async function sendSyncMessageOnly(
 
 async function sendSyncMessage(
   message: MessageModel,
-  targetTimestamp: number
+  targetTimestamp: number,
+  beforeSend?: () => void
 ): Promise<CallbackResultType | void> {
+  beforeSend?.();
   const ourConversation =
     window.ConversationController.getOurConversationOrThrow();
   const sendOptions = await getSendOptions(ourConversation.attributes, {
@@ -346,6 +352,7 @@ async function sendSyncMessage(
   // oxlint-disable-next-line no-param-reassign
   message.syncPromise ??= Promise.resolve();
   const next = async () => {
+    beforeSend?.();
     const dataMessage = message.get('dataMessage');
     if (!dataMessage) {
       return;
@@ -415,7 +422,7 @@ async function sendSyncMessage(
         conversationIdsSentTo,
         conversationIdsWithSealedSender,
         isUpdate,
-        options: sendOptions,
+        options: beforeSend ? { ...sendOptions, beforeSend } : sendOptions,
         urgent: false,
       }),
       // Note: in some situations, for doNotSave messages, the message has no

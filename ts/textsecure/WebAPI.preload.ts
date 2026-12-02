@@ -9,7 +9,7 @@ import PQueue from 'p-queue';
 import { v4 as getGuid } from 'uuid';
 import { z } from 'zod';
 import type { ZodType } from 'zod';
-import type { Readable } from 'node:stream';
+import { Readable } from 'node:stream';
 import qs from 'node:querystring';
 import {
   Aci,
@@ -148,6 +148,7 @@ import { KeyTransparencyStore } from '../LibSignalStores.node.ts';
 import { signalProtocolStore } from '../SignalProtocolStore.preload.ts';
 import type { OutgoingMessageType } from './OutgoingMessage.preload.ts';
 import {
+  isGroupAdmissionSendError,
   MismatchedDevicesError,
   OutgoingIdentityKeyError,
   SendMessageChallengeError,
@@ -519,7 +520,14 @@ async function _promiseAjax<Type extends ResponseType, OutputShape>(
 
   let response: Response;
 
-  options.beforeRequest?.();
+  try {
+    options.beforeRequest?.();
+  } catch (error) {
+    if (fetchOptions.body instanceof Readable) {
+      fetchOptions.body.destroy();
+    }
+    throw error;
+  }
   try {
     response = socketManager
       ? await socketManager.fetch(url, fetchOptions)
@@ -3426,11 +3434,14 @@ export async function getBackupMediaUploadForm({
   });
 }
 
-export function createFetchForAttachmentUpload({
-  signedUploadLocation,
-  headers: uploadHeaders,
-  cdn,
-}: AttachmentUploadFormType): FetchFunctionType {
+export function createFetchForAttachmentUpload(
+  {
+    signedUploadLocation,
+    headers: uploadHeaders,
+    cdn,
+  }: AttachmentUploadFormType,
+  beforeRequest?: () => void
+): FetchFunctionType {
   strictAssert(cdn === 3, 'Fetch can only be created for CDN 3');
   const { origin: expectedOrigin } = new URL(signedUploadLocation);
 
@@ -3453,9 +3464,18 @@ export function createFetchForAttachmentUpload({
       headers: uploadHeaders,
     });
 
+    try {
+      beforeRequest?.();
+    } catch (error) {
+      if (init.body instanceof Readable) {
+        init.body.destroy();
+      }
+      throw error;
+    }
     return fetch(endpoint, {
       ...fetchOptions,
       ...init,
+      redirect: beforeRequest ? 'error' : init.redirect,
       headers: {
         ...fetchOptions.headers,
         // FIXME
@@ -3731,9 +3751,11 @@ function handleKeys(res: ServerKeyResponseType): ServerKeysType {
 
 export async function getKeysForServiceId(
   serviceId: ServiceIdString,
-  deviceId?: number
+  deviceId?: number,
+  beforeRequest?: () => void
 ): Promise<ServerKeysType> {
   const keys = await _ajax({
+    beforeRequest,
     host: 'chatService',
     call: 'keys',
     httpType: 'GET',
@@ -3753,11 +3775,13 @@ export type PreKeyBundlesType = Readonly<{
 
 export async function getKeysForServiceIdUnauth(
   serviceId: ServiceIdString,
-  auth: PreKeysAuthType
+  auth: PreKeysAuthType,
+  beforeRequest?: () => void
 ): Promise<PreKeyBundlesType> {
   try {
     return await _retry(async () => {
       const chat = await socketManager.getUnauthenticatedApi();
+      beforeRequest?.();
       return chat.getPreKeys({
         target: ServiceId.parseFromServiceIdString(serviceId),
         device: 'all',
@@ -4552,14 +4576,17 @@ async function _getAttachment({
 }
 
 export type GetAttachmentUploadFormOptionsType = Readonly<{
+  beforeRequest?: () => void;
   uploadSize: number;
 }>;
 
 export async function getAttachmentUploadForm({
+  beforeRequest,
   uploadSize,
 }: GetAttachmentUploadFormOptionsType): Promise<AttachmentUploadFormType> {
   return _retry(async () => {
     const chat = await socketManager.getAuthenticatedApi();
+    beforeRequest?.();
     const { cdn, key, headers, signedUploadUrl } = await chat.getUploadForm({
       uploadSize: BigInt(uploadSize),
     });
@@ -4576,15 +4603,18 @@ export async function getAttachmentUploadForm({
 export async function putEncryptedAttachment(
   encryptedBin: (start: number, end?: number) => Readable,
   encryptedSize: number,
-  uploadForm: AttachmentUploadFormType
+  uploadForm: AttachmentUploadFormType,
+  beforeRequest?: () => void
 ): Promise<void> {
   const { signedUploadLocation, headers } = uploadForm;
 
   // This is going to the CDN, not the service, so we use _outerAjax
   const { response: uploadResponse } = await _outerAjax(signedUploadLocation, {
+    beforeRequest,
     responseType: 'byteswithdetails',
     certificateAuthority,
     proxyUrl,
+    redirect: beforeRequest ? 'manual' : undefined,
     timeout: 0,
     type: 'POST',
     version,
@@ -4623,9 +4653,11 @@ export async function putEncryptedAttachment(
       // This is going to the CDN, not the service, so we use _outerAjax
       // oxlint-disable-next-line no-await-in-loop
       await _outerAjax(uploadLocation, {
+        beforeRequest,
         disableRetries: true,
         certificateAuthority,
         proxyUrl,
+        redirect: beforeRequest ? 'manual' : undefined,
         timeout: 0,
         type: 'PUT',
         version,
@@ -4642,6 +4674,9 @@ export async function putEncryptedAttachment(
       }
       return;
     } catch (error) {
+      if (isGroupAdmissionSendError(error)) {
+        throw error;
+      }
       log.warn(
         `${logId}: Failed to upload attachment chunk: ${toLogFormat(error)}`
       );
@@ -4649,8 +4684,10 @@ export async function putEncryptedAttachment(
 
     // oxlint-disable-next-line no-await-in-loop
     const result: BytesWithDetailsType = await _outerAjax(uploadLocation, {
+      beforeRequest,
       certificateAuthority,
       proxyUrl,
+      redirect: beforeRequest ? 'manual' : undefined,
       type: 'PUT',
       version,
       headers: {
