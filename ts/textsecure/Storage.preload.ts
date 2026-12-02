@@ -11,6 +11,7 @@ import { Blocked } from './storage/Blocked.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { getChatPrivacyOverride } from '../util/chatPrivacyPolicy.std.ts';
+import type { GroupAdmissionDocument } from '../util/groupAdmission.std.ts';
 
 const log = createLogger('Storage');
 
@@ -119,6 +120,12 @@ export class Storage implements StorageInterface {
     await DataWriter.removeItemById(key);
 
     window.reduxActions?.items.removeItemExternal(key);
+  }
+
+  public async putGroupAdmission(value: GroupAdmissionDocument): Promise<void> {
+    await DataWriter.createOrUpdateItem({ id: 'groupAdmission', value });
+    this.#items.groupAdmission = value;
+    window.reduxActions?.items.putItemExternal('groupAdmission', value);
   }
 
   // Regular methods

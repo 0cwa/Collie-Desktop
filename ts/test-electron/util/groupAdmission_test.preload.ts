@@ -1,0 +1,220 @@
+// Copyright 2026 Signal Messenger, LLC
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { assert } from 'chai';
+import * as sinon from 'sinon';
+
+import * as Bytes from '../../Bytes.std.ts';
+import { sendSavedProto } from '../../jobs/helpers/sendSavedProto.preload.ts';
+import { createLogger } from '../../logging/log.std.ts';
+import type { ConversationAttributesType } from '../../model-types.std.ts';
+import { ConversationModel } from '../../models/conversations.preload.ts';
+import { SignalService as Proto } from '../../protobuf/index.std.ts';
+import { DataReader } from '../../sql/Client.preload.ts';
+import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
+import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import {
+  beginGroupAdmissionUpdate,
+  canReplaySavedGroupMessage,
+  isGroupAdmissionHeld,
+  isGroupRepairHeld,
+} from '../../util/groupAdmission.preload.ts';
+import {
+  deriveGroupID,
+  deriveGroupSecretParams,
+} from '../../util/zkgroup.node.ts';
+
+describe('group admission durability and replay', () => {
+  const ownerAci = generateAci();
+  const recipient = generateAci();
+  const masterKey = new Uint8Array(32).fill(4);
+  const groupId = Bytes.toBase64(
+    deriveGroupID(deriveGroupSecretParams(masterKey))
+  );
+  const group: ConversationAttributesType = {
+    id: 'group-admission-group',
+    type: 'group',
+    groupVersion: 2,
+    version: 2,
+    expireTimerVersion: 1,
+    groupId,
+    revision: 5,
+    membersV2: [
+      { aci: ownerAci, joinedAtVersion: 3, role: Proto.Member.Role.DEFAULT },
+      { aci: recipient, joinedAtVersion: 1, role: Proto.Member.Role.DEFAULT },
+    ],
+  };
+  const admitted = {
+    kind: 'admitted' as const,
+    approval: { revision: 5, joinedAtRevision: 3, approvedAt: 100 },
+  };
+  let sandbox: sinon.SinonSandbox;
+
+  beforeEach(async () => {
+    sandbox = sinon.createSandbox();
+    sandbox.stub(itemStorage.user, 'getAci').returns(ownerAci);
+    await itemStorage.putGroupAdmission({
+      ownerAci,
+      mode: 'contacts',
+      groups: { [groupId]: admitted },
+    });
+  });
+
+  afterEach(async () => {
+    sandbox.restore();
+    await itemStorage.remove('groupAdmission');
+  });
+
+  it('acknowledges the hold before entering group processing and keeps it after interruption', async () => {
+    assert.isFalse(isGroupAdmissionHeld(group));
+
+    const starting = beginGroupAdmissionUpdate(group);
+    assert.isTrue(isGroupAdmissionHeld(group));
+    const update = await starting;
+    try {
+      assert.deepEqual(
+        (await DataReader.getAllItems()).groupAdmission?.groups[groupId],
+        {
+          kind: 'updating',
+          approval: admitted.approval,
+        }
+      );
+    } finally {
+      update?.finish();
+    }
+    assert.isTrue(isGroupAdmissionHeld(group));
+    await itemStorage.fetch();
+    assert.isTrue(isGroupAdmissionHeld(group));
+
+    const retry = await beginGroupAdmissionUpdate(group);
+    if (!retry) {
+      throw new Error('Expected the enabled admission policy after reload');
+    }
+    retry.evidence.push({
+      kind: 'change',
+      source: 'service-log',
+      revision: 6,
+      membershipChanged: false,
+      incomplete: false,
+      addedBy: undefined,
+    });
+    try {
+      await retry.persist({ ...group, revision: 6 });
+      assert.isFalse(isGroupAdmissionHeld({ ...group, revision: 6 }));
+    } finally {
+      retry.finish();
+    }
+  });
+
+  it('does not use a committed approval with an older conversation revision', async () => {
+    const update = await beginGroupAdmissionUpdate(group);
+    assert.exists(update);
+    if (!update) {
+      return;
+    }
+    update.evidence.push({
+      kind: 'change',
+      source: 'notary',
+      revision: 6,
+      membershipChanged: false,
+      incomplete: false,
+      addedBy: undefined,
+    });
+    try {
+      await update.persist({ ...group, revision: 6 });
+      assert.deepEqual(
+        (await DataReader.getAllItems()).groupAdmission?.groups[groupId],
+        {
+          kind: 'admitted',
+          approval: { ...admitted.approval, revision: 6 },
+        }
+      );
+      assert.isTrue(isGroupAdmissionHeld(group));
+      assert.isFalse(isGroupAdmissionHeld({ ...group, revision: 6 }));
+    } finally {
+      update.finish();
+    }
+  });
+
+  it('checks the saved payload group on the recipient’s direct queue', async () => {
+    const groupConversation = sandbox.createStubInstance(ConversationModel);
+    Object.defineProperty(groupConversation, 'attributes', { value: group });
+    groupConversation.hasMember.withArgs(recipient).returns(true);
+    sandbox
+      .stub(window.ConversationController, 'get')
+      .withArgs(groupId)
+      .returns(groupConversation);
+    const proto: Proto.Content.Params = {
+      content: {
+        dataMessage: {
+          body: 'Synthetic group payload',
+          groupV2: { masterKey, revision: 5, groupChange: null },
+        },
+      },
+    };
+    const replay = { proto, groupId: undefined, recipient, timestamp: 200 };
+    assert.isTrue(canReplaySavedGroupMessage(replay));
+    assert.isFalse(canReplaySavedGroupMessage({ ...replay, timestamp: 100 }));
+
+    const job = await beginGroupAdmissionUpdate(group);
+    try {
+      assert.isFalse(canReplaySavedGroupMessage(replay));
+      const direct = sandbox.createStubInstance(ConversationModel);
+      Object.defineProperty(direct, 'attributes', {
+        value: {
+          id: 'group-admission-recipient',
+          type: 'private',
+          serviceId: recipient,
+        },
+      });
+      direct.getServiceId.returns(recipient);
+      direct.queueJob.callsFake(async (_name, callback) =>
+        callback(new AbortController().signal)
+      );
+      const messaging = sandbox.createStubInstance(MessageSender);
+      await sendSavedProto(
+        direct,
+        {
+          isFinalAttempt: true,
+          messaging,
+          shouldContinue: true,
+          timestamp: 400,
+          timeRemaining: 1000,
+          log: createLogger('group admission test'),
+        },
+        {
+          type: 'SavedProto',
+          conversationId: 'group-admission-recipient',
+          contentHint: 0,
+          protoBase64: Bytes.toBase64(Proto.Content.encode(proto)),
+          story: false,
+          timestamp: 200,
+          urgent: false,
+        }
+      );
+      sinon.assert.calledOnce(direct.queueJob);
+      sinon.assert.notCalled(messaging.sendMessageProtoAndWait);
+    } finally {
+      job?.finish();
+    }
+  });
+
+  it('refuses repair for a rotated distribution key or departed recipient', () => {
+    const conversation = sandbox.createStubInstance(ConversationModel);
+    Object.defineProperty(conversation, 'attributes', { value: group });
+    conversation.hasMember.withArgs(recipient).returns(true);
+    conversation.get.withArgs('senderKeyInfo').returns({
+      createdAtDate: 100,
+      distributionId: 'rotated',
+      memberDevices: [],
+    });
+    sandbox
+      .stub(window.ConversationController, 'get')
+      .withArgs(groupId)
+      .returns(conversation);
+    assert.isFalse(isGroupRepairHeld(groupId, recipient, 200, 'rotated'));
+    assert.isTrue(isGroupRepairHeld(groupId, recipient, 200, 'superseded'));
+    assert.isTrue(isGroupRepairHeld(groupId, generateAci(), 200, 'rotated'));
+  });
+});
