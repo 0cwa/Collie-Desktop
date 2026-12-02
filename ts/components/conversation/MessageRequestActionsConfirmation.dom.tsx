@@ -7,6 +7,7 @@ import { ContactName } from './ContactName.dom.tsx';
 import { I18n } from '../I18n.dom.tsx';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
+import type { AcceptMessageRequestIntent } from '../../types/MessageRequestResponseEvent.std.ts';
 
 export enum MessageRequestState {
   blocking,
@@ -26,7 +27,10 @@ export type MessageRequestActionsConfirmationBaseProps = {
   isSignalConversation: boolean;
   isBlocked: boolean;
   isReported: boolean;
-  acceptConversation: (conversationId: string) => void;
+  acceptConversation: (
+    conversationId: string,
+    intent?: AcceptMessageRequestIntent
+  ) => void;
   blockAndReportSpam: (conversationId: string) => void;
   blockConversation: (conversationId: string) => void;
   reportSpam: (conversationId: string) => void;
@@ -227,7 +231,7 @@ export function MessageRequestActionsConfirmation({
           variant="strong-primary"
           onClick={() => {
             onChangeState(MessageRequestState.default);
-            acceptConversation(conversationId);
+            acceptConversation(conversationId, 'unblock');
           }}
         >
           {i18n('icu:MessageRequests--unblock')}

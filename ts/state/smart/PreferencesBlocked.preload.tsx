@@ -22,7 +22,7 @@ export function SmartPreferencesBlocked(
   props: SmartPreferencesBlockedProps
 ): JSX.Element {
   const i18n = useSelector(getIntl);
-  const { acceptConversation: onUnblock, blockConversation: onBlock } =
+  const { acceptConversation, blockConversation: onBlock } =
     useConversationsActions();
   const getPreferredBadge = useSelector(getPreferredBadgeSelector);
   const theme = useSelector(getTheme);
@@ -40,7 +40,7 @@ export function SmartPreferencesBlocked(
       conversationsNotBlocked={conversationNotBlocked}
       getPreferredBadge={getPreferredBadge}
       onBlock={onBlock}
-      onUnblock={onUnblock}
+      onUnblock={id => acceptConversation(id, 'unblock')}
       theme={theme}
     />
   );

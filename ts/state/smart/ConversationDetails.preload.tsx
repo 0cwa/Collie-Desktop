@@ -296,7 +296,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
       messageTextFiltersRow={
         <SmartMessageTextFiltersRow conversationId={conversationId} />
       }
-      acceptConversation={acceptConversation}
+      acceptConversation={id => acceptConversation(id, 'unblock')}
       addMembersToGroup={addMembersToGroup}
       areWeASubscriber={areWeASubscriber}
       badges={badges}
