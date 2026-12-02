@@ -25,10 +25,7 @@ async function openLinks(page: Page): Promise<void> {
   await page
     .getByRole('button', { name: 'Media, links, and files', exact: true })
     .click();
-  await page
-    .locator('button')
-    .filter({ hasText: /^Links$/ })
-    .click();
+  await page.getByRole('radio', { name: 'Links', exact: true }).click();
 }
 
 describe('shared media links', function (this: Mocha.Suite) {
