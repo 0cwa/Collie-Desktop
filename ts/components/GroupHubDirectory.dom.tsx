@@ -77,16 +77,12 @@ export function GroupHubDirectory({
 
     setIsStaging(true);
     setStageFailed(false);
-    try {
-      if (await stageDraft(selection, preview)) {
-        onClose();
-      } else {
-        setStageFailed(true);
-      }
-    } catch {
+    const staged = await stageDraft(selection, preview).catch(() => false);
+    setIsStaging(false);
+    if (staged) {
+      onClose();
+    } else {
       setStageFailed(true);
-    } finally {
-      setIsStaging(false);
     }
   }
 
