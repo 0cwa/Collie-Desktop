@@ -69,6 +69,19 @@ export class Storage implements StorageInterface {
       log.error('Called storage.put before storage is ready. key:', key);
     }
 
+    const readReceiptSettingChanged =
+      key === 'read-receipt-setting' &&
+      typeof value === 'boolean' &&
+      value !== (this.#items['read-receipt-setting'] ?? false);
+    if (readReceiptSettingChanged) {
+      const generation = (this.#items.readReceiptGlobalSendGeneration ?? 0) + 1;
+      this.#items.readReceiptGlobalSendGeneration = generation;
+      this.#items[key] = value;
+      window.reduxActions?.items.putItemExternal(key, value);
+      await DataWriter.setReadReceiptSettingAndGeneration(value, generation);
+      return;
+    }
+
     this.#items[key] = value;
     window.reduxActions?.items.putItemExternal(key, value);
     await DataWriter.createOrUpdateItem({ id: key, value });
@@ -86,6 +99,14 @@ export class Storage implements StorageInterface {
   }
 
   // Regular methods
+
+  // A settings change invalidates queued reads even if sending resumes.
+  public getReadReceiptSendToken(): string | undefined {
+    if (!this.get('read-receipt-setting', false)) {
+      return undefined;
+    }
+    return `global:${this.get('readReceiptGlobalSendGeneration', 0)}`;
+  }
 
   public onready(callback: () => void): void {
     if (this.#ready) {

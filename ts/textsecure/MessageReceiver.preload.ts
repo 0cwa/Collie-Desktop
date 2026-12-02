@@ -450,6 +450,7 @@ export default class MessageReceiver
             'MessageReceiver.handleRequest.sourceServiceId'
           ),
           sourceDevice: decoded.sourceDeviceId ?? 1,
+          reportedSourceDevice: decoded.sourceDeviceId ?? undefined,
           destinationServiceId:
             fromServiceIdBinaryOrString(
               decoded.destinationServiceIdBinary,
@@ -903,6 +904,12 @@ export default class MessageReceiver
           'CachedEnvelope.sourceServiceId'
         ),
         sourceDevice: item.sourceDevice,
+        reportedSourceDevice: item.isEncrypted
+          ? (item.sourceDeviceProvenance ?? undefined)
+          : undefined,
+        verifiedSourceDevice: item.isEncrypted
+          ? undefined
+          : (item.sourceDeviceProvenance ?? undefined),
         destinationServiceId: normalizeServiceId(
           item.destinationServiceId || ourAci,
           'CachedEnvelope.destinationServiceId'
@@ -1117,6 +1124,7 @@ export default class MessageReceiver
               source: envelope.source,
               sourceServiceId: envelope.sourceServiceId,
               sourceDevice: envelope.sourceDevice,
+              sourceDeviceProvenance: envelope.verifiedSourceDevice,
               destinationServiceId: envelope.destinationServiceId,
               updatedPni: envelope.updatedPni,
               serverGuid: envelope.serverGuid,
@@ -1202,6 +1210,7 @@ export default class MessageReceiver
       source: envelope.source,
       sourceServiceId: envelope.sourceServiceId,
       sourceDevice: envelope.sourceDevice,
+      sourceDeviceProvenance: envelope.reportedSourceDevice,
       destinationServiceId: envelope.destinationServiceId,
       timestamp: envelope.timestamp,
       receivedAtDate: envelope.receivedAtDate,
@@ -1645,7 +1654,20 @@ export default class MessageReceiver
       return { plaintext: undefined, envelope };
     }
 
-    return { plaintext, envelope };
+    // A verified sealed-sender certificate takes precedence over the outer
+    // envelope. Direct decryption authenticates the session for the supplied
+    // protocol address. Never present the legacy fallback device ID as proof.
+    const device = envelope.certificate
+      ? envelope.certificate.senderDeviceId()
+      : envelope.reportedSourceDevice;
+    const verifiedSourceDevice =
+      wasEncrypted &&
+      device != null &&
+      Number.isSafeInteger(device) &&
+      device > 0
+        ? device
+        : undefined;
+    return { plaintext, envelope: { ...envelope, verifiedSourceDevice } };
   }
 
   #validateUnsealedEnvelope(envelope: UnsealedEnvelope): void {
@@ -2160,6 +2182,7 @@ export default class MessageReceiver
         timestamp: SentTimestampMs.fromBigInt(timestamp),
         serverTimestamp: envelope.serverTimestamp,
         device: envelope.sourceDevice,
+        verifiedSourceDevice: envelope.verifiedSourceDevice,
         unidentifiedStatus,
         message,
         isRecipientUpdate,
@@ -2291,6 +2314,7 @@ export default class MessageReceiver
           envelopeId: envelope.id,
           destinationServiceId: envelope.destinationServiceId,
           device: envelope.sourceDevice,
+          verifiedSourceDevice: envelope.verifiedSourceDevice,
           isRecipientUpdate: sentMessage.isRecipientUpdate,
           message,
           receivedAtCounter: envelope.receivedAtCounter,
@@ -2360,6 +2384,7 @@ export default class MessageReceiver
             timestamp: envelope.timestamp,
             serverTimestamp: envelope.serverTimestamp,
             device: envelope.sourceDevice,
+            verifiedSourceDevice: envelope.verifiedSourceDevice,
             unidentifiedStatus: Array.from(sentToServiceIds).map(
               destinationServiceId => ({
                 destinationServiceId,
@@ -2391,6 +2416,7 @@ export default class MessageReceiver
         source: envelope.source,
         sourceAci,
         sourceDevice: envelope.sourceDevice,
+        verifiedSourceDevice: envelope.verifiedSourceDevice,
         destinationServiceId: envelope.destinationServiceId,
         timestamp: envelope.timestamp,
         serverGuid: envelope.serverGuid,
@@ -2457,6 +2483,7 @@ export default class MessageReceiver
         source: envelope.source,
         sourceAci,
         sourceDevice: envelope.sourceDevice,
+        verifiedSourceDevice: envelope.verifiedSourceDevice,
         destinationServiceId: envelope.destinationServiceId,
         timestamp: envelope.timestamp,
         serverGuid: envelope.serverGuid,
@@ -2575,6 +2602,7 @@ export default class MessageReceiver
         source: envelope.source,
         sourceAci,
         sourceDevice: envelope.sourceDevice,
+        verifiedSourceDevice: envelope.verifiedSourceDevice,
         destinationServiceId: envelope.destinationServiceId,
         timestamp: envelope.timestamp,
         serverGuid: envelope.serverGuid,
@@ -3254,6 +3282,7 @@ export default class MessageReceiver
         timestamp: envelope.timestamp,
         serverTimestamp: envelope.serverTimestamp,
         device: envelope.sourceDevice,
+        verifiedSourceDevice: envelope.verifiedSourceDevice,
         unidentifiedStatus,
         message: {
           ...message,

@@ -16,7 +16,7 @@ import type {
   BackupsSubscriptionType,
   BackupStatusType,
 } from './backups.node.ts';
-import type { ServiceIdString } from './ServiceId.std.ts';
+import type { AciString, ServiceIdString } from './ServiceId.std.ts';
 import type { RegisteredChallengeType } from '../challenge.dom.ts';
 import type { NotificationProfileOverride } from './NotificationProfile.std.ts';
 import type { PhoneNumberSharingMode } from './PhoneNumberSharingMode.std.ts';
@@ -93,6 +93,7 @@ export type StorageAccessType = {
   'reaction-notification': boolean;
   'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
+  readReceiptGlobalSendGeneration: number;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
   messageTextFilters: MessageTextFilters;
@@ -158,6 +159,10 @@ export type StorageAccessType = {
   phoneNumberSharingMode: PhoneNumberSharingMode;
   phoneNumberDiscoverability: PhoneNumberDiscoverability;
   pinnedConversationIds: ReadonlyArray<string>;
+  groupHubs: Readonly<{
+    ownerAci: AciString;
+    byGroupId: Readonly<Record<string, ReadonlyArray<string>>>;
+  }>;
   preferContactAvatars: boolean;
   textFormatting: boolean;
   composerTextSize: ComposerTextSizeType;
@@ -498,6 +503,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'readReceiptGlobalSendGeneration',
   'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
@@ -622,6 +628,7 @@ const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'pinReminderNextInterval',
   'backupKeyViewed',
   'payments',
+  'groupHubs',
   'call-system-notification',
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 

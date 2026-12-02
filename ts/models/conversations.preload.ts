@@ -2057,7 +2057,8 @@ export class ConversationModel {
     const { messagesReset, setMessageLoadingState } =
       window.reduxActions.conversations;
     const conversationId = this.id;
-    const generation = ++this.#loadAndScrollGeneration;
+    this.#loadAndScrollGeneration += 1;
+    const generation = this.#loadAndScrollGeneration;
 
     setMessageLoadingState(
       conversationId,

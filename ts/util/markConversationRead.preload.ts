@@ -45,6 +45,7 @@ export async function markConversationRead(
   }
 ): Promise<boolean> {
   const { id: conversationId } = conversationAttrs;
+  const sendToken = itemStorage.getReadReceiptSendToken();
 
   const [
     unreadMessages,
@@ -260,11 +261,16 @@ export async function markConversationRead(
       drop(readSyncJobQueue.add({ readSyncs }));
     }
 
-    if (isConversationAccepted(conversationAttrs)) {
+    if (
+      sendToken !== undefined &&
+      sendToken === itemStorage.getReadReceiptSendToken() &&
+      isConversationAccepted(conversationAttrs)
+    ) {
       await conversationJobQueue.add({
         type: conversationQueueJobEnum.enum.Receipts,
         conversationId,
         receiptsType: ReceiptType.Read,
+        readReceiptSendToken: sendToken,
         receipts: allReadMessagesSync,
       });
     }
