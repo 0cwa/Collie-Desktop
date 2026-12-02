@@ -168,6 +168,7 @@ import updateToSchemaVersion1880 from './1880-linked-devices.std.ts';
 import updateToSchemaVersion1890 from './1890-hidden-sticker-packs.std.ts';
 import updateToSchemaVersion1900 from './1900-conversation-history-scrubber.std.ts';
 import updateToSchemaVersion1910 from './1910-starred-messages.std.ts';
+import updateToSchemaVersion1920 from './1920-source-device-provenance.std.ts';
 
 import { DataWriter } from '../Server.node.ts';
 import { strictAssert } from '../../util/assert.std.ts';
@@ -1701,6 +1702,7 @@ export const SCHEMA_VERSIONS: ReadonlyArray<SchemaUpdateType> = [
   { version: 1890, update: updateToSchemaVersion1890 },
   { version: 1900, update: updateToSchemaVersion1900 },
   { version: 1910, update: updateToSchemaVersion1910 },
+  { version: 1920, update: updateToSchemaVersion1920 },
 ];
 
 class DBVersionFromFutureError extends Error {
