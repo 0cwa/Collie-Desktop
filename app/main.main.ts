@@ -2269,7 +2269,10 @@ app.on('ready', async () => {
     session: session.defaultSession,
   });
 
-  await mainProcessLogging.initialize(getMainWindow);
+  await mainProcessLogging.initialize(
+    getMainWindow,
+    userConfig.shouldSaveDebugLogsToDiskAtStartup
+  );
 
   const resourceService = OptionalResourceService.create(
     join(userDataPath, 'optionalResources')
@@ -3116,6 +3119,11 @@ ipc.handle('DebugLogs.upload', async (_event, content: string) => {
 ipc.on('get-user-data-path', event => {
   // oxlint-disable-next-line no-param-reassign
   event.returnValue = app.getPath('userData');
+});
+
+ipc.on('get-save-debug-logs-to-disk', event => {
+  // oxlint-disable-next-line no-param-reassign
+  event.returnValue = userConfig.shouldSaveDebugLogsToDiskAtStartup;
 });
 
 // Refresh the settings window whenever preferences change

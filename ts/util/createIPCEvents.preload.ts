@@ -48,6 +48,7 @@ export type IPCEventsValuesType = {
   autoLaunch: boolean;
   mediaPermissions: boolean;
   mediaCameraPermissions: boolean | undefined;
+  saveDebugLogsToDisk: boolean;
   zoomFactor: ZoomFactorType;
 };
 
@@ -91,6 +92,7 @@ type ValuesWithGetters = Omit<
   | 'localeOverride'
   | 'mediaPermissions'
   | 'mediaCameraPermissions'
+  | 'saveDebugLogsToDisk'
   | 'spellCheck'
   | 'contentProtection'
   | 'systemTraySetting'
@@ -125,6 +127,7 @@ export type IPCEventsGettersType = {
   getLocaleOverride: () => Promise<string | null>;
   getMediaPermissions: () => Promise<boolean>;
   getMediaCameraPermissions: () => Promise<boolean>;
+  getSaveDebugLogsToDisk: () => Promise<boolean>;
   getSpellCheck: () => Promise<boolean>;
   getContentProtection: () => Promise<boolean>;
   getSystemTraySetting: () => Promise<SystemTraySetting>;
@@ -143,6 +146,7 @@ export type IPCEventsSettersType = {
   setLocaleOverride: (value: string | null) => Promise<void>;
   setMediaPermissions?: (value: boolean) => Promise<void>;
   setMediaCameraPermissions?: (value: boolean) => Promise<void>;
+  setSaveDebugLogsToDisk: (value: boolean) => Promise<void>;
 };
 
 export type IPCEventsType = IPCEventsGettersType &
@@ -175,6 +179,12 @@ export function createIPCEvents(
     },
     getMediaPermissions: async () => {
       return (await window.IPC.getMediaPermissions()) ?? false;
+    },
+    getSaveDebugLogsToDisk: async () => {
+      return window.IPC.getSaveDebugLogsToDisk();
+    },
+    setSaveDebugLogsToDisk: async value => {
+      await window.IPC.setSaveDebugLogsToDisk(value);
     },
     setMediaPermissions: async () => {
       const forCalling = true;

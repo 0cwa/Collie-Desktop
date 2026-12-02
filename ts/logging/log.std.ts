@@ -16,6 +16,7 @@ let redactAll = (value: string) => value;
 
 let destination: pino.DestinationStream | undefined;
 let buffer = new Array<string>();
+let destinationConfigured = false;
 
 const COLORS = [
   '#2c6bed',
@@ -197,7 +198,9 @@ const pinoInstance = pino(
   {
     write(msg) {
       if (destination == null) {
-        buffer.push(msg);
+        if (!destinationConfigured) {
+          buffer.push(msg);
+        }
       } else {
         destination.write(msg);
       }
@@ -236,14 +239,17 @@ export const createLogger = log.child;
  * life.
  */
 export function setPinoDestination(
-  newDestination: pino.DestinationStream,
+  newDestination: pino.DestinationStream | undefined,
   newRedactAll: typeof redactAll
 ): void {
   destination = newDestination;
+  destinationConfigured = true;
   redactAll = newRedactAll;
   const queued = buffer;
   buffer = [];
-  for (const msg of queued) {
-    destination.write(msg);
+  if (destination != null) {
+    for (const msg of queued) {
+      destination.write(msg);
+    }
   }
 }

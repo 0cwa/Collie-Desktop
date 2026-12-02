@@ -519,6 +519,7 @@ export default {
     hasLinkPreviews: true,
     hasMediaCameraPermissions: true,
     hasMediaPermissions: true,
+    hasSaveDebugLogsToDisk: true,
     hasMessageAudio: true,
     hasMinimizeToAndStartInSystemTray: true,
     hasMinimizeToSystemTray: true,
@@ -666,6 +667,7 @@ export default {
     onLinkPreviewsChange: action('onLinkPreviewsChange'),
     onMediaCameraPermissionsChange: action('onMediaCameraPermissionsChange'),
     onMediaPermissionsChange: action('onMediaPermissionsChange'),
+    onSaveDebugLogsToDiskChange: action('onSaveDebugLogsToDiskChange'),
     onMessageAudioChange: action('onMessageAudioChange'),
     onMinimizeToAndStartInSystemTrayChange: action(
       'onMinimizeToAndStartInSystemTrayChange'
