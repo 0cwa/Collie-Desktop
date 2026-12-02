@@ -27,6 +27,7 @@ import type { Emoji } from '../axo/emoji.std.ts';
 import type { PartialRegistrationType } from './StandaloneRegistration.std.ts';
 import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.preload.ts';
 import type { AudioDevicePref } from './Calling.std.ts';
+import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -70,6 +71,8 @@ export type BlockedNumber = {
   readonly e164: string;
 };
 
+export type ComposerTextSizeType = 14 | 16 | 22 | 28;
+
 export type StorageAccessType = {
   'always-relay-calls': boolean;
   'audio-notification': boolean;
@@ -92,6 +95,7 @@ export type StorageAccessType = {
   'read-receipt-setting': boolean;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
+  messageTextFilters: MessageTextFilters;
   attachmentMigration_isComplete: boolean;
   attachmentMigration_lastProcessedIndex: number;
   blocked: ReadonlyArray<BlockedNumber>;
@@ -156,6 +160,7 @@ export type StorageAccessType = {
   pinnedConversationIds: ReadonlyArray<string>;
   preferContactAvatars: boolean;
   textFormatting: boolean;
+  composerTextSize: ComposerTextSizeType;
   typingIndicators: boolean;
   sealedSenderIndicators: boolean;
   storageFetchComplete: boolean;
@@ -377,6 +382,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'audioMessage',
   'auto-download-update',
   'autoConvertEmoji',
+  'composerTextSize',
   'badge-count-muted-conversations',
   'call-ringtone-notification',
   'existingOnboardingStoryMessageIds',
@@ -492,6 +498,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
   'lastCallQualityFailureSurveyTime',
@@ -665,6 +672,7 @@ export const STORAGE_KEY_DEFAULTS = {
   'reaction-notification': true,
   'reaction-notification-sound': true,
   audioMessage: false,
+  composerTextSize: 14,
   notifyForCallsIfMuted: undefined,
   notifyForMentionsIfMuted: undefined,
   notifyForRepliesIfMuted: undefined,

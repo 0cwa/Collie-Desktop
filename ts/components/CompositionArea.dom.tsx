@@ -90,6 +90,7 @@ import type { ContactNameColorType } from '../types/ContactNameColor.std.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
 import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import type { StickerReferenceType } from '../types/Stickers.preload.ts';
+import type { ComposerTextSizeType } from '../types/StorageKeys.std.ts';
 
 export type OwnProps = Readonly<{
   acceptedMessageRequest: boolean | null;
@@ -112,6 +113,7 @@ export type OwnProps = Readonly<{
     bodyRanges: DraftBodyRanges | undefined
   ) => HydratedBodyRangesType | undefined;
   conversationId: string;
+  composerTextSize: ComposerTextSizeType;
   conversationSelector: GetConversationByIdType;
   discardEditMessage: (id: string) => unknown;
   draftEditMessage: DraftEditMessageType | null;
@@ -266,6 +268,7 @@ export const CompositionArea = memo(function CompositionArea({
   // Base props
   addAttachment,
   conversationId,
+  composerTextSize,
   convertDraftBodyRangesIntoHydrated,
   discardEditMessage,
   draftEditMessage,
@@ -1378,6 +1381,7 @@ export const CompositionArea = memo(function CompositionArea({
         {!large ? leftHandSideButtonsFragment : null}
         <div className="CompositionArea__input">
           <CompositionInput
+            composerTextSize={composerTextSize}
             conversationId={conversationId}
             disabled={isDisabled}
             draftBodyRanges={draftBodyRanges}

@@ -75,6 +75,7 @@ import { DAY } from '../../util/durations/index.std.ts';
 import { sendSyncRequests } from '../../textsecure/syncRequests.preload.ts';
 import { SmartUpdateDialog } from './UpdateDialog.dom.tsx';
 import { Preferences } from '../../components/Preferences.dom.tsx';
+import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
 import { useUpdatesActions } from '../ducks/updates.dom.ts';
 import { getUpdateDialogType } from '../selectors/updates.std.ts';
 import { getHasAnyFailedStorySends } from '../selectors/stories.preload.ts';
@@ -953,6 +954,10 @@ export function SmartPreferences(): JSX.Element | null {
     'textFormatting',
     true
   );
+  const [composerTextSize, onComposerTextSizeChange] = createItemsAccess(
+    'composerTextSize',
+    14
+  );
   const [lastSyncTime, onLastSyncTimeChange] = createItemsAccess(
     'synced_at',
     undefined
@@ -1101,6 +1106,7 @@ export function SmartPreferences(): JSX.Element | null {
   return (
     <AppProvider>
       <Preferences
+        messageTextFiltersRow={<SmartMessageTextFiltersRow />}
         backupKey={backupKey}
         backupKeyHash={backupKeyHash}
         addCustomColor={addCustomColor}
@@ -1177,6 +1183,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasStoriesDisabled={hasStoriesDisabled}
         hasSvrPin={hasSvrPin}
         hasTextFormatting={hasTextFormatting}
+        composerTextSize={composerTextSize}
         hasTypingIndicators={hasTypingIndicators}
         hasUnreadReminders={hasUnreadReminders}
         i18n={i18n}
@@ -1256,6 +1263,7 @@ export function SmartPreferences(): JSX.Element | null {
         onSentMediaQualityChange={onSentMediaQualityChange}
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
+        onComposerTextSizeChange={onComposerTextSizeChange}
         onThemeChange={onThemeChange}
         appearancePalette={appearancePalette}
         onAppearancePaletteChange={onAppearancePaletteChange}
