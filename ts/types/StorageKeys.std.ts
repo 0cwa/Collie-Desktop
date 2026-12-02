@@ -27,6 +27,7 @@ import type { Emoji } from '../axo/emoji.std.ts';
 import type { PartialRegistrationType } from './StandaloneRegistration.std.ts';
 import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.preload.ts';
 import type { AudioDevicePref } from './Calling.std.ts';
+import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -94,6 +95,7 @@ export type StorageAccessType = {
   'read-receipt-setting': boolean;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
+  messageTextFilters: MessageTextFilters;
   attachmentMigration_isComplete: boolean;
   attachmentMigration_lastProcessedIndex: number;
   blocked: ReadonlyArray<BlockedNumber>;
@@ -496,6 +498,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
   'lastCallQualityFailureSurveyTime',
