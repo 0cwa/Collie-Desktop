@@ -1350,13 +1350,15 @@ function archiveConversations(
       void dispatch(onConversationClosed(conversationId, 'archive'));
     }
     if (archived.length > 0) {
+      const firstArchived = archived[0];
+      strictAssert(firstArchived, 'Expected one archived conversation');
       dispatch({
         type: SHOW_TOAST,
         payload: {
           toastType: ToastType.ConversationArchived,
           parameters: {
-            conversationId: archived[0].conversationId,
-            wasPinned: archived[0].wasPinned,
+            conversationId: firstArchived.conversationId,
+            wasPinned: firstArchived.wasPinned,
             archived,
           },
         },
@@ -1388,7 +1390,7 @@ function onUndoArchive(
 function undoArchiveConversations(
   archived: ReadonlyArray<{ conversationId: string; wasPinned: boolean }>
 ): SyncStateThunk<NoopActionType> {
-  return () => {
+  return dispatch => {
     for (const { conversationId, wasPinned } of archived) {
       const conversation = window.ConversationController.get(conversationId);
       if (!conversation || !conversation.attributes.isArchived) {
@@ -1399,7 +1401,7 @@ function undoArchiveConversations(
         conversation.pin();
       }
     }
-    return noopAction('undoArchiveConversations');
+    return dispatch(noopAction('undoArchiveConversations'));
   };
 }
 function moveConversationsToInbox(
