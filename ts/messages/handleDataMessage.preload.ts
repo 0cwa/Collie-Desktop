@@ -1,6 +1,7 @@
 // Copyright 2024 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getGroupReceiptApprovalTime } from '../util/groupAdmission.preload.ts';
 import lodash from 'lodash';
 import type { z } from 'zod';
 
@@ -412,6 +413,9 @@ export async function handleDataMessage(
       // Note: We both queue and batch because we want to wait until we are done
       //   processing incoming messages to start sending outgoing delivery receipts.
       //   The queue can be paused easily.
+      const groupAdmissionAt = getGroupReceiptApprovalTime(
+        conversation.attributes
+      );
       drop(
         deliveryReceiptQueue.add(() => {
           strictAssert(
@@ -421,6 +425,7 @@ export async function handleDataMessage(
           deliveryReceiptBatcher.add({
             messageId,
             conversationId,
+            groupAdmissionAt,
             senderE164: source,
             senderAci: sourceServiceId,
             timestamp: message.get('sent_at'),

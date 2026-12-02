@@ -29,6 +29,7 @@ import { isSignalConversation } from './isSignalConversation.dom.ts';
 import type { MessageModel } from '../models/messages.preload.ts';
 import { postSaveUpdates } from './cleanup.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { getGroupReceiptApprovalTime } from './groupAdmission.preload.ts';
 
 const { isNumber, pick } = lodash;
 
@@ -46,6 +47,7 @@ export async function markConversationRead(
 ): Promise<boolean> {
   const { id: conversationId } = conversationAttrs;
   const sendToken = itemStorage.getReadReceiptSendToken();
+  const groupAdmissionAt = getGroupReceiptApprovalTime(conversationAttrs);
 
   const [
     unreadMessages,
@@ -271,7 +273,10 @@ export async function markConversationRead(
         conversationId,
         receiptsType: ReceiptType.Read,
         readReceiptSendToken: sendToken,
-        receipts: allReadMessagesSync,
+        receipts: allReadMessagesSync.map(receipt => ({
+          ...receipt,
+          groupAdmissionAt,
+        })),
       });
     }
   }

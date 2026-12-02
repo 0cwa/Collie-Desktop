@@ -38,6 +38,10 @@ function getPolicy(): GroupAdmissionDocument | undefined {
   return undefined;
 }
 
+export function isGroupAdmissionEnabled(): boolean {
+  return getPolicy() != null;
+}
+
 function getMemberJoin(
   group: ConversationAttributesType,
   ownerAci: AciString
@@ -215,6 +219,16 @@ export function getGroupAdmissionPermissionForConversation(
   }
   const conversation = window.ConversationController.get(conversationId);
   return getGroupAdmissionPermission(conversation?.attributes);
+}
+
+export function getGroupReceiptApprovalTime(
+  group: ConversationAttributesType | undefined
+): number | false | null | undefined {
+  if (group?.groupVersion !== 2) {
+    return undefined;
+  }
+  const approval = getGroupAdmissionPermission(group);
+  return approval === false ? false : (approval?.approvedAt ?? null);
 }
 
 export function isGroupRepairHeld(
