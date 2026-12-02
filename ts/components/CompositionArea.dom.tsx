@@ -359,6 +359,9 @@ export const CompositionArea = memo(function CompositionArea({
   left,
   removalStage,
   acceptConversation,
+  groupAdmissionReviewId,
+  leaveGroup,
+  refreshGroupAdmission,
   blockConversation,
   reportSpam,
   blockAndReportSpam,
@@ -1142,6 +1145,11 @@ export const CompositionArea = memo(function CompositionArea({
         isReported={isReported}
         isSignalConversation={isSignalConversation}
         acceptConversation={acceptConversation}
+        groupAdmissionReviewId={groupAdmissionReviewId}
+        leaveGroup={leaveGroup}
+        refreshGroupAdmission={
+          !left || areWePending ? refreshGroupAdmission : undefined
+        }
         reportSpam={reportSpam}
         blockAndReportSpam={blockAndReportSpam}
         blockConversation={blockConversation}
