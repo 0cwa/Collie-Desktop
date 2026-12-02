@@ -54,6 +54,7 @@ export type MinimalSignalContextType = {
   Settings: {
     themeSetting: SettingType<SettingsValuesType['themeSetting']>;
     pureBlack: SettingType<SettingsValuesType['pureBlack']>;
+    appearancePalette: SettingType<SettingsValuesType['appearancePalette']>;
     waitForChange: () => Promise<void>;
   };
   OS: {

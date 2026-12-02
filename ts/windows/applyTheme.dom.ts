@@ -1,25 +1,30 @@
 // Copyright 2021 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-async function applyTheme() {
-  const themeSetting =
-    await window.SignalContext.Settings.themeSetting.getValue();
+import { applyAppearancePalette } from './applyAppearancePalette.dom.ts';
 
-  const pureBlack: unknown =
-    await window.SignalContext.Settings.pureBlack.getValue();
+async function applyTheme() {
+  const { themeSetting, pureBlack, appearancePalette } =
+    window.SignalContext.Settings;
+  const [themeValue, pureBlackValue, paletteValue] = await Promise.all([
+    themeSetting.getValue(),
+    pureBlack.getValue(),
+    appearancePalette.getValue(),
+  ]);
+  applyAppearancePalette(paletteValue);
   // Defined in the Axo Tailwind theme.
   // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
-  document.body.classList.toggle('pure-black', pureBlack === true);
+  document.body.classList.toggle('pure-black', pureBlackValue === true);
 
   // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
   document.body.classList.remove('light-theme');
   document.body.classList.remove('dark-theme');
 
   let theme: 'light' | 'dark';
-  if (themeSetting === 'system') {
+  if (themeValue === 'system') {
     theme = window.SignalContext.nativeThemeListener.getSystemTheme();
   } else {
-    theme = themeSetting;
+    theme = themeValue;
   }
 
   if (theme === 'light') {

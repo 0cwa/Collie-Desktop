@@ -583,6 +583,8 @@ export default {
     sentMediaQualitySetting: 'standard',
     shouldShowUpdateDialog: false,
     themeSetting: 'system',
+    appearancePalette: 'collie',
+    onAppearancePaletteChange: () => {},
     pureBlack: false,
     onPureBlackChange: () => {},
     theme: ThemeType.light,

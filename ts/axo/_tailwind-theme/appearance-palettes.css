@@ -1,0 +1,140 @@
+/**
+ * Copyright 2026 Signal Messenger, LLC
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@layer theme {
+  /* Color roles from the Stable Collie Android palettes (PR #350). */
+  :root[data-appearance-palette='blue'] {
+    --appearance-base: light-dark(#faf8ff, #121318);
+    --appearance-raised: light-dark(#f4f3fa, #1a1b21);
+    --appearance-panel: light-dark(#eeedf4, #1e1f25);
+    --appearance-top: light-dark(#e8e7ef, #282a2f);
+    --appearance-card: light-dark(#ffffff, #33343a);
+    --appearance-text: light-dark(#1a1b21, #e2e2e9);
+    --appearance-muted-text: light-dark(#44464f, #c5c6d0);
+    --appearance-accent: light-dark(#485d92, #b1c5ff);
+    --appearance-accent-fill: #485d92;
+    --appearance-selection: light-dark(#dce2f9, #404659);
+    --appearance-selection-text: light-dark(#151b2c, #dce2f9);
+  }
+
+  :root[data-appearance-palette='teal'] {
+    --appearance-base: light-dark(#eefdf8, #091613);
+    --appearance-raised: light-dark(#e8f7f2, #111e1c);
+    --appearance-panel: light-dark(#e2f1ed, #152220);
+    --appearance-top: light-dark(#ddebe7, #202c2a);
+    --appearance-card: light-dark(#ffffff, #2a3735);
+    --appearance-text: light-dark(#111e1c, #d7e6e1);
+    --appearance-muted-text: light-dark(#394a47, #b8cac6);
+    --appearance-accent: light-dark(#006b5f, #00dec9);
+    --appearance-accent-fill: #006b5f;
+    --appearance-selection: light-dark(#bcebee, #1e4d51);
+    --appearance-selection-text: light-dark(#002022, #bcebee);
+  }
+
+  :root[data-appearance-palette='plum'] {
+    --appearance-base: light-dark(#fff9ee, #161309);
+    --appearance-raised: light-dark(#fbf3e0, #1f1b10);
+    --appearance-panel: light-dark(#f5eddb, #231f14);
+    --appearance-top: light-dark(#f0e8d5, #2d2a1e);
+    --appearance-card: light-dark(#ffffff, #383528);
+    --appearance-text: light-dark(#1f1b10, #eae2cf);
+    --appearance-muted-text: light-dark(#4c4732, #cfc6ab);
+    --appearance-accent: light-dark(#7b4d88, #eab4f7);
+    --appearance-accent-fill: #7b4d88;
+    --appearance-selection: light-dark(#d9e9b6, #3f4b26);
+    --appearance-selection-text: light-dark(#141f01, #d9e9b6);
+  }
+
+  :root[data-appearance-palette='slate'] {
+    --appearance-base: light-dark(#fbf9fa, #131314);
+    --appearance-raised: light-dark(#f5f3f4, #1b1c1d);
+    --appearance-panel: light-dark(#efedee, #1f2021);
+    --appearance-top: light-dark(#eae7e9, #292a2b);
+    --appearance-card: light-dark(#ffffff, #343536);
+    --appearance-text: light-dark(#1b1c1d, #e4e2e3);
+    --appearance-muted-text: light-dark(#464748, #c8c6c7);
+    --appearance-accent: light-dark(#55606a, #bdc8d4);
+    --appearance-accent-fill: #55606a;
+    --appearance-selection: light-dark(#dee3ea, #42474d);
+    --appearance-selection-text: light-dark(#161c22, #dee3ea);
+  }
+
+  :root[data-appearance-palette] {
+    --axo-color-surface-primary: var(--appearance-base);
+    --axo-color-surface-secondary: var(--appearance-raised);
+    --axo-color-surface-tertiary: var(--appearance-panel);
+    --axo-color-surface-quaternary: var(--appearance-top);
+    --axo-color-surface-card: var(--appearance-card);
+    --axo-color-legacy-conversation-header-bg: var(--appearance-base);
+
+    --axo-color-label-primary: var(--appearance-text);
+    --axo-color-label-secondary: var(--appearance-muted-text);
+    --axo-color-label-accent: var(--appearance-accent);
+    --axo-color-label-accent-disabled: color-mix(
+      in srgb,
+      var(--appearance-accent) 25%,
+      transparent
+    );
+
+    /* Strong accent controls keep Axo’s light on-color text in both themes. */
+    --axo-color-fill-accent: var(--appearance-accent-fill);
+    --axo-color-fill-accent-pressed: color-mix(
+      in srgb,
+      var(--appearance-accent-fill) 90%,
+      black
+    );
+    --axo-color-fill-accent-bright: color-mix(
+      in srgb,
+      var(--appearance-accent-fill) 38%,
+      white
+    );
+    --axo-color-fill-accent-bright-pressed: color-mix(
+      in srgb,
+      var(--appearance-accent-fill) 45%,
+      white
+    );
+    --appearance-tint-opacity: 6%;
+    --appearance-tint-pressed-opacity: 9%;
+    --axo-color-fill-accent-tint: color-mix(
+      in srgb,
+      var(--appearance-accent) var(--appearance-tint-opacity),
+      transparent
+    );
+    --axo-color-fill-accent-tint-pressed: color-mix(
+      in srgb,
+      var(--appearance-accent) var(--appearance-tint-pressed-opacity),
+      transparent
+    );
+
+    --axo-color-border-selected: var(--appearance-accent);
+    --axo-color-border-focused-outer: var(--appearance-accent);
+  }
+
+  @media (prefers-contrast: more) {
+    :root[data-appearance-palette] {
+      --appearance-tint-opacity: 12%;
+      --appearance-tint-pressed-opacity: 16%;
+      --appearance-contrast-pole: light-dark(black, white);
+      --axo-color-label-primary: var(--appearance-contrast-pole);
+      --axo-color-label-secondary: color-mix(
+        in srgb,
+        var(--appearance-muted-text) 70%,
+        var(--appearance-contrast-pole)
+      );
+      --axo-color-label-accent: color-mix(
+        in srgb,
+        var(--appearance-accent) 80%,
+        var(--appearance-contrast-pole)
+      );
+      --axo-color-label-accent-disabled: color-mix(
+        in srgb,
+        var(--axo-color-label-accent) 40%,
+        transparent
+      );
+      --axo-color-border-selected: var(--axo-color-label-accent);
+      --axo-color-border-focused-outer: var(--axo-color-label-accent);
+    }
+  }
+}
