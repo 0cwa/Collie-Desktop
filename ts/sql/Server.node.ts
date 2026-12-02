@@ -325,6 +325,10 @@ import type { NotificationProfileType } from '../types/NotificationProfile.std.t
 import * as durations from '../util/durations/index.std.ts';
 import type { AttachmentType } from '../types/Attachment.std.ts';
 import { isFile, isVisualMedia } from '../util/Attachment.std.ts';
+import {
+  applyLocalAttachmentRemovals,
+  type LocalAttachmentId,
+} from '../util/localAttachmentRemoval.std.ts';
 import { generateMessageId } from '../util/generateMessageId.node.ts';
 import { sqlLogger } from './sqlLogger.node.ts';
 import { permissiveMessageAttachmentSchema } from './server/messageAttachments.std.ts';
@@ -3323,6 +3327,28 @@ function saveMessage(
         alreadyInTransaction: true,
       });
     })();
+  }
+
+  if (
+    message.id &&
+    !forceSave &&
+    (message.type === 'incoming' || message.type === 'outgoing')
+  ) {
+    // Some writers save snapshots that predate a device-only attachment removal.
+    const savedRemovals = db
+      .prepare(
+        `SELECT json -> '$.locallyRemovedAttachmentIds'
+           FROM messages WHERE id = ?;`,
+        { pluck: true }
+      )
+      .get<string | null>([message.id]);
+    // oxlint-disable-next-line no-param-reassign
+    message = applyLocalAttachmentRemovals(
+      message,
+      savedRemovals
+        ? jsonToObject<Array<LocalAttachmentId>>(savedRemovals)
+        : undefined
+    );
   }
 
   const {

@@ -93,6 +93,7 @@ const messageAttributesEraseBehavior: Record<
   unidentifiedDeliveryReceived: 'erase',
   key_changed: 'erase',
   local: 'erase',
+  locallyRemovedAttachmentIds: 'erase',
   logger: 'erase',
   mentionsMe: 'erase',
   message: 'erase',
