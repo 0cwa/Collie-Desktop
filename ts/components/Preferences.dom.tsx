@@ -17,8 +17,8 @@ import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
 import { WidthBreakpoint } from './_util.std.ts';
 import { DisappearingTimeDialog } from './DisappearingTimeDialog.dom.tsx';
-import { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';
-import { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
+import type { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';
+import type { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
 import {
   KEY_TRANSPARENCY_URL,
   RESTORE_ACCOUNT_URL,
@@ -35,7 +35,7 @@ import { focusableSelector } from '../util/focusableSelectors.std.ts';
 import { getLocaleDisplayName } from '../util/getLocaleDisplayName.std.ts';
 import { I18n } from './I18n.dom.tsx';
 import { FunSkinTonesList } from './fun/FunSkinTones.dom.tsx';
-import { SettingsRadio, SettingsRow } from './PreferencesUtil.dom.tsx';
+import { PreferencesPhoneNumber } from './PreferencesPhoneNumber.dom.tsx';
 import { PreferencesBackups } from './PreferencesBackups.dom.tsx';
 import { PreferencesInternal } from './PreferencesInternal.dom.tsx';
 import { Avatar, AvatarSize } from './Avatar.dom.tsx';
@@ -63,7 +63,6 @@ import type {
 import { getNotifyWhileMutedSummary } from '../util/notifyWhileMuted.std.ts';
 import type { ThemeSettingType } from '../util/theme.std.ts';
 import type { AnyToast } from '../types/Toast.std.ts';
-import { ToastType } from '../types/Toast.std.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import type { ChatStyle } from '../types/ChatStyle.std.ts';
 import { DEFAULT_BUBBLE_COLOR } from '../types/ChatStyle.std.ts';
@@ -677,8 +676,6 @@ export function Preferences({
   const [showDisappearingTimerDialog, setShowDisappearingTimerDialog] =
     useState(false);
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
-  const [confirmPnpNotDiscoverable, setConfirmPnpNoDiscoverable] =
-    useState(false);
   const [linkedDevicesOnboarding, setLinkedDevicesOnboarding] = useState(false);
   const [signalPinAdvancedDisableError, setSignalPinAdvancedDisableError] =
     useState<'backups' | 'reg-lock' | undefined>();
@@ -2085,22 +2082,6 @@ export function Preferences({
       goBack: () => setSettingsLocation({ page: SettingsPage.Privacy }),
     });
   } else if (settingsLocation.page === SettingsPage.PNP) {
-    let sharingDescription: string;
-
-    if (whoCanSeeMe === PhoneNumberSharingMode.Everybody) {
-      sharingDescription = i18n(
-        'icu:Preferences__pnp__sharing--description--everyone'
-      );
-    } else if (whoCanFindMe === PhoneNumberDiscoverability.Discoverable) {
-      sharingDescription = i18n(
-        'icu:Preferences__pnp__sharing--description--nobody'
-      );
-    } else {
-      sharingDescription = i18n(
-        'icu:Preferences__pnp__sharing--description--nobody--not-discoverable'
-      );
-    }
-
     const backButton = (
       <button
         aria-label={i18n('icu:goBack')}
@@ -2110,103 +2091,14 @@ export function Preferences({
       />
     );
     const pageContents = (
-      <>
-        <SettingsRow
-          title={i18n('icu:Preferences__pnp__sharing--title')}
-          className="Preferences__settings-row--pnp-sharing"
-        >
-          <SettingsRadio
-            onChange={onWhoCanSeeMeChange}
-            options={[
-              {
-                text: i18n('icu:Preferences__pnp__sharing__everyone'),
-                value: PhoneNumberSharingMode.Everybody,
-              },
-              {
-                text: i18n('icu:Preferences__pnp__sharing__nobody'),
-                value: PhoneNumberSharingMode.Nobody,
-              },
-            ]}
-            value={whoCanSeeMe}
-          />
-          <div className="Preferences__padding">
-            <div className="Preferences__description">{sharingDescription}</div>
-          </div>
-        </SettingsRow>
-
-        <SettingsRow
-          title={i18n('icu:Preferences__pnp__discoverability--title')}
-        >
-          <SettingsRadio
-            onChange={value => {
-              if (value === PhoneNumberDiscoverability.NotDiscoverable) {
-                setConfirmPnpNoDiscoverable(true);
-              } else {
-                onWhoCanFindMeChange(value);
-              }
-            }}
-            options={[
-              {
-                text: i18n('icu:Preferences__pnp__discoverability__everyone'),
-                value: PhoneNumberDiscoverability.Discoverable,
-              },
-              {
-                text: i18n('icu:Preferences__pnp__discoverability__nobody'),
-                value: PhoneNumberDiscoverability.NotDiscoverable,
-                readOnly: whoCanSeeMe === PhoneNumberSharingMode.Everybody,
-                onClick:
-                  whoCanSeeMe === PhoneNumberSharingMode.Everybody
-                    ? () =>
-                        showToast({ toastType: ToastType.WhoCanFindMeReadOnly })
-                    : noop,
-              },
-            ]}
-            value={whoCanFindMe}
-          />
-          <div className="Preferences__padding">
-            <div className="Preferences__description">
-              {whoCanFindMe === PhoneNumberDiscoverability.Discoverable
-                ? i18n(
-                    'icu:Preferences__pnp__discoverability--description--everyone'
-                  )
-                : i18n(
-                    'icu:Preferences__pnp__discoverability--description--nobody'
-                  )}
-            </div>
-          </div>
-        </SettingsRow>
-        <AxoConfirmDialog.Root
-          open={confirmPnpNotDiscoverable}
-          onOpenChange={() => setConfirmPnpNoDiscoverable(false)}
-          title={i18n(
-            'icu:Preferences__pnp__discoverability__nobody__confirmModal__title'
-          )}
-          description={i18n(
-            'icu:Preferences__pnp__discoverability__nobody__confirmModal__description',
-            {
-              // This is a rare instance where we want to interpolate the exact
-              // text of the string into quotes in the translation as an
-              // explanation.
-              settingTitle: i18n(
-                'icu:Preferences__pnp__discoverability--title'
-              ),
-              nobodyLabel: i18n(
-                'icu:Preferences__pnp__discoverability__nobody'
-              ),
-            }
-          )}
-        >
-          <AxoConfirmDialog.Cancel />
-          <AxoConfirmDialog.Action
-            variant="strong-primary"
-            onClick={() =>
-              onWhoCanFindMeChange(PhoneNumberDiscoverability.NotDiscoverable)
-            }
-          >
-            {i18n('icu:ok')}
-          </AxoConfirmDialog.Action>
-        </AxoConfirmDialog.Root>
-      </>
+      <PreferencesPhoneNumber
+        i18n={i18n}
+        whoCanSeeMe={whoCanSeeMe}
+        whoCanFindMe={whoCanFindMe}
+        onWhoCanSeeMeChange={onWhoCanSeeMeChange}
+        onWhoCanFindMeChange={onWhoCanFindMeChange}
+        showToast={showToast}
+      />
     );
     content = (
       <PreferencesContent
