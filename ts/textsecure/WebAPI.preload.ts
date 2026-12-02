@@ -4908,7 +4908,8 @@ export async function uploadAvatar(
 
 export async function uploadGroupAvatar(
   avatarData: Uint8Array<ArrayBuffer>,
-  options: GroupCredentialsType
+  options: GroupCredentialsType,
+  beforeRequest?: () => void
 ): Promise<string> {
   const basicAuth = generateGroupAuth(
     options.groupPublicParamsHex,
@@ -4916,6 +4917,7 @@ export async function uploadGroupAvatar(
   );
 
   const response = await _ajax({
+    beforeRequest,
     basicAuth,
     call: 'getGroupAvatarUpload',
     httpType: 'GET',
@@ -4932,6 +4934,7 @@ export async function uploadGroupAvatar(
 
   await _outerAjax(`${cdnUrlObject['0']}/`, {
     ...manifestParams,
+    beforeRequest,
     certificateAuthority,
     proxyUrl,
     timeout: 0,
@@ -5187,7 +5190,8 @@ export async function getGroupFromLink(
 export async function modifyGroup(
   changes: Proto.GroupChange.Actions.Params,
   options: GroupCredentialsType,
-  inviteLinkBase64?: string
+  inviteLinkBase64?: string,
+  beforeRequest?: () => void
 ): Promise<Proto.GroupChangeResponse.Params> {
   const basicAuth = generateGroupAuth(
     options.groupPublicParamsHex,
@@ -5199,6 +5203,7 @@ export async function modifyGroup(
     : undefined;
 
   const response = await _ajax({
+    beforeRequest,
     basicAuth,
     call: 'groups',
     contentType: 'application/x-protobuf',

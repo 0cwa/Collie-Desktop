@@ -4746,10 +4746,11 @@ function updateGroupAttributes(
         name: 'updateGroupAttributes',
         conversation,
         usingCredentialsFrom: [],
-        createGroupChange: async () =>
+        createGroupChange: async beforeRequest =>
           buildUpdateAttributesChange(
             { id, publicParams, revision, secretParams },
-            attributes
+            attributes,
+            beforeRequest
           ),
       });
       if (attributes.title) {

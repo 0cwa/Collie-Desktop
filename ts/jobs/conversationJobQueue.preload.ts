@@ -72,6 +72,7 @@ import {
   getGroupSendApproval,
   getGroupSendGuard,
 } from '../util/groupSendAdmission.preload.ts';
+import { groupSelfRemovalSchema } from '../util/groupSelfRemoval.preload.ts';
 
 const globalLogger = createLogger('conversationJobQueue');
 
@@ -174,6 +175,7 @@ const groupUpdateJobDataSchema = z.object({
   groupChangeBase64: z.string().optional(),
   recipients: z.array(z.string()),
   revision: z.number(),
+  selfRemoval: groupSelfRemovalSchema.optional(),
 });
 export type GroupUpdateJobData = z.infer<typeof groupUpdateJobDataSchema>;
 
