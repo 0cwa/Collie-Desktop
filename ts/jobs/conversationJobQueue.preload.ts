@@ -67,6 +67,7 @@ import { challengeHandler } from '../services/challengeHandler.preload.ts';
 import { sendPinMessage } from './helpers/sendPinMessage.preload.ts';
 import { sendUnpinMessage } from './helpers/sendUnpinMessage.preload.ts';
 import {
+  type GroupSendApproval,
   type GroupSendGuard,
   getGroupSendApproval,
   getGroupSendGuard,
@@ -193,6 +194,8 @@ const nullMessageJobDataSchema = z.object({
   type: z.literal(conversationQueueJobEnum.enum.NullMessage),
   conversationId: z.string(),
   idForTracking: z.string().optional(),
+  repairGroupId: z.string().optional(),
+  repairTimestamp: z.number().optional(),
 });
 export type NullMessageJobData = z.infer<typeof nullMessageJobDataSchema>;
 
@@ -213,7 +216,7 @@ const reactionJobDataSchema = z.object({
   type: z.literal(conversationQueueJobEnum.enum.Reaction),
   conversationId: z.string(),
   messageId: z.string(),
-  reactionTimestamp: z.number().optional(),
+  reactionId: z.string().optional(),
   // Note: recipients are baked into the message itself
   revision: z.number().optional(),
 });
@@ -279,6 +282,8 @@ const senderKeyDistributionJobDataSchema = z.object({
   type: z.literal(conversationQueueJobEnum.enum.SenderKeyDistribution),
   conversationId: z.string(),
   groupId: z.string(),
+  distributionId: z.string().optional(),
+  originalTimestamp: z.number().optional(),
 });
 export type SenderKeyDistributionJobData = z.infer<
   typeof senderKeyDistributionJobDataSchema
@@ -347,6 +352,7 @@ export type ConversationQueueJobData = z.infer<
 
 export type ConversationQueueJobBundle = {
   beforeGroupSend?: GroupSendGuard;
+  groupSendApproval?: GroupSendApproval;
   isFinalAttempt: boolean;
   log: LoggerType;
   messaging: MessageSender;
@@ -1010,6 +1016,7 @@ class ConversationJobQueue extends JobQueue<ConversationQueueJobData> {
 
     const jobBundle: ConversationQueueJobBundle = {
       beforeGroupSend: getGroupSendGuard(conversation, data.groupSendApproval),
+      groupSendApproval: data.groupSendApproval,
       messaging: messageSender,
       isFinalAttempt,
       shouldContinue,

@@ -178,6 +178,14 @@ describe('reaction utilities', () => {
         partiallySent,
       ]);
     });
+
+    it('does not remove a newer local reaction with the same timestamp', () => {
+      const old = { ...unsent, localSendId: uuid() };
+      const current = { ...unsent, localSendId: uuid() };
+      assert.deepStrictEqual(markOutgoingReactionFailed([current], old), [
+        current,
+      ]);
+    });
   });
 
   describe('markOutgoingReactionSent', () => {

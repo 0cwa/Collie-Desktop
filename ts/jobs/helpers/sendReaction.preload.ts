@@ -57,7 +57,7 @@ export async function sendReaction(
   }: ConversationQueueJobBundle,
   data: ReactionJobData
 ): Promise<void> {
-  const { messageId, reactionTimestamp, revision } = data;
+  const { messageId, reactionId, revision } = data;
   const ourAci = itemStorage.user.getCheckedAci();
 
   await window.ConversationController.load();
@@ -370,7 +370,7 @@ export async function sendReaction(
       isGroupAdmissionSendError(thrownError) ||
       isGroupAdmissionSendError(originalError)
     ) {
-      if (reactionTimestamp === pendingReaction.timestamp) {
+      if (reactionId && reactionId === pendingReaction.localSendId) {
         markReactionFailed(message, pendingReaction);
       }
       return;

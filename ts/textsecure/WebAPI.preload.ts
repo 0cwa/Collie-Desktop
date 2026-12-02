@@ -530,10 +530,10 @@ async function _promiseAjax<Type extends ResponseType, OutputShape>(
   }
   try {
     response = socketManager
-      ? await socketManager.fetch(url, fetchOptions)
+      ? await socketManager.fetch(url, fetchOptions, options.beforeRequest)
       : await fetch(url, fetchOptions);
   } catch (e) {
-    if (isAbortError(e)) {
+    if (isAbortError(e) || isGroupAdmissionSendError(e)) {
       throw e;
     }
     log.warn(logId, 0, 'Error');

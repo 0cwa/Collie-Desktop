@@ -23,13 +23,18 @@ import {
   UnregisteredUserError,
 } from '../../textsecure/Errors.std.ts';
 import { shouldSendToConversation } from './shouldSendToConversation.preload.ts';
-import { isGroupRepairHeld } from '../../util/groupAdmission.preload.ts';
+import {
+  isGroupAdmissionEnabled,
+  isGroupRepairHeld,
+} from '../../util/groupAdmission.preload.ts';
+import { isGroupSendApprovalCurrent } from '../../util/groupSendAdmission.preload.ts';
 
 // Note: in regular scenarios, sender keys are sent as part of a group send. This job type
 //   is only used in decryption error recovery scenarios.
 export async function sendSenderKeyDistribution(
   conversation: ConversationModel,
   {
+    groupSendApproval,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -70,7 +75,10 @@ export async function sendSenderKeyDistribution(
 
   const { groupId } = data;
   const group = window.ConversationController.get(groupId);
-  const distributionId = group?.get('senderKeyInfo')?.distributionId;
+  const currentDistributionId = group?.get('senderKeyInfo')?.distributionId;
+  const distributionId = isGroupAdmissionEnabled()
+    ? (data.distributionId ?? currentDistributionId)
+    : currentDistributionId;
   const serviceId = conversation.getServiceId();
 
   if (!distributionId) {
@@ -90,7 +98,15 @@ export async function sendSenderKeyDistribution(
   try {
     await conversation.queueJob('sendSenderKeyDistribution', async () => {
       const beforeSend = () => {
-        if (isGroupRepairHeld(groupId, serviceId, timestamp, distributionId)) {
+        if (
+          !isGroupSendApprovalCurrent(groupId, groupSendApproval) ||
+          isGroupRepairHeld(
+            groupId,
+            serviceId,
+            data.originalTimestamp ?? timestamp,
+            distributionId
+          )
+        ) {
           throw new GroupAdmissionSendError();
         }
       };
