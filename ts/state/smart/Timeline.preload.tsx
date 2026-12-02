@@ -1,7 +1,16 @@
 // Copyright 2019 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { memo, useCallback, useRef, useMemo, type JSX } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  useState,
+  type JSX,
+} from 'react';
 import { useSelector } from 'react-redux';
 import { isEqual } from 'lodash';
 
@@ -35,6 +44,11 @@ import { mapItemsIntoCollapseSets } from '../../util/CollapseSet.std.ts';
 import type { CollapseSet } from '../../util/CollapseSet.std.ts';
 import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
 import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
+import { DataReader } from '../../sql/Client.preload.ts';
+import type { ConversationHistoryScrubberMetrics } from '../../components/conversation/ConversationHistoryScrubber.dom.tsx';
+import { createLogger } from '../../logging/log.std.ts';
+
+const log = createLogger('SmartTimeline');
 
 type ExternalProps = {
   id: string;
@@ -96,12 +110,19 @@ export const SmartTimeline = memo(function SmartTimeline({
     setCenterMessage,
     setIsNearBottom,
     targetMessage,
+    scrollToMessage,
   } = useConversationsActions();
   const { maybePeekGroupCall } = useCallingActions();
 
   const getTimestampForMessage = useCallback(
     (messageId: string): undefined | number => {
       return messages[messageId]?.timestamp;
+    },
+    [messages]
+  );
+  const getSentAtForMessage = useCallback(
+    (messageId: string): number | undefined => {
+      return messages[messageId]?.sent_at;
     },
     [messages]
   );
@@ -122,6 +143,7 @@ export const SmartTimeline = memo(function SmartTimeline({
     haveOldest,
     isNearBottom,
     items,
+    messageIds: loadedMessageIds,
     messageChangeCounter,
     messageLoadingState,
     oldestUnseenIndex,
@@ -189,6 +211,72 @@ export const SmartTimeline = memo(function SmartTimeline({
   const isSomeoneTyping = Object.keys(typingContactIdTimestamps).length > 0;
   const targetedMessageId = targetedMessage?.id;
   const isSignalConvo = isSignalConversation(conversation);
+  const selectedConversationIdRef = useRef(selectedConversationId);
+  useLayoutEffect(() => {
+    selectedConversationIdRef.current = selectedConversationId;
+  }, [selectedConversationId]);
+
+  const [loadedHistoryScrubberMetrics, setLoadedHistoryScrubberMetrics] =
+    useState<
+      | {
+          conversationId: string;
+          messageIds: ReadonlyArray<string>;
+          metrics: ConversationHistoryScrubberMetrics | undefined;
+        }
+      | undefined
+    >();
+  useEffect(() => {
+    let isCurrentConversation = true;
+    void (async () => {
+      try {
+        const metrics = await DataReader.getConversationHistoryScrubberMetrics({
+          conversationId: id,
+          includeStoryReplies: conversationType !== 'group',
+        });
+        if (isCurrentConversation) {
+          setLoadedHistoryScrubberMetrics({
+            conversationId: id,
+            messageIds: loadedMessageIds,
+            metrics,
+          });
+        }
+      } catch (error) {
+        log.error(
+          'Failed to load conversation history scrubber metrics',
+          error
+        );
+      }
+    })();
+    return () => {
+      isCurrentConversation = false;
+    };
+  }, [conversationType, id, loadedMessageIds]);
+  const historyScrubberMetrics =
+    loadedHistoryScrubberMetrics?.conversationId === id &&
+    loadedHistoryScrubberMetrics.messageIds === loadedMessageIds
+      ? loadedHistoryScrubberMetrics.metrics
+      : undefined;
+
+  const seekHistoryToSentAt = useCallback(
+    async (sentAt: number) => {
+      if (selectedConversationIdRef.current !== id) {
+        return;
+      }
+      try {
+        const messageId = await DataReader.getMessageIdNearestToSentAt({
+          conversationId: id,
+          includeStoryReplies: conversationType !== 'group',
+          sentAt,
+        });
+        if (messageId && selectedConversationIdRef.current === id) {
+          await scrollToMessage(id, messageId);
+        }
+      } catch (error) {
+        log.error('Failed to seek conversation history', error);
+      }
+    },
+    [conversationType, id, scrollToMessage]
+  );
 
   return (
     <Timeline
@@ -201,6 +289,8 @@ export const SmartTimeline = memo(function SmartTimeline({
       discardMessages={discardMessages}
       getPreferredBadge={getPreferredBadge}
       getTimestampForMessage={getTimestampForMessage}
+      getSentAtForMessage={getSentAtForMessage}
+      historyScrubberMetrics={historyScrubberMetrics}
       hasContactSpoofingReview={hasContactSpoofingReview}
       haveNewest={haveNewest}
       haveOldest={haveOldest}
@@ -237,6 +327,7 @@ export const SmartTimeline = memo(function SmartTimeline({
       scrollToOldestUnreadMention={scrollToOldestUnreadMention}
       setCenterMessage={setCenterMessage}
       setIsNearBottom={setIsNearBottom}
+      seekHistoryToSentAt={seekHistoryToSentAt}
       targetedMessageId={targetedMessageId}
       targetMessage={targetMessage}
       theme={theme}
