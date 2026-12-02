@@ -21,6 +21,7 @@ import {
   UnregisteredUserError,
 } from '../../textsecure/Errors.std.ts';
 import { shouldSendToConversation } from './shouldSendToConversation.preload.ts';
+import { isGroupRepairHeld } from '../../util/groupAdmission.preload.ts';
 
 // Note: in regular scenarios, sender keys are sent as part of a group send. This job type
 //   is only used in decryption error recovery scenarios.
@@ -86,9 +87,15 @@ export async function sendSenderKeyDistribution(
 
   try {
     await conversation.queueJob('sendSenderKeyDistribution', async () => {
+      if (isGroupRepairHeld(groupId, serviceId, timestamp, distributionId)) {
+        return;
+      }
       const sendOptions = await getSendOptions(conversation.attributes, {
         groupId,
       });
+      if (isGroupRepairHeld(groupId, serviceId, timestamp, distributionId)) {
+        return;
+      }
       await handleMessageSend(
         messaging.sendSenderKeyDistributionMessage(
           {

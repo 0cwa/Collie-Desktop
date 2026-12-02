@@ -126,6 +126,7 @@ import { challengeHandler } from '../services/challengeHandler.preload.ts';
 import { sendUsernameChangeSyncMessage } from '../services/username.preload.ts';
 import { getSendOptions } from '../util/getSendOptions.preload.ts';
 import type { IsConversationAcceptedOptionsType } from '../util/isConversationAccepted.preload.ts';
+import { isGroupAdmissionHeld } from '../util/groupAdmission.preload.ts';
 import {
   isConversationAccepted,
   isTrustedContact,
@@ -2761,6 +2762,9 @@ export class ConversationModel {
 
       if (response === messageRequestEnum.ACCEPT) {
         this.unblock({ viaStorageServiceSync });
+        if (isGroupAdmissionHeld(this.attributes)) {
+          return;
+        }
         if (!viaStorageServiceSync) {
           await this.restoreContact({ shouldSave: false });
         }
