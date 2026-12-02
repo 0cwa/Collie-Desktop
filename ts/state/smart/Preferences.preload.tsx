@@ -8,6 +8,8 @@ import { v4 as generateGuid } from 'uuid';
 import type { AudioDeviceList } from '@signalapp/ringrtc';
 import type { MutableRefObject, JSX } from 'react';
 
+import type { AppearancePalette } from '../../util/appearancePalette.std.ts';
+import { applyAppearancePalette } from '../../windows/applyAppearancePalette.dom.ts';
 import { useItemsActions } from '../ducks/items.preload.ts';
 import { useChatColorsActions } from '../ducks/chatColors.preload.ts';
 import { useAccountActions } from '../ducks/account.preload.ts';
@@ -452,6 +454,8 @@ export function SmartPreferences(): JSX.Element | null {
   const [hasSpellCheck, setSpellCheck] = useState<boolean>();
   const [themeSetting, setThemeSetting] = useState<ThemeType>();
   const [pureBlack, setPureBlack] = useState<boolean>();
+  const [appearancePalette, setAppearancePalette] =
+    useState<AppearancePalette>();
 
   useEffect(() => {
     let canceled = false;
@@ -504,6 +508,13 @@ export function SmartPreferences(): JSX.Element | null {
       }
     };
     drop(loadPureBlack());
+    const loadAppearancePalette = async () => {
+      const value = await window.Events.getAppearancePalette();
+      if (!canceled) {
+        setAppearancePalette(value);
+      }
+    };
+    drop(loadAppearancePalette());
 
     return () => {
       canceled = true;
@@ -539,6 +550,11 @@ export function SmartPreferences(): JSX.Element | null {
   const onContentProtectionChange = async (value: boolean) => {
     setContentProtection(value);
     await window.Events.setContentProtection(value);
+  };
+  const onAppearancePaletteChange = async (value: AppearancePalette) => {
+    await window.Events.setAppearancePalette(value);
+    applyAppearancePalette(value);
+    setAppearancePalette(value);
   };
   const onPureBlackChange = (value: boolean) => {
     setPureBlack(value);
@@ -1249,6 +1265,8 @@ export function SmartPreferences(): JSX.Element | null {
         onTextFormattingChange={onTextFormattingChange}
         onComposerTextSizeChange={onComposerTextSizeChange}
         onThemeChange={onThemeChange}
+        appearancePalette={appearancePalette}
+        onAppearancePaletteChange={onAppearancePaletteChange}
         onPureBlackChange={onPureBlackChange}
         pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}

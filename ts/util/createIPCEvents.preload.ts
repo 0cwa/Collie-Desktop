@@ -5,6 +5,10 @@ import { ipcRenderer } from 'electron';
 import type { SystemPreferences } from 'electron';
 import lodash from 'lodash';
 
+import {
+  type AppearancePalette,
+  getAppearancePalette,
+} from './appearancePalette.std.ts';
 import type { ZoomFactorType } from '../types/StorageKeys.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import * as Stickers from '../types/Stickers.preload.ts';
@@ -98,6 +102,7 @@ type ValuesWithGetters = Omit<
   | 'systemTraySetting'
   | 'themeSetting'
   | 'pureBlack'
+  | 'appearancePalette'
   | 'zoomFactor'
 >;
 
@@ -134,6 +139,7 @@ export type IPCEventsGettersType = {
   getSystemTraySetting: () => Promise<SystemTraySetting>;
   getThemeSetting: () => Promise<ThemeType>;
   getPureBlack: () => Promise<boolean>;
+  getAppearancePalette: () => Promise<AppearancePalette>;
   getZoomFactor: () => Promise<ZoomFactorType>;
   // Events
   onZoomFactorChange: (callback: ZoomFactorChangeCallback) => void;
@@ -251,6 +257,14 @@ export function createIPCEvents(
     },
     setPureBlack: async (value: boolean) => {
       await setEphemeralSetting('pureBlack', value);
+    },
+    getAppearancePalette: async () => {
+      return getAppearancePalette(
+        await getEphemeralSetting('appearancePalette')
+      );
+    },
+    setAppearancePalette: async (value: AppearancePalette) => {
+      await setEphemeralSetting('appearancePalette', value);
     },
     getThemeSetting: async () => {
       return (await getEphemeralSetting('themeSetting')) ?? 'system';

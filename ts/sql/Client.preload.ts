@@ -623,12 +623,22 @@ async function searchMessages({
   contactServiceIdsMatchingQuery,
   conversationId,
   filterByUnread,
+  receivedAtStart,
+  receivedAtEnd,
+  authorServiceId,
+  authorPhone,
+  authorIsSelf,
 }: {
   query: string;
   options?: { limit?: number };
   contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
   conversationId?: string;
   filterByUnread: boolean;
+  receivedAtStart?: number;
+  receivedAtEnd?: number;
+  authorServiceId?: ServiceIdString;
+  authorPhone?: string;
+  authorIsSelf?: boolean;
 }): Promise<Array<ClientSearchResultMessageType>> {
   const messages = await readableChannel.searchMessages({
     query,
@@ -636,6 +646,11 @@ async function searchMessages({
     options,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   });
 
   return handleSearchMessageJSON(messages);

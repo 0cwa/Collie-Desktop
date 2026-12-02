@@ -1303,6 +1303,26 @@
     "messageformat": "Filter by unread",
     "description": "Shown when you hover over the filter by unread button"
   },
+  "icu:searchDateFrom": {
+    "messageformat": "From",
+    "description": "Start date filter for message search"
+  },
+  "icu:searchDateThrough": {
+    "messageformat": "Through",
+    "description": "Inclusive end date filter for message search"
+  },
+  "icu:searchAuthor": {
+    "messageformat": "From author",
+    "description": "Author filter for message search"
+  },
+  "icu:searchAnyAuthor": {
+    "messageformat": "Anyone",
+    "description": "No author filter in message search"
+  },
+  "icu:searchClearFilters": {
+    "messageformat": "Clear filters",
+    "description": "Clear date and author filters in message search"
+  },
   "icu:clearFilterButton": {
     "messageformat": "Clear filter",
     "description": "Action button for clearing a filter"
@@ -2269,6 +2289,14 @@
   "icu:Preferences--phone-number": {
     "messageformat": "Phone Number",
     "description": "The label in settings panel shown for the phone number associated with user's account"
+  },
+  "icu:Preferences--show-phone-number": {
+    "messageformat": "Show phone number",
+    "description": "Button in settings to reveal the user's masked phone number"
+  },
+  "icu:Preferences--hide-phone-number": {
+    "messageformat": "Hide phone number",
+    "description": "Button in settings to mask the user's revealed phone number"
   },
   "icu:Preferences--device-name": {
     "messageformat": "Device Name",
@@ -3375,6 +3403,58 @@
   "icu:themeDark": {
     "messageformat": "Dark",
     "description": "Label text for dark theme"
+  },
+  "icu:Preferences--appearancePalette": {
+    "messageformat": "Color palette",
+    "description": "Label for the setting that changes the app’s appearance colors, separate from chat bubble colors"
+  },
+  "icu:Preferences--customAppearanceColorOption": {
+    "messageformat": "Custom",
+    "description": "Choice in the color palette menu for picking a custom application color"
+  },
+  "icu:Preferences--customAppearanceColor": {
+    "messageformat": "Custom appearance color",
+    "description": "Title of the dialog for picking the application’s custom color"
+  },
+  "icu:Preferences--editCustomAppearanceColor": {
+    "messageformat": "Edit custom color",
+    "description": "Button to reopen the active custom appearance color"
+  },
+  "icu:Preferences--customAppearanceColorDescription": {
+    "messageformat": "Save to apply this color across the app.",
+    "description": "Description of the custom appearance color dialog"
+  },
+  "icu:Preferences--customAppearanceColorPicker": {
+    "messageformat": "Color picker",
+    "description": "Accessible label for the native color picker"
+  },
+  "icu:Preferences--customAppearanceColorHex": {
+    "messageformat": "Hex color",
+    "description": "Label for the custom appearance color’s text field"
+  },
+  "icu:Preferences--customAppearanceColorHexHint": {
+    "messageformat": "Enter six hexadecimal digits, such as #485D92.",
+    "description": "Input format hint for an RGB hex color. Keep the example a six-digit RGB hex color."
+  },
+  "icu:appearancePaletteCollie": {
+    "messageformat": "Collie",
+    "description": "The default appearance color palette. Collie is the product name."
+  },
+  "icu:appearancePaletteBlue": {
+    "messageformat": "Blue",
+    "description": "The name of a built-in appearance color palette"
+  },
+  "icu:appearancePaletteTeal": {
+    "messageformat": "Teal",
+    "description": "The name of a built-in appearance color palette"
+  },
+  "icu:appearancePalettePlum": {
+    "messageformat": "Plum",
+    "description": "The name of a built-in purple appearance color palette"
+  },
+  "icu:appearancePaletteSlate": {
+    "messageformat": "Slate",
+    "description": "The name of a built-in blue-gray appearance color palette"
   },
   "icu:themePureBlack": {
     "messageformat": "Pure black",
@@ -4757,6 +4837,18 @@
   "icu:Reactions--remove": {
     "messageformat": "Remove reaction",
     "description": "Shown when you want to remove a reaction you've made"
+  },
+  "icu:Reactions--react-with": {
+    "messageformat": "React with {emoji}",
+    "description": "Accessible label for adding a reaction. The emoji placeholder is the reaction emoji."
+  },
+  "icu:Reactions--remove-emoji": {
+    "messageformat": "Remove {emoji} reaction",
+    "description": "Accessible label for removing your reaction. The emoji placeholder is the reaction emoji."
+  },
+  "icu:Reactions--more-reactions": {
+    "messageformat": "More reactions",
+    "description": "Accessible label for opening the full emoji picker from the reaction bar"
   },
   "icu:Reactions--error": {
     "messageformat": "Failed to send reaction. Please try again.",
