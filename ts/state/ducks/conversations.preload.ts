@@ -1216,9 +1216,12 @@ export const actions = {
   messagesReset,
   myProfileChanged,
   onArchive,
+  archiveConversations,
   onMarkUnread,
   onMoveToInbox,
+  moveConversationsToInbox,
   onUndoArchive,
+  undoArchiveConversations,
   onPinnedMessagesChanged,
   onPinnedMessageAdd,
   onPinnedMessageRemove,
@@ -1331,6 +1334,38 @@ function onArchive(
     });
   };
 }
+function archiveConversations(
+  conversationIds: ReadonlyArray<string>
+): SyncStateThunk<ConversationUnloadedActionType | ShowToastActionType> {
+  return dispatch => {
+    const archived: Array<{ conversationId: string; wasPinned: boolean }> = [];
+    for (const conversationId of new Set(conversationIds)) {
+      const conversation = window.ConversationController.get(conversationId);
+      if (!conversation || conversation.attributes.isArchived) {
+        continue;
+      }
+      const wasPinned = conversation.attributes.isPinned ?? false;
+      conversation.setArchived(true);
+      archived.push({ conversationId, wasPinned });
+      void dispatch(onConversationClosed(conversationId, 'archive'));
+    }
+    if (archived.length > 0) {
+      const firstArchived = archived[0];
+      strictAssert(firstArchived, 'Expected one archived conversation');
+      dispatch({
+        type: SHOW_TOAST,
+        payload: {
+          toastType: ToastType.ConversationArchived,
+          parameters: {
+            conversationId: firstArchived.conversationId,
+            wasPinned: firstArchived.wasPinned,
+            archived,
+          },
+        },
+      });
+    }
+  };
+}
 function onUndoArchive(
   conversationId: string,
   options: { wasPinned?: boolean } = {}
@@ -1350,6 +1385,44 @@ function onUndoArchive(
         conversationId,
       })
     );
+  };
+}
+function undoArchiveConversations(
+  archived: ReadonlyArray<{ conversationId: string; wasPinned: boolean }>
+): SyncStateThunk<NoopActionType> {
+  return dispatch => {
+    for (const { conversationId, wasPinned } of archived) {
+      const conversation = window.ConversationController.get(conversationId);
+      if (!conversation || !conversation.attributes.isArchived) {
+        continue;
+      }
+      conversation.setArchived(false);
+      if (wasPinned) {
+        conversation.pin();
+      }
+    }
+    dispatch(noopAction('undoArchiveConversations'));
+  };
+}
+function moveConversationsToInbox(
+  conversationIds: ReadonlyArray<string>
+): SyncStateThunk<ShowToastActionType> {
+  return dispatch => {
+    let movedAny = false;
+    for (const conversationId of new Set(conversationIds)) {
+      const conversation = window.ConversationController.get(conversationId);
+      if (!conversation || !conversation.attributes.isArchived) {
+        continue;
+      }
+      conversation.setArchived(false);
+      movedAny = true;
+    }
+    if (movedAny) {
+      dispatch({
+        type: SHOW_TOAST,
+        payload: { toastType: ToastType.ConversationUnarchived },
+      });
+    }
   };
 }
 

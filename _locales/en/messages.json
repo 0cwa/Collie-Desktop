@@ -623,6 +623,10 @@
     "messageformat": "Archive",
     "description": "Shown in menu for conversation, and moves conversation out of main conversation list"
   },
+  "icu:conversationsArchived": {
+    "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
+    "description": "Shown after archiving multiple conversations"
+  },
   "icu:markUnread": {
     "messageformat": "Mark as unread",
     "description": "Shown in menu for conversation, and marks conversation as unread"
@@ -702,6 +706,22 @@
   "icu:moveConversationToInbox": {
     "messageformat": "Unarchive",
     "description": "Undoes Archive Conversation action, and moves archived conversation back to the main conversation list"
+  },
+  "icu:selectConversations": {
+    "messageformat": "Select chats",
+    "description": "Button that enters conversation selection mode"
+  },
+  "icu:bulkConversationSelectionCount": {
+    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}{hidden, plural, =0 {} other {; # hidden by filters}}",
+    "description": "Shows how many chats are selected for a bulk action and how many are hidden by filters"
+  },
+  "icu:selectConversation": {
+    "messageformat": "Select conversation {name}",
+    "description": "Accessible label for an unchecked conversation in bulk selection mode"
+  },
+  "icu:deselectConversation": {
+    "messageformat": "Deselect conversation {name}",
+    "description": "Accessible label for a checked conversation in bulk selection mode"
   },
   "icu:pinConversation": {
     "messageformat": "Pin chat",

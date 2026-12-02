@@ -3,7 +3,7 @@
 
 import { assert } from 'chai';
 
-import type { PrimaryDevice } from '@signalapp/mock-server';
+import type { Group, PrimaryDevice } from '@signalapp/mock-server';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App, Bootstrap } from './fixtures.node.ts';
 import { initStorage, debug } from './fixtures.node.ts';
@@ -13,9 +13,10 @@ describe('storage service', function (this: Mocha.Suite) {
 
   let bootstrap: Bootstrap;
   let app: App;
+  let group: Group;
 
   beforeEach(async () => {
-    ({ bootstrap, app } = await initStorage());
+    ({ bootstrap, app, group } = await initStorage());
   });
 
   afterEach(async function (this: Mocha.Context) {
@@ -116,5 +117,190 @@ describe('storage service', function (this: Mocha.Suite) {
         },
       });
     }
+  });
+
+  it('should bulk archive and return selected conversations with keyboard controls', async () => {
+    const { phone, contacts } = bootstrap;
+    const [firstContact, unaffectedContact] = contacts as [
+      PrimaryDevice,
+      PrimaryDevice,
+    ];
+    const window = await app.getWindow();
+    const leftPane = window.locator('#LeftPane');
+    const firstRow = leftPane.locator(
+      `[data-testid="${firstContact.device.aci}"]`
+    );
+    const groupRow = leftPane.locator(`[data-testid="${group.id}"]`);
+
+    const stateBefore = await phone.expectStorageState('before bulk archive');
+    const seededState = await phone.setStorageState(
+      stateBefore.updateContact(unaffectedContact, { archived: false })
+    );
+    await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
+    await app.waitForManifestVersion(seededState.version);
+    await unaffectedContact.sendText(bootstrap.desktop, 'unaffected contact', {
+      timestamp: bootstrap.getTimestamp(),
+      sealed: true,
+    });
+
+    await firstRow.waitFor();
+    await groupRow.waitFor();
+    await leftPane
+      .locator(`[data-testid="${unaffectedContact.device.aci}"]`)
+      .waitFor();
+    const selectButton = leftPane.getByRole('button', {
+      name: 'Select chats',
+      exact: true,
+    });
+    await selectButton.focus();
+    await selectButton.press('Enter');
+
+    const checkbox = firstRow.locator('input[type="checkbox"]');
+    await checkbox.waitFor();
+    await checkbox.focus();
+    await checkbox.press('Space');
+    assert.isTrue(await checkbox.isChecked());
+    const groupCheckbox = groupRow.locator('input[type="checkbox"]');
+    await groupCheckbox.focus();
+    await groupCheckbox.press('Space');
+    assert.isTrue(await groupCheckbox.isChecked());
+
+    // Unpinning the group moves it below the still-pinned contact.
+    // The selection remains attached to its conversation ID.
+    const rowOrderBefore = await leftPane
+      .locator('.module-conversation-list__item--contact-or-conversation')
+      .evaluateAll(rows => rows.map(row => row.getAttribute('data-testid')));
+    const beforeReorder = await phone.expectStorageState('before reorder');
+    const reordered = await phone.setStorageState(
+      beforeReorder
+        .updateContact(firstContact, { archived: false })
+        .unpinGroup(group)
+    );
+    await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
+    await app.waitForManifestVersion(reordered.version);
+    await leftPane.getByText('2 chats selected', { exact: true }).waitFor();
+    assert.isTrue(await checkbox.isChecked());
+    assert.isTrue(await groupCheckbox.isChecked());
+    const rowOrderAfter = await leftPane
+      .locator('.module-conversation-list__item--contact-or-conversation')
+      .evaluateAll(rows => rows.map(row => row.getAttribute('data-testid')));
+    assert.notDeepEqual(rowOrderAfter, rowOrderBefore);
+
+    const archiveButton = leftPane.getByRole('button', {
+      name: 'Archive',
+      exact: true,
+    });
+    await archiveButton.focus();
+    await archiveButton.press('Enter');
+    const archivedState = await phone.waitForStorageState({
+      after: reordered,
+      predicate: state =>
+        state.getContact(firstContact)?.archived === true &&
+        state.getGroup(group)?.archived === true,
+    });
+    const undoButton = window.getByRole('button', {
+      name: 'Undo',
+      exact: true,
+    });
+    await undoButton.focus();
+    await undoButton.press('Enter');
+    const restored = await phone.waitForStorageState({
+      after: archivedState,
+      predicate: state =>
+        state.getContact(firstContact)?.archived === false &&
+        state.getGroup(group)?.archived === false,
+    });
+    assert.isFalse(restored.getContact(firstContact)?.archived);
+    assert.isFalse(restored.isGroupPinned(group));
+    assert.isTrue(restored.isPinned(firstContact));
+
+    // Archive the same two IDs again, then return them through Archived.
+    await firstRow.waitFor();
+    await selectButton.waitFor();
+    await selectButton.focus();
+    await selectButton.press('Enter');
+    const restoredCheckbox = firstRow.locator('input[type="checkbox"]');
+    await restoredCheckbox.focus();
+    await restoredCheckbox.press('Space');
+    const restoredGroupCheckbox = groupRow.locator('input[type="checkbox"]');
+    await restoredGroupCheckbox.focus();
+    await restoredGroupCheckbox.press('Space');
+    const archiveAgainButton = leftPane.getByRole('button', {
+      name: 'Archive',
+      exact: true,
+    });
+    await archiveAgainButton.focus();
+    await archiveAgainButton.press('Enter');
+    const archivedAgain = await phone.waitForStorageState({
+      after: restored,
+      predicate: state =>
+        state.getContact(firstContact)?.archived === true &&
+        state.getGroup(group)?.archived === true,
+    });
+    await firstRow.waitFor({ state: 'hidden' });
+    await groupRow.waitFor({ state: 'hidden' });
+
+    await leftPane
+      .locator('button.module-conversation-list__item--archive-button')
+      .click();
+    const archivedRow = leftPane.locator(
+      `[data-testid="${firstContact.device.aci}"]`
+    );
+    const archivedGroupRow = leftPane.locator(`[data-testid="${group.id}"]`);
+    await archivedRow.waitFor();
+    await archivedGroupRow.waitFor();
+    const archiveSelectButton = leftPane.getByRole('button', {
+      name: 'Select chats',
+      exact: true,
+    });
+    await archiveSelectButton.focus();
+    await archiveSelectButton.press('Enter');
+    const archivedCheckbox = archivedRow.locator('input[type="checkbox"]');
+    await archivedCheckbox.focus();
+    await archivedCheckbox.press('Space');
+    const archivedGroupCheckbox = archivedGroupRow.locator(
+      'input[type="checkbox"]'
+    );
+    await archivedGroupCheckbox.focus();
+    await archivedGroupCheckbox.press('Space');
+    const moveToInboxButton = leftPane.getByRole('button', {
+      name: 'Unarchive',
+      exact: true,
+    });
+    await moveToInboxButton.focus();
+    await moveToInboxButton.press('Enter');
+    const finalState = await phone.waitForStorageState({
+      after: archivedAgain,
+      predicate: state =>
+        state.getContact(firstContact)?.archived === false &&
+        state.getGroup(group)?.archived === false,
+    });
+    assert.isFalse(finalState.getGroup(group)?.archived);
+    assert.isFalse(finalState.getContact(unaffectedContact)?.archived);
+    await leftPane
+      .getByRole('button', { name: 'Select chats', exact: true })
+      .waitFor();
+
+    await leftPane.getByRole('button', { name: 'Back to inbox' }).click();
+    await firstRow.waitFor();
+    // Escape exits selection mode and returns focus to the entry control.
+    await leftPane
+      .getByRole('button', { name: 'Select chats', exact: true })
+      .focus();
+    await leftPane
+      .getByRole('button', { name: 'Select chats', exact: true })
+      .press('Enter');
+    const finalCheckbox = firstRow.locator('input[type="checkbox"]');
+    await finalCheckbox.waitFor();
+    await finalCheckbox.focus();
+    await finalCheckbox.press('Escape');
+    await leftPane
+      .getByRole('button', { name: 'Select chats', exact: true })
+      .waitFor();
+    assert.isTrue(
+      await leftPane
+        .getByRole('button', { name: 'Select chats', exact: true })
+        .evaluate(element => element === element.ownerDocument.activeElement)
+    );
   });
 });

@@ -57,6 +57,7 @@ export type PropsData = Pick<
 
 type PropsHousekeeping = {
   buttonAriaLabel?: string;
+  bulkSelection?: { checked: boolean; onToggle: () => void };
   i18n: LocalizerType;
   onClick: (id: string) => void;
   onMouseDown: (id: string) => void;
@@ -75,6 +76,7 @@ export const ConversationListItem: FunctionComponent<Props> = memo(
     avatarUrl,
     badge,
     buttonAriaLabel,
+    bulkSelection,
     color,
     draftPreview,
     draftTimestamp,
@@ -241,6 +243,8 @@ export const ConversationListItem: FunctionComponent<Props> = memo(
         avatarUrl={avatarUrl}
         badge={badge}
         buttonAriaLabel={buttonAriaLabel}
+        checked={bulkSelection?.checked}
+        onBulkSelect={bulkSelection?.onToggle}
         color={color}
         conversationType={type}
         groupId={groupId}

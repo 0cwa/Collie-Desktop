@@ -348,6 +348,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
 
   const {
     blockConversation,
+    archiveConversations,
     clearGroupCreationError,
     closeMaximumGroupSizeModal,
     closeRecommendedGroupSizeModal,
@@ -368,6 +369,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
     showFindByPhoneNumber,
     showFindByUsername,
     showInbox,
+    moveConversationsToInbox,
     startComposing,
     startSettingGroupMetadata,
     toggleComposeEditingAvatar,
@@ -443,6 +445,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
     <LeftPane
       backupMediaDownloadProgress={backupMediaDownloadProgress}
       blockConversation={blockConversation}
+      archiveConversations={archiveConversations}
       cancelBackupMediaDownload={cancelBackupMediaDownload}
       challengeStatus={challengeStatus}
       changeLocation={changeLocation}
@@ -522,6 +525,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       showFindByPhoneNumber={showFindByPhoneNumber}
       showFindByUsername={showFindByUsername}
       showInbox={showInbox}
+      moveConversationsToInbox={moveConversationsToInbox}
       showUserNotFoundModal={showUserNotFoundModal}
       startComposing={startComposing}
       startSearch={startSearch}
