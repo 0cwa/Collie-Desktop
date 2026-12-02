@@ -68,6 +68,8 @@ describe('System chat color', function (this: Mocha.Suite) {
     const simulatedAccent = 'rgb(33, 53, 71)';
     await window.evaluate(
       ([property, color]) => {
+        // This callback runs in the renderer.
+        // oxlint-disable-next-line no-undef
         document.documentElement.style.setProperty(property, color);
       },
       [SYSTEM_CHAT_COLOR_PROPERTY, simulatedAccent] as const
