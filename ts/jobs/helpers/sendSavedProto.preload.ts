@@ -155,16 +155,14 @@ export async function sendSavedProto(
         messaging.sendMessageProtoAndWait({
           contentHint,
           groupId,
-          options: isReceipt
-            ? {
-                ...sendOptions,
-                beforeSend() {
-                  if (!canReplay()) {
-                    throw new GroupAdmissionSendError();
-                  }
-                },
+          options: {
+            ...sendOptions,
+            beforeSend() {
+              if (!canReplay()) {
+                throw new GroupAdmissionSendError();
               }
-            : sendOptions,
+            },
+          },
           proto,
           recipients: [serviceId],
           timestamp: originalTimestamp,

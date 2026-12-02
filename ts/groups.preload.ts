@@ -3153,6 +3153,7 @@ export async function maybeUpdateGroup(
   const logId = `maybeUpdateGroup/${conversation.idForLogging()}`;
   const startingAdmission = beginGroupAdmissionUpdate(conversation.attributes);
   if (isGroupAdmissionHeld(conversation.attributes)) {
+    conversation.cancelPendingTyping();
     try {
       calling.disconnectHeldGroupCall(conversation.id);
     } catch (error) {

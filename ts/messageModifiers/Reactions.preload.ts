@@ -619,6 +619,7 @@ export async function handleReaction(
         type: conversationQueueJobEnum.enum.Reaction,
         conversationId: conversation.id,
         messageId: message.id,
+        reactionTimestamp: reaction.timestamp,
         revision: conversation.get('revision'),
         groupSendApproval,
       };

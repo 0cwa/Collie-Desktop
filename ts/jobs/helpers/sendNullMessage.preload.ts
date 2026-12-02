@@ -46,6 +46,7 @@ async function clearResetsTracking(idForTracking: string | undefined) {
 export async function sendNullMessage(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -74,6 +75,7 @@ export async function sendNullMessage(
   //   Any needed blocking should still apply once the decryption error is fixed.
 
   try {
+    beforeGroupSend?.();
     const proto = MessageSender.getNullMessage();
     if (isDirectConversation(conversation.attributes)) {
       if (isConversationUnregistered(conversation.attributes)) {
@@ -120,7 +122,10 @@ export async function sendNullMessage(
       await conversation.queueJob(
         'conversationQueue/sendNullMessage/group',
         async abortSignal => {
-          const sendOptions = await getSendOptions(conversation.attributes);
+          const sendOptions = await getSendOptions(conversation.attributes, {
+            beforeSend:
+              beforeGroupSend && (() => beforeGroupSend(groupV2Info.members)),
+          });
           return sendToGroup({
             abortSignal,
             contentHint: ContentHint.Resendable,

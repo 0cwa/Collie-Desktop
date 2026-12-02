@@ -16,6 +16,7 @@ import * as sinon from 'sinon';
 import { toBase64 } from '../../Bytes.std.ts';
 import { conversationQueueJobDataSchema } from '../../jobs/conversationJobQueue.preload.ts';
 import { sendNormalMessage } from '../../jobs/helpers/sendNormalMessage.preload.ts';
+import { sendNullMessage } from '../../jobs/helpers/sendNullMessage.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { SendStatus } from '../../messages/MessageSendState.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
@@ -174,6 +175,41 @@ describe('Group V2 admission outbound', () => {
         ?.status,
       SendStatus.Failed
     );
+  });
+
+  it('refuses held group control jobs and invalidates their typing token', async () => {
+    sandbox
+      .stub(itemStorage, 'get')
+      .callThrough()
+      .withArgs('typingIndicators', false)
+      .returns(true);
+    await admit('first-grant');
+    const firstTypingToken = group.getTypingSendToken();
+    assert.isDefined(firstTypingToken);
+
+    await setAdmission({ kind: 'held' });
+    assert.isUndefined(group.getTypingSendToken());
+    const queueJob = sandbox.stub(group, 'queueJob');
+    const timestamp = Date.now();
+    await assert.isRejected(
+      sendNullMessage(
+        group,
+        {
+          beforeGroupSend: getGroupSendGuard(group, 'first-grant'),
+          isFinalAttempt: false,
+          log,
+          messaging: sandbox.createStubInstance(MessageSender),
+          shouldContinue: true,
+          timeRemaining: 1000,
+          timestamp,
+        },
+        { type: 'NullMessage', conversationId: groupConversationId }
+      ),
+      GroupAdmissionSendError
+    );
+    sinon.assert.notCalled(queueJob);
+    await admit('second-grant');
+    assert.notEqual(group.getTypingSendToken(), firstTypingToken);
   });
 
   it('rechecks after acquiring the authenticated upload-form transport', async () => {

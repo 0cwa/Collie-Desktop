@@ -71,6 +71,7 @@ function canAllErrorsBeIgnored(
 export async function sendProfileKey(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -85,6 +86,7 @@ export async function sendProfileKey(
     return;
   }
 
+  beforeGroupSend?.();
   if (data?.isOneTimeSend) {
     log.info('isOneTimeSend=true; ignoring conversation state');
   } else if (
@@ -180,7 +182,10 @@ export async function sendProfileKey(
         groupV2Info.revision = revision;
       }
 
-      const sendOptions = await getSendOptions(conversation.attributes);
+      const sendOptions = await getSendOptions(conversation.attributes, {
+        beforeSend:
+          beforeGroupSend && (() => beforeGroupSend(groupV2Info.members)),
+      });
       return sendToGroup({
         contentHint,
         groupSendOptions: {
