@@ -889,7 +889,9 @@ export const CompositionArea = memo(function CompositionArea({
     </>
   ) : null;
 
-  const isRecording = recordingState === RecordingState.Recording;
+  const isRecording =
+    recordingState === RecordingState.Recording ||
+    recordingState === RecordingState.Paused;
   const actionSlotClassName = tw(
     'flex size-8 shrink-0 items-center justify-center'
   );

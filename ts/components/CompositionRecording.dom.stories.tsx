@@ -54,6 +54,9 @@ export function Default(): JSX.Element {
           i18n={i18n}
           onCancel={handleCancel}
           onSend={handleSend}
+          onPause={action('pause')}
+          onResume={action('resume')}
+          isPaused={false}
           errorRecording={_ => action('error')()}
           saveDraftRecordingIfNeeded={action('saveDraftRecordingIfNeeded')}
           showToast={action('showToast')}
@@ -71,6 +74,9 @@ export function Visible(): JSX.Element {
       i18n={i18n}
       onCancel={action('cancel')}
       onSend={action('send')}
+      onPause={action('pause')}
+      onResume={action('resume')}
+      isPaused={false}
       errorRecording={_ => action('error')()}
       saveDraftRecordingIfNeeded={action('saveDraftRecordingIfNeeded')}
       showToast={action('showToast')}

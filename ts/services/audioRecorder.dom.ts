@@ -33,6 +33,12 @@ type State = Readonly<
   | {
       type: 'running';
       source: MediaStreamAudioSourceNode;
+      stream: MediaStream;
+      promise: Promise<ResultType>;
+      worklet: AudioWorkletNode;
+    }
+  | {
+      type: 'paused';
       promise: Promise<ResultType>;
       worklet: AudioWorkletNode;
     }
@@ -123,6 +129,7 @@ export class AudioRecorder {
     this.#state = {
       type: 'running',
       source,
+      stream,
       promise,
       worklet,
     };
@@ -131,18 +138,62 @@ export class AudioRecorder {
   }
 
   async stop(): Promise<ResultType | undefined> {
-    if (this.#state.type !== 'running') {
+    if (this.#state.type !== 'running' && this.#state.type !== 'paused') {
       return undefined;
     }
 
-    this.#state.worklet.port.postMessage({
-      type: 'stop',
+    const { promise, worklet } = this.#state;
+    const currentState = this.#state;
+    this.#state = { type: 'idle' };
+    worklet.port.postMessage({ type: 'stop' });
+
+    if (currentState.type === 'running') {
+      this.#stopStream(currentState.source, currentState.stream);
+    }
+
+    return promise;
+  }
+
+  pause(): void {
+    if (this.#state.type !== 'running') {
+      return;
+    }
+    const { source, stream, promise, worklet } = this.#state;
+    worklet.port.postMessage({ type: 'pause' });
+    this.#stopStream(source, stream);
+    this.#state = { type: 'paused', promise, worklet };
+  }
+
+  async resume(): Promise<boolean> {
+    if (this.#state.type !== 'paused') {
+      return false;
+    }
+    const { promise, worklet } = this.#state;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: { ideal: 1 } },
     });
+    if (this.#state.type !== 'paused' || this.#state.worklet !== worklet) {
+      stream.getTracks().forEach(track => track.stop());
+      return false;
+    }
+    const context = await contextPromise;
+    if (context == null) {
+      stream.getTracks().forEach(track => track.stop());
+      throw new Error('Audio context was not initialized');
+    }
+    if (this.#state.type !== 'paused' || this.#state.worklet !== worklet) {
+      stream.getTracks().forEach(track => track.stop());
+      return false;
+    }
+    const source = context.createMediaStreamSource(stream);
+    source.connect(worklet);
+    worklet.port.postMessage({ type: 'resume' });
+    this.#state = { type: 'running', source, stream, promise, worklet };
+    return true;
+  }
 
-    // This terminates microphone access
-    this.#state.source.mediaStream.getTracks().forEach(track => track.stop());
-    this.#state.source.disconnect();
-
-    return this.#state.promise;
+  #stopStream(source: MediaStreamAudioSourceNode, stream: MediaStream): void {
+    stream.getTracks().forEach(track => track.stop());
+    source.disconnect();
   }
 }
