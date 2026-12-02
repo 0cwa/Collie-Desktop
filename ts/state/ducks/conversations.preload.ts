@@ -4500,13 +4500,18 @@ export function scrollToMessage(
       return;
     }
 
-    if (!signal?.aborted) {
-      drop(
-        conversation.loadAndScroll(messageId, {
-          shouldHighlight: true,
-          signal,
-        })
-      );
+    if (signal?.aborted) {
+      return;
+    }
+
+    const load = conversation.loadAndScroll(messageId, {
+      shouldHighlight: true,
+      signal,
+    });
+    if (signal) {
+      await load;
+    } else {
+      drop(load);
     }
   };
 }
