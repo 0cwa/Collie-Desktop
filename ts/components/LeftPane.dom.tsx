@@ -190,6 +190,8 @@ export type PropsType = {
   toggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   updateSearchTerm: (query: string) => void;
   updateFilterByUnread: (filterByUnread: boolean) => void;
+  archiveConversations: (conversationIds: ReadonlyArray<string>) => void;
+  moveConversationsToInbox: (conversationIds: ReadonlyArray<string>) => void;
 
   // Render Props
   renderMessageSearchResult: (id: string) => JSX.Element;
@@ -312,7 +314,61 @@ export function LeftPane({
   updateSearchTerm,
   dismissBackupMediaDownloadBanner,
   updateFilterByUnread,
+  archiveConversations,
+  moveConversationsToInbox,
 }: PropsType): JSX.Element {
+  const [bulkSelectionEnabled, setBulkSelectionEnabled] = useState(false);
+  const [bulkSelectedIds, setBulkSelectedIds] = useState<Set<string>>(
+    () => new Set()
+  );
+  const wasBulkSelectionEnabled = useRef(false);
+  const bulkSelectionToggleRef = useRef<HTMLButtonElement>(null);
+  const canBulkSelect =
+    modeSpecificProps.mode === LeftPaneMode.Inbox ||
+    (modeSpecificProps.mode === LeftPaneMode.Archive &&
+      !('conversationResults' in modeSpecificProps));
+  const bulkActionIsArchive = modeSpecificProps.mode === LeftPaneMode.Inbox;
+  const visibleConversationIds = new Set<string>();
+  if (modeSpecificProps.mode === LeftPaneMode.Inbox) {
+    for (const conversation of [
+      ...modeSpecificProps.pinnedConversations,
+      ...modeSpecificProps.conversations,
+    ]) {
+      visibleConversationIds.add(conversation.id);
+    }
+  } else if (modeSpecificProps.mode === LeftPaneMode.Archive) {
+    for (const conversation of modeSpecificProps.archivedConversations) {
+      visibleConversationIds.add(conversation.id);
+    }
+  }
+  const hiddenBulkSelectionCount = Array.from(bulkSelectedIds).filter(
+    id => !visibleConversationIds.has(id)
+  ).length;
+  // Changing views invalidates IDs from the previous Inbox/Archived list.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    setBulkSelectionEnabled(false);
+    setBulkSelectedIds(new Set());
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [modeSpecificProps.mode]);
+  useEffect(() => {
+    if (wasBulkSelectionEnabled.current && !bulkSelectionEnabled) {
+      bulkSelectionToggleRef.current?.focus();
+    }
+    wasBulkSelectionEnabled.current = bulkSelectionEnabled;
+  }, [bulkSelectionEnabled]);
+
+  const toggleBulkSelection = useCallback((conversationId: string) => {
+    setBulkSelectedIds(previous => {
+      const next = new Set(previous);
+      if (next.has(conversationId)) {
+        next.delete(conversationId);
+      } else {
+        next.add(conversationId);
+      }
+      return next;
+    });
+  }, []);
   const previousModeSpecificProps = usePreviousDeprecated(
     modeSpecificProps,
     modeSpecificProps
@@ -469,6 +525,14 @@ export function LeftPane({
 
   const onEscapeShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (hasOverlay) {
+      return;
+    }
+
+    if (bulkSelectionEnabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      setBulkSelectionEnabled(false);
+      setBulkSelectedIds(new Set());
       return;
     }
 
@@ -988,6 +1052,55 @@ export function LeftPane({
           />
         ) : null}
         {preRowsNode && <Fragment key={0}>{preRowsNode}</Fragment>}
+        {canBulkSelect && (
+          <div className={tw('flex shrink-0 items-center gap-2 p-2')}>
+            <button
+              ref={bulkSelectionToggleRef}
+              data-testid="bulk-selection-toggle"
+              type="button"
+              onClick={() => {
+                setBulkSelectionEnabled(enabled => !enabled);
+                if (bulkSelectionEnabled) {
+                  setBulkSelectedIds(new Set());
+                }
+              }}
+            >
+              {i18n(
+                bulkSelectionEnabled ? 'icu:cancel' : 'icu:selectConversations'
+              )}
+            </button>
+            {bulkSelectionEnabled && (
+              <>
+                <span aria-live="polite">
+                  {i18n('icu:bulkConversationSelectionCount', {
+                    count: bulkSelectedIds.size,
+                    hidden: hiddenBulkSelectionCount,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  disabled={bulkSelectedIds.size === 0}
+                  onClick={() => {
+                    const ids = [...bulkSelectedIds];
+                    if (bulkActionIsArchive) {
+                      archiveConversations(ids);
+                    } else {
+                      moveConversationsToInbox(ids);
+                    }
+                    setBulkSelectionEnabled(false);
+                    setBulkSelectedIds(new Set());
+                  }}
+                >
+                  {i18n(
+                    bulkActionIsArchive
+                      ? 'icu:archiveConversation'
+                      : 'icu:moveConversationToInbox'
+                  )}
+                </button>
+              </>
+            )}
+          </div>
+        )}
         <div className="module-left-pane__list--measure" ref={measureRef}>
           {isEmpty &&
             helper.getEmptyViewNode({
@@ -1066,6 +1179,12 @@ export function LeftPane({
                   showFindByUsername={showFindByUsername}
                   showFindByPhoneNumber={showFindByPhoneNumber}
                   theme={theme}
+                  bulkSelectedIds={
+                    bulkSelectionEnabled ? bulkSelectedIds : undefined
+                  }
+                  onToggleBulkSelection={
+                    bulkSelectionEnabled ? toggleBulkSelection : undefined
+                  }
                 />
               </div>
             </div>
