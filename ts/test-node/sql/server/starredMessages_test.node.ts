@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import SQL from '@signalapp/sqlcipher';
 import type { MessageType } from '../../../sql/Interface.std.ts';
 import type { WritableDB } from '../../../sql/Interface.std.ts';
+import { SCHEMA_VERSIONS } from '../../../sql/migrations/index.node.ts';
 import { DataWriter, setupTests } from '../../../sql/Server.node.ts';
 import { ReadStatus } from '../../../messages/MessageReadStatus.std.ts';
 import { DurationInSeconds } from '../../../util/durations/index.std.ts';
@@ -233,7 +234,10 @@ describe('sql/server/starredMessages', () => {
 
       profileDb = openProfileDb();
       setupTests(profileDb, { userDataPath });
-      assert.equal(profileDb.pragma('user_version', { simple: true }), 1910);
+      assert.equal(
+        profileDb.pragma('user_version', { simple: true }),
+        SCHEMA_VERSIONS.at(-1)?.version
+      );
       assert.deepEqual(profileDb.prepare(scrubberIndex).get(), indexBefore);
       assert.deepEqual(getTableData(profileDb, 'messages'), messagesBefore);
       assert.deepEqual(getStarredMessages(profileDb, 'conversation', now), []);
