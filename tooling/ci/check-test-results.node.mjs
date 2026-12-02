@@ -20,6 +20,7 @@ const selectors = {
   node: 'Node',
   electron: 'Electron',
   settings: 'Settings smoke',
+  mock: 'Focused linked-app',
 };
 
 /** @param {string} expression */
@@ -85,6 +86,7 @@ try {
       node: { type: 'string' },
       electron: { type: 'string' },
       settings: { type: 'string' },
+      mock: { type: 'string' },
     },
   });
   const { commit, tree } = values;
@@ -109,11 +111,22 @@ try {
     throw new Error('Expected an Electron version from the test executable');
   }
 
-  const suites = {
-    node: readCounts('node', values.node),
-    electron: readCounts('electron', values.electron),
-    settings: readCounts('settings', values.settings),
-  };
+  if (
+    values.mock != null &&
+    (values.node || values.electron || values.settings)
+  ) {
+    throw new Error(
+      'Use either a focused mock report or the full quality reports'
+    );
+  }
+  const suites =
+    values.mock == null
+      ? {
+          node: readCounts('node', values.node),
+          electron: readCounts('electron', values.electron),
+          settings: readCounts('settings', values.settings),
+        }
+      : { mock: readCounts('mock', values.mock) };
   const platform = `${process.platform}/${process.arch}`;
   if (process.env.GITHUB_STEP_SUMMARY) {
     const rows = Object.entries(suites).map(([suite, counts]) => {
