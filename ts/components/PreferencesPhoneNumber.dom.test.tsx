@@ -20,14 +20,14 @@ describe('phone number privacy confirmations', () => {
       sharingCalls: 1,
       discoverabilityCalls: 0,
       expectedCopy:
-        /Your phone number will be visible.*Anyone who has your phone number/,
+        'Your phone number will be visible to people and groups you message. Anyone who has your phone number',
     },
     {
       setting: 'discoverability',
       index: 1,
       sharingCalls: 0,
       discoverabilityCalls: 1,
-      expectedCopy: /Anyone who has your phone number/,
+      expectedCopy: 'Anyone who has your phone number',
     },
   ])(
     '$setting: cancel restores focus and confirm writes once',
