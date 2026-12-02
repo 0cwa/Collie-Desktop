@@ -17,8 +17,11 @@ import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
 import {
   APPEARANCE_PALETTES,
   type AppearancePalette,
+  type PresetAppearancePalette,
   getAppearancePalette,
+  parseCustomAppearanceColor,
 } from '../util/appearancePalette.std.ts';
+import { CustomAppearanceColorDialog } from './CustomAppearanceColorDialog.dom.tsx';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
 import { WidthBreakpoint } from './_util.std.ts';
 import { DisappearingTimeDialog } from './DisappearingTimeDialog.dom.tsx';
@@ -433,7 +436,8 @@ const appearancePaletteLabels = {
   teal: 'icu:appearancePaletteTeal',
   plum: 'icu:appearancePalettePlum',
   slate: 'icu:appearancePaletteSlate',
-} as const satisfies Record<AppearancePalette, string>;
+  custom: 'icu:Preferences--customAppearanceColorOption',
+} as const satisfies Record<PresetAppearancePalette | 'custom', string>;
 
 export type PropsType = PropsDataType & PropsFunctionType;
 
@@ -705,6 +709,9 @@ export function Preferences({
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [customAppearanceColorOpen, setCustomAppearanceColorOpen] =
+    useState(false);
+  const customAppearanceColor = parseCustomAppearanceColor(appearancePalette);
   const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
     useState<SettingsLocation>();
   const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
@@ -1276,16 +1283,38 @@ export function Preferences({
             symbol="palette"
             label={i18n('icu:Preferences--appearancePalette')}
             disabled={appearancePalette === undefined}
-            value={appearancePalette ?? 'collie'}
+            value={
+              customAppearanceColor ? 'custom' : (appearancePalette ?? 'collie')
+            }
             placeholder=""
             onValueChange={value => {
-              onAppearancePaletteChange(getAppearancePalette(value));
+              if (value === 'custom') {
+                setCustomAppearanceColorOpen(true);
+              } else {
+                onAppearancePaletteChange(getAppearancePalette(value));
+              }
             }}
-            options={APPEARANCE_PALETTES.map(value => ({
+            options={[...APPEARANCE_PALETTES, 'custom' as const].map(value => ({
               value,
               label: i18n(appearancePaletteLabels[value]),
             }))}
           />
+          {customAppearanceColor != null && (
+            <AxoClickableItem.Root
+              label={i18n('icu:Preferences--editCustomAppearanceColor')}
+              description={customAppearanceColor}
+              arrow="next"
+              onClick={() => setCustomAppearanceColorOpen(true)}
+            />
+          )}
+          {customAppearanceColorOpen && (
+            <CustomAppearanceColorDialog
+              i18n={i18n}
+              initialColor={customAppearanceColor}
+              onClose={() => setCustomAppearanceColorOpen(false)}
+              onSave={onAppearancePaletteChange}
+            />
+          )}
           <AxoSwitchItem.Root
             label={i18n('icu:themePureBlack')}
             checked={pureBlack ?? false}

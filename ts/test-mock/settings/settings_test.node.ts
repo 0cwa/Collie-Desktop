@@ -202,6 +202,64 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(theme).toContainText('Light');
     await expect(window.locator('body')).not.toContainClass('dark-theme');
   });
+  it('validates, saves, and resets a custom appearance color', async () => {
+    const openAppearance = async (target: App) => {
+      const window = await target.getWindow();
+      await window.locator('.NavTabs__ItemIcon--Settings').click();
+      await window.getByRole('button', { name: 'Appearance' }).click();
+      return window;
+    };
+    const customOption = { name: 'Custom', exact: true } as const;
+
+    let window = await openAppearance(app);
+    let picker = window.getByRole('combobox', { name: 'Color palette' });
+    await selectAxoOption(window, picker, customOption);
+    const dialog = window.getByRole('dialog', {
+      name: 'Custom appearance color',
+    });
+    const hex = dialog.getByRole('textbox', { name: 'Hex color' });
+    const swatch = dialog.getByLabel('Color picker', { exact: true });
+    const save = dialog.getByRole('button', { name: 'Save' });
+
+    await hex.fill('#00ff');
+    await expect(hex).toHaveAttribute('aria-invalid', 'true');
+    await expect(save).toBeDisabled();
+    await hex.fill('A1B2C3');
+    await expect(swatch).toHaveValue('#a1b2c3');
+    await hex.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(picker).toContainText('Collie');
+
+    await selectAxoOption(window, picker, customOption);
+    await swatch.fill('#123456');
+    await expect(hex).toHaveValue('#123456');
+    await hex.fill('A1B2C3');
+    await save.focus();
+    await save.press('Enter');
+    await expect(picker).toContainText('Custom');
+    await expect(window.locator('html')).toHaveAttribute(
+      'style',
+      /--appearance-seed: #a1b2c3/
+    );
+
+    await app.close();
+    app = await bootstrap.startApp();
+    window = await openAppearance(app);
+    picker = window.getByRole('combobox', { name: 'Color palette' });
+    await expect(picker).toContainText('Custom');
+    await window.getByRole('button', { name: 'Edit custom color' }).click();
+    await expect(
+      window.getByRole('textbox', { name: 'Hex color' })
+    ).toHaveValue('#a1b2c3');
+    await window.getByRole('button', { name: 'Cancel' }).click();
+    await selectAxoOption(window, picker, { name: 'Collie', exact: true });
+    await expect(picker).toContainText('Collie');
+    await expect(window.locator('html')).not.toHaveAttribute(
+      'style',
+      /--appearance-seed/
+    );
+  });
+
   it('keeps the appearance palette across theme changes and restart', async () => {
     const openAppearance = async (target: App) => {
       const window = await target.getWindow();

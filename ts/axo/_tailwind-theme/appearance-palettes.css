@@ -61,6 +61,55 @@
     --appearance-selection-text: light-dark(#161c22, #dee3ea);
   }
 
+  /* Bound the seed's contribution so chrome remains readable at RGB extremes. */
+  :root[data-appearance-palette='custom'] {
+    --appearance-base: light-dark(
+      color-mix(in srgb, #fafafa 94%, var(--appearance-seed)),
+      color-mix(in srgb, #141414 94%, var(--appearance-seed))
+    );
+    --appearance-raised: light-dark(
+      color-mix(in srgb, #f4f4f4 94%, var(--appearance-seed)),
+      color-mix(in srgb, #1a1a1a 94%, var(--appearance-seed))
+    );
+    --appearance-panel: light-dark(
+      color-mix(in srgb, #efefef 94%, var(--appearance-seed)),
+      color-mix(in srgb, #202020 94%, var(--appearance-seed))
+    );
+    --appearance-top: light-dark(
+      color-mix(in srgb, #e6e6e6 94%, var(--appearance-seed)),
+      color-mix(in srgb, #292929 94%, var(--appearance-seed))
+    );
+    --appearance-card: light-dark(
+      color-mix(in srgb, white 94%, var(--appearance-seed)),
+      color-mix(in srgb, #333333 94%, var(--appearance-seed))
+    );
+    --appearance-text: light-dark(
+      color-mix(in srgb, black 88%, var(--appearance-seed)),
+      color-mix(in srgb, white 91%, var(--appearance-seed))
+    );
+    --appearance-muted-text: light-dark(
+      color-mix(in srgb, #242424 85%, var(--appearance-seed)),
+      color-mix(in srgb, white 76%, var(--appearance-seed))
+    );
+    --appearance-accent: light-dark(
+      color-mix(in srgb, black 69%, var(--appearance-seed)),
+      color-mix(in srgb, white 78%, var(--appearance-seed))
+    );
+    --appearance-selection: light-dark(
+      color-mix(in srgb, white 78%, var(--appearance-seed)),
+      color-mix(in srgb, #303030 80%, var(--appearance-seed))
+    );
+    --appearance-selection-text: light-dark(
+      color-mix(in srgb, black 75%, var(--appearance-seed)),
+      color-mix(in srgb, white 84%, var(--appearance-seed))
+    );
+    --appearance-accent-fill: color-mix(
+      in srgb,
+      #282828 74%,
+      var(--appearance-seed)
+    );
+  }
+
   :root[data-appearance-palette] {
     --axo-color-surface-primary: var(--appearance-base);
     --axo-color-surface-secondary: var(--appearance-raised);
