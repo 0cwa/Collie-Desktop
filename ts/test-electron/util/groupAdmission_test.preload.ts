@@ -146,8 +146,10 @@ describe('group admission durability and replay', () => {
       .withArgs(groupId)
       .returns(groupConversation);
     const proto: Proto.Content.Params = {
+      ...Proto.Content.decode(new Uint8Array()),
       content: {
         dataMessage: {
+          ...Proto.DataMessage.decode(new Uint8Array()),
           body: 'Synthetic group payload',
           groupV2: { masterKey, revision: 5, groupChange: null },
         },
