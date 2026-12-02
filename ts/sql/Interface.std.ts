@@ -1255,6 +1255,10 @@ type WritableInterface = {
 
   removeAllItems: () => number;
   removeItemById: (id: ItemKeyType | Array<ItemKeyType>) => number;
+  setReadReceiptSettingAndGeneration: (
+    enabled: boolean,
+    generation: number
+  ) => void;
 
   createOrUpdateSenderKey: (key: SenderKeyType) => void;
   removeAllSenderKeys: () => void;
@@ -1798,10 +1802,6 @@ export type ServerWritableDirectInterface = WritableInterface & {
   bulkAddSignedPreKeys: (array: Array<StoredSignedPreKeyType>) => void;
 
   createOrUpdateItem: <K extends ItemKeyType>(data: StoredItemType<K>) => void;
-  setReadReceiptSettingAndGeneration: (
-    enabled: boolean,
-    generation: number
-  ) => void;
 
   // Server-only
 
