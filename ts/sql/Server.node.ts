@@ -27,6 +27,7 @@ import type {
   MessageAttributesType,
 } from '../model-types.std.ts';
 import type { ReactionType } from '../types/Reactions.std.ts';
+import type { MediaItemMessageType } from '../types/MediaItem.std.ts';
 import { ReactionReadStatus } from '../types/Reactions.std.ts';
 import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
 import { isServiceIdString } from '../types/ServiceId.std.ts';
@@ -47,6 +48,7 @@ import {
   type ShallowUndefinedToNull,
 } from '../util/dropNull.std.ts';
 import { isNormalNumber } from '../util/isNormalNumber.std.ts';
+import { getSharedMediaLinks } from '../util/getSharedMediaLinks.std.ts';
 import { isNotNil } from '../util/isNotNil.std.ts';
 import { parseIntOrThrow } from '../util/parseIntOrThrow.std.ts';
 import { updateSchema } from './migrations/index.node.ts';
@@ -147,6 +149,7 @@ import type {
   ItemKeyType,
   KyberPreKeyTripleType,
   NonAttachmentMediaItemDBType,
+  LinkPreviewMediaItemDBType,
   MediaItemDBType,
   LinkedDevice,
   MessageAttachmentsCursorType,
@@ -5870,7 +5873,6 @@ function getPrevUnreadCallIdInConversation(
 function hasMedia(db: ReadableDB, conversationId: string): boolean {
   return db.transaction(() => {
     let hasAttachments: boolean;
-    let hasPreviews: boolean;
     let hasContacts: boolean;
 
     {
@@ -5897,22 +5899,6 @@ function hasMedia(db: ReadableDB, conversationId: string): boolean {
       const [query, params] = sql`
         SELECT EXISTS(
           SELECT 1 FROM messages
-          INDEXED BY messages_hasPreviews
-          WHERE
-            conversationId IS ${conversationId} AND
-            type IN ('incoming', 'outgoing') AND
-            isViewOnce IS NOT 1 AND
-            hasPreviews IS 1
-        );
-      `;
-      hasPreviews =
-        db.prepare(query, { pluck: true }).get<number>(params) === 1;
-    }
-
-    {
-      const [query, params] = sql`
-        SELECT EXISTS(
-          SELECT 1 FROM messages
           INDEXED BY messages_hasContacts
           WHERE
             conversationId IS ${conversationId} AND
@@ -5925,7 +5911,16 @@ function hasMedia(db: ReadableDB, conversationId: string): boolean {
         db.prepare(query, { pluck: true }).get<number>(params) === 1;
     }
 
-    return hasAttachments || hasPreviews || hasContacts;
+    return (
+      hasAttachments ||
+      hasContacts ||
+      getSortedNonAttachmentMedia(db, {
+        conversationId,
+        type: 'links',
+        order: 'older',
+        limit: 1,
+      }).length > 0
+    );
   })();
 }
 
@@ -6145,41 +6140,111 @@ function getSortedMedia(
   });
 }
 
-function getSortedNonAttachmentMedia(
+function getSortedLinks(
   db: ReadableDB,
   {
     conversationId,
     limit,
     messageId,
+    receivedAt = Number.MAX_SAFE_INTEGER,
+    sentAt = Number.MAX_SAFE_INTEGER,
+  }: GetSortedNonAttachmentMediaOptionsType
+): Array<LinkPreviewMediaItemDBType> {
+  const batchSize = Math.max(50, Math.min(limit, 200));
+  const now = Date.now();
+  let cursor: [number, number, string] = [receivedAt, sentAt, messageId ?? ''];
+  let matchedMessages = 0;
+  const items: Array<LinkPreviewMediaItemDBType> = [];
+
+  while (matchedMessages < limit) {
+    // The SQL predicate finds candidates. A rejected URL must not consume
+    // a page slot, and all links from a single message share one cursor.
+    const [query, params] = sql`
+      SELECT ${MESSAGE_COLUMNS_FRAGMENT}
+      FROM messages
+      INDEXED BY messages_conversation
+      WHERE conversationId IS ${conversationId}
+        AND isStory IS 0 AND storyId IS NULL
+        AND isViewOnce IS NOT 1
+        AND type IN ('incoming', 'outgoing')
+        AND expiresAt > ${now}
+        AND (hasPreviews IS 1 OR body LIKE '%https://%')
+        AND (received_at, IFNULL(sent_at, 0), id) < (${cursor[0]}, ${cursor[1]}, ${cursor[2]})
+      ORDER BY received_at DESC, IFNULL(sent_at, 0) DESC, id DESC
+      LIMIT ${batchSize}
+    `;
+    const rows = db.prepare(query).all<MessageTypeUnhydrated>(params);
+    for (const row of hydrateMessages(db, rows)) {
+      const links = getSharedMediaLinks(row);
+      if (links.length > 0) {
+        matchedMessages += 1;
+        const message = getNonAttachmentMediaMessage(row);
+        for (const link of links) {
+          items.push({ type: 'link', message, ...link });
+        }
+        if (matchedMessages === limit) {
+          return items;
+        }
+      }
+    }
+
+    const lastRow = rows.at(-1);
+    if (!lastRow || rows.length < batchSize) {
+      break;
+    }
+    cursor = [lastRow.received_at ?? 0, lastRow.sent_at ?? 0, lastRow.id];
+  }
+
+  return items;
+}
+
+function getNonAttachmentMediaMessage(
+  row: ReadonlyDeep<MessageAttributesType>
+): MediaItemMessageType {
+  return {
+    id: row.id,
+    type: row.type,
+    conversationId: row.conversationId,
+    source: row.source,
+    sourceServiceId: row.sourceServiceId,
+    receivedAt: row.received_at,
+    receivedAtMs: row.received_at_ms ?? undefined,
+    sentAt: row.sent_at,
+    errors: dropNull(row.errors),
+    sendStateByConversationId: row.sendStateByConversationId,
+    readStatus: row.readStatus,
+    isErased: !!row.isErased,
+  };
+}
+
+function getSortedNonAttachmentMedia(
+  db: ReadableDB,
+  options: GetSortedNonAttachmentMediaOptionsType
+): Array<NonAttachmentMediaItemDBType> {
+  if (options.type === 'links') {
+    return getSortedLinks(db, options);
+  }
+
+  const {
+    conversationId,
+    limit,
+    messageId,
     receivedAt: maxReceivedAt = Number.MAX_VALUE,
     sentAt: maxSentAt = Number.MAX_VALUE,
-    type,
-  }: GetSortedNonAttachmentMediaOptionsType
-): Array<NonAttachmentMediaItemDBType> {
+  } = options;
+
   const timeFilters = {
     first: sqlFragment`received_at = ${maxReceivedAt} AND sent_at < ${maxSentAt}`,
     second: sqlFragment`received_at < ${maxReceivedAt}`,
   };
 
-  let index: QueryFragment;
-  let predicate: QueryFragment;
-  if (type === 'links') {
-    index = sqlFragment`messages_hasPreviews`;
-    predicate = sqlFragment`hasPreviews IS 1`;
-  } else if (type === 'contacts') {
-    index = sqlFragment`messages_hasContacts`;
-    predicate = sqlFragment`hasContacts IS 1`;
-  } else {
-    throw missingCaseError(type);
-  }
-
   const createQuery = (timeFilter: QueryFragment): QueryFragment => sqlFragment`
     SELECT ${MESSAGE_COLUMNS_FRAGMENT}
     FROM messages
-    INDEXED BY ${index}
+    INDEXED BY messages_hasContacts
     WHERE
       conversationId IS ${conversationId} AND
-      (${predicate}) AND
+      hasContacts IS 1 AND
       isViewOnce IS NOT 1 AND
       type IN ('incoming', 'outgoing') AND
       (${messageId ?? null} IS NULL OR id IS NOT ${messageId ?? null})
@@ -6197,50 +6262,16 @@ function getSortedNonAttachmentMedia(
   const rows = db.prepare(query).all<MessageTypeUnhydrated>(params);
 
   return hydrateMessages(db, rows).map(row => {
-    const message = {
-      id: row.id,
-      type: row.type as 'incoming' | 'outgoing',
-      conversationId,
-      source: row.source,
-      sourceServiceId: row.sourceServiceId,
-      receivedAt: row.received_at,
-      receivedAtMs: row.received_at_ms ?? undefined,
-      sentAt: row.sent_at,
-      errors: dropNull(row.errors),
-      sendStateByConversationId: row.sendStateByConversationId,
-      readStatus: row.readStatus,
-      isErased: !!row.isErased,
+    const contact = row.contact?.[0];
+    strictAssert(
+      contact,
+      `getSortedNonAttachmentMedia: got message without contact ${row.id}`
+    );
+    return {
+      type: 'contact',
+      message: getNonAttachmentMediaMessage(row),
+      contact,
     };
-
-    if (type === 'links') {
-      const preview = row.preview?.[0];
-      strictAssert(
-        preview,
-        `getSortedNonAttachmentMedia: got message without preview ${row.id}`
-      );
-
-      return {
-        type: 'link',
-        message,
-        preview,
-      };
-    }
-
-    if (type === 'contacts') {
-      const contact = row.contact?.[0];
-      strictAssert(
-        contact,
-        `getSortedNonAttachmentMedia: got message without contact ${row.id}`
-      );
-
-      return {
-        type: 'contact',
-        message,
-        contact,
-      };
-    }
-
-    throw missingCaseError(type);
   });
 }
 

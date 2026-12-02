@@ -39,6 +39,7 @@ export type LinkPreviewMediaItemType = Readonly<{
   type: 'link';
   preview: LinkPreviewForUIType;
   message: MediaItemMessageType;
+  isTextOnly?: true;
 }>;
 
 export type ContactMediaItemType = Readonly<{
