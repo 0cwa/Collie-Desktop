@@ -42,6 +42,16 @@ export const getChatReadReceiptPolicySelector = createSelector(
     )
 );
 
+export const getChatTypingPolicySelector = createSelector(
+  (state: StateType) => getItems(state).chatTypingPolicies,
+  (state: StateType) => getItems(state).typingIndicators ?? false,
+  (overrides, globalEnabled) => (conversationId: string) =>
+    resolveChatPrivacyPolicy(
+      getChatPrivacyOverride(overrides, conversationId),
+      globalEnabled
+    )
+);
+
 export const getAreWeASubscriber = createSelector(
   getItems,
   ({ areWeASubscriber }: Readonly<ItemsStateType>): boolean =>

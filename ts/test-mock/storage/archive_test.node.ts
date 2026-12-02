@@ -160,6 +160,7 @@ describe('storage service', function (this: Mocha.Suite) {
     await checkbox.focus();
     await checkbox.press('Space');
     assert.isTrue(await checkbox.isChecked());
+    await leftPane.getByText('1 chat selected', { exact: true }).waitFor();
     const groupCheckbox = groupRow.locator('input[type="checkbox"]');
     await groupCheckbox.focus();
     await groupCheckbox.press('Space');
@@ -186,6 +187,23 @@ describe('storage service', function (this: Mocha.Suite) {
       .evaluateAll(rows => rows.map(row => row.getAttribute('data-testid')));
     assert.notDeepEqual(rowOrderAfter, rowOrderBefore);
 
+    // A linked-device update can hide a selected chat without clearing its ID.
+    const hidden = await phone.setStorageState(
+      reordered.updateGroup(group, { archived: true })
+    );
+    await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
+    await app.waitForManifestVersion(hidden.version);
+    await leftPane
+      .getByText('2 chats selected; 1 hidden by filters', { exact: true })
+      .waitFor();
+
+    const visible = await phone.setStorageState(
+      hidden.updateGroup(group, { archived: false })
+    );
+    await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
+    await app.waitForManifestVersion(visible.version);
+    await leftPane.getByText('2 chats selected', { exact: true }).waitFor();
+
     const archiveButton = leftPane.getByRole('button', {
       name: 'Archive',
       exact: true,
@@ -193,7 +211,7 @@ describe('storage service', function (this: Mocha.Suite) {
     await archiveButton.focus();
     await archiveButton.press('Enter');
     const archivedState = await phone.waitForStorageState({
-      after: reordered,
+      after: visible,
       predicate: state =>
         state.getContact(firstContact)?.archived === true &&
         state.getGroup(group)?.archived === true,

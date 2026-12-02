@@ -285,6 +285,9 @@ export type ReceiptQueueEntry = ContentQueueEntry &
     receiptMessage: Proto.ReceiptMessage;
   }>;
 
+type TypingQueueEntry = ContentQueueEntry &
+  Readonly<{ typingMessage: Proto.TypingMessage }>;
+
 export type StoryQueueEntry = ContentQueueEntry &
   Readonly<{
     storyMessage: Proto.StoryMessage;
@@ -617,6 +620,10 @@ export class PrimaryDevice {
   });
   private readonly syncMessageQueue = new PromiseQueue<SyncMessageQueueEntry>({
     name: 'PrimaryDevice.syncMessageQueue',
+  });
+
+  private readonly typingQueue = new PromiseQueue<TypingQueueEntry>({
+    name: 'PrimaryDevice.typingQueue',
   });
   private privPniPublicKey = this.pniPrivateKey.getPublicKey();
 
@@ -1350,6 +1357,14 @@ export class PrimaryDevice {
         content,
         content.content.receiptMessage,
       );
+    } else if (content.content?.typingMessage) {
+      this.typingQueue.push({
+        source: unsealedSource,
+        serviceIdKind,
+        envelopeType: unsealedType,
+        content,
+        typingMessage: content.content.typingMessage,
+      });
     } else {
       handled = false;
     }
@@ -1833,6 +1848,14 @@ export class PrimaryDevice {
   }
   public getReceiptQueueSize(): number {
     return this.receiptQueue.size;
+  }
+
+  public async waitForTyping(): Promise<TypingQueueEntry> {
+    return this.typingQueue.shift();
+  }
+
+  public getTypingQueueSize(): number {
+    return this.typingQueue.size;
   }
 
   public async waitForStory(): Promise<StoryQueueEntry> {
