@@ -7,6 +7,7 @@ import { isDirectConversation, isMe } from './whatTypeOfConversation.dom.ts';
 import { isInSystemContacts } from './isInSystemContacts.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { isGroupAdmissionHeld } from './groupAdmission.preload.ts';
 
 export type IsConversationAcceptedOptionsType = {
   ignoreEmptyConvo: boolean;
@@ -26,6 +27,9 @@ export function isConversationAccepted(
 ): boolean {
   if (isMe(conversationAttrs)) {
     return true;
+  }
+  if (isGroupAdmissionHeld(conversationAttrs)) {
+    return false;
   }
 
   const messageRequestEnum = Proto.SyncMessage.MessageRequestResponse.Type;

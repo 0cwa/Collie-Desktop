@@ -21,6 +21,7 @@ import {
   UnregisteredUserError,
 } from '../../textsecure/Errors.std.ts';
 import * as Bytes from '../../Bytes.std.ts';
+import { canReplaySavedGroupMessage } from '../../util/groupAdmission.preload.ts';
 
 export async function sendSavedProto(
   conversation: ConversationModel,
@@ -79,10 +80,22 @@ export async function sendSavedProto(
   try {
     await conversation.queueJob('sendSavedProto', async () => {
       const proto = Proto.Content.decode(Bytes.fromBase64(protoBase64));
+      const replay = {
+        groupId,
+        proto,
+        recipient: serviceId,
+        timestamp: originalTimestamp,
+      };
+      if (!canReplaySavedGroupMessage(replay)) {
+        return;
+      }
       const sendOptions = await getSendOptions(conversation.attributes, {
         groupId,
         story,
       });
+      if (!canReplaySavedGroupMessage(replay)) {
+        return;
+      }
       await handleMessageSend(
         messaging.sendMessageProtoAndWait({
           contentHint,

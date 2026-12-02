@@ -129,6 +129,14 @@ import {
   isConversationAccepted,
   isTrustedContact,
 } from './util/isConversationAccepted.preload.ts';
+import {
+  beginGroupAdmissionUpdate,
+  isGroupAdmissionHeld,
+} from './util/groupAdmission.preload.ts';
+import {
+  getKnownJoinRevision,
+  type GroupAdmissionEvidence,
+} from './util/groupAdmission.std.ts';
 import { itemStorage } from './textsecure/Storage.preload.ts';
 import {
   EMOJI_OUTGOING_BYTE_LIMIT,
@@ -3125,6 +3133,7 @@ export async function maybeUpdateGroup(
   { viaFirstStorageSync = false } = {}
 ): Promise<void> {
   const logId = `maybeUpdateGroup/${conversation.idForLogging()}`;
+  const admission = await beginGroupAdmissionUpdate(conversation.attributes);
 
   try {
     // Ensure we have the credentials we need before attempting GroupsV2 operations
@@ -3136,8 +3145,20 @@ export async function maybeUpdateGroup(
       newRevision,
       groupChange,
       dropInitialJoinMessage,
+      evidence: admission?.evidence,
     });
 
+    await admission?.persist(updates.newAttributes);
+    if (admission && updates.newAttributes.remoteAvatarUrl) {
+      updates.newAttributes = {
+        ...updates.newAttributes,
+        ...(await applyNewAvatar({
+          newAvatarUrl: updates.newAttributes.remoteAvatarUrl,
+          attributes: updates.newAttributes,
+          logId,
+        })),
+      };
+    }
     await updateGroup(
       { conversation, receivedAt, sentAt, serverGuid, updates },
       { viaFirstStorageSync }
@@ -3145,6 +3166,8 @@ export async function maybeUpdateGroup(
   } catch (error) {
     log.error(`${logId}: Failed to update group:`, Errors.toLogFormat(error));
     throw error;
+  } finally {
+    admission?.finish();
   }
 }
 
@@ -3180,6 +3203,7 @@ async function updateGroup(
   const logId = conversation.idForLogging();
 
   const { newAttributes, groupChangeMessages, newProfileKeys } = updates;
+  const admissionHeld = isGroupAdmissionHeld(newAttributes);
   const ourAci = itemStorage.user.getCheckedAci();
   const ourPni = itemStorage.user.getOptionalPni();
 
@@ -3240,7 +3264,7 @@ async function updateGroup(
   const contactsNeedingFetch = new Array<ConversationModel>();
 
   // Update profile key for each member, if self-updated or we have no profileKey for them
-  for (const [aci, profileKey] of newProfileKeys) {
+  for (const [aci, profileKey] of admissionHeld ? [] : newProfileKeys) {
     const contact = window.ConversationController.getOrCreate(aci, 'private');
 
     if (
@@ -3328,7 +3352,7 @@ async function updateGroup(
       return;
     }
 
-    if (adder && isTrustedContact(adder?.attributes)) {
+    if (!admissionHeld && adder && isTrustedContact(adder.attributes)) {
       conversation.enableProfileSharing({
         reason: 'addedToGroupByTrustedContact',
         viaStorageServiceSync: false,
@@ -3660,6 +3684,7 @@ async function appendChangeMessages(
 }
 
 type GetGroupUpdatesType = Readonly<{
+  evidence?: Array<GroupAdmissionEvidence>;
   dropInitialJoinMessage?: boolean;
   group: ConversationAttributesType;
   serverPublicParamsBase64: string;
@@ -3668,6 +3693,7 @@ type GetGroupUpdatesType = Readonly<{
 }>;
 
 async function getGroupUpdates({
+  evidence,
   dropInitialJoinMessage,
   group,
   serverPublicParamsBase64,
@@ -3762,6 +3788,8 @@ async function getGroupUpdates({
           group,
           newRevision,
           groupChange,
+          evidence,
+          source: isTrusted ? 'service-mutation' : 'notary',
         });
       }
     }
@@ -3779,6 +3807,7 @@ async function getGroupUpdates({
       return await updateGroupViaLogs({
         group,
         newRevision,
+        evidence,
       });
     } catch (error) {
       const nextStep = isReJoin
@@ -3807,6 +3836,7 @@ async function getGroupUpdates({
         group,
         newRevision,
         isReJoin,
+        evidence,
       });
     } catch (error) {
       if (error.code === TEMPORAL_AUTH_REJECTED_CODE) {
@@ -3830,6 +3860,7 @@ async function getGroupUpdates({
       return await updateGroupViaState({
         dropInitialJoinMessage,
         group,
+        evidence,
       });
     } catch (error) {
       if (error.code === TEMPORAL_AUTH_REJECTED_CODE) {
@@ -3959,9 +3990,11 @@ async function updateGroupViaPreJoinInfo({
 async function updateGroupViaState({
   dropInitialJoinMessage,
   group,
+  evidence,
 }: {
   dropInitialJoinMessage?: boolean;
   group: ConversationAttributesType;
+  evidence?: Array<GroupAdmissionEvidence>;
 }): Promise<UpdatesResultType> {
   const { id, publicParams, secretParams } = group;
   const logId = `updateGroupViaState/${idForLogging(group.groupId)}`;
@@ -3996,6 +4029,7 @@ async function updateGroupViaState({
     group,
     groupState: decryptedGroupState,
   });
+  evidence?.push(getAdmissionSnapshot(groupState, decryptedGroupState));
 
   // If we're not in the group, we won't receive endorsements
   if (Bytes.isNotEmpty(groupSendEndorsementsResponse)) {
@@ -4037,10 +4071,14 @@ async function updateGroupViaSingleChange({
   group,
   groupChange,
   newRevision,
+  evidence,
+  source,
 }: {
   group: ConversationAttributesType;
   groupChange: Proto.GroupChange.Params;
   newRevision: number;
+  evidence?: Array<GroupAdmissionEvidence>;
+  source: 'notary' | 'service-mutation';
 }): Promise<UpdatesResultType> {
   const previouslyKnewAboutThisGroup =
     isNumber(group.revision) && group.membersV2?.length;
@@ -4052,6 +4090,8 @@ async function updateGroupViaSingleChange({
     group,
     groupChange,
     newRevision,
+    evidence,
+    source,
   });
 
   const nowInGroup = !singleChangeResult.newAttributes.left;
@@ -4071,6 +4111,7 @@ async function updateGroupViaSingleChange({
     } = await updateGroupViaLogs({
       group: singleChangeResult.newAttributes,
       newRevision,
+      evidence,
     });
 
     const groupChangeMessages = [...singleChangeResult.groupChangeMessages];
@@ -4150,10 +4191,12 @@ async function updateGroupViaLogs({
   group,
   newRevision,
   isReJoin,
+  evidence,
 }: {
   group: ConversationAttributesType;
   newRevision: number | undefined;
   isReJoin?: boolean;
+  evidence?: Array<GroupAdmissionEvidence>;
 }): Promise<UpdatesResultType> {
   const logId = idForLogging(group.groupId);
   const { publicParams, secretParams } = group;
@@ -4258,6 +4301,7 @@ async function updateGroupViaLogs({
     changes,
     group,
     newRevision,
+    evidence,
   });
 
   const currentVersion = response.paginated
@@ -4381,10 +4425,12 @@ async function integrateGroupChanges({
   group,
   newRevision,
   changes,
+  evidence,
 }: {
   group: ConversationAttributesType;
   newRevision: number | undefined;
   changes: ReadonlyArray<Proto.GroupChanges.Params>;
+  evidence?: Array<GroupAdmissionEvidence>;
 }): Promise<UpdatesResultType> {
   const logId = idForLogging(group.groupId);
   let attributes = group;
@@ -4409,6 +4455,9 @@ async function integrateGroupChanges({
       }
 
       try {
+        const observations: Array<GroupAdmissionEvidence> | undefined = evidence
+          ? []
+          : undefined;
         const {
           newAttributes,
           groupChangeMessages,
@@ -4419,12 +4468,17 @@ async function integrateGroupChanges({
           newRevision,
           groupChange: dropNull(groupChange),
           groupState: dropNull(groupState),
+          evidence: observations,
+          source: 'service-log',
         });
 
         attributes = newAttributes;
         finalMessages.push(groupChangeMessages);
         for (const [aci, profileKey] of newProfileKeys) {
           finalNewProfileKeys.set(aci, profileKey);
+        }
+        if (observations) {
+          evidence?.push(...observations);
         }
       } catch (error) {
         log.error(
@@ -4476,11 +4530,15 @@ async function integrateGroupChange({
   groupChange,
   groupState,
   newRevision,
+  evidence,
+  source,
 }: {
   group: ConversationAttributesType;
   groupChange?: Proto.GroupChange.Params;
   groupState?: Proto.Group.Params;
   newRevision: number | undefined;
+  evidence?: Array<GroupAdmissionEvidence>;
+  source: Extract<GroupAdmissionEvidence, { kind: 'change' }>['source'];
 }): Promise<UpdatesResultType> {
   const logId = idForLogging(group.groupId);
   if (!group.secretParams) {
@@ -4607,6 +4665,16 @@ async function integrateGroupChange({
         actions: decryptedChangeActions,
         sourceServiceId,
       });
+    evidence?.push(
+      getAdmissionChange({
+        source,
+        raw: groupChangeActions,
+        actions: decryptedChangeActions,
+        group,
+        updated: newAttributes,
+        ourAci,
+      })
+    );
 
     const groupChangeMessages = extractDiffs({
       old: attributes,
@@ -4653,6 +4721,7 @@ async function integrateGroupChange({
       groupState: decryptedGroupState,
       sourceServiceId: isFirstFetch || isReJoin ? sourceServiceId : undefined,
     });
+    evidence?.push(getAdmissionSnapshot(groupState, decryptedGroupState));
 
     const groupChangeMessages = extractDiffs({
       old: attributes,
@@ -4699,6 +4768,106 @@ async function integrateGroupChange({
     newAttributes: attributes,
     groupChangeMessages: aggregatedChangeMessages.flat(),
     newProfileKeys: finalNewProfileKeys,
+  };
+}
+
+function getAdmissionChange({
+  source,
+  raw,
+  actions,
+  group,
+  updated,
+  ourAci,
+}: {
+  source: Extract<GroupAdmissionEvidence, { kind: 'change' }>['source'];
+  raw: Proto.GroupChange.Actions;
+  actions: DecryptedGroupChangeActions;
+  group: ConversationAttributesType;
+  updated: ConversationAttributesType;
+  ourAci: AciString;
+}): GroupAdmissionEvidence {
+  const membershipFields = [
+    'addMembers',
+    'deleteMembers',
+    'addMembersPendingProfileKey',
+    'deleteMembersPendingProfileKey',
+    'promoteMembersPendingProfileKey',
+    'promoteMembersPendingPniAciProfileKey',
+    'addMembersPendingAdminApproval',
+    'deleteMembersPendingAdminApproval',
+    'promoteMembersPendingAdminApproval',
+    'addMembersBanned',
+    'deleteMembersBanned',
+  ] as const;
+  const incomplete =
+    Boolean(raw.$unknown?.length) ||
+    membershipFields.some(
+      field => (raw[field]?.length ?? 0) !== (actions[field]?.length ?? 0)
+    );
+  const directAdds = actions.addMembers?.filter(
+    member => member.added.userId === ourAci
+  );
+  const otherMembershipChange = Boolean(
+    actions.terminateGroup ||
+    actions.deleteMembers?.some(member => member.deletedUserId === ourAci) ||
+    actions.addMembersBanned?.some(member => member.serviceId === ourAci) ||
+    actions.promoteMembersPendingProfileKey?.some(
+      member => member.aci === ourAci
+    ) ||
+    actions.promoteMembersPendingPniAciProfileKey?.some(
+      member => member.aci === ourAci
+    ) ||
+    actions.promoteMembersPendingAdminApproval?.some(
+      member => member.userId === ourAci
+    )
+  );
+  const editor = actions.sourceServiceId;
+  const addedBy =
+    source !== 'service-mutation' &&
+    isAciString(editor) &&
+    editor !== ourAci &&
+    !otherMembershipChange &&
+    directAdds?.length === 1 &&
+    !directAdds[0]?.joinFromInviteLink &&
+    !group.membersV2?.some(member => member.aci === ourAci) &&
+    !updated.left &&
+    !updated.terminated &&
+    updated.membersV2?.some(
+      member =>
+        member.aci === ourAci && member.joinedAtVersion === actions.version
+    )
+      ? editor
+      : undefined;
+
+  return {
+    kind: 'change',
+    source,
+    revision: actions.version,
+    incomplete,
+    membershipChanged: otherMembershipChange || Boolean(directAdds?.length),
+    addedBy,
+  };
+}
+
+function getAdmissionSnapshot(
+  raw: Proto.Group.Params,
+  state: DecryptedGroupState
+): GroupAdmissionEvidence {
+  const ourAci = itemStorage.user.getCheckedAci();
+  const members = state.members?.filter(member => member.userId === ourAci);
+  const member =
+    !state.terminated &&
+    (raw.members?.length ?? 0) === (state.members?.length ?? 0) &&
+    members?.length === 1
+      ? members[0]
+      : undefined;
+  return {
+    kind: 'snapshot',
+    revision: state.version,
+    joinedAtRevision: getKnownJoinRevision(
+      member?.joinedAtVersion,
+      state.version
+    ),
   };
 }
 
@@ -5963,6 +6132,9 @@ export async function applyNewAvatar(
       }
 ): Promise<Pick<ConversationAttributesType, 'avatar' | 'remoteAvatarUrl'>> {
   const { newAvatarUrl, attributes, logId, forceDownload } = options;
+  if ('type' in attributes && isGroupAdmissionHeld(attributes)) {
+    return { remoteAvatarUrl: newAvatarUrl };
+  }
   const result: Pick<ConversationAttributesType, 'avatar' | 'remoteAvatarUrl'> =
     {};
   try {

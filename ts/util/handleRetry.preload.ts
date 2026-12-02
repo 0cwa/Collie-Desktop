@@ -15,6 +15,7 @@ import { isProduction } from './version.std.ts';
 import { strictAssert } from './assert.std.ts';
 import { lightSessionResetQueue } from './lightSessionResetQueue.std.ts';
 import { isGroupV2 } from './whatTypeOfConversation.dom.ts';
+import { isGroupRepairHeld } from './groupAdmission.preload.ts';
 import { isOlderThan } from './timestamp.std.ts';
 import { parseIntOrThrow } from './parseIntOrThrow.std.ts';
 import * as RemoteConfig from '../RemoteConfig.std.ts';
@@ -138,6 +139,14 @@ export async function onRetryRequest(event: RetryRequestEvent): Promise<void> {
   const logId = `${requesterAci}.${requesterDevice} ${sentAt}.${senderDevice}`;
 
   log.info(`onRetryRequest/${logId}: Starting...`);
+
+  if (
+    requestGroupId &&
+    isGroupRepairHeld(requestGroupId, requesterAci, sentAt)
+  ) {
+    confirm();
+    return;
+  }
 
   if (!RemoteConfig.isEnabled('desktop.senderKey.retry')) {
     log.warn(
