@@ -184,6 +184,8 @@ export default class OutgoingMessage {
 
   sendLogCallback?: SendLogCallbackType;
 
+  readonly #beforeSend: (() => void) | undefined;
+
   constructor({
     callback,
     contentHint,
@@ -227,6 +229,7 @@ export default class OutgoingMessage {
 
     this.sendMetadata = options?.sendMetadata;
     this.online = options?.online;
+    this.#beforeSend = options?.beforeSend;
   }
 
   numberCompleted(): void {
@@ -383,6 +386,7 @@ export default class OutgoingMessage {
     timestamp: number,
     sealedSenderAuth: SealedSenderAuth
   ): Promise<void> {
+    this.#beforeSend?.();
     const useLibsignal = isFeaturedEnabledNoRedux({
       betaKey: 'desktop.sendMessageViaLibsignal.beta',
       prodKey: 'desktop.sendMessageViaLibsignal.prod',
@@ -424,6 +428,7 @@ export default class OutgoingMessage {
     messages: ReadonlyArray<OutgoingUnsealedMessageType>,
     timestamp: number
   ): Promise<void> {
+    this.#beforeSend?.();
     const useLibsignal = isFeaturedEnabledNoRedux({
       betaKey: 'desktop.sendMessageViaLibsignal.beta',
       prodKey: 'desktop.sendMessageViaLibsignal.prod',
@@ -770,6 +775,7 @@ export default class OutgoingMessage {
     }
 
     try {
+      this.#beforeSend?.();
       const filteredDeviceIds = await this.#getDeviceIds(serviceId);
       if (filteredDeviceIds.length === 0) {
         await this.getKeysForServiceId(serviceId, null);

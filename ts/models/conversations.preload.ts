@@ -129,6 +129,7 @@ import type { IsConversationAcceptedOptionsType } from '../util/isConversationAc
 import {
   approveGroupAdmission,
   getDisplayedGroupAdmission,
+  getGroupReceiptApprovalTime,
   isGroupAdmissionHeld,
 } from '../util/groupAdmission.preload.ts';
 import {
@@ -2524,6 +2525,7 @@ export class ConversationModel {
     options: { isLocalAction?: boolean } = {}
   ): Promise<void> {
     const { isLocalAction } = options;
+    const groupAdmissionAt = getGroupReceiptApprovalTime(this.attributes);
 
     let messages: Array<MessageAttributesType> | undefined;
     do {
@@ -2563,6 +2565,7 @@ export class ConversationModel {
               conversationId,
               senderE164: m.source,
               senderAci,
+              groupAdmissionAt,
               timestamp: getMessageSentTimestamp(m, { log }),
               isDirectConversation: isDirectConversation(this.attributes),
             };
