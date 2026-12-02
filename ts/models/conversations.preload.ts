@@ -136,6 +136,7 @@ import {
   getGroupSendApproval,
   getGroupSendGuard,
 } from '../util/groupSendAdmission.preload.ts';
+import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 import {
   isConversationAccepted,
   isTrustedContact,
@@ -1598,8 +1599,14 @@ export class ConversationModel {
 
       const contentMessage = messageSender.getTypingContentMessage(content);
 
+      const beforeGroupSend = getGroupSendGuard(
+        this,
+        getGroupSendApproval(this.id)
+      );
       const sendOptions = {
-        ...(await getSendOptions(this.attributes)),
+        ...(await getSendOptions(this.attributes, {
+          beforeSend: beforeGroupSend && (() => beforeGroupSend(groupMembers)),
+        })),
         online: true,
       };
       if (
@@ -1624,21 +1631,27 @@ export class ConversationModel {
           { messageIds: [], sendType: 'typing' }
         );
       } else {
-        await handleMessageSend(
-          sendContentMessageToGroup({
-            contentHint: ContentHint.Implicit,
-            contentMessage,
-            messageId: undefined,
-            online: true,
-            recipients: groupMembers,
-            sendOptions,
-            sendTarget: this.toSenderKeyTarget(),
-            sendType: 'typing',
-            timestamp,
-            urgent: false,
-          }),
-          { messageIds: [], sendType: 'typing' }
-        );
+        try {
+          await handleMessageSend(
+            sendContentMessageToGroup({
+              contentHint: ContentHint.Implicit,
+              contentMessage,
+              messageId: undefined,
+              online: true,
+              recipients: groupMembers,
+              sendOptions,
+              sendTarget: this.toSenderKeyTarget(),
+              sendType: 'typing',
+              timestamp,
+              urgent: false,
+            }),
+            { messageIds: [], sendType: 'typing' }
+          );
+        } catch (error) {
+          if (!isGroupAdmissionSendError(error)) {
+            throw error;
+          }
+        }
       }
     });
   }

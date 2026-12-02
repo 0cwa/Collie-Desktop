@@ -56,10 +56,16 @@ export async function getSendOptionsForRecipients(
 
 export async function getSendOptions(
   conversationAttrs: ConversationAttributesType,
-  options: { syncMessage?: boolean; story?: boolean; groupId?: string } = {},
+  options: {
+    syncMessage?: boolean;
+    story?: boolean;
+    groupId?: string;
+    beforeSend?: () => void;
+  } = {},
   alreadyRefreshedGroupState = false
 ): Promise<SendOptionsType> {
-  const { syncMessage, story, groupId } = options;
+  const { syncMessage, story, groupId, beforeSend } = options;
+  const guard = beforeSend ? { beforeSend } : undefined;
 
   if (!isDirectConversation(conversationAttrs)) {
     const contactCollection = getConversationMembers(conversationAttrs);
@@ -77,13 +83,14 @@ export async function getSendOptions(
         Object.assign(sendMetadata, conversationSendMetadata || {});
       })
     );
-    return { sendMetadata };
+    return { sendMetadata, ...guard };
   }
 
   // We never send sync messages or to our own account as sealed sender
   if (syncMessage || isMe(conversationAttrs)) {
     return {
       sendMetadata: undefined,
+      ...guard,
     };
   }
 
@@ -160,7 +167,7 @@ export async function getSendOptions(
     };
   }
 
-  return { sendMetadata };
+  return { sendMetadata, ...guard };
 }
 
 async function getSenderCertificateForDirectConversation(

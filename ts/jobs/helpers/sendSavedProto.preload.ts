@@ -25,8 +25,10 @@ import {
 import * as Bytes from '../../Bytes.std.ts';
 import {
   canReplaySavedGroupMessage,
+  getSavedGroupId,
   isGroupAdmissionEnabled,
 } from '../../util/groupAdmission.preload.ts';
+import { isGroupSendApprovalCurrent } from '../../util/groupSendAdmission.preload.ts';
 import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
 import type { ServiceIdString } from '../../types/ServiceId.std.ts';
 
@@ -68,6 +70,7 @@ async function isSavedDirectReceipt({
 export async function sendSavedProto(
   conversation: ConversationModel,
   {
+    groupSendApproval,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -123,6 +126,7 @@ export async function sendSavedProto(
     await conversation.queueJob('sendSavedProto', async () => {
       const bytes = Bytes.fromBase64(protoBase64);
       const proto = Proto.Content.decode(bytes);
+      const savedGroupId = groupId ?? getSavedGroupId(proto);
       const replay = {
         groupId,
         proto,
@@ -140,6 +144,8 @@ export async function sendSavedProto(
         }));
       const canReplay = () =>
         (!isReceipt || !isGroupAdmissionEnabled() || isDirectReceipt) &&
+        (!savedGroupId ||
+          isGroupSendApprovalCurrent(savedGroupId, groupSendApproval)) &&
         canReplaySavedGroupMessage(replay);
       if (!canReplay()) {
         return;
@@ -155,16 +161,14 @@ export async function sendSavedProto(
         messaging.sendMessageProtoAndWait({
           contentHint,
           groupId,
-          options: isReceipt
-            ? {
-                ...sendOptions,
-                beforeSend() {
-                  if (!canReplay()) {
-                    throw new GroupAdmissionSendError();
-                  }
-                },
+          options: {
+            ...sendOptions,
+            beforeSend() {
+              if (!canReplay()) {
+                throw new GroupAdmissionSendError();
               }
-            : sendOptions,
+            },
+          },
           proto,
           recipients: [serviceId],
           timestamp: originalTimestamp,

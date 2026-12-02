@@ -4,6 +4,7 @@
 import PQueue from 'p-queue';
 import { isEqual } from 'lodash';
 import { v4 as generateUuid } from 'uuid';
+import { SenderKeyDistributionMessage } from '@signalapp/libsignal-client';
 import * as Bytes from '../Bytes.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { SignalService as Proto } from '../protobuf/index.std.ts';
@@ -246,6 +247,7 @@ export function isGroupRepairHeld(
   if (
     !conversation ||
     conversation.isBlocked() ||
+    window.ConversationController.get(recipient)?.isBlocked() ||
     !conversation.hasMember(recipient) ||
     (expectedDistributionId != null &&
       conversation.get('senderKeyInfo')?.distributionId !==
@@ -255,6 +257,25 @@ export function isGroupRepairHeld(
   }
   const approval = getApproval(conversation.attributes, policy);
   return approval == null || timestamp <= approval.approvedAt;
+}
+
+function getSavedGroupContext(proto: Proto.Content.Params) {
+  const { content } = proto;
+  return (
+    content?.dataMessage?.groupV2 ??
+    content?.editMessage?.dataMessage?.groupV2 ??
+    content?.storyMessage?.group
+  );
+}
+
+export function getSavedGroupId(
+  proto: Proto.Content.Params
+): string | undefined {
+  const masterKey = getSavedGroupContext(proto)?.masterKey;
+  if (masterKey?.length !== 32) {
+    return undefined;
+  }
+  return Bytes.toBase64(deriveGroupID(deriveGroupSecretParams(masterKey)));
 }
 
 export function canReplaySavedGroupMessage({
@@ -272,31 +293,37 @@ export function canReplaySavedGroupMessage({
   if (policy == null) {
     return true;
   }
-  const content = proto.content;
-  const context =
-    content?.dataMessage?.groupV2 ??
-    content?.editMessage?.dataMessage?.groupV2 ??
-    content?.storyMessage?.group;
+  const context = getSavedGroupContext(proto);
   if (!context && !jobGroupId) {
     return true;
   }
-  const masterKey = context?.masterKey;
-  if (masterKey?.length !== 32) {
-    return false;
-  }
-  const groupId = Bytes.toBase64(
-    deriveGroupID(deriveGroupSecretParams(masterKey))
-  );
-  if (jobGroupId && jobGroupId !== groupId) {
+  const groupId = getSavedGroupId(proto);
+  if (!groupId || (jobGroupId && jobGroupId !== groupId)) {
     return false;
   }
   const conversation = window.ConversationController.get(groupId);
   if (
     conversation == null ||
     conversation.isBlocked() ||
+    window.ConversationController.get(recipient)?.isBlocked() ||
     !conversation.hasMember(recipient)
   ) {
     return false;
+  }
+  if (proto.senderKeyDistributionMessage) {
+    try {
+      const distribution = SenderKeyDistributionMessage.deserialize(
+        proto.senderKeyDistributionMessage
+      );
+      if (
+        distribution.distributionId() !==
+        conversation.get('senderKeyInfo')?.distributionId
+      ) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
   }
   const approval = getApproval(conversation.attributes, policy);
   const revision = context?.revision;
