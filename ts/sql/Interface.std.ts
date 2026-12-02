@@ -1255,6 +1255,10 @@ type WritableInterface = {
 
   removeAllItems: () => number;
   removeItemById: (id: ItemKeyType | Array<ItemKeyType>) => number;
+  setReadReceiptSettingAndGeneration: (
+    enabled: boolean,
+    generation: number
+  ) => void;
 
   createOrUpdateSenderKey: (key: SenderKeyType) => void;
   removeAllSenderKeys: () => void;

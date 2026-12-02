@@ -28,6 +28,7 @@ import type { PartialRegistrationType } from './StandaloneRegistration.std.ts';
 import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.preload.ts';
 import type { AudioDevicePref } from './Calling.std.ts';
 import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
+import type { ChatPrivacyOverrides } from '../util/chatPrivacyPolicy.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -93,6 +94,8 @@ export type StorageAccessType = {
   'reaction-notification': boolean;
   'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
+  readReceiptGlobalSendGeneration: number;
+  chatReadReceiptPolicies: ChatPrivacyOverrides;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
   messageTextFilters: MessageTextFilters;
@@ -498,6 +501,8 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'chatReadReceiptPolicies',
+  'readReceiptGlobalSendGeneration',
   'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',

@@ -23,10 +23,24 @@ import { BackupLevel } from '../../services/backups/types.std.ts';
 import type { StateSelector } from '../types.std.ts';
 import { Emoji } from '../../axo/emoji.std.ts';
 import { DEFAULT_SHOW_UNREAD_REMINDERS } from '../../util/unreadReminders.std.ts';
+import {
+  getChatPrivacyOverride,
+  resolveChatPrivacyPolicy,
+} from '../../util/chatPrivacyPolicy.std.ts';
 
 const DEFAULT_PREFERRED_LEFT_PANE_WIDTH = 320;
 
 export const getItems = (state: StateType): ItemsStateType => state.items;
+
+export const getChatReadReceiptPolicySelector = createSelector(
+  (state: StateType) => getItems(state).chatReadReceiptPolicies,
+  (state: StateType) => getItems(state)['read-receipt-setting'] ?? false,
+  (overrides, globalEnabled) => (conversationId: string) =>
+    resolveChatPrivacyPolicy(
+      getChatPrivacyOverride(overrides, conversationId),
+      globalEnabled
+    )
+);
 
 export const getAreWeASubscriber = createSelector(
   getItems,

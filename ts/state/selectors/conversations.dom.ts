@@ -59,6 +59,7 @@ import {
 } from './user.std.ts';
 import {
   getBadgeCountMutedConversations,
+  getChatReadReceiptPolicySelector,
   getGlobalNotifyWhileMuted,
   getPinnedConversationIds,
   getStoriesEnabled,
@@ -442,6 +443,7 @@ type GetLeftPaneListsProps = Readonly<{
   pinnedConversationIds: ReadonlyArray<string> | null;
   selectedChatFolder: ChatFolder | null;
   stableSelectedConversationIdInChatFolder: string | null;
+  showReadReceipts?: (conversationId: string) => boolean;
 }>;
 
 export const _getLeftPaneLists = ({
@@ -451,6 +453,7 @@ export const _getLeftPaneLists = ({
   pinnedConversationIds,
   selectedChatFolder,
   stableSelectedConversationIdInChatFolder,
+  showReadReceipts,
 }: GetLeftPaneListsProps): LeftPaneLists => {
   const conversations: Array<ConversationType> = [];
   const archivedConversations: Array<ConversationType> = [];
@@ -458,6 +461,17 @@ export const _getLeftPaneLists = ({
   const pinnedConversationIdsSet = new Set(pinnedConversationIds);
 
   for (let conversation of Object.values(conversationLookup)) {
+    if (
+      conversation.lastMessage &&
+      !conversation.lastMessage.deletedForEveryone &&
+      conversation.lastMessage.status === 'read' &&
+      showReadReceipts?.(conversation.id) === false
+    ) {
+      conversation = {
+        ...conversation,
+        lastMessage: { ...conversation.lastMessage, status: 'delivered' },
+      };
+    }
     const isSelected = selectedConversationId === conversation.id;
 
     if (isSelected) {
@@ -520,13 +534,15 @@ export const getLeftPaneLists = createSelector(
   getPinnedConversationIds,
   getSelectedChatFolder,
   getStableSelectedConversationIdInChatFolder,
+  getChatReadReceiptPolicySelector,
   (
     conversationLookup,
     conversationComparator,
     selectedConversationId,
     pinnedConversationIds,
     selectedChatFolder,
-    stableSelectedConversationIdInChatFolder
+    stableSelectedConversationIdInChatFolder,
+    getChatReadReceiptPolicy
   ) => {
     return _getLeftPaneLists({
       conversationLookup,
@@ -535,6 +551,8 @@ export const getLeftPaneLists = createSelector(
       pinnedConversationIds,
       selectedChatFolder,
       stableSelectedConversationIdInChatFolder,
+      showReadReceipts: conversationId =>
+        getChatReadReceiptPolicy(conversationId).show,
     });
   }
 );
