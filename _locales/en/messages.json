@@ -8392,6 +8392,14 @@
     "messageformat": "Notify when someone reacts to your message",
     "description": "Description of setting to enable/disable system notifications when someone reacts to your message"
   },
+  "icu:Preferences__reaction-notification-sound": {
+    "messageformat": "Reaction notification sounds",
+    "description": "Label for the setting to allow sounds when someone reacts to your message"
+  },
+  "icu:Preferences__reaction-notification-sound-description": {
+    "messageformat": "Allow reaction notification sounds on this device.",
+    "description": "Description of the device-local reaction notification sound setting"
+  },
   "icu:Preferences__button--account": {
     "messageformat": "Account",
     "description": "Button to switch the settings view"

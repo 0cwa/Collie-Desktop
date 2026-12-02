@@ -169,6 +169,7 @@ export type PropsDataType = {
   hasNotifications: boolean;
   hasPreferContactAvatars: boolean;
   hasReactionNotifications: boolean;
+  hasReactionNotificationSound: boolean;
   hasReadReceipts: boolean;
   hasRegistrationLock: boolean | undefined;
   hasRelayCalls?: boolean;
@@ -368,6 +369,7 @@ type PropsFunctionType = {
   onPinRemindersChange: CheckboxChangeHandlerType;
   onPreferContactAvatarsChange: CheckboxChangeHandlerType;
   onReactionNotificationsChange: CheckboxChangeHandlerType;
+  onReactionNotificationSoundChange: CheckboxChangeHandlerType;
   onReadReceiptsChange: CheckboxChangeHandlerType;
   onRegistrationLockChange: CheckboxChangeHandlerType;
   onRelayCallsChange: CheckboxChangeHandlerType;
@@ -505,6 +507,7 @@ export function Preferences({
   hasPinReminders,
   hasPreferContactAvatars,
   hasReactionNotifications,
+  hasReactionNotificationSound,
   hasReadReceipts,
   hasRegistrationLock,
   hasRelayCalls,
@@ -570,6 +573,7 @@ export function Preferences({
   onPinRemindersChange,
   onPreferContactAvatarsChange,
   onReactionNotificationsChange,
+  onReactionNotificationSoundChange,
   onReadReceiptsChange,
   onRegistrationLockChange,
   onRelayCallsChange,
@@ -1591,6 +1595,15 @@ export function Preferences({
             disabled={!hasNotifications}
             checked={hasAudioNotifications ?? false}
             onCheckedChange={onAudioNotificationsChange}
+          />
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__reaction-notification-sound')}
+            description={i18n(
+              'icu:Preferences__reaction-notification-sound-description'
+            )}
+            disabled={!hasNotifications || !hasReactionNotifications}
+            checked={hasReactionNotificationSound}
+            onCheckedChange={onReactionNotificationSoundChange}
           />
           <AxoSwitchItem.Root
             label={i18n('icu:Preferences__message-audio-title')}
