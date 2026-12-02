@@ -234,12 +234,16 @@ import {
 import { markFailed } from '../../test-node/util/messageFailures.preload.ts';
 import { cleanupMessages } from '../../util/cleanup.preload.ts';
 import type { ConversationModel } from '../../models/conversations.preload.ts';
-import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
+import {
+  MessageRequestResponseSource,
+  type AcceptMessageRequestIntent,
+} from '../../types/MessageRequestResponseEvent.std.ts';
 import { JobCancelReason } from '../../jobs/types.std.ts';
 import type { ChatFolderId } from '../../types/ChatFolder.std.ts';
 import { isConversationInChatFolder } from '../../types/ChatFolder.std.ts';
 import { getCurrentChatFolders } from '../selectors/chatFolders.std.ts';
 import { isConversationUnread } from '../../util/isConversationUnread.std.ts';
+import { getGroupReceiptApprovalTime } from '../../util/groupAdmission.preload.ts';
 import { CurrentChatFolders } from '../../types/CurrentChatFolders.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { enqueuePollVoteForSend as enqueuePollVoteForSendHelper } from '../../polls/enqueuePollVoteForSend.preload.ts';
@@ -455,6 +459,7 @@ export type ConversationType = ReadonlyDeep<
     groupVerifiedNameHash?: string;
     terminated?: boolean;
     acceptedMessageRequest: boolean;
+    groupAdmissionReviewId?: string | false;
     secretParams?: string;
     publicParams?: string;
     profileKey?: string;
@@ -1201,6 +1206,7 @@ export const actions = {
   initiateMigrationToGroupV2,
   kickOffAttachmentDownload,
   leaveGroup,
+  refreshGroupAdmission,
   loadNewerMessages,
   loadNewestMessages,
   loadOlderMessages,
@@ -2270,6 +2276,7 @@ export const markViewed = (messageId: string): void => {
             conversationId,
             senderE164,
             senderAci,
+            groupAdmissionAt: getGroupReceiptApprovalTime(convo?.attributes),
             timestamp,
             isDirectConversation: convo
               ? isDirectConversation(convo.attributes)
@@ -4024,7 +4031,8 @@ function blockAndReportSpam(
 }
 
 function acceptConversation(
-  conversationId: string
+  conversationId: string,
+  intent?: AcceptMessageRequestIntent
 ): AsyncStateThunk<NoopActionType> {
   return async dispatch => {
     const conversation = window.ConversationController.get(conversationId);
@@ -4037,7 +4045,14 @@ function acceptConversation(
     const messageRequestEnum = Proto.SyncMessage.MessageRequestResponse.Type;
     const idForLogging = getConversationIdForLogging(conversation.attributes);
 
-    if (conversation.getAci()) {
+    if (intent && intent !== 'unblock') {
+      await longRunningTaskWrapper({
+        name: 'acceptGroupAdmission',
+        idForLogging,
+        task: () =>
+          conversation.acceptGroupAdmission(intent.groupAdmissionReviewId),
+      });
+    } else if (conversation.getAci()) {
       drop(
         longRunningTaskWrapper({
           name: 'acceptConversation',
@@ -4057,7 +4072,7 @@ function acceptConversation(
           source: MessageRequestResponseSource.LOCAL,
           blockedAt: Date.now(),
         },
-        { shouldSave: true }
+        { shouldSave: true, explicitUnblock: intent === 'unblock' }
       );
 
       try {
@@ -4788,7 +4803,10 @@ function updateGroupMemberLabel(
   };
 }
 
-function leaveGroup(conversationId: string): AsyncStateThunk {
+function leaveGroup(
+  conversationId: string,
+  displayedAdmissionReviewId?: string
+): AsyncStateThunk {
   return async () => {
     const conversation = window.ConversationController.get(conversationId);
     if (!conversation) {
@@ -4798,8 +4816,21 @@ function leaveGroup(conversationId: string): AsyncStateThunk {
     await longRunningTaskWrapper({
       idForLogging: conversation.idForLogging(),
       name: 'leaveGroup',
-      task: () => conversation.leaveGroupV2(),
+      task: () => conversation.leaveGroupV2(displayedAdmissionReviewId),
     });
+  };
+}
+
+function refreshGroupAdmission(conversationId: string): AsyncStateThunk {
+  return async () => {
+    const conversation = window.ConversationController.get(conversationId);
+    if (conversation) {
+      await longRunningTaskWrapper({
+        idForLogging: conversation.idForLogging(),
+        name: 'refreshGroupAdmission',
+        task: () => conversation.refreshGroupAdmission(),
+      });
+    }
   };
 }
 

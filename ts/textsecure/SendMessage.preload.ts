@@ -132,6 +132,7 @@ export type SendMetadataType = {
 export type SendOptionsType = {
   sendMetadata?: SendMetadataType;
   online?: boolean;
+  beforeSend?: () => void;
 };
 
 export type OutgoingQuoteAttachmentType = Readonly<{

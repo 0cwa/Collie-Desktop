@@ -254,6 +254,7 @@ type ResponseType =
   | 'streamwithdetails';
 
 type PromiseAjaxOptionsType<Type extends ResponseType, OutputShape> = {
+  beforeRequest?: () => void;
   socketManager?: SocketManager;
   basicAuth?: string;
   certificateAuthority?: string;
@@ -322,6 +323,7 @@ type GetAttachmentArgsType = {
   headers?: Record<string, string>;
   redactor: RedactUrl;
   options?: {
+    beforeRequest?: () => void;
     disableRetries?: boolean;
     timeout?: number;
     downloadOffset?: number;
@@ -337,6 +339,7 @@ type GetAttachmentFromBackupTierArgsType = {
   cdnNumber: number;
   headers: Record<string, string>;
   options?: {
+    beforeRequest?: () => void;
     disableRetries?: boolean;
     timeout?: number;
     downloadOffset?: number;
@@ -516,6 +519,7 @@ async function _promiseAjax<Type extends ResponseType, OutputShape>(
 
   let response: Response;
 
+  options.beforeRequest?.();
   try {
     response = socketManager
       ? await socketManager.fetch(url, fetchOptions)
@@ -4335,6 +4339,7 @@ export async function getAttachment({
   cdnKey: string;
   cdnNumber?: number;
   options?: {
+    beforeRequest?: () => void;
     disableRetries?: boolean;
     timeout?: number;
     downloadOffset?: number;
@@ -4428,6 +4433,7 @@ async function _getAttachment({
     const fullCdnUrl = getCheckedCdnUrl(cdnNumber, cdnPath);
 
     streamWithDetails = await _outerAjax(fullCdnUrl, {
+      beforeRequest: options?.beforeRequest,
       headers: targetHeaders,
       certificateAuthority,
       disableRetries: options?.disableRetries,

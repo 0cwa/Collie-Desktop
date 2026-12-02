@@ -56,6 +56,9 @@ import type { MessageAttributesType } from '../../model-types.std.ts';
 import { getAttachmentsPath } from '../../../app/attachments.node.ts';
 import { getAbsoluteAttachmentPath } from '../../util/migrations.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
+import { ConversationModel } from '../../models/conversations.preload.ts';
+import { queueAttachmentDownloads } from '../../util/queueAttachmentDownloads.preload.ts';
+import { getMessageById } from '../../messages/getMessageById.preload.ts';
 
 const { omit } = lodash;
 
@@ -250,6 +253,27 @@ describe('AttachmentDownloadManager', () => {
     }
     return jobs;
   }
+
+  it('keeps a deferred job when approval reschedules the same attachment', async () => {
+    strictAssert(downloadManager, 'Expected a download manager');
+    const [job] = await addJobs(1);
+    strictAssert(job, 'Expected a queued attachment');
+    const first = explodePromise<{ status: 'deferred'; retryAfter: number }>();
+    runJob.onFirstCall().returns(first.promise);
+    const started = downloadManager.waitForJobToBeStarted(job);
+    await downloadManager.start();
+    await started;
+    await downloadManager.addJob({
+      ...job,
+      urgency: AttachmentDownloadUrgency.IMMEDIATE,
+      isManualDownload: true,
+    });
+
+    first.resolve({ status: 'deferred', retryAfter: Date.now() });
+    await downloadManager.waitForIdle();
+    assert.strictEqual(runJob.callCount, 2);
+    assert.strictEqual(runJob.getCall(1).args[0].job.attempts, 0);
+  });
 
   function waitForJobToBeStarted(job: AttachmentDownloadJobType) {
     return downloadManager?.waitForJobToBeStarted(job);
@@ -1054,6 +1078,72 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
       error: new AttachmentUndownloadableFromTransitTierError('missing'),
     });
   }
+
+  it('does not queue or execute group media while membership is held', async () => {
+    const conversationId = 'held-group';
+    const groupId = toBase64(new Uint8Array(32).fill(1));
+    const ownerAci = itemStorage.user.getCheckedAci();
+    const group = new ConversationModel({
+      id: conversationId,
+      type: 'group',
+      groupVersion: 2,
+      groupId,
+      revision: 1,
+      expireTimerVersion: 1,
+      version: 2,
+    });
+    sandbox
+      .stub(window.ConversationController, 'get')
+      .withArgs(conversationId)
+      .returns(group);
+    await itemStorage.putGroupAdmission({
+      ownerAci,
+      mode: 'contacts',
+      groups: { [groupId]: { kind: 'held' } },
+    });
+    try {
+      const job = composeJob({
+        messageId: 'held-media',
+        receivedAt: 123,
+        attachmentOverrides: { pending: true },
+      });
+      await saveMessageForJob(job, { conversationId });
+      const message = await getMessageById(job.messageId);
+      strictAssert(message != null, 'Expected saved message');
+      const addJob = sandbox.stub(AttachmentDownloadManager, 'addJob');
+      assert.isFalse(
+        await queueAttachmentDownloads(message, { isManualDownload: true })
+      );
+      sinon.assert.notCalled(addJob);
+
+      const runDownloadAttachmentJobInner = sandbox.stub();
+      const result = await runDownloadAttachmentJob({
+        job,
+        isLastAttempt: false,
+        options: {
+          isForCurrentlyVisibleMessage: false,
+          abortSignal: new AbortController().signal,
+          maxCiphertextAttachmentSize,
+          maxPlaintextTextAttachmentSize,
+          hasMediaBackups: true,
+        },
+        dependencies: {
+          downloadAttachment,
+          cleanupAttachmentFiles,
+          maybeDeleteAttachmentFile,
+          processNewAttachment,
+          runDownloadAttachmentJobInner,
+          deleteDownloadFile,
+        },
+      });
+      assert.equal(result.status, 'deferred');
+      sinon.assert.notCalled(runDownloadAttachmentJobInner);
+      sinon.assert.notCalled(downloadAttachment);
+      assert.isFalse(getSavedAttachment(job.messageId).pending);
+    } finally {
+      await itemStorage.remove('groupAdmission');
+    }
+  });
 
   it('will delete attachment files if attachment not found on message', async () => {
     const messageId = 'messageId';

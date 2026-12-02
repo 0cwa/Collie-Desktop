@@ -12,6 +12,9 @@ export const receiptSchema = z.object({
   senderAci: aciSchema.optional(),
   timestamp: z.number(),
   isDirectConversation: z.boolean().optional(),
+  groupAdmissionAt: z
+    .union([z.number(), z.literal(false), z.null()])
+    .optional(),
 });
 
 export enum ReceiptType {

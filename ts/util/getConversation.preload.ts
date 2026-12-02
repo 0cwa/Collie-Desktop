@@ -41,6 +41,10 @@ import { isAciString } from './isAciString.std.ts';
 import { isBlocked } from './isBlocked.preload.ts';
 import { isConversationAccepted } from './isConversationAccepted.preload.ts';
 import {
+  getGroupAdmissionReviewId,
+  isGroupAdmissionHeld,
+} from './groupAdmission.preload.ts';
+import {
   isDirectConversation,
   isGroupV1,
   isGroupV2,
@@ -157,6 +161,9 @@ export function getConversation(model: ConversationModel): ConversationType {
     aboutText: attributes.about,
     aboutEmoji: attributes.aboutEmoji,
     acceptedMessageRequest: isConversationAccepted(attributes),
+    groupAdmissionReviewId: isGroupAdmissionHeld(attributes)
+      ? (getGroupAdmissionReviewId(attributes) ?? false)
+      : undefined,
     // oxlint-disable-next-line typescript/no-non-null-assertion
     activeAt: attributes.active_at!,
     areWePending: areWePending(attributes),

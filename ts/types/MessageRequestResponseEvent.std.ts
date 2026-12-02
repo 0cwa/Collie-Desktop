@@ -14,6 +14,10 @@ export enum MessageRequestResponseSource {
   STORAGE_SERVICE = 'STORAGE_SERVICE',
 }
 
+export type AcceptMessageRequestIntent =
+  | 'unblock'
+  | Readonly<{ groupAdmissionReviewId: string }>;
+
 export type MessageRequestResponseInfo =
   | {
       source: MessageRequestResponseSource.LOCAL;

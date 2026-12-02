@@ -18,11 +18,15 @@ import {
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
+import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 
 export type Props = {
   i18n: LocalizerType;
   isHidden: boolean | null;
   getSharedGroupNames: GetSharedGroupNamesType;
+  groupAdmissionReviewId?: string | false;
+  leaveGroup?: (conversationId: string, displayedReviewId: string) => void;
+  refreshGroupAdmission?: (conversationId: string) => void;
 } & Omit<
   MessageRequestActionsConfirmationProps,
   'i18n' | 'state' | 'onChangeState'
@@ -34,11 +38,14 @@ export function MessageRequestActions({
   conversationType,
   conversationName,
   getSharedGroupNames,
+  groupAdmissionReviewId,
   i18n,
   isBlocked,
   isHidden,
   isReported,
   isSignalConversation,
+  leaveGroup,
+  refreshGroupAdmission,
   acceptConversation,
   blockAndReportSpam,
   blockConversation,
@@ -46,6 +53,10 @@ export function MessageRequestActions({
   deleteConversation,
 }: Props): JSX.Element {
   const [mrState, setMrState] = useState(MessageRequestState.default);
+  const [displayedReviewId, setDisplayedReviewId] = useState<
+    string | undefined
+  >();
+  const [leavingReviewId, setLeavingReviewId] = useState<string>();
   const sharedGroupNames = useSharedGroupNamesOnMount(
     conversationId,
     getSharedGroupNames
@@ -111,7 +122,14 @@ export function MessageRequestActions({
           isReported={isReported}
           isSignalConversation={isSignalConversation}
           state={mrState}
-          acceptConversation={acceptConversation}
+          acceptConversation={(id, intent) =>
+            acceptConversation(
+              id,
+              mrState === MessageRequestState.accepting && displayedReviewId
+                ? { groupAdmissionReviewId: displayedReviewId }
+                : intent
+            )
+          }
           blockAndReportSpam={blockAndReportSpam}
           blockConversation={blockConversation}
           reportSpam={reportSpam}
@@ -119,6 +137,27 @@ export function MessageRequestActions({
           onChangeState={setMrState}
         />
       ) : null}
+      <AxoConfirmDialog.Root
+        open={leavingReviewId != null}
+        onCancel={() => setLeavingReviewId(undefined)}
+        title={i18n('icu:ConversationDetailsActions--leave-group-modal-title')}
+        description={i18n(
+          'icu:ConversationDetailsActions--leave-group-modal-content'
+        )}
+      >
+        <AxoConfirmDialog.Cancel />
+        <AxoConfirmDialog.Action
+          variant="strong-destructive"
+          onClick={() => {
+            if (leavingReviewId) {
+              leaveGroup?.(conversationId, leavingReviewId);
+            }
+            setLeavingReviewId(undefined);
+          }}
+        >
+          {i18n('icu:ConversationDetailsActions--leave-group-modal-confirm')}
+        </AxoConfirmDialog.Action>
+      </AxoConfirmDialog.Root>
       <div
         data-testid="message-request-actions"
         className={tw('px-4 pt-2 pb-3')}
@@ -132,6 +171,26 @@ export function MessageRequestActions({
           {message}
         </p>
         <AxoButton.Group>
+          {groupAdmissionReviewId && leaveGroup ? (
+            <AxoButton.Root
+              onClick={() => setLeavingReviewId(groupAdmissionReviewId)}
+              size="md"
+              variant="subtle-destructive"
+            >
+              {i18n('icu:ConversationDetailsActions--leave-group')}
+            </AxoButton.Root>
+          ) : null}
+          {!isBlocked &&
+          groupAdmissionReviewId === false &&
+          refreshGroupAdmission ? (
+            <AxoButton.Root
+              onClick={() => refreshGroupAdmission(conversationId)}
+              size="md"
+              variant="subtle-secondary"
+            >
+              {i18n('icu:GroupAdmission--refresh-membership')}
+            </AxoButton.Root>
+          ) : null}
           {!isBlocked && (
             <AxoButton.Root
               onClick={() => {
@@ -176,7 +235,7 @@ export function MessageRequestActions({
               {i18n('icu:MessageRequests--unblock')}
             </AxoButton.Root>
           )}
-          {!isBlocked ? (
+          {!isBlocked && groupAdmissionReviewId !== false ? (
             <AxoButton.Root
               onClick={() => {
                 if (
@@ -185,6 +244,7 @@ export function MessageRequestActions({
                 ) {
                   acceptConversation(conversationId);
                 } else {
+                  setDisplayedReviewId(groupAdmissionReviewId);
                   setMrState(MessageRequestState.accepting);
                 }
               }}

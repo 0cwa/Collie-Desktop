@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import PQueue from 'p-queue';
+import { isEqual } from 'lodash';
+import { v4 as generateUuid } from 'uuid';
 import * as Bytes from '../Bytes.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { SignalService as Proto } from '../protobuf/index.std.ts';
@@ -13,9 +15,12 @@ import { deriveGroupID, deriveGroupSecretParams } from './zkgroup.node.ts';
 import {
   evaluateGroupAdmission,
   getKnownJoinRevision,
+  hasVerifiedCurrentMembership,
   type GroupAdmissionDocument,
   type GroupAdmissionEvidence,
+  type GroupAdmissionMembership,
   type GroupAdmissionRecord,
+  type GroupAdmissionReview,
   type GroupApproval,
 } from './groupAdmission.std.ts';
 
@@ -33,6 +38,10 @@ function getPolicy(): GroupAdmissionDocument | undefined {
   return undefined;
 }
 
+export function isGroupAdmissionEnabled(): boolean {
+  return getPolicy() != null;
+}
+
 function getMemberJoin(
   group: ConversationAttributesType,
   ownerAci: AciString
@@ -44,6 +53,47 @@ function getMemberJoin(
     group.membersV2?.find(member => member.aci === ownerAci)?.joinedAtVersion,
     group.revision
   );
+}
+
+function isCurrentFullMember(
+  group: ConversationAttributesType,
+  ownerAci: AciString
+): boolean {
+  return (
+    !group.left &&
+    !group.terminated &&
+    !group.isTemporary &&
+    Boolean(group.membersV2?.some(member => member.aci === ownerAci))
+  );
+}
+
+function getCurrentMembership(
+  group: ConversationAttributesType,
+  ownerAci: AciString
+): GroupAdmissionMembership | undefined {
+  if (group.terminated || group.isTemporary) {
+    return undefined;
+  }
+  if (isCurrentFullMember(group, ownerAci)) {
+    const joinedAtRevision = getMemberJoin(group, ownerAci);
+    return joinedAtRevision == null
+      ? { kind: 'full' }
+      : { kind: 'full', joinedAtRevision };
+  }
+  const ourPni = itemStorage.user.getOptionalPni();
+  const invites = group.pendingMembersV2 ?? [];
+  const invite =
+    invites.find(member => member.serviceId === ownerAci) ??
+    invites.find(member => member.serviceId === ourPni);
+  if (!invite) {
+    return undefined;
+  }
+  return {
+    kind: 'pending',
+    serviceId: invite.serviceId,
+    addedBy: invite.addedByUserId,
+    invitedAt: invite.timestamp,
+  };
 }
 
 function getApproval(
@@ -58,7 +108,7 @@ function getApproval(
   const join = getMemberJoin(group, policy.ownerAci);
   if (
     record?.kind === 'admitted' &&
-    join != null &&
+    isCurrentFullMember(group, policy.ownerAci) &&
     record.approval.joinedAtRevision === join &&
     record.approval.revision === group.revision
   ) {
@@ -67,16 +117,118 @@ function getApproval(
   return undefined;
 }
 
-export function isGroupAdmissionHeld(
+function getReview(
+  group: ConversationAttributesType,
+  policy: GroupAdmissionDocument
+): GroupAdmissionReview | undefined {
+  const { groupId } = group;
+  if (
+    !isGroupV2(group) ||
+    !groupId ||
+    activeUpdates.get(groupId)?.committed === false
+  ) {
+    return undefined;
+  }
+  const record = policy.groups?.[groupId];
+  if (
+    record?.kind === 'held' &&
+    record.review &&
+    record.review.revision === group.revision &&
+    isEqual(
+      record.review.membership,
+      getCurrentMembership(group, policy.ownerAci)
+    )
+  ) {
+    return record.review;
+  }
+  return undefined;
+}
+
+export function getGroupAdmissionReviewId(
   group: ConversationAttributesType
+): string | undefined {
+  const policy = getPolicy();
+  return policy && getReview(group, policy)?.id;
+}
+
+export function getDisplayedGroupAdmission(
+  group: ConversationAttributesType,
+  displayedReviewId: string
+): GroupAdmissionReview {
+  const policy = getPolicy();
+  const review = policy && getReview(group, policy);
+  if (review?.id !== displayedReviewId) {
+    throw new Error('Group membership changed before local approval');
+  }
+  return review;
+}
+
+// The caller holds the conversation queue through approval and stock acceptance.
+export async function approveGroupAdmission(
+  group: ConversationAttributesType,
+  displayedReviewId: string
+): Promise<void> {
+  await writes.add(async () => {
+    const policy = getPolicy();
+    const review = getDisplayedGroupAdmission(group, displayedReviewId);
+    if (!policy || !group.groupId || review.membership.kind !== 'full') {
+      throw new Error('Full group membership required for local approval');
+    }
+
+    await itemStorage.putGroupAdmission({
+      ...policy,
+      groups: {
+        ...policy.groups,
+        [group.groupId]: {
+          kind: 'admitted',
+          approval: {
+            revision: review.revision,
+            joinedAtRevision: review.membership.joinedAtRevision,
+            approvedAt: Date.now(),
+          },
+        },
+      },
+    });
+  });
+}
+
+export function isGroupAdmissionHeld(
+  group: ConversationAttributesType | undefined
 ): boolean {
-  if (group.groupVersion !== 2) {
-    return false;
+  return getGroupAdmissionPermission(group) === false;
+}
+
+export function getGroupAdmissionPermission(
+  group: ConversationAttributesType | undefined
+): GroupApproval | false | undefined {
+  if (group?.groupVersion !== 2) {
+    return undefined;
   }
   const policy = getPolicy();
-  return (
-    policy != null && isGroupV2(group) && getApproval(group, policy) == null
-  );
+  if (!policy || !isGroupV2(group)) {
+    return undefined;
+  }
+  return getApproval(group, policy) ?? false;
+}
+
+export function getGroupAdmissionPermissionForConversation(
+  conversationId: string
+): GroupApproval | false | undefined {
+  if (!getPolicy()) {
+    return undefined;
+  }
+  const conversation = window.ConversationController.get(conversationId);
+  return getGroupAdmissionPermission(conversation?.attributes);
+}
+
+export function getGroupReceiptApprovalTime(
+  group: ConversationAttributesType | undefined
+): number | false | null | undefined {
+  if (group?.groupVersion !== 2) {
+    return undefined;
+  }
+  const approval = getGroupAdmissionPermission(group);
+  return approval === false ? false : (approval?.approvedAt ?? null);
 }
 
 export function isGroupRepairHeld(
@@ -150,7 +302,7 @@ export function canReplaySavedGroupMessage({
   return (
     approval != null &&
     revision != null &&
-    revision >= approval.joinedAtRevision &&
+    revision >= (approval.joinedAtRevision ?? approval.revision) &&
     revision <= approval.revision &&
     timestamp > approval.approvedAt
   );
@@ -158,7 +310,10 @@ export function canReplaySavedGroupMessage({
 
 export type GroupAdmissionUpdate = Readonly<{
   evidence: Array<GroupAdmissionEvidence>;
-  persist: (finalGroup: ConversationAttributesType) => Promise<void>;
+  persist: (
+    finalGroup: ConversationAttributesType,
+    pendingApprovalId?: string
+  ) => Promise<void>;
   finish: () => void;
 }>;
 
@@ -209,6 +364,7 @@ export async function beginGroupAdmissionUpdate(
       return {
         kind: 'updating',
         approval: previous?.kind === 'held' ? undefined : previous?.approval,
+        review: previous?.kind === 'admitted' ? undefined : previous?.review,
       };
     });
   } catch (error) {
@@ -218,18 +374,64 @@ export async function beginGroupAdmissionUpdate(
 
   return {
     evidence,
-    async persist(finalGroup) {
+    async persist(finalGroup, pendingApprovalId) {
       if (finalGroup.groupId !== groupId) {
         throw new Error('Group admission update changed groups');
       }
-      await write(() =>
-        evaluateGroupAdmission({
+      await write(() => {
+        const now = Date.now();
+        const finalJoin = getMemberJoin(finalGroup, policy.ownerAci);
+        const previousReview =
+          previous?.kind === 'admitted' ? undefined : previous?.review;
+        const membership = getCurrentMembership(finalGroup, policy.ownerAci);
+        const revision = finalGroup.revision;
+        const [change] = evidence;
+        if (
+          pendingApprovalId &&
+          previousReview?.id === pendingApprovalId &&
+          previousReview.revision === group.revision &&
+          previousReview.membership.kind === 'pending' &&
+          isEqual(
+            previousReview.membership,
+            getCurrentMembership(group, policy.ownerAci)
+          ) &&
+          change?.kind === 'change' &&
+          change.source === 'service-mutation' &&
+          !change.incomplete &&
+          change.promotedInvitee === previousReview.membership.serviceId &&
+          revision === previousReview.revision + 1 &&
+          change.revision === revision &&
+          (finalJoin == null || finalJoin === revision) &&
+          evidence
+            .slice(1)
+            .every(
+              observation =>
+                observation.kind === 'snapshot' &&
+                observation.revision === revision &&
+                observation.confirmedFullMember &&
+                (observation.joinedAtRevision == null ||
+                  observation.joinedAtRevision === revision)
+            ) &&
+          membership?.kind === 'full'
+        ) {
+          return {
+            kind: 'admitted',
+            approval: {
+              revision,
+              joinedAtRevision: finalJoin,
+              approvedAt: now,
+            },
+          };
+        }
+
+        const previousJoin = getMemberJoin(group, policy.ownerAci);
+        const record = evaluateGroupAdmission({
           previous,
           previousRevision: group.revision,
-          previousJoin: getMemberJoin(group, policy.ownerAci),
+          previousJoin,
           evidence,
           finalRevision: finalGroup.revision,
-          finalJoin: getMemberJoin(finalGroup, policy.ownerAci),
+          finalJoin,
           isAddressBookContact(aci) {
             const contact = window.ConversationController.get(aci);
             return Boolean(
@@ -240,9 +442,45 @@ export async function beginGroupAdmissionUpdate(
               isInSystemContacts(contact.attributes)
             );
           },
-          now: Date.now(),
-        })
-      );
+          now,
+        });
+        const previousApproval =
+          previous?.kind === 'held' ? undefined : previous?.approval;
+        const before = getCurrentMembership(group, policy.ownerAci);
+        const previouslyVerified =
+          (previousReview != null &&
+            previousReview.revision === group.revision &&
+            isEqual(previousReview.membership, before)) ||
+          (previousApproval != null &&
+            previousApproval.revision === group.revision &&
+            before?.kind === 'full' &&
+            previousApproval.joinedAtRevision === before.joinedAtRevision);
+        if (
+          record.kind === 'held' &&
+          revision != null &&
+          membership &&
+          hasVerifiedCurrentMembership({
+            previousRevision: group.revision,
+            previouslyVerified,
+            evidence,
+            finalRevision: revision,
+          })
+        ) {
+          return {
+            kind: 'held',
+            review: {
+              id:
+                previousReview?.revision === revision &&
+                isEqual(previousReview.membership, membership)
+                  ? previousReview.id
+                  : generateUuid(),
+              revision,
+              membership,
+            },
+          };
+        }
+        return record;
+      });
       update.committed = true;
     },
     finish,
