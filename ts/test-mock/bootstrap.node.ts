@@ -118,6 +118,7 @@ export type BootstrapOptions = Readonly<{
   contactPreKeyCount?: number;
 
   useLegacyStorageEncryption?: boolean;
+  appEntryPoint?: string;
 
   // Optional. specify a server to use instead of creating and initializing one.
   server?: Server;
@@ -732,7 +733,7 @@ export class Bootstrap {
 
       const startedApp = new App({
         main: ELECTRON_BINARY_PATH,
-        args: [CI_SCRIPT],
+        args: [this.#options.appEntryPoint ?? CI_SCRIPT],
         config,
       });
 
