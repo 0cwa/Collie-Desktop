@@ -4428,7 +4428,12 @@ export function scrollToMessage(
     }
 
     if (!signal?.aborted) {
-      drop(conversation.loadAndScroll(messageId, { shouldHighlight: true }));
+      drop(
+        conversation.loadAndScroll(messageId, {
+          shouldHighlight: true,
+          signal,
+        })
+      );
     }
   };
 }
