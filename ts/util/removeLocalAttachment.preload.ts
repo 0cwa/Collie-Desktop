@@ -35,8 +35,7 @@ export async function removeLocalAttachment({
       return;
     }
 
-    const { attachments, editHistory, locallyRemovedAttachmentIds } =
-      message.attributes;
+    const { attachments, locallyRemovedAttachmentIds } = message.attributes;
     const [target, ...ambiguous] =
       attachments?.filter(attachment =>
         matchesLocalAttachment(attachmentId, attachment)
@@ -50,14 +49,14 @@ export async function removeLocalAttachment({
       return;
     }
 
-    const removed = [
-      target,
-      ...(editHistory ?? []).flatMap(edit =>
-        (edit.attachments ?? []).filter(attachment =>
-          matchesLocalAttachment(id, attachment)
-        )
-      ),
-    ];
+    const getRemovedAttachments = () => {
+      const { attachments: current, editHistory } = message.attributes;
+      return [
+        ...(current ?? []),
+        ...(editHistory ?? []).flatMap(edit => edit.attachments ?? []),
+      ].filter(attachment => matchesLocalAttachment(id, attachment));
+    };
+    const beforeSave = getRemovedAttachments();
     const removals = [...(locallyRemovedAttachmentIds ?? []), id];
     await window.MessageCache.saveMessage(
       applyLocalAttachmentRemovals({
@@ -65,6 +64,10 @@ export async function removeLocalAttachment({
         locallyRemovedAttachmentIds: removals,
       })
     );
+
+    // A download can add a path after the save was started but before the
+    // local marker is set on the model.
+    const removed = new Set([...beforeSave, ...getRemovedAttachments()]);
     message.set({ locallyRemovedAttachmentIds: removals });
 
     // Saving removes the SQL references before cleanup checks for shared files.
