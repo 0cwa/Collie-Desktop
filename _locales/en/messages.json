@@ -748,8 +748,16 @@
     "description": "Button that enters conversation selection mode"
   },
   "icu:bulkConversationSelectionCount": {
-    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}{hidden, plural, =0 {} other {; # hidden by filters}}",
-    "description": "Shows how many chats are selected for a bulk action and how many are hidden by filters"
+    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}",
+    "description": "Shows how many chats are selected for a bulk action, including hidden chats"
+  },
+  "icu:bulkConversationHiddenCount": {
+    "messageformat": "{count, plural, one {# hidden by filters} other {# hidden by filters}}",
+    "description": "Shows how many selected chats are hidden by filters"
+  },
+  "icu:bulkConversationSelectionWithHiddenCount": {
+    "messageformat": "{selected}; {hidden}",
+    "description": "Joins the localized selected chat count and the localized hidden chat count"
   },
   "icu:selectConversation": {
     "messageformat": "Select conversation {name}",
