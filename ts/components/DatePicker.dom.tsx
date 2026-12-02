@@ -32,13 +32,21 @@ export type PropsType = Readonly<{
   i18n: LocalizerType;
   isDisabled?: boolean;
   minValue?: CalendarDate;
+  maxValue?: CalendarDate;
   value: CalendarDate | null;
   onUpdateDate: (value: CalendarDate | null) => void;
 }> &
   AriaLabelPropsType;
 
 export function DatePicker(props: PropsType): JSX.Element {
-  const { i18n, isDisabled = false, minValue, value, onUpdateDate } = props;
+  const {
+    i18n,
+    isDisabled = false,
+    minValue,
+    maxValue,
+    value,
+    onUpdateDate,
+  } = props;
   const [open, setOpen] = useState(false);
   const popupTitleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -56,6 +64,7 @@ export function DatePicker(props: PropsType): JSX.Element {
       aria-labelledby={props['aria-labelledby']}
       isDisabled={isDisabled}
       minValue={minValue}
+      maxValue={maxValue}
       shouldForceLeadingZeros
       value={value}
       onChange={onUpdateDate}

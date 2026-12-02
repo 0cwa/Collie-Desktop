@@ -1223,6 +1223,22 @@
     "messageformat": "Search",
     "description": "Placeholder text in the search input"
   },
+  "icu:JumpToDate__action": {
+    "messageformat": "Jump to date",
+    "description": "Conversation menu item and button for jumping to messages from a selected date"
+  },
+  "icu:JumpToDate__title": {
+    "messageformat": "Jump to date",
+    "description": "Title and date field label in the jump to date dialog"
+  },
+  "icu:JumpToDate__noMessages": {
+    "messageformat": "No messages on this date",
+    "description": "Shown when a conversation has no messages on the selected date"
+  },
+  "icu:JumpToDate__error": {
+    "messageformat": "Could not find messages for this date. Try again.",
+    "description": "Shown when a jump to date lookup fails"
+  },
   "icu:searchUnreadChats": {
     "messageformat": "Search unread chats",
     "description": "Placeholder text in the search input when unread filter is enabled"
