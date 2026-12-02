@@ -449,6 +449,7 @@ export function SmartPreferences(): JSX.Element | null {
   const [hasContentProtection, setContentProtection] = useState<boolean>();
   const [hasSpellCheck, setSpellCheck] = useState<boolean>();
   const [themeSetting, setThemeSetting] = useState<ThemeType>();
+  const [pureBlack, setPureBlack] = useState<boolean>();
 
   useEffect(() => {
     let canceled = false;
@@ -494,6 +495,13 @@ export function SmartPreferences(): JSX.Element | null {
       setThemeSetting(value);
     };
     drop(loadThemeSetting());
+    const loadPureBlack = async () => {
+      const value = await window.Events.getPureBlack();
+      if (!canceled) {
+        setPureBlack(value);
+      }
+    };
+    drop(loadPureBlack());
 
     return () => {
       canceled = true;
@@ -530,10 +538,17 @@ export function SmartPreferences(): JSX.Element | null {
     setContentProtection(value);
     await window.Events.setContentProtection(value);
   };
-  const onThemeChange = (value: ThemeType) => {
+  const onPureBlackChange = (value: boolean) => {
+    setPureBlack(value);
+    // Defined in the Axo Tailwind theme.
+    // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
+    document.body.classList.toggle('pure-black', value);
+    drop(window.Events.setPureBlack(value));
+  };
+  const onThemeChange = async (value: ThemeType) => {
     setThemeSetting(value);
-    drop(window.Events.setThemeSetting(value));
-    drop(themeChanged());
+    await window.Events.setThemeSetting(value);
+    await themeChanged();
   };
 
   // Async IPC for electron configuration, all can be modified
@@ -1186,6 +1201,8 @@ export function SmartPreferences(): JSX.Element | null {
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
         onThemeChange={onThemeChange}
+        onPureBlackChange={onPureBlackChange}
+        pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}
         onTypingIndicatorsChange={onTypingIndicatorsChange}
         onUniversalExpireTimerChange={onUniversalExpireTimerChange}

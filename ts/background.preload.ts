@@ -335,6 +335,14 @@ export async function cleanupSessionResets(): Promise<void> {
 }
 
 async function startApp(): Promise<void> {
+  const pureBlack: unknown =
+    await window.SignalContext.Settings.pureBlack.getValue();
+  // Defined in the Axo Tailwind theme.
+  document.body.classList.toggle(
+    // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
+    'pure-black',
+    pureBlack === true
+  );
   if (window.initialTheme === ThemeType.light) {
     // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
     document.body.classList.add('light-theme');

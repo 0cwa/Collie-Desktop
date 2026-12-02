@@ -19,6 +19,7 @@ const EPHEMERAL_NAME_MAP = new Map([
   ['spellCheck', 'spell-check'],
   ['systemTraySetting', 'system-tray-setting'],
   ['themeSetting', 'theme-setting'],
+  ['pureBlack', 'pure-black'],
   ['localeOverride', 'localeOverride'],
   ['contentProtection', 'contentProtection'],
 ]);
@@ -45,6 +46,7 @@ export class SettingsChannel extends EventEmitter {
 
   public install(): void {
     this.#installEphemeralSetting('themeSetting');
+    this.#installEphemeralSetting('pureBlack');
     this.#installEphemeralSetting('systemTraySetting');
     this.#installEphemeralSetting('localeOverride');
     this.#installEphemeralSetting('spellCheck');

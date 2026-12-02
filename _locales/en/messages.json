@@ -3352,6 +3352,10 @@
     "messageformat": "Dark",
     "description": "Label text for dark theme"
   },
+  "icu:themePureBlack": {
+    "messageformat": "Pure black",
+    "description": "Appearance setting for black base surfaces in dark mode"
+  },
   "icu:themeSystem": {
     "messageformat": "System",
     "description": "Label text for system theme"
