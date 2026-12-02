@@ -20,7 +20,7 @@ import {
   messageSender,
 } from '../../textsecure/SendMessage.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
-import { ReceiptType } from '../../types/Receipt.std.ts';
+import { type Receipt, ReceiptType } from '../../types/Receipt.std.ts';
 import { getChatReadReceiptSendToken } from '../../util/chatReadReceipts.preload.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import { sendReceipts } from '../../util/sendReceipts.preload.ts';
@@ -158,7 +158,8 @@ describe('Group V2 admission receipts', () => {
 
   it('keeps sending unstamped receipts with the stock policy', async () => {
     await itemStorage.remove('groupAdmission');
-    const { groupAdmissionAt: _admission, ...stockReceipt } = receipt;
+    const stockReceipt: Receipt = { ...receipt };
+    delete stockReceipt.groupAdmissionAt;
     await sendReceipts({
       log,
       receipts: [stockReceipt],
