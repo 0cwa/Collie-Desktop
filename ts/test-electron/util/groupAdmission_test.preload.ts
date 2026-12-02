@@ -27,8 +27,10 @@ import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
   beginGroupAdmissionUpdate,
   canReplaySavedGroupMessage,
+  getGroupAdmissionEffectGuard,
   isGroupAdmissionHeld,
   isGroupRepairHeld,
+  setGroupAdmissionEnabled,
 } from '../../util/groupAdmission.preload.ts';
 import {
   deriveGroupID,
@@ -141,6 +143,61 @@ describe('group admission durability and replay', () => {
     } finally {
       retry.finish();
     }
+  });
+
+  it('does not publish an in-flight decision after disabling and enabling admission', async () => {
+    const beforeHold = getGroupAdmissionEffectGuard(group);
+    const update = await beginGroupAdmissionUpdate(group);
+    if (!update || !beforeHold) {
+      throw new Error('Expected the enabled admission policy');
+    }
+
+    try {
+      assert.isTrue(await setGroupAdmissionEnabled(false));
+      assert.isUndefined((await DataReader.getAllItems()).groupAdmission);
+      assert.doesNotThrow(beforeHold);
+      assert.isTrue(await setGroupAdmissionEnabled(true));
+      update.evidence.push({
+        kind: 'change',
+        source: 'notary',
+        revision: 6,
+        membershipChanged: false,
+        incomplete: false,
+        addedBy: undefined,
+      });
+      await update.persist({ ...group, revision: 6 });
+      assert.isTrue(isGroupAdmissionHeld({ ...group, revision: 6 }));
+      assert.throws(beforeHold, GroupAdmissionSendError);
+      assert.deepEqual(
+        (await DataReader.getAllItems()).groupAdmission?.groups,
+        {}
+      );
+    } finally {
+      update.finish();
+    }
+  });
+
+  it('checks a previously unguarded group effect after the setting is enabled', async () => {
+    assert.isTrue(await setGroupAdmissionEnabled(false));
+    const beforeTransport = getGroupAdmissionEffectGuard(group);
+    if (!beforeTransport) {
+      throw new Error('Group transport must check live policy');
+    }
+    assert.doesNotThrow(beforeTransport);
+    assert.isTrue(await setGroupAdmissionEnabled(true));
+    assert.throws(beforeTransport, GroupAdmissionSendError);
+  });
+
+  it('skips member profile discovery when opening or refreshing a held group', async () => {
+    await itemStorage.putGroupAdmission({
+      ownerAci,
+      mode: 'contacts',
+      groups: { [groupId]: { kind: 'held' } },
+    });
+    const conversation = new ConversationModel(group);
+    const members = sandbox.spy(conversation, 'getMembers');
+    await conversation.getProfiles();
+    sinon.assert.notCalled(members);
   });
 
   it('does not use a committed approval with an older conversation revision', async () => {

@@ -5223,6 +5223,7 @@ function startAvatarDownload(
         throw new Error('startAvatarDownload: no avatar URL');
       }
 
+      const previousGroupAvatar = conversation.get('avatar');
       if (isGroup(conversation.attributes)) {
         const updateAttrs = await groups.applyNewAvatar({
           newAvatarUrl: conversation.attributes.remoteAvatarUrl,
@@ -5230,7 +5231,9 @@ function startAvatarDownload(
           logId: 'startAvatarDownload',
           forceDownload: true,
         });
-        conversation.set(updateAttrs);
+        conversation.set(
+          groups.checkGroupAvatarPublication(updateAttrs, previousGroupAvatar)
+        );
       } else {
         await conversation.setAndMaybeFetchProfileAvatar({
           avatarUrl: conversation.attributes.remoteAvatarUrl,
@@ -5240,6 +5243,7 @@ function startAvatarDownload(
       }
 
       await DataWriter.updateConversation(conversation.attributes);
+      conversation.cleanupReplacedGroupAvatar(previousGroupAvatar?.path);
     } catch (error) {
       log.error(
         'startAvatarDownload: Failed to download avatar',

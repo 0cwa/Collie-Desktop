@@ -86,7 +86,7 @@ export async function sendCallingMessage(
     admissionGroupId ?? groupId ?? conversation.get('groupId');
   const canSend = (recipients?: ReadonlyArray<ServiceIdString>) => {
     if (!isGroupAdmissionEnabled()) {
-      return true;
+      return groupApprovalId == null;
     }
     if (targetGroupId) {
       return (

@@ -20,6 +20,14 @@ import type { Emoji } from '../axo/emoji.std.ts';
 
 const debug = createDebug('mock:test:helpers');
 
+export async function openGroupAdmissionSetting(page: Page): Promise<Locator> {
+  await page.getByTestId('NavTabsItem--Settings').click();
+  await page.getByRole('button', { name: 'Privacy' }).click();
+  return page.getByRole('switch', {
+    name: 'Review group membership on this device',
+  });
+}
+
 export function bufferToUuid(buffer: Buffer<ArrayBuffer>): string {
   const hex = buffer.toString('hex');
 

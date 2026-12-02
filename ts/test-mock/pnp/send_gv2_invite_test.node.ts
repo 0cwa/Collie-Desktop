@@ -8,6 +8,12 @@ import createDebug from 'debug';
 
 import * as durations from '../../util/durations/index.std.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
+import {
+  openGroupAdmissionSetting,
+  typeIntoInput,
+  waitForEnabledComposer,
+  waitForNonProfileKeyUpdateMessage,
+} from '../helpers.node.ts';
 import type { App } from '../bootstrap.node.ts';
 import { MY_STORY_ID } from '../../types/Stories.std.ts';
 import { uuidToBytes } from '../../util/uuidToBytes.std.ts';
@@ -90,12 +96,17 @@ describe('pnp/send gv2 invite', function (this: Mocha.Suite) {
     await bootstrap.teardown();
   });
 
-  it('should create group and modify it', async () => {
+  async function createAndModifyGroup(enableAdmission: boolean) {
     const { phone } = bootstrap;
 
     let state = await phone.expectStorageState('initial state');
 
     const window = await app.getWindow();
+    if (enableAdmission) {
+      const setting = await openGroupAdmissionSetting(window);
+      await setting.check();
+      await window.getByTestId('NavTabsItem--Chats').click();
+    }
 
     const leftPane = window.locator('#LeftPane');
     const conversationStack = window.locator('.Inbox__conversation-stack');
@@ -164,6 +175,14 @@ describe('pnp/send gv2 invite', function (this: Mocha.Suite) {
       assert.strictEqual(group.state.membersPendingProfileKey?.length, 1);
     }
 
+    if (enableAdmission) {
+      const { dataMessage } =
+        await waitForNonProfileKeyUpdateMessage(aciContact);
+      assert.strictEqual(dataMessage.groupV2?.revision, 0);
+      const invitation = await waitForNonProfileKeyUpdateMessage(pniContact);
+      assert.strictEqual(invitation.dataMessage.groupV2?.revision, 0);
+    }
+
     debug('opening group settings');
 
     await conversationStack.getByRole('button', { name: 'More Info' }).click();
@@ -189,5 +208,26 @@ describe('pnp/send gv2 invite', function (this: Mocha.Suite) {
 
     assert.strictEqual(group.title, 'My group (v2)');
     assert.strictEqual(group.revision, 1);
+    if (enableAdmission) {
+      await window
+        .getByRole('button', { name: 'Go back', exact: true })
+        .click();
+      const composer = await waitForEnabledComposer(window);
+      await typeIntoInput(composer, 'Created group can send', '');
+      await composer.press('Enter');
+      const update = await waitForNonProfileKeyUpdateMessage(aciContact);
+      assert.strictEqual(update.dataMessage.groupV2?.revision, 1);
+      const { dataMessage } =
+        await waitForNonProfileKeyUpdateMessage(aciContact);
+      assert.strictEqual(dataMessage.body, 'Created group can send');
+    }
+  }
+
+  it('should create group and modify it', async () => {
+    await createAndModifyGroup(false);
+  });
+
+  it('keeps new locally created groups usable with group admission', async () => {
+    await createAndModifyGroup(true);
   });
 });

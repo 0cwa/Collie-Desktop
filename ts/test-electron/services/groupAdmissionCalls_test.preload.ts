@@ -283,6 +283,13 @@ describe('Group V2 admission calls', () => {
     sinon.assert.calledOnce(messaging.sendCallingMessage);
 
     await itemStorage.remove('groupAdmission');
+    assert.throws(options.beforeSend, GroupAdmissionSendError);
+    await sendCallingMessage(
+      recipient,
+      jobOptions,
+      makeCallJob('second-grant')
+    );
+    sinon.assert.calledOnce(messaging.sendCallingMessage);
     await sendCallingMessage(recipient, jobOptions, makeCallJob());
     sinon.assert.calledTwice(messaging.sendCallingMessage);
   });

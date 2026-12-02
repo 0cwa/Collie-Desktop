@@ -130,6 +130,7 @@ import {
   approveGroupAdmission,
   getDisplayedGroupAdmission,
   getGroupReceiptApprovalTime,
+  getGroupAdmissionEffectGuard,
   isGroupAdmissionHeld,
 } from '../util/groupAdmission.preload.ts';
 import {
@@ -265,6 +266,7 @@ import {
 import { MessageModel } from './messages.preload.ts';
 import {
   applyNewAvatar,
+  checkGroupAvatarPublication,
   buildAccessControlAddFromInviteLinkChange,
   buildAccessControlAttributesChange,
   buildAccessControlMemberLabelChange,
@@ -879,6 +881,7 @@ export class ConversationModel {
     inviteLinkPassword,
     name,
     pendingAdmissionReviewId,
+    selfJoinViaLink,
     selfRemoval,
     syncMessageOnly,
   }: {
@@ -890,6 +893,7 @@ export class ConversationModel {
     inviteLinkPassword?: string;
     name: string;
     pendingAdmissionReviewId?: string;
+    selfJoinViaLink?: 'member' | 'join-request';
     selfRemoval?: GroupSelfRemoval & { displayedReviewId?: string };
     syncMessageOnly?: boolean;
   }): Promise<void> {
@@ -901,6 +905,7 @@ export class ConversationModel {
       inviteLinkPassword,
       name,
       pendingAdmissionReviewId,
+      selfJoinViaLink,
       selfRemoval,
       syncMessageOnly,
     });
@@ -2913,13 +2918,17 @@ export class ConversationModel {
             }
 
             if (isGroup(this.attributes)) {
+              const previousAvatar = this.get('avatar');
               const updateAttrs = await applyNewAvatar({
                 newAvatarUrl: this.attributes.remoteAvatarUrl,
                 attributes: this.attributes,
                 logId: 'applyMessageRequestResponse',
                 forceDownload: true,
               });
-              this.set(updateAttrs);
+              this.set(
+                checkGroupAvatarPublication(updateAttrs, previousAvatar)
+              );
+              this.cleanupReplacedGroupAvatar(previousAvatar?.path);
             }
           }
         }
@@ -3015,6 +3024,7 @@ export class ConversationModel {
       if (approvalRequired) {
         await this.modifyGroupV2({
           name: 'requestToJoin',
+          selfJoinViaLink: 'join-request',
           usingCredentialsFrom: [ourConversation],
           inviteLinkPassword,
           createGroupChange: () => this.addPendingApprovalRequest(),
@@ -3022,6 +3032,7 @@ export class ConversationModel {
       } else {
         await this.modifyGroupV2({
           name: 'joinGroup',
+          selfJoinViaLink: 'member',
           usingCredentialsFrom: [ourConversation],
           inviteLinkPassword,
           createGroupChange: () => this.addMember(ourAci),
@@ -5574,12 +5585,16 @@ export class ConversationModel {
   }
 
   async getProfiles(): Promise<void> {
+    if (isGroupAdmissionHeld(this.attributes)) {
+      return;
+    }
     // request all conversation members' keys
     const conversations = this.getMembers();
 
     const groupId = isGroupV2(this.attributes)
       ? (this.get('groupId') ?? null)
       : null;
+    const beforeRequest = getGroupAdmissionEffectGuard(this.attributes);
 
     await Promise.all(
       conversations.map(conversation =>
@@ -5587,6 +5602,7 @@ export class ConversationModel {
           serviceId: conversation.getServiceId() ?? null,
           e164: conversation.get('e164') ?? null,
           groupId,
+          beforeRequest,
         })
       )
     );
@@ -5633,12 +5649,20 @@ export class ConversationModel {
     }
   }
 
+  cleanupReplacedGroupAvatar(previousPath: string | undefined): void {
+    if (previousPath && this.get('avatar')?.path !== previousPath) {
+      drop(maybeDeleteAttachmentFile(previousPath));
+    }
+  }
+
   async setAndMaybeFetchProfileAvatar(options: {
     avatarUrl: undefined | null | string;
     decryptionKey?: Uint8Array<ArrayBuffer> | null | undefined;
     forceFetch?: boolean;
+    beforeRequest?: () => void;
   }): Promise<void> {
-    const { avatarUrl, decryptionKey, forceFetch } = options;
+    const { avatarUrl, decryptionKey, forceFetch, beforeRequest } = options;
+    beforeRequest?.();
     if (isMe(this.attributes)) {
       if (avatarUrl) {
         await itemStorage.put('avatarUrl', avatarUrl);
@@ -5684,7 +5708,8 @@ export class ConversationModel {
       return;
     }
 
-    const avatar = await doGetAvatar(avatarUrl);
+    const avatar = await doGetAvatar(avatarUrl, beforeRequest);
+    beforeRequest?.();
 
     // If decryptionKey isn't provided, use the one from the model
     const modelProfileKey = this.get('profileKey');
@@ -5703,6 +5728,12 @@ export class ConversationModel {
     const decrypted = decryptProfile(avatar, updatedDecryptionKey);
 
     const newAttachment = await writeNewAttachmentData(decrypted);
+    try {
+      beforeRequest?.();
+    } catch (error) {
+      await maybeDeleteAttachmentFile(newAttachment.path);
+      throw error;
+    }
     this.set({
       profileAvatar: {
         url: avatarUrl,
