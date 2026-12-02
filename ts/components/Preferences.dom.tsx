@@ -161,6 +161,7 @@ export type PropsDataType = {
   hasWebLinkPreviewImages: boolean;
   hasMediaCameraPermissions: boolean | undefined;
   hasMediaPermissions: boolean | undefined;
+  hasSaveDebugLogsToDisk: boolean | undefined;
   hasMessageAudio: boolean;
   hasSealedSenderIndicators: boolean;
   hasMinimizeToAndStartInSystemTray: boolean | undefined;
@@ -356,6 +357,7 @@ type PropsFunctionType = {
   onLocaleChange: (locale: string | null | undefined) => void;
   onMediaCameraPermissionsChange: CheckboxChangeHandlerType;
   onMediaPermissionsChange: CheckboxChangeHandlerType;
+  onSaveDebugLogsToDiskChange: CheckboxChangeHandlerType;
   onMessageAudioChange: CheckboxChangeHandlerType;
   onMinimizeToAndStartInSystemTrayChange: CheckboxChangeHandlerType;
   onMinimizeToSystemTrayChange: CheckboxChangeHandlerType;
@@ -499,6 +501,7 @@ export function Preferences({
   hasWebLinkPreviewImages,
   hasMediaCameraPermissions,
   hasMediaPermissions,
+  hasSaveDebugLogsToDisk,
   hasMessageAudio,
   hasMinimizeToAndStartInSystemTray,
   hasMinimizeToSystemTray,
@@ -563,6 +566,7 @@ export function Preferences({
   onLocaleChange,
   onMediaCameraPermissionsChange,
   onMediaPermissionsChange,
+  onSaveDebugLogsToDiskChange,
   onMessageAudioChange,
   onMinimizeToAndStartInSystemTrayChange,
   onMinimizeToSystemTrayChange,
@@ -971,6 +975,15 @@ export function Preferences({
               onCheckedChange={onAutoLaunchChange}
             />
           )}
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences--save-debug-logs-to-disk')}
+            description={i18n(
+              'icu:Preferences--save-debug-logs-to-disk-description'
+            )}
+            disabled={hasSaveDebugLogsToDisk === undefined}
+            checked={hasSaveDebugLogsToDisk ?? true}
+            onCheckedChange={onSaveDebugLogsToDiskChange}
+          />
           {isHideMenuBarSupported && (
             <AxoSwitchItem.Root
               label={i18n('icu:hideMenuBar')}

@@ -64,6 +64,16 @@ export class SettingsChannel extends EventEmitter {
       // onboard the user.
       return userConfig.get('mediaCameraPermissions');
     });
+    ipc.handle('settings:get:saveDebugLogsToDisk', () => {
+      return userConfig.get('saveDebugLogsToDisk') !== false;
+    });
+    ipc.handle('settings:set:saveDebugLogsToDisk', (_event, value) => {
+      strictAssert(
+        typeof value === 'boolean',
+        'saveDebugLogsToDisk must be a boolean'
+      );
+      userConfig.set('saveDebugLogsToDisk', value);
+    });
     ipc.handle('settings:set:mediaPermissions', (_event, value) => {
       userConfig.set('mediaPermissions', value);
 

@@ -8524,6 +8524,14 @@
     "messageformat": "System",
     "description": "Title for system type settings"
   },
+  "icu:Preferences--save-debug-logs-to-disk": {
+    "messageformat": "Save debug logs to disk",
+    "description": "Label for the setting that controls whether Signal saves debug logs to files"
+  },
+  "icu:Preferences--save-debug-logs-to-disk-description": {
+    "messageformat": "Turning this off stops Signal from saving new entries to debug log files after you restart. Existing log files remain available to view or upload while this is off.",
+    "description": "Explains when the debug log storage setting takes effect and what happens to existing log files"
+  },
   "icu:LinkDevice--OSPrompt--Mac": {
     "messageformat": "link a new device",
     "description": "Shown as part of an OS prompt with a final string like 'Signal Desktop is trying to link a new device'"

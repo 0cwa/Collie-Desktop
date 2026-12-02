@@ -557,6 +557,7 @@ export function SmartPreferences(): JSX.Element | null {
   const [hasMediaCameraPermissions, setMediaCameraPermissions] =
     useState<boolean>();
   const [hasMediaPermissions, setMediaPermissions] = useState<boolean>();
+  const [hasSaveDebugLogsToDisk, setSaveDebugLogsToDisk] = useState<boolean>();
   const [zoomFactor, setZoomFactor] = useState<ZoomFactorType>();
 
   useEffect(() => {
@@ -588,6 +589,15 @@ export function SmartPreferences(): JSX.Element | null {
       setMediaPermissions(value);
     };
     drop(loadMediaPermissions());
+
+    const loadSaveDebugLogsToDisk = async () => {
+      const value = await window.Events.getSaveDebugLogsToDisk();
+      if (canceled) {
+        return;
+      }
+      setSaveDebugLogsToDisk(value);
+    };
+    drop(loadSaveDebugLogsToDisk());
 
     const loadZoomFactor = async () => {
       const value = await window.Events.getZoomFactor();
@@ -627,6 +637,10 @@ export function SmartPreferences(): JSX.Element | null {
   const onMediaPermissionsChange = async (value: boolean) => {
     setMediaPermissions(value);
     await window.IPC.setMediaPermissions(value);
+  };
+  const onSaveDebugLogsToDiskChange = async (value: boolean) => {
+    await window.Events.setSaveDebugLogsToDisk(value);
+    setSaveDebugLogsToDisk(value);
   };
 
   const onBackupKeyViewed = (args: { backupKeyHash: string }) => {
@@ -1116,6 +1130,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasWebLinkPreviewImages={hasWebLinkPreviewImages}
         hasMediaCameraPermissions={hasMediaCameraPermissions}
         hasMediaPermissions={hasMediaPermissions}
+        hasSaveDebugLogsToDisk={hasSaveDebugLogsToDisk}
         hasMessageAudio={hasMessageAudio}
         hasMinimizeToAndStartInSystemTray={hasMinimizeToAndStartInSystemTray}
         hasMinimizeToSystemTray={hasMinimizeToSystemTray}
@@ -1187,6 +1202,7 @@ export function SmartPreferences(): JSX.Element | null {
         onLocaleChange={onLocaleChange}
         onMediaCameraPermissionsChange={onMediaCameraPermissionsChange}
         onMediaPermissionsChange={onMediaPermissionsChange}
+        onSaveDebugLogsToDiskChange={onSaveDebugLogsToDiskChange}
         onMessageAudioChange={onMessageAudioChange}
         onMinimizeToAndStartInSystemTrayChange={
           onMinimizeToAndStartInSystemTrayChange
