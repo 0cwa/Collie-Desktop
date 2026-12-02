@@ -67,6 +67,7 @@ export enum NavTab {
 export enum SettingsPage {
   // Accessible through left nav
   Profile = 'Profile',
+  StarredMessages = 'StarredMessages',
   LinkedDevices = 'LinkedDevices',
   Account = 'Account',
   General = 'General',

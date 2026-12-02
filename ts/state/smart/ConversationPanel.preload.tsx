@@ -40,6 +40,7 @@ import { missingCaseError } from '../../util/missingCaseError.std.ts';
 import { useReducedMotion } from '../../hooks/useReducedMotion.dom.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { SmartPinnedMessagesPanel } from './PinnedMessagesPanel.preload.tsx';
+import { SmartStarredMessagesPanel } from './StarredMessagesPanel.preload.tsx';
 import { SmartMiniPlayer } from './MiniPlayer.preload.tsx';
 import { SmartGroupMemberLabelEditor } from './GroupMemberLabelEditor.preload.tsx';
 import { useNavActions } from '../ducks/nav.std.ts';
@@ -449,6 +450,10 @@ function PanelElement({
     return <SmartPinnedMessagesPanel conversationId={conversationId} />;
   }
 
+  if (panel.type === PanelType.StarredMessages) {
+    return <SmartStarredMessagesPanel conversationId={conversationId} />;
+  }
+
   if (panel.type === PanelType.StickerManager) {
     return (
       <ErrorBoundary name="StickerManager">
@@ -477,6 +482,7 @@ function getPanelKey(panel: PanelArgsType): string {
     case PanelType.GroupMemberLabelEditor:
     case PanelType.NotificationSettings:
     case PanelType.PinnedMessages:
+    case PanelType.StarredMessages:
     case PanelType.StickerManager:
     case PanelType.WhileMuted:
       return panel.type;

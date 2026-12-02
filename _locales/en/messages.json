@@ -1714,6 +1714,38 @@
     "messageformat": "Unpin",
     "description": "Shown on the drop-down menu for an individual message, unpins the current message"
   },
+  "icu:MessageContextMenu__StarMessage": {
+    "messageformat": "Star message",
+    "description": "Shown on the drop-down menu for an individual message, stars the current message locally"
+  },
+  "icu:MessageContextMenu__UnstarMessage": {
+    "messageformat": "Unstar message",
+    "description": "Shown on the drop-down menu for an individual message, removes the local star from the current message"
+  },
+  "icu:MessageContextMenu__ViewStarredMessages": {
+    "messageformat": "View starred messages in this chat",
+    "description": "Shown on the drop-down menu for an individual message, opens this chat's locally starred messages"
+  },
+  "icu:StarredMessagesPanel__Title": {
+    "messageformat": "Starred messages",
+    "description": "Title of the panel listing locally starred messages in the current chat"
+  },
+  "icu:Preferences__button--starred-messages": {
+    "messageformat": "Starred messages",
+    "description": "Preferences navigation button for the app-wide starred messages view"
+  },
+  "icu:StarredMessagesPanel__Empty": {
+    "messageformat": "No starred messages",
+    "description": "Empty state in the locally starred messages panel"
+  },
+  "icu:StarredMessagesPanel__NoText": {
+    "messageformat": "Message",
+    "description": "Fallback preview label for a starred message without text"
+  },
+  "icu:StarredMessagesPanel__JumpToMessage": {
+    "messageformat": "Jump to message",
+    "description": "Button that closes the starred messages panel and scrolls to the original message"
+  },
   "icu:Poll__end-poll": {
     "messageformat": "End poll",
     "description": "Label for button/menu item to end a poll. Shown in the poll votes modal and in the message context menu"

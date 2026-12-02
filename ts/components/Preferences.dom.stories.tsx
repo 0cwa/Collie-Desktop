@@ -279,6 +279,10 @@ function renderProfileEditor(): JSX.Element {
   );
 }
 
+function renderStarredMessages(): JSX.Element {
+  return <div>{i18n('icu:StarredMessagesPanel__Title')}</div>;
+}
+
 function renderDonationsPane(props: {
   contentsRef: MutableRefObject<HTMLDivElement | null>;
   settingsLocation: SettingsLocation;
@@ -624,6 +628,7 @@ export default {
       }),
     renderNotificationProfilesCreateFlow,
     renderNotificationProfilesHome,
+    renderStarredMessages,
     renderProfileEditor,
     renderToastManager,
     renderUpdateDialog,
