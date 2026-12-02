@@ -1,0 +1,97 @@
+name: Verify Desktop appearance palettes
+
+on:
+  push:
+    branches:
+      - verify-appearance-palettes
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-appearance-palettes
+  cancel-in-progress: true
+
+jobs:
+  palettes:
+    name: Generate and test the signed palette candidate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      FEATURE_HEAD: bfc12f8a7bce1c27e85493e03ce3632e2ab9361b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Select the exact signed candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/appearance-proof"
+          cp .github/scripts/verify-desktop-appearance/*.cjs "$RUNNER_TEMP/appearance-proof/"
+          git switch --detach "$FEATURE_HEAD"
+          test "$(git rev-parse HEAD)" = "$FEATURE_HEAD"
+          git log -1 --format=%H
+
+      - name: Set up dependencies and Electron
+        uses: ./.github/actions/setup
+        with:
+          apt-packages: xvfb libpulse0
+          install-electron: true
+
+      - name: Generate Desktop assets
+        id: generate
+        run: pnpm run generate
+
+      - name: Check TypeScript and focused lint
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        run: |
+          pnpm run check:types
+          git diff-tree --no-commit-id --name-only -r "$FEATURE_HEAD" -- ts |
+            awk '/\.tsx?$/' | xargs -r pnpm exec oxlint --format=stylish
+          pnpm exec stylelint stylesheets/components/NavTabs.scss
+
+      - name: Configure an isolated synthetic profile
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        run: |
+          root=$(mktemp -d "$RUNNER_TEMP/palette.XXXXXX")
+          mkdir -p -m 700 "$root"/{home,config,cache,data,state,tmp,results}
+          {
+            echo "COLLIE_APPEARANCE_ROOT=$root"
+            echo "HOME=$root/home"
+            echo "XDG_CONFIG_HOME=$root/config"
+            echo "XDG_CACHE_HOME=$root/cache"
+            echo "XDG_DATA_HOME=$root/data"
+            echo "XDG_STATE_HOME=$root/state"
+            echo "TMPDIR=$root/tmp"
+            echo "ARTIFACTS_DIR=$root/results"
+            echo "NODE_ENV=production"
+            echo "LANG=en_US.UTF-8"
+          } >> "$GITHUB_ENV"
+
+      - name: Check actual palette contrast, focus, and System bubble independence
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        run: |
+          xvfb-run --auto-servernum timeout 120 node "$RUNNER_TEMP/appearance-proof/audit.cjs"
+        env:
+          DEBUG: mock:bootstrap
+
+      - name: Verify the picker, Pure black, and persistence on relaunch
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        run: |
+          xvfb-run --auto-servernum node_modules/.bin/mocha --fail-zero \
+            --require "$RUNNER_TEMP/appearance-proof/verify-profile.cjs" \
+            ts/test-mock/settings/settings_test.node.ts \
+            ts/test-mock/settings/chat_color_test.node.ts \
+            --grep "appearance palette|keeps pure black|System chat color"
+        env:
+          DEBUG: mock:bootstrap
+
+      - name: Upload the synthetic Appearance screenshot
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: desktop-palette-visual-check
+          path: ${{ env.ARTIFACTS_DIR }}/pure-black-plum.png
+          if-no-files-found: ignore
+          retention-days: 1
