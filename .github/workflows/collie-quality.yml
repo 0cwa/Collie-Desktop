@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Desktop Quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Linux quality
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      SEGMENT_DOWNLOAD_TIMEOUT_MINS: 3
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          install: false
+
+      - name: Install Linux test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0 xvfb xauth
+
+      - name: Install locked dependencies and Electron
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec install-electron
+        env:
+          # The repository's postinstall rebuilds native modules for Electron.
+          npm_config_node_gyp: echo
+
+      - name: Generate the app and check types
+        run: |
+          git log -1 --format='Tested commit %H'
+          pnpm run generate
+          pnpm run check:types
+
+      - name: Check lint and translations
+        run: |
+          pnpm run oxlint:ci
+          pnpm run lint-intl
+          pnpm run test-lint-intl
+
+      - name: Run Node and Electron tests
+        shell: bash
+        run: |
+          xvfb-run --auto-servernum pnpm run test-node --fail-zero
+          xvfb-run --auto-servernum pnpm run test-electron | tee "$RUNNER_TEMP/collie-electron.log"
+          grep -Eq '^Passed [1-9][0-9]* \| Failed 0 \| Total [1-9][0-9]*$' "$RUNNER_TEMP/collie-electron.log"
+        env:
+          WORKER_COUNT: 2
+
+      - name: Smoke-test settings on a mock-linked device
+        env:
+          NODE_ENV: production
+          DEBUG: mock:test:*
+        run: |
+          profile="$(mktemp -d "$RUNNER_TEMP/collie.XXXXXX")"
+          trap 'rm -rf -- "$profile"' EXIT
+          export HOME="$profile/home" TMPDIR="$profile/tmp"
+          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data"
+          export XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/run"
+          mkdir -m 700 -- "$HOME" "$TMPDIR" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          xvfb-run --auto-servernum ./node_modules/.bin/mocha --fail-zero ts/test-mock/settings/settings_test.node.ts
