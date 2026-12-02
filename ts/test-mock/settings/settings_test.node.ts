@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { expect } from 'playwright/test';
+import { format as formatPhoneNumber } from '../../types/PhoneNumber.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
@@ -63,6 +64,125 @@ describe('settings', function (this: Mocha.Suite) {
     await window
       .getByRole('listitem', { name: 'Sent media quality' })
       .waitFor();
+  });
+
+  it('masks the own phone number until revealed and resets on navigation', async function (this: Mocha.Context) {
+    const phoneNumber = bootstrap.phone.device.number;
+    if (!phoneNumber) {
+      this.skip();
+    }
+    const phoneNumberDigits = phoneNumber.replace(/\D/g, '');
+    const expectedProfilePhoneNumber = formatPhoneNumber(phoneNumber, {
+      ourRegionCode: 'US',
+    });
+    const expectedProfilePhoneNumberDigits = expectedProfilePhoneNumber.replace(
+      /\D/g,
+      ''
+    );
+    const expectedGeneralPhoneNumber = formatPhoneNumber(phoneNumber, {});
+    const expectedGeneralPhoneNumberDigits = expectedGeneralPhoneNumber.replace(
+      /\D/g,
+      ''
+    );
+
+    const window = await app.getWindow();
+    await window.locator('.NavTabs__ItemIcon--Settings').click();
+    await window.getByRole('heading', { name: 'Settings' }).waitFor();
+
+    const profileNumber = window.locator('.Preferences__profile-chip__number');
+    await expect(profileNumber).toContainText('••••••••');
+    expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
+      phoneNumberDigits
+    );
+    expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
+      expectedProfilePhoneNumberDigits
+    );
+    expect(
+      (await profileNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(phoneNumberDigits);
+    expect(
+      (await profileNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(expectedProfilePhoneNumberDigits);
+
+    const showPhoneNumber = profileNumber.getByRole('button', {
+      name: 'Show phone number',
+    });
+    await showPhoneNumber.focus();
+    await window.keyboard.press('Enter');
+    const revealedProfilePhoneNumber = await profileNumber.innerText();
+    expect(revealedProfilePhoneNumber).toContain(expectedProfilePhoneNumber);
+    expect(revealedProfilePhoneNumber.replace(/\D/g, '')).toContain(
+      expectedProfilePhoneNumberDigits
+    );
+    expect(revealedProfilePhoneNumber.replace(/\D/g, '')).not.toContain(
+      phoneNumberDigits
+    );
+
+    const hidePhoneNumber = profileNumber.getByRole('button', {
+      name: 'Hide phone number',
+    });
+    await hidePhoneNumber.focus();
+    await window.keyboard.press('Enter');
+    await expect(profileNumber).toContainText('••••••••');
+    expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
+      phoneNumberDigits
+    );
+    expect((await profileNumber.innerText()).replace(/\D/g, '')).not.toContain(
+      expectedProfilePhoneNumberDigits
+    );
+
+    await profileNumber
+      .getByRole('button', { name: 'Show phone number' })
+      .focus();
+    await window.keyboard.press('Enter');
+
+    await window.getByRole('button', { name: 'Appearance' }).click();
+    await expect(profileNumber).toContainText('••••••••');
+
+    await window.getByRole('button', { name: 'General' }).click();
+    const generalPhoneNumber = window.getByRole('listitem', {
+      name: 'Phone Number',
+    });
+    await expect(generalPhoneNumber).toContainText('••••••••');
+    expect(
+      (await generalPhoneNumber.innerText()).replace(/\D/g, '')
+    ).not.toContain(expectedGeneralPhoneNumberDigits);
+    expect(
+      (await generalPhoneNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(phoneNumberDigits);
+    expect(
+      (await generalPhoneNumber.evaluate(element => element.outerHTML)).replace(
+        /\D/g,
+        ''
+      )
+    ).not.toContain(expectedGeneralPhoneNumberDigits);
+
+    const showGeneralPhoneNumber = generalPhoneNumber.getByRole('button', {
+      name: 'Show phone number',
+    });
+    await showGeneralPhoneNumber.focus();
+    await window.keyboard.press('Enter');
+    const revealedGeneralPhoneNumber = await generalPhoneNumber.innerText();
+    expect(revealedGeneralPhoneNumber).toContain(expectedGeneralPhoneNumber);
+    expect(revealedGeneralPhoneNumber.replace(/\D/g, '')).toContain(
+      phoneNumberDigits
+    );
+
+    await window.getByRole('button', { name: 'Appearance' }).click();
+    await expect(profileNumber).toContainText('••••••••');
+
+    await window.getByRole('button', { name: 'General' }).click();
+    await expect(generalPhoneNumber).toContainText('••••••••');
+    await expect(profileNumber).toContainText('••••••••');
   });
 
   it('can change the theme', async () => {
