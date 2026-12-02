@@ -501,6 +501,7 @@ export const DataReader: ServerReadableInterface = {
   searchMessages,
 
   getMessageCount,
+  hasDirectConversationHistory,
   getStoryCount,
   getRecentStoryReplies,
   countStoryReadsByConversation,
@@ -2563,6 +2564,29 @@ function hasUserInitiatedMessages(
     .get<number>({ conversationId });
 
   return exists !== 0;
+}
+
+// Keep pre-existing requests (including timer updates and missed calls).
+// After opt-in, protocol updates alone cannot establish direct chat history.
+function hasDirectConversationHistory(
+  db: ReadableDB,
+  conversationId: string,
+  enabledAt: number
+): boolean {
+  const [query, parameters] = sql`
+    SELECT EXISTS(
+      SELECT 1 FROM messages
+      INDEXED BY messages_activity
+      WHERE conversationId IS ${conversationId}
+        AND shouldAffectActivity = 1
+        AND type IN ('incoming', 'call-history', 'timer-notification')
+        AND (
+          COALESCE(received_at, 0) < ${enabledAt}
+          OR (type IS 'incoming' AND COALESCE(json_extract(json, '$.flags'), 0) = 0)
+        )
+    );
+  `;
+  return db.prepare(query, { pluck: true }).get<number>(parameters) === 1;
 }
 
 function getMostRecentAddressableMessages(
