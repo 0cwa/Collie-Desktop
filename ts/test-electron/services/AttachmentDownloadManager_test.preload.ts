@@ -1116,7 +1116,7 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
       );
       sinon.assert.notCalled(addJob);
 
-      const runDownloadAttachmentJobInner = sandbox.stub();
+      const runDownloadAttachmentJobInnerStub = sandbox.stub();
       const result = await runDownloadAttachmentJob({
         job,
         isLastAttempt: false,
@@ -1132,12 +1132,12 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
           cleanupAttachmentFiles,
           maybeDeleteAttachmentFile,
           processNewAttachment,
-          runDownloadAttachmentJobInner,
+          runDownloadAttachmentJobInner: runDownloadAttachmentJobInnerStub,
           deleteDownloadFile,
         },
       });
       assert.equal(result.status, 'deferred');
-      sinon.assert.notCalled(runDownloadAttachmentJobInner);
+      sinon.assert.notCalled(runDownloadAttachmentJobInnerStub);
       sinon.assert.notCalled(downloadAttachment);
       assert.isFalse(getSavedAttachment(job.messageId).pending);
     } finally {
