@@ -222,10 +222,19 @@ export const useSearchActions = (): BoundActionCreatorsMapObject<
   typeof actions
 > => useBoundActions(actions);
 
-function startSearch(): StartSearchActionType {
-  return {
-    type: 'SEARCH_START',
-    payload: null,
+function startSearch(): SyncStateThunk<StartSearchActionType> {
+  return (dispatch, getState) => {
+    const wasSearchingInConversation =
+      getState().search.searchConversationId != null;
+
+    dispatch({
+      type: 'SEARCH_START',
+      payload: null,
+    });
+
+    if (wasSearchingInConversation) {
+      doSearch({ dispatch, state: getState() });
+    }
   };
 }
 function clearSearchQuery(): AsyncStateThunk<ClearSearchQueryActionType> {
@@ -814,12 +823,17 @@ export function reducer(
   }
 
   if (action.type === 'SEARCH_START') {
+    const isChangingScope = state.searchConversationId != null;
     return {
       ...state,
       searchConversationId: undefined,
       globalSearch: true,
       startSearchCounter: state.startSearchCounter + 1,
-      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
+      messageSearchRequestCounter:
+        state.messageSearchRequestCounter + (isChangingScope ? 1 : 0),
+      messagesLoading: isChangingScope
+        ? Boolean(state.query.trim())
+        : state.messagesLoading,
     };
   }
 
@@ -846,7 +860,6 @@ export function reducer(
       return {
         ...state,
         startSearchCounter: state.startSearchCounter + 1,
-        messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
       };
     }
 

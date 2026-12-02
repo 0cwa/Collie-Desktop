@@ -50,4 +50,35 @@ describe('search date filters', () => {
 
     assert.strictEqual(result, filteredState);
   });
+
+  it('accepts pending results when the same search is refocused', () => {
+    const pending = {
+      ...getEmptyState(),
+      query: 'needle',
+      messagesLoading: true,
+    };
+    const refocusedGlobal = reducer(
+      { ...pending, globalSearch: true },
+      { type: 'SEARCH_START', payload: null }
+    );
+    const refocusedConversation = reducer(
+      { ...pending, searchConversationId: 'conversation' },
+      {
+        type: 'SEARCH_IN_CONVERSATION',
+        payload: { searchConversationId: 'conversation' },
+      }
+    );
+
+    for (const refocused of [refocusedGlobal, refocusedConversation]) {
+      const fulfilled = reducer(refocused, {
+        type: 'SEARCH_MESSAGES_RESULTS_FULFILLED',
+        payload: {
+          messages: [],
+          query: 'needle',
+          messageSearchRequestCounter: pending.messageSearchRequestCounter,
+        },
+      });
+      assert.strictEqual(fulfilled.messagesLoading, false);
+    }
+  });
 });
