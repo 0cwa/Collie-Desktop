@@ -97,6 +97,19 @@ import type { MessageModel } from '../../models/messages.preload.ts';
 import { isDirectConversation } from '../../util/whatTypeOfConversation.dom.ts';
 import { isPrivateReplySendEnabled } from '../../util/isPrivateReplySendEnabled.dom.ts';
 import { getConversationSelector } from '../selectors/conversations.dom.ts';
+import { getIntl } from '../selectors/user.std.ts';
+import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.preload.ts';
+import {
+  formatGroupHubDirectory,
+  type DirectorySelection,
+} from '../../util/groupHubDirectory.std.ts';
+import {
+  getGroupHubsForAci,
+  isJoinedGroupV2,
+} from '../../util/groupHubs.dom.ts';
+import { hasDraft } from '../../util/hasDraft.std.ts';
+import { isDone as isRegistrationDone } from '../../util/registration.preload.ts';
+import { MAX_PLAINTEXT_BODY_ATTACHMENT_BYTE_LENGTH } from '../../util/longAttachment.std.ts';
 import { enqueueReactionForSend } from '../../reactions/enqueueReactionForSend.preload.ts';
 import { enqueuePollTerminateForSend } from '../../polls/enqueuePollTerminateForSend.preload.ts';
 import { useBoundActions } from '../../hooks/useBoundActions.std.ts';
@@ -150,6 +163,8 @@ type ComposerStateByConversationType = {
   linkPreviewResult?: LinkPreviewDraftType;
   quotedMessage?: QuotedMessageForComposerType;
   sendCounter: number;
+  draftLoadCounter?: number;
+  pendingStagedDraftLoad?: number;
   shouldSendHighQualityAttachments?: boolean;
 };
 
@@ -187,6 +202,8 @@ export function getComposerStateForConversation(
 
 const ADD_PENDING_ATTACHMENT = 'composer/ADD_PENDING_ATTACHMENT';
 const INCREMENT_SEND_COUNTER = 'composer/INCREMENT_SEND_COUNTER';
+const LOAD_STAGED_DRAFT = 'composer/LOAD_STAGED_DRAFT';
+const STAGED_DRAFT_LOADED = 'composer/STAGED_DRAFT_LOADED';
 const REPLACE_ATTACHMENTS = 'composer/REPLACE_ATTACHMENTS';
 const RESET_COMPOSER = 'composer/RESET_COMPOSER';
 export const SET_FOCUS = 'composer/SET_FOCUS';
@@ -208,6 +225,16 @@ export type IncrementSendActionType = ReadonlyDeep<{
   payload: {
     conversationId: string;
   };
+}>;
+
+type LoadStagedDraftAction = ReadonlyDeep<{
+  type: typeof LOAD_STAGED_DRAFT;
+  payload: { conversationId: string };
+}>;
+
+type StagedDraftLoadedAction = ReadonlyDeep<{
+  type: typeof STAGED_DRAFT_LOADED;
+  payload: { conversationId: string; draftLoadCounter: number };
 }>;
 
 // oxlint-disable-next-line signal-desktop/enforce-type-alias-readonlydeep
@@ -274,6 +301,8 @@ type ComposerActionType =
   | IncrementSendActionType
   | RemoveLinkPreviewActionType
   | ReplaceAttachmentsActionType
+  | LoadStagedDraftAction
+  | StagedDraftLoadedAction
   | ResetComposerActionType
   | TargetedConversationChangedActionType
   | UpdateComposerDisabledActionType
@@ -310,6 +339,8 @@ export const actions = {
   sendStickerMessage,
   setComposerFocus,
   setMediaQualitySetting,
+  stageGroupHubDirectory,
+  stagedDraftLoaded,
   replyPrivately,
   setQuoteByMessageId,
   setQuotedMessage,
@@ -1282,6 +1313,135 @@ export function setComposerFocus(
   };
 }
 
+function stageGroupHubDirectory({
+  ownerAci,
+  generalGroupId,
+  selection,
+  preview,
+}: Readonly<{
+  ownerAci: AciString;
+  generalGroupId: string;
+  selection: ReadonlyArray<DirectorySelection>;
+  preview: string;
+}>): AsyncStateThunk<
+  LoadStagedDraftAction | TargetedConversationChangedActionType,
+  boolean
+> {
+  return async (dispatch, getState) => {
+    function getDirectoryTarget() {
+      if (!isRegistrationDone() || itemStorage.user.getAci() !== ownerAci) {
+        return undefined;
+      }
+
+      const generalModel = window.ConversationController.get(generalGroupId);
+      const general = generalModel?.format();
+      if (
+        !generalModel ||
+        !general ||
+        general.groupId !== generalGroupId ||
+        !isJoinedGroupV2(general) ||
+        general.isBlocked ||
+        !general.acceptedMessageRequest ||
+        (general.announcementsOnly && !general.areWeAdmin)
+      ) {
+        return undefined;
+      }
+
+      const members =
+        getGroupHubsForAci(itemStorage.get('groupHubs'), ownerAci)[
+          generalGroupId
+        ] ?? [];
+      const selectedGroups = selection.flatMap(({ groupId }) => {
+        if (groupId === generalGroupId || !members.includes(groupId)) {
+          return [];
+        }
+        const group = window.ConversationController.get(groupId)?.format();
+        return group?.groupId === groupId && isJoinedGroupV2(group)
+          ? [group]
+          : [];
+      });
+      const text = formatGroupHubDirectory(
+        getIntl(getState())('icu:GroupHubDirectory__Heading', {
+          groupName: general.title,
+        }),
+        getGroupHubDirectoryOptions(selectedGroups),
+        selection
+      );
+      return text === preview ? generalModel : undefined;
+    }
+
+    if (
+      new TextEncoder().encode(preview).byteLength >
+      MAX_PLAINTEXT_BODY_ATTACHMENT_BYTE_LENGTH
+    ) {
+      return false;
+    }
+
+    const target = getDirectoryTarget();
+    if (!target || getIsRecording(getState().audioRecorder)) {
+      return false;
+    }
+
+    await dispatch(showConversation({ conversationId: target.id }));
+
+    // Include text already typed into the ordinary composer but not yet committed.
+    debouncedSaveDraft.flush();
+    const state = getState();
+    if (
+      getDirectoryTarget() !== target ||
+      getSelectedConversationId(state) !== target.id ||
+      getIsRecording(state.audioRecorder)
+    ) {
+      return false;
+    }
+
+    const conversation = target;
+    const composer = getComposerStateForConversation(state.composer, target.id);
+    if (
+      hasDraft(conversation.attributes) ||
+      conversation.get('draftEditMessage') != null ||
+      composer.attachments.length > 0 ||
+      composer.quotedMessage != null ||
+      composer.isViewOnce ||
+      composer.linkPreviewResult != null ||
+      composer.linkPreviewLoading ||
+      composer.disabledCounter > 0
+    ) {
+      return false;
+    }
+
+    const now = Date.now();
+    conversation.set({
+      active_at: conversation.get('active_at') ?? now,
+      timestamp: conversation.get('timestamp') ?? now,
+      draft: preview,
+      draftBodyRanges: [],
+      draftChanged: true,
+    });
+    drop(DataWriter.updateConversation(conversation.attributes));
+    // Publish the draft before reloading an already-mounted composer. Model
+    // changes normally reach Redux through the conversation update batcher.
+    window.reduxActions.conversations.conversationsUpdated([
+      conversation.format(),
+    ]);
+    dispatch({
+      type: LOAD_STAGED_DRAFT,
+      payload: { conversationId: target.id },
+    });
+    return true;
+  };
+}
+
+function stagedDraftLoaded(
+  conversationId: string,
+  draftLoadCounter: number
+): StagedDraftLoadedAction {
+  return {
+    type: STAGED_DRAFT_LOADED,
+    payload: { conversationId, draftLoadCounter },
+  };
+}
+
 function onEditorStateChange({
   bodyRanges,
   caretLocation,
@@ -1902,6 +2062,21 @@ export function reducer(
 
   if (action.type === RESET_COMPOSER) {
     return updateComposerState(state, action, () => ({}));
+  }
+
+  if (action.type === LOAD_STAGED_DRAFT) {
+    return updateComposerState(state, action, previous => {
+      const next = (previous.draftLoadCounter ?? 0) + 1;
+      return { draftLoadCounter: next, pendingStagedDraftLoad: next };
+    });
+  }
+
+  if (action.type === STAGED_DRAFT_LOADED) {
+    return updateComposerState(state, action, previous =>
+      previous.pendingStagedDraftLoad === action.payload.draftLoadCounter
+        ? { pendingStagedDraftLoad: undefined }
+        : {}
+    );
   }
 
   if (action.type === REPLACE_ATTACHMENTS) {

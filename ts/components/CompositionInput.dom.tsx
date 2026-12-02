@@ -137,7 +137,8 @@ export type InputApi = {
   setContents: (
     text: string,
     draftBodyRanges?: HydratedBodyRangesType,
-    cursorToEnd?: boolean
+    cursorToEnd?: boolean,
+    notifyEditorStateChange?: boolean
   ) => void;
   reset: () => void;
   submit: () => void;
@@ -247,6 +248,7 @@ export function CompositionInput(props: Props): ReactElement {
   const mentionCompletionRef = useRef<MentionCompletion>(undefined);
   const inputContainerRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<Quill>(undefined);
+  const notifyEditorStateChangeRef = useRef(true);
 
   const propsRef = useRef<Props>(props);
   const canSendRef = useRef<boolean>(false);
@@ -361,7 +363,8 @@ export function CompositionInput(props: Props): ReactElement {
     (
       text: string,
       bodyRanges?: HydratedBodyRangesType,
-      cursorToEnd?: boolean
+      cursorToEnd?: boolean,
+      notifyEditorStateChange = true
     ) => {
       const quill = quillRef.current;
 
@@ -372,7 +375,12 @@ export function CompositionInput(props: Props): ReactElement {
       const delta = generateDelta(text || '', bodyRanges || []);
 
       canSendRef.current = true;
-      quill.setContents(delta);
+      notifyEditorStateChangeRef.current = notifyEditorStateChange;
+      try {
+        quill.setContents(delta);
+      } finally {
+        notifyEditorStateChangeRef.current = true;
+      }
       if (cursorToEnd) {
         // Waiting a tick here helps cursor positioning with custom blots
         // that do not have surrounding guards
@@ -696,7 +704,7 @@ export function CompositionInput(props: Props): ReactElement {
 
       const { onEditorStateChange } = propsRef.current;
 
-      if (onEditorStateChange) {
+      if (onEditorStateChange && notifyEditorStateChangeRef.current) {
         // `getSelection` inside the `onChange` event handler will be the
         // selection value _before_ the change occurs. `setTimeout` 0 here will
         // let `getSelection` return the selection after the change takes place.

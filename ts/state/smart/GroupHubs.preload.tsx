@@ -8,6 +8,8 @@ import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
 import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import { GroupHubEditor } from '../../components/GroupHubEditor.dom.tsx';
+import { GroupHubDirectory } from '../../components/GroupHubDirectory.dom.tsx';
+import { useComposerActions } from '../ducks/composer.preload.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import { useItemsActions } from '../ducks/items.preload.ts';
 import { getAllConversations } from '../selectors/conversations.dom.ts';
@@ -15,6 +17,7 @@ import { getItems } from '../selectors/items.dom.ts';
 import { getIntl, getUserACI } from '../selectors/user.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { isDone as isRegistrationDone } from '../../util/registration.preload.ts';
+import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.preload.ts';
 import {
   getGroupHubsForAci,
   getResolvedGroupHubMembers,
@@ -28,9 +31,11 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
   const allConversations = useSelector(getAllConversations);
   const items = useSelector(getItems);
   const { putItem } = useItemsActions();
+  const { stageGroupHubDirectory } = useComposerActions();
   const { showConversation } = useConversationsActions();
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editorGroupId, setEditorGroupId] = useState<string | undefined>();
+  const [directoryGroupId, setDirectoryGroupId] = useState<string>();
 
   const joinedGroups = useMemo(
     () => allConversations.filter(isJoinedGroupV2),
@@ -47,6 +52,9 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
   });
   const initialGroupId =
     editorGroupId ?? configuredGroups[0]?.groupId ?? joinedGroups[0]?.groupId;
+  const directoryGroup = configuredGroups.find(
+    group => group.groupId === directoryGroupId
+  );
 
   function openEditor(groupId?: string) {
     setEditorGroupId(groupId);
@@ -136,6 +144,14 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
                     </AxoButton.Root>
                   }
                 />
+                {members.length > 0 && (
+                  <AxoClickableItem.Root
+                    label={i18n('icu:GroupHubDirectory__Open', {
+                      groupName: ownerGroup.title,
+                    })}
+                    onClick={() => setDirectoryGroupId(ownerGroup.groupId)}
+                  />
+                )}
                 {members.map(group => (
                   <AxoClickableItem.Root
                     key={group.groupId}
@@ -160,6 +176,29 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
           selectedByGroup={selectedByGroup}
           onClose={() => setIsEditorOpen(false)}
           onSave={saveHub}
+        />
+      )}
+      {directoryGroup && (
+        <GroupHubDirectory
+          key={`${ourAci}:${directoryGroup.groupId}`}
+          i18n={i18n}
+          generalName={directoryGroup.title}
+          groups={getGroupHubDirectoryOptions(
+            getResolvedGroupHubMembers(
+              selectedByGroup[directoryGroup.groupId] ?? [],
+              conversationsByGroupId,
+              directoryGroup.groupId
+            )
+          )}
+          onClose={() => setDirectoryGroupId(undefined)}
+          stageDraft={(selection, preview) =>
+            stageGroupHubDirectory({
+              ownerAci: ourAci,
+              generalGroupId: directoryGroup.groupId,
+              selection,
+              preview,
+            })
+          }
         />
       )}
     </section>
