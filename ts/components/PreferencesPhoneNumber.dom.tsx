@@ -184,9 +184,13 @@ export function PreferencesPhoneNumber({
         <AxoConfirmDialog.Cancel />
         <AxoConfirmDialog.Action
           variant="strong-primary"
-          onClick={() =>
-            onWhoCanFindMeChange(PhoneNumberDiscoverability.NotDiscoverable)
-          }
+          onClick={() => {
+            if (whoCanSeeMe === PhoneNumberSharingMode.Everybody) {
+              showToast({ toastType: ToastType.WhoCanFindMeReadOnly });
+              return;
+            }
+            onWhoCanFindMeChange(PhoneNumberDiscoverability.NotDiscoverable);
+          }}
         >
           {i18n('icu:ok')}
         </AxoConfirmDialog.Action>

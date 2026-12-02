@@ -85,6 +85,7 @@ import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab } from '../../types/Nav.std.ts';
 import { renderToastManagerWithoutMegaphone } from './ToastManager.preload.tsx';
 import { useToastActions } from '../ducks/toast.dom.ts';
+import { ToastType } from '../../types/Toast.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
 import { deleteAllMyStories } from '../../util/deleteAllMyStories.preload.ts';
 import { SmartPreferencesDonations } from './PreferencesDonations.preload.tsx';
@@ -918,7 +919,7 @@ export function SmartPreferences(): JSX.Element | null {
     'standard'
   );
 
-  const [whoCanFindMe, onWhoCanFindMeChange] = createItemsAccess(
+  const [whoCanFindMe, setWhoCanFindMe] = createItemsAccess(
     'phoneNumberDiscoverability',
     PhoneNumberDiscoverability.NotDiscoverable,
     async (newValue: PhoneNumberDiscoverability) => {
@@ -929,6 +930,18 @@ export function SmartPreferences(): JSX.Element | null {
       account.captureChange('phoneNumberDiscoverability');
     }
   );
+  const onWhoCanFindMeChange = (newValue: PhoneNumberDiscoverability) => {
+    // Linked-device sync can update storage before React renders the new value.
+    if (
+      newValue === PhoneNumberDiscoverability.NotDiscoverable &&
+      itemStorage.get('phoneNumberSharingMode') ===
+        PhoneNumberSharingMode.Everybody
+    ) {
+      showToast({ toastType: ToastType.WhoCanFindMeReadOnly });
+      return;
+    }
+    setWhoCanFindMe(newValue);
+  };
 
   const [whoCanSeeMe, onWhoCanSeeMeChange] = createItemsAccess(
     'phoneNumberSharingMode',

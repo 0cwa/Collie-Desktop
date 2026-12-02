@@ -7,9 +7,12 @@ import { PreferencesPhoneNumber } from './PreferencesPhoneNumber.dom.tsx';
 import { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
 import { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';
 import type { AnyToast } from '../types/Toast.std.ts';
+import { ToastType } from '../types/Toast.std.ts';
+import { Environment, setEnvironment } from '../environment.std.ts';
 import { setupI18n } from '../util/setupI18n.dom.tsx';
 import messages from '../../_locales/en/messages.json';
 
+setEnvironment(Environment.Test, false);
 const i18n = setupI18n('en', messages);
 
 describe('phone number privacy confirmations', () => {
@@ -47,13 +50,16 @@ describe('phone number privacy confirmations', () => {
         />
       );
       const everyone = page.getByRole('radio', { name: 'Everyone' }).nth(index);
+      const everyoneLabel = page
+        .getByText('Everyone', { exact: true })
+        .nth(index);
       const nobody = page.getByRole('radio', { name: 'Nobody' }).nth(index);
-      await everyone.click();
-      await expect.element(page.getByRole('alertdialog')).toBeVisible();
-      await expect
-        .element(page.getByRole('alertdialog'))
-        .toHaveTextContent(expectedCopy);
       await expect.element(nobody).toBeChecked();
+      await everyoneLabel.click();
+      const dialog = page.getByRole('alertdialog');
+      await expect
+        .element(dialog.getByText(expectedCopy, { exact: false }))
+        .toBeVisible();
       expect(onWhoCanSeeMeChange).not.toHaveBeenCalled();
       expect(onWhoCanFindMeChange).not.toHaveBeenCalled();
       await page.getByRole('button', { name: 'Cancel' }).click();
@@ -61,7 +67,7 @@ describe('phone number privacy confirmations', () => {
       await expect.element(nobody).toBeChecked();
       expect(onWhoCanSeeMeChange).not.toHaveBeenCalled();
       expect(onWhoCanFindMeChange).not.toHaveBeenCalled();
-      await everyone.click();
+      await everyoneLabel.click();
       await page.getByRole('button', { name: 'OK' }).click();
       expect(onWhoCanSeeMeChange).toHaveBeenCalledTimes(sharingCalls);
       expect(onWhoCanFindMeChange).toHaveBeenCalledTimes(discoverabilityCalls);
@@ -89,7 +95,7 @@ describe('phone number privacy confirmations', () => {
         showToast={vi.fn<(toast: AnyToast) => void>()}
       />
     );
-    await page.getByRole('radio', { name: 'Nobody' }).nth(1).click();
+    await page.getByText('Nobody', { exact: true }).nth(1).click();
     await expect.element(page.getByRole('alertdialog')).toBeVisible();
     expect(onWhoCanFindMeChange).not.toHaveBeenCalled();
     await page.getByRole('button', { name: 'OK' }).click();
@@ -97,5 +103,40 @@ describe('phone number privacy confirmations', () => {
       PhoneNumberDiscoverability.NotDiscoverable
     );
     expect(onWhoCanSeeMeChange).not.toHaveBeenCalled();
+  });
+
+  test('linked sharing update invalidates a pending discovery restriction', async () => {
+    const onWhoCanSeeMeChange =
+      vi.fn<(value: PhoneNumberSharingMode) => void>();
+    const onWhoCanFindMeChange =
+      vi.fn<(value: PhoneNumberDiscoverability) => void>();
+    const showToast = vi.fn<(toast: AnyToast) => void>();
+    const renderSettings = (whoCanSeeMe: PhoneNumberSharingMode) => (
+      <PreferencesPhoneNumber
+        i18n={i18n}
+        whoCanSeeMe={whoCanSeeMe}
+        whoCanFindMe={PhoneNumberDiscoverability.Discoverable}
+        onWhoCanSeeMeChange={onWhoCanSeeMeChange}
+        onWhoCanFindMeChange={onWhoCanFindMeChange}
+        showToast={showToast}
+      />
+    );
+    const view = await renderAxo(renderSettings(PhoneNumberSharingMode.Nobody));
+    await page.getByText('Nobody', { exact: true }).nth(1).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect.element(dialog).toBeVisible();
+
+    await view.rerender(renderSettings(PhoneNumberSharingMode.Everybody));
+    await dialog.getByRole('button', { name: 'OK' }).click();
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole('radio', { name: 'Everyone' }).nth(1))
+      .toBeChecked();
+    expect(onWhoCanFindMeChange).not.toHaveBeenCalled();
+    expect(onWhoCanSeeMeChange).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledExactlyOnceWith({
+      toastType: ToastType.WhoCanFindMeReadOnly,
+    });
   });
 });
