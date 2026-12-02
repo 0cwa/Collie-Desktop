@@ -1,0 +1,125 @@
+// Copyright 2026 Signal Messenger, LLC
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import assert from 'node:assert/strict';
+import type { MessageAttributesType } from '../../../model-types.std.ts';
+import { DataReader } from '../../../sql/Client.preload.ts';
+import type { LinkPreviewMediaItemDBType } from '../../../sql/Interface.std.ts';
+import {
+  MESSAGE_CHANGED,
+  MESSAGE_DELETED,
+} from '../../../state/ducks/conversations.preload.ts';
+import { actions } from '../../../state/ducks/mediaGallery.preload.ts';
+import { noopAction } from '../../../state/ducks/noop.std.ts';
+import { reducer } from '../../../state/reducer.preload.ts';
+import type { StateDispatch } from '../../../state/types.std.ts';
+import { explodePromise } from '../../../util/explodePromise.std.ts';
+
+describe('mediaGallery link loading', () => {
+  it('uses the live edit if SQLite still returns the previous link', async () => {
+    const stalePage = explodePromise<Array<LinkPreviewMediaItemDBType>>();
+    const queryStarted = explodePromise<void>();
+    const edited: MessageAttributesType = {
+      id: 'source',
+      conversationId: 'chat',
+      type: 'incoming',
+      received_at: 1,
+      sent_at: 1,
+      timestamp: 1,
+      body: 'https://signal.org/edited',
+    };
+    const readMethods = [
+      'getSortedMedia',
+      'getSortedDocuments',
+      'getSortedNonAttachmentMedia',
+    ] as const;
+    const previousMethods = readMethods.map(name =>
+      Object.getOwnPropertyDescriptor(DataReader, name)
+    );
+    const previousCache = Object.getOwnPropertyDescriptor(
+      window,
+      'MessageCache'
+    );
+    let queries = 0;
+    try {
+      Object.defineProperties(DataReader, {
+        getSortedMedia: { configurable: true, value: async () => [] },
+        getSortedDocuments: { configurable: true, value: async () => [] },
+        getSortedNonAttachmentMedia: {
+          configurable: true,
+          value: async () => {
+            queries += 1;
+            queryStarted.resolve();
+            return stalePage.promise;
+          },
+        },
+      });
+      Object.defineProperty(window, 'MessageCache', {
+        configurable: true,
+        value: { getById: () => ({ attributes: edited }) },
+      });
+
+      let state = reducer(undefined, noopAction('mediaGallery test'));
+      const dispatch = (action: Parameters<typeof reducer>[1]) => {
+        state = reducer(state, action);
+      };
+      const loading = actions.initialLoad('chat')(
+        dispatch as StateDispatch<Parameters<typeof reducer>[1]>,
+        () => state,
+        undefined
+      );
+      await queryStarted.promise;
+      dispatch({
+        type: MESSAGE_CHANGED,
+        payload: { conversationId: 'chat', id: edited.id, data: edited },
+      });
+      stalePage.resolve([
+        {
+          type: 'link',
+          preview: { url: 'https://signal.org/previous' },
+          message: {
+            id: edited.id,
+            conversationId: 'chat',
+            type: 'incoming',
+            receivedAt: 1,
+            receivedAtMs: undefined,
+            sentAt: 1,
+            source: undefined,
+            sourceServiceId: undefined,
+            isErased: false,
+            sendStateByConversationId: undefined,
+            readStatus: undefined,
+            errors: undefined,
+          },
+        },
+      ]);
+      await loading;
+
+      assert.equal(queries, 2);
+      assert.deepEqual(
+        state.mediaGallery.links.map(item => item.preview.url),
+        ['https://signal.org/edited']
+      );
+
+      dispatch({
+        type: MESSAGE_DELETED,
+        payload: { conversationId: 'chat', id: edited.id },
+      });
+      assert.deepEqual(state.mediaGallery.links, []);
+    } finally {
+      readMethods.forEach((name, index) => {
+        const descriptor = previousMethods[index];
+        if (descriptor) {
+          Object.defineProperty(DataReader, name, descriptor);
+        } else {
+          Reflect.deleteProperty(DataReader, name);
+        }
+      });
+      if (previousCache) {
+        Object.defineProperty(window, 'MessageCache', previousCache);
+      } else {
+        Reflect.deleteProperty(window, 'MessageCache');
+      }
+    }
+  });
+});
