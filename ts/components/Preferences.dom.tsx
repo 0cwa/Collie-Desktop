@@ -270,6 +270,7 @@ type PropsFunctionType = {
   renderNotificationProfilesCreateFlow: (
     props: SmartNotificationProfilesProps
   ) => JSX.Element;
+  renderStarredMessages: () => JSX.Element;
   renderProfileEditor: () => JSX.Element;
   renderToastManager: (
     _: Readonly<{ containerWidthBreakpoint: WidthBreakpoint }>
@@ -635,6 +636,7 @@ export function Preferences({
   renderDonationsPane,
   renderNotificationProfilesCreateFlow,
   renderNotificationProfilesHome,
+  renderStarredMessages,
   renderProfileEditor,
   renderToastManager,
   renderUpdateDialog,
@@ -831,6 +833,8 @@ export function Preferences({
 
   if (settingsLocation.page === SettingsPage.Profile) {
     content = renderProfileEditor();
+  } else if (settingsLocation.page === SettingsPage.StarredMessages) {
+    content = renderStarredMessages();
   } else if (settingsLocation.page === SettingsPage.Account) {
     const pageContents = (
       <AxoList.Group>
@@ -2706,6 +2710,14 @@ export function Preferences({
                 }
               />
               <div className={tw('mx-3.5 my-2 border-be border-primary')} />
+              <PreferencesButton
+                symbol="star"
+                label={i18n('icu:Preferences__button--starred-messages')}
+                current={settingsLocation.page === SettingsPage.StarredMessages}
+                onClick={() =>
+                  setSettingsLocation({ page: SettingsPage.StarredMessages })
+                }
+              />
               <PreferencesButton
                 symbol="settings"
                 label={i18n('icu:Preferences__button--general')}

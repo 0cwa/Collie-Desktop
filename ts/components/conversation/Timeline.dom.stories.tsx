@@ -367,6 +367,9 @@ const renderItem = ({
     getSharedGroupNames={() => []}
     id=""
     isTargeted={false}
+    canStarMessage={false}
+    isStarred={false}
+    onToggleStarred={action('onToggleStarred')}
     isBlocked={false}
     isGroup={false}
     isSelectMode={false}
