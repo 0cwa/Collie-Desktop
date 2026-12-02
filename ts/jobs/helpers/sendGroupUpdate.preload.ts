@@ -23,6 +23,14 @@ import type {
 import { getUntrustedConversationServiceIds } from './getUntrustedConversationServiceIds.dom.ts';
 import { sendToGroup } from '../../util/sendToGroup.preload.ts';
 import { getValidRecipients } from './getValidRecipients.dom.ts';
+import {
+  GroupAdmissionSendError,
+  isGroupAdmissionSendError,
+} from '../../textsecure/Errors.std.ts';
+import {
+  isCurrentSelfRemovalTarget,
+  isVerifiedSelfRemoval,
+} from '../../util/groupSelfRemoval.preload.ts';
 
 // Note: because we don't have a recipient map, if some sends fail, we will resend this
 //   message to folks that got it on the first go-round. This is okay, because receivers
@@ -30,6 +38,7 @@ import { getValidRecipients } from './getValidRecipients.dom.ts';
 export async function sendGroupUpdate(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     shouldContinue,
     timeRemaining,
@@ -54,9 +63,51 @@ export async function sendGroupUpdate(
 
   log.info(`${logId}: starting with timestamp ${timestamp}`);
 
-  const { groupChangeBase64, recipients: jobRecipients, revision } = data;
+  const {
+    groupChangeBase64,
+    recipients: jobRecipients,
+    revision,
+    selfRemoval,
+  } = data;
+  const groupChange = groupChangeBase64
+    ? Bytes.fromBase64(groupChangeBase64)
+    : undefined;
 
-  const recipients = getValidRecipients(jobRecipients, { log, logId });
+  const validRecipients = getValidRecipients(jobRecipients, { log, logId });
+  const recipients = selfRemoval
+    ? validRecipients.filter(serviceId => conversation.isMember(serviceId))
+    : validRecipients;
+  const beforeSend = selfRemoval
+    ? () => {
+        if (
+          conversation.get('revision') !== revision ||
+          conversation.get('terminated') ||
+          isCurrentSelfRemovalTarget(conversation, selfRemoval) ||
+          !groupChange ||
+          !isVerifiedSelfRemoval(
+            conversation,
+            selfRemoval,
+            groupChange,
+            revision
+          ) ||
+          recipients.some(
+            serviceId =>
+              !conversation.isMember(serviceId) ||
+              window.ConversationController.get(serviceId)?.isBlocked()
+          )
+        ) {
+          throw new GroupAdmissionSendError();
+        }
+      }
+    : beforeGroupSend;
+  try {
+    beforeSend?.();
+  } catch (error) {
+    if (isGroupAdmissionSendError(error)) {
+      return;
+    }
+    throw error;
+  }
 
   const untrustedServiceIds = getUntrustedConversationServiceIds(recipients);
   if (untrustedServiceIds.length) {
@@ -69,17 +120,14 @@ export async function sendGroupUpdate(
     );
   }
 
-  const sendOptions = await getSendOptionsForRecipients(recipients);
+  const metadata = await getSendOptionsForRecipients(recipients);
+  const sendOptions = beforeSend ? { ...metadata, beforeSend } : metadata;
 
   const contentHint = ContentHint.Resendable;
   const sendType = 'groupChange';
 
-  const groupChange = groupChangeBase64
-    ? Bytes.fromBase64(groupChangeBase64)
-    : undefined;
-
   let profileKey: Uint8Array<ArrayBuffer> | undefined;
-  if (conversation.get('profileSharing')) {
+  if (!selfRemoval && conversation.get('profileSharing')) {
     profileKey = await ourProfileKeyService.get();
   }
 
@@ -97,13 +145,32 @@ export async function sendGroupUpdate(
   try {
     await conversation.queueJob(
       'conversationQueue/sendGroupUpdate',
-      async abortSignal =>
-        wrapWithSyncMessageSend({
+      async abortSignal => {
+        beforeSend?.();
+        await wrapWithSyncMessageSend({
+          beforeSend,
           conversation,
           logId,
           messageIds: [],
-          send: async () =>
-            sendToGroup({
+          send: async messaging => {
+            if (selfRemoval) {
+              const proto = await messaging.getContentMessage({
+                groupV2,
+                recipients,
+                timestamp,
+                expireTimerVersion: undefined,
+              });
+              return messaging.sendGroupProto({
+                contentHint,
+                groupId: conversation.get('groupId'),
+                options: sendOptions,
+                proto,
+                recipients,
+                timestamp,
+                urgent: false,
+              });
+            }
+            return sendToGroup({
               abortSignal,
               groupSendOptions: {
                 groupV2,
@@ -116,13 +183,18 @@ export async function sendGroupUpdate(
               sendTarget: conversation.toSenderKeyTarget(),
               sendType,
               urgent: false,
-            }),
+            });
+          },
           sendType,
           timestamp,
           expirationStartTimestamp: null,
-        })
+        });
+      }
     );
   } catch (error: unknown) {
+    if (isGroupAdmissionSendError(error)) {
+      return;
+    }
     await handleMultipleSendErrors({
       errors: maybeExpandErrors(error),
       isFinalAttempt,

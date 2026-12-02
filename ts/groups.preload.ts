@@ -132,8 +132,22 @@ import {
 } from './util/isConversationAccepted.preload.ts';
 import {
   beginGroupAdmissionUpdate,
+  getDisplayedGroupAdmission,
+  isGroupAdmissionEnabled,
   isGroupAdmissionHeld,
 } from './util/groupAdmission.preload.ts';
+import {
+  getGroupSendApproval,
+  getGroupSendGuard,
+} from './util/groupSendAdmission.preload.ts';
+import {
+  type GroupSelfRemoval,
+  isCurrentSelfRemovalTarget,
+  isOwnSelfRemovalTarget,
+  isSelfRemovalRequest,
+  isVerifiedSelfRemoval,
+} from './util/groupSelfRemoval.preload.ts';
+import { GroupAdmissionSendError } from './textsecure/Errors.std.ts';
 import {
   getKnownJoinRevision,
   type GroupAdmissionEvidence,
@@ -376,14 +390,16 @@ export function parseGroupLink(value: string): {
 // Group Modifications
 
 async function uploadAvatar(options: {
+  beforeRequest?: () => void;
   logId: string;
   publicParams: string;
   secretParams: string;
   data: Uint8Array<ArrayBuffer>;
 }): Promise<UploadedAvatarType> {
-  const { logId, publicParams, secretParams, data } = options;
+  const { beforeRequest, logId, publicParams, secretParams, data } = options;
 
   try {
+    beforeRequest?.();
     const clientZkGroupCipher = getClientZkGroupCipher(secretParams);
 
     const hash = computeHash(data);
@@ -399,7 +415,8 @@ async function uploadAvatar(options: {
       logId: `uploadGroupAvatar/${logId}`,
       publicParams,
       secretParams,
-      request: requestOptions => uploadGroupAvatar(ciphertext, requestOptions),
+      request: requestOptions =>
+        uploadGroupAvatar(ciphertext, requestOptions, beforeRequest),
     });
 
     return {
@@ -758,7 +775,8 @@ export async function buildUpdateAttributesChange(
     avatar?: undefined | Uint8Array<ArrayBuffer>;
     description?: string;
     title?: string;
-  }>
+  }>,
+  beforeRequest?: () => void
 ): Promise<undefined | Actions.Params> {
   const { publicParams, secretParams, revision, id } = conversation;
 
@@ -787,6 +805,7 @@ export async function buildUpdateAttributesChange(
     const { avatar } = attributes;
     if (avatar) {
       const uploadedAvatar = await uploadAvatar({
+        beforeRequest,
         data: avatar,
         logId,
         publicParams,
@@ -1529,12 +1548,14 @@ export function buildTerminateChange(
 
 async function uploadGroupChange({
   actions,
+  beforeRequest,
   groupId,
   groupPublicParamsBase64,
   groupSecretParamsBase64,
   inviteLinkPassword,
 }: {
   actions: Proto.GroupChange.Actions.Params;
+  beforeRequest?: () => void;
   groupId: string;
   groupPublicParamsBase64: string;
   groupSecretParamsBase64: string;
@@ -1549,7 +1570,8 @@ async function uploadGroupChange({
     logId: `uploadGroupChange/${logId}`,
     publicParams: groupPublicParamsBase64,
     secretParams: groupSecretParamsBase64,
-    request: options => modifyGroup(actions, options, inviteLinkPassword),
+    request: options =>
+      modifyGroup(actions, options, inviteLinkPassword, beforeRequest),
   });
 }
 
@@ -1561,15 +1583,19 @@ export async function modifyGroupV2({
   inviteLinkPassword,
   name,
   pendingAdmissionReviewId,
+  selfRemoval,
   syncMessageOnly = false,
 }: {
   conversation: ConversationModel;
   usingCredentialsFrom: ReadonlyArray<ConversationModel>;
-  createGroupChange: () => Promise<Actions.Params | undefined>;
+  createGroupChange: (
+    beforeRequest?: () => void
+  ) => Promise<Actions.Params | undefined>;
   extraConversationsForSend?: ReadonlyArray<string>;
   inviteLinkPassword?: string;
   name: string;
   pendingAdmissionReviewId?: string;
+  selfRemoval?: GroupSelfRemoval & { displayedReviewId?: string };
   syncMessageOnly?: boolean;
 }): Promise<void> {
   const logId = `${name}/${conversation.idForLogging()}`;
@@ -1582,6 +1608,38 @@ export async function modifyGroupV2({
 
   const startTime = Date.now();
   const timeoutTime = startTime + MINUTE;
+  const beforeGroupSend = getGroupSendGuard(
+    conversation,
+    getGroupSendApproval(conversation.id)
+  );
+  const beforeMutation = () => {
+    if (pendingAdmissionReviewId) {
+      const { membership } = getDisplayedGroupAdmission(
+        conversation.attributes,
+        pendingAdmissionReviewId
+      );
+      if (membership.kind !== 'pending') {
+        throw new GroupAdmissionSendError();
+      }
+      return;
+    }
+    if (selfRemoval && isGroupAdmissionEnabled()) {
+      if (selfRemoval.displayedReviewId) {
+        getDisplayedGroupAdmission(
+          conversation.attributes,
+          selfRemoval.displayedReviewId
+        );
+      }
+      if (
+        !isOwnSelfRemovalTarget(selfRemoval) ||
+        !isCurrentSelfRemovalTarget(conversation, selfRemoval)
+      ) {
+        throw new GroupAdmissionSendError();
+      }
+      return;
+    }
+    beforeGroupSend?.();
+  };
 
   const MAX_ATTEMPTS = 5;
 
@@ -1593,6 +1651,7 @@ export async function modifyGroupV2({
       // oxlint-disable-next-line no-await-in-loop
       await window.waitForEmptyEventQueue();
 
+      beforeMutation();
       // oxlint-disable-next-line no-await-in-loop
       await Promise.all(
         usingCredentialsFrom.map(member => {
@@ -1606,7 +1665,8 @@ export async function modifyGroupV2({
       await conversation.queueJob('modifyGroupV2', async () => {
         log.info(`modifyGroupV2/${logId}: Running attempt ${attempt}`);
 
-        const actions = await createGroupChange();
+        beforeMutation();
+        const actions = await createGroupChange(beforeMutation);
         if (!actions) {
           log.warn(
             `modifyGroupV2/${logId}: No change actions. Returning early.`
@@ -1631,8 +1691,25 @@ export async function modifyGroupV2({
         strictAssert(publicParams, 'modifyGroupV2: missing publicParams');
 
         // Upload. If we don't have permission, the server will return an error here.
+        const removal = { restricted: false };
+        const beforeRequest = () => {
+          beforeMutation();
+          if (
+            isGroupAdmissionEnabled() &&
+            conversation.get('revision') !== currentRevision
+          ) {
+            throw new GroupAdmissionSendError();
+          }
+          if (selfRemoval && isGroupAdmissionEnabled()) {
+            if (!isSelfRemovalRequest(conversation, selfRemoval, actions)) {
+              throw new GroupAdmissionSendError();
+            }
+            removal.restricted = true;
+          }
+        };
         const groupChangeResponse = await uploadGroupChange({
           actions,
+          beforeRequest,
           groupId,
           groupPublicParamsBase64: publicParams,
           groupSecretParamsBase64: secretParams,
@@ -1670,13 +1747,32 @@ export async function modifyGroupV2({
         });
         strictAssert(groupV2Info, 'missing groupV2Info');
 
-        await conversationJobQueue.add({
-          type: conversationQueueJobEnum.enum.GroupUpdate,
-          conversationId: conversation.id,
-          groupChangeBase64,
-          recipients: syncMessageOnly ? [] : groupV2Info.members.slice(),
-          revision: groupV2Info.revision,
-        });
+        const verifiedSelfRemoval =
+          removal.restricted &&
+          selfRemoval &&
+          groupV2Info.revision === newRevision &&
+          isVerifiedSelfRemoval(
+            conversation,
+            selfRemoval,
+            groupChangeBuffer,
+            newRevision
+          )
+            ? { kind: selfRemoval.kind, serviceId: selfRemoval.serviceId }
+            : undefined;
+        if (!removal.restricted || verifiedSelfRemoval) {
+          await conversationJobQueue.add({
+            type: conversationQueueJobEnum.enum.GroupUpdate,
+            conversationId: conversation.id,
+            groupChangeBase64,
+            recipients: syncMessageOnly ? [] : groupV2Info.members.slice(),
+            revision: groupV2Info.revision,
+            ...(verifiedSelfRemoval && { selfRemoval: verifiedSelfRemoval }),
+          });
+        } else {
+          log.warn(
+            `modifyGroupV2/${logId}: Omitting unverified self-removal notification`
+          );
+        }
 
         // Read this after `maybeUpdateGroup` because it may have been updated
         const { membersV2 } = conversation.attributes;

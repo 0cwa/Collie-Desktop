@@ -137,6 +137,7 @@ import {
   getGroupSendGuard,
 } from '../util/groupSendAdmission.preload.ts';
 import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
+import type { GroupSelfRemoval } from '../util/groupSelfRemoval.preload.ts';
 import {
   isConversationAccepted,
   isTrustedContact,
@@ -877,16 +878,18 @@ export class ConversationModel {
     inviteLinkPassword,
     name,
     pendingAdmissionReviewId,
+    selfRemoval,
     syncMessageOnly,
   }: {
     usingCredentialsFrom: ReadonlyArray<ConversationModel>;
-    createGroupChange: () => Promise<
-      Proto.GroupChange.Actions.Params | undefined
-    >;
+    createGroupChange: (
+      beforeRequest?: () => void
+    ) => Promise<Proto.GroupChange.Actions.Params | undefined>;
     extraConversationsForSend?: ReadonlyArray<string>;
     inviteLinkPassword?: string;
     name: string;
     pendingAdmissionReviewId?: string;
+    selfRemoval?: GroupSelfRemoval & { displayedReviewId?: string };
     syncMessageOnly?: boolean;
   }): Promise<void> {
     await modifyGroupV2({
@@ -897,6 +900,7 @@ export class ConversationModel {
       inviteLinkPassword,
       name,
       pendingAdmissionReviewId,
+      selfRemoval,
       syncMessageOnly,
     });
   }
@@ -3109,6 +3113,7 @@ export class ConversationModel {
       name: 'cancelJoinRequest',
       usingCredentialsFrom: [],
       inviteLinkPassword,
+      selfRemoval: { kind: 'join-request', serviceId: ourAci },
       createGroupChange: () => this.#denyPendingApprovalRequest(ourAci),
     });
   }
@@ -3128,6 +3133,14 @@ export class ConversationModel {
       await this.modifyGroupV2({
         name: 'delete',
         usingCredentialsFrom: [],
+        selfRemoval:
+          membership.kind === 'full'
+            ? { kind: 'member', serviceId: ourAci, displayedReviewId }
+            : {
+                kind: 'invite',
+                serviceId: membership.serviceId,
+                displayedReviewId,
+              },
         createGroupChange: () => {
           const current = getReviewedMembership();
           return current.kind === 'full'
@@ -3144,12 +3157,14 @@ export class ConversationModel {
       await this.modifyGroupV2({
         name: 'delete',
         usingCredentialsFrom: [],
+        selfRemoval: { kind: 'invite', serviceId: ourAci },
         createGroupChange: () => this.#removePendingMember([ourAci]),
       });
     } else if (this.isMember(ourAci)) {
       await this.modifyGroupV2({
         name: 'delete',
         usingCredentialsFrom: [],
+        selfRemoval: { kind: 'member', serviceId: ourAci },
         createGroupChange: () => this.#removeMember(ourAci),
       });
       // Keep PNI in pending if ACI was a member.
@@ -3157,6 +3172,7 @@ export class ConversationModel {
       await this.modifyGroupV2({
         name: 'delete',
         usingCredentialsFrom: [],
+        selfRemoval: { kind: 'invite', serviceId: ourPni },
         createGroupChange: () => this.#removePendingMember([ourPni]),
         syncMessageOnly: true,
       });
