@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import lodash from 'lodash';
+import { v4 as generateUuid } from 'uuid';
 
 import type { AciString } from '../types/ServiceId.std.ts';
 import type {
@@ -379,6 +380,10 @@ export async function handleReaction(
     fromId: reaction.fromId,
     targetTimestamp: reaction.targetTimestamp,
     timestamp: reaction.timestamp,
+    localSendId:
+      isFromThisDevice && groupSendApproval !== undefined
+        ? generateUuid()
+        : undefined,
     isSentByConversationId: isFromThisDevice
       ? zipObject(conversation.getMemberConversationIds(), repeat(false))
       : undefined,
@@ -619,7 +624,7 @@ export async function handleReaction(
         type: conversationQueueJobEnum.enum.Reaction,
         conversationId: conversation.id,
         messageId: message.id,
-        reactionTimestamp: reaction.timestamp,
+        reactionId: newReaction.localSendId,
         revision: conversation.get('revision'),
         groupSendApproval,
       };

@@ -14,7 +14,9 @@ const isReactionEqual = (
 ): boolean =>
   a === b ||
   Boolean(
-    a && b && areObjectEntriesEqual(a, b, ['emoji', 'fromId', 'timestamp'])
+    a &&
+    b &&
+    areObjectEntriesEqual(a, b, ['emoji', 'fromId', 'timestamp', 'localSendId'])
   );
 
 const isOutgoingReactionFullySent = ({
@@ -121,7 +123,7 @@ export const markOutgoingReactionFailed = (
     ? reactions.filter(re => !isReactionEqual(re, reaction))
     : reactions.map(re =>
         isReactionEqual(re, reaction)
-          ? omit(re, ['isSentByConversationId'])
+          ? omit(re, ['isSentByConversationId', 'localSendId'])
           : re
       );
 
@@ -149,7 +151,8 @@ export const markOutgoingReactionSent = (
       if (
         isFullySent &&
         isNewReactionReplacingPrevious(re, reaction) &&
-        re.timestamp <= reaction.timestamp
+        (re.timestamp < reaction.timestamp ||
+          (re.timestamp === reaction.timestamp && re.localSendId == null))
       ) {
         shouldKeep = false;
       }
@@ -161,7 +164,7 @@ export const markOutgoingReactionSent = (
 
     if (isFullySent) {
       if (re.emoji) {
-        result.push(omit(re, ['isSentByConversationId']));
+        result.push(omit(re, ['isSentByConversationId', 'localSendId']));
       }
     } else {
       result.push({

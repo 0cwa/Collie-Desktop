@@ -10,6 +10,7 @@ import {
   AuthenticatedChatConnection,
   UnauthenticatedChatConnection,
 } from '@signalapp/libsignal-client/dist/net/Chat.js';
+import type { ConnectionEventsListener } from '@signalapp/libsignal-client/dist/net/Chat.js';
 import { assert } from 'chai';
 import * as sinon from 'sinon';
 
@@ -17,14 +18,20 @@ import { toBase64 } from '../../Bytes.std.ts';
 import { conversationQueueJobDataSchema } from '../../jobs/conversationJobQueue.preload.ts';
 import { sendNormalMessage } from '../../jobs/helpers/sendNormalMessage.preload.ts';
 import { sendNullMessage } from '../../jobs/helpers/sendNullMessage.preload.ts';
+import { sendSenderKeyDistribution } from '../../jobs/helpers/sendSenderKeyDistribution.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { SendStatus } from '../../messages/MessageSendState.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
+import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { APPLICATION_OCTET_STREAM } from '../../types/MIME.std.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
-import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
+import {
+  MessageSender,
+  messageSender,
+} from '../../textsecure/SendMessage.preload.ts';
+import { getLibsignalNet } from '../../textsecure/preconnect.preload.ts';
 import { SocketManager } from '../../textsecure/SocketManager.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import {
@@ -32,6 +39,8 @@ import {
   getAttachmentUploadForm,
   getKeysForServiceIdUnauth,
   putEncryptedAttachment,
+  sendMessagesLegacy,
+  sendUnsealedMessage,
 } from '../../textsecure/WebAPI.preload.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import { drop } from '../../util/drop.std.ts';
@@ -214,6 +223,190 @@ describe('Group V2 admission outbound', () => {
       getChatTypingSendToken(groupConversationId),
       firstTypingToken
     );
+  });
+
+  it('refuses queued typing after a hold and new grant during metadata lookup', async () => {
+    sandbox
+      .stub(itemStorage, 'get')
+      .callThrough()
+      .withArgs('typingIndicators', false)
+      .returns(true);
+    const peer = new ConversationModel({
+      id: 'typing-test-peer',
+      serviceId: peerAci,
+      expireTimerVersion: 1,
+      type: 'private',
+      version: 2,
+    });
+    getConversation.withArgs(peerAci).returns(peer);
+    getConversation.withArgs(peer.id).returns(peer);
+    sandbox.stub(group, 'getRecipients').returns([peerAci]);
+    sandbox.stub(group, 'areWeAGroupMember').returns(true);
+    sandbox
+      .stub(group, 'queueJob')
+      .callsFake(async (_name, callback) =>
+        callback(new AbortController().signal)
+      );
+    const loading = explodePromise<void>();
+    const certificate = explodePromise<undefined>();
+    sandbox.stub(senderCertificateService, 'get').callsFake(() => {
+      loading.resolve();
+      return certificate.promise;
+    });
+    const sendProto = sandbox.stub(messageSender, 'sendGroupProto');
+    await admit('first-grant');
+    const token = getChatTypingSendToken(groupConversationId);
+    assert.isDefined(token);
+    const send = group.sendTypingMessage(true, token);
+    await loading.promise;
+    await setAdmission({ kind: 'held' });
+    await admit('second-grant');
+    certificate.resolve(undefined);
+    await send;
+    sinon.assert.notCalled(sendProto);
+  });
+
+  it('preserves late group refusal through native sync and legacy dispatch', async () => {
+    await admit('first-grant');
+    const beforeRequest = getGroupSendGuard(group, 'first-grant');
+    const native = sandbox.createStubInstance(AuthenticatedChatConnection);
+    const nativeConnection = explodePromise<AuthenticatedChatConnection>();
+    sandbox
+      .stub(SocketManager.prototype, 'getAuthenticatedApi')
+      .returns(nativeConnection.promise);
+    const websocket = sandbox.createStubInstance(UnauthenticatedChatConnection);
+    websocket.connectionInfo.returns({
+      localPort: 1024,
+      ipVersion: 'IPv4',
+      isDirect: true,
+      toString: () => 'Synthetic local transport',
+    });
+    const started = explodePromise<ConnectionEventsListener>();
+    const legacyConnection = explodePromise<UnauthenticatedChatConnection>();
+    const net = getLibsignalNet();
+    sandbox.stub(net, 'connectUnauthenticatedChat').callsFake(listener => {
+      started.resolve(listener);
+      return legacyConnection.promise;
+    });
+    const testSocket = new SocketManager(net);
+    const actualFetch = testSocket.fetch.bind(testSocket);
+    sandbox.stub(SocketManager.prototype, 'fetch').callsFake(actualFetch);
+    const timestamp = Date.now();
+    const nativeSend = sendUnsealedMessage(ownerAci, [], timestamp, {
+      ourAci: ownerAci,
+      beforeRequest,
+    });
+    const legacySend = sendMessagesLegacy(peerAci, [], timestamp, {
+      beforeRequest,
+    });
+    const listener = await started.promise;
+    try {
+      await setAdmission({ kind: 'held' });
+      await admit('second-grant');
+      nativeConnection.resolve(native);
+      legacyConnection.resolve(websocket);
+      await Promise.all([
+        assert.isRejected(nativeSend, GroupAdmissionSendError),
+        assert.isRejected(legacySend, GroupAdmissionSendError),
+      ]);
+      sinon.assert.notCalled(native.sendSyncMessage);
+      sinon.assert.notCalled(websocket.fetch);
+    } finally {
+      listener.onConnectionInterrupted(null);
+    }
+  });
+
+  it('terminates queued sender-key repair after the distribution rotates', async () => {
+    await admit('first-grant');
+    const recipient = new ConversationModel({
+      id: 'key-repair-peer',
+      serviceId: peerAci,
+      expireTimerVersion: 1,
+      type: 'private',
+      version: 2,
+      profileSharing: true,
+    });
+    sandbox.stub(recipient, 'isUntrusted').returns(false);
+    sandbox.stub(recipient, 'isBlocked').returns(false);
+    sandbox
+      .stub(recipient, 'queueJob')
+      .callsFake(async (_name, callback) =>
+        callback(new AbortController().signal)
+      );
+    sandbox.stub(group, 'getMembers').returns([recipient]);
+    sandbox.stub(senderCertificateService, 'get').resolves();
+    sandbox
+      .stub(window.ConversationController, 'getOrCreate')
+      .returns(recipient);
+    getConversation.withArgs(groupId).returns(group);
+    getConversation.withArgs(peerAci).returns(recipient);
+    group.set({
+      senderKeyInfo: {
+        distributionId: 'original-key',
+        createdAtDate: 100,
+        memberDevices: [],
+      },
+    });
+    const timestamp = Date.now();
+    const started = explodePromise<void>();
+    const connection = explodePromise<AuthenticatedChatConnection>();
+    const native = sandbox.createStubInstance(AuthenticatedChatConnection);
+    sandbox
+      .stub(SocketManager.prototype, 'getAuthenticatedApi')
+      .callsFake(() => {
+        started.resolve();
+        return connection.promise;
+      });
+    const messaging = sandbox.createStubInstance(MessageSender);
+    messaging.sendSenderKeyDistributionMessage.callsFake(async (_, options) => {
+      await sendUnsealedMessage(peerAci, [], timestamp, {
+        ourAci: ownerAci,
+        beforeRequest: options?.beforeSend,
+      });
+      return { dataMessage: undefined, editMessage: undefined };
+    });
+    const enqueue = () =>
+      sendSenderKeyDistribution(
+        recipient,
+        {
+          groupSendApproval: 'first-grant',
+          isFinalAttempt: false,
+          log,
+          messaging,
+          shouldContinue: true,
+          timeRemaining: 1000,
+          timestamp,
+        },
+        {
+          type: 'SenderKeyDistribution',
+          conversationId: recipient.id,
+          groupId,
+          distributionId: 'original-key',
+          originalTimestamp: timestamp,
+        }
+      );
+    const sending = enqueue();
+    await Promise.race([
+      started.promise,
+      (async () => {
+        await sending;
+        throw new Error(
+          'Sender-key repair did not reach the synthetic transport'
+        );
+      })(),
+    ]);
+    group.set({
+      senderKeyInfo: {
+        distributionId: 'new-key',
+        createdAtDate: timestamp,
+        memberDevices: [],
+      },
+    });
+    connection.resolve(native);
+    await sending;
+    await enqueue();
+    sinon.assert.calledOnce(messaging.sendSenderKeyDistributionMessage);
+    sinon.assert.notCalled(native.sendMessage);
   });
 
   it('rechecks after acquiring the authenticated upload-form transport', async () => {

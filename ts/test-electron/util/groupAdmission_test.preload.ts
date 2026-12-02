@@ -17,6 +17,7 @@ import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
+import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
   beginGroupAdmissionUpdate,
   canReplaySavedGroupMessage,
@@ -188,7 +189,9 @@ describe('group admission durability and replay', () => {
     assert.isTrue(canReplaySavedGroupMessage(replay));
     assert.isFalse(canReplaySavedGroupMessage({ ...replay, timestamp: 100 }));
 
-    sandbox.stub(senderCertificateService, 'get').resolves();
+    const getCertificate = sandbox
+      .stub(senderCertificateService, 'get')
+      .resolves();
     sandbox
       .stub(window.ConversationController, 'getOurConversation')
       .returns(undefined);
@@ -213,6 +216,7 @@ describe('group admission durability and replay', () => {
       sendSavedProto(
         direct,
         {
+          groupSendApproval: '100',
           isFinalAttempt: true,
           messaging,
           shouldContinue: true,
@@ -236,12 +240,35 @@ describe('group admission durability and replay', () => {
     assert.isDefined(options?.beforeSend);
     assert.doesNotThrow(options.beforeSend);
 
+    const started = explodePromise<void>();
+    const certificate = explodePromise<undefined>();
+    getCertificate.callsFake(() => {
+      started.resolve();
+      return certificate.promise;
+    });
+    const queued = send();
+    await started.promise;
     const job = await beginGroupAdmissionUpdate(group);
     try {
       assert.isFalse(canReplaySavedGroupMessage(replay));
       assert.throws(options.beforeSend, GroupAdmissionSendError);
+      job?.finish();
+      await itemStorage.putGroupAdmission({
+        ownerAci,
+        mode: 'contacts',
+        groups: {
+          [groupId]: {
+            kind: 'admitted',
+            approval: { ...admitted.approval, id: 'a-new-grant' },
+          },
+        },
+      });
+      assert.isTrue(canReplaySavedGroupMessage(replay));
+      certificate.resolve(undefined);
+      await queued;
+      assert.throws(options.beforeSend, GroupAdmissionSendError);
       await send();
-      sinon.assert.calledTwice(direct.queueJob);
+      sinon.assert.calledThrice(direct.queueJob);
       sinon.assert.calledOnce(messaging.sendMessageProtoAndWait);
     } finally {
       job?.finish();
