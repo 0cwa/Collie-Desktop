@@ -41,7 +41,10 @@ import { sendContentMessageToGroup } from '../../util/sendToGroup.preload.ts';
 import { distributionListToSendTarget } from '../../util/distributionListToSendTarget.preload.ts';
 import { transcodeAttachment } from '../../util/transcodeAttachment.preload.ts';
 import { uploadAttachment } from '../../util/uploadAttachment.preload.ts';
-import { SendMessageChallengeError } from '../../textsecure/Errors.std.ts';
+import {
+  isGroupAdmissionSendError,
+  SendMessageChallengeError,
+} from '../../textsecure/Errors.std.ts';
 import type { OutgoingTextAttachmentType } from '../../textsecure/SendMessage.preload.ts';
 import {
   markFailed,
@@ -55,6 +58,7 @@ const { isEqual } = lodash;
 export async function sendStory(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -130,7 +134,8 @@ export async function sendStory(
   // This function pulls off the attachment and generates the proto from the
   // first message on the list prior to continuing.
   let originalStoryMessage: Proto.StoryMessage.Params;
-  {
+  try {
+    beforeGroupSend?.();
     const [originalMessageId] = messageIds;
     const originalMessage = messages.find(
       message => message.id === originalMessageId
@@ -170,7 +175,9 @@ export async function sendStory(
             ...localAttachment.preview,
             image:
               localAttachment.preview.image &&
-              (await uploadAttachment(localAttachment.preview.image)),
+              (await uploadAttachment(localAttachment.preview.image, {
+                beforeRequest: beforeGroupSend,
+              })),
           },
         };
       }
@@ -182,7 +189,9 @@ export async function sendStory(
         targetTimestamp: timestamp,
       });
 
-      fileAttachment = await uploadAttachment(transcoded);
+      fileAttachment = await uploadAttachment(transcoded, {
+        beforeRequest: beforeGroupSend,
+      });
     }
 
     const groupV2 = isGroupV2(conversation.attributes)
@@ -200,6 +209,18 @@ export async function sendStory(
       textAttachment,
       profileKey,
     });
+  } catch (error) {
+    if (!isGroupAdmissionSendError(error)) {
+      throw error;
+    }
+    await Promise.all(
+      messages.map(message =>
+        markMessageFailed(message, [
+          new Error('Group membership approval is required to send'),
+        ])
+      )
+    );
+    return;
   }
 
   const canReplyServiceIds = new Set<ServiceIdString>();
@@ -370,7 +391,13 @@ export async function sendStory(
             isPartialSend: false,
             messageId: undefined,
             recipients: pendingSendRecipientServiceIds,
-            sendOptions,
+            sendOptions: beforeGroupSend
+              ? {
+                  ...sendOptions,
+                  beforeSend: () =>
+                    beforeGroupSend(pendingSendRecipientServiceIds),
+                }
+              : sendOptions,
             sendTarget,
             sendType: 'story',
             story: true,
@@ -380,6 +407,7 @@ export async function sendStory(
         });
 
         const messageSendPromise = send(message, {
+          beforeSend: beforeGroupSend,
           promise: handleMessageSend(innerPromise, {
             messageIds: [message.id],
             sendType: 'story',
@@ -445,6 +473,15 @@ export async function sendStory(
         }
       } catch (thrownError: unknown) {
         const errors = [thrownError, ...messageSendErrors];
+        if (
+          errors.some(isGroupAdmissionSendError) ||
+          isGroupAdmissionSendError(originalError)
+        ) {
+          await markMessageFailed(message, [
+            new Error('Group membership approval is required to send'),
+          ]);
+          return;
+        }
 
         // We need to check for this here because we can only throw one error up to
         //   conversationJobQueue.
@@ -588,7 +625,9 @@ export async function sendStory(
       storyMessageRecipients,
       expirationStartTimestamp: null,
       isUpdate: isSyncMessageUpdate,
-      options,
+      options: beforeGroupSend
+        ? { ...options, beforeSend: beforeGroupSend }
+        : options,
       timestamp,
       urgent: false,
     });

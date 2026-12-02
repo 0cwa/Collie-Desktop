@@ -133,6 +133,10 @@ import {
   isGroupAdmissionHeld,
 } from '../util/groupAdmission.preload.ts';
 import {
+  getGroupSendApproval,
+  getGroupSendGuard,
+} from '../util/groupSendAdmission.preload.ts';
+import {
   isConversationAccepted,
   isTrustedContact,
 } from '../util/isConversationAccepted.preload.ts';
@@ -4560,6 +4564,9 @@ export class ConversationModel {
       return;
     }
 
+    const groupSendApproval = getGroupSendApproval(this.id);
+    const beforeGroupSend = getGroupSendGuard(this, groupSendApproval);
+    beforeGroupSend?.();
     const now = timestamp || Date.now();
 
     log.info(
@@ -4703,6 +4710,7 @@ export class ConversationModel {
     );
 
     // Make sure profile sharing is enabled before job is queued and run
+    beforeGroupSend?.();
     this.enableProfileSharing({
       reason: 'mandatoryProfileSharing',
     });
@@ -4713,6 +4721,7 @@ export class ConversationModel {
         conversationId: this.id,
         messageId: model.id,
         revision: this.get('revision'),
+        groupSendApproval,
       },
       async jobToInsert => {
         log.info(

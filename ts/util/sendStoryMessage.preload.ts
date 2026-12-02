@@ -35,6 +35,7 @@ import { transferLinkPreviewDraftToDisk } from '../services/LinkPreview.preload.
 import type { DraftBodyRanges } from '../types/BodyRange.std.ts';
 import { MessageModel } from '../models/messages.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { getGroupSendApproval } from './groupSendAdmission.preload.ts';
 
 const log = createLogger('sendStoryMessage');
 
@@ -50,6 +51,9 @@ export async function sendStoryMessage(
     return;
   }
 
+  const groupSendApprovals = new Map(
+    conversationIds.map(id => [id, getGroupSendApproval(id)])
+  );
   const distributionLists = (
     await Promise.all(
       listIds.map(listId => DataReader.getStoryDistributionWithMembers(listId))
@@ -385,6 +389,7 @@ export async function sendStoryMessage(
           messageIds: [messageAttributes.id],
           // using the group timestamp, which will differ from the 1:1 timestamp
           timestamp: messageAttributes.timestamp,
+          groupSendApproval: groupSendApprovals.get(conversationId),
         },
         async jobToInsert => {
           window.MessageCache.register(new MessageModel(messageAttributes));

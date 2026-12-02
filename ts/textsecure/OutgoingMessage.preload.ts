@@ -373,7 +373,8 @@ export default class OutgoingMessage {
       { getKeysForServiceId: doGetKeysForServiceId, getKeysForServiceIdUnauth },
       updateDevices ?? null,
       accessKey,
-      null
+      null,
+      this.#beforeSend
     );
     if (accessKeyFailed && !this.failoverServiceIds.includes(serviceId)) {
       this.failoverServiceIds.push(serviceId);
