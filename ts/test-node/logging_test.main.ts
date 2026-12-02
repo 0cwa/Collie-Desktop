@@ -121,9 +121,9 @@ describe('logging', () => {
   describe('#eliminateOutOfDateFiles', () => {
     it('deletes an empty file', () => {
       const date = new Date();
-      const log = '\n';
+      const emptyLogContents = '\n';
       const target = path.join(tmpDir, 'log.log');
-      fs.writeFileSync(target, log);
+      fs.writeFileSync(target, emptyLogContents);
 
       // oxlint-disable-next-line signal-desktop/no-then
       return eliminateOutOfDateFiles(tmpDir, date).then(() => {
@@ -132,9 +132,9 @@ describe('logging', () => {
     });
     it('deletes a file with invalid JSON lines', () => {
       const date = new Date();
-      const log = '{{}\n';
+      const invalidLogContents = '{{}\n';
       const target = path.join(tmpDir, 'log.log');
-      fs.writeFileSync(target, log);
+      fs.writeFileSync(target, invalidLogContents);
 
       // oxlint-disable-next-line signal-desktop/no-then
       return eliminateOutOfDateFiles(tmpDir, date).then(() => {
