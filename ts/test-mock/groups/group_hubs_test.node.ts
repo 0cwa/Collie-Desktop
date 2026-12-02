@@ -65,8 +65,14 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
                   type: Proto.SyncMessage.MessageRequestResponse.Type.ACCEPT,
                 },
               },
+              read: null,
+              stickerPackOperation: null,
+              viewed: null,
+              padding: null,
             },
           },
+          pniSignatureMessage: null,
+          senderKeyDistributionMessage: null,
         },
         { timestamp: bootstrap.getTimestamp() }
       );
