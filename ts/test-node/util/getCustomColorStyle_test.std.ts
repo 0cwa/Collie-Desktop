@@ -4,9 +4,11 @@
 import { assert } from 'chai';
 
 import {
+  getBubbleColorBackground,
   getCustomColorBackground,
   resolveBubbleColorRenderData,
 } from '../../util/getCustomColorStyle.std.ts';
+import { getChatBubbleColorData } from '../../util/getChatBubbleColorData.std.ts';
 import { AxoColor } from '../../axo/AxoColor.std.ts';
 import type { ChatStyle } from '../../types/ChatStyle.std.ts';
 import { DEFAULT_BUBBLE_COLOR } from '../../types/ChatStyle.std.ts';
@@ -102,5 +104,27 @@ describe('resolveBubbleColorRenderData', () => {
       ),
       DEFAULT_BUBBLE_COLOR
     );
+  });
+});
+
+describe('System chat color background', () => {
+  it('uses the live System color variable before the account default', () => {
+    assert.equal(
+      getBubbleColorBackground(
+        { bubbleColorPreset: 'system' },
+        { bubbleColorPreset: 'crimson' },
+        []
+      ),
+      'var(--system-chat-bubble-color, #6448e5)'
+    );
+  });
+});
+
+describe('System chat color in quoted messages', () => {
+  it('resolves System as a solid color using the live variable', () => {
+    assert.deepEqual(getChatBubbleColorData({ bubbleColorPreset: 'system' }), {
+      kind: 'solid',
+      value: 'var(--system-chat-bubble-color, #6448e5)',
+    });
   });
 });

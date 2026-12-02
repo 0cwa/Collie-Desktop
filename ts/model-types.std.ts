@@ -374,7 +374,7 @@ export type ConversationAttributesType = {
   // Stored in their own columns (`customChatColorId` with a foreign key), not
   // in the json. At most one of them is set, use
   // `toConversationBubbleColorAttributes()` to update them.
-  bubbleColorPreset?: ChatStyle.BubbleColorPreset;
+  bubbleColorPreset?: ChatStyle.ConversationBubbleColorPreset;
   customChatColorId?: ChatStyle.CustomChatColorId;
 
   // Set at backup import time, exported as is.

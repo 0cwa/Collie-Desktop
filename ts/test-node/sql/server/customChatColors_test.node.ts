@@ -161,6 +161,26 @@ describe('sql/server/customChatColors', () => {
       assert.equal(conversation?.customChatColorId, undefined);
     });
 
+    it('stores the System preset for a single conversation', () => {
+      DataWriter.saveConversation(
+        db,
+        getConversation('c1', { bubbleColorPreset: 'system' })
+      );
+      DataWriter.saveConversation(
+        db,
+        getConversation('c2', { bubbleColorPreset: 'crimson' })
+      );
+
+      assert.equal(
+        DataReader.getConversationById(db, 'c1')?.bubbleColorPreset,
+        'system'
+      );
+      assert.equal(
+        DataReader.getConversationById(db, 'c2')?.bubbleColorPreset,
+        'crimson'
+      );
+    });
+
     it('ignores unknown presets', () => {
       DataWriter.saveConversation(db, getConversation('c1'));
       db.prepare(

@@ -7771,6 +7771,10 @@
     "messageformat": "Chat Color",
     "description": "View title for the chat color picker and editor"
   },
+  "icu:ChatColorPicker__system": {
+    "messageformat": "System",
+    "description": "Chat color preset that follows the system accent color."
+  },
   "icu:ChatColorPicker__reset": {
     "messageformat": "Reset chat color",
     "description": "Button label for resetting chat colors"
