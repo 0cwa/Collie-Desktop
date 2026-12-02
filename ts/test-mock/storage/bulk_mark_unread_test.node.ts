@@ -17,10 +17,12 @@ describe('bulk mark unread', function (this: Mocha.Suite) {
   it('marks selected chats across a reorder and folder filter without changing messages', async function (this: Mocha.Context) {
     const { bootstrap, app, group } = await initStorage();
     const { phone, contacts, desktop } = bootstrap;
-    const [readContact, unreadContact, neighbor] = contacts;
-    strictAssert(readContact && unreadContact && neighbor, 'Expected contacts');
-
     try {
+      const [readContact, unreadContact, neighbor] = contacts;
+      strictAssert(
+        readContact != null && unreadContact != null && neighbor != null,
+        'Expected contacts'
+      );
       const state = await phone.expectStorageState('before bulk mark unread');
       const seeded = await phone.setStorageState(
         state
