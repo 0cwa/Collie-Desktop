@@ -1259,6 +1259,26 @@
     "messageformat": "Filter by unread",
     "description": "Shown when you hover over the filter by unread button"
   },
+  "icu:searchDateFrom": {
+    "messageformat": "From",
+    "description": "Start date filter for message search"
+  },
+  "icu:searchDateThrough": {
+    "messageformat": "Through",
+    "description": "Inclusive end date filter for message search"
+  },
+  "icu:searchAuthor": {
+    "messageformat": "From author",
+    "description": "Author filter for message search"
+  },
+  "icu:searchAnyAuthor": {
+    "messageformat": "Anyone",
+    "description": "No author filter in message search"
+  },
+  "icu:searchClearFilters": {
+    "messageformat": "Clear filters",
+    "description": "Clear date and author filters in message search"
+  },
   "icu:clearFilterButton": {
     "messageformat": "Clear filter",
     "description": "Action button for clearing a filter"

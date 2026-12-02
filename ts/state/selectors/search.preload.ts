@@ -43,6 +43,7 @@ import { isConversationInChatFolder } from '../../types/ChatFolder.std.ts';
 import type { CurrentChatFolder } from '../../types/CurrentChatFolders.std.ts';
 import { isConversationUnread } from '../../util/countUnreadStats.std.ts';
 import { filterAndSortConversations } from '../../util/filterAndSortConversations.std.ts';
+import { isDirectConversation } from '../../util/whatTypeOfConversation.dom.ts';
 
 const log = createLogger('search');
 
@@ -174,6 +175,10 @@ export const getSearchResults = createSelector(
     | 'searchConversationName'
     | 'searchTerm'
     | 'filterByUnread'
+    | 'dateFrom'
+    | 'dateThrough'
+    | 'authorConversationId'
+    | 'authorOptions'
   > => {
     const hasSearchQuery = state.query.trim().length > 0;
 
@@ -205,6 +210,12 @@ export const getSearchResults = createSelector(
         searchConversationName,
         searchTerm: state.query,
         filterByUnread: true,
+        dateFrom: state.dateFrom,
+        dateThrough: state.dateThrough,
+        authorConversationId: state.authorConversationId,
+        authorOptions: allConversations
+          .filter(isDirectConversation)
+          .map(({ id, title }) => ({ id, title })),
       };
     }
 
@@ -239,6 +250,12 @@ export const getSearchResults = createSelector(
       searchConversationName,
       searchTerm: state.query,
       filterByUnread: state.filterByUnread,
+      dateFrom: state.dateFrom,
+      dateThrough: state.dateThrough,
+      authorConversationId: state.authorConversationId,
+      authorOptions: allConversations
+        .filter(isDirectConversation)
+        .map(({ id, title }) => ({ id, title })),
     };
 
     if (state.filterByUnread && !searchResults.conversationResults.isLoading) {

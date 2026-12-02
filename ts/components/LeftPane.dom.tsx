@@ -190,6 +190,11 @@ export type PropsType = {
   toggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   updateSearchTerm: (query: string) => void;
   updateFilterByUnread: (filterByUnread: boolean) => void;
+  updateMessageSearchFilters: (filters: {
+    dateFrom?: string;
+    dateThrough?: string;
+    authorConversationId?: string;
+  }) => void;
 
   // Render Props
   renderMessageSearchResult: (id: string) => JSX.Element;
@@ -312,6 +317,7 @@ export function LeftPane({
   updateSearchTerm,
   dismissBackupMediaDownloadBanner,
   updateFilterByUnread,
+  updateMessageSearchFilters,
 }: PropsType): JSX.Element {
   const previousModeSpecificProps = usePreviousDeprecated(
     modeSpecificProps,
@@ -964,6 +970,7 @@ export function LeftPane({
               setIsFetchingUUID,
               showInbox,
               updateFilterByUnread,
+              updateMessageSearchFilters,
             })}
           </NavSidebarSearchHeader>
         )}

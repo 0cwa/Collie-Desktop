@@ -1658,12 +1658,22 @@ export type ServerReadableDirectInterface = ReadableInterface & {
     options,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   }: {
     query: string;
     conversationId?: string;
     options?: { limit?: number };
     contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
     filterByUnread: boolean;
+    receivedAtStart?: number;
+    receivedAtEnd?: number;
+    authorServiceId?: ServiceIdString;
+    authorPhone?: string;
+    authorIsSelf?: boolean;
   }) => Array<ServerSearchResultMessageType>;
 
   getRecentStoryReplies: (
@@ -1793,12 +1803,22 @@ export type ClientOnlyReadableInterface = ClientInterfaceWrap<{
     options,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   }: {
     query: string;
     conversationId?: string;
     options?: { limit?: number };
     contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
     filterByUnread: boolean;
+    receivedAtStart?: number;
+    receivedAtEnd?: number;
+    authorServiceId?: ServiceIdString;
+    authorPhone?: string;
+    authorIsSelf?: boolean;
   }) => Array<ClientSearchResultMessageType>;
 
   getRecentStoryReplies: (

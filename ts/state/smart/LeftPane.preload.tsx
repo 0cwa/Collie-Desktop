@@ -382,6 +382,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
     startSearch,
     updateSearchTerm,
     updateFilterByUnread,
+    updateMessageSearchFilters,
   } = useSearchActions();
   const {
     onOutgoingAudioCallInConversation,
@@ -536,6 +537,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       usernameCorrupted={usernameCorrupted}
       usernameLinkCorrupted={usernameLinkCorrupted}
       updateFilterByUnread={updateFilterByUnread}
+      updateMessageSearchFilters={updateMessageSearchFilters}
     />
   );
 });
