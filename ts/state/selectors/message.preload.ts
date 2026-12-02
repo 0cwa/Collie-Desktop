@@ -1065,6 +1065,8 @@ const getPropsForMessage = (
       })
     ),
     attachmentDroppedDueToSize,
+    hasLocallyRemovedAttachment:
+      (message.locallyRemovedAttachmentIds?.length ?? 0) > 0,
     author,
     bodyRanges,
     activeCallConversationId,

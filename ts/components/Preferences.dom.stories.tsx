@@ -504,6 +504,7 @@ export default {
     customChatColors: [],
     defaultBubbleColor: DEFAULT_BUBBLE_COLOR,
     deviceName: 'Work Windows ME',
+    discardUnknownDirectMessages: false,
     emojiSkinToneDefault: Emoji.SkinTone.None,
     phoneNumber: '+1 555 123-4567',
     e164: '+15551234567',
@@ -677,6 +678,9 @@ export default {
     onLocaleChange: action('onLocaleChange'),
     onLastSyncTimeChange: action('onLastSyncTimeChange'),
     onLinkPreviewsChange: action('onLinkPreviewsChange'),
+    onDiscardUnknownDirectMessagesChange: action(
+      'onDiscardUnknownDirectMessagesChange'
+    ),
     onWebLinkPreviewImagesChange: action('onWebLinkPreviewImagesChange'),
     onMediaCameraPermissionsChange: action('onMediaCameraPermissionsChange'),
     onMediaPermissionsChange: action('onMediaPermissionsChange'),

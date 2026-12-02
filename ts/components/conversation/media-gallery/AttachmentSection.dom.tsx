@@ -27,6 +27,9 @@ export type Props = {
 
 function getMediaItemKey(mediaItem: GenericMediaItemType): string {
   const { message } = mediaItem;
+  if (mediaItem.type === 'link') {
+    return `link-${message.id}-${mediaItem.preview.url}`;
+  }
   if (mediaItem.type === 'media' || mediaItem.type === 'document') {
     return `attachment-${message.id}-${mediaItem.index}`;
   }

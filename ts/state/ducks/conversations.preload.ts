@@ -1218,6 +1218,7 @@ export const actions = {
   onArchive,
   archiveConversations,
   onMarkUnread,
+  markConversationsUnread,
   onMoveToInbox,
   moveConversationsToInbox,
   onUndoArchive,
@@ -1439,6 +1440,29 @@ function onMarkUnread(conversationId: string): ShowToastActionType {
     payload: {
       toastType: ToastType.ConversationMarkedUnread,
     },
+  };
+}
+function markConversationsUnread(
+  conversationIds: ReadonlyArray<string>
+): SyncStateThunk<ShowToastActionType> {
+  return dispatch => {
+    let count = 0;
+    for (const conversationId of new Set(conversationIds)) {
+      const conversation = window.ConversationController.get(conversationId);
+      if (conversation && !conversation.get('markedUnread')) {
+        conversation.setMarkedUnread(true);
+        count += 1;
+      }
+    }
+    if (count > 0) {
+      dispatch({
+        type: SHOW_TOAST,
+        payload: {
+          toastType: ToastType.ConversationMarkedUnread,
+          parameters: { count },
+        },
+      });
+    }
   };
 }
 function onMoveToInbox(conversationId: string): ShowToastActionType {

@@ -708,6 +708,7 @@ export type LinkPreviewMediaItemDBType = Readonly<{
   type: 'link';
   preview: LinkPreviewType;
   message: MediaItemMessageType;
+  isTextOnly?: true;
 }>;
 
 export type ContactMediaItemDBType = Readonly<{
@@ -935,6 +936,10 @@ type ReadableInterface = {
   ) => GroupSendMemberEndorsementRecord | null;
 
   getMessageCount: (conversationId?: string) => number;
+  hasDirectConversationHistory: (
+    conversationId: string,
+    enabledAt: number
+  ) => boolean;
   getStoryCount: (conversationId: string) => number;
 
   pageMessages: (cursor?: PageMessagesCursorType) => PageMessagesResultType;

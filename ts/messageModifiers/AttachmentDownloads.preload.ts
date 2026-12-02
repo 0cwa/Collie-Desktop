@@ -194,7 +194,10 @@ export async function addAttachmentToMessage(
     }
 
     foundPlaceForAttachment = true;
-    return attachment;
+    // Sharing downloaded bytes must preserve each attachment's own identity.
+    return type === 'attachment'
+      ? { ...attachment, clientUuid: existing.clientUuid }
+      : attachment;
   };
 
   if (type === 'attachment') {
