@@ -26,6 +26,7 @@ export class Storage implements StorageInterface {
   public readonly blocked: Blocked;
 
   #ready = false;
+  #typingIndicatorGeneration = 0;
   #readyCallbacks: Array<() => void> = [];
   #items: Partial<Access> = Object.create(null);
 
@@ -69,6 +70,20 @@ export class Storage implements StorageInterface {
       log.error('Called storage.put before storage is ready. key:', key);
     }
 
+    if (
+      key === 'typingIndicators' &&
+      typeof value === 'boolean' &&
+      value !== (this.#items.typingIndicators ?? false)
+    ) {
+      this.#typingIndicatorGeneration += 1;
+      if (!value) {
+        window.ConversationController?.getAll().forEach(conversation => {
+          conversation.cancelPendingTyping();
+          conversation.clearContactTypingTimers();
+        });
+      }
+    }
+
     const readReceiptSettingChanged =
       key === 'read-receipt-setting' &&
       typeof value === 'boolean' &&
@@ -99,6 +114,10 @@ export class Storage implements StorageInterface {
   }
 
   // Regular methods
+
+  public getTypingIndicatorGeneration(): number {
+    return this.#typingIndicatorGeneration;
+  }
 
   // A settings change invalidates queued reads even if sending resumes.
   public getReadReceiptSendToken(): string | undefined {
