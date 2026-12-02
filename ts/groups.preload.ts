@@ -1559,6 +1559,7 @@ export async function modifyGroupV2({
   extraConversationsForSend,
   inviteLinkPassword,
   name,
+  pendingAdmissionReviewId,
   syncMessageOnly = false,
 }: {
   conversation: ConversationModel;
@@ -1567,6 +1568,7 @@ export async function modifyGroupV2({
   extraConversationsForSend?: ReadonlyArray<string>;
   inviteLinkPassword?: string;
   name: string;
+  pendingAdmissionReviewId?: string;
   syncMessageOnly?: boolean;
 }): Promise<void> {
   const logId = `${name}/${conversation.idForLogging()}`;
@@ -1651,7 +1653,15 @@ export async function modifyGroupV2({
             isTrusted: true,
           },
           newRevision,
+          pendingAdmissionReviewId,
         });
+
+        if (
+          pendingAdmissionReviewId &&
+          isGroupAdmissionHeld(conversation.attributes)
+        ) {
+          throw new Error('Pending group membership could not be approved');
+        }
 
         const groupV2Info = conversation.getGroupV2Info({
           includePendingMembers: true,
@@ -3071,6 +3081,8 @@ type MaybeUpdatePropsType = Readonly<{
   dropInitialJoinMessage?: boolean;
   force?: boolean;
   groupChange?: WrappedGroupChangeType;
+  pendingAdmissionReviewId?: string;
+  fetchAdmissionSnapshot?: boolean;
 }>;
 
 const FIVE_MINUTES = 5 * MINUTE;
@@ -3129,6 +3141,8 @@ export async function maybeUpdateGroup(
     receivedAt,
     sentAt,
     serverGuid,
+    pendingAdmissionReviewId,
+    fetchAdmissionSnapshot = false,
   }: MaybeUpdatePropsType,
   { viaFirstStorageSync = false } = {}
 ): Promise<void> {
@@ -3139,16 +3153,23 @@ export async function maybeUpdateGroup(
     // Ensure we have the credentials we need before attempting GroupsV2 operations
     await maybeFetchNewCredentials();
 
-    const updates = await getGroupUpdates({
-      group: conversation.attributes,
-      serverPublicParamsBase64: window.getServerPublicParams(),
-      newRevision,
-      groupChange,
-      dropInitialJoinMessage,
-      evidence: admission?.evidence,
-    });
+    const updates =
+      admission && fetchAdmissionSnapshot
+        ? await updateGroupViaState({
+            group: conversation.attributes,
+            dropInitialJoinMessage,
+            evidence: admission.evidence,
+          })
+        : await getGroupUpdates({
+            group: conversation.attributes,
+            serverPublicParamsBase64: window.getServerPublicParams(),
+            newRevision,
+            groupChange,
+            dropInitialJoinMessage,
+            evidence: admission?.evidence,
+          });
 
-    await admission?.persist(updates.newAttributes);
+    await admission?.persist(updates.newAttributes, pendingAdmissionReviewId);
     if (admission && updates.newAttributes.remoteAvatarUrl) {
       updates.newAttributes = {
         ...updates.newAttributes,
@@ -4022,6 +4043,13 @@ async function updateGroupViaState({
 
   const oldVersion = group.revision;
   const newVersion = decryptedGroupState.version;
+  if (
+    evidence &&
+    oldVersion != null &&
+    (newVersion == null || newVersion < oldVersion)
+  ) {
+    throw new Error('Group state is older than the current admission revision');
+  }
   log.info(
     `getCurrentGroupState/${logId}: Applying full group state, from version ${oldVersion} to ${newVersion}.`
   );
@@ -4807,6 +4835,26 @@ function getAdmissionChange({
   const directAdds = actions.addMembers?.filter(
     member => member.added.userId === ourAci
   );
+  const ourPni = itemStorage.user.getOptionalPni();
+  const isOurId = (id: ServiceIdString) => id === ourAci || id === ourPni;
+  const ownAciPromotions =
+    actions.promoteMembersPendingProfileKey?.filter(
+      member => member.aci === ourAci
+    ) ?? [];
+  const ownPniPromotions =
+    actions.promoteMembersPendingPniAciProfileKey?.filter(
+      member => member.aci === ourAci && member.pni === ourPni
+    ) ?? [];
+  const promotedInvitee =
+    actions.sourceServiceId != null &&
+    isOurId(actions.sourceServiceId) &&
+    ownAciPromotions.length + ownPniPromotions.length === 1
+      ? (ownAciPromotions[0]?.aci ?? ourPni)
+      : undefined;
+  const ownInvites =
+    actions.addMembersPendingProfileKey?.filter(member =>
+      isOurId(member.added.member.userId)
+    ) ?? [];
   const otherMembershipChange = Boolean(
     actions.terminateGroup ||
     actions.deleteMembers?.some(member => member.deletedUserId === ourAci) ||
@@ -4822,30 +4870,74 @@ function getAdmissionChange({
     )
   );
   const editor = actions.sourceServiceId;
-  const addedBy =
-    source !== 'service-mutation' &&
-    isAciString(editor) &&
-    editor !== ourAci &&
-    !otherMembershipChange &&
+  const confirmedFullAdd =
     directAdds?.length === 1 &&
-    !directAdds[0]?.joinFromInviteLink &&
+    !otherMembershipChange &&
     !group.membersV2?.some(member => member.aci === ourAci) &&
     !updated.left &&
     !updated.terminated &&
     updated.membersV2?.some(
       member =>
         member.aci === ourAci && member.joinedAtVersion === actions.version
-    )
+    );
+  const addedBy =
+    source !== 'service-mutation' &&
+    isAciString(editor) &&
+    editor !== ourAci &&
+    confirmedFullAdd &&
+    !directAdds?.[0]?.joinFromInviteLink
       ? editor
       : undefined;
+
+  const hasFullMembership = updated.membersV2?.some(
+    member => member.aci === ourAci
+  );
+  const [ownInvite] = ownInvites;
+  const pending = updated.pendingMembersV2 ?? [];
+  const displayedInvite =
+    pending.find(member => member.serviceId === ourAci) ??
+    pending.find(member => member.serviceId === ourPni);
+  const confirmedInvite =
+    !updated.terminated &&
+    !hasFullMembership &&
+    ownInvite != null &&
+    ownInvites.length === 1 &&
+    displayedInvite?.serviceId === ownInvite.added.member.userId &&
+    displayedInvite.addedByUserId === ownInvite.added.addedByUserId &&
+    displayedInvite.timestamp === ownInvite.added.timestamp;
+  const confirmedPromotion =
+    !updated.left &&
+    !updated.terminated &&
+    promotedInvitee != null &&
+    group.pendingMembersV2?.some(
+      member => member.serviceId === promotedInvitee
+    ) &&
+    !updated.pendingMembersV2?.some(
+      member => member.serviceId === promotedInvitee
+    ) &&
+    updated.membersV2?.some(
+      member =>
+        member.aci === ourAci && member.joinedAtVersion === actions.version
+    );
+  const pendingMembershipChanged =
+    !hasFullMembership &&
+    (ownInvites.length > 0 ||
+      actions.deleteMembersPendingProfileKey?.some(member =>
+        isOurId(member.deletedUserId)
+      ));
 
   return {
     kind: 'change',
     source,
     revision: actions.version,
     incomplete,
-    membershipChanged: otherMembershipChange || Boolean(directAdds?.length),
+    membershipChanged:
+      otherMembershipChange ||
+      Boolean(directAdds?.length || pendingMembershipChanged),
     addedBy,
+    confirmedOwnMembership:
+      confirmedFullAdd || confirmedInvite || confirmedPromotion,
+    promotedInvitee: confirmedPromotion ? promotedInvitee : undefined,
   };
 }
 
@@ -4854,6 +4946,7 @@ function getAdmissionSnapshot(
   state: DecryptedGroupState
 ): GroupAdmissionEvidence {
   const ourAci = itemStorage.user.getCheckedAci();
+  const ourPni = itemStorage.user.getOptionalPni();
   const members = state.members?.filter(member => member.userId === ourAci);
   const member =
     !state.terminated &&
@@ -4861,9 +4954,21 @@ function getAdmissionSnapshot(
     members?.length === 1
       ? members[0]
       : undefined;
+  const pending = state.membersPendingProfileKey ?? [];
+  const ownAciInvites = pending.filter(item => item.member.userId === ourAci);
+  const ownPniInvites = pending.filter(item => item.member.userId === ourPni);
+  const ownInvites = ownAciInvites.length ? ownAciInvites : ownPniInvites;
+  const verifiedInvite =
+    !state.terminated &&
+    !members?.length &&
+    (raw.members?.length ?? 0) === (state.members?.length ?? 0) &&
+    (raw.membersPendingProfileKey?.length ?? 0) === pending.length &&
+    ownInvites.length === 1;
   return {
     kind: 'snapshot',
     revision: state.version,
+    confirmedOwnMembership: member != null || verifiedInvite,
+    confirmedFullMember: member != null,
     joinedAtRevision: getKnownJoinRevision(
       member?.joinedAtVersion,
       state.version

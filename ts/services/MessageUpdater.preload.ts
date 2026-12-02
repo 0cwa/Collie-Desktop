@@ -27,6 +27,7 @@ import {
 } from '../jobs/conversationJobQueue.preload.ts';
 import { ReceiptType } from '../types/Receipt.std.ts';
 import { isDirectConversation } from '../util/whatTypeOfConversation.dom.ts';
+import { getGroupAdmissionPermissionForConversation } from '../util/groupAdmission.preload.ts';
 
 const log = createLogger('MessageUpdater');
 
@@ -102,6 +103,12 @@ export async function markViewOnceMessageViewed(
     message.set(markViewed(message.attributes));
   }
 
+  const conversationId = message.get('conversationId');
+  const permission = fromSync
+    ? undefined
+    : getGroupAdmissionPermissionForConversation(conversationId);
+  const groupAdmissionAt =
+    permission === false ? false : (permission?.approvedAt ?? null);
   await eraseMessageContents(message, 'view-once-viewed');
 
   if (!fromSync) {
@@ -115,7 +122,6 @@ export async function markViewOnceMessageViewed(
 
     // Send viewed receipt to sender for incoming view-once messages
     if (isIncoming(message.attributes)) {
-      const conversationId = message.get('conversationId');
       const conversation = window.ConversationController.get(conversationId);
       const isDirectConversationValue = conversation
         ? isDirectConversation(conversation.attributes)
@@ -132,6 +138,7 @@ export async function markViewOnceMessageViewed(
               conversationId,
               senderE164,
               senderAci,
+              groupAdmissionAt,
               timestamp,
               isDirectConversation: isDirectConversationValue,
             },

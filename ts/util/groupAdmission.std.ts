@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { AciString } from '../types/ServiceId.std.ts';
+import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
 
 export type GroupAdmissionDocument = Readonly<{
   ownerAci: AciString;
@@ -11,14 +11,33 @@ export type GroupAdmissionDocument = Readonly<{
 
 export type GroupApproval = Readonly<{
   revision: number;
-  joinedAtRevision: number;
+  joinedAtRevision?: number;
   approvedAt: number;
+}>;
+
+export type GroupAdmissionMembership =
+  | Readonly<{ kind: 'full'; joinedAtRevision?: number }>
+  | Readonly<{
+      kind: 'pending';
+      serviceId: ServiceIdString;
+      addedBy: AciString;
+      invitedAt: number;
+    }>;
+
+export type GroupAdmissionReview = Readonly<{
+  id: string;
+  revision: number;
+  membership: GroupAdmissionMembership;
 }>;
 
 // A held record applies immediately and survives an interrupted group update.
 export type GroupAdmissionRecord =
-  | Readonly<{ kind: 'held' }>
-  | Readonly<{ kind: 'updating'; approval?: GroupApproval }>
+  | Readonly<{ kind: 'held'; review?: GroupAdmissionReview }>
+  | Readonly<{
+      kind: 'updating';
+      approval?: GroupApproval;
+      review?: GroupAdmissionReview;
+    }>
   | Readonly<{ kind: 'admitted'; approval: GroupApproval }>;
 
 export type GroupAdmissionEvidence =
@@ -29,12 +48,52 @@ export type GroupAdmissionEvidence =
       membershipChanged: boolean;
       incomplete: boolean;
       addedBy: AciString | undefined;
+      confirmedOwnMembership?: boolean;
+      promotedInvitee?: ServiceIdString;
     }>
   | Readonly<{
       kind: 'snapshot';
       revision: number | undefined;
       joinedAtRevision: number | undefined;
+      confirmedOwnMembership?: boolean;
+      confirmedFullMember?: boolean;
     }>;
+
+export function hasVerifiedCurrentMembership({
+  previousRevision,
+  previouslyVerified,
+  evidence,
+  finalRevision,
+}: {
+  previousRevision: number | undefined;
+  previouslyVerified: boolean;
+  evidence: ReadonlyArray<GroupAdmissionEvidence>;
+  finalRevision: number;
+}): boolean {
+  let revision = previousRevision;
+  let verified = previouslyVerified;
+  for (const observation of evidence) {
+    if (
+      observation.revision == null ||
+      (revision != null && observation.revision < revision)
+    ) {
+      return false;
+    }
+
+    if (observation.kind === 'snapshot') {
+      verified = observation.confirmedOwnMembership === true;
+    } else {
+      verified =
+        !observation.incomplete &&
+        revision != null &&
+        observation.revision === revision + 1 &&
+        (observation.confirmedOwnMembership === true ||
+          (verified && !observation.membershipChanged));
+    }
+    revision = observation.revision;
+  }
+  return verified && revision === finalRevision;
+}
 
 export function getKnownJoinRevision(
   joinedAtRevision: number | undefined,
@@ -74,6 +133,25 @@ export function evaluateGroupAdmission({
   now: number;
 }): GroupAdmissionRecord {
   let approval = previous?.kind === 'held' ? undefined : previous?.approval;
+  // Explicit approval can cover the displayed revision even if the snapshot
+  // omitted joinedAtVersion. It cannot cover a later revision.
+  if (
+    approval &&
+    approval.joinedAtRevision == null &&
+    previousJoin == null &&
+    finalJoin == null &&
+    approval.revision === previousRevision &&
+    approval.revision === finalRevision &&
+    (previous?.kind === 'admitted' || evidence.length > 0) &&
+    evidence.every(
+      observation =>
+        observation.kind === 'snapshot' &&
+        observation.revision === approval?.revision &&
+        observation.confirmedFullMember
+    )
+  ) {
+    return { kind: 'admitted', approval };
+  }
   if (
     previousJoin == null ||
     approval?.revision !== previousRevision ||
