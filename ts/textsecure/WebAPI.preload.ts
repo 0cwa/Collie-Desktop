@@ -904,6 +904,7 @@ type AjaxOptionsType<Type extends AjaxResponseType, OutputShape = unknown> = (
   | AjaxResourceOptionsType
   | AjaxChatOptionsType
 ) & {
+  beforeRequest?: () => void;
   contentType?: string;
   data?: Buffer<ArrayBuffer> | Uint8Array<ArrayBuffer> | string;
   headers?: HeaderListType;
@@ -1852,6 +1853,7 @@ async function _ajax<Type extends AjaxResponseType, OutputShape>(
   const useWebSocketForEndpoint = param.host === 'chatService';
 
   const outerParams: PromiseAjaxOptionsType<Type, OutputShape> = {
+    beforeRequest: param.beforeRequest,
     socketManager: useWebSocketForEndpoint ? socketManager : undefined,
     basicAuth: 'basicAuth' in param ? param.basicAuth : undefined,
     certificateAuthority,
@@ -3900,11 +3902,18 @@ export async function sendUnsealedMessage(
     online = false,
     urgent = true,
     ourAci,
-  }: { online?: boolean; urgent?: boolean; ourAci: AciString }
+    beforeRequest,
+  }: {
+    online?: boolean;
+    urgent?: boolean;
+    ourAci: AciString;
+    beforeRequest?: () => void;
+  }
 ): Promise<void> {
   try {
     await _retry(async () => {
       const authChat = await socketManager.getAuthenticatedApi();
+      beforeRequest?.();
       if (ourAci === destination) {
         return authChat.sendSyncMessage({
           contents: messages,
@@ -3941,14 +3950,17 @@ export async function sendSealedSenderMessage(
   {
     online = false,
     urgent = true,
+    beforeRequest,
   }: {
     online?: boolean;
     urgent?: boolean;
+    beforeRequest?: () => void;
   }
 ): Promise<void> {
   try {
     return await _retry(async () => {
       const unauthChat = await socketManager.getUnauthenticatedApi();
+      beforeRequest?.();
 
       return unauthChat.sendMessage({
         destination: ServiceId.parseFromServiceIdString(destination),
@@ -3974,12 +3986,14 @@ export async function sendMessagesUnauthLegacy(
     online,
     urgent = true,
     story = false,
+    beforeRequest,
   }: {
     accessKey: string | null;
     groupSendToken: GroupSendToken | null;
     online?: boolean;
     story?: boolean;
     urgent?: boolean;
+    beforeRequest?: () => void;
   }
 ): Promise<void> {
   const jsonData = {
@@ -4001,6 +4015,7 @@ export async function sendMessagesUnauthLegacy(
   log.info(`send/${timestamp}/${destination}/sendMessagesUnauth`);
   try {
     await _ajax({
+      beforeRequest,
       host: 'chatService',
       call: 'messages',
       httpType: 'PUT',
@@ -4026,7 +4041,13 @@ export async function sendMessagesLegacy(
     online,
     urgent = true,
     story = false,
-  }: { online?: boolean; story?: boolean; urgent?: boolean }
+    beforeRequest,
+  }: {
+    online?: boolean;
+    story?: boolean;
+    urgent?: boolean;
+    beforeRequest?: () => void;
+  }
 ): Promise<void> {
   const jsonData = {
     messages: messages.map(msg => ({
@@ -4047,6 +4068,7 @@ export async function sendMessagesLegacy(
   log.info(`send/${timestamp}/${destination}/sendMessages`);
   try {
     await _ajax({
+      beforeRequest,
       host: 'chatService',
       call: 'messages',
       httpType: 'PUT',
@@ -4073,10 +4095,12 @@ export async function sendMulti(
     online = false,
     urgent = true,
     story = false,
+    beforeRequest,
   }: {
     online?: boolean;
     story?: boolean;
     urgent?: boolean;
+    beforeRequest?: () => void;
   }
 ): Promise<SendMultiResponseType> {
   log.info(`send/${timestamp}/<multiple>/sendMulti`);
@@ -4095,6 +4119,7 @@ export async function sendMulti(
 
   const result = await _retry(async () => {
     const chat = await socketManager.getUnauthenticatedApi();
+    beforeRequest?.();
     return chat.sendMultiRecipientMessage({
       payload,
       timestamp,
@@ -4118,10 +4143,12 @@ export async function sendMultiLegacy(
     online,
     urgent = true,
     story = false,
+    beforeRequest,
   }: {
     online?: boolean;
     story?: boolean;
     urgent?: boolean;
+    beforeRequest?: () => void;
   }
 ): Promise<MultiRecipient200ResponseType> {
   const onlineParam = `&online=${booleanToString(online)}`;
@@ -4130,6 +4157,7 @@ export async function sendMultiLegacy(
 
   log.info(`send/${timestamp}/<multiple>/sendMultiLegacy`);
   const response = await _ajax({
+    beforeRequest,
     host: 'chatService',
     call: 'multiRecipient',
     httpType: 'PUT',
@@ -4714,13 +4742,17 @@ export async function makeSfuRequest(
   targetUrl: string,
   type: HTTPCodeType,
   headers: HeaderListType,
-  body: Uint8Array<ArrayBuffer> | undefined
+  body: Uint8Array<ArrayBuffer> | undefined,
+  beforeRequest?: () => void
 ): Promise<BytesWithDetailsType> {
   return _outerAjax(targetUrl, {
+    beforeRequest,
     certificateAuthority,
     data: body,
     headers,
     proxyUrl,
+    // A redirect would issue a second request inside fetch without a live check.
+    redirect: beforeRequest ? 'error' : undefined,
     responseType: 'byteswithdetails',
     timeout: 0,
     type,
@@ -4764,7 +4796,8 @@ export async function getGroupCredentials({
 }
 
 export async function getExternalGroupCredential(
-  options: GroupCredentialsType
+  options: GroupCredentialsType,
+  beforeRequest?: () => void
 ): Promise<Proto.ExternalGroupCredential.Params> {
   const basicAuth = generateGroupAuth(
     options.groupPublicParamsHex,
@@ -4772,6 +4805,7 @@ export async function getExternalGroupCredential(
   );
 
   const response = await _ajax({
+    beforeRequest,
     basicAuth,
     call: 'groupToken',
     httpType: 'GET',

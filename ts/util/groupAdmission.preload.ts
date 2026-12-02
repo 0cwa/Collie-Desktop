@@ -182,6 +182,7 @@ export async function approveGroupAdmission(
         [group.groupId]: {
           kind: 'admitted',
           approval: {
+            id: review.id,
             revision: review.revision,
             joinedAtRevision: review.membership.joinedAtRevision,
             approvedAt: Date.now(),
@@ -417,6 +418,7 @@ export async function beginGroupAdmissionUpdate(
           return {
             kind: 'admitted',
             approval: {
+              id: previousReview.id,
               revision,
               joinedAtRevision: finalJoin,
               approvedAt: now,
@@ -443,6 +445,7 @@ export async function beginGroupAdmissionUpdate(
             );
           },
           now,
+          newApprovalId: generateUuid(),
         });
         const previousApproval =
           previous?.kind === 'held' ? undefined : previous?.approval;
