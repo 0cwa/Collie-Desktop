@@ -244,6 +244,7 @@ import { isConversationInChatFolder } from '../../types/ChatFolder.std.ts';
 import { getCurrentChatFolders } from '../selectors/chatFolders.std.ts';
 import { isConversationUnread } from '../../util/isConversationUnread.std.ts';
 import { getGroupReceiptApprovalTime } from '../../util/groupAdmission.preload.ts';
+import { getGroupSendApproval } from '../../util/groupSendAdmission.preload.ts';
 import { CurrentChatFolders } from '../../types/CurrentChatFolders.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { enqueuePollVoteForSend as enqueuePollVoteForSendHelper } from '../../polls/enqueuePollVoteForSend.preload.ts';
@@ -2606,6 +2607,7 @@ function retryMessageSend(messageId: string): AsyncStateThunk<NoopActionType> {
     const conversation = window.ConversationController.get(
       message.attributes.conversationId
     )!;
+    const groupSendApproval = getGroupSendApproval(conversation.id);
 
     let currentConversationRecipients: Set<string> | undefined;
 
@@ -2671,6 +2673,7 @@ function retryMessageSend(messageId: string): AsyncStateThunk<NoopActionType> {
           messageIds: [message.id],
           // using the group timestamp, which will differ from the 1:1 timestamp
           timestamp: message.attributes.timestamp,
+          groupSendApproval,
         },
         async jobToInsert => {
           await window.MessageCache.saveMessage(message.attributes, {
@@ -2685,6 +2688,7 @@ function retryMessageSend(messageId: string): AsyncStateThunk<NoopActionType> {
           conversationId: conversation.id,
           messageId: message.id,
           revision: conversation.get('revision'),
+          groupSendApproval,
         },
         async jobToInsert => {
           await window.MessageCache.saveMessage(message.attributes, {

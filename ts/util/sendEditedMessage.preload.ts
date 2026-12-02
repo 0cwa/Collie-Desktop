@@ -43,6 +43,10 @@ import { timeAndLogIfTooLong } from './timeAndLogIfTooLong.std.ts';
 import { makeQuote } from './makeQuote.preload.ts';
 import { getMessageSentTimestamp } from './getMessageSentTimestamp.std.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import {
+  getGroupSendApproval,
+  getGroupSendGuard,
+} from './groupSendAdmission.preload.ts';
 
 const log = createLogger('sendEditedMessage');
 
@@ -70,6 +74,9 @@ export async function sendEditedMessage(
 ): Promise<void> {
   const conversation = window.ConversationController.get(conversationId);
   strictAssert(conversation, 'no conversation found');
+  const groupSendApproval = getGroupSendApproval(conversationId);
+  const beforeGroupSend = getGroupSendGuard(conversation, groupSendApproval);
+  beforeGroupSend?.();
 
   const idLog = `sendEditedMessage(${getConversationIdForLogging(
     conversation.attributes
@@ -186,6 +193,7 @@ export async function sendEditedMessage(
 
   // Takes care of putting the message in the edit history, replacing the
   // main message's values, and updating the conversation's properties.
+  beforeGroupSend?.();
   await handleEditMessage(targetMessage.attributes, {
     conversationId,
     fromId,
@@ -207,6 +215,7 @@ export async function sendEditedMessage(
           messageId: targetMessageId,
           revision: conversation.get('revision'),
           editedMessageTimestamp: timestamp,
+          groupSendApproval,
         },
         async jobToInsert => {
           log.info(

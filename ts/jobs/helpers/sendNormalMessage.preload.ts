@@ -71,6 +71,7 @@ import {
 } from '../../test-node/util/messageFailures.preload.ts';
 import { getMessageIdForLogging } from '../../util/idForLogging.preload.ts';
 import { send, sendSyncMessageOnly } from '../../messages/send.preload.ts';
+import { isGroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import type { SignalService } from '../../protobuf/index.std.ts';
 import { eraseMessageContents } from '../../util/cleanup.preload.ts';
 import { shouldSendToDirectConversation } from './shouldSendToConversation.preload.ts';
@@ -82,6 +83,7 @@ const MAX_CONCURRENT_ATTACHMENT_UPLOADS = 5;
 export async function sendNormalMessage(
   conversation: ConversationModel,
   {
+    beforeGroupSend,
     isFinalAttempt,
     messaging,
     shouldContinue,
@@ -182,6 +184,7 @@ export async function sendNormalMessage(
   let originalError: Error | undefined;
 
   try {
+    beforeGroupSend?.();
     const {
       allRecipientServiceIds,
       recipientServiceIdsWithoutMe,
@@ -231,6 +234,8 @@ export async function sendNormalMessage(
       log,
       message,
       targetTimestamp,
+      upload: attachment =>
+        uploadAttachment(attachment, { beforeRequest: beforeGroupSend }),
     });
 
     if (reaction) {
@@ -318,6 +323,7 @@ export async function sendNormalMessage(
         pollCreate: poll,
       });
       messageSendPromise = sendSyncMessageOnly(message, {
+        beforeSend: beforeGroupSend,
         dataMessage,
         saveErrors,
         targetTimestamp,
@@ -369,7 +375,13 @@ export async function sendNormalMessage(
                 timestamp: targetTimestamp,
               },
               messageId,
-              sendOptions,
+              sendOptions: beforeGroupSend
+                ? {
+                    ...sendOptions,
+                    beforeSend: () =>
+                      beforeGroupSend(recipientServiceIdsWithoutMe),
+                  }
+                : sendOptions,
               sendTarget: conversation.toSenderKeyTarget(),
               sendType: 'message',
               story: Boolean(storyContext),
@@ -430,6 +442,7 @@ export async function sendNormalMessage(
       }
 
       messageSendPromise = send(message, {
+        beforeSend: beforeGroupSend,
         promise: handleMessageSend(innerPromise, {
           messageIds: [messageId],
           sendType: 'message',
@@ -477,6 +490,17 @@ export async function sendNormalMessage(
       await eraseMessageContents(message, 'view-once-sent');
     }
   } catch (thrownError: unknown) {
+    if (
+      isGroupAdmissionSendError(thrownError) ||
+      isGroupAdmissionSendError(originalError)
+    ) {
+      await markMessageFailed({
+        message,
+        errors: [new Error('Group membership approval is required to send')],
+        targetTimestamp,
+      });
+      return;
+    }
     const errors = [thrownError, ...messageSendErrors];
     await handleMultipleSendErrors({
       errors,
@@ -594,10 +618,12 @@ async function getMessageSendData({
   log,
   message,
   targetTimestamp,
+  upload,
 }: Readonly<{
   log: LoggerType;
   message: MessageModel;
   targetTimestamp: number;
+  upload: typeof uploadAttachment;
 }>): Promise<{
   attachments: Array<SignalService.AttachmentPointer.Params>;
   body: undefined | string;
@@ -669,6 +695,7 @@ async function getMessageSendData({
           log,
           message,
           targetTimestamp,
+          upload,
         });
       })
     ),
@@ -679,23 +706,26 @@ async function getMessageSendData({
             log,
             message,
             targetTimestamp,
+            upload,
           })
         : undefined
     ),
-    uploadMessageContacts(message, uploadQueue),
+    uploadMessageContacts(message, uploadQueue, upload),
     uploadMessagePreviews({
       log,
       message,
       targetTimestamp,
+      upload,
       uploadQueue,
     }),
     uploadMessageQuote({
       log,
       message,
       targetTimestamp,
+      upload,
       uploadQueue,
     }),
-    uploadMessageSticker(message, uploadQueue),
+    uploadMessageSticker(message, uploadQueue, upload),
     storyId ? getMessageById(storyId) : undefined,
   ]);
 
@@ -756,11 +786,13 @@ async function uploadSingleAttachment({
   log,
   message,
   targetTimestamp,
+  upload,
 }: {
   attachment: AttachmentType;
   log: LoggerType;
   message: MessageModel;
   targetTimestamp: number;
+  upload: typeof uploadAttachment;
 }): Promise<UploadedAttachmentType> {
   const logId = `uploadSingleAttachment(${getMessageIdForLogging(message.attributes)}`;
 
@@ -771,7 +803,7 @@ async function uploadSingleAttachment({
     targetTimestamp,
   });
 
-  const uploaded = await uploadAttachment(transcoded);
+  const uploaded = await upload(transcoded);
 
   // Add digest to the attachment
   const { messageUpdate } = updateAttachment({
@@ -794,13 +826,15 @@ async function uploadLongMessageAttachment({
   log,
   message,
   targetTimestamp,
+  upload,
 }: {
   attachment: AttachmentType;
   log: LoggerType;
   message: MessageModel;
   targetTimestamp: number;
+  upload: typeof uploadAttachment;
 }): Promise<UploadedAttachmentType> {
-  const uploaded = await uploadAttachment(attachment);
+  const uploaded = await upload(attachment);
 
   // Add digest to the attachment
   const logId = `uploadLongMessageAttachment(${getMessageIdForLogging(message.attributes)}`;
@@ -836,11 +870,13 @@ async function uploadMessageQuote({
   log,
   message,
   targetTimestamp,
+  upload,
   uploadQueue,
 }: {
   log: LoggerType;
   message: MessageModel;
   targetTimestamp: number;
+  upload: typeof uploadAttachment;
   uploadQueue: PQueue;
 }): Promise<OutgoingQuoteType | undefined> {
   // We don't update the caches here because (1) we expect the caches to be populated
@@ -868,7 +904,7 @@ async function uploadMessageQuote({
           };
         }
 
-        const uploaded = await uploadAttachment(thumbnail);
+        const uploaded = await upload(thumbnail);
 
         return {
           contentType: attachment.contentType,
@@ -942,11 +978,13 @@ async function uploadMessagePreviews({
   log,
   message,
   targetTimestamp,
+  upload,
   uploadQueue,
 }: {
   log: LoggerType;
   message: MessageModel;
   targetTimestamp: number;
+  upload: typeof uploadAttachment;
   uploadQueue: PQueue;
 }): Promise<Array<OutgoingLinkPreviewType> | undefined> {
   // See uploadMessageQuote for comment on how we do caching for these
@@ -978,7 +1016,7 @@ async function uploadMessagePreviews({
 
       return {
         ...preview,
-        image: await uploadAttachment(preview.image),
+        image: await upload(preview.image),
       };
     })
   );
@@ -1029,7 +1067,8 @@ async function uploadMessagePreviews({
 
 async function uploadMessageSticker(
   message: MessageModel,
-  uploadQueue: PQueue
+  uploadQueue: PQueue,
+  upload: typeof uploadAttachment
 ): Promise<OutgoingStickerType | undefined> {
   // See uploadMessageQuote for comment on how we do caching for these
   // attachments.
@@ -1044,7 +1083,7 @@ async function uploadMessageSticker(
     return undefined;
   }
 
-  const uploaded = await uploadQueue.add(() => uploadAttachment(data));
+  const uploaded = await uploadQueue.add(() => upload(data));
 
   // Add digest to the attachment
   const logId = `uploadMessageSticker(${getMessageIdForLogging(message.attributes)}`;
@@ -1076,7 +1115,8 @@ async function uploadMessageSticker(
 
 async function uploadMessageContacts(
   message: MessageModel,
-  uploadQueue: PQueue
+  uploadQueue: PQueue,
+  upload: typeof uploadAttachment
 ): Promise<Array<EmbeddedContactWithUploadedAvatar> | undefined> {
   // See uploadMessageQuote for comment on how we do caching for these
   // attachments.
@@ -1101,7 +1141,7 @@ async function uploadMessageContacts(
           };
         }
 
-        const uploaded = await uploadAttachment(avatar);
+        const uploaded = await upload(avatar);
 
         return {
           ...contact,
