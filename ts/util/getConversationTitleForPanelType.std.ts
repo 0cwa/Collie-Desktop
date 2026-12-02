@@ -55,6 +55,10 @@ export function getConversationTitleForPanelType(
     return i18n('icu:PinnedMessagesPanel__Title');
   }
 
+  if (panelType === PanelType.StarredMessages) {
+    return i18n('icu:StarredMessagesPanel__Title');
+  }
+
   if (panelType === PanelType.StickerManager) {
     return undefined;
   }

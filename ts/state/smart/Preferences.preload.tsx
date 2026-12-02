@@ -100,6 +100,7 @@ import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { SmartPreferencesChatFoldersPage } from './PreferencesChatFoldersPage.preload.tsx';
 import { SmartPreferencesEditChatFolderPage } from './PreferencesEditChatFolderPage.preload.tsx';
 import { SmartPreferencesLinkedDevicesPage } from './PreferencesLinkedDevicesPage.preload.tsx';
+import { SmartStarredMessagesPanel } from './StarredMessagesPanel.preload.tsx';
 import {
   getCurrentChatFoldersCount,
   getHasAnyCurrentCustomChatFolders,
@@ -198,6 +199,10 @@ function renderNotificationProfilesCreateFlow(
 
 function renderProfileEditor(): JSX.Element {
   return <SmartProfileEditor />;
+}
+
+function renderStarredMessages(): JSX.Element {
+  return <SmartStarredMessagesPanel />;
 }
 
 function renderDonationsPane({
@@ -1275,6 +1280,7 @@ export function SmartPreferences(): JSX.Element | null {
           renderNotificationProfilesCreateFlow
         }
         renderProfileEditor={renderProfileEditor}
+        renderStarredMessages={renderStarredMessages}
         renderToastManager={renderToastManagerWithoutMegaphone}
         renderUpdateDialog={renderUpdateDialog}
         renderPreferencesBlockedPage={renderPreferencesBlockedPage}

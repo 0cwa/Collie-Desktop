@@ -76,6 +76,7 @@ import type {
   PinnedMessagePreloadData,
 } from '../types/PinnedMessage.std.ts';
 import type { AppendPinnedMessageResult } from './server/pinnedMessages.std.ts';
+import type { StarredMessagePreloadData } from './server/starredMessages.std.ts';
 import type {
   RemoteMegaphoneId,
   RemoteMegaphoneType,
@@ -1184,6 +1185,10 @@ type ReadableInterface = {
     conversationId: string
   ) => ReadonlyArray<PinnedMessagePreloadData>;
   getNextExpiringPinnedMessageAcrossConversations: () => PinnedMessage | null;
+  getStarredMessages: (
+    conversationId?: string
+  ) => ReadonlyArray<StarredMessagePreloadData>;
+  isMessageStarred: (messageId: string) => boolean;
 
   getMessagesNeedingUpgrade: (
     limit: number,
@@ -1620,6 +1625,7 @@ type WritableInterface = {
   deleteAllExpiredPinnedMessagesBefore: (
     beforeTimestamp: number
   ) => ReadonlyArray<PinnedMessage>;
+  setMessageStarred: (messageId: string, starred: boolean) => boolean;
 
   getAndProtectExistingAttachmentPath: ({
     plaintextHash,

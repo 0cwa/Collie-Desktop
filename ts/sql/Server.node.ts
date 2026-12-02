@@ -293,6 +293,11 @@ import {
   deleteAllExpiredPinnedMessagesBefore,
 } from './server/pinnedMessages.std.ts';
 import {
+  getStarredMessages,
+  isMessageStarred,
+  setMessageStarred,
+} from './server/starredMessages.std.ts';
+import {
   getAllMegaphones,
   getAllMegaphoneIds,
   createMegaphone,
@@ -568,6 +573,8 @@ export const DataReader: ServerReadableInterface = {
   getAllPinnedMessages,
   getPinnedMessagesPreloadDataForConversation,
   getNextExpiringPinnedMessageAcrossConversations,
+  getStarredMessages,
+  isMessageStarred,
 
   callLinkExists,
   getAllCallLinks,
@@ -887,6 +894,7 @@ export const DataWriter: ServerWritableInterface = {
   appendPinnedMessage,
   deletePinnedMessageByMessageId,
   deleteAllExpiredPinnedMessagesBefore,
+  setMessageStarred,
 
   removeAll,
   removeAllConfiguration,
