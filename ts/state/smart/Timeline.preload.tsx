@@ -210,13 +210,15 @@ export const SmartTimeline = memo(function SmartTimeline({
   const isSomeoneTyping = Object.keys(typingContactIdTimestamps).length > 0;
   const targetedMessageId = targetedMessage?.id;
   const isSignalConvo = isSignalConversation(conversation);
-  const selectedConversationIdRef = useRef(selectedConversationId);
+  const activeConversationId = isConversationSelected ? id : undefined;
+  const activeConversationIdRef = useRef(activeConversationId);
   const historySeekAbortControllerRef = useRef<AbortController | undefined>(
     undefined
   );
   useLayoutEffect(() => {
-    selectedConversationIdRef.current = selectedConversationId;
-  }, [selectedConversationId]);
+    activeConversationIdRef.current = activeConversationId;
+    return () => historySeekAbortControllerRef.current?.abort();
+  }, [activeConversationId]);
 
   const [loadedHistoryScrubberMetrics, setLoadedHistoryScrubberMetrics] =
     useState<
@@ -227,10 +229,6 @@ export const SmartTimeline = memo(function SmartTimeline({
         }
       | undefined
     >();
-  useEffect(() => {
-    return () => historySeekAbortControllerRef.current?.abort();
-  }, [id]);
-
   useEffect(() => {
     let isCurrentConversation = true;
     void (async () => {
@@ -268,7 +266,7 @@ export const SmartTimeline = memo(function SmartTimeline({
       historySeekAbortControllerRef.current?.abort();
       const abortController = new AbortController();
       historySeekAbortControllerRef.current = abortController;
-      if (selectedConversationIdRef.current !== id) {
+      if (activeConversationIdRef.current !== id) {
         return;
       }
       try {
@@ -280,7 +278,7 @@ export const SmartTimeline = memo(function SmartTimeline({
         if (
           messageId &&
           !abortController.signal.aborted &&
-          selectedConversationIdRef.current === id
+          activeConversationIdRef.current === id
         ) {
           await scrollToMessage(id, messageId, abortController.signal);
         }
