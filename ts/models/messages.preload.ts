@@ -5,6 +5,7 @@ import type { MessageAttributesType } from '../model-types.std.ts';
 import type { CallbackResultType } from '../textsecure/Types.d.ts';
 import { initializeSchemaVersion } from '../types/Message2.preload.ts';
 import { createLogger } from '../logging/log.std.ts';
+import { applyLocalAttachmentRemovals } from '../util/localAttachmentRemoval.std.ts';
 
 const log = createLogger('messages');
 
@@ -24,10 +25,10 @@ export class MessageModel {
     attributes: Partial<MessageAttributesType>,
     { noTrigger }: { noTrigger?: boolean } = {}
   ): void {
-    this.#_attributes = {
-      ...this.attributes,
-      ...attributes,
-    };
+    this.#_attributes = applyLocalAttachmentRemovals(
+      { ...this.attributes, ...attributes },
+      this.attributes.locallyRemovedAttachmentIds
+    );
 
     if (noTrigger) {
       return;
@@ -36,7 +37,10 @@ export class MessageModel {
     window.MessageCache._updateCaches(this);
   }
   public resetAllAttributes(attributes: MessageAttributesType): void {
-    this.#_attributes = { ...attributes };
+    this.#_attributes = applyLocalAttachmentRemovals(
+      { ...attributes },
+      this.attributes.locallyRemovedAttachmentIds
+    );
     window.MessageCache._updateCaches(this);
   }
 

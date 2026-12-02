@@ -7,6 +7,7 @@ import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
 export type DeleteAttachmentConfirmationDialogProps = Readonly<{
   i18n: LocalizerType;
   open: boolean;
+  deviceOnly?: boolean;
   onOpenChange: (open: boolean) => void;
   onDestroyAttachment: () => void;
 }>;
@@ -19,8 +20,16 @@ export function DeleteAttachmentConfirmationDialog(
     <AxoConfirmDialog.Root
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title={i18n('icu:DeleteAttachmentModal__Title')}
-      description={i18n('icu:DeleteAttachmentModal__Body')}
+      title={
+        props.deviceOnly
+          ? i18n('icu:DeleteAttachmentModal__DeviceOnlyTitle')
+          : i18n('icu:DeleteAttachmentModal__Title')
+      }
+      description={
+        props.deviceOnly
+          ? i18n('icu:DeleteAttachmentModal__DeviceOnlyBody')
+          : i18n('icu:DeleteAttachmentModal__Body')
+      }
       escape="cancel-is-noop"
     >
       <AxoConfirmDialog.Cancel />
@@ -28,7 +37,9 @@ export function DeleteAttachmentConfirmationDialog(
         variant="strong-destructive"
         onClick={props.onDestroyAttachment}
       >
-        {i18n('icu:DeleteAttachmentModal__Delete')}
+        {props.deviceOnly
+          ? i18n('icu:DeleteAttachmentModal__Remove')
+          : i18n('icu:DeleteAttachmentModal__Delete')}
       </AxoConfirmDialog.Action>
     </AxoConfirmDialog.Root>
   );

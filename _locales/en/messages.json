@@ -7763,6 +7763,22 @@
     "messageformat": "Delete",
     "description": "Text of a button in confirmation modal when deleting an attachment from media gallery"
   },
+  "icu:DeleteAttachmentModal__DeviceOnlyTitle": {
+    "messageformat": "Remove attachment from this device?",
+    "description": "Title of the confirmation dialog for device-only attachment removal"
+  },
+  "icu:DeleteAttachmentModal__DeviceOnlyBody": {
+    "messageformat": "The message text and copies of the attachment on other devices will be kept.",
+    "description": "Explains what is kept after removing an attachment from only the current device"
+  },
+  "icu:DeleteAttachmentModal__Remove": {
+    "messageformat": "Remove attachment",
+    "description": "Confirms removal of an attachment from only the current device"
+  },
+  "icu:message--attachmentRemovedFromDevice": {
+    "messageformat": "Attachment removed from this device",
+    "description": "Shown in a message after an attachment was removed from the current device"
+  },
   "icu:SelectModeActions__toast--TooManyMessagesToForward": {
     "messageformat": "You can only forward up to 30 messages",
     "description": "conversation > in select mode > composition area actions > forward selected messages (disabled) > toast message when too many messages"
@@ -8294,6 +8310,10 @@
   "icu:MediaGallery__ContextMenu__Delete": {
     "messageformat": "Delete",
     "description": "Title of context menu action for media gallery item for deleting the attachment on disk"
+  },
+  "icu:MediaGallery__ContextMenu__RemoveFromDevice": {
+    "messageformat": "Remove from this device",
+    "description": "Media gallery action for removing an attachment from only the current device"
   },
   "icu:MediaQualitySelector--button": {
     "messageformat": "Select media quality",
