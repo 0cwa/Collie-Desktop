@@ -75,12 +75,13 @@ describe('bulk mark unread', function (this: Mocha.Suite) {
       // receipt produced by opening the fixture conversation.
       let receipt;
       do {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Drain earlier delivery receipts in order.
         ({ receiptMessage: receipt } = await readContact.waitForReceipt());
       } while (receipt.type !== Proto.ReceiptMessage.Type.READ);
       await neighborRow.click();
       await expect(readRow.locator(numberedBadge)).toHaveCount(0);
-      await expect(unreadRow.locator(numberedBadge)).toHaveText('1');
-      await expect(groupRow.locator(numberedBadge)).toHaveText('1');
+      await expect(unreadRow.locator(numberedBadge).first()).toHaveText('1');
+      await expect(groupRow.locator(numberedBadge).first()).toHaveText('1');
 
       const select = leftPane.getByRole('button', { name: 'Select chats' });
       await select.press('Enter');
@@ -89,9 +90,12 @@ describe('bulk mark unread', function (this: Mocha.Suite) {
         exact: true,
       });
       await expect(markUnread).toBeDisabled();
-      for (const row of [readRow, unreadRow, groupRow]) {
-        await row.getByRole('checkbox').press('Space');
-      }
+      const readCheckbox = readRow.getByRole('checkbox');
+      const unreadCheckbox = unreadRow.getByRole('checkbox');
+      const groupCheckbox = groupRow.getByRole('checkbox');
+      await readCheckbox.press('Space');
+      await unreadCheckbox.press('Space');
+      await groupCheckbox.press('Space');
 
       const rows = leftPane.locator(
         '.module-conversation-list__item--contact-or-conversation'
@@ -109,12 +113,12 @@ describe('bulk mark unread', function (this: Mocha.Suite) {
         items.map(item => item.getAttribute('data-testid'))
       );
       assert.notDeepEqual(after, before);
-      for (const row of [readRow, unreadRow, groupRow]) {
-        await expect(row.getByRole('checkbox')).toBeChecked();
-      }
+      await expect(readCheckbox).toBeChecked();
+      await expect(unreadCheckbox).toBeChecked();
+      await expect(groupCheckbox).toBeChecked();
 
       await leftPane.getByText('Groups only', { exact: true }).click();
-      await expect(groupRow.getByRole('checkbox')).toBeChecked();
+      await expect(groupCheckbox).toBeChecked();
       await expect(readRow).toBeHidden();
       await expect(unreadRow).toBeHidden();
       await expect(
@@ -140,8 +144,8 @@ describe('bulk mark unread', function (this: Mocha.Suite) {
       await leftPane.getByText('All chats', { exact: true }).click();
       await expect(readRow.locator(markedBadge)).toBeVisible();
       await expect(readRow.locator(numberedBadge)).toHaveCount(0);
-      await expect(unreadRow.locator(numberedBadge)).toHaveText('1');
-      await expect(groupRow.locator(numberedBadge)).toHaveText('1');
+      await expect(unreadRow.locator(numberedBadge).first()).toHaveText('1');
+      await expect(groupRow.locator(numberedBadge).first()).toHaveText('1');
       await expect(neighborRow.locator(markedBadge)).toHaveCount(0);
       await sleep(durations.SECOND);
       assert.equal(readContact.getReceiptQueueSize(), readReceipts);
