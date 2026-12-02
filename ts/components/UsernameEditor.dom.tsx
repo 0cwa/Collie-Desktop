@@ -17,6 +17,7 @@ import type { LocalizerType } from '../types/Util.std.ts';
 import type { UsernameReservationType } from '../types/Username.std.ts';
 import { ToastType } from '../types/Toast.std.ts';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
+import { generateUsernameNickname } from '../util/generateUsernameNickname.std.ts';
 import {
   getNickname,
   getDiscriminator,
@@ -419,6 +420,19 @@ export function UsernameEditor({
           </AxoFieldGroup.Root>
         </AxoFieldList.Item>
       </AxoFieldList.Root>
+
+      <div className={tw('mt-4')}>
+        <AxoButton.Root
+          variant="strong-secondary"
+          size="lg"
+          disabled={isConfirming}
+          onClick={() =>
+            onChange(generateUsernameNickname(minNickname, maxNickname))
+          }
+        >
+          {i18n('icu:EditUsernameModalBody__generate-nickname')}
+        </AxoButton.Root>
+      </div>
 
       <div
         className={tw(

@@ -156,6 +156,7 @@ const useProps = (overrideProps: OverridePropsType = {}): PropsType => {
       downloadedBytes: 0,
     },
     changeLocation: action('changeLocation'),
+    archiveConversations: action('archiveConversations'),
     clearConversationSearch: action('clearConversationSearch'),
     clearGroupCreationError: action('clearGroupCreationError'),
     clearSearchQuery: action('clearSearchQuery'),
@@ -214,6 +215,7 @@ const useProps = (overrideProps: OverridePropsType = {}): PropsType => {
     setIsFetchingUUID,
     preloadConversation: action('preloadConversation'),
     showConversation: action('showConversation'),
+    moveConversationsToInbox: action('moveConversationsToInbox'),
     blockConversation: action('blockConversation'),
     onChatFoldersOpenSettings: action('onChatFoldersOpenSettings'),
     onOutgoingAudioCallInConversation: action(

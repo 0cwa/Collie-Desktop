@@ -4789,6 +4789,7 @@ button.module-calling-participants-list__contact {
   display: flex;
   height: 100%;
   overflow: hidden;
+  position: relative;
 }
 
 .module-timeline--disabled {
@@ -4807,6 +4808,54 @@ button.module-calling-participants-list__contact {
   // ConversationHeader from being draggable
   button {
     -webkit-app-region: initial;
+  }
+}
+
+.module-timeline__history-scrubber {
+  position: absolute;
+  z-index: variables.$z-index-scroll-down-button;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 36px;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 150ms ease-out;
+}
+
+.module-timeline__history-scrubber:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.module-timeline__history-scrubber__thumb {
+  position: absolute;
+  inset-inline-end: 4px;
+  width: 4px;
+  height: 42px;
+  border-radius: 4px;
+  background-color: variables.$color-gray-60;
+  opacity: 0.75;
+
+  @include mixins.dark-theme {
+    background-color: variables.$color-gray-25;
+  }
+}
+
+.module-timeline__history-scrubber__date {
+  position: absolute;
+  inset-inline-end: 18px;
+  top: calc(var(--scrubber-fraction, 50%) - 16px);
+  border-radius: 16px;
+  padding-block: 6px;
+  padding-inline: 12px;
+  white-space: nowrap;
+  color: variables.$color-gray-90;
+  background-color: variables.$color-gray-05;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+
+  @include mixins.dark-theme {
+    color: variables.$color-gray-05;
+    background-color: variables.$color-gray-75;
   }
 }
 

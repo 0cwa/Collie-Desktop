@@ -245,6 +245,8 @@ export type PropsType = {
   showFindByUsername: () => void;
   showFindByPhoneNumber: () => void;
   showConversation: ShowConversationType;
+  bulkSelectedIds?: ReadonlySet<string>;
+  onToggleBulkSelection?: (conversationId: string) => void;
 } & LookupConversationWithoutServiceIdActionsType;
 
 const NORMAL_ROW_HEIGHT = 76;
@@ -281,6 +283,8 @@ export function ConversationList({
   showUserNotFoundModal,
   setIsFetchingUUID,
   showConversation,
+  bulkSelectedIds,
+  onToggleBulkSelection,
   theme,
 }: PropsType): JSX.Element | null {
   const calculateRowHeight = useCallback(
@@ -532,6 +536,14 @@ export function ConversationList({
               renderConversationListItemContextMenu={
                 renderConversationListItemContextMenu
               }
+              bulkSelection={
+                bulkSelectedIds && onToggleBulkSelection
+                  ? {
+                      checked: bulkSelectedIds.has(itemProps.id),
+                      onToggle: () => onToggleBulkSelection(itemProps.id),
+                    }
+                  : undefined
+              }
             />
           );
           break;
@@ -670,6 +682,8 @@ export function ConversationList({
       removeConversation,
       renderMessageSearchResult,
       renderConversationListItemContextMenu,
+      bulkSelectedIds,
+      onToggleBulkSelection,
       setIsFetchingUUID,
       showChooseGroupMembers,
       showFindByUsername,

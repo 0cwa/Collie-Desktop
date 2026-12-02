@@ -17,7 +17,6 @@ import { isOlderThan } from './util/timestamp.std.ts';
 import { clearTimeoutIfNecessary } from './util/clearTimeoutIfNecessary.std.ts';
 import { missingCaseError } from './util/missingCaseError.std.ts';
 import type { StorageInterface } from './types/Storage.d.ts';
-import * as Errors from './types/errors.std.ts';
 import type { SendMessageChallengeData } from './textsecure/Errors.std.ts';
 import { createLogger } from './logging/log.std.ts';
 import { drop } from './util/drop.std.ts';
@@ -299,19 +298,18 @@ export class ChallengeHandler {
       log.info(`${logId}: tracking ${conversationId} with no waitTime`);
     }
 
-    if (data && !data.options?.includes('captcha')) {
-      const dataString = JSON.stringify(data.options);
+    if (
+      data &&
+      (!Array.isArray(data.options) || !data.options.includes('captcha'))
+    ) {
       log.error(
-        `${logId}: unexpected options ${dataString}. ${conversationId} is waiting.`
+        `${logId}: ${conversationId} is waiting; no supported challenge option`
       );
       return;
     }
 
     if (!challenge.token) {
-      const dataString = JSON.stringify(data);
-      log.error(
-        `${logId}: ${conversationId} is waiting; no token in data ${dataString}`
-      );
+      log.error(`${logId}: ${conversationId} is waiting; no challenge token`);
       return;
     }
 
@@ -435,11 +433,8 @@ export class ChallengeHandler {
         token: lastToken,
         captcha,
       });
-    } catch (error) {
-      log.error(
-        `challenge(${reason}): failed to send challenge answer; error:`,
-        Errors.toLogFormat(error)
-      );
+    } catch {
+      log.error(`challenge(${reason}): failed to send challenge answer`);
       result = null;
     } finally {
       this.#solving -= 1;

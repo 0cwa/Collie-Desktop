@@ -95,6 +95,7 @@ type ValuesWithGetters = Omit<
   | 'contentProtection'
   | 'systemTraySetting'
   | 'themeSetting'
+  | 'pureBlack'
   | 'zoomFactor'
 >;
 
@@ -129,6 +130,7 @@ export type IPCEventsGettersType = {
   getContentProtection: () => Promise<boolean>;
   getSystemTraySetting: () => Promise<SystemTraySetting>;
   getThemeSetting: () => Promise<ThemeType>;
+  getPureBlack: () => Promise<boolean>;
   getZoomFactor: () => Promise<ZoomFactorType>;
   // Events
   onZoomFactorChange: (callback: ZoomFactorChangeCallback) => void;
@@ -232,6 +234,13 @@ export function createIPCEvents(
     },
     setSystemTraySetting: async (value: SystemTraySetting) => {
       await setEphemeralSetting('systemTraySetting', value);
+    },
+    getPureBlack: async () => {
+      const value: unknown = await getEphemeralSetting('pureBlack');
+      return value === true;
+    },
+    setPureBlack: async (value: boolean) => {
+      await setEphemeralSetting('pureBlack', value);
     },
     getThemeSetting: async () => {
       return (await getEphemeralSetting('themeSetting')) ?? 'system';

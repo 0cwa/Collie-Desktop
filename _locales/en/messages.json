@@ -623,6 +623,10 @@
     "messageformat": "Archive",
     "description": "Shown in menu for conversation, and moves conversation out of main conversation list"
   },
+  "icu:conversationsArchived": {
+    "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
+    "description": "Shown after archiving multiple conversations"
+  },
   "icu:markUnread": {
     "messageformat": "Mark as unread",
     "description": "Shown in menu for conversation, and marks conversation as unread"
@@ -702,6 +706,22 @@
   "icu:moveConversationToInbox": {
     "messageformat": "Unarchive",
     "description": "Undoes Archive Conversation action, and moves archived conversation back to the main conversation list"
+  },
+  "icu:selectConversations": {
+    "messageformat": "Select chats",
+    "description": "Button that enters conversation selection mode"
+  },
+  "icu:bulkConversationSelectionCount": {
+    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}{hidden, plural, =0 {} other {; # hidden by filters}}",
+    "description": "Shows how many chats are selected for a bulk action and how many are hidden by filters"
+  },
+  "icu:selectConversation": {
+    "messageformat": "Select conversation {name}",
+    "description": "Accessible label for an unchecked conversation in bulk selection mode"
+  },
+  "icu:deselectConversation": {
+    "messageformat": "Deselect conversation {name}",
+    "description": "Accessible label for a checked conversation in bulk selection mode"
   },
   "icu:pinConversation": {
     "messageformat": "Pin chat",
@@ -3352,6 +3372,10 @@
     "messageformat": "Dark",
     "description": "Label text for dark theme"
   },
+  "icu:themePureBlack": {
+    "messageformat": "Pure black",
+    "description": "Appearance setting for black base surfaces in dark mode"
+  },
   "icu:themeSystem": {
     "messageformat": "System",
     "description": "Label text for system theme"
@@ -5053,6 +5077,10 @@
   "icu:Timeline--signal-official-chat--chip": {
     "messageformat": "The only official chat from Signal.",
     "description": "Description text at the bottom of the official Signal conversation"
+  },
+  "icu:Timeline__historyScrubber--label": {
+    "messageformat": "Conversation history",
+    "description": "Timeline > History scrubber > Accessibility label"
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Keep up to date with news and release notes.",
@@ -8384,6 +8412,14 @@
     "messageformat": "Notify when someone reacts to your message",
     "description": "Description of setting to enable/disable system notifications when someone reacts to your message"
   },
+  "icu:Preferences__reaction-notification-sound": {
+    "messageformat": "Reaction notification sounds",
+    "description": "Label for the setting to allow sounds when someone reacts to your message"
+  },
+  "icu:Preferences__reaction-notification-sound-description": {
+    "messageformat": "Allow reaction notification sounds on this device.",
+    "description": "Description of the device-local reaction notification sound setting"
+  },
   "icu:Preferences__button--account": {
     "messageformat": "Account",
     "description": "Button to switch the settings view"
@@ -11485,6 +11521,10 @@
   "icu:ContextMenu--button": {
     "messageformat": "Context menu",
     "description": "(Deleted 2026/10/28) Default aria-label for the context menu buttons"
+  },
+  "icu:EditUsernameModalBody__generate-nickname": {
+    "messageformat": "Generate nickname",
+    "description": "Button to generate a random username nickname"
   },
   "icu:EditUsernameModalBody__username-label": {
     "messageformat": "Username",

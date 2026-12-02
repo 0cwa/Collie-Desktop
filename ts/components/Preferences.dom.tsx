@@ -169,6 +169,7 @@ export type PropsDataType = {
   hasNotifications: boolean;
   hasPreferContactAvatars: boolean;
   hasReactionNotifications: boolean;
+  hasReactionNotificationSound: boolean;
   hasReadReceipts: boolean;
   hasRegistrationLock: boolean | undefined;
   hasRelayCalls?: boolean;
@@ -187,6 +188,8 @@ export type PropsDataType = {
   osName: 'linux' | 'macos' | 'windows' | undefined;
   sentMediaQualitySetting: SentMediaQualitySettingType;
   themeSetting: ThemeSettingType | undefined;
+  pureBlack: boolean | undefined;
+  onPureBlackChange: (value: boolean) => void;
   universalExpireTimer: DurationInSeconds;
   unreadCountBadgeType: UnreadCountBadgeType;
   whoCanFindMe: PhoneNumberDiscoverability;
@@ -366,6 +369,7 @@ type PropsFunctionType = {
   onPinRemindersChange: CheckboxChangeHandlerType;
   onPreferContactAvatarsChange: CheckboxChangeHandlerType;
   onReactionNotificationsChange: CheckboxChangeHandlerType;
+  onReactionNotificationSoundChange: CheckboxChangeHandlerType;
   onReadReceiptsChange: CheckboxChangeHandlerType;
   onRegistrationLockChange: CheckboxChangeHandlerType;
   onRelayCallsChange: CheckboxChangeHandlerType;
@@ -503,6 +507,7 @@ export function Preferences({
   hasPinReminders,
   hasPreferContactAvatars,
   hasReactionNotifications,
+  hasReactionNotificationSound,
   hasReadReceipts,
   hasRegistrationLock,
   hasRelayCalls,
@@ -568,6 +573,7 @@ export function Preferences({
   onPinRemindersChange,
   onPreferContactAvatarsChange,
   onReactionNotificationsChange,
+  onReactionNotificationSoundChange,
   onReadReceiptsChange,
   onRegistrationLockChange,
   onRelayCallsChange,
@@ -629,6 +635,8 @@ export function Preferences({
   localeOverride,
   theme,
   themeSetting,
+  pureBlack,
+  onPureBlackChange,
   universalExpireTimer,
   unreadCountBadgeType,
   validateBackup,
@@ -1198,6 +1206,12 @@ export function Preferences({
               },
             ]}
           />
+          <AxoSwitchItem.Root
+            label={i18n('icu:themePureBlack')}
+            checked={pureBlack ?? false}
+            disabled={pureBlack === undefined}
+            onCheckedChange={onPureBlackChange}
+          />
           <AxoClickableItem.Root
             symbol="palette"
             label={i18n('icu:showChatColorEditor')}
@@ -1581,6 +1595,15 @@ export function Preferences({
             disabled={!hasNotifications}
             checked={hasAudioNotifications ?? false}
             onCheckedChange={onAudioNotificationsChange}
+          />
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__reaction-notification-sound')}
+            description={i18n(
+              'icu:Preferences__reaction-notification-sound-description'
+            )}
+            disabled={!hasNotifications || !hasReactionNotifications}
+            checked={hasReactionNotificationSound}
+            onCheckedChange={onReactionNotificationSoundChange}
           />
           <AxoSwitchItem.Root
             label={i18n('icu:Preferences__message-audio-title')}

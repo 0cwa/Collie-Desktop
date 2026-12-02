@@ -25,6 +25,7 @@ describe('NotificationService', () => {
       let clock: sinon.SinonFakeTimers;
       let service: NotificationService;
       let closeNotification: sinon.SinonStub;
+      let playSound: sinon.SinonStub;
       let showNotification: sinon.SinonStub;
       let getNotificationSetting: sinon.SinonStub;
 
@@ -39,7 +40,7 @@ describe('NotificationService', () => {
         if (platform === 'macos') {
           sandbox.stub(os, 'release').returns('27.0.0');
         }
-        sandbox.stub(Sound.prototype, 'play').resolves();
+        playSound = sandbox.stub(Sound.prototype, 'play').resolves();
         sandbox.stub(window.IPC, 'drawAttention');
         sandbox
           .stub(window.SignalContext.activeWindowService, 'isActive')
@@ -201,6 +202,68 @@ describe('NotificationService', () => {
             iconUrl: undefined,
             iconAbsolutePath: undefined,
           });
+        });
+      });
+
+      describe('reaction notification sounds', () => {
+        let getItem: sinon.SinonStub;
+
+        beforeEach(() => {
+          getItem = sandbox.stub(itemStorage, 'get').callThrough();
+          getItem.withArgs('audio-notification').returns(true);
+        });
+
+        function queueReaction(): void {
+          queueMessage('reaction', {
+            type: NotificationType.Reaction,
+            reaction: {
+              emoji: '👍' as Emoji.Variant,
+              targetAuthorAci: 'author',
+              targetTimestamp: 123,
+            },
+          });
+        }
+
+        it('uses the usual sound by default for reactions', () => {
+          queueReaction();
+          clock.tick(DEBOUNCE_INTERVAL);
+
+          sinon.assert.calledOnce(showNotification);
+          sinon.assert.calledOnce(playSound);
+          if (platform === 'windows') {
+            assert.isFalse(
+              showNotification.firstCall.args[0].suppressNativeSound
+            );
+          }
+        });
+
+        it('shows silent reactions and still plays normal message sounds', () => {
+          getItem.withArgs('reaction-notification-sound').returns(false);
+          queueReaction();
+          clock.tick(DEBOUNCE_INTERVAL);
+
+          sinon.assert.calledOnce(showNotification);
+          sinon.assert.notCalled(playSound);
+          if (platform === 'windows') {
+            assert.isTrue(
+              showNotification.firstCall.args[0].suppressNativeSound
+            );
+          }
+
+          queueMessage();
+          clock.tick(DEBOUNCE_INTERVAL);
+
+          sinon.assert.calledTwice(showNotification);
+          sinon.assert.calledOnce(playSound);
+        });
+
+        it('drops a queued reaction when reaction notifications are turned off', () => {
+          queueReaction();
+          getItem.withArgs('reaction-notification').returns(false);
+          clock.tick(DEBOUNCE_INTERVAL);
+
+          sinon.assert.notCalled(showNotification);
+          sinon.assert.notCalled(playSound);
         });
       });
 

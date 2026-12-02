@@ -39,7 +39,7 @@ function Text(props: { id: string; children: ReactNode }) {
 function Image(props: { id: string; src: string; 'hint-crop': string }) {
   return createElement('image', props);
 }
-function Audio(props: { src: string }) {
+function Audio(props: { src?: string; silent?: 'true' }) {
   return createElement('audio', props);
 }
 
@@ -47,6 +47,7 @@ export function renderWindowsToast({
   avatarPath,
   body,
   heading,
+  suppressNativeSound,
   token,
   type,
 }: WindowsNotificationData): string {
@@ -73,7 +74,11 @@ export function renderWindowsToast({
     launch = showConversationRoute.toAppUrl({
       token,
     });
-    audio = <Audio src="ms-winsoundevent:Notification.IM" />;
+    audio = suppressNativeSound ? (
+      <Audio silent="true" />
+    ) : (
+      <Audio src="ms-winsoundevent:Notification.IM" />
+    );
   } else if (type === NotificationType.IncomingGroupCall) {
     launch = startCallLobbyRoute.toAppUrl({
       token,
