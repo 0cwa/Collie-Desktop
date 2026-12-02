@@ -923,7 +923,9 @@ function rowToConversation(row: ConversationRow): ConversationType {
   const { expireTimerVersion } = row;
   const parsedJson = JSON.parse(row.json);
   const bubbleColorPreset =
-    row.bubbleColorPreset != null && isBubbleColorPreset(row.bubbleColorPreset)
+    row.bubbleColorPreset != null &&
+    (row.bubbleColorPreset === 'system' ||
+      isBubbleColorPreset(row.bubbleColorPreset))
       ? row.bubbleColorPreset
       : undefined;
   const customChatColorId =

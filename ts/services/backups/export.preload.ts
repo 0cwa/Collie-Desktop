@@ -3983,6 +3983,8 @@ export class BackupExportStream {
 
       let preset: Backups.ChatStyle.BubbleColorPreset;
       switch (color.bubbleColorPreset) {
+        // Backups have no device-local system accent preset.
+        case 'system':
         case 'ultramarine':
           preset = BubbleColorPreset.SOLID_ULTRAMARINE;
           break;
