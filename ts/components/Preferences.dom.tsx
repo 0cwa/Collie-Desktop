@@ -158,6 +158,7 @@ export type PropsDataType = {
   hasKeyTransparencyDisabled: boolean;
   hasPinReminders: boolean | undefined;
   hasLinkPreviews: boolean;
+  hasWebLinkPreviewImages: boolean;
   hasMediaCameraPermissions: boolean | undefined;
   hasMediaPermissions: boolean | undefined;
   hasMessageAudio: boolean;
@@ -350,6 +351,7 @@ type PropsFunctionType = {
   onKeepMutedChatsArchivedChange: CheckboxChangeHandlerType;
   onLastSyncTimeChange: (time: number) => unknown;
   onLinkPreviewsChange: CheckboxChangeHandlerType;
+  onWebLinkPreviewImagesChange: CheckboxChangeHandlerType;
   onLocaleChange: (locale: string | null | undefined) => void;
   onMediaCameraPermissionsChange: CheckboxChangeHandlerType;
   onMediaPermissionsChange: CheckboxChangeHandlerType;
@@ -492,6 +494,7 @@ export function Preferences({
   hasIncomingCallNotifications,
   hasKeyTransparencyDisabled,
   hasLinkPreviews,
+  hasWebLinkPreviewImages,
   hasMediaCameraPermissions,
   hasMediaPermissions,
   hasMessageAudio,
@@ -553,6 +556,7 @@ export function Preferences({
   onKeepMutedChatsArchivedChange,
   onLastSyncTimeChange,
   onLinkPreviewsChange,
+  onWebLinkPreviewImagesChange,
   onLocaleChange,
   onMediaCameraPermissionsChange,
   onMediaPermissionsChange,
@@ -1313,6 +1317,15 @@ export function Preferences({
             )}
             checked={hasLinkPreviews}
             onCheckedChange={onLinkPreviewsChange}
+          />
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__web-link-preview-images--title')}
+            description={i18n(
+              'icu:Preferences__web-link-preview-images--description'
+            )}
+            disabled={!hasLinkPreviews}
+            checked={hasWebLinkPreviewImages}
+            onCheckedChange={onWebLinkPreviewImagesChange}
           />
           <AxoSwitchItem.Root
             label={i18n('icu:Preferences__auto-convert-emoji--title')}

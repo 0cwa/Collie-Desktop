@@ -50,11 +50,6 @@ export type MaybeGrabLinkPreviewOptionsType = Readonly<{
   mode?: 'conversation' | 'story';
 }>;
 
-export type AddLinkPreviewOptionsType = Readonly<{
-  conversationId?: string;
-  disableFetch?: boolean;
-}>;
-
 const linkify = new LinkifyIt();
 
 export function isValidLink(maybeUrl: string | undefined): boolean {

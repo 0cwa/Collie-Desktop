@@ -8768,6 +8768,14 @@
     "messageformat": "Retrieve link previews directly from websites for messages you send.",
     "description": "Description for the generate link previews setting"
   },
+  "icu:Preferences__web-link-preview-images--title": {
+    "messageformat": "Include website thumbnails",
+    "description": "Title for the setting that includes images in outgoing website link previews"
+  },
+  "icu:Preferences__web-link-preview-images--description": {
+    "messageformat": "Download thumbnails for website previews you send. Turn off to keep previews text only.",
+    "description": "Description for the setting that includes images in outgoing website link previews"
+  },
   "icu:Preferences__address-book-photos--title": {
     "messageformat": "Use address book photos",
     "description": "Title for the generate link previews setting"
@@ -11461,6 +11469,10 @@
   "icu:ContextMenu--button": {
     "messageformat": "Context menu",
     "description": "(Deleted 2026/10/28) Default aria-label for the context menu buttons"
+  },
+  "icu:EditUsernameModalBody__generate-nickname": {
+    "messageformat": "Generate nickname",
+    "description": "Button to generate a random username nickname"
   },
   "icu:EditUsernameModalBody__username-label": {
     "messageformat": "Username",
