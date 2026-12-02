@@ -139,6 +139,14 @@
     "messageformat": "Send",
     "description": "Label of send button on voice note recording UI"
   },
+  "icu:RecordingComposer__pause": {
+    "messageformat": "Pause",
+    "description": "Label of pause button on voice note recording UI"
+  },
+  "icu:RecordingComposer__resume": {
+    "messageformat": "Resume",
+    "description": "Label of resume button on paused voice note recording UI"
+  },
   "icu:GroupListItem__message-default": {
     "messageformat": "{count, plural, one {# member} other {# members}}",
     "description": "Shown below the group name when selecting a group to invite a contact to"
@@ -623,6 +631,10 @@
     "messageformat": "Archive",
     "description": "Shown in menu for conversation, and moves conversation out of main conversation list"
   },
+  "icu:conversationsArchived": {
+    "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
+    "description": "Shown after archiving multiple conversations"
+  },
   "icu:markUnread": {
     "messageformat": "Mark as unread",
     "description": "Shown in menu for conversation, and marks conversation as unread"
@@ -702,6 +714,22 @@
   "icu:moveConversationToInbox": {
     "messageformat": "Unarchive",
     "description": "Undoes Archive Conversation action, and moves archived conversation back to the main conversation list"
+  },
+  "icu:selectConversations": {
+    "messageformat": "Select chats",
+    "description": "Button that enters conversation selection mode"
+  },
+  "icu:bulkConversationSelectionCount": {
+    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}{hidden, plural, =0 {} other {; # hidden by filters}}",
+    "description": "Shows how many chats are selected for a bulk action and how many are hidden by filters"
+  },
+  "icu:selectConversation": {
+    "messageformat": "Select conversation {name}",
+    "description": "Accessible label for an unchecked conversation in bulk selection mode"
+  },
+  "icu:deselectConversation": {
+    "messageformat": "Deselect conversation {name}",
+    "description": "Accessible label for a checked conversation in bulk selection mode"
   },
   "icu:pinConversation": {
     "messageformat": "Pin chat",
@@ -1222,6 +1250,22 @@
   "icu:search": {
     "messageformat": "Search",
     "description": "Placeholder text in the search input"
+  },
+  "icu:JumpToDate__action": {
+    "messageformat": "Jump to date",
+    "description": "Conversation menu item and button for jumping to messages from a selected date"
+  },
+  "icu:JumpToDate__title": {
+    "messageformat": "Jump to date",
+    "description": "Title and date field label in the jump to date dialog"
+  },
+  "icu:JumpToDate__noMessages": {
+    "messageformat": "No messages on this date",
+    "description": "Shown when a conversation has no messages on the selected date"
+  },
+  "icu:JumpToDate__error": {
+    "messageformat": "Could not find messages for this date. Try again.",
+    "description": "Shown when a jump to date lookup fails"
   },
   "icu:searchUnreadChats": {
     "messageformat": "Search unread chats",
@@ -3340,6 +3384,10 @@
     "messageformat": "Dark",
     "description": "Label text for dark theme"
   },
+  "icu:themePureBlack": {
+    "messageformat": "Pure black",
+    "description": "Appearance setting for black base surfaces in dark mode"
+  },
   "icu:themeSystem": {
     "messageformat": "System",
     "description": "Label text for system theme"
@@ -5041,6 +5089,10 @@
   "icu:Timeline--signal-official-chat--chip": {
     "messageformat": "The only official chat from Signal.",
     "description": "Description text at the bottom of the official Signal conversation"
+  },
+  "icu:Timeline__historyScrubber--label": {
+    "messageformat": "Conversation history",
+    "description": "Timeline > History scrubber > Accessibility label"
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Keep up to date with news and release notes.",
@@ -7779,6 +7831,10 @@
     "messageformat": "Chat Color",
     "description": "View title for the chat color picker and editor"
   },
+  "icu:ChatColorPicker__system": {
+    "messageformat": "System",
+    "description": "Chat color preset that follows the system accent color."
+  },
   "icu:ChatColorPicker__reset": {
     "messageformat": "Reset chat color",
     "description": "Button label for resetting chat colors"
@@ -8372,6 +8428,14 @@
     "messageformat": "Notify when someone reacts to your message",
     "description": "Description of setting to enable/disable system notifications when someone reacts to your message"
   },
+  "icu:Preferences__reaction-notification-sound": {
+    "messageformat": "Reaction notification sounds",
+    "description": "Label for the setting to allow sounds when someone reacts to your message"
+  },
+  "icu:Preferences__reaction-notification-sound-description": {
+    "messageformat": "Allow reaction notification sounds on this device.",
+    "description": "Description of the device-local reaction notification sound setting"
+  },
   "icu:Preferences__button--account": {
     "messageformat": "Account",
     "description": "Button to switch the settings view"
@@ -8471,6 +8535,14 @@
   "icu:Preferences--system": {
     "messageformat": "System",
     "description": "Title for system type settings"
+  },
+  "icu:Preferences--save-debug-logs-to-disk": {
+    "messageformat": "Save debug logs to disk",
+    "description": "Label for the setting that controls whether Signal saves debug logs to files"
+  },
+  "icu:Preferences--save-debug-logs-to-disk-description": {
+    "messageformat": "Turning this off stops Signal from saving new entries to debug log files after you restart. Existing log files remain available to view or upload while this is off.",
+    "description": "Explains when the debug log storage setting takes effect and what happens to existing log files"
   },
   "icu:LinkDevice--OSPrompt--Mac": {
     "messageformat": "link a new device",
@@ -8764,6 +8836,14 @@
     "messageformat": "Zoom level",
     "description": "Label for changing the zoom level"
   },
+  "icu:Preferences__composer-text-size--title": {
+    "messageformat": "Message composer text size",
+    "description": "Label for changing the message composer text size"
+  },
+  "icu:Preferences__composer-text-size--description": {
+    "messageformat": "Adjust the text size in the message composer only.",
+    "description": "Description of the message composer text size setting"
+  },
   "icu:Preferences__link-previews--title": {
     "messageformat": "Generate link previews",
     "description": "Title for the generate link previews setting"
@@ -8771,6 +8851,14 @@
   "icu:Preferences__link-previews--new-description": {
     "messageformat": "Retrieve link previews directly from websites for messages you send.",
     "description": "Description for the generate link previews setting"
+  },
+  "icu:Preferences__web-link-preview-images--title": {
+    "messageformat": "Include website thumbnails",
+    "description": "Title for the setting that includes images in outgoing website link previews"
+  },
+  "icu:Preferences__web-link-preview-images--description": {
+    "messageformat": "Download thumbnails for website previews you send. Turn off to keep previews text only.",
+    "description": "Description for the setting that includes images in outgoing website link previews"
   },
   "icu:Preferences__address-book-photos--title": {
     "messageformat": "Use address book photos",
@@ -9755,6 +9843,38 @@
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
     "messageformat": "If you change “{settingTitle}” to “{nobodyLabel}” it will make it harder for people to find you on Signal.",
     "description": "Description for the confirmation modal when turning the phone number discoverability setting to nobody"
+  },
+  "icu:MessageTextFilters__title": {
+    "messageformat": "Text filters",
+    "description": "Label and title for local message text filters"
+  },
+  "icu:MessageTextFilters__all-chats": {
+    "messageformat": "Hide matching messages in all chats on this device.",
+    "description": "Description of the device-wide text filters setting"
+  },
+  "icu:MessageTextFilters__this-chat": {
+    "messageformat": "Add filters for this chat on this device.",
+    "description": "Description of the per-chat text filters setting"
+  },
+  "icu:MessageTextFilters__description": {
+    "messageformat": "Enter one phrase per line. Matching message text and captions are hidden in the chat until you reveal them. Quotes, previews, notifications, and search results can still show the text.",
+    "description": "Explanation of the scope and behavior of local message text filters"
+  },
+  "icu:MessageTextFilters__phrases": {
+    "messageformat": "Phrases to hide",
+    "description": "Label of the multiline text filters input"
+  },
+  "icu:MessageTextFilters__hidden": {
+    "messageformat": "Filtered message",
+    "description": "Placeholder for a message that matches a local text filter"
+  },
+  "icu:MessageTextFilters__reveal": {
+    "messageformat": "Show filtered message",
+    "description": "Button to reveal a message hidden by a local text filter"
+  },
+  "icu:MessageTextFilters__hide": {
+    "messageformat": "Hide filtered message",
+    "description": "Button to hide a filtered message again"
   },
   "icu:Preferences--messaging": {
     "messageformat": "Messaging",
@@ -11465,6 +11585,10 @@
   "icu:ContextMenu--button": {
     "messageformat": "Context menu",
     "description": "(Deleted 2026/10/28) Default aria-label for the context menu buttons"
+  },
+  "icu:EditUsernameModalBody__generate-nickname": {
+    "messageformat": "Generate nickname",
+    "description": "Button to generate a random username nickname"
   },
   "icu:EditUsernameModalBody__username-label": {
     "messageformat": "Username",

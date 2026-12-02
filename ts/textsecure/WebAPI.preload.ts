@@ -4653,25 +4653,16 @@ function getHeaderPadding() {
   return characters;
 }
 
-export async function fetchLinkPreviewMetadata(
+export async function fetchWebLinkPreview(
   href: string,
-  abortSignal: AbortSignal
-): Promise<null | linkPreviewFetch.LinkPreviewMetadata> {
-  return linkPreviewFetch.fetchLinkPreviewMetadata(
+  abortSignal: AbortSignal,
+  includeImages: boolean
+): ReturnType<typeof linkPreviewFetch.fetchWebLinkPreview> {
+  return linkPreviewFetch.fetchWebLinkPreview(
     fetchForLinkPreviews,
     href,
-    abortSignal
-  );
-}
-
-export async function fetchLinkPreviewImage(
-  href: string,
-  abortSignal: AbortSignal
-): Promise<null | linkPreviewFetch.LinkPreviewImage> {
-  return linkPreviewFetch.fetchLinkPreviewImage(
-    fetchForLinkPreviews,
-    href,
-    abortSignal
+    abortSignal,
+    includeImages
   );
 }
 

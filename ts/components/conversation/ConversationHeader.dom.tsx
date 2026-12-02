@@ -64,6 +64,7 @@ import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
 import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { getControlOrAltKey } from '../../hooks/useKeyboardShortcuts.dom.tsx';
+import { JumpToDateDialog } from './JumpToDateDialog.dom.tsx';
 
 function HeaderInfoTitle({
   name,
@@ -176,6 +177,11 @@ export type PropsActionsType = {
   onConversationMuteExpirationChange: (muteExpiresAt: MuteExpiration) => void;
   onConversationPin: () => void;
   onConversationUnpin: () => void;
+  onJumpToDate: (
+    start: number,
+    end: number,
+    signal: AbortSignal
+  ) => Promise<boolean>;
   onConversationReportSpam: () => void;
   onConversationUnarchive: () => void;
   onOutgoingAudioCall: () => void;
@@ -227,6 +233,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   onConversationReportSpam,
   onConversationUnarchive,
   onConversationUnpin,
+  onJumpToDate,
   onOutgoingAudioCall,
   onOutgoingVideoCall,
   onSearchInConversation,
@@ -264,6 +271,11 @@ export const ConversationHeader = memo(function ConversationHeader({
     MessageRequestState.default
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isJumpToDateOpen, setIsJumpToDateOpen] = useState(false);
+
+  useEffect(() => {
+    setIsJumpToDateOpen(false);
+  }, [conversation.id]);
 
   const isTerminated = Boolean(conversation.terminated);
   const areWeMember =
@@ -450,6 +462,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                     setMessageRequestState(MessageRequestState.unblocking);
                   }}
                   onConversationUnpin={onConversationUnpin}
+                  onJumpToDate={() => setIsJumpToDateOpen(true)}
                   onSelectModeEnter={onSelectModeEnter}
                   onSetupCustomDisappearingTimeout={() => {
                     setHasCustomDisappearingTimeoutModal(true);
@@ -462,6 +475,14 @@ export const ConversationHeader = memo(function ConversationHeader({
             </div>
           </div>
         </AxoDragRegion.Root>
+
+        <JumpToDateDialog
+          key={conversation.id}
+          open={isJumpToDateOpen}
+          i18n={i18n}
+          onJumpToDate={onJumpToDate}
+          onClose={() => setIsJumpToDateOpen(false)}
+        />
 
         <MessageRequestActionsConfirmation
           i18n={i18n}
@@ -645,6 +666,7 @@ function HeaderDropdownMenuContent({
   onConversationUnarchive,
   onConversationUnblock,
   onConversationUnpin,
+  onJumpToDate,
   onSelectModeEnter,
   onSetupCustomDisappearingTimeout,
   onShowMembers,
@@ -671,6 +693,7 @@ function HeaderDropdownMenuContent({
   onConversationUnarchive: () => void;
   onConversationUnblock: () => void;
   onConversationUnpin: () => void;
+  onJumpToDate: () => void;
   onSelectModeEnter: () => void;
   onSetupCustomDisappearingTimeout: () => void;
   onShowMembers: () => void;
@@ -726,6 +749,10 @@ function HeaderDropdownMenuContent({
   if (isSignalConversation) {
     return (
       <AxoDropdownMenu.Content>
+        <AxoDropdownMenu.Item symbol="calendar" onSelect={onJumpToDate}>
+          {i18n('icu:JumpToDate__action')}
+        </AxoDropdownMenu.Item>
+        <AxoDropdownMenu.Separator />
         {conversation.isArchived ? (
           <AxoDropdownMenu.Item
             symbol="archive-up"
@@ -754,6 +781,9 @@ function HeaderDropdownMenuContent({
   if (isGroup && conversation.groupVersion !== 2) {
     return (
       <AxoDropdownMenu.Content>
+        <AxoDropdownMenu.Item symbol="calendar" onSelect={onJumpToDate}>
+          {i18n('icu:JumpToDate__action')}
+        </AxoDropdownMenu.Item>
         <AxoDropdownMenu.Item symbol="group" onSelect={onShowMembers}>
           {i18n('icu:showMembers')}
         </AxoDropdownMenu.Item>
@@ -884,6 +914,10 @@ function HeaderDropdownMenuContent({
           ) : null}
           <AxoDropdownMenu.Item symbol="album" onSelect={onViewAllMedia}>
             {i18n('icu:allMediaMenuItem')}
+          </AxoDropdownMenu.Item>
+          <AxoDropdownMenu.Separator />
+          <AxoDropdownMenu.Item symbol="calendar" onSelect={onJumpToDate}>
+            {i18n('icu:JumpToDate__action')}
           </AxoDropdownMenu.Item>
           <AxoDropdownMenu.Separator />
           <AxoDropdownMenu.Item

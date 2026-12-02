@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { RefObject, JSX } from 'react';
-import { useCallback, memo } from 'react';
-import { useSelector } from 'react-redux';
+import { useCallback, useEffect, useMemo, memo } from 'react';
+import { shallowEqual, useSelector } from 'react-redux';
 
 import { TimelineItem } from '../../components/conversation/TimelineItem.dom.tsx';
 import type { WidthBreakpoint } from '../../components/_util.std.ts';
@@ -16,12 +16,19 @@ import { useCallingActions } from '../ducks/calling.preload.ts';
 import { getPreferredBadgeSelector } from '../selectors/badges.preload.ts';
 import { getIntl, getTheme, getPlatform } from '../selectors/user.std.ts';
 import {
+  getMessages,
   getSelectedMessageIds,
   getTargetedMessage,
   getTargetedMessageSource,
 } from '../selectors/conversations.dom.ts';
 import { getSharedGroupNames } from '../../util/sharedGroupNames.dom.ts';
 import { useTimelineItem } from '../selectors/timeline.preload.ts';
+import { getItems } from '../selectors/items.dom.ts';
+import type { StateType } from '../reducer.preload.ts';
+import {
+  matchesMessageTextFilters,
+  parseMessageTextFilters,
+} from '../../util/messageTextFilters.std.ts';
 import {
   areMessagesInSameGroup,
   shouldCurrentMessageHideMetadata,
@@ -97,8 +104,50 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
   const selectedMessageIds = useSelector(getSelectedMessageIds);
 
   const itemFromSelector = useTimelineItem(messageId, conversationId);
+  const globalTextFilters = useSelector(
+    (state: StateType) => getItems(state).messageTextFilters?.global
+  );
+  const chatTextFilters = useSelector(
+    (state: StateType) =>
+      getItems(state).messageTextFilters?.conversations?.[conversationId]
+  );
+  const filterRules = useMemo(
+    () =>
+      parseMessageTextFilters(globalTextFilters ?? '', chatTextFilters ?? ''),
+    [globalTextFilters, chatTextFilters]
+  );
   const previousItem = useTimelineItem(previousMessageId, conversationId);
   const nextItem = useTimelineItem(nextMessageId, conversationId);
+  const [matchesTextFilter, previousMatchesTextFilter, nextMatchesTextFilter] =
+    useSelector((state: StateType) => {
+      if (
+        interactivity !== MessageInteractivity.Normal ||
+        filterRules.length === 0
+      ) {
+        return [false, false, false];
+      }
+      const messages = getMessages(state);
+      function matches(id: string | undefined, type: string | undefined) {
+        const message = id == null ? undefined : messages[id];
+        return (
+          type === 'message' &&
+          message != null &&
+          matchesMessageTextFilters(message, filterRules)
+        );
+      }
+      return [
+        matches(messageId, itemFromSelector?.type),
+        matches(previousMessageId, previousItem?.type),
+        matches(nextMessageId, nextItem?.type),
+      ];
+    }, shallowEqual);
+  useEffect(() => {
+    if (matchesTextFilter) {
+      // The placeholder also completes opening a conversation with only
+      // filtered messages in the timeline.
+      window.ConversationController.onConvoMessageMount(conversationId);
+    }
+  }, [conversationId, matchesTextFilter]);
   const targetedMessage = useSelector(getTargetedMessage);
   const targetedMessageSource = useSelector(getTargetedMessageSource);
   const isTargeted = Boolean(
@@ -110,6 +159,8 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
   const isNextItemCallingNotification = nextItem?.type === 'callHistory';
 
   const shouldCollapseAbove =
+    !matchesTextFilter &&
+    !previousMatchesTextFilter &&
     item.type === 'none' &&
     areMessagesInSameGroup(
       previousItem,
@@ -117,6 +168,8 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       itemFromSelector
     );
   const shouldCollapseBelow =
+    !matchesTextFilter &&
+    !nextMatchesTextFilter &&
     item.type === 'none' &&
     areMessagesInSameGroup(
       itemFromSelector,
@@ -262,6 +315,16 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
   return (
     <TimelineItem
       item={processedTimelineItem}
+      textFilterKey={
+        matchesTextFilter
+          ? JSON.stringify([
+              conversationId,
+              messageId,
+              globalTextFilters,
+              chatTextFilters,
+            ])
+          : undefined
+      }
       id={messageId}
       containerElementRef={containerElementRef}
       containerWidthBreakpoint={containerWidthBreakpoint}

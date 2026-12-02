@@ -47,6 +47,8 @@ import type { RenderItemProps } from '../../state/smart/TimelineItem.preload.tsx
 import type { CollapseSet } from '../../util/CollapseSet.std.ts';
 import { tw } from '../../axo/tw.dom.tsx';
 import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
+import { ConversationHistoryScrubber } from './ConversationHistoryScrubber.dom.tsx';
+import type { ConversationHistoryScrubberMetrics } from './ConversationHistoryScrubber.dom.tsx';
 
 const { first, get, isNumber, last, throttle } = lodash;
 
@@ -107,6 +109,9 @@ type PropsHousekeepingType = {
     >
   ) => void;
   getTimestampForMessage: (messageId: string) => undefined | number;
+  getSentAtForMessage: (messageId: string) => number | undefined;
+  historyScrubberMetrics: ConversationHistoryScrubberMetrics | undefined;
+  seekHistoryToSentAt: (sentAt: number) => void;
   getPreferredBadge: PreferredBadgeSelectorType;
   i18n: LocalizerType;
   theme: ThemeType;
@@ -1108,6 +1113,8 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       hasContactSpoofingReview,
       getPreferredBadge,
       getTimestampForMessage,
+      getSentAtForMessage,
+      historyScrubberMetrics,
       haveNewest,
       haveOldest,
       i18n,
@@ -1125,6 +1132,7 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       renderItem,
       renderTypingBubble,
       scrollToOldestUnreadMention,
+      seekHistoryToSentAt,
       theme,
       totalUnseen,
       unreadCount,
@@ -1339,6 +1347,13 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
                   />
                 </div>
               </main>
+              <ConversationHistoryScrubber
+                getSentAtForMessage={getSentAtForMessage}
+                i18n={i18n}
+                metrics={historyScrubberMetrics}
+                onSeek={seekHistoryToSentAt}
+                scrollElementRef={this.#containerRef}
+              />
               {shouldShowScrollDownButtons ? (
                 <div className="module-timeline__scrolldown-buttons">
                   {unreadMentionsCount ? (

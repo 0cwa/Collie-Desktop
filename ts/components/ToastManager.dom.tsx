@@ -42,6 +42,9 @@ export type PropsType = {
     conversationId: string,
     options?: { wasPinned?: boolean }
   ) => unknown;
+  undoArchiveConversations?: (
+    archived: ReadonlyArray<{ conversationId: string; wasPinned: boolean }>
+  ) => unknown;
   onUndoHideStickerPack: (packId: string) => void;
   retryCallQualitySurvey: () => unknown;
   setDidResumeDonation: (didResume: boolean) => unknown;
@@ -64,6 +67,7 @@ function renderToast({
   saveHeapSnapshot,
   onShowDebugLog,
   onUndoArchive,
+  undoArchiveConversations,
   onUndoHideStickerPack,
   retryCallQualitySurvey,
   setDidResumeDonation,
@@ -281,13 +285,28 @@ function renderToast({
         toastAction={{
           label: i18n('icu:conversationArchivedUndo'),
           onClick: () => {
-            onUndoArchive(toast.parameters.conversationId, {
-              wasPinned: toast.parameters.wasPinned,
-            });
+            if (toast.parameters.archived && undoArchiveConversations != null) {
+              undoArchiveConversations(toast.parameters.archived);
+            } else {
+              for (const archived of toast.parameters.archived ?? [
+                {
+                  conversationId: toast.parameters.conversationId,
+                  wasPinned: toast.parameters.wasPinned,
+                },
+              ]) {
+                onUndoArchive(archived.conversationId, {
+                  wasPinned: archived.wasPinned,
+                });
+              }
+            }
           },
         }}
       >
-        {i18n('icu:conversationArchived')}
+        {toast.parameters.archived
+          ? i18n('icu:conversationsArchived', {
+              count: toast.parameters.archived.length,
+            })
+          : i18n('icu:conversationArchived')}
       </Toast>
     );
   }

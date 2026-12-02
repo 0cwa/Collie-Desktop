@@ -39,6 +39,7 @@ import { getBubbleColorResolver } from '../selectors/chatColors.std.ts';
 import { getSharedGroupNames } from '../../util/sharedGroupNames.dom.ts';
 import {
   getEmojiSkinToneDefault,
+  getComposerTextSize,
   getItems,
   getTextFormattingEnabled,
 } from '../selectors/items.dom.ts';
@@ -102,6 +103,7 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
   const messageLookup = useSelector(getMessages);
   const isFormattingEnabled = useSelector(getTextFormattingEnabled);
   const items = useSelector(getItems);
+  const composerTextSize = useSelector(getComposerTextSize);
   const version = useSelector(getVersion);
   const lastEditableMessageId = useSelector(getLastEditableMessageId);
   const platform = useSelector(getPlatform);
@@ -301,6 +303,7 @@ export const SmartCompositionArea = memo(function SmartCompositionArea({
     <CompositionArea
       // Base
       conversationId={id}
+      composerTextSize={composerTextSize}
       draftBodyRanges={hydratedDraftBodyRanges ?? null}
       draftEditMessage={draftEditMessage ?? null}
       draftText={conversation.draftText ?? null}

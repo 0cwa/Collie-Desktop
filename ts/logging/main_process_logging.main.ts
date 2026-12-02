@@ -37,7 +37,8 @@ let isInitialized = false;
 let shouldRestart = false;
 
 export async function initialize(
-  getMainWindow: () => undefined | BrowserWindow
+  getMainWindow: () => undefined | BrowserWindow,
+  shouldSaveLogsToDisk = true
 ): Promise<LoggerType> {
   if (isInitialized) {
     throw new Error('Already called initialize!');
@@ -57,44 +58,26 @@ export async function initialize(
 
   const basePath = app.getPath('userData');
   const logPath = join(basePath, 'logs');
-  mkdirSync(logPath, { recursive: true });
+  const rotatingStream = await createLogDestination(
+    logPath,
+    shouldSaveLogsToDisk
+  );
+  if (rotatingStream != null) {
+    const onClose = () => {
+      isInitialized = false;
 
-  try {
-    await cleanupLogs(logPath);
-  } catch (error) {
-    const errorString =
-      'Failed to clean logs; deleting all. ' +
-      `Error: ${Errors.toLogFormat(error)}`;
-    // oxlint-disable-next-line no-console
-    console.error(errorString);
-    await deleteAllLogs(logPath);
-    mkdirSync(logPath, { recursive: true });
+      if (shouldRestart) {
+        void initialize(getMainWindow, shouldSaveLogsToDisk);
+      }
+    };
 
-    // If we want this log entry to persist on disk, we need to wait until we've
-    //   set up our logging infrastructure.
-    setTimeout(() => {
-      // oxlint-disable-next-line no-console
-      console.error(errorString);
-    }, 500);
+    rotatingStream.on('close', onClose);
+    rotatingStream.on('error', onClose);
+
+    setPinoDestination(rotatingStream, redactAll);
+  } else {
+    setPinoDestination(undefined, redactAll);
   }
-
-  const logFile = join(logPath, 'main.log');
-  const rotatingStream = createRotatingPinoDest({
-    logFile,
-  });
-
-  const onClose = () => {
-    isInitialized = false;
-
-    if (shouldRestart) {
-      void initialize(getMainWindow);
-    }
-  };
-
-  rotatingStream.on('close', onClose);
-  rotatingStream.on('error', onClose);
-
-  setPinoDestination(rotatingStream, redactAll);
 
   ipc.removeHandler('fetch-log');
   ipc.handle('fetch-log', async () => {
@@ -135,6 +118,42 @@ export async function initialize(
   });
 
   return log;
+}
+
+// Exported for testing to verify that disabled startup has no filesystem side
+// effects and does not create a rotating destination.
+export async function createLogDestination(
+  logPath: string,
+  shouldSaveLogsToDisk: boolean
+): Promise<ReturnType<typeof createRotatingPinoDest> | undefined> {
+  if (!shouldSaveLogsToDisk) {
+    return undefined;
+  }
+
+  mkdirSync(logPath, { recursive: true });
+
+  try {
+    await cleanupLogs(logPath);
+  } catch (error) {
+    const errorString =
+      'Failed to clean logs; deleting all. ' +
+      `Error: ${Errors.toLogFormat(error)}`;
+    // oxlint-disable-next-line no-console
+    console.error(errorString);
+    await deleteAllLogs(logPath);
+    mkdirSync(logPath, { recursive: true });
+
+    // If we want this log entry to persist on disk, we need to wait until we've
+    //   set up our logging infrastructure.
+    setTimeout(() => {
+      // oxlint-disable-next-line no-console
+      console.error(errorString);
+    }, 500);
+  }
+
+  return createRotatingPinoDest({
+    logFile: join(logPath, 'main.log'),
+  });
 }
 
 async function deleteAllLogs(logPath: string): Promise<void> {
@@ -279,7 +298,15 @@ export async function fetchLog(logFile: string): Promise<Array<LogEntryType>> {
 
 // Exported for testing only.
 export function fetchLogs(logPath: string): Promise<Array<LogEntryType>> {
-  const files = readdirSync(logPath);
+  let files: Array<string>;
+  try {
+    files = readdirSync(logPath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return Promise.resolve([]);
+    }
+    throw error;
+  }
   const paths = files.map(file => join(logPath, file));
 
   // creating a manual log entry for the final log result

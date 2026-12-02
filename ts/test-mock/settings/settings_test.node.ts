@@ -202,4 +202,36 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(theme).toContainText('Light');
     await expect(window.locator('body')).not.toContainClass('dark-theme');
   });
+  it('keeps pure black across theme changes and restart', async () => {
+    let window = await app.getWindow();
+    await window.locator('.NavTabs__ItemIcon--Settings').click();
+    await window.getByRole('button', { name: 'Appearance' }).click();
+    const theme = window.getByRole('combobox', { name: 'Theme' });
+    const pureBlack = window.getByRole('switch', { name: 'Pure black' });
+    await selectAxoOption(window, theme, { name: 'Dark', exact: true });
+    await pureBlack.check();
+    await expect(window.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(0, 0, 0)'
+    );
+    await selectAxoOption(window, theme, { name: 'Light', exact: true });
+    await expect(window.locator('body')).not.toHaveCSS(
+      'background-color',
+      'rgb(0, 0, 0)'
+    );
+    await expect(pureBlack).toBeChecked();
+    await selectAxoOption(window, theme, { name: 'Dark', exact: true });
+    await app.close();
+    app = await bootstrap.startApp();
+    window = await app.getWindow();
+    await expect(window.locator('body')).toHaveCSS(
+      'background-color',
+      'rgb(0, 0, 0)'
+    );
+    await window.locator('.NavTabs__ItemIcon--Settings').click();
+    await window.getByRole('button', { name: 'Appearance' }).click();
+    await expect(
+      window.getByRole('switch', { name: 'Pure black' })
+    ).toBeChecked();
+  });
 });

@@ -48,6 +48,7 @@ export type IPCEventsValuesType = {
   autoLaunch: boolean;
   mediaPermissions: boolean;
   mediaCameraPermissions: boolean | undefined;
+  saveDebugLogsToDisk: boolean;
   zoomFactor: ZoomFactorType;
 };
 
@@ -91,10 +92,12 @@ type ValuesWithGetters = Omit<
   | 'localeOverride'
   | 'mediaPermissions'
   | 'mediaCameraPermissions'
+  | 'saveDebugLogsToDisk'
   | 'spellCheck'
   | 'contentProtection'
   | 'systemTraySetting'
   | 'themeSetting'
+  | 'pureBlack'
   | 'zoomFactor'
 >;
 
@@ -125,10 +128,12 @@ export type IPCEventsGettersType = {
   getLocaleOverride: () => Promise<string | null>;
   getMediaPermissions: () => Promise<boolean>;
   getMediaCameraPermissions: () => Promise<boolean>;
+  getSaveDebugLogsToDisk: () => Promise<boolean>;
   getSpellCheck: () => Promise<boolean>;
   getContentProtection: () => Promise<boolean>;
   getSystemTraySetting: () => Promise<SystemTraySetting>;
   getThemeSetting: () => Promise<ThemeType>;
+  getPureBlack: () => Promise<boolean>;
   getZoomFactor: () => Promise<ZoomFactorType>;
   // Events
   onZoomFactorChange: (callback: ZoomFactorChangeCallback) => void;
@@ -143,6 +148,7 @@ export type IPCEventsSettersType = {
   setLocaleOverride: (value: string | null) => Promise<void>;
   setMediaPermissions?: (value: boolean) => Promise<void>;
   setMediaCameraPermissions?: (value: boolean) => Promise<void>;
+  setSaveDebugLogsToDisk: (value: boolean) => Promise<void>;
 };
 
 export type IPCEventsType = IPCEventsGettersType &
@@ -175,6 +181,12 @@ export function createIPCEvents(
     },
     getMediaPermissions: async () => {
       return (await window.IPC.getMediaPermissions()) ?? false;
+    },
+    getSaveDebugLogsToDisk: async () => {
+      return window.IPC.getSaveDebugLogsToDisk();
+    },
+    setSaveDebugLogsToDisk: async value => {
+      await window.IPC.setSaveDebugLogsToDisk(value);
     },
     setMediaPermissions: async () => {
       const forCalling = true;
@@ -232,6 +244,13 @@ export function createIPCEvents(
     },
     setSystemTraySetting: async (value: SystemTraySetting) => {
       await setEphemeralSetting('systemTraySetting', value);
+    },
+    getPureBlack: async () => {
+      const value: unknown = await getEphemeralSetting('pureBlack');
+      return value === true;
+    },
+    setPureBlack: async (value: boolean) => {
+      await setEphemeralSetting('pureBlack', value);
     },
     getThemeSetting: async () => {
       return (await getEphemeralSetting('themeSetting')) ?? 'system';

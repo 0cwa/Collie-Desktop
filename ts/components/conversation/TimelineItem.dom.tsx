@@ -3,6 +3,7 @@
 
 import type { ReactNode, RefObject, JSX } from 'react';
 import { memo } from 'react';
+import { FilteredTimelineMessage } from './FilteredTimelineMessage.dom.tsx';
 
 import type { LocalizerType, ThemeType } from '../../types/Util.std.ts';
 import type { GetSharedGroupNamesType } from '../../util/sharedGroupNames.dom.ts';
@@ -237,6 +238,7 @@ type PropsLocalType = {
     selected: boolean
   ) => void;
   shouldRenderDateHeader: boolean;
+  textFilterKey?: string;
   onOpenEditNicknameAndNoteModal: (contactId: string) => void;
   onOpenMessageRequestActionsConfirmation: (state: MessageRequestState) => void;
   platform: string;
@@ -300,6 +302,7 @@ export const TimelineItem = memo(function TimelineItem({
   shouldHideMetadata,
   shouldRenderDateHeader,
   targetedMessage,
+  textFilterKey,
   theme,
   toggleSelectMessage,
   ...reducedProps
@@ -335,6 +338,23 @@ export const TimelineItem = memo(function TimelineItem({
         toggleSelectMessage={toggleSelectMessage}
       />
     );
+    if (textFilterKey != null) {
+      itemContents = (
+        <FilteredTimelineMessage
+          key={textFilterKey}
+          id={id}
+          conversationId={conversationId}
+          i18n={i18n}
+          isTargeted={isTargeted}
+          isSelectMode={isSelectMode}
+          isSelected={isSelected}
+          targetMessage={targetMessage}
+          toggleSelectMessage={toggleSelectMessage}
+        >
+          {itemContents}
+        </FilteredTimelineMessage>
+      );
+    }
   } else if (item.type === 'collapseSet') {
     itemContents = (
       <CollapseSetViewer
