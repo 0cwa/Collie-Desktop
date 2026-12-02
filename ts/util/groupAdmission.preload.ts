@@ -189,15 +189,32 @@ export async function approveGroupAdmission(
 }
 
 export function isGroupAdmissionHeld(
-  group: ConversationAttributesType
+  group: ConversationAttributesType | undefined
 ): boolean {
-  if (group.groupVersion !== 2) {
-    return false;
+  return getGroupAdmissionPermission(group) === false;
+}
+
+export function getGroupAdmissionPermission(
+  group: ConversationAttributesType | undefined
+): GroupApproval | false | undefined {
+  if (group?.groupVersion !== 2) {
+    return undefined;
   }
   const policy = getPolicy();
-  return (
-    policy != null && isGroupV2(group) && getApproval(group, policy) == null
-  );
+  if (!policy || !isGroupV2(group)) {
+    return undefined;
+  }
+  return getApproval(group, policy) ?? false;
+}
+
+export function getGroupAdmissionPermissionForConversation(
+  conversationId: string
+): GroupApproval | false | undefined {
+  if (!getPolicy()) {
+    return undefined;
+  }
+  const conversation = window.ConversationController.get(conversationId);
+  return getGroupAdmissionPermission(conversation?.attributes);
 }
 
 export function isGroupRepairHeld(

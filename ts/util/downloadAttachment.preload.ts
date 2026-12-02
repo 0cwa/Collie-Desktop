@@ -34,6 +34,12 @@ import { AttachmentBackfill } from '../jobs/helpers/attachmentBackfill.preload.t
 
 const log = createLogger('downloadAttachment');
 
+export class GroupMediaDownloadDeferredError extends DOMException {
+  constructor() {
+    super('Group media is held for membership review', 'AbortError');
+  }
+}
+
 export async function downloadAttachment({
   attachment,
   options: {
@@ -43,6 +49,7 @@ export async function downloadAttachment({
     hasMediaBackups,
     logId: _logId,
     messageExpiresAt,
+    canDownload,
   },
   dependencies = {
     downloadAttachmentFromServer: doDownloadAttachment,
@@ -57,10 +64,13 @@ export async function downloadAttachment({
     hasMediaBackups: boolean;
     logId: string;
     messageExpiresAt: number | null;
+    canDownload?: () => boolean;
   };
   dependencies?: {
     downloadAttachmentFromServer: typeof doDownloadAttachment;
     downloadAttachmentFromLocalBackup: typeof doDownloadAttachmentFromLocalBackup;
+    getAttachment?: typeof getAttachment;
+    getAttachmentFromBackupTier?: typeof getAttachmentFromBackupTier;
   };
 }): Promise<ReencryptedAttachmentV2> {
   const variantForLogging =
@@ -77,6 +87,38 @@ export async function downloadAttachment({
   const canAttemptTransitTierDownload =
     isDownloadableFromTransitTier(attachment) &&
     isVariantDownloadableFromTransitTier(variant);
+
+  const assertCanDownload = () => {
+    if (canDownload?.() === false) {
+      throw new GroupMediaDownloadDeferredError();
+    }
+  };
+
+  assertCanDownload();
+
+  const transitFetch = dependencies.getAttachment ?? getAttachment;
+  const backupFetch =
+    dependencies.getAttachmentFromBackupTier ?? getAttachmentFromBackupTier;
+  const network = canDownload
+    ? {
+        getAttachment: (args: Parameters<typeof getAttachment>[0]) => {
+          assertCanDownload();
+          return transitFetch({
+            ...args,
+            options: { ...args.options, beforeRequest: assertCanDownload },
+          });
+        },
+        getAttachmentFromBackupTier: (
+          args: Parameters<typeof getAttachmentFromBackupTier>[0]
+        ) => {
+          assertCanDownload();
+          return backupFetch({
+            ...args,
+            options: { ...args.options, beforeRequest: assertCanDownload },
+          });
+        },
+      }
+    : { getAttachment: transitFetch, getAttachmentFromBackupTier: backupFetch };
 
   if (canAttemptLocalBackupDownload) {
     log.info(`${logId}: Downloading attachment from local backup`);
@@ -102,10 +144,7 @@ export async function downloadAttachment({
   if (canAttemptRemoteBackupDownload) {
     try {
       return await dependencies.downloadAttachmentFromServer(
-        {
-          getAttachment,
-          getAttachmentFromBackupTier,
-        },
+        network,
         { mediaTier: MediaTier.BACKUP, attachment },
         {
           logId,
@@ -137,10 +176,7 @@ export async function downloadAttachment({
   if (canAttemptTransitTierDownload) {
     try {
       return await dependencies.downloadAttachmentFromServer(
-        {
-          getAttachment,
-          getAttachmentFromBackupTier,
-        },
+        network,
         { attachment, mediaTier: MediaTier.STANDARD },
         {
           logId,

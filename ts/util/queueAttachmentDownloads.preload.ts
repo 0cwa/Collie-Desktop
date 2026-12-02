@@ -54,6 +54,10 @@ import {
   DEFAULT_AUTO_DOWNLOAD_ATTACHMENT,
 } from '../textsecure/Storage.preload.ts';
 import * as RemoteConfig from '../RemoteConfig.std.ts';
+import {
+  getGroupAdmissionPermissionForConversation,
+  isGroupAdmissionHeld,
+} from './groupAdmission.preload.ts';
 
 const defaultLogger = createLogger('queueAttachmentDownloads');
 
@@ -73,6 +77,10 @@ export async function handleAttachmentDownloadsForNewMessage(
   conversation: ConversationModel
 ): Promise<void> {
   const logId = `handleAttachmentDownloadsForNewMessage/${conversation.idForLogging()} ${getMessageIdForLogging(message.attributes)}`;
+
+  if (isGroupAdmissionHeld(conversation.attributes)) {
+    return;
+  }
 
   // Only queue attachments for downloads if this is a story (with additional logic), or
   // if it's either an outgoing message or we've accepted the conversation
@@ -166,6 +174,14 @@ export async function queueAttachmentDownloads(
     urgency?: AttachmentDownloadUrgency;
   }
 ): Promise<boolean> {
+  if (
+    getGroupAdmissionPermissionForConversation(
+      message.get('conversationId')
+    ) === false
+  ) {
+    return false;
+  }
+
   function shouldQueueAttachmentBasedOnSignature(
     attachment: AttachmentType
   ): boolean {

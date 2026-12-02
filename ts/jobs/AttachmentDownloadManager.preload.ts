@@ -16,6 +16,7 @@ import {
 } from '../types/AttachmentDownload.std.ts';
 import {
   downloadAttachment as downloadAttachmentUtil,
+  GroupMediaDownloadDeferredError,
   isBackfillable,
   isIncrementalMacVerificationError,
 } from '../util/downloadAttachment.preload.ts';
@@ -90,6 +91,8 @@ import { cleanupAttachmentFiles } from '../util/cleanup.preload.ts';
 import { getExistingAttachmentDataForReuse } from '../util/attachments/deduplicateAttachment.preload.ts';
 import { MAX_PLAINTEXT_BODY_ATTACHMENT_BYTE_LENGTH } from '../util/longAttachment.std.ts';
 import { markAttachmentAsErrored } from '../util/attachments/markAttachmentAsErrored.std.ts';
+
+import { getGroupAdmissionPermissionForConversation } from '../util/groupAdmission.preload.ts';
 
 const { noop, omit, throttle } = lodash;
 
@@ -365,6 +368,13 @@ export class AttachmentDownloadManager extends JobManager<CoreAttachmentDownload
         log.warn(`${logId}: message not found, skipping queueing`);
         return attachment;
       }
+      if (
+        getGroupAdmissionPermissionForConversation(
+          message.get('conversationId')
+        ) === false
+      ) {
+        return attachment;
+      }
 
       if (
         isBackfillable({
@@ -606,6 +616,24 @@ export async function runDownloadAttachmentJob({
   }
 
   try {
+    const conversationId = message.get('conversationId');
+    const admission =
+      getGroupAdmissionPermissionForConversation(conversationId);
+    const canDownload = () => {
+      const currentAdmission =
+        getGroupAdmissionPermissionForConversation(conversationId);
+      return (
+        currentAdmission !== false &&
+        admission !== false &&
+        currentAdmission?.approvedAt === admission?.approvedAt &&
+        currentAdmission?.joinedAtRevision === admission?.joinedAtRevision
+      );
+    };
+
+    if (!canDownload()) {
+      throw new GroupMediaDownloadDeferredError();
+    }
+
     const result = await dependencies.runDownloadAttachmentJobInner({
       job,
       abortSignal: options.abortSignal,
@@ -614,7 +642,14 @@ export async function runDownloadAttachmentJob({
         options?.isForCurrentlyVisibleMessage ?? false,
       maxCiphertextAttachmentSize: options.maxCiphertextAttachmentSize,
       maxPlaintextTextAttachmentSize: options.maxPlaintextTextAttachmentSize,
-      dependencies,
+      dependencies: {
+        ...dependencies,
+        downloadAttachment: input =>
+          dependencies.downloadAttachment({
+            ...input,
+            options: { ...input.options, canDownload },
+          }),
+      },
       messageExpiresAt:
         calculateExpirationTimestamp(message.attributes) ?? null,
     });
@@ -637,6 +672,31 @@ export async function runDownloadAttachmentJob({
           : job.attachment
       );
       return { status: 'finished' };
+    }
+
+    if (error instanceof GroupMediaDownloadDeferredError) {
+      try {
+        await addAttachmentToMessage(
+          job.messageId,
+          { ...job.attachment, pending: false },
+          logId,
+          { type: job.attachmentType }
+        );
+      } catch (attachmentError) {
+        if (attachmentError instanceof AttachmentNotNeededForMessageError) {
+          return { status: 'finished' };
+        }
+        throw attachmentError;
+      }
+      return {
+        status: 'deferred',
+        retryAfter:
+          getGroupAdmissionPermissionForConversation(
+            message.get('conversationId')
+          ) === false
+            ? Date.now() + durations.MINUTE
+            : Date.now(),
+      };
     }
 
     if (
