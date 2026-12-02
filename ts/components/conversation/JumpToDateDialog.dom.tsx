@@ -110,7 +110,7 @@ export function JumpToDateDialog({
         }
       }}
     >
-      <AxoDialog.Content size="sm">
+      <AxoDialog.Content size="sm" escape="cancel-is-noop">
         <AxoDialog.Header>
           <AxoDialog.Title>{i18n('icu:JumpToDate__title')}</AxoDialog.Title>
           <AxoDialog.Close />

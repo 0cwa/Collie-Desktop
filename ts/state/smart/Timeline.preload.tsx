@@ -143,7 +143,6 @@ export const SmartTimeline = memo(function SmartTimeline({
     haveOldest,
     isNearBottom,
     items,
-    messageIds: loadedMessageIds,
     messageChangeCounter,
     messageLoadingState,
     oldestUnseenIndex,
@@ -223,7 +222,7 @@ export const SmartTimeline = memo(function SmartTimeline({
     useState<
       | {
           conversationId: string;
-          messageIds: ReadonlyArray<string>;
+          items: ReadonlyArray<string>;
           metrics: ConversationHistoryScrubberMetrics | undefined;
         }
       | undefined
@@ -243,7 +242,7 @@ export const SmartTimeline = memo(function SmartTimeline({
         if (isCurrentConversation) {
           setLoadedHistoryScrubberMetrics({
             conversationId: id,
-            messageIds: loadedMessageIds,
+            items,
             metrics,
           });
         }
@@ -257,10 +256,10 @@ export const SmartTimeline = memo(function SmartTimeline({
     return () => {
       isCurrentConversation = false;
     };
-  }, [conversationType, id, loadedMessageIds]);
+  }, [conversationType, id, items]);
   const historyScrubberMetrics =
     loadedHistoryScrubberMetrics?.conversationId === id &&
-    loadedHistoryScrubberMetrics.messageIds === loadedMessageIds
+    loadedHistoryScrubberMetrics.items === items
       ? loadedHistoryScrubberMetrics.metrics
       : undefined;
 
