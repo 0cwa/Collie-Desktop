@@ -153,6 +153,8 @@ export type PropsDataType = {
   defaultBubbleColor: ChatStyle['bubbleColor'];
   deviceName?: string;
   discardUnknownDirectMessages: boolean;
+  groupAdmissionEnabled: boolean;
+  groupAdmissionSaving: boolean;
   emojiSkinToneDefault: Emoji.SkinTone;
   hasAllowSealedSenderFromAnyone: boolean;
   hasAnyCurrentCustomChatFolders: boolean;
@@ -368,6 +370,7 @@ type PropsFunctionType = {
   onLastSyncTimeChange: (time: number) => unknown;
   onLinkPreviewsChange: CheckboxChangeHandlerType;
   onDiscardUnknownDirectMessagesChange: CheckboxChangeHandlerType;
+  onGroupAdmissionChange: CheckboxChangeHandlerType;
   onWebLinkPreviewImagesChange: CheckboxChangeHandlerType;
   onLocaleChange: (locale: string | null | undefined) => void;
   onMediaCameraPermissionsChange: CheckboxChangeHandlerType;
@@ -501,6 +504,8 @@ export function Preferences({
   defaultBubbleColor,
   deviceName = '',
   discardUnknownDirectMessages,
+  groupAdmissionEnabled,
+  groupAdmissionSaving,
   disableLocalBackups,
   disableSignalPin,
   doDeleteAllData,
@@ -591,6 +596,7 @@ export function Preferences({
   onLastSyncTimeChange,
   onLinkPreviewsChange,
   onDiscardUnknownDirectMessagesChange,
+  onGroupAdmissionChange,
   onWebLinkPreviewImagesChange,
   onLocaleChange,
   onMediaCameraPermissionsChange,
@@ -1914,6 +1920,13 @@ export function Preferences({
             )}
             checked={discardUnknownDirectMessages}
             onCheckedChange={onDiscardUnknownDirectMessagesChange}
+          />
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences--group-admission')}
+            description={i18n('icu:Preferences--group-admission-description')}
+            checked={groupAdmissionEnabled}
+            disabled={groupAdmissionSaving}
+            onCheckedChange={onGroupAdmissionChange}
           />
         </PreferencesList>
         {messageTextFiltersRow != null && (

@@ -36,6 +36,13 @@ import {
 } from '../../textsecure/Storage.preload.ts';
 import { refreshWebLinkPreview } from '../../services/LinkPreview.preload.ts';
 import {
+  isGroupAdmissionEnabled,
+  setGroupAdmissionEnabled,
+} from '../../util/groupAdmission.preload.ts';
+import { isGroupV2 } from '../../util/whatTypeOfConversation.dom.ts';
+import { createLogger } from '../../logging/log.std.ts';
+import * as Errors from '../../types/errors.std.ts';
+import {
   onHasStoriesDisabledChange,
   setPhoneNumberDiscoverability,
 } from '../../textsecure/WebAPI.preload.ts';
@@ -157,6 +164,8 @@ import {
 import type { SmartPreferencesChatFoldersPageProps } from './PreferencesChatFoldersPage.preload.tsx';
 import type { SmartPreferencesEditChatFolderPageProps } from './PreferencesEditChatFolderPage.preload.tsx';
 import type { ExternalProps as SmartNotificationProfilesProps } from './PreferencesNotificationProfiles.preload.tsx';
+
+const log = createLogger('Preferences');
 
 const RESETTABLE_GLOBAL_NOTIFICATION_ITEMS = [
   ...Object.values(NOTIFY_WHILE_MUTED_FIELDS),
@@ -755,6 +764,48 @@ export function SmartPreferences(): JSX.Element | null {
     setDiscardUnknownDirectMessagesAfter(enabledAt);
   };
 
+  const [groupAdmissionSaving, setGroupAdmissionSaving] = useState(false);
+  const onGroupAdmissionChange = (enabled: boolean) => {
+    setGroupAdmissionSaving(true);
+    drop(
+      (async () => {
+        try {
+          const changed = await setGroupAdmissionEnabled(enabled);
+          if (changed) {
+            const controller = window.ConversationController;
+            for (const conversation of controller.getAll()) {
+              if (!isGroupV2(conversation.attributes)) {
+                continue;
+              }
+              if (enabled) {
+                conversation.cancelPendingTyping();
+                try {
+                  calling.disconnectHeldGroupCall(conversation.id);
+                } catch (error) {
+                  log.error(
+                    'Could not disconnect group call',
+                    Errors.toLogFormat(error)
+                  );
+                }
+              }
+              controller.conversationUpdated(
+                conversation,
+                conversation.attributes
+              );
+            }
+          }
+        } catch (error) {
+          log.error(
+            'Could not update group admission',
+            Errors.toLogFormat(error)
+          );
+          showToast({ toastType: ToastType.Error });
+        }
+        setGroupAdmissionSaving(false);
+      })()
+    );
+  };
+
   const [hasReadReceipts, onReadReceiptsChange] = createItemsAccess(
     'read-receipt-setting',
     false,
@@ -1159,6 +1210,8 @@ export function SmartPreferences(): JSX.Element | null {
         defaultBubbleColor={defaultBubbleColor}
         deviceName={deviceName}
         discardUnknownDirectMessages={discardUnknownDirectMessagesAfter != null}
+        groupAdmissionEnabled={isGroupAdmissionEnabled()}
+        groupAdmissionSaving={groupAdmissionSaving}
         disableLocalBackups={backupsService.disableLocalBackups}
         disableSignalPin={disableSignalPin}
         emojiSkinToneDefault={emojiSkinToneDefault}
@@ -1263,6 +1316,7 @@ export function SmartPreferences(): JSX.Element | null {
         onDiscardUnknownDirectMessagesChange={
           onDiscardUnknownDirectMessagesChange
         }
+        onGroupAdmissionChange={onGroupAdmissionChange}
         onWebLinkPreviewImagesChange={onWebLinkPreviewImagesChange}
         onLocaleChange={onLocaleChange}
         onMediaCameraPermissionsChange={onMediaCameraPermissionsChange}

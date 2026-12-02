@@ -11,10 +11,12 @@ export async function getProfile({
   serviceId,
   e164,
   groupId,
+  beforeRequest,
 }: {
   serviceId: ServiceIdString | null;
   e164: string | null;
   groupId: string | null;
+  beforeRequest?: () => void;
 }): Promise<void> {
   const c = window.ConversationController.lookupOrCreate({
     serviceId,
@@ -26,5 +28,5 @@ export async function getProfile({
     return;
   }
 
-  return profileService.get(c.id, groupId);
+  return profileService.get(c.id, groupId, beforeRequest);
 }

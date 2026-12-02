@@ -2394,11 +2394,13 @@ function getProfileUrl(
 
 export async function getProfile(
   serviceId: ServiceIdString,
-  options: ProfileFetchAuthRequestOptions
+  options: ProfileFetchAuthRequestOptions,
+  beforeRequest?: () => void
 ): Promise<ProfileType> {
   const { profileKeyVersion, profileKeyCredentialRequest } = options;
 
   return (await _ajax({
+    beforeRequest,
     headers: getLocaleHeaders(),
     host: 'chatService',
     call: 'profile',
@@ -2643,7 +2645,8 @@ export async function putProfile(
 
 export async function getProfileUnauth(
   serviceId: ServiceIdString,
-  options: ProfileFetchUnauthRequestOptions
+  options: ProfileFetchUnauthRequestOptions,
+  beforeRequest?: () => void
 ): Promise<ProfileType> {
   const {
     accessKey,
@@ -2662,6 +2665,7 @@ export async function getProfileUnauth(
   }
 
   return (await _ajax({
+    beforeRequest,
     headers: getLocaleHeaders(),
     host: 'chatService',
     call: 'profile',
@@ -2743,11 +2747,13 @@ export async function getSubscriptionConfiguration(): Promise<SubscriptionConfig
 }
 
 export async function getAvatar(
-  path: string
+  path: string,
+  beforeRequest?: () => void
 ): Promise<Uint8Array<ArrayBuffer>> {
   // Using _outerAJAX, since it's not hardcoded to the Signal Server. Unlike our
   //   attachment CDN, it uses our self-signed certificate, so we pass it in.
   return _outerAjax(`${cdnUrlObject['0']}/${path}`, {
+    beforeRequest,
     certificateAuthority,
     contentType: 'application/octet-stream',
     proxyUrl,
@@ -2959,10 +2965,12 @@ export async function submitCodeForVerificationSession(options: {
 }
 
 export async function checkAccountExistence(
-  serviceId: ServiceIdString
+  serviceId: ServiceIdString,
+  beforeRequest?: () => void
 ): Promise<boolean> {
   return _retry(async () => {
     const chat = await socketManager.getUnauthenticatedApi();
+    beforeRequest?.();
     return chat.accountExists({
       account: ServiceId.parseFromServiceIdString(serviceId),
     });
@@ -4947,9 +4955,11 @@ export async function uploadGroupAvatar(
 }
 
 export async function getGroupAvatar(
-  key: string
+  key: string,
+  beforeRequest?: () => void
 ): Promise<Uint8Array<ArrayBuffer>> {
   return _outerAjax(`${cdnUrlObject['0']}/${encodeURIComponent(key)}`, {
+    beforeRequest,
     certificateAuthority,
     proxyUrl,
     responseType: 'bytes',

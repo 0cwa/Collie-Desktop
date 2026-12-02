@@ -6,6 +6,7 @@ import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
 export type GroupAdmissionDocument = Readonly<{
   ownerAci: AciString;
   mode: 'contacts';
+  generation?: string;
   groups: Readonly<Record<string, GroupAdmissionRecord>>;
 }>;
 
@@ -14,6 +15,7 @@ export type GroupApproval = Readonly<{
   revision: number;
   joinedAtRevision?: number;
   approvedAt: number;
+  createdLocally?: true;
 }>;
 
 export function getGroupApprovalId(approval: GroupApproval): string {
@@ -160,7 +162,9 @@ export function evaluateGroupAdmission({
     return { kind: 'admitted', approval };
   }
   if (
-    previousJoin == null ||
+    (previousJoin == null &&
+      (!approval?.createdLocally ||
+        (previous?.kind === 'updating' && evidence.length === 0))) ||
     approval?.revision !== previousRevision ||
     approval?.joinedAtRevision !== previousJoin
   ) {
@@ -178,7 +182,8 @@ export function evaluateGroupAdmission({
     if (observation.kind === 'snapshot') {
       if (
         observation.revision !== revision ||
-        observation.joinedAtRevision !== approval?.joinedAtRevision
+        observation.joinedAtRevision !== approval?.joinedAtRevision ||
+        (approval?.createdLocally && !observation.confirmedFullMember)
       ) {
         approval = undefined;
       }

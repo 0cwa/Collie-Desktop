@@ -1017,7 +1017,10 @@ class ConversationJobQueue extends JobQueue<ConversationQueueJobData> {
     }
 
     const jobBundle: ConversationQueueJobBundle = {
-      beforeGroupSend: getGroupSendGuard(conversation, data.groupSendApproval),
+      beforeGroupSend: getGroupSendGuard(conversation, data.groupSendApproval, {
+        allowPendingInvitees:
+          data.type === conversationQueueJobEnum.enum.GroupUpdate,
+      }),
       groupSendApproval: data.groupSendApproval,
       messaging: messageSender,
       isFinalAttempt,
