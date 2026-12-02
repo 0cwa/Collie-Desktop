@@ -683,6 +683,7 @@ export const DataWriter: ServerWritableInterface = {
   removeAllSignedPreKeys,
 
   createOrUpdateItem,
+  setReadReceiptSettingAndGeneration,
   removeItemById,
   removeAllItems,
 
@@ -1404,6 +1405,20 @@ function createOrUpdateItem<K extends ItemKeyType>(
   data: StoredItemType<K>
 ): void {
   return createOrUpdate(db, ITEMS_TABLE, data);
+}
+
+function setReadReceiptSettingAndGeneration(
+  db: WritableDB,
+  enabled: boolean,
+  generation: number
+): void {
+  db.transaction(() => {
+    createOrUpdateItem(db, { id: 'read-receipt-setting', value: enabled });
+    createOrUpdateItem(db, {
+      id: 'readReceiptGlobalSendGeneration',
+      value: generation,
+    });
+  })();
 }
 function getItemById<K extends ItemKeyType>(
   db: ReadableDB,

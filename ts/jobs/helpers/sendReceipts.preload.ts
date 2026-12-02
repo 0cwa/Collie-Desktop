@@ -26,5 +26,6 @@ export async function sendReceipts(
     log,
     receipts: data.receipts,
     type: data.receiptsType,
+    readReceiptSendToken: data.readReceiptSendToken,
   });
 }

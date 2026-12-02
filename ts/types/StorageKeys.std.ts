@@ -93,6 +93,7 @@ export type StorageAccessType = {
   'reaction-notification': boolean;
   'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
+  readReceiptGlobalSendGeneration: number;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
   messageTextFilters: MessageTextFilters;
@@ -498,6 +499,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'readReceiptGlobalSendGeneration',
   'messageTextFilters',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
