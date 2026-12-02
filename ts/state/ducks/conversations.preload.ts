@@ -4372,15 +4372,22 @@ function scrollToOldestUnreadMention(
 
 export function scrollToMessage(
   conversationId: string,
-  messageId: string
+  messageId: string,
+  signal?: AbortSignal
 ): AsyncStateThunk<ScrollToMessageActionType> {
   return async (dispatch, getState) => {
+    if (signal?.aborted) {
+      return;
+    }
     const conversation = window.ConversationController.get(conversationId);
     if (!conversation) {
       throw new Error('scrollToMessage: No conversation found');
     }
 
     const message = await getMessageById(messageId);
+    if (signal?.aborted) {
+      return;
+    }
     if (!message) {
       throw new Error(`scrollToMessage: failed to load message ${messageId}`);
     }
@@ -4407,6 +4414,9 @@ export function scrollToMessage(
     }
 
     if (isInMemory) {
+      if (signal?.aborted) {
+        return;
+      }
       dispatch({
         type: 'SCROLL_TO_MESSAGE',
         payload: {
@@ -4417,7 +4427,9 @@ export function scrollToMessage(
       return;
     }
 
-    drop(conversation.loadAndScroll(messageId, { shouldHighlight: true }));
+    if (!signal?.aborted) {
+      drop(conversation.loadAndScroll(messageId, { shouldHighlight: true }));
+    }
   };
 }
 
