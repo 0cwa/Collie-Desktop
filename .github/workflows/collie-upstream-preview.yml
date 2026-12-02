@@ -69,9 +69,10 @@ jobs:
           cd "$fixture"
           git -c protocol.version=2 fetch --no-tags --no-recurse-submodules \
             --filter=blob:none "$FIXTURE_REMOTE" "$FIXTURE_MERGE"
-          test "$(git rev-parse FETCH_HEAD)" = "$FIXTURE_MERGE"
-          test "$(git --no-replace-objects --no-lazy-fetch show -s --format=%P "$FIXTURE_MERGE")" = \
-            "$FIXTURE_LEFT $FIXTURE_RIGHT"
+          fetched_sha=$(git rev-parse --verify FETCH_HEAD)
+          test "$fetched_sha" = "$FIXTURE_MERGE"
+          commit_and_parents=$(git --no-replace-objects --no-lazy-fetch rev-list --parents -n 1 "$FIXTURE_MERGE")
+          test "$commit_and_parents" = "$FIXTURE_MERGE $FIXTURE_LEFT $FIXTURE_RIGHT"
 
           preview="$GITHUB_WORKSPACE/tooling/upstream/preview.node.mjs"
           node "$preview" "$FIXTURE_BASE" "$FIXTURE_LEFT" "$FIXTURE_RIGHT" > preview.json
