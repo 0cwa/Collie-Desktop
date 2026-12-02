@@ -6,6 +6,11 @@ import * as sinon from 'sinon';
 
 import * as Bytes from '../../Bytes.std.ts';
 import { sendSavedProto } from '../../jobs/helpers/sendSavedProto.preload.ts';
+import {
+  buildDeleteMemberChange,
+  buildUpdateAttributesChange,
+  modifyGroupV2,
+} from '../../groups.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import type { ConversationAttributesType } from '../../model-types.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
@@ -15,6 +20,7 @@ import { senderCertificateService } from '../../services/senderCertificate.prelo
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
+import { isSelfRemovalRequest } from '../../util/groupSelfRemoval.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
@@ -165,6 +171,74 @@ describe('group admission durability and replay', () => {
     } finally {
       update.finish();
     }
+  });
+
+  it('only authorizes the exact local removal and denies held group mutation preparation', async () => {
+    const groupAttrs = {
+      ...group,
+      publicParams: 'synthetic',
+      secretParams: Bytes.toBase64(deriveGroupSecretParams(masterKey)),
+    };
+    const conversation = new ConversationModel(groupAttrs);
+    const target = { kind: 'member' as const, serviceId: ownerAci };
+    const change = buildDeleteMemberChange({
+      group: groupAttrs,
+      ourAci: ownerAci,
+      serviceId: ownerAci,
+    });
+    assert.isTrue(isSelfRemovalRequest(conversation, target, change));
+    assert.isFalse(
+      isSelfRemovalRequest(conversation, target, {
+        ...change,
+        modifyAvatar: { avatar: 'other-group-content' },
+      })
+    );
+    assert.isFalse(
+      isSelfRemovalRequest(
+        conversation,
+        {
+          ...target,
+          serviceId: recipient,
+        },
+        change
+      )
+    );
+
+    await itemStorage.putGroupAdmission({
+      ownerAci,
+      mode: 'contacts',
+      groups: { [groupId]: { kind: 'held' } },
+    });
+    sandbox.define(
+      window,
+      'waitForEmptyEventQueue',
+      sandbox.fake.resolves(undefined)
+    );
+    sandbox
+      .stub(window.ConversationController, 'get')
+      .withArgs(group.id)
+      .returns(conversation);
+    const createGroupChange = sandbox.stub();
+    await assert.isRejected(
+      modifyGroupV2({
+        conversation,
+        createGroupChange,
+        name: 'synthetic-held-edit',
+        usingCredentialsFrom: [],
+      }),
+      GroupAdmissionSendError
+    );
+    sinon.assert.notCalled(createGroupChange);
+    await assert.isRejected(
+      buildUpdateAttributesChange(
+        groupAttrs,
+        { avatar: Uint8Array.of(1) },
+        () => {
+          throw new GroupAdmissionSendError();
+        }
+      ),
+      GroupAdmissionSendError
+    );
   });
 
   it('checks the saved payload group on the recipient’s direct queue', async () => {

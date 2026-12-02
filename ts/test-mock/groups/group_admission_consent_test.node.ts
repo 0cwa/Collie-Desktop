@@ -11,7 +11,11 @@ import { expect } from 'playwright/test';
 import { MINUTE } from '../../util/durations/index.std.ts';
 import type { GroupAdmissionDocument } from '../../util/groupAdmission.std.ts';
 import { Bootstrap, type App } from '../bootstrap.node.ts';
-import { acceptConversation, waitForEnabledComposer } from '../helpers.node.ts';
+import {
+  acceptConversation,
+  waitForEnabledComposer,
+  waitForNonProfileKeyUpdateMessage,
+} from '../helpers.node.ts';
 
 declare const window: Window & {
   SignalDebug: {
@@ -272,6 +276,11 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
       .click();
     await expect.poll(() => serverGroup.state.version).toBe(4);
     await expect.poll(() => getAdmission(group.id)).toEqual({ kind: 'held' });
+    const { dataMessage } = await waitForNonProfileKeyUpdateMessage(inviter);
+    assert.strictEqual(dataMessage.groupV2?.revision, 4);
+    assert.isOk(dataMessage.groupV2?.groupChange?.length);
+    assert.isNotOk(dataMessage.profileKey?.length);
+    assert.isNotOk(dataMessage.body);
   });
 
   function testInvitation(kind: ServiceIdKind.ACI | ServiceIdKind.PNI) {
@@ -319,6 +328,49 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
   }
   testInvitation(ServiceIdKind.ACI);
   testInvitation(ServiceIdKind.PNI);
+
+  it('only syncs the departure when declining a held PNI invitation', async function () {
+    if (Bootstrap.WITHOUT_E164) {
+      this.skip();
+    }
+
+    const [inviter] = bootstrap.unknownContacts;
+    assert.isDefined(inviter);
+    const { desktop, phone } = bootstrap;
+    const title = 'Synthetic group with a single PNI invitation';
+    const group = await inviter.createGroup({ title, members: [inviter] });
+    const invited = await inviter.inviteToGroup(group, desktop, {
+      serviceIdKind: ServiceIdKind.PNI,
+    });
+    await openGroup(title);
+    await expect
+      .poll(() => getAdmission(group.id))
+      .toMatchObject({
+        kind: 'held',
+        review: {
+          membership: { kind: 'pending', serviceId: desktop.checkedPni },
+        },
+      });
+    const previousMessageCount = inviter.getMessageQueueSize();
+    await getRequestActions()
+      .getByRole('button', { name: 'Leave group' })
+      .click();
+    await page
+      .getByRole('alertdialog', { name: 'Do you really want to leave?' })
+      .getByRole('button', { name: 'Leave', exact: true })
+      .click();
+
+    const revision = invited.revision + 1;
+    const { syncMessage } = await phone.waitForSyncMessage(
+      ({ syncMessage: item }) =>
+        item.content?.sent?.message?.groupV2?.revision === revision
+    );
+    const sent = syncMessage.content?.sent?.message;
+    assert.isOk(sent?.groupV2?.groupChange?.length);
+    assert.isNotOk(sent?.profileKey?.length);
+    assert.isNotOk(sent?.body);
+    assert.strictEqual(inviter.getMessageQueueSize(), previousMessageCount);
+  });
 
   it('requires evidence for the displayed invite and leaves only that invite', async function () {
     if (Bootstrap.WITHOUT_E164) {
@@ -385,5 +437,10 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
     });
     assert.isUndefined(result.getPendingMemberByServiceId(desktop.aci));
     assert.isOk(result.getPendingMemberByServiceId(desktop.checkedPni));
+    const { dataMessage } = await waitForNonProfileKeyUpdateMessage(inviter);
+    assert.strictEqual(dataMessage.groupV2?.revision, second.revision + 1);
+    assert.isOk(dataMessage.groupV2?.groupChange?.length);
+    assert.isNotOk(dataMessage.profileKey?.length);
+    assert.isNotOk(dataMessage.body);
   });
 });
