@@ -142,7 +142,7 @@ describe('bulk mark unread', function (this: Mocha.Suite) {
       await expect(select).toBeFocused();
 
       await leftPane.getByText('All chats', { exact: true }).click();
-      await expect(readRow.locator(markedBadge)).toBeVisible();
+      await expect(readRow.locator(markedBadge).first()).toBeVisible();
       await expect(readRow.locator(numberedBadge)).toHaveCount(0);
       await expect(unreadRow.locator(numberedBadge).first()).toHaveText('1');
       await expect(groupRow.locator(numberedBadge).first()).toHaveText('1');
