@@ -121,6 +121,7 @@ type CheckboxChangeHandlerType = (value: boolean) => unknown;
 type SelectChangeHandlerType<T = string | number> = (value: T) => unknown;
 
 export type PropsDataType = {
+  messageTextFiltersRow?: ReactNode;
   // Settings
   backupKey: string | undefined;
   backupKeyHash: string | undefined;
@@ -522,6 +523,7 @@ export function Preferences({
   hasUnreadReminders,
   hasKeepMutedChatsArchived,
   i18n,
+  messageTextFiltersRow,
   initialSpellCheckSetting,
   isAutoDownloadUpdatesSupported,
   isAutoLaunchSupported,
@@ -1786,6 +1788,9 @@ export function Preferences({
             onCheckedChange={onTypingIndicatorsChange}
           />
         </PreferencesList>
+        {messageTextFiltersRow != null && (
+          <PreferencesList>{messageTextFiltersRow}</PreferencesList>
+        )}
         {showDisappearingTimerDialog && (
           <DisappearingTimeDialog
             i18n={i18n}

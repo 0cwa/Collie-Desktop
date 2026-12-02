@@ -9828,6 +9828,38 @@
     "messageformat": "If you change “{settingTitle}” to “{nobodyLabel}” it will make it harder for people to find you on Signal.",
     "description": "Description for the confirmation modal when turning the phone number discoverability setting to nobody"
   },
+  "icu:MessageTextFilters__title": {
+    "messageformat": "Text filters",
+    "description": "Label and title for local message text filters"
+  },
+  "icu:MessageTextFilters__all-chats": {
+    "messageformat": "Hide matching messages in all chats on this device.",
+    "description": "Description of the device-wide text filters setting"
+  },
+  "icu:MessageTextFilters__this-chat": {
+    "messageformat": "Add filters for this chat on this device.",
+    "description": "Description of the per-chat text filters setting"
+  },
+  "icu:MessageTextFilters__description": {
+    "messageformat": "Enter one phrase per line. Matching message text and captions are hidden in the chat until you reveal them. Quotes, previews, notifications, and search results can still show the text.",
+    "description": "Explanation of the scope and behavior of local message text filters"
+  },
+  "icu:MessageTextFilters__phrases": {
+    "messageformat": "Phrases to hide",
+    "description": "Label of the multiline text filters input"
+  },
+  "icu:MessageTextFilters__hidden": {
+    "messageformat": "Filtered message",
+    "description": "Placeholder for a message that matches a local text filter"
+  },
+  "icu:MessageTextFilters__reveal": {
+    "messageformat": "Show filtered message",
+    "description": "Button to reveal a message hidden by a local text filter"
+  },
+  "icu:MessageTextFilters__hide": {
+    "messageformat": "Hide filtered message",
+    "description": "Button to hide a filtered message again"
+  },
   "icu:Preferences--messaging": {
     "messageformat": "Messaging",
     "description": "Title for the messaging settings"
