@@ -404,9 +404,33 @@ describe('both/state/selectors/search', () => {
   });
 
   describe('#getSearchResults', () => {
+    const resultConversations = [
+      getDefaultConversation({ id: '1', title: 'Alice' }),
+      getDefaultGroup({ id: '2', title: 'Book Club' }),
+    ];
+    const resultContacts = [
+      getDefaultConversation({ id: '3', title: 'Chen' }),
+      getDefaultConversation({ id: '4', title: 'Dara' }),
+      getDefaultConversation({ id: '5', title: 'Elena' }),
+    ];
+    const conversationLookup = makeLookup(
+      [...resultConversations, ...resultContacts],
+      'id'
+    );
+    const authorOptions = [
+      { id: '1', title: 'Alice' },
+      { id: '3', title: 'Chen' },
+      { id: '4', title: 'Dara' },
+      { id: '5', title: 'Elena' },
+    ];
+
     it("returns loading search results when they're loading", () => {
       const state = {
         ...getEmptyRootState(),
+        conversations: {
+          ...getEmptyConversationState(),
+          conversationLookup,
+        },
         search: {
           ...getEmptySearchState(),
           query: 'foo bar',
@@ -422,19 +446,14 @@ describe('both/state/selectors/search', () => {
         searchConversationName: undefined,
         searchTerm: 'foo bar',
         filterByUnread: false,
+        dateFrom: undefined,
+        dateThrough: undefined,
+        authorConversationId: undefined,
+        authorOptions,
       });
     });
 
     it('returns loaded search results', () => {
-      const conversations: Array<ConversationType> = [
-        getDefaultConversation({ id: '1' }),
-        getDefaultConversation({ id: '2' }),
-      ];
-      const contacts: Array<ConversationType> = [
-        getDefaultConversation({ id: '3' }),
-        getDefaultConversation({ id: '4' }),
-        getDefaultConversation({ id: '5' }),
-      ];
       const messages: Array<MessageSearchResultType> = [
         getDefaultSearchMessage('a'),
         getDefaultSearchMessage('b'),
@@ -446,15 +465,14 @@ describe('both/state/selectors/search', () => {
       const state: StateType = {
         ...getEmptyRootState(),
         conversations: {
-          // This test state is invalid, but is good enough for this test.
           ...getEmptyConversationState(),
-          conversationLookup: makeLookup([...conversations, ...contacts], 'id'),
+          conversationLookup,
         },
         search: {
           ...getEmptySearchState(),
           query: 'foo bar',
-          conversationIds: conversations.map(getId),
-          contactIds: contacts.map(getId),
+          conversationIds: resultConversations.map(getId),
+          contactIds: resultContacts.map(getId),
           messageIds: messages.map(getId),
           messageLookup: makeLookup(messages, 'id'),
           discussionsLoading: false,
@@ -465,11 +483,11 @@ describe('both/state/selectors/search', () => {
       assert.deepEqual(getSearchResults(state), {
         conversationResults: {
           isLoading: false,
-          results: conversations,
+          results: resultConversations,
         },
         contactResults: {
           isLoading: false,
-          results: contacts,
+          results: resultContacts,
         },
         messageResults: {
           isLoading: false,
@@ -478,6 +496,10 @@ describe('both/state/selectors/search', () => {
         searchConversationName: undefined,
         searchTerm: 'foo bar',
         filterByUnread: false,
+        dateFrom: undefined,
+        dateThrough: undefined,
+        authorConversationId: undefined,
+        authorOptions,
       });
     });
 

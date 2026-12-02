@@ -37,9 +37,16 @@ pnpm versions. `pnpm run` lists the available scripts.
   [Electron tests](ts/test-electron) and `test-electron` for app integration.
 - Use a fixture under [mock-linked tests](ts/test-mock) for behavior through
   the running app. [Bootstrap](ts/test-mock/bootstrap.node.ts) links Electron to
-  a local synthetic server. With dependencies and Electron installed, run
-  `pnpm run generate`. Run one fixture in a headless display session with
-  disposable `HOME`, `TMPDIR` and XDG directories. For example:
+  a local synthetic server. The [focused runner](tooling/ci/README.md) handles
+  generation and disposable profiles. For example, on headless Linux:
+
+  ```sh
+  xvfb-run --auto-servernum pnpm run test-mock:focused \
+    --suite ts/test-mock/settings/settings_test.node.ts
+  ```
+
+  To run Mocha directly, run `pnpm run generate` first. Use a headless display
+  session with disposable `HOME`, `TMPDIR` and XDG directories:
 
   ```sh
   NODE_ENV=production pnpm exec mocha --fail-zero \
