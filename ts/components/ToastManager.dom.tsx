@@ -313,7 +313,11 @@ function renderToast({
 
   if (toastType === ToastType.ConversationMarkedUnread) {
     return (
-      <Toast onClose={hideToast}>{i18n('icu:conversationMarkedUnread')}</Toast>
+      <Toast onClose={hideToast}>
+        {toast.parameters
+          ? i18n('icu:conversationsMarkedUnread', toast.parameters)
+          : i18n('icu:conversationMarkedUnread')}
+      </Toast>
     );
   }
 

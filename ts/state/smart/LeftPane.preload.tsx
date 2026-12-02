@@ -376,6 +376,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
     showFindByUsername,
     showInbox,
     moveConversationsToInbox,
+    markConversationsUnread,
     startComposing,
     startSettingGroupMetadata,
     toggleComposeEditingAvatar,
@@ -533,6 +534,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       showFindByUsername={showFindByUsername}
       showInbox={showInbox}
       moveConversationsToInbox={moveConversationsToInbox}
+      markConversationsUnread={markConversationsUnread}
       showUserNotFoundModal={showUserNotFoundModal}
       startComposing={startComposing}
       startSearch={startSearch}
