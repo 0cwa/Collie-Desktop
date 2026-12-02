@@ -1401,7 +1401,7 @@ function undoArchiveConversations(
         conversation.pin();
       }
     }
-    return dispatch(noopAction('undoArchiveConversations'));
+    dispatch(noopAction('undoArchiveConversations'));
   };
 }
 function moveConversationsToInbox(
