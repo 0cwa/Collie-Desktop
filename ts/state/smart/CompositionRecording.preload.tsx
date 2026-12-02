@@ -10,14 +10,23 @@ import { useToastActions } from '../ducks/toast.dom.ts';
 import { getSelectedConversationId } from '../selectors/nav.std.ts';
 import { getIntl } from '../selectors/user.std.ts';
 import { getRecordingPeaks } from '../selectors/audioRecorder.std.ts';
+import { RecordingState } from '../../types/AudioRecorder.std.ts';
 
 export const SmartCompositionRecording = memo(
   function SmartCompositionRecording() {
     const i18n = useSelector(getIntl);
     const selectedConversationId = useSelector(getSelectedConversationId);
-    const { errorRecording, cancelRecording, completeRecording } =
-      useAudioRecorderActions();
+    const {
+      errorRecording,
+      cancelRecording,
+      completeRecording,
+      pauseRecording,
+      resumeRecording,
+    } = useAudioRecorderActions();
     const peaks = useSelector(getRecordingPeaks);
+    const isPaused = useSelector(
+      state => state.audioRecorder.recordingState === RecordingState.Paused
+    );
 
     const { sendMultiMediaMessage, saveDraftRecordingIfNeeded: saveDraft } =
       useComposerActions();
@@ -26,6 +35,12 @@ export const SmartCompositionRecording = memo(
     const handleCancel = useCallback(() => {
       void cancelRecording();
     }, [cancelRecording]);
+    const handlePause = useCallback(() => {
+      void pauseRecording();
+    }, [pauseRecording]);
+    const handleResume = useCallback(() => {
+      void resumeRecording();
+    }, [resumeRecording]);
 
     const handleSend = useCallback(() => {
       if (selectedConversationId) {
@@ -51,6 +66,9 @@ export const SmartCompositionRecording = memo(
         i18n={i18n}
         onCancel={handleCancel}
         onSend={handleSend}
+        onPause={handlePause}
+        onResume={handleResume}
+        isPaused={isPaused}
         errorRecording={errorRecording}
         saveDraftRecordingIfNeeded={saveDraftRecordingIfNeeded}
         showToast={showToast}

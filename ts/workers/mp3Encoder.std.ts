@@ -24,6 +24,7 @@ class Mp3Encoder extends globalThis.AudioWorkletProcessor {
     bitRate: BIT_RATE,
   });
   #isStopped = false;
+  #isPaused = false;
   #peakSquares = 0;
   #peakSamples = 0;
 
@@ -34,6 +35,14 @@ class Mp3Encoder extends globalThis.AudioWorkletProcessor {
     super();
 
     this.port.onmessage = ({ data }: { data: RendererMessageType }) => {
+      if (data.type === 'pause') {
+        this.#isPaused = true;
+        return;
+      }
+      if (data.type === 'resume') {
+        this.#isPaused = false;
+        return;
+      }
       if (data.type !== 'stop') {
         throw new Error('Unexpected message');
       }
@@ -63,6 +72,9 @@ class Mp3Encoder extends globalThis.AudioWorkletProcessor {
   process(inputs: Array<Array<Float32Array<ArrayBuffer>>>): boolean {
     if (this.#isStopped) {
       return false;
+    }
+    if (this.#isPaused) {
+      return true;
     }
 
     const [input] = inputs;

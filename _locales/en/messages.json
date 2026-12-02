@@ -139,6 +139,14 @@
     "messageformat": "Send",
     "description": "Label of send button on voice note recording UI"
   },
+  "icu:RecordingComposer__pause": {
+    "messageformat": "Pause",
+    "description": "Label of pause button on voice note recording UI"
+  },
+  "icu:RecordingComposer__resume": {
+    "messageformat": "Resume",
+    "description": "Label of resume button on paused voice note recording UI"
+  },
   "icu:GroupListItem__message-default": {
     "messageformat": "{count, plural, one {# member} other {# members}}",
     "description": "Shown below the group name when selecting a group to invite a contact to"
