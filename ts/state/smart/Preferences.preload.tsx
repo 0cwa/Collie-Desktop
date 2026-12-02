@@ -91,6 +91,10 @@ import { renderToastManagerWithoutMegaphone } from './ToastManager.preload.tsx';
 import { useToastActions } from '../ducks/toast.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
+import {
+  incrementMessageCounter,
+  flushMessageCounter,
+} from '../../util/incrementMessageCounter.preload.ts';
 import { deleteAllMyStories } from '../../util/deleteAllMyStories.preload.ts';
 import { SmartPreferencesDonations } from './PreferencesDonations.preload.tsx';
 import { useDonationsActions } from '../ducks/donations.preload.ts';
@@ -735,6 +739,22 @@ export function SmartPreferences(): JSX.Element | null {
       drop(window.ConversationController.rerenderAfterAvatarChange());
     });
 
+  const [
+    discardUnknownDirectMessagesAfter,
+    setDiscardUnknownDirectMessagesAfter,
+  ] = createItemsAccess('discardUnknownDirectMessagesAfter', null);
+  const onDiscardUnknownDirectMessagesChange = (enabled: boolean) => {
+    if (!enabled) {
+      setDiscardUnknownDirectMessagesAfter(null);
+      return;
+    }
+
+    // Reserve a position in the local receive order to preserve existing requests.
+    const enabledAt = incrementMessageCounter();
+    flushMessageCounter();
+    setDiscardUnknownDirectMessagesAfter(enabledAt);
+  };
+
   const [hasReadReceipts, onReadReceiptsChange] = createItemsAccess(
     'read-receipt-setting',
     false,
@@ -1138,6 +1158,7 @@ export function SmartPreferences(): JSX.Element | null {
         customChatColors={customChatColors}
         defaultBubbleColor={defaultBubbleColor}
         deviceName={deviceName}
+        discardUnknownDirectMessages={discardUnknownDirectMessagesAfter != null}
         disableLocalBackups={backupsService.disableLocalBackups}
         disableSignalPin={disableSignalPin}
         emojiSkinToneDefault={emojiSkinToneDefault}
@@ -1239,6 +1260,9 @@ export function SmartPreferences(): JSX.Element | null {
         onKeepMutedChatsArchivedChange={onKeepMutedChatsArchivedChange}
         onLastSyncTimeChange={onLastSyncTimeChange}
         onLinkPreviewsChange={onLinkPreviewsChange}
+        onDiscardUnknownDirectMessagesChange={
+          onDiscardUnknownDirectMessagesChange
+        }
         onWebLinkPreviewImagesChange={onWebLinkPreviewImagesChange}
         onLocaleChange={onLocaleChange}
         onMediaCameraPermissionsChange={onMediaCameraPermissionsChange}

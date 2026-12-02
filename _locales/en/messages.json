@@ -4934,6 +4934,10 @@
     "messageformat": "Chat marked unread",
     "description": "A toast that shows up when user marks a conversation as unread"
   },
+  "icu:conversationsMarkedUnread": {
+    "messageformat": "{count, plural, one {# chat marked unread} other {# chats marked unread}}",
+    "description": "A toast showing how many chats were newly marked unread by a bulk action"
+  },
   "icu:ArtCreator--Authentication--error": {
     "messageformat": "Please set up Signal on your phone and desktop to use the Sticker Pack Creator",
     "description": "The error message which appears when the user has not linked their account and attempts to use the Sticker Creator"
@@ -7759,6 +7763,22 @@
     "messageformat": "Delete",
     "description": "Text of a button in confirmation modal when deleting an attachment from media gallery"
   },
+  "icu:DeleteAttachmentModal__DeviceOnlyTitle": {
+    "messageformat": "Remove attachment from this device?",
+    "description": "Title of the confirmation dialog for device-only attachment removal"
+  },
+  "icu:DeleteAttachmentModal__DeviceOnlyBody": {
+    "messageformat": "The message text and copies of the attachment on other devices will be kept.",
+    "description": "Explains what is kept after removing an attachment from only the current device"
+  },
+  "icu:DeleteAttachmentModal__Remove": {
+    "messageformat": "Remove attachment",
+    "description": "Confirms removal of an attachment from only the current device"
+  },
+  "icu:message--attachmentRemovedFromDevice": {
+    "messageformat": "Attachment removed from this device",
+    "description": "Shown in a message after an attachment was removed from the current device"
+  },
   "icu:SelectModeActions__toast--TooManyMessagesToForward": {
     "messageformat": "You can only forward up to 30 messages",
     "description": "conversation > in select mode > composition area actions > forward selected messages (disabled) > toast message when too many messages"
@@ -8290,6 +8310,10 @@
   "icu:MediaGallery__ContextMenu__Delete": {
     "messageformat": "Delete",
     "description": "Title of context menu action for media gallery item for deleting the attachment on disk"
+  },
+  "icu:MediaGallery__ContextMenu__RemoveFromDevice": {
+    "messageformat": "Remove from this device",
+    "description": "Media gallery action for removing an attachment from only the current device"
   },
   "icu:MediaQualitySelector--button": {
     "messageformat": "Select media quality",
@@ -10117,6 +10141,14 @@
   "icu:Preferences--typing-indicators": {
     "messageformat": "Typing indicators",
     "description": "Label for the typing indicators setting"
+  },
+  "icu:Preferences--discard-unknown-direct-messages": {
+    "messageformat": "Discard first messages from unknown senders",
+    "description": "Label for the device-local setting to discard first incoming direct messages from unknown senders"
+  },
+  "icu:Preferences--discard-unknown-direct-messages-description": {
+    "messageformat": "When enabled, this device discards first direct messages from people outside your contacts and existing chats before they appear as Message Requests. Turning this off allows future requests. Discarded messages can’t be recovered.",
+    "description": "Explain the consequence of opting in to discard first direct messages from unknown senders"
   },
   "icu:Preferences--messaging-help": {
     "messageformat": "Choose the default for read receipts and typing indicators. You can override these defaults in individual chats.",

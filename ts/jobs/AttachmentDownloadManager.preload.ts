@@ -37,6 +37,7 @@ import {
 import {
   wasImportedFromLocalBackup,
   canAttachmentHaveThumbnail,
+  doAttachmentsOnSameMessageMatch,
   isDownloadableFromBackupTier,
   getUndownloadedAttachmentSignature,
   isIncremental,
@@ -82,6 +83,7 @@ import { isOlderThan } from '../util/timestamp.std.ts';
 import { getMessageQueueTime as doGetMessageQueueTime } from '../util/getMessageQueueTime.std.ts';
 import { JobCancelReason } from './types.std.ts';
 import { isAbortError } from '../util/isAbortError.std.ts';
+import { matchesLocalAttachment } from '../util/localAttachmentRemoval.std.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
 import { calculateExpirationTimestamp } from '../util/expirationTimer.std.ts';
 import { cleanupAttachmentFiles } from '../util/cleanup.preload.ts';
@@ -575,6 +577,34 @@ export async function runDownloadAttachmentJob({
     return { status: 'finished' };
   }
 
+  const wasRemovedLocally = (): boolean => {
+    if (
+      job.attachmentType !== 'attachment' ||
+      !message
+        .get('locallyRemovedAttachmentIds')
+        ?.some(id => matchesLocalAttachment(id, job.attachment))
+    ) {
+      return false;
+    }
+
+    // Two separately identified attachments in one message can share a download.
+    const stillNeedsDownload = (attachments?: ReadonlyArray<AttachmentType>) =>
+      attachments?.some(item =>
+        doAttachmentsOnSameMessageMatch(item, job.attachment)
+      );
+    return (
+      !stillNeedsDownload(message.get('attachments')) &&
+      !message
+        .get('editHistory')
+        ?.some(edit => stillNeedsDownload(edit.attachments))
+    );
+  };
+
+  if (wasRemovedLocally()) {
+    await dependencies.cleanupAttachmentFiles(job.attachment);
+    return { status: 'finished' };
+  }
+
   try {
     const result = await dependencies.runDownloadAttachmentJobInner({
       job,
@@ -600,6 +630,15 @@ export async function runDownloadAttachmentJob({
       status: 'finished',
     };
   } catch (error) {
+    if (wasRemovedLocally()) {
+      await dependencies.cleanupAttachmentFiles(
+        error instanceof AttachmentNotNeededForMessageError
+          ? error.attachment
+          : job.attachment
+      );
+      return { status: 'finished' };
+    }
+
     if (
       options.abortSignal.aborted &&
       options.abortSignal.reason === JobCancelReason.UserInitiated

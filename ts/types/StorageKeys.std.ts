@@ -97,6 +97,7 @@ export type StorageAccessType = {
   readReceiptGlobalSendGeneration: number;
   chatReadReceiptPolicies: ChatPrivacyOverrides;
   chatTypingPolicies: ChatPrivacyOverrides;
+  discardUnknownDirectMessagesAfter: number | null;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
   messageTextFilters: MessageTextFilters;
@@ -508,6 +509,7 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'chatReadReceiptPolicies',
   'chatTypingPolicies',
+  'discardUnknownDirectMessagesAfter',
   'readReceiptGlobalSendGeneration',
   'messageTextFilters',
   'unreadRemindersEnabledAt',

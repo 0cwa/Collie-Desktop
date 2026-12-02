@@ -377,6 +377,18 @@ export async function handleDataMessage(
       return;
     }
 
+    if (
+      type === 'incoming' &&
+      !hasGroupV2Prop &&
+      initialMessage.flags === 0 &&
+      isDirectConversation(conversation.attributes) &&
+      (await shouldDiscardUnknownDirectMessage(conversation))
+    ) {
+      log.info(`${idLog}: Discarding first direct message from unknown sender`);
+      confirm();
+      return;
+    }
+
     // Drop incoming messages to announcement only groups where sender is not admin
     if (conversation.get('announcementsOnly')) {
       const senderServiceId = sender.getServiceId();
@@ -842,6 +854,44 @@ export async function handleDataMessage(
       throw error;
     }
   });
+}
+
+async function shouldDiscardUnknownDirectMessage(
+  conversation: ConversationModel
+): Promise<boolean> {
+  const getEnabledAt = () =>
+    itemStorage.get('discardUnknownDirectMessagesAfter');
+  const isAccepted = () => conversation.getAccepted({ ignoreEmptyConvo: true });
+
+  if (getEnabledAt() == null || isAccepted()) {
+    return false;
+  }
+
+  // An earlier message may have been accepted by this queue and handed off
+  // to the save batcher, including just before the setting was enabled.
+  await Promise.all(conversation.getSavePromises());
+
+  for (
+    let enabledAt = getEnabledAt();
+    enabledAt != null;
+    enabledAt = getEnabledAt()
+  ) {
+    if (
+      isAccepted() ||
+      // Recheck with the new cutoff only if settings changed during the read.
+      // oxlint-disable-next-line no-await-in-loop
+      (await DataReader.hasDirectConversationHistory(
+        conversation.id,
+        enabledAt
+      ))
+    ) {
+      return false;
+    }
+    if (getEnabledAt() === enabledAt) {
+      return !isAccepted();
+    }
+  }
+  return false;
 }
 
 async function handleGroupCallUpdateMessage({
