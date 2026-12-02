@@ -24,7 +24,10 @@ import {
   getUserACI,
   getUserPNI,
 } from './user.std.ts';
-import { getHasMediaBackups } from './items.dom.ts';
+import {
+  getChatReadReceiptPolicySelector,
+  getHasMediaBackups,
+} from './items.dom.ts';
 import { getBubbleColorResolver } from './chatColors.std.ts';
 import { getActiveCall, getCallSelector } from './calling.std.ts';
 import {
@@ -87,6 +90,9 @@ const getTimelineItem = (
   const getIsFavoriteSticker = getIsFavoriteStickerSelector(state);
 
   return getPropsForBubble(message, {
+    showChatReadReceipts: getChatReadReceiptPolicySelector(state)(
+      message.conversationId
+    ).show,
     conversationSelector,
     resolveSharedContact,
     ourConversationId,
