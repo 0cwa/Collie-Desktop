@@ -6,6 +6,7 @@ import fsExtra from 'fs-extra';
 import { v4 as generateUuid } from 'uuid';
 import { readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import sinon from 'sinon';
 
 import { missingCaseError } from '../util/missingCaseError.std.ts';
 import {
@@ -172,7 +173,7 @@ describe('deleteMessageAttachments', () => {
     };
   }
 
-  it('removes local attachments through edits and stale saves without deleting shared files', async () => {
+  it('removes the selected attachment through edits and stale saves without deleting a legacy sibling or shared files', async () => {
     const ourAci = generateAci();
     await itemStorage.put('uuid_id', `${ourAci}.1`);
     const conversation = await window.ConversationController.getOrCreateAndWait(
@@ -185,12 +186,18 @@ describe('deleteMessageAttachments', () => {
       path: 'shared-local-removal-image',
       localKey: testAttachmentLocalKey(),
       plaintextHash: testPlaintextHash(),
+      digest: testPlaintextHash(),
       clientUuid: generateUuid(),
       thumbnail: {
         contentType: IMAGE_JPEG,
         size: 128,
         path: 'local-removal-thumbnail',
       },
+    };
+    const sibling: AttachmentType = {
+      ...attachment,
+      clientUuid: undefined,
+      thumbnail: undefined,
     };
     const source = composeMessage();
     const message = {
@@ -200,12 +207,12 @@ describe('deleteMessageAttachments', () => {
       body: 'Original caption',
       expireTimer: DurationInSeconds.fromSeconds(600),
       expirationStartTimestamp: source.timestamp,
-      attachments: [attachment],
+      attachments: [attachment, sibling],
       editHistory: [
         {
           timestamp: source.timestamp,
           received_at: source.received_at,
-          attachments: [attachment],
+          attachments: [attachment, sibling],
         },
       ],
     };
@@ -245,8 +252,9 @@ describe('deleteMessageAttachments', () => {
       attachments: message.attachments,
       editHistory: message.editHistory,
     });
-    assert.isEmpty(model.get('attachments') ?? []);
-    assert.isEmpty(model.get('editHistory')?.[0]?.attachments ?? []);
+    assert.lengthOf(model.get('attachments') ?? [], 1);
+    assert.lengthOf(model.get('editHistory')?.[0]?.attachments ?? [], 1);
+    assert.isUndefined(model.get('attachments')?.[0]?.clientUuid);
 
     // A snapshot taken before removal can still update the caption.
     await DataWriter.saveMessage(
@@ -262,10 +270,94 @@ describe('deleteMessageAttachments', () => {
       reloaded.get('expirationStartTimestamp'),
       message.expirationStartTimestamp
     );
-    assert.isEmpty(reloaded.get('attachments') ?? []);
-    assert.isEmpty(reloaded.get('editHistory')?.[0]?.attachments ?? []);
+    assert.lengthOf(reloaded.get('attachments') ?? [], 1);
+    assert.lengthOf(reloaded.get('editHistory')?.[0]?.attachments ?? [], 1);
+    assert.isUndefined(reloaded.get('attachments')?.[0]?.clientUuid);
     assert.lengthOf(reloaded.get('locallyRemovedAttachmentIds') ?? [], 1);
     window.MessageCache.unregister(message.id);
+  });
+
+  it('cleans up a download that finishes while local removal is saving', async () => {
+    const ourAci = generateAci();
+    await itemStorage.put('uuid_id', `${ourAci}.1`);
+    const conversation = await window.ConversationController.getOrCreateAndWait(
+      generateAci(),
+      'private'
+    );
+    const attachment: AttachmentType = {
+      contentType: IMAGE_JPEG,
+      size: 128,
+      clientUuid: generateUuid(),
+      plaintextHash: testPlaintextHash(),
+    };
+    const source = composeMessage();
+    const message = {
+      ...source,
+      conversationId: conversation.id,
+      type: 'incoming' as const,
+      body: 'Caption',
+      expireTimer: DurationInSeconds.fromSeconds(600),
+      expirationStartTimestamp: source.timestamp,
+      attachments: [attachment],
+    };
+    await DataWriter.saveMessage(message, {
+      ourAci,
+      forceSave: true,
+      postSaveUpdates: () => Promise.resolve(),
+    });
+
+    const cache = window.MessageCache;
+    const saveMessage = cache.saveMessage.bind(cache);
+    const saved = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const stub = sinon.stub(cache, 'saveMessage').callsFake(async (...args) => {
+      const id = await saveMessage(...args);
+      saved.resolve();
+      await release.promise;
+      return id;
+    });
+    const attachmentId = getLocalAttachmentId(attachment);
+    strictAssert(attachmentId, 'test attachment must have an identity');
+    const removing = removeLocalAttachment({
+      conversationId: conversation.id,
+      messageId: message.id,
+      attachmentId,
+    });
+
+    try {
+      await Promise.race([removing, saved.promise]);
+      const path = 'late-local-removal-image';
+      await writeFile(path, 'attachment');
+      await addAttachmentToMessage(
+        message.id,
+        { ...attachment, path, localKey: testAttachmentLocalKey(), version: 2 },
+        'late download test',
+        { type: 'attachment' }
+      );
+      const model = await getMessageById(message.id);
+      strictAssert(model, 'message is still available');
+      await saveMessage(model);
+      assert.sameMembers(listFiles('attachment'), [path]);
+    } finally {
+      release.resolve();
+      try {
+        await removing;
+      } finally {
+        stub.restore();
+        cache.unregister(message.id);
+      }
+    }
+
+    assert.isEmpty(listFiles('attachment'));
+    const reloaded = await DataReader.getMessageById(message.id);
+    strictAssert(reloaded, 'message survived removal');
+    assert.equal(reloaded.body, message.body);
+    assert.equal(reloaded.expireTimer, message.expireTimer);
+    assert.equal(
+      reloaded.expirationStartTimestamp,
+      message.expirationStartTimestamp
+    );
+    assert.isEmpty(reloaded.attachments ?? []);
   });
 
   // Update these if more paths are added to composeMessageWithAllAttachments

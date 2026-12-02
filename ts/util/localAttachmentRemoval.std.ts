@@ -23,8 +23,8 @@ export function matchesLocalAttachment(
   left: LocalAttachmentId,
   right: LocalAttachmentId
 ): boolean {
-  if (left.clientUuid && right.clientUuid) {
-    return left.clientUuid === right.clientUuid;
+  if (left.clientUuid || right.clientUuid) {
+    return Boolean(left.clientUuid && left.clientUuid === right.clientUuid);
   }
   if (left.digest && right.digest) {
     return left.digest === right.digest;
