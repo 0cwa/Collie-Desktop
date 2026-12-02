@@ -2113,7 +2113,9 @@ export class ConversationModel {
         shouldHighlight: options.shouldHighlight,
       });
     } catch (error) {
-      setMessageLoadingState(conversationId, undefined);
+      if (generation === this.#loadAndScrollGeneration) {
+        setMessageLoadingState(conversationId, undefined);
+      }
       throw error;
     } finally {
       finish();
