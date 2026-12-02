@@ -190,6 +190,11 @@ export type PropsType = {
   toggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   updateSearchTerm: (query: string) => void;
   updateFilterByUnread: (filterByUnread: boolean) => void;
+  updateMessageSearchFilters: (filters: {
+    dateFrom?: string;
+    dateThrough?: string;
+    authorConversationId?: string;
+  }) => void;
   archiveConversations: (conversationIds: ReadonlyArray<string>) => void;
   moveConversationsToInbox: (conversationIds: ReadonlyArray<string>) => void;
 
@@ -314,6 +319,7 @@ export function LeftPane({
   updateSearchTerm,
   dismissBackupMediaDownloadBanner,
   updateFilterByUnread,
+  updateMessageSearchFilters,
   archiveConversations,
   moveConversationsToInbox,
 }: PropsType): JSX.Element {
@@ -1028,6 +1034,7 @@ export function LeftPane({
               setIsFetchingUUID,
               showInbox,
               updateFilterByUnread,
+              updateMessageSearchFilters,
             })}
           </NavSidebarSearchHeader>
         )}
