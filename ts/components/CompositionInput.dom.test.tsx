@@ -5,7 +5,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Emoji } from '../axo/emoji.std.ts';
 import { renderAxo } from '../axo/_test-helpers/render.dom.tsx';
-import type { LocalizerType, ThemeType } from '../types/Util.std.ts';
+import { ThemeType } from '../types/Util.std.ts';
+import type { LocalizerType } from '../types/Util.std.ts';
 import { CompositionInput } from './CompositionInput.dom.tsx';
 import type { Props } from './CompositionInput.dom.tsx';
 
@@ -39,7 +40,7 @@ function getProps(composerTextSize?: 14 | 16 | 22 | 28): Props {
     showRecoveryKeyPasteWarning: false,
     showViewOnceButton: false,
     sortedGroupMembers: [],
-    theme: 'light' satisfies ThemeType,
+    theme: ThemeType.light,
     isViewOnceActive: false,
   };
 }
@@ -58,9 +59,12 @@ describe('CompositionInput text size', () => {
       );
 
       const editor = page.getByRole('textbox');
-      expect(
-        getComputedStyle(page.locator('.ql-container').element()).fontSize
-      ).toBe(expected);
+      const composerContainer =
+        document.querySelector<HTMLElement>('.ql-container');
+      if (!composerContainer) {
+        throw new Error('Expected the Quill container to be rendered');
+      }
+      expect(getComputedStyle(composerContainer).fontSize).toBe(expected);
 
       await editor.click();
       await userEvent.keyboard('keyboard input');
