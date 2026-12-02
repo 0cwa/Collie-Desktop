@@ -67,7 +67,8 @@ export function JumpToDateDialog({
     isSubmittingRef.current = true;
     setIsSubmitting(true);
     setHasError(false);
-    const activeRequestId = ++requestId.current;
+    requestId.current += 1;
+    const activeRequestId = requestId.current;
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
     const timeZone = getLocalTimeZone();
@@ -110,7 +111,7 @@ export function JumpToDateDialog({
         }
       }}
     >
-      <AxoDialog.Content size="sm">
+      <AxoDialog.Content size="sm" escape="cancel-is-noop">
         <AxoDialog.Header>
           <AxoDialog.Title>{i18n('icu:JumpToDate__title')}</AxoDialog.Title>
           <AxoDialog.Close />

@@ -76,4 +76,28 @@
     flex-shrink: 0;
     margin-inline-end: 8px;
   }
+
+  &__messageFilters {
+    align-items: end;
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    input,
+    select {
+      max-width: 128px;
+    }
+  }
+}
+
+.NavSidebarSearchHeader:has(.LeftPaneSearchInput__messageFilters) {
+  flex-wrap: wrap;
 }

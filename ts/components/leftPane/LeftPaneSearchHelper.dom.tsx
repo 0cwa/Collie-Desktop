@@ -46,6 +46,10 @@ export type LeftPaneSearchPropsType = {
   isSearchingGlobally: boolean;
   searchDisabled: boolean;
   searchConversation: undefined | ConversationType;
+  dateFrom?: string;
+  dateThrough?: string;
+  authorConversationId?: string;
+  authorOptions?: Array<{ id: string; title: string }>;
 };
 
 // oxlint-disable-next-line react/prefer-function-component
@@ -66,6 +70,10 @@ export class LeftPaneSearchHelper extends LeftPaneHelper<LeftPaneSearchPropsType
   readonly #searchDisabled: boolean;
   readonly #searchConversation: undefined | ConversationType;
   readonly #filterByUnread: boolean;
+  readonly #dateFrom?: string;
+  readonly #dateThrough?: string;
+  readonly #authorConversationId?: string;
+  readonly #authorOptions: Array<{ id: string; title: string }>;
 
   constructor({
     contactResults,
@@ -78,6 +86,10 @@ export class LeftPaneSearchHelper extends LeftPaneHelper<LeftPaneSearchPropsType
     searchTerm,
     startSearchCounter,
     filterByUnread,
+    dateFrom,
+    dateThrough,
+    authorConversationId,
+    authorOptions = [],
   }: Readonly<LeftPaneSearchPropsType>) {
     super();
 
@@ -91,6 +103,10 @@ export class LeftPaneSearchHelper extends LeftPaneHelper<LeftPaneSearchPropsType
     this.#searchTerm = searchTerm;
     this.#startSearchCounter = startSearchCounter;
     this.#filterByUnread = filterByUnread;
+    this.#dateFrom = dateFrom;
+    this.#dateThrough = dateThrough;
+    this.#authorConversationId = authorConversationId;
+    this.#authorOptions = authorOptions;
   }
 
   override getSearchInput({
@@ -102,6 +118,7 @@ export class LeftPaneSearchHelper extends LeftPaneHelper<LeftPaneSearchPropsType
     showConversation,
     updateSearchTerm,
     updateFilterByUnread,
+    updateMessageSearchFilters,
   }: Readonly<{
     clearConversationSearch: () => unknown;
     clearSearchQuery: () => unknown;
@@ -111,6 +128,11 @@ export class LeftPaneSearchHelper extends LeftPaneHelper<LeftPaneSearchPropsType
     showConversation: ShowConversationType;
     updateSearchTerm: (searchTerm: string) => unknown;
     updateFilterByUnread: (filterByUnread: boolean) => void;
+    updateMessageSearchFilters?: (filters: {
+      dateFrom?: string;
+      dateThrough?: string;
+      authorConversationId?: string;
+    }) => void;
   }>): ReactNode {
     return (
       <LeftPaneSearchInput
@@ -130,6 +152,12 @@ export class LeftPaneSearchHelper extends LeftPaneHelper<LeftPaneSearchPropsType
         filterButtonEnabled={!this.#searchConversation}
         filterPressed={this.#filterByUnread}
         onFilterClick={updateFilterByUnread}
+        dateFrom={this.#dateFrom}
+        dateThrough={this.#dateThrough}
+        authorConversationId={this.#authorConversationId}
+        authorOptions={this.#authorOptions}
+        updateMessageSearchFilters={updateMessageSearchFilters}
+        messageFiltersEnabled
       />
     );
   }

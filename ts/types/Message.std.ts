@@ -115,6 +115,7 @@ const messageAttributesEraseBehavior: Record<
   storyReplyContext: 'erase',
   supportedVersionAtReceive: 'erase',
   titleTransition: 'erase',
+  verifiedSourceDevice: 'erase',
   verified: 'erase',
   verifiedChanged: 'erase',
 

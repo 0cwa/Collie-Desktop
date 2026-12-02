@@ -3,6 +3,7 @@
 
 import { ipcRenderer } from 'electron';
 
+import type { AppearancePalette } from './appearancePalette.std.ts';
 import { strictAssert } from './assert.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import type { IPCEventsValuesType } from './createIPCEvents.preload.ts';
@@ -27,6 +28,7 @@ export type EphemeralSettings = {
   systemTraySetting: SystemTraySetting;
   themeSetting: ThemeType;
   pureBlack: boolean;
+  appearancePalette: AppearancePalette;
 };
 
 export type SettingsValuesType = IPCEventsValuesType & EphemeralSettings;

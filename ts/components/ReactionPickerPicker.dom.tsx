@@ -21,10 +21,10 @@ export const ReactionPickerPickerEmojiButton = forwardRef<
     emoji: Emoji.Variant;
     isSelected: boolean;
     onClick: () => unknown;
-    title?: string;
+    label?: string;
   }
 >(function ReactionPickerPickerEmojiButtonInner(
-  { emoji, onClick, isSelected, title, ...rest },
+  { emoji, onClick, isSelected, label, ...rest },
   ref
 ) {
   if (!Emoji.isEmoji(emoji)) {
@@ -38,6 +38,7 @@ export const ReactionPickerPickerEmojiButton = forwardRef<
     <button
       ref={ref}
       type="button"
+      aria-label={label ?? emoji}
       className={classNames(
         'module-ReactionPickerPicker__button',
         'module-ReactionPickerPicker__button--emoji',
@@ -46,12 +47,7 @@ export const ReactionPickerPickerEmojiButton = forwardRef<
       onClick={onClick}
       {...rest}
     >
-      <FunStaticEmoji
-        role="img"
-        aria-label={title ?? ''}
-        size={48}
-        emoji={emoji}
-      />
+      <FunStaticEmoji role="presentation" size={48} emoji={emoji} />
     </button>
   );
 });

@@ -54,6 +54,20 @@ import type {
 
 const { debounce, omit, reject } = lodash;
 
+export function getLocalDateFilterTimestamp(
+  value: string | undefined,
+  inclusiveEnd: boolean
+): number | undefined {
+  if (!value) return undefined;
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!parts) return undefined;
+  return new Date(
+    Number(parts[1]),
+    Number(parts[2]) - 1,
+    Number(parts[3]) + (inclusiveEnd ? 1 : 0)
+  ).getTime();
+}
+
 const log = createLogger('search');
 
 const { searchMessages: dataSearchMessages } = DataReader;
@@ -72,12 +86,16 @@ export type MessageSearchResultLookupType = ReadonlyDeep<{
 
 export type SearchStateType = ReadonlyDeep<{
   startSearchCounter: number;
+  messageSearchRequestCounter: number;
   searchConversationId?: string;
   globalSearch?: boolean;
   contactIds: Array<string>;
   conversationIds: Array<string>;
   query: string;
   filterByUnread: boolean;
+  dateFrom?: string;
+  dateThrough?: string;
+  authorConversationId?: string;
   messageIds: Array<string>;
   // We do store message data to pass through the selector
   messageLookup: MessageSearchResultLookupType;
@@ -94,6 +112,7 @@ type SearchMessagesResultsFulfilledActionType = ReadonlyDeep<{
   payload: {
     messages: Array<MessageSearchResultType>;
     query: string;
+    messageSearchRequestCounter: number;
   };
 }>;
 type SearchDiscussionsResultsFulfilledActionType = ReadonlyDeep<{
@@ -139,6 +158,14 @@ type UpdateFilterByUnreadActionType = ReadonlyDeep<{
   type: 'FILTER_BY_UNREAD_UPDATE';
   payload: { enabled: boolean };
 }>;
+type UpdateMessageSearchFiltersActionType = ReadonlyDeep<{
+  type: 'SEARCH_MESSAGE_FILTERS_UPDATE';
+  payload: {
+    dateFrom?: string;
+    dateThrough?: string;
+    authorConversationId?: string;
+  };
+}>;
 
 type RefreshSearchActionType = ReadonlyDeep<{
   type: 'SEARCH_REFRESH';
@@ -169,6 +196,7 @@ export type SearchActionType = ReadonlyDeep<
   | ShowArchivedConversationsActionType
   | ConversationUnloadedActionType
   | UpdateFilterByUnreadActionType
+  | UpdateMessageSearchFiltersActionType
   | RefreshSearchActionType
   | MaybeRemoveReadConversationsActionType
 >;
@@ -184,6 +212,7 @@ export const actions = {
   searchInConversation,
   updateSearchTerm,
   updateFilterByUnread,
+  updateMessageSearchFilters,
   refreshSearch,
   maybeRemoveReadConversations,
   updateSearchResultsOnConversationUpdate,
@@ -193,10 +222,19 @@ export const useSearchActions = (): BoundActionCreatorsMapObject<
   typeof actions
 > => useBoundActions(actions);
 
-function startSearch(): StartSearchActionType {
-  return {
-    type: 'SEARCH_START',
-    payload: null,
+function startSearch(): SyncStateThunk<StartSearchActionType> {
+  return (dispatch, getState) => {
+    const wasSearchingInConversation =
+      getState().search.searchConversationId != null;
+
+    dispatch({
+      type: 'SEARCH_START',
+      payload: null,
+    });
+
+    if (wasSearchingInConversation) {
+      doSearch({ dispatch, state: getState() });
+    }
   };
 }
 function clearSearchQuery(): AsyncStateThunk<ClearSearchQueryActionType> {
@@ -261,7 +299,7 @@ function refreshSearch(): SyncStateThunk<RefreshSearchActionType> {
 
     doSearch({
       dispatch,
-      state,
+      state: getState(),
     });
   };
 }
@@ -369,6 +407,17 @@ function updateFilterByUnread(
   };
 }
 
+function updateMessageSearchFilters(filters: {
+  dateFrom?: string;
+  dateThrough?: string;
+  authorConversationId?: string;
+}): SyncStateThunk<UpdateMessageSearchFiltersActionType> {
+  return (dispatch, getState) => {
+    dispatch({ type: 'SEARCH_MESSAGE_FILTERS_UPDATE', payload: filters });
+    doSearch({ dispatch, state: getState() });
+  };
+}
+
 function updateSearchTerm(
   query: string
 ): SyncStateThunk<UpdateSearchTermActionType> {
@@ -402,6 +451,9 @@ const doSearch = debounce(
 
     const query = getQuery(state);
     const filterByUnread = getFilterByUnread(state);
+    const { dateFrom, dateThrough, authorConversationId } = state.search;
+    const messageSearchRequestCounter =
+      state.search.messageSearchRequestCounter;
     const i18n = getIntl(state);
     const allConversations = getAllConversations(state);
     const regionCode = getRegionCode(state);
@@ -434,6 +486,11 @@ const doSearch = debounce(
         searchConversationId,
         contactServiceIdsMatchingQuery,
         filterByUnread,
+        dateFrom,
+        dateThrough,
+        authorConversationId,
+        allConversations,
+        ourConversationId,
       });
 
       dispatch({
@@ -441,6 +498,7 @@ const doSearch = debounce(
         payload: {
           messages,
           query,
+          messageSearchRequestCounter,
         },
       });
     })();
@@ -496,16 +554,37 @@ async function queryMessages({
   searchConversationId,
   contactServiceIdsMatchingQuery,
   filterByUnread,
+  dateFrom,
+  dateThrough,
+  authorConversationId,
+  allConversations,
+  ourConversationId,
 }: {
   query: string;
   searchConversationId?: string;
   contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
   filterByUnread: boolean;
+  dateFrom?: string;
+  dateThrough?: string;
+  authorConversationId?: string;
+  allConversations: Array<ConversationType>;
+  ourConversationId: string;
 }): Promise<Array<ClientSearchResultMessageType>> {
   try {
     if (query.trim().length === 0) {
       return [];
     }
+
+    const author = authorConversationId
+      ? allConversations.find(({ id }) => id === authorConversationId)
+      : undefined;
+    const authorArgs = {
+      receivedAtStart: getLocalDateFilterTimestamp(dateFrom, false),
+      receivedAtEnd: getLocalDateFilterTimestamp(dateThrough, true),
+      authorIsSelf: authorConversationId === ourConversationId,
+      authorServiceId: author?.serviceId,
+      authorPhone: author?.e164,
+    };
 
     if (searchConversationId) {
       return await dataSearchMessages({
@@ -513,6 +592,7 @@ async function queryMessages({
         conversationId: searchConversationId,
         contactServiceIdsMatchingQuery,
         filterByUnread: false,
+        ...authorArgs,
       });
     }
 
@@ -520,6 +600,7 @@ async function queryMessages({
       query,
       contactServiceIdsMatchingQuery,
       filterByUnread,
+      ...authorArgs,
     });
   } catch (e) {
     return [];
@@ -627,6 +708,7 @@ async function queryConversationsAndContacts(
 export function getEmptyState(): SearchStateType {
   return {
     startSearchCounter: 0,
+    messageSearchRequestCounter: 0,
     query: '',
     filterByUnread: false,
     messageIds: [],
@@ -640,9 +722,16 @@ export function getEmptyState(): SearchStateType {
 
 function handleSearchUpdate(
   state: SearchStateType,
-  params: { query?: string; filterByUnread?: boolean }
+  params: {
+    query?: string;
+    filterByUnread?: boolean;
+    dateFrom?: string;
+    dateThrough?: string;
+    authorConversationId?: string;
+  }
 ): SearchStateType {
-  const { query, filterByUnread } = params;
+  const { query, filterByUnread, dateFrom, dateThrough, authorConversationId } =
+    params;
 
   // Determine the new state values, falling back to existing state if not provided
   const newQuery = query ?? state.query;
@@ -654,8 +743,12 @@ function handleSearchUpdate(
   if (isValidSearch) {
     return {
       ...state,
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
       query: newQuery,
       filterByUnread: newFilterByUnread,
+      dateFrom: dateFrom ?? state.dateFrom,
+      dateThrough: dateThrough ?? state.dateThrough,
+      authorConversationId: authorConversationId ?? state.authorConversationId,
       messagesLoading: true,
       messageIds: [],
       messageLookup: {},
@@ -668,6 +761,7 @@ function handleSearchUpdate(
   return {
     ...getEmptyState(),
     startSearchCounter: state.startSearchCounter,
+    messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
     searchConversationId: state.searchConversationId,
     globalSearch: state.globalSearch,
   };
@@ -709,18 +803,37 @@ export function reducer(
       filterByUnread: action.payload.enabled,
     });
   }
+  if (action.type === 'SEARCH_MESSAGE_FILTERS_UPDATE') {
+    return handleSearchUpdate(state, action.payload);
+  }
+  if (action.type === 'SEARCH_REFRESH') {
+    return {
+      ...state,
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
+      messagesLoading: true,
+    };
+  }
 
   if (action.type === 'SHOW_ARCHIVED_CONVERSATIONS') {
     log.info('show archived conversations, clearing message lookup');
-    return getEmptyState();
+    return {
+      ...getEmptyState(),
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
+    };
   }
 
   if (action.type === 'SEARCH_START') {
+    const isChangingScope = state.searchConversationId != null;
     return {
       ...state,
       searchConversationId: undefined,
       globalSearch: true,
       startSearchCounter: state.startSearchCounter + 1,
+      messageSearchRequestCounter:
+        state.messageSearchRequestCounter + (isChangingScope ? 1 : 0),
+      messagesLoading: isChangingScope
+        ? Boolean(state.query.trim())
+        : state.messagesLoading,
     };
   }
 
@@ -756,6 +869,7 @@ export function reducer(
       ...getEmptyState(),
       searchConversationId,
       startSearchCounter: state.startSearchCounter + 1,
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
     };
   }
   if (action.type === 'CLEAR_CONVERSATION_SEARCH') {
@@ -766,6 +880,7 @@ export function reducer(
     return {
       ...getEmptyState(),
       searchConversationId,
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
     };
   }
 
@@ -773,6 +888,7 @@ export function reducer(
     return {
       ...state,
       startSearchCounter: state.startSearchCounter + 1,
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
       searchConversationId: undefined,
       globalSearch: true,
     };
@@ -780,11 +896,15 @@ export function reducer(
 
   if (action.type === 'SEARCH_MESSAGES_RESULTS_FULFILLED') {
     const { payload } = action;
-    const { messages, query } = payload;
+    const { messages, query, messageSearchRequestCounter } = payload;
 
     // Reject if the associated query is not the most recent user-provided query
     if (state.query !== query) {
       log.info('query mismatch, ignoring message results');
+      return state;
+    }
+    if (state.messageSearchRequestCounter !== messageSearchRequestCounter) {
+      log.info('message filter mismatch, ignoring message results');
       return state;
     }
 
@@ -820,7 +940,10 @@ export function reducer(
   }
 
   if (action.type === 'CONVERSATIONS_REMOVE_ALL') {
-    return getEmptyState();
+    return {
+      ...getEmptyState(),
+      messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
+    };
   }
 
   if (action.type === TARGETED_CONVERSATION_CHANGED) {
@@ -830,7 +953,10 @@ export function reducer(
 
     if (searchConversationId && searchConversationId !== conversationId) {
       log.info('targeted conversation changed, clearing message lookup');
-      return getEmptyState();
+      return {
+        ...getEmptyState(),
+        messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
+      };
     }
 
     return {
@@ -846,7 +972,10 @@ export function reducer(
 
     if (searchConversationId && searchConversationId === conversationId) {
       log.info('searched conversation unloaded, clearing message lookup');
-      return getEmptyState();
+      return {
+        ...getEmptyState(),
+        messageSearchRequestCounter: state.messageSearchRequestCounter + 1,
+      };
     }
 
     return state;

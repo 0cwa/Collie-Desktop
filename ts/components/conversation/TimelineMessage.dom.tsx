@@ -56,6 +56,8 @@ export type PropsData = {
   canReply: boolean;
   canReplyPrivately: boolean;
   canPinMessage: boolean;
+  isErased?: boolean;
+  isStory?: boolean;
   selectedReaction?: Emoji.Variant;
   stickerRef: StickerReferenceType | undefined;
   isFavoriteSticker: boolean;
@@ -64,6 +66,9 @@ export type PropsData = {
 } & Omit<MessagePropsData, 'renderingContext' | 'menu'>;
 
 export type PropsActions = {
+  canStarMessage: boolean;
+  isStarred: boolean;
+  onToggleStarred: () => void;
   onPinnedMessageRemove: (messageId: string) => void;
   pushPanelForConversation: PushPanelForConversationActionType;
   toggleDeleteMessagesModal: (props: DeleteMessagesPropsType) => void;
@@ -126,6 +131,9 @@ export function TimelineMessage(props: Props): JSX.Element {
     canRetry,
     canRetryDeleteForEveryone,
     canPinMessage,
+    canStarMessage,
+    isStarred,
+    onToggleStarred,
     containerElementRef,
     containerWidthBreakpoint,
     conversationId,
@@ -375,6 +383,11 @@ export function TimelineMessage(props: Props): JSX.Element {
             canPinMessage && !isPinned ? handleOpenPinMessageDialog : null
           }
           onUnpinMessage={canPinMessage && isPinned ? handleUnpinMessage : null}
+          onStarMessage={canStarMessage && !isStarred ? onToggleStarred : null}
+          onUnstarMessage={canStarMessage && isStarred ? onToggleStarred : null}
+          onViewStarredMessages={() =>
+            pushPanelForConversation({ type: PanelType.StarredMessages })
+          }
           onMoreInfo={() =>
             pushPanelForConversation({
               type: PanelType.MessageDetails,
@@ -392,6 +405,9 @@ export function TimelineMessage(props: Props): JSX.Element {
       canEditMessage,
       canForward,
       canPinMessage,
+      canStarMessage,
+      isStarred,
+      onToggleStarred,
       canReplyPrivately,
       canRetry,
       canSelect,

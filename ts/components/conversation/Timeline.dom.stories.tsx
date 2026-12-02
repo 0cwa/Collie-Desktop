@@ -367,6 +367,9 @@ const renderItem = ({
     getSharedGroupNames={() => []}
     id=""
     isTargeted={false}
+    canStarMessage={false}
+    isStarred={false}
+    onToggleStarred={action('onToggleStarred')}
     isBlocked={false}
     isGroup={false}
     isSelectMode={false}
@@ -465,6 +468,9 @@ const useProps = (overrideProps: Partial<PropsType> = {}): PropsType => ({
   theme: useContext(StorybookThemeContext),
 
   getTimestampForMessage: Date.now,
+  getSentAtForMessage: () => undefined,
+  historyScrubberMetrics: undefined,
+  seekHistoryToSentAt: action('seekHistoryToSentAt'),
   haveNewest: overrideProps.haveNewest ?? false,
   haveOldest: overrideProps.haveOldest ?? false,
   isBlocked: false,

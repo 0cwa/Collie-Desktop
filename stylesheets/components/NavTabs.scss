@@ -69,9 +69,14 @@ $NavTabs__ProfileAvatar__size: 28px;
   .NavTabs__Item:focus-visible & {
     @include mixins.axo-focus-ring;
   }
-  .NavTabs__Item:active &,
-  .NavTabs__Item[aria-selected='true'] & {
+  .NavTabs__Item:active & {
     background: var(--axo-color-fill-primary-pressed);
+  }
+  .NavTabs__Item[aria-selected='true'] & {
+    background: var(
+      --appearance-selection,
+      var(--axo-color-fill-primary-pressed)
+    );
   }
 
   .NavTabs__Toggle & {
@@ -127,10 +132,20 @@ $NavTabs__ProfileAvatar__size: 28px;
   display: block;
   width: $NavTabs__ItemIcon__size;
   height: $NavTabs__ItemIcon__size;
+
+  .NavTabs__Item[aria-selected='true'] & {
+    --nav-tabs-icon-color: var(
+      --appearance-selection-text,
+      var(--axo-color-label-primary)
+    );
+  }
 }
 
 @mixin NavTabs__Icon($icon) {
-  @include mixins.color-svg($icon, var(--axo-color-label-primary));
+  @include mixins.color-svg(
+    $icon,
+    var(--nav-tabs-icon-color, var(--axo-color-label-primary))
+  );
 }
 
 .NavTabs__ItemIcon--Menu {

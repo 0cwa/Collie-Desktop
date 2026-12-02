@@ -28,6 +28,9 @@ type MessageContextMenuProps = Readonly<{
   onUnfavoriteSticker: (() => void) | null;
   onPinMessage: (() => void) | null;
   onUnpinMessage: (() => void) | null;
+  onStarMessage?: (() => void) | null;
+  onUnstarMessage?: (() => void) | null;
+  onViewStarredMessages?: (() => void) | null;
   onMoreInfo: (() => void) | null;
   onSelect: (() => void) | null;
   children: ReactNode;
@@ -57,6 +60,9 @@ export function MessageContextMenu({
   onDeleteMessage,
   onPinMessage,
   onUnpinMessage,
+  onStarMessage,
+  onUnstarMessage,
+  onViewStarredMessages,
   children,
 }: MessageContextMenuProps): JSX.Element {
   const shouldReturnFocusToTrigger = useRef(true);
@@ -170,6 +176,21 @@ export function MessageContextMenu({
         {onUnpinMessage && (
           <AxoMenuBuilder.Item symbol="pin-slash" onSelect={onUnpinMessage}>
             {i18n('icu:MessageContextMenu__UnpinMessage')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onStarMessage && (
+          <AxoMenuBuilder.Item symbol="star" onSelect={onStarMessage}>
+            {i18n('icu:MessageContextMenu__StarMessage')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onUnstarMessage && (
+          <AxoMenuBuilder.Item symbol="star-slash" onSelect={onUnstarMessage}>
+            {i18n('icu:MessageContextMenu__UnstarMessage')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onViewStarredMessages && (
+          <AxoMenuBuilder.Item symbol="star" onSelect={onViewStarredMessages}>
+            {i18n('icu:MessageContextMenu__ViewStarredMessages')}
           </AxoMenuBuilder.Item>
         )}
         {onMoreInfo && (

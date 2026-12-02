@@ -44,6 +44,20 @@
     padding-inline: 24px;
   }
 
+  &__phone-number-toggle {
+    @include mixins.button-reset;
+    & {
+      position: relative;
+      z-index: 2;
+      color: var(--axo-color-label-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
+    }
+  }
+
   legend {
     font-weight: 600;
   }
@@ -110,6 +124,9 @@
     }
     &__number {
       @include mixins.font-body-small;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       margin-top: 2px;
       overflow-x: hidden;
       white-space: nowrap;

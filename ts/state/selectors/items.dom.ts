@@ -10,6 +10,7 @@ import type {
   BlockedGroup,
   BlockedNumber,
   BlockedServiceId,
+  ComposerTextSizeType,
   UnreadCountBadgeType,
 } from '../../types/StorageKeys.std.ts';
 import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
@@ -209,6 +210,19 @@ export const getUnreadCountBadgeType = createSelector(
 export const getTextFormattingEnabled = createSelector(
   getItems,
   (state: ItemsStateType): boolean => state.textFormatting ?? true
+);
+
+export const getComposerTextSize = createSelector(
+  getItems,
+  (state: ItemsStateType): ComposerTextSizeType => {
+    const composerTextSize = state.composerTextSize;
+    return composerTextSize === 14 ||
+      composerTextSize === 16 ||
+      composerTextSize === 22 ||
+      composerTextSize === 28
+      ? composerTextSize
+      : STORAGE_KEY_DEFAULTS.composerTextSize;
+  }
 );
 
 export const getNavTabsCollapsed = createSelector(

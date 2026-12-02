@@ -51,6 +51,11 @@ export abstract class LeftPaneHelper<T> {
       showConversation: ShowConversationType;
       showInbox: () => void;
       updateFilterByUnread: (filterByUnread: boolean) => void;
+      updateMessageSearchFilters?: (filters: {
+        dateFrom?: string;
+        dateThrough?: string;
+        authorConversationId?: string;
+      }) => void;
     }> &
       LookupConversationWithoutServiceIdActionsType
   ): null | ReactNode {

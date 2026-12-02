@@ -85,6 +85,7 @@ const commonProps: PropsType = {
   onConversationReportSpam: action('onConversationReportSpam'),
   onConversationUnarchive: action('onConversationUnarchive'),
   onConversationUnpin: action('onConversationUnpin'),
+  onJumpToDate: () => Promise.resolve(false),
   onOutgoingAudioCall: action('onOutgoingAudioCall'),
   onOutgoingVideoCall: action('onOutgoingVideoCall'),
   onSearchInConversation: action('onSearchInConversation'),

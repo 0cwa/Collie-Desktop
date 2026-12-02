@@ -47,10 +47,15 @@ describe('message text filters', function (this: Mocha.Suite) {
 
   let bootstrap: Bootstrap;
   let app: App | undefined;
+  let contacts: readonly [PrimaryDevice, PrimaryDevice];
 
   beforeEach(async () => {
     bootstrap = new Bootstrap({ contactCount: 2 });
     await bootstrap.init();
+    const [alice, bob] = bootstrap.contacts;
+    strictAssert(alice, 'Expected the first mock contact');
+    strictAssert(bob, 'Expected the second mock contact');
+    contacts = [alice, bob];
     app = await bootstrap.link();
   });
 
@@ -78,8 +83,7 @@ describe('message text filters', function (this: Mocha.Suite) {
 
   it('applies both rule scopes and restores the original message when revealed', async () => {
     strictAssert(app, 'Expected a linked synthetic app');
-    const [alice, bob] = bootstrap.contacts;
-    strictAssert(alice && bob, 'Expected two mock contacts');
+    const [alice, bob] = contacts;
     const window = await app.getWindow();
 
     await seedChat(alice);

@@ -397,6 +397,7 @@ const useProps = (overrideProps: OverridePropsType = {}): PropsType => {
     ),
     toggleNavTabsCollapse: action('toggleNavTabsCollapse'),
     updateFilterByUnread: action('updateFilterByUnread'),
+    updateMessageSearchFilters: action('updateMessageSearchFilters'),
     updateSearchTerm: action('updateSearchTerm'),
 
     ...overrideProps,

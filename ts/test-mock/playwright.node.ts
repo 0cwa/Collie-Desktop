@@ -316,6 +316,10 @@ export class App extends EventEmitter {
     return this.#app.firstWindow();
   }
 
+  public async getUserDataPath(): Promise<string> {
+    return this.#app.evaluate(({ app }) => app.getPath('userData'));
+  }
+
   public async waitForWindow(): Promise<Page> {
     return this.#app.waitForEvent('window');
   }

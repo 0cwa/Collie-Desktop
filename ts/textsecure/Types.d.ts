@@ -102,6 +102,8 @@ export type ProcessedEnvelope = Readonly<{
   source: string | undefined;
   sourceServiceId: ServiceIdString | undefined;
   sourceDevice: number | undefined;
+  reportedSourceDevice?: number;
+  verifiedSourceDevice?: number;
   destinationServiceId: ServiceIdString;
   updatedPni: PniString | undefined;
   timestamp: SentTimestampMs;

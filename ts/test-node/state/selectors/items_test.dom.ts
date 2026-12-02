@@ -4,6 +4,7 @@
 import { assert } from 'chai';
 import {
   getAreWeASubscriber,
+  getComposerTextSize,
   getEmojiSkinToneDefault,
   getPinnedConversationIds,
   getPreferredLeftPaneWidth,
@@ -12,6 +13,7 @@ import {
 import type { StateType } from '../../../state/reducer.preload.ts';
 import type { ItemsStateType } from '../../../state/ducks/items.preload.ts';
 import { Emoji } from '../../../axo/emoji.std.ts';
+import type { ComposerTextSizeType } from '../../../types/StorageKeys.std.ts';
 
 describe('both/state/selectors/items', () => {
   // Note: we would like to use the full reducer here, to get a real empty state object
@@ -44,6 +46,30 @@ describe('both/state/selectors/items', () => {
         const state = getRootState({ emojiSkinToneDefault: skinTone });
         assert.strictEqual(getEmojiSkinToneDefault(state), skinTone);
       });
+    });
+  });
+
+  describe('#getComposerTextSize', () => {
+    it('uses the default size when there is no saved value', () => {
+      assert.strictEqual(getComposerTextSize(getRootState({})), 14);
+    });
+
+    it('returns a supported saved size', () => {
+      assert.strictEqual(
+        getComposerTextSize(getRootState({ composerTextSize: 22 })),
+        22
+      );
+    });
+
+    it('falls back to the default for an unsupported saved size', () => {
+      assert.strictEqual(
+        getComposerTextSize(
+          getRootState({
+            composerTextSize: 30 as unknown as ComposerTextSizeType,
+          })
+        ),
+        14
+      );
     });
   });
 

@@ -9,3 +9,4 @@ installEphemeralSetting('spellCheck');
 installEphemeralSetting('systemTraySetting');
 installEphemeralSetting('themeSetting');
 installEphemeralSetting('pureBlack');
+installEphemeralSetting('appearancePalette');

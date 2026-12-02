@@ -233,6 +233,7 @@ export type MessageAttributesType = {
   requiredProtocolVersion?: number;
   sms?: boolean;
   sourceDevice?: number;
+  verifiedSourceDevice?: number;
   storyDistributionListId?: StoryDistributionIdString;
   storyId?: string;
   storyReplyContext?: StoryReplyContextType;

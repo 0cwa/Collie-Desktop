@@ -76,6 +76,7 @@ import type {
   PinnedMessagePreloadData,
 } from '../types/PinnedMessage.std.ts';
 import type { AppendPinnedMessageResult } from './server/pinnedMessages.std.ts';
+import type { StarredMessagePreloadData } from './server/starredMessages.std.ts';
 import type {
   RemoteMegaphoneId,
   RemoteMegaphoneType,
@@ -483,6 +484,8 @@ export type UnprocessedType = {
   source: string | undefined;
   sourceServiceId: ServiceIdString | undefined;
   sourceDevice: number | undefined;
+  // The explicitly supplied ID before decryption, or the verified ID after it.
+  sourceDeviceProvenance?: number | null;
   destinationServiceId: ServiceIdString;
   updatedPni: PniString | undefined;
   serverGuid: string;
@@ -1184,6 +1187,10 @@ type ReadableInterface = {
     conversationId: string
   ) => ReadonlyArray<PinnedMessagePreloadData>;
   getNextExpiringPinnedMessageAcrossConversations: () => PinnedMessage | null;
+  getStarredMessages: (
+    conversationId?: string
+  ) => ReadonlyArray<StarredMessagePreloadData>;
+  isMessageStarred: (messageId: string) => boolean;
 
   getMessagesNeedingUpgrade: (
     limit: number,
@@ -1248,6 +1255,10 @@ type WritableInterface = {
 
   removeAllItems: () => number;
   removeItemById: (id: ItemKeyType | Array<ItemKeyType>) => number;
+  setReadReceiptSettingAndGeneration: (
+    enabled: boolean,
+    generation: number
+  ) => void;
 
   createOrUpdateSenderKey: (key: SenderKeyType) => void;
   removeAllSenderKeys: () => void;
@@ -1620,6 +1631,7 @@ type WritableInterface = {
   deleteAllExpiredPinnedMessagesBefore: (
     beforeTimestamp: number
   ) => ReadonlyArray<PinnedMessage>;
+  setMessageStarred: (messageId: string, starred: boolean) => boolean;
 
   getAndProtectExistingAttachmentPath: ({
     plaintextHash,
@@ -1674,12 +1686,22 @@ export type ServerReadableDirectInterface = ReadableInterface & {
     options,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   }: {
     query: string;
     conversationId?: string;
     options?: { limit?: number };
     contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
     filterByUnread: boolean;
+    receivedAtStart?: number;
+    receivedAtEnd?: number;
+    authorServiceId?: ServiceIdString;
+    authorPhone?: string;
+    authorIsSelf?: boolean;
   }) => Array<ServerSearchResultMessageType>;
 
   getRecentStoryReplies: (
@@ -1809,12 +1831,22 @@ export type ClientOnlyReadableInterface = ClientInterfaceWrap<{
     options,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   }: {
     query: string;
     conversationId?: string;
     options?: { limit?: number };
     contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
     filterByUnread: boolean;
+    receivedAtStart?: number;
+    receivedAtEnd?: number;
+    authorServiceId?: ServiceIdString;
+    authorPhone?: string;
+    authorIsSelf?: boolean;
   }) => Array<ClientSearchResultMessageType>;
 
   getRecentStoryReplies: (

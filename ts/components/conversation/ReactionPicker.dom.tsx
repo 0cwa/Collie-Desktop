@@ -101,6 +101,12 @@ export const ReactionPicker = forwardRef<HTMLDivElement, Props>(
             <ReactionPickerPickerEmojiButton
               emoji={emoji}
               isSelected={isSelected}
+              label={i18n(
+                isSelected
+                  ? 'icu:Reactions--remove-emoji'
+                  : 'icu:Reactions--react-with',
+                { emoji }
+              )}
               // The index is the only thing that uniquely identifies the emoji, because
               //   there can be duplicates in the list.
               // oxlint-disable-next-line react/no-array-index-key
@@ -119,7 +125,7 @@ export const ReactionPicker = forwardRef<HTMLDivElement, Props>(
               onPick(selected);
             }}
             isSelected
-            title={i18n('icu:Reactions--remove')}
+            label={i18n('icu:Reactions--remove-emoji', { emoji: selected })}
           />
         ) : (
           <FunEmojiPicker
@@ -133,7 +139,7 @@ export const ReactionPicker = forwardRef<HTMLDivElement, Props>(
           >
             <button
               type="button"
-              aria-label={i18n('icu:Reactions--more')}
+              aria-label={i18n('icu:Reactions--more-reactions')}
               className="module-ReactionPickerPicker__button module-ReactionPickerPicker__button--more"
             />
           </FunEmojiPicker>

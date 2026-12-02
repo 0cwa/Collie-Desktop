@@ -30,6 +30,7 @@ import { getMessageIdForLogging } from '../util/idForLogging.preload.ts';
 import { incrementMessageCounter } from '../util/incrementMessageCounter.preload.ts';
 import { generateSnippetAroundMention } from '../util/search.std.ts';
 import { drop } from '../util/drop.std.ts';
+import { notifyStarredMessagesChanged } from '../services/starredMessagesEvents.std.ts';
 
 import type { ObjectMappingSpecType } from '../util/mapObjectWithSpec.std.ts';
 import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
@@ -623,12 +624,22 @@ async function searchMessages({
   contactServiceIdsMatchingQuery,
   conversationId,
   filterByUnread,
+  receivedAtStart,
+  receivedAtEnd,
+  authorServiceId,
+  authorPhone,
+  authorIsSelf,
 }: {
   query: string;
   options?: { limit?: number };
   contactServiceIdsMatchingQuery?: Array<ServiceIdString>;
   conversationId?: string;
   filterByUnread: boolean;
+  receivedAtStart?: number;
+  receivedAtEnd?: number;
+  authorServiceId?: ServiceIdString;
+  authorPhone?: string;
+  authorIsSelf?: boolean;
 }): Promise<Array<ClientSearchResultMessageType>> {
   const messages = await readableChannel.searchMessages({
     query,
@@ -636,12 +647,36 @@ async function searchMessages({
     options,
     contactServiceIdsMatchingQuery,
     filterByUnread,
+    receivedAtStart,
+    receivedAtEnd,
+    authorServiceId,
+    authorPhone,
+    authorIsSelf,
   });
 
   return handleSearchMessageJSON(messages);
 }
 
 // Message
+
+function hideIneligibleStars(
+  messages: ReadonlyArray<ReadonlyDeep<MessageType>>,
+  failedIndices: ReadonlySet<number> = new Set()
+): void {
+  const removedIds = messages
+    .filter(
+      (message, index) =>
+        !failedIndices.has(index) &&
+        (message.isErased ||
+          message.deletedForEveryone ||
+          message.isViewOnce ||
+          (message.type !== 'incoming' && message.type !== 'outgoing'))
+    )
+    .map(message => message.id);
+  if (removedIds.length > 0) {
+    notifyStarredMessagesChanged(removedIds);
+  }
+}
 
 async function saveMessage(
   data: ReadonlyDeep<MessageType>,
@@ -662,6 +697,7 @@ async function saveMessage(
     jobToInsert: jobToInsert && formatJobForInsert(jobToInsert),
     ourAci,
   });
+  hideIneligibleStars([data]);
 
   softAssert(
     // Older messages still have `UUIDv4` so don't log errors when encountering
@@ -693,6 +729,7 @@ async function saveMessages(
     arrayOfMessages.map(message => _cleanMessageData(message)),
     { forceSave, ourAci, _testOnlyAvoidNormalizingAttachments }
   );
+  hideIneligibleStars(arrayOfMessages);
 
   drop(postSaveUpdates?.());
 
@@ -715,6 +752,7 @@ async function saveMessagesIndividually(
     arrayOfMessages,
     { forceSave, ourAci }
   );
+  hideIneligibleStars(arrayOfMessages, new Set(result.failedIndices));
 
   drop(postSaveUpdates?.());
 
@@ -742,6 +780,9 @@ async function removeMessages(
 ): Promise<void> {
   const messageIds = messages.map(msg => msg.id);
   await writableChannel.removeMessages(messageIds);
+  if (messageIds.length > 0) {
+    notifyStarredMessagesChanged(messageIds);
+  }
   await options.cleanupMessages(messages, {
     fromSync: Boolean(options.fromSync),
   });

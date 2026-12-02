@@ -44,9 +44,11 @@ export function ConversationHistoryScrubber({
   const [isVisible, setIsVisible] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [gestureMetrics, setGestureMetrics] = useState(metrics);
-  const hideTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const hideTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
   const dragging = useRef(false);
-  const selectedFractionRef = useRef<number>();
+  const selectedFractionRef = useRef<number | undefined>(undefined);
 
   const refreshFromScroll = useCallback(() => {
     const scrollElement = scrollElementRef.current;
@@ -86,12 +88,14 @@ export function ConversationHistoryScrubber({
       scrollable > 0 ? scrollElement.scrollTop / scrollable : 1;
     const nextFraction =
       range &&
-        visibleSentAt !== undefined &&
-        range.newestSentAt > range.oldestSentAt
+      visibleSentAt !== undefined &&
+      range.newestSentAt > range.oldestSentAt
         ? (visibleSentAt - range.oldestSentAt) /
-            (range.newestSentAt - range.oldestSentAt)
+          (range.newestSentAt - range.oldestSentAt)
         : fallbackFraction;
-    setFraction(Math.round(Math.min(1, Math.max(0, nextFraction)) * 1_000) / 1_000);
+    setFraction(
+      Math.round(Math.min(1, Math.max(0, nextFraction)) * 1_000) / 1_000
+    );
     setIsVisible(true);
     clearTimeout(hideTimeout.current);
     if (!dragging.current) {
