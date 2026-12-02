@@ -194,9 +194,16 @@ export async function addAttachmentToMessage(
     }
 
     foundPlaceForAttachment = true;
+    if (type !== 'attachment') {
+      return attachment;
+    }
+
     // Sharing downloaded bytes must preserve each attachment's own identity.
-    return type === 'attachment'
-      ? { ...attachment, clientUuid: existing.clientUuid }
+    if (existing.clientUuid !== undefined) {
+      return { ...attachment, clientUuid: existing.clientUuid };
+    }
+    return Object.hasOwn(attachment, 'clientUuid')
+      ? omit(attachment, 'clientUuid')
       : attachment;
   };
 

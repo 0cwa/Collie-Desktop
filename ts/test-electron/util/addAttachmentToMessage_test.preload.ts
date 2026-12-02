@@ -86,6 +86,31 @@ describe('addAttachmentToMessage', () => {
       path: '/path/to/attachment',
     });
   });
+
+  it('keeps the identity of each slot sharing the same download', async () => {
+    const legacy = composeAttachment({
+      digest: randomBytes(32).toString('base64'),
+    });
+    const identified = { ...legacy, clientUuid: v7() };
+    const { id: messageId } = await saveMessage({
+      attachments: [identified, legacy],
+    });
+    const path = '/path/to/shared-attachment';
+
+    await addAttachmentToMessage(
+      messageId,
+      { ...legacy, path, clientUuid: v7() },
+      'logid',
+      { type: 'attachment' }
+    );
+
+    const message = await getMessageById(messageId);
+    assert.deepStrictEqual(message?.attributes.attachments, [
+      { ...identified, path },
+      { ...legacy, path },
+    ]);
+  });
+
   it('throws error if matching attachment not found', async () => {
     const attachment = composeAttachment({
       digest: randomBytes(32).toString('base64'),
