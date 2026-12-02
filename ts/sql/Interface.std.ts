@@ -484,6 +484,8 @@ export type UnprocessedType = {
   source: string | undefined;
   sourceServiceId: ServiceIdString | undefined;
   sourceDevice: number | undefined;
+  // The explicitly supplied ID before decryption, or the verified ID after it.
+  sourceDeviceProvenance?: number | null;
   destinationServiceId: ServiceIdString;
   updatedPni: PniString | undefined;
   serverGuid: string;
