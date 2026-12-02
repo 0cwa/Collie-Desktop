@@ -44,10 +44,8 @@ describe('System chat color', function (this: Mocha.Suite) {
 
     const openChatColor = async (target: App) => {
       const window = await target.getWindow();
-      await window
-        .locator('#LeftPane')
-        .getByText(friend.profileName, { exact: true })
-        .click();
+      await window.getByTestId('NavTabsItem--Chats').click();
+      await window.locator('#LeftPane').getByTestId(friend.device.aci).click();
       const conversation = window.locator('.Inbox__conversation-stack');
       await conversation.getByRole('button', { name: 'More Info' }).click();
       await window.getByRole('menuitem', { name: 'Chat settings' }).click();
@@ -57,9 +55,15 @@ describe('System chat color', function (this: Mocha.Suite) {
     };
 
     app = await bootstrap.link();
+    await friend.sendText(bootstrap.desktop, 'Synthetic conversation', {
+      timestamp: bootstrap.getTimestamp(),
+    });
     const { window, conversation } = await openChatColor(app);
     const system = conversation.getByRole('option', { name: 'System' });
-    const preview = conversation.locator('[data-sample-gradient-layer]');
+    const preview = conversation
+      .locator('.module-message--outgoing')
+      .filter({ hasText: "Here's a preview of the chat color." })
+      .locator('[data-sample-gradient-layer]');
     await system.click();
     await expect(system).toHaveAttribute('aria-selected', 'true');
 
