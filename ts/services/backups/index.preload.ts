@@ -51,6 +51,7 @@ import { measureSize } from '../../AttachmentCrypto.node.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
 import { isTestOrMockEnvironment } from '../../environment.std.ts';
 import { runStorageServiceSyncJob } from '../storage.preload.ts';
+import { getMessageAgeLimitDaysForBackup } from '../expiringMessagesDeletion.preload.ts';
 import { BackupExportStream } from './export.preload.ts';
 import { showLocalBackupAgeLimitDialog } from './showLocalBackupAgeLimitDialog.dom.tsx';
 import { AttachmentBackupManager } from '../../jobs/AttachmentBackupManager.preload.ts';
@@ -856,7 +857,7 @@ export class BackupsService {
         return result;
       }
 
-      const deviceLimitDays = await window.IPC.getMessageAgeLimitDays();
+      const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
       let messageAgeLimitDays: number | undefined;
       if (deviceLimitDays !== undefined) {
         messageAgeLimitDays =
@@ -894,14 +895,57 @@ export class BackupsService {
     return Boolean(this.#stagedLocalBackup);
   }
 
-  public async importLocalBackup(): Promise<void> {
+  public async confirmStagedLocalBackupBeforeLink(): Promise<boolean> {
+    if (this.#isStagingLocalBackup) {
+      return false;
+    }
+
+    const stagedBackup = this.#stagedLocalBackup;
+    if (!stagedBackup || stagedBackup.messageAgeLimitDays !== undefined) {
+      return true;
+    }
+
+    this.#isStagingLocalBackup = true;
+    try {
+      const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
+      if (deviceLimitDays === undefined) {
+        return true;
+      }
+
+      const days = await showLocalBackupAgeLimitDialog(deviceLimitDays);
+      this.#stagedLocalBackup =
+        days === undefined
+          ? undefined
+          : { ...stagedBackup, messageAgeLimitDays: days };
+      return days !== undefined;
+    } finally {
+      this.#isStagingLocalBackup = false;
+    }
+  }
+
+  public async importLocalBackup(): Promise<boolean> {
     const stagedBackup = this.#stagedLocalBackup;
     strictAssert(
       stagedBackup,
       'importLocalBackup: Staged backup is required, use stageLocalBackupForImport()'
     );
 
-    const { snapshotDir, messageAgeLimitDays } = stagedBackup;
+    const { snapshotDir, messageAgeLimitDays: approvedLimitDays } =
+      stagedBackup;
+    const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
+    if (approvedLimitDays === undefined && deviceLimitDays !== undefined) {
+      // Consent can only be gathered before linking changes the profile.
+      log.warn('importLocalBackup: Device age limit changed after linking');
+      if (this.#stagedLocalBackup === stagedBackup) {
+        this.#stagedLocalBackup = undefined;
+      }
+      return false;
+    }
+
+    const messageAgeLimitDays =
+      approvedLimitDays === undefined || deviceLimitDays === undefined
+        ? approvedLimitDays
+        : Math.min(approvedLimitDays, deviceLimitDays);
     log.info(`importLocalBackup: Importing ${snapshotDir}`);
 
     const backupFile = join(snapshotDir, 'main');
@@ -922,6 +966,7 @@ export class BackupsService {
     }
 
     log.info('importLocalBackup: Done');
+    return true;
   }
 
   // Public Status API
