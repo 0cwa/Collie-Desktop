@@ -76,6 +76,7 @@ enum ModalState {
 
 export type StateProps = {
   messageTextFiltersRow?: ReactNode;
+  incomingCallPermission?: ReactNode;
   areWeASubscriber: boolean;
   badges?: ReadonlyArray<BadgeType>;
   callHistoryGroup?: CallHistoryGroup | null;
@@ -200,6 +201,7 @@ export function ConversationDetails({
   hasActiveCall,
   i18n,
   messageTextFiltersRow,
+  incomingCallPermission,
   isAdmin,
   isEditMemberLabelEnabled,
   isGroup,
@@ -655,6 +657,7 @@ export function ConversationDetails({
                   : null
               }
             />
+            {incomingCallPermission}
             {hasMedia && (
               <AxoClickableItem.Root
                 symbol="album"

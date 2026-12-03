@@ -28,6 +28,7 @@ import {
 } from '../selectors/conversations.dom.ts';
 import { getAreWeASubscriber, getItems } from '../selectors/items.dom.ts';
 import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
+import { SmartIncomingCallPermissionItem } from './IncomingCallPermissionItem.preload.tsx';
 import { getBubbleColorResolver } from '../selectors/chatColors.std.ts';
 import { getBubbleColorRenderDataBackground } from '../../util/getCustomColorStyle.std.ts';
 import { getSelectedNavTab } from '../selectors/nav.std.ts';
@@ -293,6 +294,15 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
 
   return (
     <ConversationDetails
+      incomingCallPermission={
+        conversation.type === 'group' &&
+        conversation.groupVersion === 2 &&
+        conversation.groupId ? (
+          <SmartIncomingCallPermissionItem
+            target={{ kind: 'group', id: conversation.groupId }}
+          />
+        ) : undefined
+      }
       messageTextFiltersRow={
         <SmartMessageTextFiltersRow conversationId={conversationId} />
       }

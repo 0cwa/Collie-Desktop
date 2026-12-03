@@ -30,6 +30,8 @@ import {
 } from '../../types/Nav.std.ts';
 import { getSelectedLocation } from '../selectors/nav.std.ts';
 import { getLeafPanelOnly } from '../../components/conversation/conversation-details/GroupMemberLabelEditor.dom.tsx';
+import { isAciString } from '../../util/isAciString.std.ts';
+import { SmartIncomingCallPermissionItem } from './IncomingCallPermissionItem.preload.tsx';
 
 function isFromOrAddedByTrustedContact(
   conversation: ConversationType
@@ -119,6 +121,15 @@ export const SmartAboutContactModal = memo(function SmartAboutContactModal() {
       fromOrAddedByTrustedContact={isFromOrAddedByTrustedContact(contact)}
       isEditMemberLabelEnabled={isEditMemberLabelEnabled}
       isSignalConnection={isSignalConnection(contact)}
+      incomingCallPermission={
+        contact.type === 'direct' &&
+        !contact.isMe &&
+        isAciString(contact.serviceId) ? (
+          <SmartIncomingCallPermissionItem
+            target={{ kind: 'contact', id: contact.serviceId }}
+          />
+        ) : undefined
+      }
       onClose={handleClose}
       onOpenNotePreviewModal={handleOpenNotePreviewModal}
       pendingAvatarDownload={
