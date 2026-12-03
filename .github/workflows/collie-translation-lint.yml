@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Desktop translation lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Commit whose English translations to check
+        type: string
+        required: true
+      runner:
+        description: Runner for this check
+        type: choice
+        default: github-hosted
+        options:
+          - github-hosted
+          - local
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ inputs.source_sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Translation lint
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: ${{ inputs.runner == 'local' && 'collie-desktop-light-linux' || 'ubuntu-24.04' }}
+    timeout-minutes: 8
+    steps:
+      - name: Check out the translation linter
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.workflow_sha || github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.nvmrc
+            /package.json
+            /build/intl-linter/
+            /_locales/en/messages.json
+
+      - name: Read translations as data from the selected commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        shell: bash
+        run: |
+          if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Supply the full commit SHA.' >&2
+            exit 1
+          fi
+          git fetch --depth=1 --no-tags --no-recurse-submodules --filter=blob:none origin "$SOURCE_SHA"
+          test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = "$SOURCE_SHA"
+          for path in build/intl-linter .nvmrc; do
+            test "$(git rev-parse --verify "HEAD:$path")" = "$(git rev-parse --verify "${SOURCE_SHA}:$path")"
+          done
+          messages=_locales/en/messages.json
+          mode=$(git ls-tree --format='%(objectmode)' "$SOURCE_SHA" -- "$messages")
+          test "$mode" = 100644
+          test -f "$messages" && test ! -L "$messages"
+          git cat-file blob "${SOURCE_SHA}:$messages" > "$messages"
+          echo "Checking translation data from $SOURCE_SHA"
+
+      - name: Set up Node
+        if: inputs.runner != 'local'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up pnpm
+        if: inputs.runner != 'local'
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          install: false
+
+      - name: Install only the locked linter dependencies
+        run: |
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          pnpm --dir build/intl-linter install --ignore-workspace --frozen-lockfile --ignore-scripts
+
+      - name: Check English translations
+        working-directory: build/intl-linter
+        run: ./node_modules/.bin/tsx linter.node.ts
+
+      - name: Run translation linter fixtures
+        working-directory: build/intl-linter
+        run: ./node_modules/.bin/tsx linter.node.ts --test
