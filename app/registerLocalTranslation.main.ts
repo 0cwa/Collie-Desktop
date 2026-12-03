@@ -141,8 +141,12 @@ export function registerLocalTranslation(
   );
 
   ipcMain.handle(LocalTranslationChannel.Cancel, (event, id: unknown) => {
-    if (canUse(event) && currentRequest?.id === id) {
-      currentRequest.controller.abort();
+    if (!canUse(event) || !isValidUuid(id)) {
+      return;
+    }
+    const request = currentRequest;
+    if (request?.id === id) {
+      request.controller.abort();
     }
   });
 

@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants, open } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Writable } from 'node:stream';
+import { Writable } from 'node:stream';
 import { LOCAL_TRANSLATION_REQUEST_BYTES } from '../ts/util/localTranslation.std.ts';
 
 const MAX_REPLY_BYTES = 16384;
@@ -233,15 +233,21 @@ export async function runLocalTranslation(
     });
 
     const inputs = [
-      [0, request],
       [3, model],
       [4, vocabulary],
       [5, shortlist],
       [6, files.seccompFilter],
+      [0, request],
     ] as const;
+    // Node's types specify the first five descriptors. Check each extra
+    // stream before using the descriptors configured above.
+    const streams: ReadonlyArray<unknown> = child.stdio;
     for (const [descriptor, data] of inputs) {
-      // Only a pipe for these five descriptors was requested in stdio above.
-      const pipe = child.stdio[descriptor] as Writable;
+      const pipe = streams[descriptor];
+      if (!(pipe instanceof Writable)) {
+        cancel();
+        return;
+      }
       pipe.once('error', cancel);
       pipe.end(data);
     }
