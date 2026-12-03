@@ -303,7 +303,7 @@ type PropsFunctionType = {
     deleteExistingBackups: boolean;
   }) => Promise<void>;
   disableSignalPin: () => Promise<void>;
-  doDeleteAllData: () => unknown;
+  prepareDeleteData: () => (() => void) | undefined;
   editCustomColor: (customChatColor: ChatStyle.CustomChatColor) => unknown;
   getMessageCountBySchemaVersion: () => Promise<MessageCountBySchemaVersionType>;
   getMessageSampleForSchemaVersion: (
@@ -508,7 +508,7 @@ export function Preferences({
   groupAdmissionSaving,
   disableLocalBackups,
   disableSignalPin,
-  doDeleteAllData,
+  prepareDeleteData,
   e164,
   editCustomColor,
   emojiSkinToneDefault,
@@ -720,13 +720,30 @@ export function Preferences({
   keyTransparencySelfHealth,
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pendingDeletion, setPendingDeletion] = useState<
+    | { action: () => void; stage: 'linked' | 'primary' }
+    | { action: () => void; stage: 'verify-number'; e164: string }
+  >();
   const [customAppearanceColorOpen, setCustomAppearanceColorOpen] =
     useState(false);
   const customAppearanceColor = parseCustomAppearanceColor(appearancePalette);
   const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
     useState<SettingsLocation>();
-  const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
+  const openDeleteDataDialog = () => {
+    const action = prepareDeleteData();
+    if (!action) {
+      return;
+    }
+
+    if (weArePrimaryDevice && e164) {
+      setPendingDeletion({ action, stage: 'verify-number', e164 });
+    } else {
+      setPendingDeletion({
+        action,
+        stage: weArePrimaryDevice ? 'primary' : 'linked',
+      });
+    }
+  };
   const [confirmStoriesOff, setConfirmStoriesOff] = useState(false);
   const [confirmContentProtection, setConfirmContentProtection] =
     useState(false);
@@ -1121,7 +1138,7 @@ export function Preferences({
               action={
                 <AxoItem.Action
                   variant="subtle-destructive"
-                  onClick={() => setConfirmDelete(true)}
+                  onClick={openDeleteDataDialog}
                 >
                   {i18n('icu:clearDataButton')}
                 </AxoItem.Action>
@@ -1129,15 +1146,19 @@ export function Preferences({
             />
           )}
           <AxoConfirmDialog.Root
-            open={confirmDelete && !weArePrimaryDevice}
-            onOpenChange={setConfirmDelete}
+            open={pendingDeletion?.stage === 'linked' && !weArePrimaryDevice}
+            onOpenChange={open => {
+              if (!open) {
+                setPendingDeletion(undefined);
+              }
+            }}
             title={i18n('icu:deleteAllDataHeader')}
             description={i18n('icu:deleteAllDataBody')}
           >
             <AxoConfirmDialog.Cancel />
             <AxoConfirmDialog.Action
               variant="strong-destructive"
-              onClick={doDeleteAllData}
+              onClick={pendingDeletion?.action}
             >
               {i18n('icu:clearDataButton')}
             </AxoConfirmDialog.Action>
@@ -1149,13 +1170,7 @@ export function Preferences({
               action={
                 <AxoItem.Action
                   variant="subtle-destructive"
-                  onClick={() => {
-                    if (e164) {
-                      setSuperConfirmDelete(true);
-                    } else {
-                      setConfirmDelete(true);
-                    }
-                  }}
+                  onClick={openDeleteDataDialog}
                 >
                   {i18n('icu:deleteAccountButton')}
                 </AxoItem.Action>
@@ -1163,32 +1178,38 @@ export function Preferences({
             />
           )}
           {/* Delete account, first confirmation if user has a phone number */}
-          {e164 && (
+          {pendingDeletion?.stage === 'verify-number' && weArePrimaryDevice && (
             <DeleteAccountConfirmDialog
-              key={e164}
+              key={pendingDeletion.e164}
               i18n={i18n}
-              open={superConfirmDelete}
-              e164={e164}
+              open
+              e164={pendingDeletion.e164}
               onDelete={() => {
-                setSuperConfirmDelete(false);
-                setConfirmDelete(true);
+                setPendingDeletion({
+                  action: pendingDeletion.action,
+                  stage: 'primary',
+                });
               }}
               setClosed={() => {
-                setSuperConfirmDelete(false);
+                setPendingDeletion(undefined);
               }}
             />
           )}
           {/* Delete account, second confirmation */}
           <AxoConfirmDialog.Root
-            open={confirmDelete && weArePrimaryDevice}
-            onOpenChange={setConfirmDelete}
+            open={pendingDeletion?.stage === 'primary' && weArePrimaryDevice}
+            onOpenChange={open => {
+              if (!open) {
+                setPendingDeletion(undefined);
+              }
+            }}
             title={i18n('icu:deleteAccountDialogHeader')}
             description={i18n('icu:deleteAccountDialogBody')}
           >
             <AxoConfirmDialog.Cancel />
             <AxoConfirmDialog.Action
               variant="strong-destructive"
-              onClick={doDeleteAllData}
+              onClick={pendingDeletion?.action}
             >
               {i18n('icu:deleteAccountButton')}
             </AxoConfirmDialog.Action>
