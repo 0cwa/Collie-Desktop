@@ -5,6 +5,7 @@ import * as Bytes from '../Bytes.std.ts';
 import { RingRTCGroupContext } from '../protobuf/index.std.ts';
 import { getCallLinksByRoomId } from '../state/selectors/calling.std.ts';
 import { GroupAdmissionSendError } from '../textsecure/Errors.std.ts';
+import { getDeviceCallingGuard } from './callPermissions.preload.ts';
 import {
   getGroupAdmissionPermission,
   getGroupAdmissionPermissionForConversation,
@@ -77,9 +78,14 @@ export function canSendGroupCall(
 }
 
 export function getGroupCallGuard(conversationId: string): () => boolean {
+  const canUseCalling = getDeviceCallingGuard();
   const admission = getGroupAdmissionPermissionForConversation(conversationId);
   const approvalId = admission ? getGroupApprovalId(admission) : undefined;
   return () => {
+    if (!canUseCalling()) {
+      return false;
+    }
+
     const current = getGroupAdmissionPermissionForConversation(conversationId);
     if (
       isGroupAdmissionEnabled() &&

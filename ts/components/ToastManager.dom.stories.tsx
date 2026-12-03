@@ -67,6 +67,8 @@ function getToast(toastType: ToastType): AnyToast {
       return { toastType: ToastType.CannotOpenGiftBadgeOutgoing };
     case ToastType.CannotStartGroupCall:
       return { toastType: ToastType.CannotStartGroupCall };
+    case ToastType.DeviceCallingDisabled:
+      return { toastType: ToastType.DeviceCallingDisabled };
     case ToastType.CaptchaFailed:
       return { toastType: ToastType.CaptchaFailed };
     case ToastType.CaptchaSolved:

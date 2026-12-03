@@ -24,6 +24,11 @@ import {
   requireGroupCallAdmission,
 } from '../../util/groupCallAdmission.preload.ts';
 import { isGroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
+import {
+  canRunCallWork,
+  DeviceCallingPermissionError,
+  requireDeviceCalling,
+} from '../../util/callPermissions.preload.ts';
 
 export async function sendGroupCallUpdate(
   conversation: ConversationModel,
@@ -40,6 +45,10 @@ export async function sendGroupCallUpdate(
   const logId = `sendCallUpdate(${conversation.idForLogging()}.${eraId})`;
   if (!shouldContinue) {
     log.info(`${logId}: Ran out of time. Giving up.`);
+    return;
+  }
+  const canSendCallWork = () => canRunCallWork(data.deviceCallingRevision);
+  if (!canSendCallWork()) {
     return;
   }
 
@@ -59,6 +68,7 @@ export async function sendGroupCallUpdate(
     logId,
   });
   const canSend = () =>
+    canSendCallWork() &&
     canSendGroupCall(groupId ?? '', groupApprovalId, recipients);
 
   const untrustedServiceIds = getUntrustedConversationServiceIds(recipients);
@@ -93,7 +103,10 @@ export async function sendGroupCallUpdate(
     if (!canSend()) {
       return;
     }
-    const beforeSend = () => requireGroupCallAdmission(canSend);
+    const beforeSend = () => {
+      requireDeviceCalling(canSendCallWork);
+      requireGroupCallAdmission(canSend);
+    };
     const sendOptions = { ...metadata, beforeSend };
 
     try {
@@ -121,7 +134,10 @@ export async function sendGroupCallUpdate(
         expirationStartTimestamp: null,
       });
     } catch (error: unknown) {
-      if (isGroupAdmissionSendError(error)) {
+      if (
+        error instanceof DeviceCallingPermissionError ||
+        isGroupAdmissionSendError(error)
+      ) {
         return;
       }
       await handleMultipleSendErrors({
