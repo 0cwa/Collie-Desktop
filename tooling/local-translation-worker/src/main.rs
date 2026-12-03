@@ -9,6 +9,10 @@ use std::process::ExitCode;
 const MAX_REQUEST: usize = 4096;
 const MAX_REPLY: usize = 16384;
 
+unsafe extern "C" {
+    fn prctl(option: std::ffi::c_int, ...) -> std::ffi::c_int;
+}
+
 fn read_request(mut input: impl Read) -> Option<String> {
     let mut header = [0; 4];
     input.read_exact(&mut header).ok()?;
@@ -51,6 +55,11 @@ fn translate() -> Option<()> {
 }
 
 fn main() -> ExitCode {
+    // Disable Linux core dumps and same-user tracing before reading any text.
+    const PR_SET_DUMPABLE: std::ffi::c_int = 4;
+    if unsafe { prctl(PR_SET_DUMPABLE, 0usize, 0usize, 0usize, 0usize) } != 0 {
+        return ExitCode::FAILURE;
+    }
     std::panic::set_hook(Box::new(|_| {}));
     if translate().is_some() {
         ExitCode::SUCCESS

@@ -87,6 +87,7 @@ import {
 } from './SystemTrayService.main.ts';
 import { SystemTraySettingCache } from './SystemTraySettingCache.node.ts';
 import { OptionalResourceService } from './OptionalResourceService.main.ts';
+import { registerLocalTranslation } from './registerLocalTranslation.main.ts';
 import { EmojiService } from './EmojiService.main.ts';
 import { AssetService } from './AssetService.main.ts';
 import * as DevelopmentService from './DevelopmentService.main.ts';
@@ -2299,6 +2300,7 @@ app.on('ready', async () => {
   resolveTranslationsLocale();
 
   sqlInitPromise = initializeSQL(userDataPath);
+  registerLocalTranslation(sql, getMainWindow);
 
   // First run: configure Signal to minimize to tray. Additionally, on Windows
   // enable auto-start with start-in-tray so that starting from a Desktop icon
