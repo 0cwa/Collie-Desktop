@@ -1,84 +1,75 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Start a disposable test sender in the interactive Explorer user's context.
+// Lower this disposable Actions runner's own token for the test sender.
 #include <windows.h>
-#include <servprov.h>
-#include <exdisp.h>
-#include <shldisp.h>
-#include <shlobj.h>
-#include <wrl/client.h>
+#include <sddl.h>
 #include <iostream>
 #include <string>
 
-using Microsoft::WRL::ComPtr;
+bool fail(char const* operation) {
+    std::cerr << operation << " failed, Win32 error " << GetLastError() << '\n';
+    return false;
+}
 
-HRESULT LaunchFromExplorer(wchar_t const* program, std::wstring const& arguments) {
-    ComPtr<IShellWindows> windows;
-    HRESULT result = CoCreateInstance(CLSID_ShellWindows, nullptr, CLSCTX_LOCAL_SERVER,
-                                      IID_PPV_ARGS(&windows));
-    if (FAILED(result)) return result;
+bool LaunchRestricted(wchar_t const* program, std::wstring& commandLine) {
+    HANDLE primary = nullptr;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_DUPLICATE | TOKEN_QUERY |
+                          TOKEN_ASSIGN_PRIMARY | TOKEN_ADJUST_DEFAULT, &primary)) {
+        return fail("OpenProcessToken");
+    }
+    HANDLE restricted = nullptr;
+    bool created = CreateRestrictedToken(primary, LUA_TOKEN | DISABLE_MAX_PRIVILEGE,
+                                         0, nullptr, 0, nullptr, 0, nullptr, &restricted);
+    auto restrictionError = GetLastError();
+    CloseHandle(primary);
+    if (!created) {
+        SetLastError(restrictionError);
+        return fail("CreateRestrictedToken");
+    }
+    PSID medium = nullptr;
+    if (!ConvertStringSidToSidW(L"S-1-16-8192", &medium)) {
+        fail("ConvertStringSidToSidW");
+        CloseHandle(restricted);
+        return false;
+    }
+    TOKEN_MANDATORY_LABEL label{};
+    label.Label.Sid = medium;
+    label.Label.Attributes = SE_GROUP_INTEGRITY;
+    if (!SetTokenInformation(restricted, TokenIntegrityLevel, &label,
+                             sizeof(label) + GetLengthSid(medium))) {
+        fail("SetTokenInformation TokenIntegrityLevel");
+        LocalFree(medium);
+        CloseHandle(restricted);
+        return false;
+    }
+    LocalFree(medium);
 
-    VARIANT location{};
-    VARIANT root{};
-    long desktopHwnd = 0;
-    ComPtr<IDispatch> desktop;
-    result = windows->FindWindowSW(&location, &root, SWC_DESKTOP, &desktopHwnd,
-                                   SWFO_NEEDDISPATCH, &desktop);
-    if (FAILED(result)) return result;
-    if (!desktop) return E_FAIL;
-
-    ComPtr<IServiceProvider> provider;
-    result = desktop.As(&provider);
-    if (FAILED(result)) return result;
-    ComPtr<IShellBrowser> browser;
-    result = provider->QueryService(SID_STopLevelBrowser, IID_PPV_ARGS(&browser));
-    if (FAILED(result)) return result;
-    ComPtr<IShellView> view;
-    result = browser->QueryActiveShellView(&view);
-    if (FAILED(result)) return result;
-
-    ComPtr<IDispatch> dispatch;
-    result = view->GetItemObject(SVGIO_BACKGROUND, IID_PPV_ARGS(&dispatch));
-    if (FAILED(result)) return result;
-    ComPtr<IShellFolderViewDual> folder;
-    result = dispatch.As(&folder);
-    if (FAILED(result)) return result;
-    ComPtr<IDispatch> application;
-    result = folder->get_Application(&application);
-    if (FAILED(result)) return result;
-    ComPtr<IShellDispatch2> shell;
-    result = application.As(&shell);
-    if (FAILED(result)) return result;
-
-    BSTR filename = SysAllocString(program);
-    VARIANT args{};
-    args.vt = VT_BSTR;
-    args.bstrVal = SysAllocString(arguments.c_str());
-    VARIANT empty{};
-    VARIANT visibility{};
-    visibility.vt = VT_I4;
-    visibility.lVal = SW_SHOWNORMAL;
-    result = shell->ShellExecute(filename, args, empty, empty, visibility);
-    VariantClear(&args);
-    SysFreeString(filename);
-    return result;
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    wchar_t desktop[] = L"winsta0\\default";
+    startup.lpDesktop = desktop;
+    PROCESS_INFORMATION process{};
+    if (!CreateProcessAsUserW(restricted, program, commandLine.data(),
+                              nullptr, nullptr, FALSE, 0, nullptr, nullptr,
+                              &startup, &process)) {
+        fail("CreateProcessAsUserW");
+        CloseHandle(restricted);
+        return false;
+    }
+    std::cout << "Restricted sender launched as PID " << process.dwProcessId << '\n';
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    CloseHandle(restricted);
+    return true;
 }
 
 int wmain(int argc, wchar_t** argv) {
     if (argc != 5) return 2;
-    HRESULT result = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    if (FAILED(result)) return 3;
-    std::wstring arguments;
-    for (int i = 2; i < argc; ++i) {
-        if (!arguments.empty()) arguments += L' ';
-        arguments += L'"';
-        arguments += argv[i];
-        arguments += L'"';
+    std::wstring commandLine;
+    for (int i = 1; i < argc; ++i) {
+        if (!commandLine.empty()) commandLine += L' ';
+        commandLine += L'"';
+        commandLine += argv[i];
+        commandLine += L'"';
     }
-    result = LaunchFromExplorer(argv[1], arguments);
-    CoUninitialize();
-    if (FAILED(result)) {
-        std::cerr << "Explorer launch HRESULT 0x" << std::hex << result << '\n';
-        return 1;
-    }
-    return 0;
+    return LaunchRestricted(argv[1], commandLine) ? 0 : 1;
 }

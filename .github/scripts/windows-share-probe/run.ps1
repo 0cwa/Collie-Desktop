@@ -41,8 +41,8 @@ try {
     try {
         & cl.exe /nologo /std:c++20 /EHsc /MT "/I$include" (Join-Path $PSScriptRoot 'sender.cpp') "/Fe:$root\sender.exe" /link /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup windowsapp.lib user32.lib advapi32.lib
         Require-Exit 'Sender build failed'
-        & cl.exe /nologo /std:c++20 /EHsc /MT (Join-Path $PSScriptRoot 'launch-normal.cpp') "/Fe:$root\launch-normal.exe" /link ole32.lib oleaut32.lib uuid.lib
-        Require-Exit 'Explorer launch helper build failed'
+        & cl.exe /nologo /std:c++20 /EHsc /MT (Join-Path $PSScriptRoot 'launch-normal.cpp') "/Fe:$root\launch-normal.exe" /link advapi32.lib
+        Require-Exit 'Restricted launch helper build failed'
         & cl.exe /nologo /std:c++20 /EHsc /MT "/I$include" (Join-Path $PSScriptRoot 'receiver.cpp') "/Fe:$stage\receiver.exe" /link windowsapp.lib
         Require-Exit 'Receiver build failed'
     } finally { Pop-Location }
@@ -105,7 +105,7 @@ try {
 
     function Start-NormalSender([string]$logPath) {
         & (Join-Path $root 'launch-normal.exe') (Join-Path $root 'sender.exe') $logPath $png $wave
-        Require-Exit 'Could not launch the sender as the Explorer user'
+        Require-Exit 'Could not start the restricted sender'
         $pidLine = Await-Value {
             if (Test-Path $logPath) {
                 Select-String -Path $logPath -Pattern '^sender pid ([0-9]+)$' | Select-Object -First 1
@@ -116,7 +116,7 @@ try {
         if (!(Await-Value { Select-String -Path $logPath -Quiet -SimpleMatch 'sender token not elevated' })) {
             Get-Content $logPath
             Stop-Process -InputObject $sender -ErrorAction SilentlyContinue
-            throw 'Explorer did not yield an unelevated sender'
+            throw 'The restricted sender still reported elevation'
         }
         return $sender
     }
