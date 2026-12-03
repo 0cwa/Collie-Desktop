@@ -12753,32 +12753,72 @@
     "messageformat": "Group Hubs",
     "description": "Heading for the local group hubs section in the chats list"
   },
-  "icu:GroupHubs__Manage": {
-    "messageformat": "Manage",
-    "description": "Button that opens group hub setup from the chats list"
+  "icu:GroupHubs__Add": {
+    "messageformat": "Add hub",
+    "description": "Action and dialog title for adding a group hub to the chats list"
   },
-  "icu:GroupHubs__Edit": {
-    "messageformat": "Edit group hub",
-    "description": "Group information action that edits the local group hub"
+  "icu:GroupHubs__PanelTitle": {
+    "messageformat": "Group Hub",
+    "description": "Group information action and panel title for a group hub"
   },
-  "icu:GroupHubs__EditForGroup": {
-    "messageformat": "Edit hub for {groupName}",
-    "description": "Accessible label for editing a group hub in the chats list"
+  "icu:GroupHubs__EditRooms": {
+    "messageformat": "Edit rooms",
+    "description": "Action for changing the rooms in the local hub"
   },
   "icu:GroupHubs__OnlyOnThisDevice": {
     "messageformat": "Only on this device",
     "description": "Privacy note explaining that group hub selections are local to this device"
   },
   "icu:GroupHubs__Editor__Title": {
-    "messageformat": "Group Hub",
-    "description": "Title of the dialog for selecting groups in a local group hub"
+    "messageformat": "Edit rooms for {groupName}",
+    "description": "Title of the dialog for choosing rooms in a specific group hub"
   },
   "icu:GroupHubs__Editor__GeneralGroup": {
-    "messageformat": "General group",
+    "messageformat": "Main group",
     "description": "Label for choosing which joined group owns a local group hub"
   },
+  "icu:GroupHubs__OpenChat": {
+    "messageformat": "Open main chat",
+    "description": "Closes the group hub panel and opens the chat that owns the hub"
+  },
+  "icu:GroupHubs__OpenRoom": {
+    "messageformat": "Open {roomName}",
+    "description": "Accessible name for opening an existing group chat from the group hub"
+  },
+  "icu:GroupHubs__Rooms": {
+    "messageformat": "Rooms",
+    "description": "Heading for the list of groups in a group hub"
+  },
+  "icu:GroupHubs__RoomCount": {
+    "messageformat": "{count, plural, one {# room} other {# rooms}}",
+    "description": "How many available rooms are listed in a group hub"
+  },
+  "icu:GroupHubs__Empty": {
+    "messageformat": "Choose the group chats you want to open from this hub.",
+    "description": "Explains what to do when a hub has no selected rooms"
+  },
+  "icu:GroupHubs__NoOtherRooms": {
+    "messageformat": "Join another group to add it as a room here.",
+    "description": "Explains why no rooms can be added when only the hub's main group is available"
+  },
+  "icu:GroupHubs__Unavailable": {
+    "messageformat": "This group hub is unavailable.",
+    "description": "Shown when the current account cannot access a group hub"
+  },
+  "icu:GroupHubs__FilterRooms": {
+    "messageformat": "Find a group",
+    "description": "Label and hint for filtering available groups in the group hub editor"
+  },
+  "icu:GroupHubs__NoMatchingRooms": {
+    "messageformat": "No groups match your search.",
+    "description": "Empty state for filtering available groups in the group hub editor"
+  },
+  "icu:GroupHubs__RoomsSelected": {
+    "messageformat": "{count, plural, one {# room selected} other {# rooms selected}}",
+    "description": "Counts how many available rooms are selected in the editor"
+  },
   "icu:GroupHubDirectory__Open": {
-    "messageformat": "Share directory for {groupName}",
+    "messageformat": "Share as message",
     "description": "Opens the directory sharing dialog for this hub's General group"
   },
   "icu:GroupHubDirectory__Title": {
@@ -12786,8 +12826,8 @@
     "description": "Title of the dialog for preparing a group directory message"
   },
   "icu:GroupHubDirectory__Audience": {
-    "messageformat": "When you send, this goes to {groupName}. Recipients can forward names and links.",
-    "description": "Explains the destination and who can share the directory onward"
+    "messageformat": "This message goes to {groupName} when you send it. People who join later won’t see it automatically. Recipients can forward names and links.",
+    "description": "Explains the destination, newcomer access, and who can share the directory onward"
   },
   "icu:GroupHubDirectory__IncludeInviteLink": {
     "messageformat": "Include invite link for {groupName}",

@@ -63,8 +63,6 @@ import { AxoTextItem } from '../../../axo/items/AxoTextItem.dom.tsx';
 import { AxoContainer } from '../../../axo/AxoContainer.dom.tsx';
 import { AriaClickable } from '../../../axo/AriaClickable.dom.tsx';
 import { AxoDropdownMenu } from '../../../axo/menus/AxoDropdownMenu.dom.tsx';
-import { GroupHubEditor } from '../../GroupHubEditor.dom.tsx';
-import type { JoinedGroupV2 } from '../../../util/groupHubs.dom.ts';
 
 enum ModalState {
   AddingGroupMembers,
@@ -81,13 +79,7 @@ export type StateProps = {
   badges?: ReadonlyArray<BadgeType>;
   callHistoryGroup?: CallHistoryGroup | null;
   canEditGroupInfo: boolean;
-  groupHub?: Readonly<{
-    ownerAci: string;
-    groupId: string;
-    joinedGroups: ReadonlyArray<JoinedGroupV2>;
-    selectedGroupIds: ReadonlyArray<string>;
-    onSave: (selectedGroupIds: ReadonlyArray<string>) => void;
-  }>;
+  canOpenGroupHub?: boolean;
   canAddLabel: boolean;
   canAddNewMembers: boolean;
   bubbleColorBackground: string;
@@ -198,7 +190,7 @@ export function ConversationDetails({
   getPreferredBadge,
   getProfilesForConversation,
   groupsInCommon,
-  groupHub,
+  canOpenGroupHub,
   hasActiveCall,
   i18n,
   messageTextFiltersRow,
@@ -253,7 +245,6 @@ export function ConversationDetails({
     useState<RequestState>(RequestState.Inactive);
   const [addGroupMembersRequestState, setAddGroupMembersRequestState] =
     useState<RequestState>(RequestState.Inactive);
-  const [isEditingGroupHub, setIsEditingGroupHub] = useState(false);
 
   if (conversation === undefined) {
     throw new Error('ConversationDetails rendered without a conversation');
@@ -500,6 +491,19 @@ export function ConversationDetails({
       </div>
 
       <AxoList.Group>
+        {canOpenGroupHub && (
+          <List>
+            <AxoClickableItem.Root
+              symbol="group"
+              label={i18n('icu:GroupHubs__PanelTitle')}
+              description={i18n('icu:GroupHubs__OnlyOnThisDevice')}
+              arrow="next"
+              onClick={() =>
+                pushPanelForConversation({ type: PanelType.GroupHub, args: {} })
+              }
+            />
+          </List>
+        )}
         {isSignalConversation && (
           <>
             <List>
@@ -709,14 +713,6 @@ export function ConversationDetails({
 
         {isGroup && !isGroupTerminated && (
           <List>
-            {groupHub && (
-              <AxoClickableItem.Root
-                symbol="group"
-                label={i18n('icu:GroupHubs__Edit')}
-                description={i18n('icu:GroupHubs__OnlyOnThisDevice')}
-                onClick={() => setIsEditingGroupHub(true)}
-              />
-            )}
             {(isAdmin || hasGroupLink) && (
               <AxoClickableItem.Root
                 symbol="link"
@@ -812,22 +808,6 @@ export function ConversationDetails({
       </AxoList.Group>
 
       {modalNode}
-      {isEditingGroupHub && groupHub && (
-        <GroupHubEditor
-          key={`${groupHub.ownerAci}:${groupHub.groupId}`}
-          i18n={i18n}
-          joinedGroups={groupHub.joinedGroups}
-          fixedGroupId={groupHub.groupId}
-          selectedByGroup={{
-            [groupHub.groupId]: groupHub.selectedGroupIds,
-          }}
-          onClose={() => setIsEditingGroupHub(false)}
-          onSave={(_groupId, selectedGroupIds) => {
-            groupHub.onSave(selectedGroupIds);
-            setIsEditingGroupHub(false);
-          }}
-        />
-      )}
     </AxoContainer.Root>
   );
 }

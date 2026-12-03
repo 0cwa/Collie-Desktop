@@ -1,22 +1,17 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { memo, useMemo, useState } from 'react';
+import { memo, useId, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
 import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
 import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
-import { GroupHubEditor } from '../../components/GroupHubEditor.dom.tsx';
+import { Avatar } from '../../components/Avatar.dom.tsx';
 import { GroupHubDirectory } from '../../components/GroupHubDirectory.dom.tsx';
-import { useComposerActions } from '../ducks/composer.preload.ts';
-import { useConversationsActions } from '../ducks/conversations.preload.ts';
-import { useItemsActions } from '../ducks/items.preload.ts';
-import { getAllConversations } from '../selectors/conversations.dom.ts';
-import { getItems } from '../selectors/items.dom.ts';
-import { getIntl, getUserACI } from '../selectors/user.std.ts';
+import { GroupHubEditor } from '../../components/GroupHubEditor.dom.tsx';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
-import { isDone as isRegistrationDone } from '../../util/registration.dom.ts';
+import { PanelType } from '../../types/Panels.std.ts';
 import { getGroupHubDirectoryOptions } from '../../util/getGroupHubDirectoryOptions.std.ts';
 import {
   getGroupHubsForAci,
@@ -24,50 +19,41 @@ import {
   isJoinedGroupV2,
   updateGroupHubSelection,
 } from '../../util/groupHubs.dom.ts';
+import { isDone as isRegistrationDone } from '../../util/registration.dom.ts';
+import { useComposerActions } from '../ducks/composer.preload.ts';
+import { useConversationsActions } from '../ducks/conversations.preload.ts';
+import { useItemsActions } from '../ducks/items.preload.ts';
+import { getAllConversations } from '../selectors/conversations.dom.ts';
+import { getItems } from '../selectors/items.dom.ts';
+import { getSelectedConversationId } from '../selectors/nav.std.ts';
+import { getIntl, getUserACI } from '../selectors/user.std.ts';
 
-export const SmartGroupHubs = memo(function SmartGroupHubs() {
-  const i18n = useSelector(getIntl);
+function useLocalGroupHubs() {
   const ourAci = useSelector(getUserACI);
-  const allConversations = useSelector(getAllConversations);
   const items = useSelector(getItems);
+  const conversations = useSelector(getAllConversations);
+  const selectedConversationId = useSelector(getSelectedConversationId);
   const { putItem } = useItemsActions();
-  const { stageGroupHubDirectory } = useComposerActions();
   const { showConversation } = useConversationsActions();
-  const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const [editorGroupId, setEditorGroupId] = useState<string | undefined>();
-  const [directoryGroupId, setDirectoryGroupId] = useState<string>();
 
   const joinedGroups = useMemo(
-    () => allConversations.filter(isJoinedGroupV2),
-    [allConversations]
+    () => conversations.filter(isJoinedGroupV2),
+    [conversations]
   );
   const conversationsByGroupId = useMemo(
     () => new Map(joinedGroups.map(group => [group.groupId, group] as const)),
     [joinedGroups]
   );
-  const selectedByGroup = getGroupHubsForAci(items.groupHubs, ourAci);
-  const configuredGroups = Object.keys(selectedByGroup).flatMap(groupId => {
-    const group = conversationsByGroupId.get(groupId);
-    return group ? [group] : [];
-  });
-  const initialGroupId =
-    editorGroupId ?? configuredGroups[0]?.groupId ?? joinedGroups[0]?.groupId;
-  const directoryGroup = configuredGroups.find(
-    group => group.groupId === directoryGroupId
-  );
 
-  function openEditor(groupId?: string) {
-    setEditorGroupId(groupId);
-    setIsEditorOpen(true);
+  function isCurrentAccount() {
+    return (
+      ourAci && isRegistrationDone() && itemStorage.user.getAci() === ourAci
+    );
   }
 
   function saveHub(groupId: string, selectedGroupIds: ReadonlyArray<string>) {
-    if (
-      !ourAci ||
-      !isRegistrationDone() ||
-      itemStorage.user.getAci() !== ourAci
-    ) {
-      return;
+    if (!isCurrentAccount()) {
+      return false;
     }
 
     const updatedGroupHubs = updateGroupHubSelection(
@@ -77,22 +63,63 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
       selectedGroupIds,
       new Set(conversationsByGroupId.keys())
     );
-    if (updatedGroupHubs) {
-      void putItem('groupHubs', updatedGroupHubs);
+    if (!updatedGroupHubs) {
+      return false;
     }
-    setIsEditorOpen(false);
+
+    void putItem('groupHubs', updatedGroupHubs);
+    return true;
   }
 
-  function openGroup(groupId: string) {
+  function openGroup(groupId: string, withHub = false) {
     const conversation = conversationsByGroupId.get(groupId);
-    if (
-      conversation &&
-      isRegistrationDone() &&
-      itemStorage.user.getAci() === ourAci
-    ) {
-      void showConversation({ conversationId: conversation.id });
+    if (conversation && isCurrentAccount()) {
+      void showConversation({
+        conversationId: conversation.id,
+        panel: withHub
+          ? {
+              type: PanelType.GroupHub,
+              args: {
+                previousConversationId:
+                  selectedConversationId === conversation.id
+                    ? undefined
+                    : selectedConversationId,
+              },
+            }
+          : undefined,
+      });
     }
   }
+
+  return {
+    ourAci,
+    joinedGroups,
+    conversationsByGroupId,
+    selectedByGroup: getGroupHubsForAci(items.groupHubs, ourAci),
+    saveHub,
+    openGroup,
+  };
+}
+
+export const SmartGroupHubs = memo(function SmartGroupHubs() {
+  const i18n = useSelector(getIntl);
+  const {
+    ourAci,
+    joinedGroups,
+    conversationsByGroupId,
+    selectedByGroup,
+    saveHub,
+    openGroup,
+  } = useLocalGroupHubs();
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [isAdding, setIsAdding] = useState(false);
+  const groupListId = useId();
+  const configuredGroups = joinedGroups.filter(
+    group => group.groupId in selectedByGroup
+  );
+  const otherGroups = joinedGroups.filter(
+    group => !(group.groupId in selectedByGroup)
+  );
 
   if (!ourAci || joinedGroups.length === 0) {
     return null;
@@ -103,98 +130,236 @@ export const SmartGroupHubs = memo(function SmartGroupHubs() {
       className={tw('px-4 pb-2')}
       aria-label={i18n('icu:GroupHubs__Title')}
     >
-      <div className={tw('flex items-center justify-between gap-2')}>
+      <div className={tw('flex min-h-9 items-center justify-between gap-2')}>
         <h2 className={tw('type-body-medium font-semibold text-primary')}>
-          {i18n('icu:GroupHubs__Title')}
+          {configuredGroups.length > 0 ? (
+            <AxoButton.Root
+              size="sm"
+              variant="implied-secondary"
+              arrow={isExpanded ? 'collapse' : 'expand'}
+              expanded={isExpanded}
+              controls={groupListId}
+              onClick={() => setIsExpanded(expanded => !expanded)}
+            >
+              {i18n('icu:GroupHubs__Title')}
+            </AxoButton.Root>
+          ) : (
+            i18n('icu:GroupHubs__Title')
+          )}
         </h2>
-        <AxoButton.Root
-          size="sm"
-          variant="implied-secondary"
-          onClick={() => openEditor()}
-        >
-          {i18n('icu:GroupHubs__Manage')}
-        </AxoButton.Root>
+        {otherGroups.length > 0 && (
+          <AxoButton.Root
+            size="sm"
+            variant="implied-secondary"
+            onClick={() => setIsAdding(true)}
+          >
+            {i18n('icu:GroupHubs__Add')}
+          </AxoButton.Root>
+        )}
       </div>
-      <p className={tw('type-caption text-secondary')}>
-        {i18n('icu:GroupHubs__OnlyOnThisDevice')}
-      </p>
-      <div className={tw('max-h-40 overflow-y-auto')}>
-        {configuredGroups.map(ownerGroup => {
-          const members = getResolvedGroupHubMembers(
-            selectedByGroup[ownerGroup.groupId] ?? [],
-            conversationsByGroupId,
-            ownerGroup.groupId
-          );
-          return (
-            <div key={ownerGroup.groupId} className={tw('mt-2')}>
-              <AxoItem.Group spacing="sm">
-                <AxoClickableItem.Root
-                  symbol="group"
-                  label={ownerGroup.title}
-                  onClick={() => openGroup(ownerGroup.groupId)}
-                  accessory={
-                    <AxoButton.Root
-                      size="sm"
-                      variant="implied-secondary"
-                      onClick={() => openEditor(ownerGroup.groupId)}
-                    >
-                      {i18n('icu:GroupHubs__EditForGroup', {
-                        groupName: ownerGroup.title,
-                      })}
-                    </AxoButton.Root>
-                  }
-                />
-                {members.length > 0 && (
-                  <AxoClickableItem.Root
-                    label={i18n('icu:GroupHubDirectory__Open', {
-                      groupName: ownerGroup.title,
-                    })}
-                    onClick={() => setDirectoryGroupId(ownerGroup.groupId)}
-                  />
-                )}
-                {members.map(group => (
-                  <AxoClickableItem.Root
-                    key={group.groupId}
-                    symbol="group"
-                    label={group.title}
-                    arrow="next"
-                    onClick={() => openGroup(group.groupId)}
-                  />
-                ))}
-              </AxoItem.Group>
-            </div>
-          );
-        })}
+      <div
+        id={groupListId}
+        hidden={!isExpanded}
+        className={tw('max-h-36 overflow-y-auto')}
+      >
+        <AxoItem.Group spacing="sm">
+          {configuredGroups.map(group => (
+            <AxoClickableItem.Root
+              key={group.groupId}
+              symbol="group"
+              label={group.title}
+              description={i18n('icu:GroupHubs__RoomCount', {
+                count: getResolvedGroupHubMembers(
+                  selectedByGroup[group.groupId] ?? [],
+                  conversationsByGroupId,
+                  group.groupId
+                ).length,
+              })}
+              arrow="next"
+              onClick={() => openGroup(group.groupId, true)}
+            />
+          ))}
+        </AxoItem.Group>
       </div>
-      {isEditorOpen && (
+      {isAdding && otherGroups.length > 0 && (
         <GroupHubEditor
-          key={`${ourAci}:${initialGroupId ?? 'no-group'}`}
+          key={ourAci}
           i18n={i18n}
           joinedGroups={joinedGroups}
-          initialGroupId={initialGroupId}
-          fixedGroupId={editorGroupId}
+          generalGroups={otherGroups}
           selectedByGroup={selectedByGroup}
-          onClose={() => setIsEditorOpen(false)}
-          onSave={saveHub}
+          onClose={() => setIsAdding(false)}
+          onSave={(groupId, selectedGroupIds) => {
+            if (saveHub(groupId, selectedGroupIds)) {
+              setIsAdding(false);
+              setIsExpanded(true);
+              openGroup(groupId, true);
+            }
+          }}
         />
       )}
-      {directoryGroup && (
-        <GroupHubDirectory
-          key={`${ourAci}:${directoryGroup.groupId}`}
-          i18n={i18n}
-          generalName={directoryGroup.title}
-          groups={getGroupHubDirectoryOptions(
-            getResolvedGroupHubMembers(
-              selectedByGroup[directoryGroup.groupId] ?? [],
-              conversationsByGroupId,
-              directoryGroup.groupId
-            )
+    </section>
+  );
+});
+
+export const SmartGroupHubPanel = memo(function SmartGroupHubPanel({
+  conversationId,
+}: Readonly<{ conversationId: string }>) {
+  const i18n = useSelector(getIntl);
+  const {
+    ourAci,
+    joinedGroups,
+    conversationsByGroupId,
+    selectedByGroup,
+    saveHub,
+    openGroup,
+  } = useLocalGroupHubs();
+  const { stageGroupHubDirectory } = useComposerActions();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isPreparingMessage, setIsPreparingMessage] = useState(false);
+  const titleId = useId();
+  const general = joinedGroups.find(group => group.id === conversationId);
+
+  if (!general || !ourAci) {
+    return (
+      <p className={tw('mx-4 my-8 type-body-medium text-secondary')}>
+        {i18n('icu:GroupHubs__Unavailable')}
+      </p>
+    );
+  }
+
+  const rooms = getResolvedGroupHubMembers(
+    selectedByGroup[general.groupId] ?? [],
+    conversationsByGroupId,
+    general.groupId
+  );
+  const canSendMessage =
+    general.acceptedMessageRequest &&
+    !general.isBlocked &&
+    (!general.announcementsOnly || general.areWeAdmin);
+
+  return (
+    <section
+      className={tw(
+        'mx-auto flex h-full max-w-[600px] flex-col px-2 pt-6 pb-5'
+      )}
+      aria-labelledby={titleId}
+    >
+      <h2
+        id={titleId}
+        className={tw('type-title-large wrap-anywhere text-primary')}
+      >
+        {general.title}
+      </h2>
+      <p className={tw('mt-1 type-body-medium text-secondary')}>
+        {i18n('icu:GroupHubs__OnlyOnThisDevice')}
+      </p>
+
+      <div className={tw('mt-5 flex shrink-0 flex-wrap items-center gap-2')}>
+        <AxoButton.Root
+          size="md"
+          variant="implied-secondary"
+          onClick={() => openGroup(general.groupId)}
+        >
+          {i18n('icu:GroupHubs__OpenChat')}
+        </AxoButton.Root>
+        <AxoButton.Root
+          size="md"
+          variant={rooms.length === 0 ? 'strong-primary' : 'subtle-secondary'}
+          disabled={joinedGroups.length === 1}
+          onClick={() => setIsEditing(true)}
+        >
+          {i18n('icu:GroupHubs__EditRooms')}
+        </AxoButton.Root>
+        {canSendMessage && (
+          <AxoButton.Root
+            size="md"
+            variant="implied-secondary"
+            disabled={rooms.length === 0}
+            onClick={() => setIsPreparingMessage(true)}
+          >
+            {i18n('icu:GroupHubDirectory__Open')}
+          </AxoButton.Root>
+        )}
+      </div>
+
+      <h3
+        className={tw('mt-7 mb-2 type-body-medium font-semibold text-primary')}
+      >
+        {i18n('icu:GroupHubs__Rooms')}
+      </h3>
+      {rooms.length === 0 ? (
+        <p className={tw('type-body-medium text-secondary')}>
+          {i18n(
+            joinedGroups.length === 1
+              ? 'icu:GroupHubs__NoOtherRooms'
+              : 'icu:GroupHubs__Empty'
           )}
-          onClose={() => setDirectoryGroupId(undefined)}
+        </p>
+      ) : (
+        <div className={tw('min-h-0 overflow-y-auto p-1')}>
+          <AxoItem.Group spacing="sm">
+            {rooms.map(room => (
+              <AxoItem.Root key={room.groupId}>
+                <AxoItem.Leading>
+                  <Avatar
+                    avatarPlaceholderGradient={room.avatarPlaceholderGradient}
+                    avatarUrl={room.avatarUrl}
+                    badge={undefined}
+                    color={room.color}
+                    conversationType="group"
+                    hasAvatar={room.hasAvatar}
+                    i18n={i18n}
+                    size={32}
+                    title={room.title}
+                  />
+                </AxoItem.Leading>
+                <AxoItem.Content>
+                  <AxoItem.Label>
+                    <span className={tw('wrap-anywhere')}>{room.title}</span>
+                  </AxoItem.Label>
+                  <AxoItem.HiddenTrigger
+                    label={i18n('icu:GroupHubs__OpenRoom', {
+                      roomName: room.title,
+                    })}
+                    onClick={() => openGroup(room.groupId)}
+                  />
+                  <AxoItem.Trailing>
+                    <AxoItem.Arrow kind="next" />
+                  </AxoItem.Trailing>
+                </AxoItem.Content>
+              </AxoItem.Root>
+            ))}
+          </AxoItem.Group>
+        </div>
+      )}
+
+      {isEditing && (
+        <GroupHubEditor
+          key={`${ourAci}:${general.groupId}`}
+          i18n={i18n}
+          joinedGroups={joinedGroups}
+          fixedGroupId={general.groupId}
+          selectedByGroup={selectedByGroup}
+          onClose={() => setIsEditing(false)}
+          onSave={(groupId, selectedGroupIds) => {
+            if (saveHub(groupId, selectedGroupIds)) {
+              setIsEditing(false);
+            }
+          }}
+        />
+      )}
+      {isPreparingMessage && (
+        <GroupHubDirectory
+          key={`${ourAci}:${general.groupId}`}
+          i18n={i18n}
+          generalName={general.title}
+          groups={getGroupHubDirectoryOptions(rooms)}
+          onClose={() => setIsPreparingMessage(false)}
           stageDraft={(selection, preview) =>
             stageGroupHubDirectory({
               ownerAci: ourAci,
-              generalGroupId: directoryGroup.groupId,
+              generalGroupId: general.groupId,
               selection,
               preview,
             })
