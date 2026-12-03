@@ -1,0 +1,11 @@
+{
+  "name": "@collie/desktop-intl-linter",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.3",
+    "emoji-regex-xs": "2.0.1",
+    "json-to-ast": "2.1.0",
+    "tsx": "4.23.0"
+  }
+}
