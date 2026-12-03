@@ -23,6 +23,11 @@ const selectors = {
   mock: 'Focused linked-app',
 };
 
+const requiredSettingsTests = [
+  'settings settings tab and all panes load when opened',
+  'settings masks the own phone number until revealed and resets on navigation',
+];
+
 /** @param {string} expression */
 function revParse(expression) {
   return execFileSync('git', ['rev-parse', '--verify', expression], {
@@ -81,6 +86,14 @@ function readCounts(suite, file) {
   }
   if (passed === 0) {
     throw new Error(`${name} reported zero executed tests`);
+  }
+  if (suite === 'settings') {
+    const passes = Array.isArray(report.passes) ? report.passes : [];
+    for (const title of requiredSettingsTests) {
+      if (!passes.some(test => test?.fullTitle === title)) {
+        throw new Error(`${name} did not pass the required test "${title}"`);
+      }
+    }
   }
 
   return { passed, failed, skipped, total };
