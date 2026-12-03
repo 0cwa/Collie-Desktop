@@ -72,6 +72,10 @@ import {
 } from '../../util/timestampLongUtils.std.ts';
 import { DurationInSeconds, SECOND } from '../../util/durations/index.std.ts';
 import { calculateExpirationTimestamp } from '../../util/expirationTimer.std.ts';
+import {
+  getMessageAgeCutoff,
+  isMessagePastAgeLimit,
+} from '../../util/messageAgeLimit.std.ts';
 import { dropNull } from '../../util/dropNull.std.ts';
 import { resolveLegacyNotifyForMentionsIfMuted } from '../../util/notifyWhileMuted.std.ts';
 import {
@@ -270,6 +274,7 @@ function addressToContactAddressType(
 export class BackupImportStream extends Writable {
   readonly #options: BackupImportOptions;
   readonly #now = Date.now();
+  readonly #messageAgeCutoff: number | undefined;
   #parsedBackupInfo = false;
   #logId = 'BackupImportStream(unknown)';
   #aboutMe: AboutMe | undefined;
@@ -308,6 +313,11 @@ export class BackupImportStream extends Writable {
   private constructor(options: BackupImportOptions) {
     super({ objectMode: true });
     this.#options = options;
+    this.#messageAgeCutoff =
+      options.type === 'local-encrypted' &&
+      options.messageAgeLimitDays !== undefined
+        ? getMessageAgeCutoff(this.#now, options.messageAgeLimitDays)
+        : undefined;
   }
 
   public static async create(
@@ -1738,11 +1748,16 @@ export class BackupImportStream extends Writable {
       unread,
     } = this.#fromDirectionDetails(chatItem, directionalDetails, timestamp);
 
-    if (
-      newActiveAt != null &&
-      this.#shouldChatItemAffectChatListPresence(chatItem)
-    ) {
-      chatConvo.active_at = newActiveAt;
+    const updateConversationActivity = () => {
+      if (
+        newActiveAt != null &&
+        this.#shouldChatItemAffectChatListPresence(chatItem)
+      ) {
+        chatConvo.active_at = newActiveAt;
+      }
+    };
+    if (this.#messageAgeCutoff === undefined) {
+      updateConversationActivity();
     }
 
     if (unread != null) {
@@ -1945,6 +1960,13 @@ export class BackupImportStream extends Writable {
       attributes.sent_at = oldest.timestamp;
     }
 
+    if (this.#messageAgeCutoff !== undefined) {
+      if (isMessagePastAgeLimit(attributes, this.#messageAgeCutoff)) {
+        return;
+      }
+      updateConversationActivity();
+    }
+
     assertDev(
       isAciString(this.#ourConversation.serviceId),
       `${logId}: Our conversation must have ACI`
@@ -2134,7 +2156,7 @@ export class BackupImportStream extends Writable {
     if (incoming) {
       const receivedAtMs =
         getCheckedTimestampOrUndefinedFromLong(incoming.dateReceived) ??
-        this.#now;
+        (this.#messageAgeCutoff === undefined ? this.#now : timestamp);
       const serverTimestamp = getCheckedTimestampOrUndefinedFromLong(
         incoming.dateServerSent
       );
