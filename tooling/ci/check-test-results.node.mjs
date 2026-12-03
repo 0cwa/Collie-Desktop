@@ -68,6 +68,15 @@ function readCounts(suite, file) {
     throw new Error(`${name} report has invalid counts`);
   }
   if (failed > 0) {
+    if (suite === 'mock' && Array.isArray(report.failures)) {
+      for (const failure of report.failures) {
+        const title = failure?.fullTitle;
+        const details = failure?.err?.stack ?? failure?.err?.message;
+        if (typeof title === 'string' && typeof details === 'string') {
+          process.stderr.write(`${title}\n${details}\n`);
+        }
+      }
+    }
     throw new Error(`${name} reported ${failed} failed test(s)`);
   }
   if (passed === 0) {
