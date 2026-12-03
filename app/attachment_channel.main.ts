@@ -8,6 +8,7 @@ import {
   inferChunkSize,
 } from '@signalapp/libsignal-client/dist/incremental_mac.js';
 import { ipcMain, protocol } from 'electron';
+import type { MainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
 import { LRUCache } from 'lru-cache';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
@@ -547,9 +548,11 @@ let avatarDataDir: string | undefined;
 export function initialize({
   configDir,
   sql,
+  withMainWindowIpcSender,
 }: {
   configDir: string;
   sql: MainSQL;
+  withMainWindowIpcSender: MainWindowIpcHandler;
 }): void {
   if (initialized) {
     throw new Error('initialize: Already initialized!');
@@ -563,30 +566,45 @@ export function initialize({
   downloadsDir = getDownloadsPath(configDir);
   avatarDataDir = getAvatarsPath(configDir);
 
-  ipcMain.handle(ERASE_TEMP_KEY, () => {
-    strictAssert(tempDir != null, 'not initialized');
-    rmSync(tempDir);
-  });
-  ipcMain.handle(ERASE_ATTACHMENTS_KEY, () => {
-    strictAssert(attachmentsDir != null, 'not initialized');
-    rmSync(attachmentsDir, { recursive: true, force: true });
-  });
-  ipcMain.handle(ERASE_STICKERS_KEY, () => {
-    strictAssert(stickersDir != null, 'not initialized');
-    rmSync(stickersDir, { recursive: true, force: true });
-  });
-  ipcMain.handle(ERASE_DRAFTS_KEY, () => {
-    strictAssert(draftDir != null, 'not initialized');
-    rmSync(draftDir, { recursive: true, force: true });
-  });
-  ipcMain.handle(ERASE_DOWNLOADS_KEY, () => {
-    strictAssert(downloadsDir != null, 'not initialized');
-    rmSync(downloadsDir, { recursive: true, force: true });
-  });
+  ipcMain.handle(
+    ERASE_TEMP_KEY,
+    withMainWindowIpcSender(() => {
+      strictAssert(tempDir != null, 'not initialized');
+      rmSync(tempDir);
+    })
+  );
+  ipcMain.handle(
+    ERASE_ATTACHMENTS_KEY,
+    withMainWindowIpcSender(() => {
+      strictAssert(attachmentsDir != null, 'not initialized');
+      rmSync(attachmentsDir, { recursive: true, force: true });
+    })
+  );
+  ipcMain.handle(
+    ERASE_STICKERS_KEY,
+    withMainWindowIpcSender(() => {
+      strictAssert(stickersDir != null, 'not initialized');
+      rmSync(stickersDir, { recursive: true, force: true });
+    })
+  );
+  ipcMain.handle(
+    ERASE_DRAFTS_KEY,
+    withMainWindowIpcSender(() => {
+      strictAssert(draftDir != null, 'not initialized');
+      rmSync(draftDir, { recursive: true, force: true });
+    })
+  );
+  ipcMain.handle(
+    ERASE_DOWNLOADS_KEY,
+    withMainWindowIpcSender(() => {
+      strictAssert(downloadsDir != null, 'not initialized');
+      rmSync(downloadsDir, { recursive: true, force: true });
+    })
+  );
 
   ipcMain.handle(
     CLEANUP_ORPHANED_ATTACHMENTS_KEY,
-    async (_event, { _block }) => {
+    withMainWindowIpcSender(async ({ _block }: { _block: boolean }) => {
       const start = Date.now();
       await cleanupOrphanedAttachments({
         sql,
@@ -595,15 +613,18 @@ export function initialize({
       });
       const duration = Date.now() - start;
       log.info(`cleanupOrphanedAttachments: took ${duration}ms`);
-    }
+    })
   );
 
-  ipcMain.handle(CLEANUP_DOWNLOADS_KEY, async () => {
-    const start = Date.now();
-    await deleteStaleDownloads(configDir);
-    const duration = Date.now() - start;
-    log.info(`cleanupDownloads: took ${duration}ms`);
-  });
+  ipcMain.handle(
+    CLEANUP_DOWNLOADS_KEY,
+    withMainWindowIpcSender(async () => {
+      const start = Date.now();
+      await deleteStaleDownloads(configDir);
+      const duration = Date.now() - start;
+      log.info(`cleanupDownloads: took ${duration}ms`);
+    })
+  );
 
   protocol.handle('attachment', handleAttachmentRequest);
 }
