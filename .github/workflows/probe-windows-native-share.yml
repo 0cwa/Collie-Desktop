@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Windows native share probe
+on:
+  push:
+    branches: [probe-windows-native-share]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-native-share-probe
+  cancel-in-progress: true
+
+jobs:
+  native-availability:
+    if: github.repository == '0cwa/Collie-Desktop'
+    name: Windows 11 share capability
+    runs-on: windows-11-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/probe-windows-share.ps1
+          sparse-checkout-cone-mode: false
+      - name: Request native share UI with a synthetic window
+        shell: powershell
+        run: powershell -NoProfile -STA -File .github/scripts/probe-windows-share.ps1
