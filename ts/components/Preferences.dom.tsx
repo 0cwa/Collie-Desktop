@@ -185,6 +185,7 @@ export type PropsDataType = {
   hasReactionNotificationSound: boolean;
   hasReadReceipts: boolean;
   hasRegistrationLock: boolean | undefined;
+  audioOnlyCallPip: boolean;
   hasRelayCalls?: boolean;
   hasSpellCheck: boolean | undefined;
   hasStoriesDisabled: boolean;
@@ -392,6 +393,7 @@ type PropsFunctionType = {
   onReactionNotificationSoundChange: CheckboxChangeHandlerType;
   onReadReceiptsChange: CheckboxChangeHandlerType;
   onRegistrationLockChange: CheckboxChangeHandlerType;
+  onAudioOnlyCallPipChange: CheckboxChangeHandlerType;
   onRelayCallsChange: CheckboxChangeHandlerType;
   onResetNotificationSettings: () => unknown;
   onSealedSenderIndicatorsChange: CheckboxChangeHandlerType;
@@ -544,6 +546,7 @@ export function Preferences({
   hasReactionNotificationSound,
   hasReadReceipts,
   hasRegistrationLock,
+  audioOnlyCallPip,
   hasRelayCalls,
   hasSealedSenderIndicators,
   hasSpellCheck,
@@ -615,6 +618,7 @@ export function Preferences({
   onReactionNotificationSoundChange,
   onReadReceiptsChange,
   onRegistrationLockChange,
+  onAudioOnlyCallPipChange,
   onRelayCallsChange,
   onResetNotificationSettings,
   onSealedSenderIndicatorsChange,
@@ -1637,6 +1641,14 @@ export function Preferences({
             label={i18n('icu:callRingtoneNotificationDescription')}
             checked={hasCallRingtoneNotification}
             onCheckedChange={onCallRingtoneNotificationChange}
+          />
+        </PreferencesList>
+        <PreferencesList label={i18n('icu:Preferences__calls--display')}>
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__calls--audio-pip')}
+            description={i18n('icu:Preferences__calls--audio-pip-description')}
+            checked={audioOnlyCallPip}
+            onCheckedChange={onAudioOnlyCallPipChange}
           />
         </PreferencesList>
         <PreferencesList label={i18n('icu:Preferences__devices')}>

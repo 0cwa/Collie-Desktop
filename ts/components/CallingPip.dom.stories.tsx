@@ -12,6 +12,7 @@ import type { PropsType } from './CallingPip.dom.tsx';
 import { CallingPip } from './CallingPip.dom.tsx';
 import type { ActiveDirectCallType } from '../types/Calling.std.ts';
 import {
+  CallDisplayMode,
   CallViewMode,
   CallState,
   GroupCallConnectionState,
@@ -61,7 +62,7 @@ const getCommonActiveCallData = (overrides: Overrides) => ({
   viewMode: overrides.viewMode ?? CallViewMode.Paginated,
   joinedAt: Date.now() - MINUTE,
   outgoingRing: true,
-  pip: true,
+  displayMode: CallDisplayMode.PictureInPicture,
   selfViewExpanded: false,
   settingsDialogOpen: false,
   showParticipantsList: false,

@@ -27,7 +27,9 @@ import type {
   ConversationsByDemuxIdType,
   GroupCallRemoteParticipantType,
 } from '../../types/Calling.std.ts';
-import { CallState } from '../../types/Calling.std.ts';
+import { CallDisplayMode, CallState } from '../../types/Calling.std.ts';
+import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
+import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { CallMode } from '../../types/CallDisposition.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { callLinkToConversation } from '../../util/callLinks.std.ts';
@@ -143,7 +145,7 @@ const mapStateToActiveCallProp = (
     viewModeBeforePresentation: activeCallState.viewModeBeforePresentation,
     joinedAt: activeCallState.joinedAt,
     outgoingRing: activeCallState.outgoingRing,
-    pip: activeCallState.pip,
+    displayMode: activeCallState.displayMode,
     presentingSource: activeCallState.presentingSource,
     presentingSourcesAvailable: activeCallState.presentingSourcesAvailable,
     settingsDialogOpen: activeCallState.settingsDialogOpen,
@@ -417,6 +419,17 @@ const mapStateToRingingCallProp = (
 export const SmartCallManager = memo(function SmartCallManager() {
   const i18n = useSelector(getIntl);
   const activeCall = useSelector(mapStateToActiveCallProp);
+  const canShowBackgroundCallControls = useSelector((state: StateType) => {
+    const activeCallState = getActiveCallState(state);
+    return (
+      activeCallState != null &&
+      getCallDisplayModeForNavigation(
+        activeCallState,
+        getActiveCall(state.calling),
+        state.items.audioOnlyCallPip ?? STORAGE_KEY_DEFAULTS.audioOnlyCallPip
+      ) === CallDisplayMode.Background
+    );
+  });
   const callLink = useSelector(mapStateToCallLinkProp);
   const ringingCall = useSelector(mapStateToRingingCallProp);
   const availableCameras = useSelector(getAvailableCameras);
@@ -468,6 +481,8 @@ export const SmartCallManager = memo(function SmartCallManager() {
     switchToPresentationView,
     switchFromPresentationView,
     hangUpActiveCall,
+    minimizeCallForNavigation,
+    returnToActiveCall,
     togglePip,
     toggleScreenRecordingPermissionsDialog,
     toggleSelfViewExpanded,
@@ -491,6 +506,7 @@ export const SmartCallManager = memo(function SmartCallManager() {
       bounceAppIconStart={bounceAppIconStart}
       bounceAppIconStop={bounceAppIconStop}
       callLink={callLink}
+      canShowBackgroundCallControls={canShowBackgroundCallControls}
       cancelCall={cancelCall}
       cancelPresenting={cancelPresenting}
       changeCallView={changeCallView}
@@ -536,6 +552,8 @@ export const SmartCallManager = memo(function SmartCallManager() {
         toggleCallLinkPendingParticipantModal
       }
       toggleParticipants={toggleParticipants}
+      minimizeCallForNavigation={minimizeCallForNavigation}
+      returnToActiveCall={returnToActiveCall}
       togglePip={togglePip}
       toggleScreenRecordingPermissionsDialog={
         toggleScreenRecordingPermissionsDialog
