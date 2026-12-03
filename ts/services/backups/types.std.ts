@@ -52,7 +52,11 @@ export type BackupExportOptions =
     }
   | { type: 'link-and-sync' }
   | { type: 'plaintext-export' }
-  | { type: 'local-encrypted'; mediaSelection?: LocalBackupMediaSelection };
+  | {
+      type: 'local-encrypted';
+      mediaSelection?: LocalBackupMediaSelection;
+      messageAgeLimitDays?: number;
+    };
 export type BackupExportType = BackupExportOptions['type'];
 
 export type BackupImportOptions = (

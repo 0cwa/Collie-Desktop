@@ -78,6 +78,72 @@ describe('backups', function (this: Mocha.Suite) {
     await bootstrap.teardown();
   });
 
+  it('applies the local message age limit from Settings', async () => {
+    const { contacts, phone } = bootstrap;
+    const [friend] = contacts as [PrimaryDevice];
+    await phone.setStorageState(
+      StorageState.getEmpty()
+        .addContact(friend, {
+          identityKey: friend.publicKey.serialize(),
+          profileKey: friend.profileKey.serialize(),
+          whitelisted: true,
+        })
+        .pin(friend)
+    );
+    app = await bootstrap.link();
+    const { desktop } = bootstrap;
+    const page = await app.getWindow();
+    await page.getByTestId(friend.device.aci).click();
+
+    const old = bootstrap.getTimestamp();
+    const recent = bootstrap.getTimestamp();
+    await sendTextMessage({
+      from: friend,
+      to: desktop,
+      desktop,
+      text: 'Old message',
+      timestamp: old,
+    });
+    await sendTextMessage({
+      from: friend,
+      to: desktop,
+      desktop,
+      text: 'Recent message',
+      timestamp: recent,
+    });
+    await expect(getMessageInTimelineByTimestamp(page, recent)).toBeVisible();
+    await page.evaluate(
+      async ({ oldSentAt, recentSentAt, oldReceipt, newReceipt }) => {
+        const { SignalCI } = globalThis.window;
+        if (!SignalCI) {
+          throw new Error('Expected the synthetic app to expose SignalCI');
+        }
+        await SignalCI.setMessageReceivedAtForTest(oldSentAt, oldReceipt);
+        await SignalCI.setMessageReceivedAtForTest(recentSentAt, newReceipt);
+      },
+      {
+        oldSentAt: old,
+        recentSentAt: recent,
+        oldReceipt: Date.now() - 15 * durations.DAY,
+        newReceipt: Date.now() - durations.DAY,
+      }
+    );
+    assert.lengthOf(await app.getMessagesInDBBySentAt(old), 1);
+    assert.lengthOf(await app.getMessagesInDBBySentAt(recent), 1);
+
+    await page.getByRole('tab', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Data usage' }).click();
+    await page.getByRole('button', { name: 'Maximum message age' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Maximum message age' });
+    await expect(
+      dialog.getByRole('textbox', { name: 'Age in days' })
+    ).toHaveValue('');
+    await dialog.getByRole('textbox', { name: 'Age in days' }).fill('10');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => app.getMessagesInDBBySentAt(old)).toHaveLength(0);
+    assert.lengthOf(await app.getMessagesInDBBySentAt(recent), 1);
+  });
+
   async function generateTestDataThenRestoreBackup(
     thisVal: Mocha.Context,
     exportBackupFn: () => Promise<void>,

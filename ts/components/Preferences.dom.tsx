@@ -132,6 +132,7 @@ type SelectChangeHandlerType<T = string | number> = (value: T) => unknown;
 
 export type PropsDataType = {
   messageTextFiltersRow?: ReactNode;
+  messageAgeLimitSettings?: ReactNode;
   // Settings
   backupKey: string | undefined;
   backupKeyHash: string | undefined;
@@ -560,6 +561,7 @@ export function Preferences({
   hasKeepMutedChatsArchived,
   i18n,
   messageTextFiltersRow,
+  messageAgeLimitSettings,
   initialSpellCheckSetting,
   isAutoDownloadUpdatesSupported,
   isAutoLaunchSupported,
@@ -2174,6 +2176,9 @@ export function Preferences({
   } else if (settingsLocation.page === SettingsPage.DataUsage) {
     const pageContents = (
       <AxoList.Group>
+        {messageAgeLimitSettings && (
+          <PreferencesList>{messageAgeLimitSettings}</PreferencesList>
+        )}
         <PreferencesList
           label={i18n('icu:Preferences__media-auto-download')}
           footerDescription={i18n(
