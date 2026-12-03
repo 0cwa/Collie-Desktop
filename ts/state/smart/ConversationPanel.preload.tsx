@@ -46,6 +46,7 @@ import { SmartGroupMemberLabelEditor } from './GroupMemberLabelEditor.preload.ts
 import { useNavActions } from '../ducks/nav.std.ts';
 import { ErrorBoundary } from '../../components/ErrorBoundary.dom.tsx';
 import { SmartStickerManagerHeader } from './StickerManagerHeader.preload.tsx';
+import { SmartGroupHubPanel } from './GroupHubs.preload.tsx';
 
 const log = createLogger('ConversationPanel');
 
@@ -404,6 +405,10 @@ function PanelElement({
     return <SmartConversationDetails conversationId={conversationId} />;
   }
 
+  if (panel.type === PanelType.GroupHub) {
+    return <SmartGroupHubPanel conversationId={conversationId} />;
+  }
+
   if (panel.type === PanelType.GroupInvites) {
     return (
       <SmartPendingInvites
@@ -475,6 +480,7 @@ function getPanelKey(panel: PanelArgsType): string {
     case PanelType.AllMedia:
     case PanelType.ChatColorEditor:
     case PanelType.ConversationDetails:
+    case PanelType.GroupHub:
     case PanelType.GroupInvites:
     case PanelType.GroupLinkManagement:
     case PanelType.GroupPermissions:

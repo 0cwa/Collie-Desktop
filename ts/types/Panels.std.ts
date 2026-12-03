@@ -9,6 +9,7 @@ export enum PanelType {
   ContactDetails = 'ContactDetails',
   ConversationDetails = 'ConversationDetails',
   GroupInvites = 'GroupInvites',
+  GroupHub = 'GroupHub',
   GroupLinkManagement = 'GroupLinkManagement',
   GroupPermissions = 'GroupPermissions',
   GroupV1Members = 'GroupV1Members',
@@ -23,6 +24,7 @@ export enum PanelType {
 
 type PanelsWithArgs = ReadonlyDeep<
   | { type: PanelType.ContactDetails; args: { messageId: string } }
+  | { type: PanelType.GroupHub; args: { previousConversationId?: string } }
   | { type: PanelType.MessageDetails; args: { messageId: string } }
 >;
 
