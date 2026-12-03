@@ -53,7 +53,7 @@
     "test-oxlint": "mocha --require .oxlint/test-setup.mjs .oxlint/rules/**/*.test.mjs",
     "test-lint-intl": "tsx ./build/intl-linter/linter.node.ts --test",
     "test:axo": "vitest run --project axo-node --project axo-browser",
-    "test:axo:focused": "pnpm --filter @signalapp/types run build && protopiler --module esm --output build/protobuf-browser.js protos && pnpm run build:emoji-data && vitest run --project axo-browser --mode collie-focused-browser --no-passWithNoTests ts/components/CompositionInput.dom.test.tsx ts/components/PreferencesPhoneNumber.dom.test.tsx",
+    "test:axo:focused": "pnpm --filter @signalapp/types run build && protopiler --module esm --output build/protobuf-browser.js protos && pnpm run build:emoji-data && vitest run --project axo-browser --mode collie-focused-browser --no-passWithNoTests ts/components/CompositionInput.dom.test.tsx ts/components/PreferencesLocalBackups.dom.test.tsx ts/components/PreferencesPhoneNumber.dom.test.tsx",
     "test:axo:watch": "vitest --project axo-node --project axo-browser",
     "test:axo:ui": "vitest --ui --browser.traceView --project axo-node --project axo-browser",
     "test:axo:visual": "vitest run --project axo-visual",

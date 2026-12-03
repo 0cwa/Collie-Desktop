@@ -1240,11 +1240,14 @@ ipc.handle('convert-image', async (_event, uuid, data) => {
   return heicConverter(uuid, data);
 });
 
-ipc.on('prompt-os-auth', async (event, { reason, localeString }) => {
-  log.info(`Prompt for OS auth reason=${reason}`);
-  const result = await promptOSAuth({ reason, localeString });
-  log.info(`Prompt for OS auth result=${result}`);
-  event.reply(`prompt-os-auth:${reason}`, result);
+const osAuthPromptQueue = new PQueue({ concurrency: 1 });
+ipc.handle('prompt-os-auth', async (_event, { reason, localeString }) => {
+  return osAuthPromptQueue.add(async () => {
+    log.info(`Prompt for OS auth reason=${reason}`);
+    const result = await promptOSAuth({ reason, localeString });
+    log.info(`Prompt for OS auth result=${result}`);
+    return result;
+  });
 });
 
 let isReadyForUpdates = false;

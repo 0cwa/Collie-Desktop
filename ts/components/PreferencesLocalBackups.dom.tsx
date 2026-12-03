@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ChangeEvent, JSX } from 'react';
-import { useCallback, useMemo, useState, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import lodash from 'lodash';
 import classNames from 'classnames';
 
@@ -12,7 +19,6 @@ import {
   SettingsRow,
 } from './PreferencesUtil.dom.tsx';
 import { SIGNAL_BACKUPS_LEARN_MORE_URL } from './PreferencesBackups.dom.tsx';
-import { OSAuthErrorDialog } from './preferences/OSAuthErrorDialog.dom.tsx';
 import { I18n } from './I18n.dom.tsx';
 import type { SettingsLocation } from '../types/Nav.std.ts';
 import { SettingsPage } from '../types/Nav.std.ts';
@@ -88,11 +94,6 @@ export function PreferencesLocalBackups({
   showToast: ShowToastAction;
   startLocalBackupExport: (mediaSelection: LocalBackupMediaSelection) => void;
 }): JSX.Element | null {
-  const [authError, setAuthError] =
-    useState<
-      Exclude<PromptOSAuthResultType, 'success' | 'unsupported' | 'canceled'>
-    >();
-  const [isAuthPending, setIsAuthPending] = useState<boolean>(false);
   const [isDisablePending, setIsDisablePending] = useState<boolean>(false);
   const [isShowingBackupKeyChangedModal, setIsShowingBackupKeyChangedModal] =
     useState<boolean>(false);
@@ -115,24 +116,32 @@ export function PreferencesLocalBackups({
     );
   }
 
-  if (
-    settingsLocation.page === SettingsPage.LocalBackupsSetupKey ||
-    settingsLocation.page === SettingsPage.LocalBackupsKeyReference
-  ) {
+  function acknowledgeBackupKey() {
+    onBackupKeyViewed({ backupKeyHash });
+    setSettingsLocation({ page: SettingsPage.LocalBackups });
+  }
+
+  if (settingsLocation.page === SettingsPage.LocalBackupsKeyReference) {
+    return (
+      <LocalBackupKeyReferenceGate
+        key={backupKeyHash}
+        backupKey={backupKey}
+        i18n={i18n}
+        isReferencing={previouslyViewedBackupKeyHash === backupKeyHash}
+        onBackupKeyViewed={acknowledgeBackupKey}
+        promptOSAuth={promptOSAuth}
+        showToast={showToast}
+      />
+    );
+  }
+
+  if (settingsLocation.page === SettingsPage.LocalBackupsSetupKey) {
     return (
       <LocalBackupsBackupKeyViewer
         backupKey={backupKey}
         i18n={i18n}
-        isReferencing={
-          settingsLocation.page === SettingsPage.LocalBackupsKeyReference &&
-          previouslyViewedBackupKeyHash === backupKeyHash
-        }
-        onBackupKeyViewed={() => {
-          onBackupKeyViewed({ backupKeyHash });
-          setSettingsLocation({
-            page: SettingsPage.LocalBackups,
-          });
-        }}
+        isReferencing={false}
+        onBackupKeyViewed={acknowledgeBackupKey}
         showToast={showToast}
       />
     );
@@ -148,29 +157,8 @@ export function PreferencesLocalBackups({
     return null;
   }
 
-  async function showKeyReferenceWithAuth() {
-    setAuthError(undefined);
-
-    try {
-      setIsAuthPending(true);
-      const result = await promptOSAuth('view-aep');
-      if (result === 'success' || result === 'unsupported') {
-        setSettingsLocation({
-          page: SettingsPage.LocalBackupsKeyReference,
-        });
-      } else if (result === 'error' || result === 'unauthorized') {
-        setAuthError(result);
-      }
-    } catch (e) {
-      log.error(
-        'Error thrown when requesting OS auth for viewing AEP',
-        toLogFormat(e)
-      );
-      setAuthError('error');
-      // oxlint-disable-next-line react/todo
-    } finally {
-      setIsAuthPending(false);
-    }
+  function openKeyReference() {
+    setSettingsLocation({ page: SettingsPage.LocalBackupsKeyReference });
   }
 
   const learnMoreLink = (parts: Array<string | JSX.Element>) => (
@@ -286,15 +274,14 @@ export function PreferencesLocalBackups({
             <AxoButton.Root
               variant="strong-secondary"
               size="lg"
-              pending={isAuthPending}
-              onClick={async () => {
+              onClick={() => {
                 if (
                   !previouslyViewedBackupKeyHash ||
                   previouslyViewedBackupKeyHash !== backupKeyHash
                 ) {
                   setIsShowingBackupKeyChangedModal(true);
                 } else {
-                  await showKeyReferenceWithAuth();
+                  openKeyReference();
                 }
               }}
             >
@@ -368,12 +355,6 @@ export function PreferencesLocalBackups({
         />
       ) : null}
 
-      <OSAuthErrorDialog
-        i18n={i18n}
-        open={authError != null}
-        onOpenChange={newOpen => setAuthError(newOpen ? 'error' : undefined)}
-      />
-
       {isShowingBackupKeyChangedModal ? (
         <AxoAlertDialog.Root
           open
@@ -399,7 +380,7 @@ export function PreferencesLocalBackups({
               <AxoAlertDialog.Cancel />
               <AxoAlertDialog.Action
                 variant="strong-primary"
-                onClick={showKeyReferenceWithAuth}
+                onClick={openKeyReference}
               >
                 {i18n('icu:Preferences__recovery-key-updated__view-key')}
               </AxoAlertDialog.Action>
@@ -408,6 +389,96 @@ export function PreferencesLocalBackups({
         </AxoAlertDialog.Root>
       ) : null}
     </>
+  );
+}
+
+function LocalBackupKeyReferenceGate({
+  backupKey,
+  i18n,
+  isReferencing,
+  onBackupKeyViewed,
+  promptOSAuth,
+  showToast,
+}: {
+  backupKey: string;
+  i18n: LocalizerType;
+  isReferencing: boolean;
+  onBackupKeyViewed: () => void;
+  promptOSAuth: (
+    reason: PromptOSAuthReasonType
+  ) => Promise<PromptOSAuthResultType>;
+  showToast: ShowToastAction;
+}): JSX.Element {
+  const [result, setResult] = useState<PromptOSAuthResultType>();
+  const [attempt, setAttempt] = useState(0);
+  const prompt = useRef<{
+    attempt: number;
+    request: Promise<PromptOSAuthResultType>;
+  }>(undefined);
+  const authenticate = useEffectEvent(() => promptOSAuth('view-aep'));
+
+  useEffect(() => {
+    let active = true;
+    // Reuse the request when StrictMode replays the effect for this visit.
+    if (prompt.current?.attempt !== attempt) {
+      prompt.current = { attempt, request: authenticate() };
+    }
+    const { request } = prompt.current;
+
+    async function applyAuthResult() {
+      try {
+        const authResult = await request;
+        if (active) {
+          setResult(authResult);
+        }
+      } catch (error) {
+        if (active) {
+          log.error(
+            'Error thrown when requesting OS auth for viewing AEP',
+            toLogFormat(error)
+          );
+          setResult('error');
+        }
+      }
+    }
+
+    void applyAuthResult();
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  if (result === 'success' || result === 'unsupported') {
+    return (
+      <LocalBackupsBackupKeyViewer
+        backupKey={backupKey}
+        i18n={i18n}
+        isReferencing={isReferencing}
+        onBackupKeyViewed={onBackupKeyViewed}
+        showToast={showToast}
+      />
+    );
+  }
+
+  return (
+    <div className="Preferences__padding">
+      {result === 'error' || result === 'unauthorized' ? (
+        <p role="alert">
+          {i18n('icu:Preferences__local-backups-auth-error--unauthorized')}
+        </p>
+      ) : null}
+      <AxoButton.Root
+        variant="strong-primary"
+        size="lg"
+        pending={result == null}
+        onClick={() => {
+          setResult(undefined);
+          setAttempt(value => value + 1);
+        }}
+      >
+        {i18n('icu:Preferences__view-key')}
+      </AxoButton.Root>
+    </div>
   );
 }
 
