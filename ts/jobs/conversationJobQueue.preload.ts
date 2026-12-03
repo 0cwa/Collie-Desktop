@@ -107,6 +107,7 @@ const callingMessageJobDataSchema = z.object({
   conversationId: z.string(),
   protoBase64: z.string(),
   urgent: z.boolean(),
+  deviceCallingRevision: z.string().optional(),
   // These are group-only
   recipients: z.array(serviceIdSchema).optional(),
   isPartialSend: z.boolean().optional(),
@@ -163,6 +164,7 @@ const groupCallUpdateJobDataSchema = z.object({
   conversationId: z.string(),
   eraId: z.string(),
   urgent: z.boolean(),
+  deviceCallingRevision: z.string().optional(),
   groupApprovalId: z.string().nullable().optional(),
 });
 export type GroupCallUpdateJobData = z.infer<
@@ -207,6 +209,7 @@ const profileKeyJobDataSchema = z.object({
     z.literal(conversationQueueJobEnum.enum.ProfileKeyForCall),
   ]),
   conversationId: z.string(),
+  deviceCallingRevision: z.string().optional(),
   // Note: we will use whichever recipients list is up to date when this job runs
   revision: z.number().optional(),
   // Setting this to true lets you send profile key without adding to contacts

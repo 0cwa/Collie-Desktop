@@ -8,6 +8,7 @@ import { requireGroupCallAdmission } from './groupCallAdmission.preload.ts';
 
 const LOCAL_SFU_PREFIX = 'https://group-call-scope.invalid/';
 const PARTICIPANTS_PATH = '/v2/conference/participants';
+export type CallSfuEndpoint = typeof PARTICIPANTS_PATH | '/v1/call-link';
 
 type RequestScope = {
   conversationId: string;
@@ -16,8 +17,8 @@ type RequestScope = {
 };
 
 // RingRTC's HTTP callback exposes the URL but no client or group identifier.
-// The pinned native implementation appends PARTICIPANTS_PATH to the supplied
-// base URL and uses the SFU response, not this URL, to connect its media socket.
+// The pinned native implementation appends an operation's endpoint to the
+// supplied base URL and uses the SFU response to connect its media socket.
 // A distinct local URL per operation also distinguishes grants that share a
 // cached membership credential. Only the original SFU URL reaches WebAPI.
 export class GroupCallSfuScopes {
@@ -26,13 +27,14 @@ export class GroupCallSfuScopes {
   open(
     sfuUrl: string,
     conversationId: string,
-    canUseGroupCall: () => boolean
+    canUseGroupCall: () => boolean,
+    endpoint: CallSfuEndpoint = PARTICIPANTS_PATH
   ): Readonly<{ nativeUrl: string; close: () => void }> {
     const nativeUrl = `${LOCAL_SFU_PREFIX}${randomUUID()}`;
-    const requestUrl = `${nativeUrl}${PARTICIPANTS_PATH}`;
+    const requestUrl = `${nativeUrl}${endpoint}`;
     const scope: RequestScope = {
       conversationId,
-      sfuUrl: `${sfuUrl.replace(/\/+$/, '')}${PARTICIPANTS_PATH}`,
+      sfuUrl: `${sfuUrl.replace(/\/+$/, '')}${endpoint}`,
       assertAdmission: () =>
         requireGroupCallAdmission(
           () => this.#active.get(requestUrl) === scope && canUseGroupCall()

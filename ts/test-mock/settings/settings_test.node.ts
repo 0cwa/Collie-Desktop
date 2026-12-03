@@ -128,6 +128,37 @@ describe('settings', function (this: Mocha.Suite) {
     ).not.toBeChecked();
   });
 
+  it('blocks call-link creation while device calling is off after restart', async () => {
+    const page = await app.getWindow();
+    await page.locator('.NavTabs__ItemIcon--Settings').click();
+    await page.getByRole('button', { name: 'Calls', exact: true }).click();
+    const disable = page.getByRole('switch', {
+      name: 'Disable all calling on this device',
+    });
+    await expect(disable).not.toBeChecked();
+    await disable.click();
+    await expect(disable).toBeChecked();
+    await expect(
+      page.getByRole('switch', {
+        name: 'Allow new incoming direct calls',
+      })
+    ).toBeDisabled();
+    await expect(
+      page.getByRole('switch', {
+        name: 'Allow new incoming group calls',
+      })
+    ).toBeDisabled();
+
+    await app.close();
+    app = await bootstrap.startApp();
+    const reopened = await app.getWindow();
+    await reopened.getByRole('tab', { name: 'Calls', exact: true }).click();
+    await reopened.getByText('Create a Call Link', { exact: true }).click();
+    await expect(
+      reopened.getByText('Calling is disabled on this device.')
+    ).toBeVisible();
+  });
+
   it('masks the own phone number until revealed and resets on navigation', async function (this: Mocha.Context) {
     const phoneNumber = bootstrap.phone.device.number;
     if (!phoneNumber) {

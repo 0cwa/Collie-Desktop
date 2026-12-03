@@ -2741,6 +2741,18 @@
     "messageformat": "Call permissions on this device",
     "description": "Heading for call permissions that apply only to this desktop"
   },
+  "icu:Preferences__calls--disable-calling": {
+    "messageformat": "Disable all calling on this device",
+    "description": "Absolute switch for calling on this desktop"
+  },
+  "icu:Preferences__calls--disable-calling-description": {
+    "messageformat": "Ends any call in progress and turns off direct calls, group calls, and call links on this device.",
+    "description": "Explains what happens when calling is disabled on this desktop"
+  },
+  "icu:calling__disabled-on-device": {
+    "messageformat": "Calling is disabled on this device.",
+    "description": "Toast shown when trying to make or manage a call with device calling disabled"
+  },
   "icu:Preferences__calls--allow-incoming-direct": {
     "messageformat": "Allow new incoming direct calls",
     "description": "Device-local setting allowing new incoming calls from an individual"
