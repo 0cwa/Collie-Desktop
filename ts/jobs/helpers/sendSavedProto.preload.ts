@@ -1,7 +1,7 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { handleMessageSend } from '../../util/handleMessageSend.preload.ts';
+import { handleMessageSend } from '../../util/handleMessageSend.dom.ts';
 import { getSendOptions } from '../../util/getSendOptions.preload.ts';
 import { isDirectConversation } from '../../util/whatTypeOfConversation.dom.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
@@ -29,7 +29,7 @@ import {
   isGroupAdmissionEnabled,
 } from '../../util/groupAdmission.preload.ts';
 import { isGroupSendApprovalCurrent } from '../../util/groupSendAdmission.preload.ts';
-import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
+import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
 import type { ServiceIdString } from '../../types/ServiceId.std.ts';
 
 async function isSavedDirectReceipt({

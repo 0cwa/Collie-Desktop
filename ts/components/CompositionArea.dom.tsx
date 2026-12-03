@@ -136,6 +136,7 @@ export type OwnProps = Readonly<{
   isMissingMandatoryProfileSharing: boolean | null;
   isPollSend1to1Enabled: boolean;
   isShareContactEnabled: boolean;
+  isReservedConversation: boolean;
   isSignalConversation: boolean;
   isActive: boolean;
   lastEditableMessageId: string | null;
@@ -286,6 +287,7 @@ export const CompositionArea = memo(function CompositionArea({
   imageToBlurHash,
   isDisabled,
   isPollSend1to1Enabled,
+  isReservedConversation,
   isShareContactEnabled,
   isSignalConversation,
   isActive,
@@ -1109,7 +1111,7 @@ export const CompositionArea = memo(function CompositionArea({
     );
   }
 
-  if (isSignalConversation) {
+  if (isReservedConversation) {
     return null;
   }
 
@@ -1282,7 +1284,10 @@ export const CompositionArea = memo(function CompositionArea({
             convertDraftBodyRangesIntoHydrated={
               convertDraftBodyRangesIntoHydrated
             }
-            onClose={() => setAttachmentToEdit(undefined)}
+            onClose={() => {
+              setAttachmentToEdit(undefined);
+              inputApiRef.current?.focus();
+            }}
             onDone={({
               caption,
               captionBodyRanges,

@@ -3,7 +3,7 @@
 
 import { ContentHint } from '@signalapp/libsignal-client';
 
-import { handleMessageSend } from '../../util/handleMessageSend.preload.ts';
+import { handleMessageSend } from '../../util/handleMessageSend.dom.ts';
 import { getSendOptions } from '../../util/getSendOptions.preload.ts';
 import {
   isDirectConversation,
@@ -36,7 +36,7 @@ import {
   canRunCallWork,
   DeviceCallingPermissionError,
   requireDeviceCalling,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import {
   canSendGroupCall,
   getGroupIdFromOpaqueCall,

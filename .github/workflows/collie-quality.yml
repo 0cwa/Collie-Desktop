@@ -95,7 +95,7 @@ jobs:
 
           (
             profile="$reports/profile"
-            export NODE_ENV=production DEBUG='mock:test:*'
+            export NODE_ENV=production LIBSIGNAL_TESTING=1 DEBUG='mock:test:*'
             export HOME="$profile/home" TMPDIR="$profile/tmp"
             export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data"
             export XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/run"

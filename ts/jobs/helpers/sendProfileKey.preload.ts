@@ -4,13 +4,13 @@
 import lodash from 'lodash';
 import { ContentHint } from '@signalapp/libsignal-client';
 
-import { handleMessageSend } from '../../util/handleMessageSend.preload.ts';
+import { handleMessageSend } from '../../util/handleMessageSend.dom.ts';
 import { getSendOptions } from '../../util/getSendOptions.preload.ts';
 import {
   canRunCallWork,
   DeviceCallingPermissionError,
   requireDeviceCalling,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import {
   isDirectConversation,
   isGroup,
@@ -38,11 +38,11 @@ import {
   SendMessageProtoError,
   UnregisteredUserError,
 } from '../../textsecure/Errors.std.ts';
-import { shouldSendToConversation } from './shouldSendToConversation.preload.ts';
+import { shouldSendToConversation } from './shouldSendToConversation.dom.ts';
 import { sendToGroup } from '../../util/sendToGroup.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { strictAssert } from '../../util/assert.std.ts';
-import { isTrustedContact } from '../../util/isConversationAccepted.preload.ts';
+import { isTrustedContact } from '../../util/isConversationAccepted.dom.ts';
 
 const { isNumber } = lodash;
 

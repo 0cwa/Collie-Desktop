@@ -23,11 +23,11 @@ import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { calling } from '../../services/calling.preload.ts';
 import { ourProfileKeyService } from '../../services/ourProfileKey.std.ts';
 import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
-import { DataReader } from '../../sql/Client.preload.ts';
+import { DataReader } from '../../sql/Client.dom.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { makeSfuRequest } from '../../textsecure/WebAPI.preload.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
@@ -38,7 +38,7 @@ import { GroupCallSfuScopes } from '../../util/groupCallSfuScope.preload.ts';
 import {
   getDeviceCallingGuard,
   getDeviceCallingRevision,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import type { CallingMessageJobData } from '../../jobs/conversationJobQueue.preload.ts';
 import { uuidToBytes } from '../../util/uuidToBytes.std.ts';

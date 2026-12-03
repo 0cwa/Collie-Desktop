@@ -21,7 +21,7 @@ import * as LinkPreview from '../types/LinkPreview.std.ts';
 import {
   getLinkPreviewSetting,
   getWebLinkPreviewImagesSetting,
-} from '../util/Settings.preload.ts';
+} from '../util/Settings.dom.ts';
 import {
   readTempData,
   readStickerData,
@@ -51,7 +51,7 @@ import { getKeyFromCallLink } from '../util/callLinks.std.ts';
 import { getRoomIdFromCallLink } from '../util/callLinksRingrtc.node.ts';
 import { getExistingAttachmentDataForReuse } from '../util/attachments/deduplicateAttachment.preload.ts';
 import { fetchWebLinkPreview } from '../textsecure/WebAPI.preload.ts';
-import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { itemStorage } from '../textsecure/Storage.dom.ts';
 
 type UnhydratedLinkPreviewDraftType = Pick<
   LinkPreviewDraftType,
