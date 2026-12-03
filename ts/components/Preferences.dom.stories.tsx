@@ -522,6 +522,7 @@ export default {
     hasFailedStorySends: false,
     hasHideMenuBar: false,
     hasIncomingCallNotifications: true,
+    deviceCallingDisabled: false,
     allowIncomingDirectCalls: true,
     allowIncomingGroupCalls: true,
     callPermissionSaving: false,
@@ -679,6 +680,7 @@ export default {
     onIncomingCallNotificationsChange: action(
       'onIncomingCallNotificationsChange'
     ),
+    onDeviceCallingDisabledChange: action('onDeviceCallingDisabledChange'),
     onAllowIncomingDirectCallsChange: action(
       'onAllowIncomingDirectCallsChange'
     ),

@@ -8,6 +8,7 @@ import { createLogger } from '../logging/log.std.ts';
 import type { LoggerType } from '../types/Logging.std.ts';
 import { exponentialBackoffMaxAttempts } from '../util/exponentialBackoff.std.ts';
 import type { ParsedJob, StoredJob } from './types.std.ts';
+import type { Job } from './Job.std.ts';
 import type { JOB_STATUS } from './JobQueue.std.ts';
 import { JobQueue } from './JobQueue.std.ts';
 import { jobQueueDatabaseStore } from './JobQueueDatabaseStore.preload.ts';
@@ -26,6 +27,10 @@ import { toCallHistoryFromUnusedCallLink } from '../util/callLinks.std.ts';
 import type { StorageServiceFieldsType } from '../sql/Interface.std.ts';
 import { defunctCallLinkCleanupService } from '../services/expiring/defunctCallLinkCleanupService.preload.ts';
 import { drop } from '../util/drop.std.ts';
+import {
+  canRunCallWork,
+  getDeviceCallingRevision,
+} from '../util/callPermissions.preload.ts';
 
 const globalLogger = createLogger('callLinkRefreshJobQueue');
 
@@ -45,6 +50,7 @@ const callLinkRefreshJobDataSchema = z.object({
   storageVersion: z.number().int().nullable().optional(),
   storageUnknownFields: z.instanceof(Uint8Array).nullable().optional(),
   source: z.string(),
+  deviceCallingRevision: z.string().optional(),
 });
 
 export type CallLinkRefreshJobData = z.infer<
@@ -54,6 +60,15 @@ export type CallLinkRefreshJobData = z.infer<
 class CallLinkRefreshJobQueue extends JobQueue<CallLinkRefreshJobData> {
   readonly #parallelQueue = new PQueue({ concurrency: MAX_PARALLEL_JOBS });
   readonly #pendingCallLinks = new Map<string, PendingCallLinkType>();
+
+  protected override createJob(
+    data: Readonly<CallLinkRefreshJobData>
+  ): Job<CallLinkRefreshJobData> {
+    return super.createJob({
+      ...data,
+      deviceCallingRevision: getDeviceCallingRevision(),
+    });
+  }
 
   protected override getQueues(): ReadonlySet<PQueue> {
     return new Set([this.#parallelQueue]);
@@ -167,6 +182,11 @@ class CallLinkRefreshJobQueue extends JobQueue<CallLinkRefreshJobData> {
     }: Readonly<{ data: CallLinkRefreshJobData; timestamp: number }>,
     { attempt, log }: Readonly<{ attempt: number; log: LoggerType }>
   ): Promise<typeof JOB_STATUS.NEEDS_RETRY | undefined> {
+    const canRefresh = () => canRunCallWork(data.deviceCallingRevision);
+    if (!canRefresh()) {
+      return undefined;
+    }
+
     const { rootKey, source } = data;
     const callLinkRootKey = CallLinkRootKey.parse(rootKey);
     const roomId = getRoomIdFromRootKey(callLinkRootKey);
@@ -181,7 +201,7 @@ class CallLinkRefreshJobQueue extends JobQueue<CallLinkRefreshJobData> {
       timeRemaining,
       skipWait: false,
     });
-    if (!shouldContinue) {
+    if (!shouldContinue || !canRefresh()) {
       return undefined;
     }
 
@@ -191,6 +211,9 @@ class CallLinkRefreshJobQueue extends JobQueue<CallLinkRefreshJobData> {
       // null (link deleted from server), or err (connection error)
       const freshCallLinkState = await calling.readCallLink(callLinkRootKey);
       const existingCallLink = await DataReader.getCallLinkByRoomId(roomId);
+      if (!canRefresh()) {
+        return undefined;
+      }
 
       if (freshCallLinkState != null) {
         if (existingCallLink) {

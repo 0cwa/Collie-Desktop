@@ -99,6 +99,7 @@ import { renderToastManagerWithoutMegaphone } from './ToastManager.preload.tsx';
 import { useToastActions } from '../ducks/toast.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
 import {
+  isDeviceCallingAllowed,
   isLocalCallPermissionAllowed,
   type LocalCallPermissionKey,
 } from '../../util/callPermissions.std.ts';
@@ -876,6 +877,9 @@ export function SmartPreferences(): JSX.Element | null {
   const allowIncomingGroupCalls = isLocalCallPermissionAllowed(
     items.allowIncomingGroupCalls
   );
+  const deviceCallingDisabled = !isDeviceCallingAllowed(
+    items.deviceCallingPermission
+  );
   const [callPermissionSaving, setCallPermissionSaving] = useState(false);
   const onCallPermissionChange = async (
     key: LocalCallPermissionKey,
@@ -887,6 +891,22 @@ export function SmartPreferences(): JSX.Element | null {
     } catch (error) {
       log.error(
         'Could not change local call permission',
+        Errors.toLogFormat(error)
+      );
+      showToast({ toastType: ToastType.Error });
+    }
+    setCallPermissionSaving(false);
+  };
+  const onDeviceCallingDisabledChange = async (disabled: boolean) => {
+    setCallPermissionSaving(true);
+    try {
+      const changed = await itemStorage.setDeviceCallingAllowed(!disabled);
+      if (changed && disabled) {
+        window.reduxActions.calling.stopDeviceCalls();
+      }
+    } catch (error) {
+      log.error(
+        'Could not change device calling permission',
         Errors.toLogFormat(error)
       );
       showToast({ toastType: ToastType.Error });
@@ -1272,6 +1292,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasFailedStorySends={hasFailedStorySends}
         hasHideMenuBar={hasHideMenuBar}
         hasIncomingCallNotifications={hasIncomingCallNotifications}
+        deviceCallingDisabled={deviceCallingDisabled}
         allowIncomingDirectCalls={allowIncomingDirectCalls}
         allowIncomingGroupCalls={allowIncomingGroupCalls}
         callPermissionSaving={callPermissionSaving}
@@ -1347,6 +1368,7 @@ export function SmartPreferences(): JSX.Element | null {
         onHasStoriesDisabledChanged={onHasStoriesDisabledChanged}
         onHideMenuBarChange={onHideMenuBarChange}
         onIncomingCallNotificationsChange={onIncomingCallNotificationsChange}
+        onDeviceCallingDisabledChange={onDeviceCallingDisabledChange}
         onAllowIncomingDirectCallsChange={enabled =>
           onCallPermissionChange('allowIncomingDirectCalls', enabled)
         }
