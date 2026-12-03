@@ -46,6 +46,7 @@ type AttachmentTargetPolicy =
       type: 'local-encrypted';
       attachmentTarget: 'local-encrypted';
       mediaSelection?: LocalBackupMediaSelection;
+      messageAgeLimitDays?: number;
     };
 
 export type BackupContentPolicy = ExpiringMessagePolicy &
@@ -79,6 +80,7 @@ export function getBackupContentPolicy(
         includeViewOnceAttachments: false,
         attachmentTarget: 'local-encrypted',
         mediaSelection: options.mediaSelection,
+        messageAgeLimitDays: options.messageAgeLimitDays,
       };
     case 'plaintext-export':
       return {

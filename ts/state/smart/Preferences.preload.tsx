@@ -83,6 +83,7 @@ import { sendSyncRequests } from '../../textsecure/syncRequests.preload.ts';
 import { SmartUpdateDialog } from './UpdateDialog.dom.tsx';
 import { Preferences } from '../../components/Preferences.dom.tsx';
 import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
+import { SmartMessageAgeLimitSettings } from './MessageAgeLimitSettings.preload.tsx';
 import { useUpdatesActions } from '../ducks/updates.dom.ts';
 import { getUpdateDialogType } from '../selectors/updates.std.ts';
 import { getHasAnyFailedStorySends } from '../selectors/stories.preload.ts';
@@ -1187,6 +1188,7 @@ export function SmartPreferences(): JSX.Element | null {
     <AppProvider>
       <Preferences
         messageTextFiltersRow={<SmartMessageTextFiltersRow />}
+        messageAgeLimitSettings={<SmartMessageAgeLimitSettings />}
         backupKey={backupKey}
         backupKeyHash={backupKeyHash}
         addCustomColor={addCustomColor}
