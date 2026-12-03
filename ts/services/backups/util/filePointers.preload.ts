@@ -218,6 +218,35 @@ export function convertBackupMessageAttachmentToAttachment(
   return result;
 }
 
+const UNAVAILABLE_LOCATOR_INFO: Backups.FilePointer.LocatorInfo.Params = {
+  size: null,
+  key: null,
+  integrityCheck: null,
+  transitCdnKey: null,
+  transitCdnNumber: null,
+  transitTierUploadTimestamp: null,
+  localKey: null,
+  mediaTierCdnNumber: null,
+};
+
+export function getUnavailableFilePointerForAttachment(
+  attachment: Readonly<AttachmentType>
+): Backups.FilePointer.Params {
+  return {
+    contentType: attachment.contentType,
+    fileName: attachment.fileName ?? null,
+    width: attachment.width ?? null,
+    height: attachment.height ?? null,
+    caption: attachment.caption ?? null,
+    blurHash: null,
+    incrementalMac: null,
+    incrementalMacChunkSize: null,
+    audioWaveform: null,
+    audioDurationSeconds: null,
+    locatorInfo: UNAVAILABLE_LOCATOR_INFO,
+  };
+}
+
 export async function getFilePointerForAttachment({
   attachment: rawAttachment,
   getBackupCdnInfo,
@@ -235,21 +264,14 @@ export async function getFilePointerForAttachment({
   const attachment = maybeFixupAttachment(rawAttachment);
 
   const filePointer: Backups.FilePointer.Params = {
-    contentType: attachment.contentType,
-    fileName: attachment.fileName ?? null,
-    width: attachment.width ?? null,
-    height: attachment.height ?? null,
-    caption: attachment.caption ?? null,
+    ...getUnavailableFilePointerForAttachment(attachment),
     blurHash: attachment.blurHash ?? null,
-    incrementalMac: null,
-    incrementalMacChunkSize: null,
     audioWaveform: attachment.audioWaveform?.length
       ? new Uint8Array(attachment.audioWaveform)
       : null,
     audioDurationSeconds: isAudio(attachment.contentType)
       ? (attachment.duration ?? null)
       : null,
-    locatorInfo: null,
   };
 
   // TODO: DESKTOP-9112
@@ -414,16 +436,7 @@ function getLocatorInfoForAttachment({
     !canDownloadFromTransitTier &&
     !hasRequiredInformationForRemoteBackup(attachment)
   ) {
-    return {
-      size: null,
-      key: null,
-      integrityCheck: null,
-      transitCdnKey: null,
-      transitCdnNumber: null,
-      transitTierUploadTimestamp: null,
-      localKey: null,
-      mediaTierCdnNumber: null,
-    };
+    return UNAVAILABLE_LOCATOR_INFO;
   }
 
   let integrityCheck: Backups.FilePointer.LocatorInfo.Params['integrityCheck'];

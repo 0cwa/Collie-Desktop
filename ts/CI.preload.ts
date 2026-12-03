@@ -8,6 +8,7 @@ import { createLogger } from './logging/log.std.ts';
 import { explodePromise } from './util/explodePromise.std.ts';
 import { AccessType, ipcInvoke } from './sql/channels.preload.ts';
 import { backupsService } from './services/backups/index.preload.ts';
+import { getBackupKeyHash } from './services/backups/crypto.preload.ts';
 import { notificationService } from './services/notifications.preload.ts';
 import { challengeHandler } from './services/challengeHandler.preload.ts';
 import { AttachmentBackupManager } from './jobs/AttachmentBackupManager.preload.ts';
@@ -57,6 +58,7 @@ export type CIType = {
   ) => unknown;
   openSignalRoute: (url: string) => Promise<void>;
   migrateAllMessages: () => Promise<void>;
+  configureLocalBackup: (backupsBaseDir: string) => Promise<void>;
   exportLocalBackup: (backupsBaseDir: string) => Promise<string>;
   stageLocalBackupForImport: (snapshotDir: string) => Promise<void>;
   uploadBackup: () => Promise<void>;
@@ -260,6 +262,13 @@ export function getCI({
     document.body.removeChild(a);
   }
 
+  async function configureLocalBackup(backupsBaseDir: string): Promise<void> {
+    const backupKey = itemStorage.get('accountEntropyPool');
+    strictAssert(backupKey, 'Missing synthetic recovery key');
+    await itemStorage.put('localBackupFolder', backupsBaseDir);
+    await itemStorage.put('backupKeyViewedHash', getBackupKeyHash(backupKey));
+  }
+
   async function exportLocalBackup(backupsBaseDir: string): Promise<string> {
     const { snapshotDir } = await backupsService.exportLocalBackup({
       backupsBaseDir,
@@ -400,6 +409,7 @@ export function getCI({
     waitForEvent,
     openSignalRoute,
     migrateAllMessages,
+    configureLocalBackup,
     exportLocalBackup,
     stageLocalBackupForImport,
     uploadBackup,
