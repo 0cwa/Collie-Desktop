@@ -3145,6 +3145,9 @@ export const getMessageDetailsSelector = createSelector(
           showChatReadReceipts,
         }),
         receivedAt: message.received_at_ms ?? message.received_at ?? 0,
+        verifiedSourceDevice: message.deletedForEveryone
+          ? undefined
+          : message.verifiedSourceDevice,
       };
     }
 );

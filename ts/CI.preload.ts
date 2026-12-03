@@ -8,6 +8,7 @@ import { createLogger } from './logging/log.std.ts';
 import { explodePromise } from './util/explodePromise.std.ts';
 import { AccessType, ipcInvoke } from './sql/channels.preload.ts';
 import { backupsService } from './services/backups/index.preload.ts';
+import { getBackupKeyHash } from './services/backups/crypto.preload.ts';
 import { notificationService } from './services/notifications.preload.ts';
 import { challengeHandler } from './services/challengeHandler.preload.ts';
 import { AttachmentBackupManager } from './jobs/AttachmentBackupManager.preload.ts';
@@ -42,6 +43,10 @@ export type CIType = {
   getMessagesInDBBySentAt: (
     sentAt: number
   ) => Promise<ReadonlyArray<MessageAttributesType>>;
+  setMessageReceivedAtForTest: (
+    sentAt: number,
+    receivedAt: number
+  ) => Promise<void>;
   getPendingEventCount: (event: string) => number;
   getSocketStatus: () => SocketStatuses;
   handleEvent: (event: string, data: unknown) => unknown;
@@ -57,6 +62,7 @@ export type CIType = {
   ) => unknown;
   openSignalRoute: (url: string) => Promise<void>;
   migrateAllMessages: () => Promise<void>;
+  configureLocalBackup: (backupsBaseDir: string) => Promise<void>;
   exportLocalBackup: (backupsBaseDir: string) => Promise<string>;
   stageLocalBackupForImport: (snapshotDir: string) => Promise<void>;
   uploadBackup: () => Promise<void>;
@@ -196,6 +202,20 @@ export function getCI({
     );
   }
 
+  async function setMessageReceivedAtForTest(
+    sentAt: number,
+    receivedAt: number
+  ): Promise<void> {
+    const [message] = await getMessagesInDBBySentAt(sentAt);
+    strictAssert(
+      message,
+      'Expected a synthetic message at the given timestamp'
+    );
+    const model = window.MessageCache.register(new MessageModel(message));
+    model.set({ received_at_ms: receivedAt });
+    await window.MessageCache.saveMessage(model);
+  }
+
   function getConversationId(address: string | null): string | null {
     return window.ConversationController.getConversationId(address);
   }
@@ -258,6 +278,13 @@ export function getCI({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+  }
+
+  async function configureLocalBackup(backupsBaseDir: string): Promise<void> {
+    const backupKey = itemStorage.get('accountEntropyPool');
+    strictAssert(backupKey, 'Missing synthetic recovery key');
+    await itemStorage.put('localBackupFolder', backupsBaseDir);
+    await itemStorage.put('backupKeyViewedHash', getBackupKeyHash(backupKey));
   }
 
   async function exportLocalBackup(backupsBaseDir: string): Promise<string> {
@@ -392,6 +419,7 @@ export function getCI({
     createNotificationToken,
     getMessagesBySentAt,
     getMessagesInDBBySentAt,
+    setMessageReceivedAtForTest,
     getSocketStatus,
     handleEvent,
     setProvisioningURL,
@@ -400,6 +428,7 @@ export function getCI({
     waitForEvent,
     openSignalRoute,
     migrateAllMessages,
+    configureLocalBackup,
     exportLocalBackup,
     stageLocalBackupForImport,
     uploadBackup,

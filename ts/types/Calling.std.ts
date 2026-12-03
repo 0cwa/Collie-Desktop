@@ -61,6 +61,12 @@ export type ActiveCallReaction = {
 
 export type ActiveCallReactionsType = ReadonlyArray<ActiveCallReaction>;
 
+export enum CallDisplayMode {
+  Full = 'full',
+  PictureInPicture = 'pip',
+  Background = 'background',
+}
+
 export type ActiveCallBaseType = {
   conversation: CallingConversationType;
   hasLocalAudio: boolean;
@@ -71,7 +77,7 @@ export type ActiveCallBaseType = {
   isSharingScreen?: boolean;
   joinedAt: number | null;
   outgoingRing: boolean;
-  pip: boolean;
+  displayMode: CallDisplayMode;
   presentingSource?: PresentedSource;
   presentingSourcesAvailable?: ReadonlyArray<PresentableSource>;
   settingsDialogOpen: boolean;

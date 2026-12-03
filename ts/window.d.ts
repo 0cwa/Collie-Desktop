@@ -49,6 +49,7 @@ export type IPCType = {
   ) => Promise<ReturnType<SystemPreferences['getMediaAccessStatus']>>;
   getMediaCameraPermissions: () => Promise<boolean | undefined>;
   getSaveDebugLogsToDisk: () => Promise<boolean>;
+  getMessageAgeLimitDays: () => Promise<number | undefined>;
   openSystemMediaPermissions: (
     mediaType: 'microphone' | 'camera' | 'screenCapture'
   ) => Promise<void>;
@@ -63,6 +64,7 @@ export type IPCType = {
   setMediaPermissions: (value: boolean) => Promise<void>;
   setMediaCameraPermissions: (value: boolean) => Promise<void>;
   setSaveDebugLogsToDisk: (value: boolean) => Promise<void>;
+  setMessageAgeLimitDays: (days: number | undefined) => Promise<void>;
   setMenuBarVisibility: (value: boolean) => void;
   showDebugLog: (options?: { mode?: 'submit' | 'close' }) => void;
   showCallDiagnostic: () => void;

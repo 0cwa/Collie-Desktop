@@ -13,6 +13,7 @@ import { reducer as rootReducer } from '../../../state/reducer.preload.ts';
 import { noopAction } from '../../../state/ducks/noop.std.ts';
 import type {
   ActiveCallStateType,
+  CallingActionType,
   CallingStateType,
   DirectCallStateType,
   GroupCallReactionsReceivedActionType,
@@ -32,6 +33,7 @@ import { isAnybodyElseInGroupCall } from '../../../state/ducks/callingHelpers.st
 import { truncateAudioLevel } from '../../../calling/truncateAudioLevel.std.ts';
 import { calling as callingService } from '../../../services/calling.preload.ts';
 import {
+  CallDisplayMode,
   CallState,
   CallViewMode,
   GroupCallConnectionState,
@@ -90,7 +92,7 @@ describe('calling duck', () => {
       viewMode: CallViewMode.Paginated,
       showParticipantsList: false,
       outgoingRing: true,
-      pip: false,
+      displayMode: CallDisplayMode.Full,
       selfViewExpanded: false,
       settingsDialogOpen: false,
       joinedAt: null,
@@ -196,7 +198,7 @@ describe('calling duck', () => {
     viewMode: CallViewMode.Paginated,
     showParticipantsList: false,
     outgoingRing: false,
-    pip: false,
+    displayMode: CallDisplayMode.Full,
     selfViewExpanded: false,
     settingsDialogOpen: false,
     joinedAt: null,
@@ -491,7 +493,7 @@ describe('calling duck', () => {
             viewMode: CallViewMode.Paginated,
             showParticipantsList: false,
             outgoingRing: false,
-            pip: false,
+            displayMode: CallDisplayMode.Full,
             selfViewExpanded: false,
             settingsDialogOpen: false,
             joinedAt: null,
@@ -587,7 +589,7 @@ describe('calling duck', () => {
             viewMode: CallViewMode.Paginated,
             showParticipantsList: false,
             outgoingRing: false,
-            pip: false,
+            displayMode: CallDisplayMode.Full,
             selfViewExpanded: false,
             settingsDialogOpen: false,
             joinedAt: null,
@@ -1216,7 +1218,7 @@ describe('calling duck', () => {
           viewMode: CallViewMode.Paginated,
           showParticipantsList: false,
           outgoingRing: false,
-          pip: false,
+          displayMode: CallDisplayMode.Full,
           selfViewExpanded: false,
           settingsDialogOpen: false,
           joinedAt: null,
@@ -1737,7 +1739,7 @@ describe('calling duck', () => {
           ...stateWithActiveDirectCall,
           activeCallState: {
             ...stateWithActiveDirectCall.activeCallState,
-            pip: true,
+            displayMode: CallDisplayMode.PictureInPicture,
           },
         };
         const result = reducer(state, returnToActiveCall());
@@ -2289,7 +2291,7 @@ describe('calling duck', () => {
             localAudioLevel: 0,
             viewMode: CallViewMode.Paginated,
             showParticipantsList: false,
-            pip: false,
+            displayMode: CallDisplayMode.Full,
             selfViewExpanded: false,
             settingsDialogOpen: false,
             outgoingRing: true,
@@ -2568,7 +2570,7 @@ describe('calling duck', () => {
               viewMode: CallViewMode.Sidebar,
               joinedAt: null,
               outgoingRing: true,
-              pip: false,
+              displayMode: CallDisplayMode.Full,
               selfViewExpanded: false,
               settingsDialogOpen: false,
               showParticipantsList: false,
@@ -2606,7 +2608,7 @@ describe('calling duck', () => {
               viewMode: CallViewMode.Sidebar,
               joinedAt: null,
               outgoingRing: true,
-              pip: false,
+              displayMode: CallDisplayMode.Full,
               selfViewExpanded: false,
               settingsDialogOpen: false,
               showParticipantsList: false,
@@ -2646,7 +2648,7 @@ describe('calling duck', () => {
               viewMode: CallViewMode.Sidebar,
               joinedAt: null,
               outgoingRing: true,
-              pip: false,
+              displayMode: CallDisplayMode.Full,
               selfViewExpanded: false,
               settingsDialogOpen: false,
               showParticipantsList: false,
@@ -2694,6 +2696,66 @@ describe('calling duck', () => {
       });
     });
 
+    describe('minimizeCallForNavigation', () => {
+      const { minimizeCallForNavigation, returnToActiveCall } = actions;
+
+      function minimize(
+        calling: CallingStateType,
+        audioOnlyCallPip?: boolean,
+        conversationId?: string
+      ): CallingStateType {
+        const root = getEmptyRootState();
+        const dispatch = sinon.spy();
+        minimizeCallForNavigation(conversationId)(dispatch, () => ({
+          ...root,
+          calling,
+          items: { ...root.items, audioOnlyCallPip },
+        }));
+        const [action] = dispatch.firstCall.args as [CallingActionType];
+        return reducer(calling, action);
+      }
+
+      function getDisplayMode(
+        state: CallingStateType
+      ): CallDisplayMode | undefined {
+        const call = state.activeCallState;
+        return call?.state === 'Active' ? call.displayMode : undefined;
+      }
+
+      it('keeps automatic PiP as the default', () => {
+        assert.strictEqual(
+          getDisplayMode(minimize(stateWithActiveDirectCall)),
+          CallDisplayMode.PictureInPicture
+        );
+      });
+
+      it('keeps a ready audio-only call in the background when PiP is disabled', () => {
+        const minimized = minimize(stateWithActiveDirectCall, false);
+        assert.strictEqual(
+          getDisplayMode(minimized),
+          CallDisplayMode.Background
+        );
+        assert.strictEqual(minimize(minimized, false), minimized);
+        assert.strictEqual(
+          getDisplayMode(reducer(minimized, returnToActiveCall())),
+          CallDisplayMode.Full
+        );
+        assert.strictEqual(
+          getDisplayMode(
+            reducer(stateWithActiveDirectCall, actions.togglePip())
+          ),
+          CallDisplayMode.PictureInPicture
+        );
+      });
+
+      it('does not minimize a replacement call from a stale callback', () => {
+        assert.strictEqual(
+          minimize(stateWithActiveDirectCall, false, 'previous-call-id'),
+          stateWithActiveDirectCall
+        );
+      });
+    });
+
     describe('togglePip', () => {
       const { togglePip } = actions;
 
@@ -2706,19 +2768,28 @@ describe('calling duck', () => {
           afterOneToggle.activeCallState?.state === 'Active',
           'state is active #1'
         );
-        assert.isTrue(afterOneToggle.activeCallState?.pip);
+        assert.strictEqual(
+          afterOneToggle.activeCallState?.displayMode,
+          CallDisplayMode.PictureInPicture
+        );
 
         strictAssert(
           afterTwoToggles.activeCallState?.state === 'Active',
           'state is active #2'
         );
-        assert.isFalse(afterTwoToggles.activeCallState?.pip);
+        assert.strictEqual(
+          afterTwoToggles.activeCallState?.displayMode,
+          CallDisplayMode.Full
+        );
 
         strictAssert(
           afterThreeToggles.activeCallState?.state === 'Active',
           'state is active #3'
         );
-        assert.isTrue(afterThreeToggles.activeCallState?.pip);
+        assert.strictEqual(
+          afterThreeToggles.activeCallState?.displayMode,
+          CallDisplayMode.PictureInPicture
+        );
       });
     });
 

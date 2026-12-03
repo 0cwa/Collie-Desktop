@@ -23,6 +23,7 @@ import {
   type DesktopCapturerBaton,
 } from '../../util/desktopCapturer.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
+import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { truncateAudioLevel } from '../../calling/truncateAudioLevel.std.ts';
 import type { StateType as RootStateType } from '../reducer.preload.ts';
 import type {
@@ -45,6 +46,7 @@ import {
 import {
   CALLING_REACTIONS_LIFETIME,
   MAX_CALLING_REACTIONS,
+  CallDisplayMode,
   CallEndedReason,
   CallingDeviceType,
   CallViewMode,
@@ -130,6 +132,7 @@ import {
   type CallQualitySurveyType,
 } from '../../textsecure/WebAPI.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
 import type { SizeCallbackType } from '../../calling/VideoSupport.preload.ts';
 import { noopAction, type NoopActionType } from './noop.std.ts';
 import { Emoji } from '../../axo/emoji.std.ts';
@@ -221,7 +224,7 @@ export type ActiveCallStateType = {
   viewModeBeforePresentation?: CallViewMode;
   joinedAt: number | null;
   outgoingRing: boolean;
-  pip: boolean;
+  displayMode: CallDisplayMode;
   presentingSource?: PresentedSource;
   presentingSourcesAvailable?: ReadonlyArray<PresentableSource>;
   selfViewExpanded: boolean;
@@ -710,6 +713,7 @@ const TOGGLE_NEEDS_SCREEN_RECORDING_PERMISSIONS =
   'calling/TOGGLE_NEEDS_SCREEN_RECORDING_PERMISSIONS';
 const TOGGLE_PARTICIPANTS = 'calling/TOGGLE_PARTICIPANTS';
 const TOGGLE_PIP = 'calling/TOGGLE_PIP';
+const MINIMIZE_FOR_NAVIGATION = 'calling/MINIMIZE_FOR_NAVIGATION';
 const TOGGLE_SELF_VIEW_EXPANDED = 'calling/TOGGLE_SELF_VIEW_EXPANDED';
 const TOGGLE_SETTINGS = 'calling/TOGGLE_SETTINGS';
 const SWITCH_TO_PRESENTATION_VIEW = 'calling/SWITCH_TO_PRESENTATION_VIEW';
@@ -1004,6 +1008,10 @@ type ToggleParticipantsActionType = ReadonlyDeep<{
   type: 'calling/TOGGLE_PARTICIPANTS';
 }>;
 
+type MinimizeForNavigationActionType = ReadonlyDeep<{
+  type: typeof MINIMIZE_FOR_NAVIGATION;
+  payload: { conversationId?: string; audioOnlyCallPip: boolean };
+}>;
 type TogglePipActionType = ReadonlyDeep<{
   type: typeof TOGGLE_PIP;
 }>;
@@ -1090,6 +1098,7 @@ export type CallingActionType =
   | SetOutgoingRingActionType
   | ToggleNeedsScreenRecordingPermissionsActionType
   | ToggleParticipantsActionType
+  | MinimizeForNavigationActionType
   | TogglePipActionType
   | ToggleSelfViewExpandedActionType
   | SetPresentingFulfilledActionType
@@ -2746,6 +2755,22 @@ function toggleParticipants(): ToggleParticipantsActionType {
   };
 }
 
+function minimizeCallForNavigation(
+  conversationId?: string
+): SyncStateThunk<MinimizeForNavigationActionType> {
+  return (dispatch, getState) => {
+    dispatch({
+      type: MINIMIZE_FOR_NAVIGATION,
+      payload: {
+        conversationId,
+        audioOnlyCallPip:
+          getState().items.audioOnlyCallPip ??
+          STORAGE_KEY_DEFAULTS.audioOnlyCallPip,
+      },
+    });
+  };
+}
+
 function togglePip(): TogglePipActionType {
   return {
     type: TOGGLE_PIP,
@@ -3000,6 +3025,7 @@ export const actions = {
   switchToPresentationView,
   switchFromPresentationView,
   toggleParticipants,
+  minimizeCallForNavigation,
   togglePip,
   toggleScreenRecordingPermissionsDialog,
   toggleSelfViewExpanded,
@@ -3301,7 +3327,7 @@ export function reducer(
         hasLocalVideo: action.payload.hasLocalVideo,
         localAudioLevel: 0,
         viewMode: CallViewMode.Paginated,
-        pip: false,
+        displayMode: CallDisplayMode.Full,
         selfViewExpanded: false,
         settingsDialogOpen: false,
         showParticipantsList: false,
@@ -3334,7 +3360,7 @@ export function reducer(
         hasLocalVideo: action.payload.asVideoCall,
         localAudioLevel: 0,
         viewMode: CallViewMode.Paginated,
-        pip: false,
+        displayMode: CallDisplayMode.Full,
         selfViewExpanded: false,
         settingsDialogOpen: false,
         showParticipantsList: false,
@@ -3590,12 +3616,12 @@ export function reducer(
       return state;
     }
 
-    // The PiP check is an optimization. We don't need to update audio levels if the user
+    // The display mode check is an optimization. We don't need to update audio levels if the user
     //   cannot see them.
     const existingCall = getGroupCall(conversationId, state, callMode);
     if (
       !activeCallState ||
-      activeCallState.pip ||
+      activeCallState.displayMode !== CallDisplayMode.Full ||
       !existingCall ||
       (existingCall.callMode !== CallMode.Adhoc &&
         existingCall.callMode !== CallMode.Group)
@@ -3658,11 +3684,11 @@ export function reducer(
       return state;
     }
 
-    // The PiP check is an optimization. We don't need to update audio levels if the user
+    // The display mode check is an optimization. We don't need to update audio levels if the user
     //   cannot see them.
     if (
       !activeCallState ||
-      activeCallState.pip ||
+      activeCallState.displayMode !== CallDisplayMode.Full ||
       !existingCall ||
       existingCall.callMode !== CallMode.Direct
     ) {
@@ -4097,7 +4123,7 @@ export function reducer(
       ...state,
       activeCallState: {
         ...activeCallState,
-        pip: false,
+        displayMode: CallDisplayMode.Full,
       },
     };
   }
@@ -4247,6 +4273,31 @@ export function reducer(
     };
   }
 
+  if (action.type === MINIMIZE_FOR_NAVIGATION) {
+    const { audioOnlyCallPip, conversationId } = action.payload;
+    const { activeCallState } = state;
+    if (
+      activeCallState?.state !== 'Active' ||
+      activeCallState.displayMode !== CallDisplayMode.Full ||
+      (conversationId != null &&
+        conversationId !== activeCallState.conversationId)
+    ) {
+      return state;
+    }
+
+    return {
+      ...state,
+      activeCallState: {
+        ...activeCallState,
+        displayMode: getCallDisplayModeForNavigation(
+          activeCallState,
+          getActiveCall(state),
+          audioOnlyCallPip
+        ),
+      },
+    };
+  }
+
   if (action.type === TOGGLE_PIP) {
     const { activeCallState } = state;
     if (activeCallState?.state !== 'Active') {
@@ -4258,7 +4309,10 @@ export function reducer(
       ...state,
       activeCallState: {
         ...activeCallState,
-        pip: !activeCallState.pip,
+        displayMode:
+          activeCallState.displayMode === CallDisplayMode.Full
+            ? CallDisplayMode.PictureInPicture
+            : CallDisplayMode.Full,
       },
     };
   }

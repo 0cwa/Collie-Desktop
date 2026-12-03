@@ -5,14 +5,17 @@ import { createSelector } from 'reselect';
 
 import type { CallingStateType } from '../ducks/calling.preload.ts';
 import type { StateType } from '../reducer.preload.ts';
-import { CallState } from '../../types/Calling.std.ts';
+import { CallDisplayMode, CallState } from '../../types/Calling.std.ts';
 import { CallMode } from '../../types/CallDisposition.std.ts';
 
 // Imported by both calling and user selectors; split out to avoid circular imports
 export const getIsInFullScreenCall = createSelector(
   (state: StateType): CallingStateType => state.calling,
   ({ activeCallState, callsByConversation }: CallingStateType): boolean => {
-    if (activeCallState?.state !== 'Active' || activeCallState.pip) {
+    if (
+      activeCallState?.state !== 'Active' ||
+      activeCallState.displayMode !== CallDisplayMode.Full
+    ) {
       return false;
     }
     if (activeCallState.callMode !== CallMode.Direct) {
