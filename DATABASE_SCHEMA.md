@@ -1709,6 +1709,20 @@ CREATE INDEX messages_conversation_no_story_id ON messages (
 </details>
 
 <details>
+<summary>Index: messages → messages_conversation_sent_at</summary>
+
+```sql
+CREATE INDEX messages_conversation_sent_at ON messages (
+  conversationId,
+  isStory,
+  sent_at,
+  received_at
+)
+```
+
+</details>
+
+<details>
 <summary>Index: messages → messages_conversationId_expirationStartTimestamp</summary>
 
 ```sql
@@ -2242,6 +2256,37 @@ AND new.isViewOnce = 1 BEGIN
 DELETE FROM messages_fts
 WHERE
   rowid = old.rowid;
+
+END
+```
+
+</details>
+
+<details>
+<summary>Trigger: messages → starredMessages_removeIneligibleMessage</summary>
+
+```sql
+CREATE TRIGGER starredMessages_removeIneligibleMessage AFTER
+UPDATE OF isViewOnce,
+isErased,
+type,
+json ON messages WHEN NEW.isViewOnce IS 1
+OR NEW.isErased IS 1
+OR NEW.type NOT IN (
+  'incoming',
+  'outgoing'
+)
+OR NEW.isStory IS 1
+OR COALESCE(
+  json_extract(
+    NEW.json,
+    '$.deletedForEveryone'
+  ),
+  0
+) IS 1 BEGIN
+DELETE FROM starredMessages
+WHERE
+  messageId = NEW.id;
 
 END
 ```
@@ -2861,6 +2906,41 @@ CREATE TABLE sqlite_stat4 (
 </details>
 
 <details>
+<summary>Table: starredMessages</summary>
+
+```sql
+CREATE TABLE starredMessages (
+  messageId TEXT PRIMARY KEY NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
+  starredAt INTEGER NOT NULL
+) STRICT
+```
+
+<details>
+<summary>Index: starredMessages → sqlite_autoindex_starredMessages_1</summary>
+
+```text
+(404: SQL Not Found)
+```
+
+</details>
+
+<details>
+<summary>Index: starredMessages → starredMessages_byStarredAt</summary>
+
+```sql
+CREATE INDEX starredMessages_byStarredAt ON starredMessages (
+  starredAt DESC,
+  messageId
+)
+```
+
+</details>
+
+---
+
+</details>
+
+<details>
 <summary>Table: sticker_packs</summary>
 
 ```sql
@@ -3185,7 +3265,8 @@ CREATE TABLE unprocessed (
   sourceServiceId TEXT,
   updatedPni TEXT,
   sourceDevice INTEGER,
-  receivedAtDate INTEGER DEFAULT 0 NOT NULL
+  receivedAtDate INTEGER DEFAULT 0 NOT NULL,
+  sourceDeviceProvenance INTEGER
 ) STRICT
 ```
 
