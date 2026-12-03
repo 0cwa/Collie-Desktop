@@ -5,6 +5,7 @@ import { assert } from 'chai';
 import { v4 as generateGuid } from 'uuid';
 
 import { DataWriter, DataReader } from '../../sql/Client.preload.ts';
+import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 
 describe('Remove all configuration test', () => {
   beforeEach(async () => {
@@ -115,5 +116,33 @@ describe('Remove all configuration test', () => {
       'read-receipt-setting': true,
       zoomFactor: 1.5,
     });
+  });
+
+  it('clears account call overrides without changing device call defaults', async () => {
+    await DataWriter.createOrUpdateItem({
+      id: 'allowIncomingDirectCalls',
+      value: true,
+    });
+    await DataWriter.createOrUpdateItem({
+      id: 'allowIncomingGroupCalls',
+      value: true,
+    });
+    await DataWriter.createOrUpdateItem({
+      id: 'conversationCallPermissions',
+      value: {
+        ownerAci: generateAci(),
+        overrides: {
+          [`contact:${generateAci()}`]: 'block',
+          'group:fixture': 'block',
+        },
+      },
+    });
+
+    await DataWriter.removeAllConfiguration(false);
+
+    const items = await DataReader.getAllItems();
+    assert.isUndefined(items.conversationCallPermissions);
+    assert.isTrue(items.allowIncomingDirectCalls);
+    assert.isTrue(items.allowIncomingGroupCalls);
   });
 });

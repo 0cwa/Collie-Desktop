@@ -2761,6 +2761,26 @@
     "messageformat": "Call permissions on this device",
     "description": "Heading for call permissions that apply only to this desktop"
   },
+  "icu:IncomingCallPermission__title": {
+    "messageformat": "Incoming calls on this device",
+    "description": "Label of the per-contact or per-group incoming call permission selector"
+  },
+  "icu:IncomingCallPermission__group-description": {
+    "messageformat": "Controls new group rings and background checks for active group calls.",
+    "description": "Explains the scope of the group call permission selector"
+  },
+  "icu:IncomingCallPermission__inherit": {
+    "messageformat": "Use device default",
+    "description": "Option to use the device's global direct or group call setting"
+  },
+  "icu:IncomingCallPermission__allow": {
+    "messageformat": "Allow incoming calls",
+    "description": "Option to allow new incoming calls in this conversation"
+  },
+  "icu:IncomingCallPermission__block": {
+    "messageformat": "Block incoming calls",
+    "description": "Option to block new incoming calls in this conversation"
+  },
   "icu:Preferences__calls--disable-calling": {
     "messageformat": "Disable all calling on this device",
     "description": "Absolute switch for calling on this desktop"
@@ -10015,6 +10035,18 @@
   "icu:MessageAgeLimit__days": {
     "messageformat": "{count, plural, one {# day} other {# days}}",
     "description": "A message age limit expressed as a number of days."
+  },
+  "icu:LocalBackupImport__age-limit": {
+    "messageformat": "Choose how much history to import",
+    "description": "Title of the dialog asking for a message age limit before staging a local backup."
+  },
+  "icu:LocalBackupImport__age-limit-description": {
+    "messageformat": "This device keeps messages for up to {age}. Choose that limit or a shorter one for this backup.",
+    "description": "Explains the current device limit and the permitted range. {age} is a localized duration, such as 30 days."
+  },
+  "icu:LocalBackupImport__age-limit-continue": {
+    "messageformat": "Continue",
+    "description": "Confirms the import age limit and continues to staging the local backup."
   },
   "icu:Preferences__local-backups-backup-now": {
     "messageformat": "Back up now",
