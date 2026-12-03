@@ -88,6 +88,7 @@ import type {
 import type { ServiceIdString } from '../types/ServiceId.std.ts';
 import { getCachedSubscriptionConfiguration } from '../util/subscriptionConfiguration.preload.ts';
 import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { allowsLocalCallPermission } from '../util/callPermissions.preload.ts';
 import { canConversationBeUnarchived } from '../util/canConversationBeUnarchived.preload.ts';
 
 const { isNumber } = lodash;
@@ -915,6 +916,10 @@ async function handleGroupCallUpdateMessage({
   receivedAtMs: number | null;
 }>): Promise<void> {
   strictAssert(dataMessage.groupCallUpdate, 'groupCallUpdate must exist');
+
+  if (isIncoming && !allowsLocalCallPermission('allowIncomingGroupCalls')) {
+    return;
+  }
 
   if (!dataMessage.groupV2 || !isGroupV2(conversation.attributes)) {
     log.warn(

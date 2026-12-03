@@ -14,6 +14,19 @@ import { getGroupApprovalId } from './groupAdmission.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { ServiceIdString } from '../types/ServiceId.std.ts';
 
+export function isGroupCallRingRequest(data: Uint8Array<ArrayBuffer>): boolean {
+  try {
+    const { ringIntention } = RingRTCGroupContext.CallMessage.decode(data);
+    return (
+      ringIntention != null &&
+      ringIntention.type !==
+        RingRTCGroupContext.CallMessage.RingIntention.Type.CANCELLED
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function getGroupIdFromOpaqueCall(
   data: Uint8Array<ArrayBuffer>
 ): Uint8Array<ArrayBuffer> | undefined {
