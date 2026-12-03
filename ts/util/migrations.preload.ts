@@ -54,6 +54,8 @@ import { DataReader } from '../sql/Client.dom.ts';
 import { getExistingAttachmentDataForReuse } from './attachments/deduplicateAttachment.preload.ts';
 import { getPlaintextHashForInMemoryAttachment } from '../AttachmentCrypto.node.ts';
 import { getLocalAttachmentUrl } from './getLocalAttachmentUrl.std.ts';
+import { captureConversationImagePreview } from './captureConversationImagePreview.std.ts';
+import { isConversationPreviewImage } from './conversationImagePreview.std.ts';
 
 const logger = createLogger('migrations');
 
@@ -207,15 +209,28 @@ export const deleteAvatar = createDeleter(AVATARS_PATH);
 
 export const processNewAttachment = (
   attachment: AttachmentType,
-  attachmentType: MessageAttachmentType
-): ReturnType<typeof doProcessNewAttachment> =>
-  doProcessNewAttachment(attachment, attachmentType, {
+  attachmentType: MessageAttachmentType,
+  { incoming = false }: { incoming?: boolean } = {}
+): ReturnType<typeof doProcessNewAttachment> => {
+  if (
+    incoming &&
+    attachmentType === 'attachment' &&
+    isConversationPreviewImage(attachment.contentType)
+  ) {
+    return captureConversationImagePreview(attachment, {
+      read: readAttachmentData,
+      decode: window.IPC.createConversationImagePreview,
+      write: writeNewAttachmentData,
+    });
+  }
+  return doProcessNewAttachment(attachment, attachmentType, {
     writeNewAttachmentData,
     getImageDimensions,
     makeImageThumbnail,
     makeVideoScreenshot,
     logger,
   });
+};
 export const processNewSticker = (
   stickerData: Uint8Array<ArrayBuffer>
 ): ReturnType<typeof doProcessNewSticker> =>

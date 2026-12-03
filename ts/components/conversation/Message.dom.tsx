@@ -1262,6 +1262,9 @@ export class Message extends PureComponent<Props, State> {
           <div className={containerClassName}>
             <ImageGrid
               attachments={attachments}
+              useConversationImagePreviews={
+                direction === 'incoming' && !isSticker
+              }
               direction={direction}
               withContentAbove={isSticker || withContentAbove}
               withContentBelow={isSticker || withContentBelow}

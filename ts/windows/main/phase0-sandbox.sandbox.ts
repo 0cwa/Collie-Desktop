@@ -33,6 +33,7 @@ import {
 import type { Unsubscribe } from '../../services/expiring/createExpiringEntityCleanupService.std.ts';
 import { LocalTranslationChannel } from '../../util/localTranslation.std.ts';
 import { invalidateLocalTranslationAgePolicy } from '../../services/localTranslation.dom.ts';
+import { CREATE_CONVERSATION_PREVIEW } from '../../util/conversationImagePreview.std.ts';
 
 const log = createLogger('phase0-sandbox');
 
@@ -266,6 +267,8 @@ const IPC: IPCType = {
     ipc.send('bounce-app-icon-start', isCritical),
   bounceAppIconStop: () => ipc.send('bounce-app-icon-stop'),
   convertHeicImage: (uuid, bytes) => ipc.invoke('convert-image', uuid, bytes),
+  createConversationImagePreview: (bytes, type) =>
+    ipc.invoke(CREATE_CONVERSATION_PREVIEW, bytes, type),
   selectCaptureSources: selector => {
     ipc.on(
       'select-capture-sources',
