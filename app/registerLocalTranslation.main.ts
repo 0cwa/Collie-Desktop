@@ -6,11 +6,13 @@ import { ipcMain } from 'electron';
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron';
 
 import type { MainSQL } from '../ts/sql/main.main.ts';
+import { DAY } from '../ts/util/durations/constants.std.ts';
 import { isValidUuid } from '../ts/util/isValidUuid.std.ts';
 import {
   getLocalTranslationMessage,
   LocalTranslationChannel,
 } from '../ts/util/localTranslation.std.ts';
+import type { LocalTranslationReply } from '../ts/util/localTranslation.std.ts';
 import {
   getMessageAgeCutoff,
   isMessageAgeLimitDays,
@@ -152,7 +154,7 @@ export function registerLocalTranslation(
       conversationId: unknown,
       messageId: unknown,
       revision: unknown
-    ) => {
+    ): Promise<LocalTranslationReply | undefined> => {
       if (
         !canUse(event) ||
         !isValidUuid(id) ||
@@ -191,9 +193,15 @@ export function registerLocalTranslation(
         ) {
           return undefined;
         }
+        const source = getLocalTranslationMessage(message);
+        if (source?.revision !== revision) {
+          return undefined;
+        }
         const ageLimitDays = userConfig.get('messageAgeLimitDays');
+        if (!isMessageAgeLimitDays(ageLimitDays)) {
+          return source;
+        }
         if (
-          isMessageAgeLimitDays(ageLimitDays) &&
           isMessagePastAgeLimit(
             message,
             getMessageAgeCutoff(Date.now(), ageLimitDays)
@@ -201,8 +209,11 @@ export function registerLocalTranslation(
         ) {
           return undefined;
         }
-        const source = getLocalTranslationMessage(message);
-        return source?.revision === revision ? source : undefined;
+        return {
+          ...source,
+          expiresAt:
+            (message.received_at_ms ?? message.sent_at) + ageLimitDays * DAY,
+        };
       }
 
       try {
@@ -228,12 +239,16 @@ export function registerLocalTranslation(
           controller.signal
         );
         const current = translated ? await readEligibleMessage() : undefined;
-        return current &&
+        return translated &&
+          current &&
           source.message &&
           current.revision === source.message.revision &&
           current.text === source.message.text &&
           stillAllowed()
-          ? translated
+          ? {
+              text: translated,
+              expiresAt: 'expiresAt' in current ? current.expiresAt : undefined,
+            }
           : undefined;
       } catch {
         return undefined;

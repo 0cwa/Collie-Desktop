@@ -116,7 +116,10 @@ type PropsHousekeepingType = {
   i18n: LocalizerType;
   theme: ThemeType;
 
-  updateVisibleMessages?: (messageIds: Array<string>) => void;
+  updateVisibleMessages?: (
+    messageIds: Array<string>,
+    reason?: 'observer-reset'
+  ) => void;
   renderContactSpoofingReviewDialog: (
     props: SmartContactSpoofingReviewDialogPropsType
   ) => JSX.Element;
@@ -391,7 +394,7 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
 
     this.#intersectionRatios = new Map();
 
-    this.props.updateVisibleMessages?.([]);
+    this.props.updateVisibleMessages?.([], 'observer-reset');
     const intersectionObserverCallback: IntersectionObserverCallback =
       entries => {
         // The first time this callback is called, we'll get entries in observation order

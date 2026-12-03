@@ -88,6 +88,36 @@ describe('local message translation', function (this: Mocha.Suite) {
       ).toBeVisible();
       await expect(row.getByText(BODY, { exact: true })).toBeVisible();
 
+      const secondTimestamp = bootstrap.getTimestamp();
+      await friend.sendText(bootstrap.desktop, 'Synthetic new message.', {
+        timestamp: secondTimestamp,
+      });
+      await expect(
+        getMessageInTimelineByTimestamp(page, secondTimestamp)
+      ).toBeVisible();
+      await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
+
+      await page.evaluate(`(() => {
+        Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => false });
+        window.dispatchEvent(new Event('blur'));
+      })()`);
+      await expect(row.getByText(RESULT, { exact: true })).toHaveCount(0);
+      await page.evaluate(`(() => {
+        Reflect.deleteProperty(document, 'hasFocus');
+        window.dispatchEvent(new Event('focus'));
+      })()`);
+      await openMessageMenu(page, timestamp);
+      await translate.click();
+      await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
+
+      await page.evaluate('window.IPC.setMessageAgeLimitDays(1)');
+      await expect(row.getByText(RESULT, { exact: true })).toHaveCount(0);
+      await expect(row.getByText(BODY, { exact: true })).toBeVisible();
+      await page.evaluate('window.IPC.setMessageAgeLimitDays(undefined)');
+      await openMessageMenu(page, timestamp);
+      await translate.click();
+      await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
+
       await toggleConsent(page);
       await expect(row.getByText(RESULT, { exact: true })).toHaveCount(0);
 
