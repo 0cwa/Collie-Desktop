@@ -68,6 +68,12 @@ jobs:
           }
           pnpm exec install-electron
 
+      - name: Restore install-generated acknowledgments
+        shell: pwsh
+        run: |
+          git status --short
+          git restore --source=HEAD --worktree -- ACKNOWLEDGMENTS.md
+
       - name: Link Electron and open Settings
         shell: pwsh
         run: |
