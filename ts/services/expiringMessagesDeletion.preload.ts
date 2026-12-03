@@ -1,6 +1,7 @@
 // Copyright 2016 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 import lodash from 'lodash';
+import PQueue from 'p-queue';
 
 import * as Errors from '../types/errors.std.ts';
 import { createLogger } from '../logging/log.std.ts';
@@ -20,6 +21,7 @@ import { getMessageAgeCutoff } from '../util/messageAgeLimit.std.ts';
 const { debounce } = lodash;
 
 const log = createLogger('expiringMessagesDeletion');
+const ageLimitQueue = new PQueue({ concurrency: 1 });
 
 class ExpiringMessagesDeletionService {
   #timeout?: ReturnType<typeof setTimeout>;
@@ -66,18 +68,18 @@ class ExpiringMessagesDeletionService {
         });
       });
 
-      const ageLimitDays = await window.IPC.getMessageAgeLimitDays();
-      if (ageLimitDays !== undefined) {
+      await ageLimitQueue.add(async () => {
+        const ageLimitDays = await window.IPC.getMessageAgeLimitDays();
+        if (ageLimitDays === undefined) {
+          return;
+        }
         const agedMessages = await DataReader.getMessagesAtOrBeforeAgeCutoff(
           getMessageAgeCutoff(Date.now(), ageLimitDays)
         );
-        if (
-          agedMessages.length &&
-          (await window.IPC.getMessageAgeLimitDays()) === ageLimitDays
-        ) {
+        if (agedMessages.length) {
           await removeMessages(agedMessages, { cleanupMessages });
         }
-      }
+      });
     } catch (error) {
       log.error(
         'destroyExpiredMessages: Error deleting expired messages',
@@ -155,6 +157,14 @@ export function update(): void {
     throw new Error('Expiring Messages Deletion service not yet initialized!');
   }
   instance.update();
+}
+
+export async function setMessageAgeLimitDays(
+  days: number | undefined
+): Promise<void> {
+  // Finish any age deletion already using the previous policy before saving.
+  await ageLimitQueue.add(() => window.IPC.setMessageAgeLimitDays(days));
+  update();
 }
 
 let instance: ExpiringMessagesDeletionService;
