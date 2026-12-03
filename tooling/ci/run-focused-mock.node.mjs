@@ -12,6 +12,7 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 
 const require = createRequire(import.meta.url);
+const isWindows = process.platform === 'win32';
 const suitePath =
   /^ts\/test-mock\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+_test\.node\.ts$/;
 
@@ -96,7 +97,12 @@ try {
   // Use the existing CI generation path, which leaves tracked schema docs alone.
   requireSuccess(
     'Generate',
-    run('Generate', 'pnpm', ['run', 'generate'], { ...process.env, CI: 'true' })
+    run(
+      'Generate',
+      isWindows ? 'cmd.exe' : 'pnpm',
+      isWindows ? ['/d', '/c', 'pnpm', 'run', 'generate'] : ['run', 'generate'],
+      { ...process.env, CI: 'true' }
+    )
   );
   if (git('status', '--porcelain', '--untracked-files=normal')) {
     throw new Error('Generation changed the checkout');
@@ -122,6 +128,13 @@ try {
       XDG_CACHE_HOME: cache,
       XDG_RUNTIME_DIR: runtime,
     };
+    if (isWindows) {
+      env.USERPROFILE = scratch;
+      env.APPDATA = config;
+      env.LOCALAPPDATA = cache;
+      env.TEMP = scratch;
+      env.TMP = scratch;
+    }
     const { WAYLAND_DISPLAY, XDG_RUNTIME_DIR } = process.env;
     if (WAYLAND_DISPLAY && XDG_RUNTIME_DIR && !isAbsolute(WAYLAND_DISPLAY)) {
       env.WAYLAND_DISPLAY = resolve(XDG_RUNTIME_DIR, WAYLAND_DISPLAY);

@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Windows startup smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/collie-windows-smoke.yml
+      - .nvmrc
+      - .pnpmfile.mjs
+      - ci.js
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tooling/ci/run-focused-mock.node.mjs
+      - tooling/ci/check-test-results.node.mjs
+      - app/main.main.ts
+      - ts/test-mock/bootstrap.node.ts
+      - ts/test-mock/playwright.node.ts
+      - ts/test-mock/setup-ci.node.ts
+      - ts/test-mock/settings/settings_test.node.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  startup:
+    name: Windows x64 linked startup
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install locked dependencies and Electron
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          # The repository postinstall rebuilds native modules for Electron.
+          $noop = Join-Path $env:RUNNER_TEMP 'collie-node-gyp.js'
+          New-Item -ItemType File -Path $noop | Out-Null
+          $env:NPM_CONFIG_NODE_GYP = $noop
+          try {
+            pnpm install --frozen-lockfile
+          } finally {
+            Remove-Item -LiteralPath $noop
+            Remove-Item Env:NPM_CONFIG_NODE_GYP
+          }
+          pnpm exec install-electron
+
+      - name: Restore install-generated acknowledgments
+        shell: pwsh
+        run: |
+          git status --short
+          git restore --source=HEAD --worktree -- ACKNOWLEDGMENTS.md
+
+      - name: Link Electron and open Settings
+        shell: pwsh
+        run: |
+          node tooling/ci/run-focused-mock.node.mjs --commit $env:EXPECTED_SHA `
+            --suite ts/test-mock/settings/settings_test.node.ts `
+            --grep '^settings settings tab and all panes load when opened$'
