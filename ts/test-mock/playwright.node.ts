@@ -316,6 +316,24 @@ export class App extends EventEmitter {
     return this.#app.firstWindow();
   }
 
+  public async executeInPreload(code: string): Promise<void> {
+    const handle = await this.#app.browserWindow(await this.getWindow());
+    try {
+      await handle.evaluate(
+        async (browserWindow: Electron.BrowserWindow, script) => {
+          // Electron runs context-isolated preload scripts in world 999.
+          await browserWindow.webContents.executeJavaScriptInIsolatedWorld(
+            999,
+            [{ code: script }]
+          );
+        },
+        code
+      );
+    } finally {
+      await handle.dispose();
+    }
+  }
+
   public async getUserDataPath(): Promise<string> {
     return this.#app.evaluate(({ app }) => app.getPath('userData'));
   }
