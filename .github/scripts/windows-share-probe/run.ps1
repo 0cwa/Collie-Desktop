@@ -39,8 +39,10 @@ try {
     if (!(Test-Path (Join-Path $include 'winrt\base.h'))) { throw 'SDK C++/WinRT headers missing' }
     Push-Location $root
     try {
-        & cl.exe /nologo /std:c++20 /EHsc /MT "/I$include" (Join-Path $PSScriptRoot 'sender.cpp') "/Fe:$root\sender.exe" /link windowsapp.lib user32.lib
+        & cl.exe /nologo /std:c++20 /EHsc /MT "/I$include" (Join-Path $PSScriptRoot 'sender.cpp') "/Fe:$root\sender.exe" /link /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup windowsapp.lib user32.lib advapi32.lib
         Require-Exit 'Sender build failed'
+        & cl.exe /nologo /std:c++20 /EHsc /MT (Join-Path $PSScriptRoot 'launch-normal.cpp') "/Fe:$root\launch-normal.exe" /link ole32.lib oleaut32.lib uuid.lib
+        Require-Exit 'Explorer launch helper build failed'
         & cl.exe /nologo /std:c++20 /EHsc /MT "/I$include" (Join-Path $PSScriptRoot 'receiver.cpp') "/Fe:$stage\receiver.exe" /link windowsapp.lib
         Require-Exit 'Receiver build failed'
     } finally { Pop-Location }
@@ -101,8 +103,42 @@ try {
         }
     }
 
+    function Start-NormalSender([string]$logPath) {
+        & (Join-Path $root 'launch-normal.exe') (Join-Path $root 'sender.exe') $logPath $png $wave
+        Require-Exit 'Could not launch the sender as the Explorer user'
+        $pidLine = Await-Value {
+            if (Test-Path $logPath) {
+                Select-String -Path $logPath -Pattern '^sender pid ([0-9]+)$' | Select-Object -First 1
+            }
+        }
+        if (!$pidLine) { throw 'Sender did not report its PID' }
+        $sender = Get-Process -Id ([int]$pidLine.Matches[0].Groups[1].Value)
+        if (!(Await-Value { Select-String -Path $logPath -Quiet -SimpleMatch 'sender token not elevated' })) {
+            Get-Content $logPath
+            Stop-Process -InputObject $sender -ErrorAction SilentlyContinue
+            throw 'Explorer did not yield an unelevated sender'
+        }
+        return $sender
+    }
+
+    $shareButtonCondition = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::NameProperty, 'Share synthetic files')
+    function Open-SharePicker([Diagnostics.Process]$sender) {
+        $element = Await-Value {
+            $sender.Refresh()
+            if (!$sender.MainWindowHandle) { return }
+            $owner = [Windows.Automation.AutomationElement]::FromHandle($sender.MainWindowHandle)
+            $button = $owner.FindFirst([Windows.Automation.TreeScope]::Descendants, $shareButtonCondition)
+            if ($button -and $button.Current.IsEnabled) { return $button }
+        }
+        if (!$element) { throw 'Sender Share button was not reachable' }
+        $element.SetFocus()
+        $element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+
     $cancelLog = Join-Path $root 'cancel.log'
-    $activeSender = Start-Process -FilePath (Join-Path $root 'sender.exe') -ArgumentList @($cancelLog, $png, $wave) -PassThru
+    $activeSender = Start-NormalSender $cancelLog
+    Open-SharePicker $activeSender
     if (!(Await-Value $findTile)) {
         if (Test-Path $cancelLog) { Get-Content $cancelLog }
         $top = [Windows.Automation.AutomationElement]::RootElement
@@ -125,7 +161,8 @@ try {
     Write-Host 'Native chooser cancellation dismissed the target without opening either stream.'
 
     $deliveryLog = Join-Path $root 'delivery.log'
-    $activeSender = Start-Process -FilePath (Join-Path $root 'sender.exe') -ArgumentList @($deliveryLog, $png, $wave) -PassThru
+    $activeSender = Start-NormalSender $deliveryLog
+    Open-SharePicker $activeSender
     $tile = Await-Value $findTile
     if (!$tile) { throw 'Could not select the synthetic receiver' }
     $tile.Invoke()

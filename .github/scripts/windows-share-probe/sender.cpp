@@ -20,7 +20,7 @@ using namespace Windows::Foundation;
 using namespace Windows::Storage;
 using namespace Windows::Storage::Streams;
 
-constexpr UINT openChooser = WM_APP + 1;
+constexpr int shareButtonId = 100;
 DataTransferManager manager{nullptr};
 std::filesystem::path senderLog;
 
@@ -79,7 +79,7 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
             log("data requested");
         });
         log("registered data callback on thread " + std::to_string(GetCurrentThreadId()));
-        PostMessageW(window, openChooser, 0, 0);
+        EnableWindow(GetDlgItem(window, shareButtonId), TRUE);
     } catch (hresult_error const& error) {
         log("sender failed " + to_string(error.message()));
         PostMessageW(window, WM_CLOSE, 0, 0);
@@ -88,7 +88,10 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
-    case openChooser:
+    case WM_COMMAND:
+        if (LOWORD(wParam) != shareButtonId || HIWORD(wParam) != BN_CLICKED) {
+            break;
+        }
         try {
             SetForegroundWindow(hwnd);
             log("sender session UI thread " + std::to_string(GetCurrentThreadId()) +
@@ -107,9 +110,8 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_DESTROY:
         PostQuitMessage(0);
         return 0;
-    default:
-        return DefWindowProcW(hwnd, message, wParam, lParam);
     }
+    return DefWindowProcW(hwnd, message, wParam, lParam);
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -117,6 +119,16 @@ int wmain(int argc, wchar_t** argv) {
         return 2;
     }
     senderLog = argv[1];
+    log("sender pid " + std::to_string(GetCurrentProcessId()));
+    HANDLE token = nullptr;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+        TOKEN_ELEVATION level{};
+        DWORD length = 0;
+        if (GetTokenInformation(token, TokenElevation, &level, sizeof(level), &length)) {
+            log(level.TokenIsElevated ? "sender token elevated" : "sender token not elevated");
+        }
+        CloseHandle(token);
+    }
     init_apartment(apartment_type::single_threaded);
     WNDCLASSW cls{};
     cls.hInstance = GetModuleHandleW(nullptr);
@@ -131,6 +143,10 @@ int wmain(int argc, wchar_t** argv) {
     if (!hwnd) {
         return 4;
     }
+    HWND button = CreateWindowExW(0, L"BUTTON", L"Share synthetic files",
+        WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, 20, 20, 220, 48, hwnd,
+        reinterpret_cast<HMENU>(shareButtonId), cls.hInstance, nullptr);
+    if (!button) return 5;
     ShowWindow(hwnd, SW_SHOWNORMAL);
     UpdateWindow(hwnd);
     SetTimer(hwnd, 1, 35000, nullptr);
