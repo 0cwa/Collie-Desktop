@@ -156,6 +156,9 @@ export type PropsType = {
   switchFromPresentationView: () => void;
   toggleCallLinkPendingParticipantModal: (contactId: string) => void;
   toggleParticipants: () => void;
+  focusOnMount?: boolean;
+  minimizeCallForNavigation: (conversationId: string) => void;
+  canShowBackgroundCallControls?: boolean;
   togglePip: () => void;
   toggleScreenRecordingPermissionsDialog: (open: boolean) => void;
   toggleSelfViewExpanded: () => void;
@@ -243,6 +246,9 @@ export function CallScreen({
   switchFromPresentationView,
   toggleCallLinkPendingParticipantModal,
   toggleParticipants,
+  focusOnMount,
+  minimizeCallForNavigation,
+  canShowBackgroundCallControls,
   togglePip,
   toggleScreenRecordingPermissionsDialog,
   toggleSelfViewExpanded,
@@ -359,10 +365,18 @@ export function CallScreen({
     }, 5000);
     return clearTimeout.bind(null, timer);
   }, [showControls, showReactionPicker, stickyControls, controlsHover]);
+  const callScreenRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (focusOnMount) {
+      callScreenRef.current?.focus();
+    }
+  }, [focusOnMount]);
+
+  const callConversationId = activeCall.conversation.id;
   useEffect(() => {
     const name = 'CallScreen';
     const callback = async () => {
-      togglePip();
+      minimizeCallForNavigation(callConversationId);
       return BeforeNavigateResponse.MadeChanges;
     };
     beforeNavigateService.registerCallback({
@@ -375,7 +389,7 @@ export function CallScreen({
         name,
       });
     };
-  }, [togglePip]);
+  }, [callConversationId, minimizeCallForNavigation]);
 
   const [selfViewHover, setSelfViewHover] = useState(false);
   const onSelfViewMouseEnter = useCallback(() => {
@@ -1062,7 +1076,12 @@ export function CallScreen({
       onMouseMove={() => {
         setShowControls(true);
       }}
+      ref={callScreenRef}
       role="group"
+      tabIndex={-1}
+      aria-label={i18n('icu:CallingPip__RegionLabel', {
+        conversationTitle: activeCall.conversation.title,
+      })}
     >
       {isReconnecting ? (
         <PersistentCallingToast>
@@ -1103,6 +1122,11 @@ export function CallScreen({
           i18n={i18n}
           isGroupCall={isGroupCall}
           participantCount={participantCount}
+          onBackToApp={
+            canShowBackgroundCallControls
+              ? () => minimizeCallForNavigation(callConversationId)
+              : undefined
+          }
           togglePip={togglePip}
           toggleSettings={toggleSettings}
         />

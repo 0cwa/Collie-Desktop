@@ -13,6 +13,7 @@ import type {
   ObservedRemoteMuteType,
 } from '../types/Calling.std.ts';
 import {
+  CallDisplayMode,
   CallViewMode,
   CallState,
   GroupCallConnectionState,
@@ -198,7 +199,7 @@ const createActiveCallProp = (
     localAudioLevel: overrideProps.localAudioLevel ?? 0,
     viewMode: overrideProps.viewMode ?? CallViewMode.Sidebar,
     outgoingRing: overrideProps.outgoingRing ?? true,
-    pip: false,
+    displayMode: CallDisplayMode.Full,
     settingsDialogOpen: false,
     selfViewExpanded: overrideProps.selfViewExpanded ?? false,
     showParticipantsList: false,
@@ -264,6 +265,7 @@ const createProps = (
     'toggle-call-link-pending-participant-modal'
   ),
   toggleParticipants: action('toggle-participants'),
+  minimizeCallForNavigation: action('minimize-for-navigation'),
   togglePip: action('toggle-pip'),
   toggleScreenRecordingPermissionsDialog: action(
     'toggle-screen-recording-permissions-dialog'

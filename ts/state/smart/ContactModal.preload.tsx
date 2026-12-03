@@ -112,7 +112,7 @@ export const SmartContactModal = memo(function SmartContactModal() {
     blockClient: blockClientFromCall,
     onOutgoingVideoCallInConversation,
     onOutgoingAudioCallInConversation,
-    togglePip,
+    minimizeCallForNavigation,
     removeClient: removeClientFromCall,
     sendRemoteMute,
   } = useCallingActions();
@@ -169,7 +169,7 @@ export const SmartContactModal = memo(function SmartContactModal() {
       toggleAddUserToAnotherGroupModal={toggleAddUserToAnotherGroupModal}
       toggleAdmin={toggleAdmin}
       toggleGroupMemberLabelInfoModal={toggleGroupMemberLabelInfoModal}
-      togglePip={togglePip}
+      minimizeCallForNavigation={minimizeCallForNavigation}
       toggleSafetyNumberModal={toggleSafetyNumberModal}
       viewUserStories={viewUserStories}
     />

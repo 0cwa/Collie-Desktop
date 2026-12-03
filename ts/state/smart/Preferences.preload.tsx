@@ -993,6 +993,11 @@ export function SmartPreferences(): JSX.Element | null {
     }
   );
 
+  const [audioOnlyCallPip, onAudioOnlyCallPipChange] = createItemsAccess(
+    'audioOnlyCallPip',
+    STORAGE_KEY_DEFAULTS.audioOnlyCallPip
+  );
+
   const [hasRelayCalls, onRelayCallsChange] = createItemsAccess(
     'always-relay-calls',
     false
@@ -1255,6 +1260,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasReactionNotificationSound={hasReactionNotificationSound}
         hasReadReceipts={hasReadReceipts}
         hasRegistrationLock={hasRegistrationLock}
+        audioOnlyCallPip={audioOnlyCallPip}
         hasRelayCalls={hasRelayCalls}
         hasSealedSenderIndicators={hasSealedSenderIndicators}
         hasSpellCheck={hasSpellCheck}
@@ -1336,6 +1342,7 @@ export function SmartPreferences(): JSX.Element | null {
         onReactionNotificationSoundChange={onReactionNotificationSoundChange}
         onReadReceiptsChange={onReadReceiptsChange}
         onRegistrationLockChange={onRegistrationLockChange}
+        onAudioOnlyCallPipChange={onAudioOnlyCallPipChange}
         onRelayCallsChange={onRelayCallsChange}
         onResetNotificationSettings={onResetNotificationSettings}
         onSealedSenderIndicatorsChange={onSealedSenderIndicatorsChange}

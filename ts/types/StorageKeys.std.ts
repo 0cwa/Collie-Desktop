@@ -77,6 +77,7 @@ export type ComposerTextSizeType = 14 | 16 | 22 | 28;
 
 export type StorageAccessType = {
   'always-relay-calls': boolean;
+  audioOnlyCallPip: boolean;
   'audio-notification': boolean;
   'auto-download-update': boolean;
   'auto-download-attachment': AutoDownloadAttachmentType;
@@ -389,6 +390,7 @@ export type StorageAccessType = {
 export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   // UI & user-setting-related keys
   'always-relay-calls',
+  'audioOnlyCallPip',
   'audio-notification',
   'audioMessage',
   'auto-download-update',
@@ -689,6 +691,7 @@ export const STORAGE_KEY_DEFAULTS = {
   'reaction-notification': true,
   'reaction-notification-sound': true,
   audioMessage: false,
+  audioOnlyCallPip: true,
   composerTextSize: 14,
   notifyForCallsIfMuted: undefined,
   notifyForMentionsIfMuted: undefined,

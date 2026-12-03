@@ -8,6 +8,7 @@ import { missingCaseError } from '../util/missingCaseError.std.ts';
 import { usePageVisibility } from '../hooks/usePageVisibility.dom.ts';
 import { TitlebarDragArea } from './TitlebarDragArea.dom.tsx';
 import { ThemeType } from '../types/Util.std.ts';
+import { CALLING_BACKGROUND_BAR_OUTLET_ID } from './CallingBackgroundBar.dom.tsx';
 
 import type { ViewStoryActionCreatorType } from '../state/ducks/stories.preload.ts';
 import type { AppStateType } from '../state/ducks/app.preload.ts';
@@ -112,6 +113,10 @@ export function App({
   return (
     <div className="App">
       {contents}
+      <div
+        className="App__background-call"
+        id={CALLING_BACKGROUND_BAR_OUTLET_ID}
+      />
       {renderGlobalModalContainer()}
       {renderCallManager()}
       {renderLightbox()}
