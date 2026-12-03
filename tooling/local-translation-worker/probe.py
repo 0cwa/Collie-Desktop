@@ -23,6 +23,17 @@ ROLES = (
     ('lex.50.50.esen.s2t.bin', 'shortlist', 4636248,
      'e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa'),
 )
+CLONE_NEWUSER = 0x10000000
+SCMP_CMP_MASKED_EQ = 7
+
+
+class SeccompArgument(ctypes.Structure):
+    _fields_ = [
+        ('argument', ctypes.c_uint),
+        ('operation', ctypes.c_int),
+        ('mask', ctypes.c_uint64),
+        ('value', ctypes.c_uint64),
+    ]
 
 
 @contextlib.contextmanager
@@ -53,23 +64,39 @@ def model_snapshot(path, size, expected):
 
 
 @contextlib.contextmanager
-def socket_filter():
+def worker_filter():
     lib = ctypes.CDLL('libseccomp.so.2')
     lib.seccomp_init.argtypes = [ctypes.c_uint32]
     lib.seccomp_init.restype = ctypes.c_void_p
     lib.seccomp_release.argtypes = [ctypes.c_void_p]
     lib.seccomp_syscall_resolve_name.argtypes = [ctypes.c_char_p]
     lib.seccomp_rule_add.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint]
+    lib.seccomp_rule_add_array.argtypes = [
+        ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint,
+        ctypes.POINTER(SeccompArgument),
+    ]
     lib.seccomp_export_bpf.argtypes = [ctypes.c_void_p, ctypes.c_int]
     context = lib.seccomp_init(0x7fff0000)
     if not context:
         raise RuntimeError('seccomp init failed')
     try:
-        for name in (b'socket', b'socketpair', b'connect', b'io_uring_setup',
-                     b'io_uring_enter', b'io_uring_register'):
+        denied = (
+            (b'socket', errno.EPERM), (b'socketpair', errno.EPERM), (b'connect', errno.EPERM),
+            (b'io_uring_setup', errno.EPERM), (b'io_uring_enter', errno.EPERM),
+            (b'io_uring_register', errno.EPERM), (b'unshare', errno.EPERM), (b'setns', errno.EPERM),
+            # clone3 uses a pointer for flags; ENOSYS permits normal threads via clone.
+            (b'clone3', errno.ENOSYS),
+        )
+        for name, error in denied:
             number = lib.seccomp_syscall_resolve_name(name)
-            if number < 0 or lib.seccomp_rule_add(context, 0x00050000 | errno.EPERM, number, 0):
+            if number < 0 or lib.seccomp_rule_add(context, 0x00050000 | error, number, 0):
                 raise RuntimeError('seccomp rule failed')
+        clone = lib.seccomp_syscall_resolve_name(b'clone')
+        condition = SeccompArgument(0, SCMP_CMP_MASKED_EQ, CLONE_NEWUSER, CLONE_NEWUSER)
+        if clone < 0 or lib.seccomp_rule_add_array(
+            context, 0x00050000 | errno.EPERM, clone, 1, ctypes.byref(condition)
+        ):
+            raise RuntimeError('seccomp clone rule failed')
         with os.fdopen(os.memfd_create('translation-seccomp', os.MFD_CLOEXEC), 'wb+') as bpf:
             if lib.seccomp_export_bpf(context, bpf.fileno()):
                 raise RuntimeError('seccomp export failed')
@@ -81,12 +108,13 @@ def socket_filter():
 
 def run_executable(executable, libraries, assets, content):
     with contextlib.ExitStack() as stack:
-        filter_fd = stack.enter_context(socket_filter())
+        filter_fd = stack.enter_context(worker_filter())
         fds = [filter_fd]
         command = [
-            '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns',
+            '/usr/bin/bwrap', '--unshare-all', '--unshare-user',
             '--die-with-parent', '--new-session', '--clearenv',
-            '--setenv', 'LC_ALL', 'C', '--seccomp', str(filter_fd),
+            '--setenv', 'LC_ALL', 'C', '--setenv', 'LD_LIBRARY_PATH', '/lib64',
+            '--seccomp', str(filter_fd),
             '--ro-bind', str(executable.resolve(strict=True)), '/translation-worker',
         ]
         for path in libraries:
@@ -170,7 +198,7 @@ def main():
     finally:
         os.close(inherited)
     require(isolation.returncode == 0, 'Worker isolation control failed')
-    print('IP, filesystem and abstract Unix sockets, unrelated files, readonly models and file descriptor controls passed')
+    print('Socket, nested namespace, filesystem, readonly model and file descriptor controls passed')
 
 
 if __name__ == '__main__':
