@@ -80,10 +80,14 @@ import {
   getGroupCallApprovalId,
   getGroupCallGuard,
   getGroupIdFromOpaqueCall,
+  isGroupCallRingRequest,
   isKnownCallLink,
   requireGroupCallAdmission,
 } from '../util/groupCallAdmission.preload.ts';
-import { GroupCallSfuScopes } from '../util/groupCallSfuScope.preload.ts';
+import {
+  GroupCallSfuScopes,
+  type CallSfuEndpoint,
+} from '../util/groupCallSfuScope.preload.ts';
 import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 import { isGroupAdmissionEnabled } from '../util/groupAdmission.preload.ts';
 import { isMe } from '../util/whatTypeOfConversation.dom.ts';
@@ -147,7 +151,14 @@ import {
   SVC_DEFAULT_MODE_FOR_SCREENSHARE,
 } from '../calling/constants.std.ts';
 import { callingMessageToProto } from '../util/callingMessageToProto.node.ts';
-import { isLocalCallPermissionAllowed } from '../util/callPermissions.std.ts';
+import {
+  allowsDeviceCalling,
+  DeviceCallingPermissionError,
+  getDeviceCallingGuard,
+  getDeviceCallingRevision,
+  getLocalCallPermissionGuard,
+  requireDeviceCalling,
+} from '../util/callPermissions.preload.ts';
 import { requestMicrophonePermissions } from '../util/requestMicrophonePermissions.dom.ts';
 import { SignalService as Proto } from '../protobuf/index.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
@@ -239,6 +250,7 @@ const RINGRTC_HTTP_METHOD_TO_OUR_HTTP_METHOD = new Map<
 
 const CLEAN_EXPIRED_GROUP_CALL_RINGS_INTERVAL = 10 * durations.MINUTE;
 const OUTGOING_SIGNALING_WAIT = 15 * durations.SECOND;
+const MAX_TRACKED_DIRECT_CALL_IDS = 16_384;
 const CALL_QUALITY_SURVEY_DELAY = 2.5 * durations.SECOND;
 
 const ICE_SERVER_IS_IP_LIKE = /(turn|turns|stun):[.\d]+/;
@@ -295,13 +307,6 @@ export type SetPresentingOptionsType = Readonly<{
 function getIncomingCallNotification(): boolean {
   return itemStorage.get('incoming-call-notification', true);
 }
-function getIncomingDirectCallGuard(): () => boolean {
-  const generation = itemStorage.incomingDirectCallsGeneration;
-  return () =>
-    generation === itemStorage.incomingDirectCallsGeneration &&
-    isLocalCallPermissionAllowed(itemStorage.get('allowIncomingDirectCalls'));
-}
-
 function getAlwaysRelayCalls(): boolean {
   return itemStorage.get('always-relay-calls', false);
 }
@@ -637,6 +642,7 @@ class CallingClass {
   #appliedSpeakerId: string | undefined;
   #deviceReselectionTimer?: NodeJS.Timeout;
   #callsLookup: { [key: string]: Call | GroupCall };
+  readonly #directCallPermissions = new Map<string, string>();
 
   #cameraEnabled = false;
 
@@ -666,7 +672,7 @@ class CallingClass {
       field_trials: undefined,
     });
 
-    RingRTC.handleOutgoingSignaling = this.#handleOutgoingSignaling.bind(this);
+    RingRTC.handleOutgoingSignaling = this.handleOutgoingSignaling.bind(this);
     RingRTC.handleIncomingCall = this.#handleIncomingCall.bind(this);
     RingRTC.handleStartCall = this.#handleStartCall.bind(this);
     RingRTC.handleOutputDeviceChanged =
@@ -759,7 +765,9 @@ class CallingClass {
       callMode === CallMode.Group
         ? getGroupCallGuard(conversation.id)
         : undefined;
-    if (canUseGroupCall?.() === false) {
+    const canUseCalling = getDeviceCallingGuard();
+    const canUseCall = () => canUseCalling() && canUseGroupCall?.() !== false;
+    if (!canUseCall()) {
       return;
     }
     switch (callMode) {
@@ -807,11 +815,14 @@ class CallingClass {
     }
 
     const hasLocalVideo = preferLocalVideo && (await checkCameraPermission());
-    if (canUseGroupCall?.() === false) {
+    if (!canUseCall()) {
       return;
     }
 
     const haveMediaPermissions = await this.#requestPermissions(hasLocalVideo);
+    if (!canUseCall()) {
+      return;
+    }
     if (!haveMediaPermissions) {
       log.info(`${logId}: Permissions were denied, new call not allowed.`);
       return;
@@ -819,7 +830,7 @@ class CallingClass {
 
     log.info(`${logId}: Starting lobby`);
     await ensureSystemPermissions({ hasLocalAudio, hasLocalVideo });
-    if (canUseGroupCall?.() === false) {
+    if (!canUseCall()) {
       return;
     }
     muteStateChange.setIsMuted(!hasLocalAudio);
@@ -841,6 +852,9 @@ class CallingClass {
     // We should be able to move this below `this.connectGroupCall` once that RingRTC bug
     //   is fixed. See DESKTOP-1032.
     await this.#startDeviceReselectionTimer();
+    if (!canUseCall()) {
+      return;
+    }
 
     const enableLocalCameraIfNecessary = hasLocalVideo
       ? () => drop(this.enableLocalCamera(callMode))
@@ -887,7 +901,7 @@ class CallingClass {
           groupId: conversation.groupId,
           publicParams: conversation.publicParams,
           secretParams: conversation.secretParams,
-          canUseGroupCall,
+          canUseGroupCall: canUseCall,
         });
         if (!groupCall) {
           return;
@@ -965,7 +979,38 @@ class CallingClass {
     }
   }
 
+  async #callLinkRequest<T>({
+    sfuUrl,
+    roomId,
+    canUseCalling,
+    endpoint = '/v1/call-link',
+    request,
+  }: {
+    sfuUrl: string;
+    roomId: string;
+    canUseCalling: () => boolean;
+    endpoint?: CallSfuEndpoint;
+    request: (nativeUrl: string) => Promise<T>;
+  }): Promise<T> {
+    requireDeviceCalling(canUseCalling);
+    const scope = this.#groupCallSfuScopes.open(
+      sfuUrl,
+      roomId,
+      canUseCalling,
+      endpoint
+    );
+    try {
+      const result = await request(scope.nativeUrl);
+      requireDeviceCalling(canUseCalling);
+      return result;
+    } finally {
+      scope.close();
+    }
+  }
+
   async createCallLink(): Promise<CallLinkType> {
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     strictAssert(
       this.sfuUrl,
       'createCallLink() missing SFU URL; not creating call link'
@@ -994,6 +1039,7 @@ class CallingClass {
 
     const { credential: credentialBase64 } =
       await callLinkCreateAuth(requestBase64);
+    requireDeviceCalling(canUseCalling);
 
     const response = new CreateCallLinkCredentialResponse(
       Bytes.fromBase64(credentialBase64)
@@ -1015,14 +1061,20 @@ class CallingClass {
       .serialize();
     const serializedPublicParams = secretParams.getPublicParams().serialize();
 
-    const result = await RingRTC.createCallLink(
+    const result = await this.#callLinkRequest({
       sfuUrl,
-      credentialPresentation,
-      rootKey,
-      adminKey,
-      serializedPublicParams,
-      CallLinkRestrictions.AdminApproval
-    );
+      roomId: roomIdHex,
+      canUseCalling,
+      request: nativeUrl =>
+        RingRTC.createCallLink(
+          nativeUrl,
+          credentialPresentation,
+          rootKey,
+          adminKey,
+          serializedPublicParams,
+          CallLinkRestrictions.AdminApproval
+        ),
+    });
 
     if (!result.success) {
       const message = `Failed to create call link: ${result.errorStatusCode}`;
@@ -1048,6 +1100,8 @@ class CallingClass {
   }
 
   async deleteCallLink(callLink: CallLinkType): Promise<void> {
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     strictAssert(
       this.sfuUrl,
       'createCallLink() missing SFU URL; not deleting call link'
@@ -1062,13 +1116,20 @@ class CallingClass {
     const callLinkAdminKey = toAdminKeyBytes(callLink.adminKey);
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
+    requireDeviceCalling(canUseCalling);
 
-    const result = await RingRTC.deleteCallLink(
+    const result = await this.#callLinkRequest({
       sfuUrl,
-      authCredentialPresentation.serialize(),
-      callLinkRootKey,
-      callLinkAdminKey
-    );
+      roomId: callLink.roomId,
+      canUseCalling,
+      request: nativeUrl =>
+        RingRTC.deleteCallLink(
+          nativeUrl,
+          authCredentialPresentation.serialize(),
+          callLinkRootKey,
+          callLinkAdminKey
+        ),
+    });
 
     if (!result.success) {
       if (result.errorStatusCode === 404) {
@@ -1085,6 +1146,8 @@ class CallingClass {
     callLink: CallLinkType,
     name: string
   ): Promise<CallLinkStateType> {
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     strictAssert(
       this.sfuUrl,
       'updateCallLinkName() missing SFU URL; not update call link name'
@@ -1099,13 +1162,20 @@ class CallingClass {
     const callLinkAdminKey = toAdminKeyBytes(callLink.adminKey);
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
-    const result = await RingRTC.updateCallLinkName(
+    requireDeviceCalling(canUseCalling);
+    const result = await this.#callLinkRequest({
       sfuUrl,
-      authCredentialPresentation.serialize(),
-      callLinkRootKey,
-      callLinkAdminKey,
-      name
-    );
+      roomId: callLink.roomId,
+      canUseCalling,
+      request: nativeUrl =>
+        RingRTC.updateCallLinkName(
+          nativeUrl,
+          authCredentialPresentation.serialize(),
+          callLinkRootKey,
+          callLinkAdminKey,
+          name
+        ),
+    });
 
     if (!result.success) {
       const message = `Failed to update call link name: ${result.errorStatusCode}`;
@@ -1123,6 +1193,8 @@ class CallingClass {
     callLink: CallLinkType,
     restrictions: CallLinkRestrictions
   ): Promise<CallLinkStateType> {
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     strictAssert(
       this.sfuUrl,
       'updateCallLinkRestrictions() missing SFU URL; not update call link restrictions'
@@ -1137,6 +1209,7 @@ class CallingClass {
     const callLinkAdminKey = toAdminKeyBytes(callLink.adminKey);
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
+    requireDeviceCalling(canUseCalling);
 
     const newRestrictions = callLinkRestrictionsToRingRTC(restrictions);
     strictAssert(
@@ -1144,13 +1217,19 @@ class CallingClass {
       'Invalid call link restrictions value'
     );
 
-    const result = await RingRTC.updateCallLinkRestrictions(
+    const result = await this.#callLinkRequest({
       sfuUrl,
-      authCredentialPresentation.serialize(),
-      callLinkRootKey,
-      callLinkAdminKey,
-      newRestrictions
-    );
+      roomId: callLink.roomId,
+      canUseCalling,
+      request: nativeUrl =>
+        RingRTC.updateCallLinkRestrictions(
+          nativeUrl,
+          authCredentialPresentation.serialize(),
+          callLinkRootKey,
+          callLinkAdminKey,
+          newRestrictions
+        ),
+    });
 
     if (!result.success) {
       const message = `Failed to update call link restrictions: ${result.errorStatusCode}`;
@@ -1167,6 +1246,8 @@ class CallingClass {
   async readCallLink(
     callLinkRootKey: CallLinkRootKey
   ): Promise<CallLinkStateType | null> {
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     if (!this.sfuUrl) {
       throw new Error('readCallLink() missing SFU URL; not handling call link');
     }
@@ -1177,12 +1258,19 @@ class CallingClass {
 
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
+    requireDeviceCalling(canUseCalling);
 
-    const result = await RingRTC.readCallLink(
-      this.sfuUrl,
-      authCredentialPresentation.serialize(),
-      callLinkRootKey
-    );
+    const result = await this.#callLinkRequest({
+      sfuUrl: this.sfuUrl,
+      roomId,
+      canUseCalling,
+      request: nativeUrl =>
+        RingRTC.readCallLink(
+          nativeUrl,
+          authCredentialPresentation.serialize(),
+          callLinkRootKey
+        ),
+    });
     if (!result.success) {
       log.warn(`${logId}: failed with status ${result.errorStatusCode}`);
       if (result.errorStatusCode === 404) {
@@ -1221,9 +1309,13 @@ class CallingClass {
     const logId = `startCallLinkLobby(roomId=${roomId})`;
     log.info(`${logId}: starting`);
 
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     const hasLocalVideo = preferLocalVideo && (await checkCameraPermission());
+    requireDeviceCalling(canUseCalling);
 
     const haveMediaPermissions = await this.#requestPermissions(hasLocalVideo);
+    requireDeviceCalling(canUseCalling);
     if (!haveMediaPermissions) {
       log.info(
         `${logId}: Permissions were denied, but allow joining group call`
@@ -1231,11 +1323,14 @@ class CallingClass {
     }
 
     await ensureSystemPermissions({ hasLocalAudio, hasLocalVideo });
+    requireDeviceCalling(canUseCalling);
     await this.#startDeviceReselectionTimer();
+    requireDeviceCalling(canUseCalling);
     muteStateChange.setIsMuted(!hasLocalAudio);
 
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
+    requireDeviceCalling(canUseCalling);
     const serverPublicParams = new ServerPublicParams(
       Buffer.from(window.getServerPublicParams(), 'base64')
     );
@@ -1247,6 +1342,7 @@ class CallingClass {
       callLinkRootKey,
       adminPasskey,
       endorsementsPublicKey,
+      canUseCalling,
     });
 
     log.info(`${logId}: setOutgoingAudioMuted(${!hasLocalAudio})`);
@@ -1281,6 +1377,11 @@ class CallingClass {
       hasLocalVideo,
     }: Readonly<{ hasLocalAudio: boolean; hasLocalVideo: boolean }>
   ): Promise<void> {
+    const canUseCalling = getDeviceCallingGuard();
+    if (!canUseCalling()) {
+      return;
+    }
+
     const conversation = window.ConversationController.get(conversationId);
     if (!conversation) {
       log.error(
@@ -1318,6 +1419,10 @@ class CallingClass {
       hasLocalVideo,
       this.#localDeviceId
     );
+    if (!this.#recordDirectCallPermission(remoteUserId, call.callId)) {
+      call.ignore();
+      return;
+    }
 
     // NB: It's important that we apply `hasLocalVideo` and `hasLocalAudio` synchronously
     // to avoid races
@@ -1346,18 +1451,51 @@ class CallingClass {
       conversation.set({ profileSharing: true });
       await DataWriter.updateConversation(conversation.attributes);
     }
+    if (!canUseCalling()) {
+      return;
+    }
     log.info(`${logId}: Sending profile key`);
     await conversationJobQueue.add({
       conversationId: conversation.id,
       type: 'ProfileKeyForCall',
+      deviceCallingRevision: getDeviceCallingRevision(),
     });
 
-    await this.#startDeviceReselectionTimer();
+    if (canUseCalling()) {
+      await this.#startDeviceReselectionTimer();
+    }
   }
 
   #getDirectCall(conversationId: string): undefined | Call {
     const call = getOwn(this.#callsLookup, conversationId);
     return call instanceof Call ? call : undefined;
+  }
+
+  #recordDirectCallPermission(remoteUserId: UserId, callId: CallId): boolean {
+    const revision = getDeviceCallingRevision();
+    const key = `${remoteUserId}:${callId}`;
+    const previousRevision = this.#directCallPermissions.get(key);
+    if (previousRevision != null) {
+      return previousRevision === (revision ?? '');
+    }
+    // Keep old CallIDs for the lifetime of the renderer. Eviction would let a
+    // retransmission bind old native work to a new device permission.
+    if (this.#directCallPermissions.size >= MAX_TRACKED_DIRECT_CALL_IDS) {
+      return revision === undefined;
+    }
+    this.#directCallPermissions.set(key, revision ?? '');
+    return true;
+  }
+
+  #isDirectCallPermissionCurrent(
+    remoteUserId: UserId,
+    callId: CallId
+  ): boolean {
+    const revision = getDeviceCallingRevision();
+    return (
+      revision == null ||
+      this.#directCallPermissions.get(`${remoteUserId}:${callId}`) === revision
+    );
   }
 
   #getGroupCall(conversationId: string): undefined | GroupCall {
@@ -1439,7 +1577,9 @@ class CallingClass {
   public async peekGroupCall(
     conversationId: string
   ): Promise<PeekInfo | undefined> {
-    const canUseGroupCall = getGroupCallGuard(conversationId);
+    const hasGroupAdmission = getGroupCallGuard(conversationId);
+    const canPeek = getLocalCallPermissionGuard('allowIncomingGroupCalls');
+    const canUseGroupCall = () => hasGroupAdmission() && canPeek();
     if (!canUseGroupCall()) {
       return undefined;
     }
@@ -1518,6 +1658,8 @@ class CallingClass {
     roomId: string,
     rootKey: string | undefined
   ): Promise<PeekInfo> {
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     log.info(`peekCallLinkCall: For roomId ${roomId}`);
     const statefulPeekInfo = this.#getGroupCall(roomId)?.getPeekInfo();
     if (statefulPeekInfo) {
@@ -1537,12 +1679,20 @@ class CallingClass {
     const callLinkRootKey = CallLinkRootKey.parse(rootKey);
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
+    requireDeviceCalling(canUseCalling);
 
-    const result = await RingRTC.peekCallLinkCall(
-      this.sfuUrl,
-      authCredentialPresentation.serialize(),
-      callLinkRootKey
-    );
+    const result = await this.#callLinkRequest({
+      sfuUrl: this.sfuUrl,
+      roomId,
+      canUseCalling,
+      endpoint: '/v2/conference/participants',
+      request: nativeUrl =>
+        RingRTC.peekCallLinkCall(
+          nativeUrl,
+          authCredentialPresentation.serialize(),
+          callLinkRootKey
+        ),
+    });
     if (!result.success) {
       throw new Error(
         `Failed to peek call link, error ${result.errorStatusCode}, roomId ${roomId}.`
@@ -1573,7 +1723,7 @@ class CallingClass {
       canUseGroupCall?: () => boolean;
     }
   ): GroupCall | undefined {
-    if (!canUseGroupCall()) {
+    if (!allowsDeviceCalling() || !canUseGroupCall()) {
       return undefined;
     }
     const existing = this.#getGroupCall(conversationId);
@@ -1663,11 +1813,12 @@ class CallingClass {
       );
     }
 
-    outerGroupCall.connect();
-
-    this.#syncGroupCallToRedux(conversationId, outerGroupCall, CallMode.Group);
-
-    return outerGroupCall;
+    return this.#connectNewGroupCall(
+      conversationId,
+      outerGroupCall,
+      CallMode.Group,
+      scope.close
+    );
   }
 
   connectCallLinkCall({
@@ -1676,13 +1827,16 @@ class CallingClass {
     callLinkRootKey,
     adminPasskey,
     endorsementsPublicKey,
+    canUseCalling = getDeviceCallingGuard(),
   }: {
     roomId: string;
     authCredentialPresentation: CallLinkAuthCredentialPresentation;
     callLinkRootKey: CallLinkRootKey;
     adminPasskey: Uint8Array<ArrayBuffer> | undefined;
     endorsementsPublicKey: Uint8Array<ArrayBuffer>;
+    canUseCalling?: () => boolean;
   }): GroupCall {
+    requireDeviceCalling(canUseCalling);
     const existing = this.#getGroupCall(roomId);
     if (existing) {
       const isExistingCallNotConnected =
@@ -1715,8 +1869,14 @@ class CallingClass {
           }
         : undefined;
 
-    const outerGroupCall = RingRTC.getCallLinkCall(
+    const scope = this.#groupCallSfuScopes.open(
       this.sfuUrl,
+      roomId,
+      canUseCalling
+    );
+    const observer = this.#getGroupCallObserver(roomId, CallMode.Adhoc);
+    const outerGroupCall = RingRTC.getCallLinkCall(
+      scope.nativeUrl,
       endorsementsPublicKey,
       authCredentialPresentation.serialize(),
       callLinkRootKey,
@@ -1725,10 +1885,17 @@ class CallingClass {
       AUDIO_LEVEL_INTERVAL_MS,
       config.dredDuration,
       svcConfig,
-      this.#getGroupCallObserver(roomId, CallMode.Adhoc)
+      {
+        ...observer,
+        onEnded(...args) {
+          scope.close();
+          observer.onEnded(...args);
+        },
+      }
     );
 
     if (!outerGroupCall) {
+      scope.close();
       // This should be very rare, likely due to RingRTC not being able to get a lock
       //   or memory or something like that.
       throw new Error(
@@ -1736,11 +1903,33 @@ class CallingClass {
       );
     }
 
-    outerGroupCall.connect();
+    return this.#connectNewGroupCall(
+      roomId,
+      outerGroupCall,
+      CallMode.Adhoc,
+      scope.close
+    );
+  }
 
-    this.#syncGroupCallToRedux(roomId, outerGroupCall, CallMode.Adhoc);
+  #connectNewGroupCall(
+    conversationId: string,
+    call: GroupCall,
+    callMode: CallMode.Group | CallMode.Adhoc,
+    closeScope: () => void
+  ): GroupCall {
+    // Track the connection before its first native state callback. A policy
+    // change in this interval must still be able to disconnect it.
+    this.#callsLookup[conversationId] = call;
+    try {
+      call.connect();
+    } catch (error) {
+      delete this.#callsLookup[conversationId];
+      closeScope();
+      throw error;
+    }
 
-    return outerGroupCall;
+    this.#syncGroupCallToRedux(conversationId, call, callMode);
+    return call;
   }
 
   public async joinGroupCall(
@@ -1821,6 +2010,7 @@ class CallingClass {
     conversationId: string,
     callMode: CallMode.Group | CallMode.Adhoc
   ): GroupCallObserver {
+    const canUseCalling = getDeviceCallingGuard();
     let updateMessageState = GroupCallUpdateMessageState.SentNothing;
     const updateCallHistoryOnLocalChanged =
       callMode === CallMode.Group
@@ -1837,6 +2027,12 @@ class CallingClass {
 
     return {
       onLocalDeviceStateChanged: groupCall => {
+        if (!canUseCalling()) {
+          if (this.#getGroupCall(conversationId) === groupCall) {
+            delete this.#callsLookup[conversationId];
+          }
+          return;
+        }
         const localDeviceState = groupCall.getLocalDeviceState();
         const peekInfo = groupCall.getPeekInfo() ?? null;
         const { eraId } = peekInfo ?? {};
@@ -1907,6 +2103,9 @@ class CallingClass {
         this.#syncGroupCallToRedux(conversationId, groupCall, callMode);
       },
       onRemoteDeviceStatesChanged: groupCall => {
+        if (!canUseCalling()) {
+          return;
+        }
         const localDeviceState = groupCall.getLocalDeviceState();
         const peekInfo = groupCall.getPeekInfo();
 
@@ -1963,6 +2162,9 @@ class CallingClass {
         });
       },
       onPeekChanged: groupCall => {
+        if (!canUseCalling()) {
+          return;
+        }
         const localDeviceState = groupCall.getLocalDeviceState();
         const peekInfo = groupCall.getPeekInfo() ?? null;
         const { eraId } = peekInfo ?? {};
@@ -2010,6 +2212,9 @@ class CallingClass {
         groupCall.setGroupMembers(this.#getGroupCallMembers(conversationId));
       },
       onEnded: (groupCall, endedReason, summary) => {
+        if (!canUseCalling()) {
+          return;
+        }
         const localDeviceState = groupCall.getLocalDeviceState();
         const peekInfo = groupCall.getPeekInfo();
 
@@ -2108,10 +2313,11 @@ class CallingClass {
     roomId: string;
     peekInfo: PeekInfo | null | undefined;
   }): Promise<void> {
-    if (!peekInfo) {
+    if (!peekInfo || !allowsDeviceCalling()) {
       return;
     }
 
+    const deviceCallingRevision = getDeviceCallingRevision();
     const ourAci = itemStorage.user.getCheckedAci();
     const reason = `sendProfileKeysForAdhocCall(${roomId})`;
     peekInfo.devices.forEach(async device => {
@@ -2152,6 +2358,7 @@ class CallingClass {
           type: conversationQueueJobEnum.enum.ProfileKeyForCall,
           conversationId: conversation.id,
           isOneTimeSend: true,
+          deviceCallingRevision,
         })
       );
       this.#sendProfileKeysForAdhocCallCache.add(aci);
@@ -2174,7 +2381,10 @@ class CallingClass {
     const logId = `joinCallLinkCall(${roomId})`;
     log.info(logId);
 
+    const canUseCalling = getDeviceCallingGuard();
+    requireDeviceCalling(canUseCalling);
     const haveMediaPermissions = await this.#requestPermissions(hasLocalVideo);
+    requireDeviceCalling(canUseCalling);
     if (!haveMediaPermissions) {
       log.info(
         `${logId}: Permissions were denied, but allow joining call link call`
@@ -2182,12 +2392,15 @@ class CallingClass {
     }
 
     await ensureSystemPermissions({ hasLocalAudio, hasLocalVideo });
+    requireDeviceCalling(canUseCalling);
     await this.#startDeviceReselectionTimer();
+    requireDeviceCalling(canUseCalling);
     muteStateChange.setIsMuted(!hasLocalAudio);
 
     const callLinkRootKey = CallLinkRootKey.parse(rootKey);
     const authCredentialPresentation =
       await getCallLinkAuthCredentialPresentation(callLinkRootKey);
+    requireDeviceCalling(canUseCalling);
     const adminPasskey = adminKey ? toAdminKeyBytes(adminKey) : undefined;
     const serverPublicParams = new ServerPublicParams(
       Buffer.from(window.getServerPublicParams(), 'base64')
@@ -2201,6 +2414,7 @@ class CallingClass {
       callLinkRootKey,
       adminPasskey,
       endorsementsPublicKey,
+      canUseCalling,
     });
 
     // Set the camera disposition as we transition from the lobby to the call link call.
@@ -2565,6 +2779,10 @@ class CallingClass {
     conversationId: string,
     eraId: string
   ): Promise<boolean> {
+    if (!allowsDeviceCalling()) {
+      return false;
+    }
+
     const conversation = window.ConversationController.get(conversationId);
     if (!conversation) {
       log.error('sendGroupCallUpdateMessage: Conversation not found!');
@@ -2596,6 +2814,7 @@ class CallingClass {
         eraId,
         urgent: true,
         groupApprovalId,
+        deviceCallingRevision: getDeviceCallingRevision(),
       });
       return true;
     } catch (err) {
@@ -2611,6 +2830,10 @@ class CallingClass {
     conversationId: string,
     asVideoCall: boolean
   ): Promise<void> {
+    const canUseCalling = getDeviceCallingGuard();
+    if (!canUseCalling()) {
+      return;
+    }
     const logId = getLogId({
       source: 'CallingClass.acceptDirectCall',
       conversationId,
@@ -2630,12 +2853,21 @@ class CallingClass {
     }
 
     const haveMediaPermissions = await this.#requestPermissions(asVideoCall);
+    if (!canUseCalling()) {
+      return;
+    }
     if (haveMediaPermissions) {
       await ensureSystemPermissions({
         hasLocalAudio: true,
         hasLocalVideo: asVideoCall,
       });
+      if (!canUseCalling()) {
+        return;
+      }
       await this.#startDeviceReselectionTimer();
+      if (!canUseCalling()) {
+        return;
+      }
       muteStateChange.setIsMuted(false);
 
       if (asVideoCall) {
@@ -2699,6 +2931,28 @@ class CallingClass {
       ringId,
       RingCancelReason.DeclinedByUser
     );
+  }
+
+  dismissGroupRing(conversationId: string, ringId: bigint): void {
+    const groupId =
+      window.ConversationController.get(conversationId)?.get('groupId');
+    if (groupId) {
+      RingRTC.cancelGroupRing(Bytes.fromBase64(groupId), ringId, null);
+    }
+  }
+
+  stopDeviceCalls(): void {
+    this.stopCallingLobby();
+    this.videoRenderer.disable();
+    this.#sendProfileKeysForAdhocCallCache.clear();
+    for (const conversationId of Object.keys(this.#callsLookup)) {
+      this.#groupCallSfuScopes.closeForConversation(conversationId);
+    }
+    this.hangupAllCalls({
+      excludeRinging: false,
+      reason: 'Device calling disabled',
+    });
+    this.#callsLookup = {};
   }
 
   hangup({
@@ -3097,10 +3351,15 @@ class CallingClass {
   }
 
   async #startDeviceReselectionTimer(): Promise<void> {
+    const canUseCalling = getDeviceCallingGuard();
+    if (!canUseCalling()) {
+      return;
+    }
+
     // Poll once
     await this.#pollForMediaDevices();
     // Start the timer
-    if (!this.#deviceReselectionTimer) {
+    if (!this.#deviceReselectionTimer && canUseCalling()) {
       this.#deviceReselectionTimer = setInterval(async () => {
         await this.#pollForMediaDevices();
       }, 3000);
@@ -3503,6 +3762,10 @@ class CallingClass {
     envelope: ProcessedEnvelope,
     callingMessage: Proto.CallMessage
   ): Promise<void> {
+    const canUseCalling = getDeviceCallingGuard();
+    if (!canUseCalling()) {
+      return;
+    }
     const logId = `CallingClass.handleCallingMessage(${envelope.timestamp})`;
     log.info(logId);
 
@@ -3510,9 +3773,16 @@ class CallingClass {
     const { offer, opaque } = callingMessage;
     const isDirectOffer = offer && (!opaque || (offer.id && offer.opaque));
     const canReceiveOffer = isDirectOffer
-      ? getIncomingDirectCallGuard()
+      ? getLocalCallPermissionGuard('allowIncomingDirectCalls')
       : undefined;
-    if (canReceiveOffer?.() === false) {
+    const canReceiveGroupRing = getLocalCallPermissionGuard(
+      'allowIncomingGroupCalls'
+    );
+    const shouldIgnoreGroupRing = () =>
+      opaque?.data != null &&
+      !canReceiveGroupRing() &&
+      isGroupCallRingRequest(opaque.data);
+    if (canReceiveOffer?.() === false || shouldIgnoreGroupRing()) {
       return;
     }
 
@@ -3532,7 +3802,11 @@ class CallingClass {
 
     const senderIdentityRecord =
       await signalProtocolStore.getOrMigrateIdentityRecord(remoteUserId);
-    if (canReceiveOffer?.() === false) {
+    if (
+      !canUseCalling() ||
+      canReceiveOffer?.() === false ||
+      shouldIgnoreGroupRing()
+    ) {
       return;
     }
     if (!senderIdentityRecord) {
@@ -3558,6 +3832,14 @@ class CallingClass {
     const conversation = window.ConversationController.get(remoteUserId);
     if (!conversation) {
       log.error(`${logId}: Missing conversation; ignoring call message.`);
+      return;
+    }
+
+    if (
+      isDirectOffer &&
+      offer.id != null &&
+      !this.#recordDirectCallPermission(remoteUserId, offer.id)
+    ) {
       return;
     }
 
@@ -3590,7 +3872,7 @@ class CallingClass {
       const message = new CallingMessage();
       message.hangup = hangup;
 
-      await this.#handleOutgoingSignaling(remoteUserId, message);
+      await this.handleOutgoingSignaling(remoteUserId, message);
 
       const wasVideoCall =
         callingMessage.offer.type ===
@@ -3716,7 +3998,7 @@ class CallingClass {
         ) {
           return false;
         }
-        return this.#handleOutgoingSignaling(userId, message, urgency, {
+        return this.handleOutgoingSignaling(userId, message, urgency, {
           admissionGroupId,
           groupApprovalId,
         });
@@ -3724,7 +4006,7 @@ class CallingClass {
 
       const roomId = Bytes.toHex(opaqueId);
       if (this.#getGroupCall(roomId) || isKnownCallLink(opaqueId)) {
-        return this.#handleOutgoingSignaling(userId, message, urgency, {
+        return this.handleOutgoingSignaling(userId, message, urgency, {
           isCallLink: true,
         });
       }
@@ -3735,7 +4017,7 @@ class CallingClass {
       return false;
     }
 
-    return this.#handleOutgoingSignaling(userId, message, urgency);
+    return this.handleOutgoingSignaling(userId, message, urgency);
   }
 
   // Used to send a variety of group call messages, including the initial call message
@@ -3745,6 +4027,10 @@ class CallingClass {
     urgency: CallMessageUrgency,
     overrideRecipients: Array<Uint8Array<ArrayBuffer>> = []
   ): Promise<boolean> {
+    if (!allowsDeviceCalling()) {
+      return false;
+    }
+
     const groupId = Bytes.toBase64(groupIdBytes);
     const conversation = window.ConversationController.get(groupId);
     if (!conversation) {
@@ -3806,6 +4092,7 @@ class CallingClass {
         groupId,
         admissionGroupId: groupId,
         groupApprovalId,
+        deviceCallingRevision: getDeviceCallingRevision(),
       });
 
       log.info('handleSendCallMessageToGroup() completed successfully');
@@ -3827,6 +4114,12 @@ class CallingClass {
     update: RingUpdate
   ): Promise<void> {
     log.info(`handleGroupCallRingUpdate(): got ring update ${update}`);
+    const canReceiveRing = getLocalCallPermissionGuard(
+      'allowIncomingGroupCalls'
+    );
+    if (update === RingUpdate.Requested && !canReceiveRing()) {
+      return;
+    }
 
     const groupId = Bytes.toBase64(groupIdBytes);
 
@@ -3909,7 +4202,7 @@ class CallingClass {
 
     if (update === RingUpdate.Requested) {
       const wasCanceled = await wasGroupCallRingPreviouslyCanceled(ringId);
-      if (!canUseGroupCall()) {
+      if (!canUseGroupCall() || !canReceiveRing()) {
         return;
       }
       if (wasCanceled) {
@@ -3981,8 +4274,8 @@ class CallingClass {
     }
   }
 
-  // Used for all 1:1 call messages, including the initial message to start the call
-  async #handleOutgoingSignaling(
+  /** @internal RingRTC callback for outgoing direct and individual signaling. */
+  async handleOutgoingSignaling(
     remoteUserId: UserId,
     message: CallingMessage,
     urgency?: CallMessageUrgency,
@@ -3990,6 +4283,22 @@ class CallingClass {
       | { admissionGroupId: string; groupApprovalId: string | null }
       | { isCallLink: true }
   ): Promise<boolean> {
+    if (!allowsDeviceCalling()) {
+      return false;
+    }
+    const callId =
+      message.offer?.callId ??
+      message.answer?.callId ??
+      message.iceCandidates?.at(0)?.callId ??
+      message.busy?.callId ??
+      message.hangup?.callId;
+    if (
+      callId != null &&
+      !this.#isDirectCallPermissionCurrent(remoteUserId, callId)
+    ) {
+      return false;
+    }
+
     assertDev(
       isServiceIdString(remoteUserId),
       'remoteUserId is not a service id'
@@ -4014,6 +4323,7 @@ class CallingClass {
         conversationId: conversation.id,
         protoBase64,
         urgent,
+        deviceCallingRevision: getDeviceCallingRevision(),
         ...localCallContext,
       });
 
@@ -4035,8 +4345,13 @@ class CallingClass {
 
   // Returning false tells RingRTC to ignore the incoming call.
   async #handleIncomingCall(call: Call): Promise<boolean> {
-    const canReceiveOffer = getIncomingDirectCallGuard();
-    if (!canReceiveOffer()) {
+    const canReceiveOffer = getLocalCallPermissionGuard(
+      'allowIncomingDirectCalls'
+    );
+    if (
+      !canReceiveOffer() ||
+      !this.#isDirectCallPermissionCurrent(call.remoteUserId, call.callId)
+    ) {
       return false;
     }
 
@@ -4224,6 +4539,7 @@ class CallingClass {
   }
 
   #attachToCall(conversation: ConversationModel, call: Call): void {
+    const canUseCalling = getDeviceCallingGuard();
     const conversationId = conversation.id;
     this.#callsLookup[conversationId] = call;
 
@@ -4242,6 +4558,10 @@ class CallingClass {
 
     // oxlint-disable-next-line no-param-reassign
     call.handleStateChanged = async () => {
+      if (!canUseCalling() && call.state !== CallState.Ended) {
+        return;
+      }
+
       if (call.state === CallState.Accepted) {
         acceptedTime ??= Date.now();
 
@@ -4252,7 +4572,10 @@ class CallingClass {
           drop(this.enableCaptureAndSend(call));
         }
       }
-      if (call.state === CallState.Ended) {
+      if (
+        call.state === CallState.Ended &&
+        this.#getDirectCall(conversationId) === call
+      ) {
         // Stop media since the call has ended.
         this.disableLocalVideo();
         this.videoRenderer.disable();
@@ -4287,6 +4610,10 @@ class CallingClass {
         await updateCallHistoryFromLocalEvent({
           callEvent,
         });
+      }
+
+      if (!canUseCalling()) {
+        return;
       }
 
       if (
@@ -4375,6 +4702,12 @@ class CallingClass {
     headers: { [name: string]: string },
     body: Uint8Array<ArrayBuffer> | undefined
   ) {
+    const canUseCalling = getDeviceCallingGuard();
+    if (!canUseCalling()) {
+      RingRTC.httpRequestFailed(requestId, 'Calling is disabled');
+      return;
+    }
+
     const httpMethod = RINGRTC_HTTP_METHOD_TO_OUR_HTTP_METHOD.get(method);
     if (httpMethod === undefined) {
       RingRTC.httpRequestFailed(
@@ -4387,17 +4720,23 @@ class CallingClass {
     let result;
     try {
       const scope = this.#groupCallSfuScopes.resolve(url);
+      const beforeRequest = () => {
+        requireDeviceCalling(canUseCalling);
+        scope?.assertAdmission();
+      };
       result = await makeSfuRequest(
         scope?.sfuUrl ?? url,
         httpMethod,
         headers,
         body,
-        scope?.assertAdmission
+        beforeRequest
       );
       // A late join response can cause RingRTC to open a media connection.
-      scope?.assertAdmission();
+      beforeRequest();
     } catch (err) {
-      if (isGroupAdmissionSendError(err)) {
+      if (!canUseCalling() || err instanceof DeviceCallingPermissionError) {
+        RingRTC.httpRequestFailed(requestId, 'Calling is disabled');
+      } else if (isGroupAdmissionSendError(err)) {
         RingRTC.httpRequestFailed(requestId, 'Group admission is held');
       } else if (err.code !== -1) {
         // WebAPI treats certain response codes as errors, but RingRTC still needs to
@@ -4609,6 +4948,13 @@ class CallingClass {
   }
 
   async #handleStartCall(call: Call): Promise<boolean> {
+    const canUseCalling = getDeviceCallingGuard();
+    if (
+      !canUseCalling() ||
+      !this.#isDirectCallPermissionCurrent(call.remoteUserId, call.callId)
+    ) {
+      return false;
+    }
     const conversation = window.ConversationController.get(call.remoteUserId);
     if (!conversation) {
       log.error(
@@ -4632,6 +4978,9 @@ class CallingClass {
     }
 
     const iceServers = await this.#getIceServers();
+    if (!canUseCalling()) {
+      return false;
+    }
     const config = this.#getRemoteAndOverrideConfigValues();
 
     // We do this again, since getIceServers is a call that can take some time
@@ -4799,7 +5148,8 @@ class CallingClass {
   public async updateCallHistoryForGroupCallOnPeek(
     conversationId: string,
     joinState: GroupCallJoinState | null,
-    peekInfo: PeekInfo | null
+    peekInfo: PeekInfo | null,
+    canPublish?: () => boolean
   ): Promise<void> {
     const groupCallMeta = getGroupCallMeta(peekInfo);
     // If we don't have the necessary pieces to peek, bail. (It's okay if we don't.)
@@ -4825,6 +5175,9 @@ class CallingClass {
       groupCallMeta.callId,
       peerId
     );
+    if (canPublish?.() === false) {
+      return;
+    }
 
     const isNewCall =
       callHistory == null || isGroupCallHistoryWithUnknownCreator(callHistory);
@@ -4862,15 +5215,21 @@ class CallingClass {
       isNewCall &&
       !wasStartedByMe &&
       isAnybodyElseInGroupCall &&
-      !conversation.isMuted()
+      !conversation.isMuted() &&
+      canPublish?.() !== false
     ) {
-      await this.#notifyForGroupCall(conversation, creatorConversation);
+      await this.#notifyForGroupCall(
+        conversation,
+        creatorConversation,
+        canPublish
+      );
     }
   }
 
   async #notifyForGroupCall(
     conversation: Readonly<ConversationModel>,
-    creatorConversation: undefined | Readonly<ConversationModel>
+    creatorConversation: undefined | Readonly<ConversationModel>,
+    canPublish = getDeviceCallingGuard()
   ): Promise<void> {
     let notificationTitle: string;
     let notificationMessage: string;
@@ -4902,6 +5261,10 @@ class CallingClass {
         absolutePath = iconData.absolutePath;
         break;
       }
+    }
+
+    if (!canPublish()) {
+      return;
     }
 
     notificationService.rawNotify({

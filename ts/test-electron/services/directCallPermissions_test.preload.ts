@@ -6,7 +6,12 @@ import {
   SentTimestampMs,
   ServerTimestampMs,
 } from '@signalapp/types';
-import { RingRTC } from '@signalapp/ringrtc';
+import {
+  CallLinkRootKey,
+  OfferMessage,
+  OfferType,
+  RingRTC,
+} from '@signalapp/ringrtc';
 import { assert } from 'chai';
 import * as sinon from 'sinon';
 
@@ -15,13 +20,20 @@ import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
 import { DataWriter } from '../../sql/Client.preload.ts';
+import { conversationJobQueue } from '../../jobs/conversationJobQueue.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import type { ProcessedEnvelope } from '../../textsecure/Types.d.ts';
 import type { IdentityKeyType } from '../../sql/Interface.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
+import {
+  canRunCallWork,
+  DeviceCallingPermissionError,
+  getDeviceCallingRevision,
+} from '../../util/callPermissions.preload.ts';
 
 describe('Device-local incoming direct calls', () => {
+  const permission = 'allowIncomingDirectCalls';
   const ourAci = generateAci();
   const senderAci = generateAci();
   const emptyCall = Proto.CallMessage.decode(new Uint8Array());
@@ -79,6 +91,9 @@ describe('Device-local incoming direct calls', () => {
       .stub(window.ConversationController, 'get')
       .withArgs(senderAci)
       .returns(conversation);
+    sandbox
+      .stub(window.ConversationController, 'getOrCreate')
+      .returns(conversation);
     readSender = sandbox
       .stub(signalProtocolStore, 'getOrMigrateIdentityRecord')
       .resolves(senderIdentity);
@@ -90,7 +105,8 @@ describe('Device-local incoming direct calls', () => {
 
   afterEach(async () => {
     sandbox.restore();
-    await itemStorage.remove('allowIncomingDirectCalls');
+    await itemStorage.remove(permission);
+    await itemStorage.remove('deviceCallingPermission');
   });
 
   it('passes an accepted offer to RingRTC with stock defaults', async () => {
@@ -99,7 +115,7 @@ describe('Device-local incoming direct calls', () => {
   });
 
   it('silently drops new offers when disabled and preserves call continuations', async () => {
-    await itemStorage.setAllowIncomingDirectCalls(false);
+    await itemStorage.setCallPermission(permission, false);
     await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
     sinon.assert.notCalled(readSender);
     sinon.assert.notCalled(dispatch);
@@ -116,7 +132,7 @@ describe('Device-local incoming direct calls', () => {
   });
 
   it('preserves opaque group signaling that has an incomplete offer', async () => {
-    await itemStorage.setAllowIncomingDirectCalls(false);
+    await itemStorage.setCallPermission(permission, false);
     const opaque = {
       ...Proto.CallMessage.Opaque.decode(new Uint8Array()),
       data: Uint8Array.of(18, 34, 10, 32, ...new Uint8Array(32)),
@@ -134,6 +150,28 @@ describe('Device-local incoming direct calls', () => {
     sinon.assert.calledTwice(dispatch);
   });
 
+  it('blocks opaque group ring requests before native and preserves cancellations and direct offers', async () => {
+    await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
+    try {
+      const makeRing = (type: number) => ({
+        ...emptyCall,
+        opaque: {
+          ...Proto.CallMessage.Opaque.decode(new Uint8Array()),
+          data: Uint8Array.of(18, 36, 10, 32, ...new Uint8Array(32), 16, type),
+        },
+      });
+      await calling.handleCallingMessage(envelope, makeRing(0));
+      sinon.assert.notCalled(readSender);
+      sinon.assert.notCalled(dispatch);
+
+      await calling.handleCallingMessage(envelope, makeRing(1));
+      await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+      sinon.assert.calledTwice(dispatch);
+    } finally {
+      await itemStorage.remove('allowIncomingGroupCalls');
+    }
+  });
+
   it('does not revive an offer from before a disable and re-enable', async () => {
     const identity = explodePromise<IdentityKeyType>();
     readSender.returns(identity.promise);
@@ -143,26 +181,152 @@ describe('Device-local incoming direct calls', () => {
       offer,
     });
     sinon.assert.calledOnce(readSender);
-    await itemStorage.setAllowIncomingDirectCalls(false);
-    await itemStorage.setAllowIncomingDirectCalls(true);
+    await itemStorage.setCallPermission(permission, false);
+    await itemStorage.setCallPermission(permission, true);
     identity.resolve(senderIdentity);
     await pending;
     sinon.assert.notCalled(dispatch);
   });
 
   it('preserves the current decision and generation when a save fails', async () => {
-    const generation = itemStorage.incomingDirectCallsGeneration;
+    const generation = itemStorage.getCallPermissionGeneration(permission);
     const failure = new Error('test write failure');
     sandbox.stub(DataWriter, 'createOrUpdateItem').rejects(failure);
     let caught: unknown;
     try {
-      await itemStorage.setAllowIncomingDirectCalls(false);
+      await itemStorage.setCallPermission(permission, false);
     } catch (error) {
       caught = error;
     }
 
     assert.strictEqual(caught, failure);
-    assert.strictEqual(itemStorage.incomingDirectCallsGeneration, generation);
-    assert.isTrue(itemStorage.get('allowIncomingDirectCalls', true));
+    assert.strictEqual(
+      itemStorage.getCallPermissionGeneration(permission),
+      generation
+    );
+    assert.isTrue(itemStorage.get(permission, true));
+  });
+
+  it('blocks incoming, outgoing, group and call-link operations while device calling is off', async () => {
+    const rootKey = CallLinkRootKey.generate();
+    const startDirect = sandbox.stub(RingRTC, 'startOutgoingCall');
+    const joinGroup = sandbox.stub(RingRTC, 'getGroupCall');
+    const readLink = sandbox.stub(RingRTC, 'readCallLink');
+    const createLink = sandbox.stub(RingRTC, 'createCallLink');
+    const joinLink = sandbox.stub(RingRTC, 'getCallLinkCall');
+
+    await itemStorage.setDeviceCallingAllowed(false);
+    await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+    await calling.startOutgoingDirectCall('local-call-permission-sender', {
+      hasLocalAudio: true,
+      hasLocalVideo: false,
+    });
+    assert.isUndefined(await calling.peekGroupCall('group'));
+    assert.isUndefined(
+      calling.connectGroupCall('group', {
+        groupId: 'fixture-group',
+        publicParams: '',
+        secretParams: '',
+        canUseGroupCall: () => true,
+      })
+    );
+    await assert.isRejected(
+      calling.readCallLink(rootKey),
+      DeviceCallingPermissionError
+    );
+    await assert.isRejected(
+      calling.createCallLink(),
+      DeviceCallingPermissionError
+    );
+    await assert.isRejected(
+      calling.startCallLinkLobby({
+        callLinkRootKey: rootKey,
+        adminPasskey: undefined,
+        hasLocalAudio: true,
+        preferLocalVideo: false,
+      }),
+      DeviceCallingPermissionError
+    );
+
+    sinon.assert.notCalled(readSender);
+    sinon.assert.notCalled(dispatch);
+    sinon.assert.notCalled(startDirect);
+    sinon.assert.notCalled(joinGroup);
+    sinon.assert.notCalled(readLink);
+    sinon.assert.notCalled(createLink);
+    sinon.assert.notCalled(joinLink);
+  });
+
+  it('revokes previous call work when device calling is disabled and re-enabled', async () => {
+    const originalRevision = getDeviceCallingRevision();
+    assert.isTrue(canRunCallWork(originalRevision));
+    await itemStorage.setDeviceCallingAllowed(false);
+    assert.isFalse(canRunCallWork(originalRevision));
+    await itemStorage.setDeviceCallingAllowed(true);
+    assert.isFalse(canRunCallWork(originalRevision));
+    assert.isTrue(canRunCallWork(getDeviceCallingRevision()));
+  });
+
+  it('refuses a delayed native offer but sends signaling for a fresh call', async () => {
+    const add = sandbox
+      .stub(conversationJobQueue, 'add')
+      .callsFake(async data => ({
+        id: 'queued-call-fixture',
+        timestamp: 1000,
+        queueType: 'conversation',
+        data,
+        completion: Promise.resolve(),
+      }));
+    const oldCallId = 8121n;
+    const freshCallId = 8122n;
+    await calling.handleCallingMessage(envelope, {
+      ...emptyCall,
+      offer: { ...offer, id: oldCallId },
+    });
+    const makeNativeOffer = (callId: bigint) => ({
+      offer: new OfferMessage(callId, OfferType.AudioCall, Uint8Array.of(1)),
+    });
+
+    await itemStorage.setDeviceCallingAllowed(false);
+    await itemStorage.setDeviceCallingAllowed(true);
+    await Promise.all(
+      Array.from({ length: 256 }, (_, index) =>
+        calling.handleCallingMessage(envelope, {
+          ...emptyCall,
+          offer: { ...offer, id: BigInt(index + 9000) },
+        })
+      )
+    );
+    dispatch.resetHistory();
+    await calling.handleCallingMessage(envelope, {
+      ...emptyCall,
+      offer: { ...offer, id: oldCallId },
+    });
+    sinon.assert.notCalled(dispatch);
+    assert.isFalse(
+      await calling.handleOutgoingSignaling(
+        senderAci,
+        makeNativeOffer(oldCallId)
+      )
+    );
+    sinon.assert.notCalled(add);
+
+    await calling.handleCallingMessage(envelope, {
+      ...emptyCall,
+      offer: { ...offer, id: freshCallId },
+    });
+    assert.isTrue(
+      await calling.handleOutgoingSignaling(
+        senderAci,
+        makeNativeOffer(freshCallId)
+      )
+    );
+    sinon.assert.calledOnce(add);
+    const data = add.firstCall.args[0];
+    assert.propertyVal(
+      data,
+      'deviceCallingRevision',
+      getDeviceCallingRevision()
+    );
   });
 });

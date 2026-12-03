@@ -12,7 +12,17 @@ message CallMessage {
     optional bytes groupId = 1;
   }
 
+  message RingIntention {
+    enum Type {
+      RING = 0;
+      CANCELLED = 1;
+    }
+
+    optional bytes groupId = 1;
+    optional Type type = 2;
+  }
+
   optional Group groupCallMessage = 1;
-  optional Group ringIntention = 2;
+  optional RingIntention ringIntention = 2;
   optional Group ringResponse = 3;
 }

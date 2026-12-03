@@ -3,15 +3,25 @@
 
 import { assert } from 'chai';
 import * as sinon from 'sinon';
-import { HttpMethod, RingRTC, RingUpdate } from '@signalapp/ringrtc';
+import {
+  CallLinkRootKey,
+  GroupCall,
+  HttpMethod,
+  LocalDeviceState,
+  RingRTC,
+  RingUpdate,
+} from '@signalapp/ringrtc';
 
 import * as Bytes from '../../Bytes.std.ts';
 import { sendCallingMessage } from '../../jobs/helpers/sendCallingMessage.preload.ts';
 import { sendGroupCallUpdate } from '../../jobs/helpers/sendGroupCallUpdate.preload.ts';
+import { sendProfileKey } from '../../jobs/helpers/sendProfileKey.preload.ts';
+import { callLinkRefreshJobQueue } from '../../jobs/callLinkRefreshJobQueue.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { calling } from '../../services/calling.preload.ts';
+import { ourProfileKeyService } from '../../services/ourProfileKey.std.ts';
 import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
 import { DataReader } from '../../sql/Client.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
@@ -25,6 +35,10 @@ import {
   getGroupIdFromOpaqueCall,
 } from '../../util/groupCallAdmission.preload.ts';
 import { GroupCallSfuScopes } from '../../util/groupCallSfuScope.preload.ts';
+import {
+  getDeviceCallingGuard,
+  getDeviceCallingRevision,
+} from '../../util/callPermissions.preload.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import type { CallingMessageJobData } from '../../jobs/conversationJobQueue.preload.ts';
 import { uuidToBytes } from '../../util/uuidToBytes.std.ts';
@@ -136,6 +150,8 @@ describe('Group V2 admission calls', () => {
   afterEach(async () => {
     sandbox.restore();
     await itemStorage.remove('groupAdmission');
+    await itemStorage.remove('allowIncomingGroupCalls');
+    await itemStorage.remove('deviceCallingPermission');
   });
 
   it('reads group IDs from RingRTC messages, ring intentions and ring responses', () => {
@@ -241,6 +257,152 @@ describe('Group V2 admission calls', () => {
       RingUpdate.CancelledByRinger
     );
     assert.isTrue(await DataReader.wasGroupCallRingPreviouslyCanceled(ringId));
+  });
+
+  it('blocks passive peeking even for a group with an approval', async () => {
+    await admit('group-call-permission-test');
+    await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
+    assert.isTrue(getGroupCallGuard(groupConversationId)());
+    assert.isUndefined(await calling.peekGroupCall(groupConversationId));
+  });
+
+  it('still consumes a remote cancellation when new group rings are disabled', async () => {
+    const ringId = 3897266n;
+    await admit('group-call-permission-test');
+    sandbox.stub(group, 'getAccepted').returns(true);
+    groupMembers.returns([
+      recipient,
+      new ConversationModel({
+        id: 'group-call-permission-owner',
+        type: 'private',
+        version: 2,
+        expireTimerVersion: 1,
+        serviceId: ownerAci,
+      }),
+    ]);
+    await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
+    await calling.handleGroupCallRingUpdate(
+      groupBytes,
+      ringId,
+      uuidToBytes(recipientAci),
+      RingUpdate.CancelledByRinger
+    );
+    assert.isTrue(await DataReader.wasGroupCallRingPreviouslyCanceled(ringId));
+  });
+
+  it('does not send queued call work authorized before disabling and re-enabling', async () => {
+    await admit('group-call-permission-test');
+    const revision = getDeviceCallingRevision();
+    const profileKey = sandbox.stub(ourProfileKeyService, 'get').resolves();
+    const queuedGroupCallUpdate = sandbox.spy(group, 'queueJob');
+    const jobOptions = {
+      isFinalAttempt: true,
+      messaging,
+      shouldContinue: true,
+      timestamp: 300,
+      timeRemaining: 1000,
+      log,
+    };
+
+    await itemStorage.setDeviceCallingAllowed(false);
+    await itemStorage.setDeviceCallingAllowed(true);
+    await sendCallingMessage(recipient, jobOptions, {
+      ...makeCallJob('group-call-permission-test'),
+      deviceCallingRevision: revision,
+    });
+    await sendGroupCallUpdate(group, jobOptions, {
+      type: 'GroupCallUpdate',
+      conversationId: groupConversationId,
+      eraId: 'old-era',
+      urgent: true,
+      groupApprovalId: 'group-call-permission-test',
+      deviceCallingRevision: revision,
+    });
+    await sendProfileKey(recipient, jobOptions, {
+      type: 'ProfileKeyForCall',
+      conversationId: recipientId,
+      isOneTimeSend: true,
+      deviceCallingRevision: revision,
+    });
+    sinon.assert.notCalled(messaging.sendCallingMessage);
+    sinon.assert.notCalled(queuedGroupCallUpdate);
+    sinon.assert.notCalled(profileKey);
+  });
+
+  it('invalidates an old call link request without changing its server path', async () => {
+    const scopes = new GroupCallSfuScopes();
+    const baseUrl = 'https://call-link-fixture.invalid';
+    const endpoint = '/v1/call-link';
+    const oldRequest = scopes.open(
+      baseUrl,
+      'room',
+      getDeviceCallingGuard(),
+      endpoint
+    );
+    assert.strictEqual(
+      scopes.resolve(`${oldRequest.nativeUrl}${endpoint}`)?.sfuUrl,
+      `${baseUrl}${endpoint}`
+    );
+
+    await itemStorage.setDeviceCallingAllowed(false);
+    await itemStorage.setDeviceCallingAllowed(true);
+    assert.throws(
+      () => scopes.resolve(`${oldRequest.nativeUrl}${endpoint}`),
+      GroupAdmissionSendError
+    );
+    const currentRequest = scopes.open(
+      baseUrl,
+      'room',
+      getDeviceCallingGuard(),
+      endpoint
+    );
+    assert.strictEqual(
+      scopes.resolve(`${currentRequest.nativeUrl}${endpoint}`)?.sfuUrl,
+      `${baseUrl}${endpoint}`
+    );
+  });
+
+  it('disconnects a connecting group call before its first native state callback', async () => {
+    await admit('group-call-permission-test');
+    const nativeCall = sandbox.createStubInstance(GroupCall);
+    nativeCall.getLocalDeviceState.returns(new LocalDeviceState());
+    sandbox
+      .stub(calling, 'sfuUrl')
+      .get(() => 'https://call-permission-fixture.invalid');
+    sandbox.stub(RingRTC, 'getGroupCall').returns(nativeCall);
+    sandbox.stub(RingRTC, 'setMicrophoneWarmupEnabled').resolves();
+    assert.strictEqual(
+      calling.connectGroupCall(groupConversationId, {
+        groupId,
+        publicParams: '',
+        secretParams: '',
+      }),
+      nativeCall
+    );
+    sinon.assert.calledOnce(nativeCall.connect);
+
+    await itemStorage.setDeviceCallingAllowed(false);
+    window.reduxActions.calling.stopDeviceCalls();
+    sinon.assert.calledOnce(nativeCall.disconnect);
+    assert.notProperty(
+      window.reduxStore.getState().calling.callsByConversation,
+      groupConversationId
+    );
+  });
+
+  it('discards a call link refresh from an expired permission before remote access', async () => {
+    const readLink = sandbox.stub(calling, 'readCallLink').resolves(null);
+    // oxlint-disable-next-line typescript/dot-notation -- Use the protected queue hook without the scheduler.
+    const job = callLinkRefreshJobQueue['createJob']({
+      rootKey: CallLinkRootKey.generate().toUnredactedString(),
+      source: 'device-call-permission-test',
+    });
+
+    await itemStorage.setDeviceCallingAllowed(false);
+    await itemStorage.setDeviceCallingAllowed(true);
+    // oxlint-disable-next-line typescript/dot-notation -- Run the same stored job after changing policy.
+    await callLinkRefreshJobQueue['run'](job, { attempt: 1, log });
+    sinon.assert.notCalled(readLink);
   });
 
   it('checks individual opaque group sends even on a direct queue', async () => {

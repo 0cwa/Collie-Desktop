@@ -23,6 +23,11 @@ import {
   type DesktopCapturerBaton,
 } from '../../util/desktopCapturer.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
+import {
+  allowsDeviceCalling,
+  getDeviceCallingGuard,
+  getLocalCallPermissionGuard,
+} from '../../util/callPermissions.preload.ts';
 import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { truncateAudioLevel } from '../../calling/truncateAudioLevel.std.ts';
 import type { StateType as RootStateType } from '../reducer.preload.ts';
@@ -539,6 +544,14 @@ const doGroupCallPeek = ({
   dispatch: StateDispatch<PeekGroupCallFulfilledActionType>;
   getState: () => RootStateType;
 }) => {
+  const canPeekGroupCall =
+    callMode === CallMode.Group
+      ? getLocalCallPermissionGuard('allowIncomingGroupCalls')
+      : getDeviceCallingGuard();
+  if (!canPeekGroupCall()) {
+    return;
+  }
+
   let logId: string;
   if (callMode === CallMode.Group) {
     const conversation = getOwn(
@@ -597,6 +610,9 @@ const doGroupCallPeek = ({
     //   This is most noticeable when someone leaves. We add a delay and then make sure
     //   to only be peeking once.
     await Promise.all([sleep(1000), waitForOnline({ server: { isOnline } })]);
+    if (!canPeekGroupCall()) {
+      return;
+    }
 
     let peekInfo = null;
     try {
@@ -613,7 +629,7 @@ const doGroupCallPeek = ({
       return;
     }
 
-    if (!peekInfo) {
+    if (!peekInfo || !canPeekGroupCall()) {
       return;
     }
 
@@ -627,13 +643,18 @@ const doGroupCallPeek = ({
         await calling.updateCallHistoryForGroupCallOnPeek(
           conversationId,
           joinState,
-          peekInfo
+          peekInfo,
+          canPeekGroupCall
         );
       } catch (error) {
         log.error(
           'doGroupCallPeek/groupv2: Failed to update call history',
           Errors.toLogFormat(error)
         );
+      }
+
+      if (!canPeekGroupCall()) {
+        return;
       }
 
       void dispatch(updateLastMessage(conversationId));
@@ -643,6 +664,10 @@ const doGroupCallPeek = ({
         joinState,
         peekInfo
       );
+    }
+
+    if (!canPeekGroupCall()) {
+      return;
     }
 
     const formattedPeekInfo = calling.formatGroupCallPeekInfoForRedux(peekInfo);
@@ -664,6 +689,7 @@ const ACCEPT_CALL_PENDING = 'calling/ACCEPT_CALL_PENDING';
 const APPROVE_USER = 'calling/APPROVE_USER';
 const BLOCK_CLIENT = 'calling/BLOCK_CLIENT';
 const CANCEL_CALL = 'calling/CANCEL_CALL';
+const STOP_DEVICE_CALLS = 'calling/STOP_DEVICE_CALLS';
 const CANCEL_INCOMING_GROUP_CALL_RING =
   'calling/CANCEL_INCOMING_GROUP_CALL_RING';
 const CHANGE_CALL_VIEW = 'calling/CHANGE_CALL_VIEW';
@@ -877,6 +903,10 @@ type HangUpActionType = ReadonlyDeep<{
   payload: HangUpActionPayloadType;
 }>;
 
+type StopDeviceCallsActionType = ReadonlyDeep<{
+  type: typeof STOP_DEVICE_CALLS;
+}>;
+
 type IncomingDirectCallActionType = ReadonlyDeep<{
   type: 'calling/INCOMING_DIRECT_CALL';
   payload: IncomingDirectCallType;
@@ -1078,6 +1108,7 @@ export type CallingActionType =
   | HandleCallLinkUpdateActionType
   | HandleCallLinkDeleteActionType
   | HangUpActionType
+  | StopDeviceCallsActionType
   | IncomingDirectCallActionType
   | IncomingGroupCallActionType
   | PeekGroupCallFulfilledActionType
@@ -1114,10 +1145,25 @@ export type CallingActionType =
 
 // Action Creators
 
+function isDeviceCallingDisabledForAction(): boolean {
+  if (allowsDeviceCalling()) {
+    return false;
+  }
+  window.reduxActions.toast.showToast({
+    toastType: ToastType.DeviceCallingDisabled,
+  });
+  return true;
+}
+
 function acceptCall(
   payload: AcceptCallType
 ): AsyncStateThunk<AcceptCallPendingActionType> {
   return async (dispatch, getState) => {
+    const canUseCalling = getDeviceCallingGuard();
+    if (!canUseCalling()) {
+      return;
+    }
+
     const { conversationId, asVideoCall } = payload;
 
     const callingState = getState().calling;
@@ -1141,6 +1187,10 @@ function acceptCall(
         break;
       default:
         throw missingCaseError(call);
+    }
+
+    if (!canUseCalling()) {
+      return;
     }
 
     dispatch({
@@ -1736,6 +1786,19 @@ function hangUpActiveCall(reason: string): AsyncStateThunk<HangUpActionType> {
   };
 }
 
+function stopDeviceCalls(): SyncStateThunk<StopDeviceCallsActionType> {
+  return (dispatch, getState) => {
+    const calls = getState().calling.callsByConversation;
+    dispatch({ type: STOP_DEVICE_CALLS });
+    for (const call of Object.values(calls)) {
+      if (call.callMode === CallMode.Group && call.ringId != null) {
+        calling.dismissGroupRing(call.conversationId, call.ringId);
+      }
+    }
+    calling.stopDeviceCalls();
+  };
+}
+
 function setSuggestLowerHand(
   suggestLowerHand: boolean
 ): SuggestLowerHandActionType {
@@ -2238,6 +2301,9 @@ function createCallLink(
   onCreated: (roomId: string) => void
 ): AsyncStateThunk<CallHistoryAdd | HandleCallLinkUpdateActionType> {
   return async dispatch => {
+    if (isDeviceCallingDisabledForAction()) {
+      return;
+    }
     const callLink = await calling.createCallLink();
     const callHistory = toCallHistoryFromUnusedCallLink(callLink);
     await Promise.all([
@@ -2261,8 +2327,12 @@ function deleteCallLink(
   roomId: string
 ): AsyncStateThunk<HandleCallLinkDeleteActionType | ShowErrorModalActionType> {
   return async (dispatch, getState) => {
+    if (isDeviceCallingDisabledForAction()) {
+      return;
+    }
+    const canUseCalling = getDeviceCallingGuard();
     const callLink = await DataReader.getCallLinkByRoomId(roomId);
-    if (!callLink) {
+    if (!callLink || !canUseCalling()) {
       return;
     }
 
@@ -2300,6 +2370,9 @@ function updateCallLinkName(
   name: string
 ): AsyncStateThunk<HandleCallLinkUpdateActionType> {
   return async dispatch => {
+    if (isDeviceCallingDisabledForAction()) {
+      return;
+    }
     const prevCallLink = await DataReader.getCallLinkByRoomId(roomId);
     strictAssert(
       prevCallLink,
@@ -2322,6 +2395,9 @@ function updateCallLinkRestrictions(
   restrictions: CallLinkRestrictions
 ): AsyncStateThunk<HandleCallLinkUpdateActionType> {
   return async dispatch => {
+    if (isDeviceCallingDisabledForAction()) {
+      return;
+    }
     const prevCallLink = await DataReader.getCallLinkByRoomId(roomId);
     strictAssert(
       prevCallLink,
@@ -2386,6 +2462,10 @@ const _startCallLinkLobby = async ({
   >;
   getState: () => RootStateType;
 }) => {
+  if (isDeviceCallingDisabledForAction()) {
+    return;
+  }
+
   const callLinkRootKey = CallLinkRootKey.parse(rootKey);
   const roomId = getRoomIdFromRootKey(callLinkRootKey);
   const state = getState();
@@ -2569,6 +2649,10 @@ function startCallingLobby({
   | WaitingForCallingLobbyActionType
 > {
   return async (dispatch, getState) => {
+    if (isDeviceCallingDisabledForAction()) {
+      return;
+    }
+
     const state = getState();
     const conversation = getOwn(
       state.conversations.conversationLookup,
@@ -2983,6 +3067,7 @@ export const actions = {
   groupCallRaisedHandsChange,
   groupCallStateChange,
   hangUpActiveCall,
+  stopDeviceCalls,
   handleCallLinkUpdate,
   handleCallLinkUpdateLocal,
   handleCallLinkDelete,
@@ -3147,6 +3232,15 @@ export function reducer(
   action: Readonly<CallingActionType>
 ): CallingStateType {
   const { callsByConversation, adhocCalls } = state;
+
+  if (action.type === STOP_DEVICE_CALLS) {
+    return {
+      ...state,
+      activeCallState: undefined,
+      callsByConversation: {},
+      adhocCalls: {},
+    };
+  }
 
   if (action.type === WAITING_FOR_CALLING_LOBBY) {
     const { conversationId } = action.payload;
