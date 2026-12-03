@@ -17,11 +17,12 @@ const MAX_APPROVAL_BYTES = 1024;
 const MAX_FILTER_BYTES = 4096;
 const SHA256 = /^[\da-f]{64}$/;
 
-const SYSTEM_LIBRARY_NAMES = [
-  'libc.so.6',
-  'libgcc_s.so.1',
-  'libm.so.6',
-  'libstdc++.so.6',
+const SYSTEM_LIBRARY_PATHS = [
+  '/lib64/ld-linux-x86-64.so.2',
+  '/lib/x86_64-linux-gnu/libc.so.6',
+  '/lib/x86_64-linux-gnu/libgcc_s.so.1',
+  '/lib/x86_64-linux-gnu/libm.so.6',
+  '/usr/lib/x86_64-linux-gnu/libstdc++.so.6',
 ] as const;
 
 async function isRootControlledPath(path: string): Promise<boolean> {
@@ -89,12 +90,6 @@ export async function getInstalledLocalTranslationFiles(): Promise<
   const executable = join(directory, 'translation-worker');
   const filterPath = join(directory, 'worker.bpf');
   const approvalPath = join(directory, 'approval.json');
-  const libraryPaths = [
-    '/lib64/ld-linux-x86-64.so.2',
-    ...SYSTEM_LIBRARY_NAMES.map(name =>
-      join('/usr/lib/x86_64-linux-gnu', name)
-    ),
-  ];
   try {
     // Only a root-controlled installation can supply executable material.
     const resourceFiles = [
@@ -110,7 +105,7 @@ export async function getInstalledLocalTranslationFiles(): Promise<
       return undefined;
     }
     const libraries = await Promise.all(
-      libraryPaths.map(async libraryPath => {
+      SYSTEM_LIBRARY_PATHS.map(async libraryPath => {
         // Bind the checked canonical file under the name needed by the loader.
         const path = await realpath(libraryPath);
         if (!(await isRootControlledPath(path))) {
