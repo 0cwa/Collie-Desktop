@@ -23,6 +23,50 @@ event on standard Ubuntu. GitHub makes manual dispatch available after the
 workflow is registered on the default branch. The fork's broad quality workflow
 remains the place for full-suite evidence.
 
+## Measure GitHub Actions queue time
+
+`python3 tooling/ci/ci_queue_report.py snapshot.json` reads saved GitHub
+Actions metadata. It makes no API calls and starts no builds. List each PR
+with its latest head SHA and the specific attempts to measure:
+
+```json
+{
+  "pull_requests": [
+    {
+      "number": 87,
+      "latest_sha": "b63c82c25401c0af8898ac32f8156ba25b5e5344",
+      "attempts": [{ "run": {}, "jobs": {} }]
+    }
+  ]
+}
+```
+
+Replace `run` and `jobs` with the saved responses for each selected run ID and
+attempt. Confirm that each attempt belongs to the PR, for example from its
+check details URL. GitHub sometimes returns an empty `pull_requests` field.
+
+```sh
+repo=0cwa/Collie-Desktop
+run=47042153120
+attempt=1
+endpoint="repos/$repo/actions/runs/$run/attempts/$attempt"
+gh api "$endpoint" > run.json
+gh api --paginate --slurp "$endpoint/jobs?per_page=100" |
+  jq '{total_count: .[0].total_count, jobs: [.[].jobs[]]}' > jobs.json
+```
+
+An attempt may include `pushed_at` if a separate event record gives the actual
+push time. Leave it absent instead of using commit time. Job creation to
+runner start and assigned job duration are separate measures. Reruns only
+use job creation for queue delay because the run creation time belongs to
+the first attempt. Completed-run turnaround uses the API's final update time.
+Missing or unassigned jobs are reported separately. Superseded runner time
+counts only completed assigned jobs in the supplied sample. It cannot
+establish what cancellation would have saved.
+
+Run the fixtures with
+`python3 -B -m unittest discover -s tooling/ci -p 'test_ci_queue_report.py'`.
+
 ## Focused Chromium regressions
 
 From a checkout with the pinned Node, pnpm and frozen dependencies installed,
