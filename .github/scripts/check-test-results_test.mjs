@@ -18,6 +18,9 @@ const cli = fileURLToPath(
   new URL('../../tooling/ci/check-test-results.node.mjs', import.meta.url)
 );
 const sentinel = 'synthetic-result-report-secret';
+const settingsPanes = 'settings settings tab and all panes load when opened';
+const phonePrivacy =
+  'settings masks the own phone number until revealed and resets on navigation';
 
 describe('Desktop test result evidence', () => {
   let scratch;
@@ -86,7 +89,10 @@ describe('Desktop test result evidence', () => {
       tests: [{ title: sentinel }],
     };
     report('node', mocha);
-    report('settings', mocha);
+    report('settings', {
+      ...mocha,
+      passes: [{ fullTitle: settingsPanes }, { fullTitle: phonePrivacy }],
+    });
     report('electron', { suite: 'electron', passed: 4, failed: 0, total: 4 });
     args = {
       commit,
@@ -123,6 +129,9 @@ describe('Desktop test result evidence', () => {
   });
 
   it('accepts a focused mock report without full quality reports', () => {
+    report('settings', {
+      stats: { passes: 2, failures: 0, pending: 1, tests: 3 },
+    });
     const result = run({
       node: undefined,
       electron: undefined,
@@ -140,6 +149,30 @@ describe('Desktop test result evidence', () => {
     const result = run({ mock: join(scratch, 'settings.json') });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /either a focused mock report or the full/);
+  });
+
+  it('rejects a Settings report with only unrelated passes', () => {
+    report('settings', {
+      stats: { passes: 1, failures: 0, pending: 0, tests: 1 },
+      passes: [{ fullTitle: sentinel }],
+    });
+    const result = run();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Settings smoke did not pass.*all panes/);
+    assert.equal(result.stdout, '');
+    assert.ok(!result.stderr.includes(sentinel));
+  });
+
+  it('rejects the phone privacy case when it is pending', () => {
+    report('settings', {
+      stats: { passes: 1, failures: 0, pending: 1, tests: 2 },
+      passes: [{ fullTitle: settingsPanes }],
+      pending: [{ fullTitle: phonePrivacy }],
+    });
+    const result = run();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Settings smoke did not pass.*phone number/);
+    assert.equal(result.stdout, '');
   });
 
   /** @type {Array<[string, Record<string, string | undefined>, RegExp]>} */
