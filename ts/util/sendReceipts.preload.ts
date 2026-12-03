@@ -24,7 +24,7 @@ import { isConversationAccepted } from './isConversationAccepted.dom.ts';
 import {
   getChatReadReceiptSendToken,
   LEGACY_READ_RECEIPT_SEND_TOKEN,
-} from './chatReadReceipts.preload.ts';
+} from './chatReadReceipts.dom.ts';
 
 const { chunk, map } = lodash;
 

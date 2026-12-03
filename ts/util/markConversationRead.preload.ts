@@ -29,7 +29,7 @@ import { isReservedConversation } from './isReservedConversation.dom.ts';
 import type { MessageModel } from '../models/messages.dom.ts';
 import { postSaveUpdates } from './cleanup.preload.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
-import { getChatReadReceiptSendToken } from './chatReadReceipts.preload.ts';
+import { getChatReadReceiptSendToken } from './chatReadReceipts.dom.ts';
 import { getGroupReceiptApprovalTime } from './groupAdmission.preload.ts';
 
 const { isNumber, pick } = lodash;

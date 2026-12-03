@@ -31,7 +31,7 @@ import {
 import { getSelectedLocation } from '../selectors/nav.std.ts';
 import { getLeafPanelOnly } from '../../components/conversation/conversation-details/GroupMemberLabelEditor.dom.tsx';
 import { isAciString } from '../../util/isAciString.std.ts';
-import { SmartIncomingCallPermissionItem } from './IncomingCallPermissionItem.preload.tsx';
+import { SmartIncomingCallPermissionItem } from './IncomingCallPermissionItem.dom.tsx';
 
 function isFromOrAddedByTrustedContact(
   conversation: ConversationType

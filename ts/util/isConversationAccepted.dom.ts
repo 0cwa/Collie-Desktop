@@ -7,7 +7,7 @@ import { isDirectConversation, isMe } from './whatTypeOfConversation.dom.ts';
 import { isInSystemContacts } from './isInSystemContacts.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
-import { isGroupAdmissionHeld } from './groupAdmission.preload.ts';
+import { isGroupAdmissionHeld } from './groupAdmissionState.dom.ts';
 
 export type IsConversationAcceptedOptionsType = {
   ignoreEmptyConvo: boolean;

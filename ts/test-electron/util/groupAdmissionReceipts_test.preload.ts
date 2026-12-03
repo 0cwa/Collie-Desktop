@@ -21,7 +21,7 @@ import {
 } from '../../textsecure/SendMessage.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { type Receipt, ReceiptType } from '../../types/Receipt.std.ts';
-import { getChatReadReceiptSendToken } from '../../util/chatReadReceipts.preload.ts';
+import { getChatReadReceiptSendToken } from '../../util/chatReadReceipts.dom.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import { sendReceipts } from '../../util/sendReceipts.preload.ts';
 

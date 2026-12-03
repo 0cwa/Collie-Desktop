@@ -10,7 +10,7 @@ import {
   canRunCallWork,
   DeviceCallingPermissionError,
   requireDeviceCalling,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import {
   isDirectConversation,
   isGroup,

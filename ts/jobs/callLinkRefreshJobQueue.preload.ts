@@ -30,7 +30,7 @@ import { drop } from '../util/drop.std.ts';
 import {
   canRunCallWork,
   getDeviceCallingRevision,
-} from '../util/callPermissions.preload.ts';
+} from '../util/callPermissions.dom.ts';
 
 const globalLogger = createLogger('callLinkRefreshJobQueue');
 

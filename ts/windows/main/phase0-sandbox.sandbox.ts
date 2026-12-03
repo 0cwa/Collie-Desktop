@@ -31,6 +31,8 @@ import {
   SYSTEM_CHAT_COLOR_PROPERTY,
 } from '../../util/systemChatColor.std.ts';
 import type { Unsubscribe } from '../../services/expiring/createExpiringEntityCleanupService.std.ts';
+import { LocalTranslationChannel } from '../../util/localTranslation.std.ts';
+import { invalidateLocalTranslationAgePolicy } from '../../services/localTranslation.dom.ts';
 
 const log = createLogger('phase0-sandbox');
 
@@ -71,6 +73,21 @@ function addIpcListener(
 }
 
 const IPC: IPCType = {
+  localTranslation: {
+    status: conversationId =>
+      ipc.invoke(LocalTranslationChannel.Status, conversationId),
+    setConsent: (conversationId, enabled) =>
+      ipc.invoke(LocalTranslationChannel.Consent, conversationId, enabled),
+    cancel: requestId => ipc.invoke(LocalTranslationChannel.Cancel, requestId),
+    request: (requestId, conversationId, messageId, revision) =>
+      ipc.invoke(
+        LocalTranslationChannel.Request,
+        requestId,
+        conversationId,
+        messageId,
+        revision
+      ),
+  },
   addSetupMenuItems: () => ipc.send('add-setup-menu-items'),
   clearAllWindowsNotifications: async () => {
     log.info('show window');
@@ -297,6 +314,11 @@ const IPC: IPCType = {
 };
 
 window.IPC = IPC;
+
+ipc.on(
+  LocalTranslationChannel.AgeLimitChanged,
+  invalidateLocalTranslationAgePolicy
+);
 
 const { promise: windowVisible, resolve: resolveWindowVisible } =
   explodePromise<void>();

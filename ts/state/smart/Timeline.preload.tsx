@@ -48,7 +48,7 @@ import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
 import { DataReader } from '../../sql/Client.dom.ts';
 import type { ConversationHistoryScrubberMetrics } from '../../components/conversation/ConversationHistoryScrubber.dom.tsx';
 import { createLogger } from '../../logging/log.std.ts';
-import { updateLocalTranslationVisibility } from '../../services/localTranslation.sandbox.ts';
+import { updateLocalTranslationVisibility } from '../../services/localTranslation.dom.ts';
 
 const log = createLogger('SmartTimeline');
 

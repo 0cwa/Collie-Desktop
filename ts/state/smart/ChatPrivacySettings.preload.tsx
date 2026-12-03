@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
 import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
-import { setChatReadReceiptPolicy } from '../../util/chatReadReceipts.preload.ts';
+import { setChatReadReceiptPolicy } from '../../util/chatReadReceipts.dom.ts';
 import { setChatTypingPolicy } from '../../util/chatTypingIndicators.preload.ts';
 import {
   getChatPrivacyOverride,

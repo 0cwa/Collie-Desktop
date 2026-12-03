@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import assert from 'node:assert/strict';
+import { assert } from 'chai';
 import type { MessageAttributesType } from '../../../model-types.std.ts';
 import { DataReader } from '../../../sql/Client.dom.ts';
 import type { LinkPreviewMediaItemDBType } from '../../../sql/Interface.std.ts';
@@ -95,7 +95,7 @@ describe('mediaGallery link loading', () => {
       ]);
       await loading;
 
-      assert.equal(queries, 2);
+      assert.strictEqual(queries, 2);
       assert.deepEqual(
         state.mediaGallery.links.map(item => item.preview.url),
         ['https://signal.org/edited']

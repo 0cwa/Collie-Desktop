@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import PQueue from 'p-queue';
-import { randomUUID } from 'node:crypto';
 import type {
   StorageAccessType as Access,
   StorageInterface,
@@ -197,7 +196,7 @@ export class Storage implements StorageInterface {
         return false;
       }
 
-      const value = { allowed, revision: randomUUID() };
+      const value = { allowed, revision: window.crypto.randomUUID() };
       await this.#getDataWriter().createOrUpdateItem({
         id: 'deviceCallingPermission',
         value,

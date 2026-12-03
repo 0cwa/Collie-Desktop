@@ -58,7 +58,7 @@ import { SmartPinnedMessagesBar } from './PinnedMessagesBar.preload.tsx';
 import { getContactSpoofingWarningSelector } from '../selectors/timeline.preload.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { DataReader } from '../../sql/Client.dom.ts';
-import { useLocalTranslationConsent } from '../../services/localTranslation.sandbox.ts';
+import { useLocalTranslationConsent } from '../../services/localTranslation.dom.ts';
 
 function renderCollidingAvatars(
   props: SmartCollidingAvatarsProps

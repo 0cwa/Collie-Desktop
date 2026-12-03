@@ -28,7 +28,7 @@ import {
   canRunCallWork,
   DeviceCallingPermissionError,
   requireDeviceCalling,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 
 export async function sendGroupCallUpdate(
   conversation: ConversationModel,

@@ -38,7 +38,7 @@ import { GroupCallSfuScopes } from '../../util/groupCallSfuScope.preload.ts';
 import {
   getDeviceCallingGuard,
   getDeviceCallingRevision,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import type { CallingMessageJobData } from '../../jobs/conversationJobQueue.preload.ts';
 import { uuidToBytes } from '../../util/uuidToBytes.std.ts';

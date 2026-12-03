@@ -36,7 +36,7 @@ import { getMessageById } from '../messages/getMessageById.dom.ts';
 import { MessageModel } from '../models/messages.dom.ts';
 import { areStoryViewReceiptsEnabled } from '../util/Settings.dom.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
-import { getChatReadReceiptPolicy } from '../util/chatReadReceipts.preload.ts';
+import { getChatReadReceiptPolicy } from '../util/chatReadReceipts.dom.ts';
 
 const { groupBy } = lodash;
 

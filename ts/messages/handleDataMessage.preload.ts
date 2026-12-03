@@ -88,7 +88,7 @@ import type {
 import type { ServiceIdString } from '../types/ServiceId.std.ts';
 import { getCachedSubscriptionConfiguration } from '../util/subscriptionConfiguration.preload.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
-import { allowsLocalCallPermission } from '../util/callPermissions.preload.ts';
+import { allowsLocalCallPermission } from '../util/callPermissions.dom.ts';
 import { canConversationBeUnarchived } from '../util/canConversationBeUnarchived.dom.ts';
 
 const { isNumber } = lodash;
