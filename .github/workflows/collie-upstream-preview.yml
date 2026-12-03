@@ -51,6 +51,7 @@ jobs:
           node --version
           git --version
           node --test tooling/upstream/preview_test.node.mjs
+          bash tooling/upstream/status_test.sh
 
       - name: Verify a historical merge's shared paths
         shell: bash

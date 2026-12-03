@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie upstream status
+
+on:
+  schedule:
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    name: Compare live main branches
+    if: github.repository == '0cwa/Collie-Desktop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the ancestry helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /tooling/upstream/status.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Report upstream lag
+        shell: bash
+        run: bash tooling/upstream/status.sh | tee -a "$GITHUB_STEP_SUMMARY"
