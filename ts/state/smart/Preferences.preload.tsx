@@ -98,6 +98,7 @@ import { NavTab } from '../../types/Nav.std.ts';
 import { renderToastManagerWithoutMegaphone } from './ToastManager.preload.tsx';
 import { useToastActions } from '../ducks/toast.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
+import { isLocalCallPermissionAllowed } from '../../util/callPermissions.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
 import {
   incrementMessageCounter,
@@ -866,6 +867,24 @@ export function SmartPreferences(): JSX.Element | null {
   );
   const [hasIncomingCallNotifications, onIncomingCallNotificationsChange] =
     createItemsAccess('incoming-call-notification', true);
+  const allowIncomingDirectCalls = isLocalCallPermissionAllowed(
+    items.allowIncomingDirectCalls
+  );
+  const [incomingDirectCallsSaving, setIncomingDirectCallsSaving] =
+    useState(false);
+  const onAllowIncomingDirectCallsChange = async (enabled: boolean) => {
+    setIncomingDirectCallsSaving(true);
+    try {
+      await itemStorage.setAllowIncomingDirectCalls(enabled);
+    } catch (error) {
+      log.error(
+        'Could not change incoming direct call permission',
+        Errors.toLogFormat(error)
+      );
+      showToast({ toastType: ToastType.Error });
+    }
+    setIncomingDirectCallsSaving(false);
+  };
   const [hasCallRingtoneNotification, onCallRingtoneNotificationChange] =
     createItemsAccess('call-ringtone-notification', true);
   const [hasCountMutedConversations, onCountMutedConversationsChange] =
@@ -1245,6 +1264,8 @@ export function SmartPreferences(): JSX.Element | null {
         hasFailedStorySends={hasFailedStorySends}
         hasHideMenuBar={hasHideMenuBar}
         hasIncomingCallNotifications={hasIncomingCallNotifications}
+        allowIncomingDirectCalls={allowIncomingDirectCalls}
+        incomingDirectCallsSaving={incomingDirectCallsSaving}
         hasKeyTransparencyDisabled={hasKeyTransparencyDisabled}
         hasLinkPreviews={hasLinkPreviews}
         hasWebLinkPreviewImages={hasWebLinkPreviewImages}
@@ -1317,6 +1338,7 @@ export function SmartPreferences(): JSX.Element | null {
         onHasStoriesDisabledChanged={onHasStoriesDisabledChanged}
         onHideMenuBarChange={onHideMenuBarChange}
         onIncomingCallNotificationsChange={onIncomingCallNotificationsChange}
+        onAllowIncomingDirectCallsChange={onAllowIncomingDirectCallsChange}
         onKeepMutedChatsArchivedChange={onKeepMutedChatsArchivedChange}
         onLastSyncTimeChange={onLastSyncTimeChange}
         onLinkPreviewsChange={onLinkPreviewsChange}

@@ -169,6 +169,8 @@ export type PropsDataType = {
   hasCountMutedConversations: boolean;
   hasHideMenuBar?: boolean;
   hasIncomingCallNotifications: boolean;
+  allowIncomingDirectCalls: boolean;
+  incomingDirectCallsSaving: boolean;
   hasKeyTransparencyDisabled: boolean;
   hasPinReminders: boolean | undefined;
   hasLinkPreviews: boolean;
@@ -369,6 +371,7 @@ type PropsFunctionType = {
   onHasStoriesDisabledChanged: SelectChangeHandlerType<boolean>;
   onHideMenuBarChange: CheckboxChangeHandlerType;
   onIncomingCallNotificationsChange: CheckboxChangeHandlerType;
+  onAllowIncomingDirectCallsChange: CheckboxChangeHandlerType;
   onKeepMutedChatsArchivedChange: CheckboxChangeHandlerType;
   onLastSyncTimeChange: (time: number) => unknown;
   onLinkPreviewsChange: CheckboxChangeHandlerType;
@@ -531,6 +534,8 @@ export function Preferences({
   hasFailedStorySends,
   hasHideMenuBar,
   hasIncomingCallNotifications,
+  allowIncomingDirectCalls,
+  incomingDirectCallsSaving,
   hasKeyTransparencyDisabled,
   hasLinkPreviews,
   hasWebLinkPreviewImages,
@@ -598,6 +603,7 @@ export function Preferences({
   onHasStoriesDisabledChanged,
   onHideMenuBarChange,
   onIncomingCallNotificationsChange,
+  onAllowIncomingDirectCallsChange,
   onKeepMutedChatsArchivedChange,
   onLastSyncTimeChange,
   onLinkPreviewsChange,
@@ -1644,6 +1650,17 @@ export function Preferences({
             label={i18n('icu:callRingtoneNotificationDescription')}
             checked={hasCallRingtoneNotification}
             onCheckedChange={onCallRingtoneNotificationChange}
+          />
+        </PreferencesList>
+        <PreferencesList label={i18n('icu:Preferences__calls--permissions')}>
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__calls--allow-incoming-direct')}
+            description={i18n(
+              'icu:Preferences__calls--allow-incoming-direct-description'
+            )}
+            checked={allowIncomingDirectCalls}
+            disabled={incomingDirectCallsSaving}
+            onCheckedChange={onAllowIncomingDirectCallsChange}
           />
         </PreferencesList>
         <PreferencesList label={i18n('icu:Preferences__calls--display')}>

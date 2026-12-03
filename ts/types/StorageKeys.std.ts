@@ -75,6 +75,7 @@ export type BlockedNumber = {
 export type ComposerTextSizeType = 14 | 16 | 22 | 28;
 
 export type StorageAccessType = {
+  allowIncomingDirectCalls: boolean;
   'always-relay-calls': boolean;
   audioOnlyCallPip: boolean;
   'audio-notification': boolean;
@@ -386,6 +387,7 @@ export type StorageAccessType = {
 
 export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   // UI & user-setting-related keys
+  'allowIncomingDirectCalls',
   'always-relay-calls',
   'audioOnlyCallPip',
   'audio-notification',
