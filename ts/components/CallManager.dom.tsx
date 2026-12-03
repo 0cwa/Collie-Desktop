@@ -15,6 +15,7 @@ import { CallScreen } from './CallScreen.dom.tsx';
 import { CallingLobby } from './CallingLobby.dom.tsx';
 import { CallingParticipantsList } from './CallingParticipantsList.dom.tsx';
 import { CallingSelectPresentingSourcesModal } from './CallingSelectPresentingSourcesModal.dom.tsx';
+import { CallingBackgroundBar } from './CallingBackgroundBar.dom.tsx';
 import { CallingPip } from './CallingPip.dom.tsx';
 import { IncomingCallBar } from './IncomingCallBar.dom.tsx';
 import type {
@@ -24,6 +25,7 @@ import type {
   GroupCallVideoRequest,
 } from '../types/Calling.std.ts';
 import {
+  CallDisplayMode,
   CallEndedReason,
   CallState,
   GroupCallJoinState,
@@ -55,7 +57,10 @@ import { createLogger } from '../logging/log.std.ts';
 import { isGroupOrAdhocActiveCall } from '../util/isGroupOrAdhocCall.std.ts';
 import { CallingAdhocCallInfo } from './CallingAdhocCallInfo.dom.tsx';
 import { callLinkRootKeyToUrl } from '../util/callLinkRootKeyToUrl.std.ts';
-import { usePreviousDeprecated } from '../hooks/usePrevious.std.ts';
+import {
+  usePrevious,
+  usePreviousDeprecated,
+} from '../hooks/usePrevious.std.ts';
 import { copyCallLink } from '../util/copyLinksWithToast.dom.ts';
 import {
   redactNotificationProfileId,
@@ -100,6 +105,7 @@ export type PropsType = {
   availableCameras: ReadonlyArray<MediaDeviceInfo>;
   callLink: CallLinkType | undefined;
   cancelCall: (_: CancelCallType) => void;
+  canShowBackgroundCallControls: boolean;
   changeCallView: (mode: CallViewMode) => void;
   closeNeedPermissionScreen: () => void;
   getGroupCallVideoFrameSource: (
@@ -157,6 +163,8 @@ export type PropsType = {
   switchFromPresentationView: () => void;
   hangUpActiveCall: (reason: string) => void;
   logBookmark?: () => void;
+  minimizeCallForNavigation: (conversationId: string) => void;
+  returnToActiveCall: () => void;
   togglePip: () => void;
   toggleCallLinkPendingParticipantModal: (contactId: string) => void;
   toggleScreenRecordingPermissionsDialog: (open: boolean) => void;
@@ -191,6 +199,7 @@ function ActiveCallManager({
   callLink,
   cancelCall,
   cancelPresenting,
+  canShowBackgroundCallControls,
   changeCallView,
   closeNeedPermissionScreen,
   denyUser,
@@ -222,6 +231,8 @@ function ActiveCallManager({
   switchFromPresentationView,
   toggleCallLinkPendingParticipantModal,
   toggleParticipants,
+  minimizeCallForNavigation,
+  returnToActiveCall,
   togglePip,
   toggleScreenRecordingPermissionsDialog,
   toggleSelfViewExpanded,
@@ -233,7 +244,7 @@ function ActiveCallManager({
     hasLocalAudio,
     hasLocalVideo,
     peekedParticipants,
-    pip,
+    displayMode,
     presentingSourcesAvailable,
     settingsDialogOpen,
     showParticipantsList,
@@ -281,6 +292,14 @@ function ActiveCallManager({
     },
     [setGroupCallVideoRequest, conversation.id]
   );
+
+  const previousDisplayMode = usePrevious(displayMode);
+  const isGroupOrAdhoc = isGroupOrAdhocActiveCall(activeCall);
+  useEffect(() => {
+    if (displayMode === CallDisplayMode.Background && isGroupOrAdhoc) {
+      setGroupCallVideoRequestForConversation([], 0);
+    }
+  }, [displayMode, isGroupOrAdhoc, setGroupCallVideoRequestForConversation]);
 
   const onCopyCallLink = useCallback(async () => {
     if (!callLink) {
@@ -348,7 +367,7 @@ function ActiveCallManager({
       throw missingCaseError(activeCall);
   }
 
-  if (pip) {
+  if (displayMode === CallDisplayMode.PictureInPicture) {
     return (
       <CallingPip
         activeCall={activeCall}
@@ -368,6 +387,18 @@ function ActiveCallManager({
           const enabled = !activeCall.hasLocalVideo;
           setLocalVideo({ enabled });
         }}
+      />
+    );
+  }
+
+  if (displayMode === CallDisplayMode.Background && !showCallLobby) {
+    return (
+      <CallingBackgroundBar
+        activeCall={activeCall}
+        hangUpActiveCall={hangUpActiveCall}
+        i18n={i18n}
+        returnToActiveCall={returnToActiveCall}
+        setLocalAudio={setLocalAudio}
       />
     );
   }
@@ -464,6 +495,9 @@ function ActiveCallManager({
   return (
     <AxoTheme.Override theme="force-dark">
       <CallScreen
+        focusOnMount={previousDisplayMode === CallDisplayMode.Background}
+        minimizeCallForNavigation={minimizeCallForNavigation}
+        canShowBackgroundCallControls={canShowBackgroundCallControls}
         activeCall={activeCall}
         approveUser={approveUser}
         batchUserAction={batchUserAction}
@@ -554,6 +588,7 @@ export function CallManager({
   callLink,
   cancelCall,
   cancelPresenting,
+  canShowBackgroundCallControls,
   changeCallView,
   closeNeedPermissionScreen,
   declineCall,
@@ -592,6 +627,8 @@ export function CallManager({
   switchFromPresentationView,
   switchToPresentationView,
   toggleParticipants,
+  minimizeCallForNavigation,
+  returnToActiveCall,
   togglePip,
   toggleCallLinkPendingParticipantModal,
   toggleScreenRecordingPermissionsDialog,
@@ -673,6 +710,7 @@ export function CallManager({
           callLink={callLink}
           cancelCall={cancelCall}
           cancelPresenting={cancelPresenting}
+          canShowBackgroundCallControls={canShowBackgroundCallControls}
           changeCallView={changeCallView}
           closeNeedPermissionScreen={closeNeedPermissionScreen}
           denyUser={denyUser}
@@ -709,6 +747,8 @@ export function CallManager({
             toggleCallLinkPendingParticipantModal
           }
           toggleParticipants={toggleParticipants}
+          minimizeCallForNavigation={minimizeCallForNavigation}
+          returnToActiveCall={returnToActiveCall}
           togglePip={togglePip}
           toggleScreenRecordingPermissionsDialog={
             toggleScreenRecordingPermissionsDialog

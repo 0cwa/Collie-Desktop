@@ -2721,6 +2721,34 @@
     "messageformat": "Join call",
     "description": "Button label in the call lobby for joining a call"
   },
+  "icu:CallingBackgroundBar__label": {
+    "messageformat": "Call in progress",
+    "description": "Label of the persistent bar for an ongoing call when the full call view is closed."
+  },
+  "icu:CallingBackgroundBar__backToApp": {
+    "messageformat": "Back to app",
+    "description": "Label for the button that leaves the full call screen while keeping an audio-only call active in the compact controls."
+  },
+  "icu:CallingBackgroundBar__mute": {
+    "messageformat": "Mute microphone",
+    "description": "Label of the toggle for muting the microphone in the ongoing call bar. Pressed means the microphone is muted."
+  },
+  "icu:CallingBackgroundBar__videoAvailable": {
+    "messageformat": "Video or screen share available",
+    "description": "Status shown when someone starts video or shares their screen during a call in the background."
+  },
+  "icu:Preferences__calls--display": {
+    "messageformat": "Call display",
+    "description": "Heading for the call display section in Calls settings."
+  },
+  "icu:Preferences__calls--audio-pip": {
+    "messageformat": "Picture-in-picture for audio-only calls",
+    "description": "Label for the switch that enables automatic picture-in-picture for audio-only calls."
+  },
+  "icu:Preferences__calls--audio-pip-description": {
+    "messageformat": "Show audio-only calls in picture-in-picture when you leave the call screen.",
+    "description": "Explanation of the automatic audio-only picture-in-picture switch."
+  },
   "icu:calling__return": {
     "messageformat": "Return to call",
     "description": "Button label in the call lobby for returning to a call"

@@ -66,6 +66,26 @@ describe('settings', function (this: Mocha.Suite) {
       .waitFor();
   });
 
+  it('keeps the automatic audio-only PiP choice after restarting', async () => {
+    const openCalls = async () => {
+      const page = await app.getWindow();
+      await page.locator('.NavTabs__ItemIcon--Settings').click();
+      await page.getByRole('button', { name: 'Calls', exact: true }).click();
+      return page.getByRole('switch', {
+        name: 'Picture-in-picture for audio-only calls',
+      });
+    };
+
+    const setting = await openCalls();
+    await expect(setting).toBeChecked();
+    await setting.click();
+    await expect(setting).not.toBeChecked();
+
+    await app.close();
+    app = await bootstrap.startApp();
+    await expect(await openCalls()).not.toBeChecked();
+  });
+
   it('masks the own phone number until revealed and resets on navigation', async function (this: Mocha.Context) {
     const phoneNumber = bootstrap.phone.device.number;
     if (!phoneNumber) {
