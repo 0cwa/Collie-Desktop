@@ -29,6 +29,7 @@ import Emitter from '@signalapp/quill-cjs/core/emitter.js';
 import type { Context } from '@signalapp/quill-cjs/modules/keyboard.js';
 import type { Range as RangeStatic } from '@signalapp/quill-cjs';
 
+import * as Bytes from '../Bytes.std.ts';
 import { MentionCompletion } from '../quill/mentions/completion.dom.tsx';
 import {
   FormattingMenu,
@@ -694,9 +695,7 @@ export function CompositionInput(props: Props): ReactElement {
         node.attributes.removeNamedItem('style');
       }
 
-      // FIXME
-      // oxlint-disable-next-line no-undef
-      if (Buffer.byteLength(text) > MAX_PLAINTEXT_BODY_ATTACHMENT_BYTE_LENGTH) {
+      if (Bytes.byteLength(text) > MAX_PLAINTEXT_BODY_ATTACHMENT_BYTE_LENGTH) {
         quill.history.undo();
         propsRef.current.onTextTooLong();
         return;

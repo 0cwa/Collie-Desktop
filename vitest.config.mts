@@ -1,6 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import type { TestProjectInlineConfiguration } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
@@ -76,13 +77,30 @@ function browserConfig({
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [tailwindcss()],
+  resolve: {
+    alias:
+      mode === 'collie-focused-browser'
+        ? [
+            {
+              // Chromium needs the ESM build of the app's generated protobufs.
+              find: /^(?:\.\/|\.\.\/protobuf\/)compiled\.std\.js$/,
+              replacement: fileURLToPath(
+                new URL('./build/protobuf-browser.js', import.meta.url)
+              ),
+            },
+          ]
+        : [],
+  },
   css: {
     preprocessorOptions: {
       scss: {
         // Same as Storybook, loads fonts over http instead of `asset://`
-        additionalData: '$is-storybook: true;',
+        additionalData:
+          mode === 'collie-focused-browser'
+            ? '$is-storybook: true; $use-local-emoji-font: true;'
+            : '$is-storybook: true;',
       },
     },
   },
@@ -184,4 +202,4 @@ export default defineConfig({
       ],
     },
   },
-});
+}));

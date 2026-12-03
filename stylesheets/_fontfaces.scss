@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 $is-storybook: false !default;
+$use-local-emoji-font: false !default;
 $protocol: 'asset://';
 @if $is-storybook {
   $protocol: '..';
@@ -94,7 +95,12 @@ $protocol: 'asset://';
 
 $largeEmojiFont: 'asset:///optional-fonts/emoji-large.woff2';
 @if $is-storybook {
-  $largeEmojiFont: 'https://updates.signal.org/static/android/emoji/font/desktop-32-64-v2.0.4.woff2';
+  @if $use-local-emoji-font {
+    // The focused functional tests preload this face without testing its glyphs.
+    $largeEmojiFont: '#{$protocol}/fonts/emoji.woff2';
+  } @else {
+    $largeEmojiFont: 'https://updates.signal.org/static/android/emoji/font/desktop-32-64-v2.0.4.woff2';
+  }
 }
 
 @font-face {
