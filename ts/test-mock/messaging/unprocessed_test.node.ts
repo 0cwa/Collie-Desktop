@@ -136,10 +136,10 @@ describe('unprocessed', function (this: Mocha.Suite) {
 
     await page.locator('.module-message__text >> "hello: 4"').waitFor();
     await page.locator('.module-message__text >> "hello: 5"').waitFor();
-    await page
+    await getMessageInTimelineByTimestamp(page, fallbackTimestamp)
       .getByText('No explicit source device', { exact: true })
       .waitFor();
-    await page
+    await getMessageInTimelineByTimestamp(page, syncTimestamp)
       .getByText('Sent from the linked phone', { exact: true })
       .waitFor();
 

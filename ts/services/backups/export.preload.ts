@@ -130,7 +130,10 @@ import {
   hasRequiredInformationForLocalBackup,
   hasRequiredInformationForRemoteBackup,
 } from '../../util/Attachment.std.ts';
-import { getFilePointerForAttachment } from './util/filePointers.preload.ts';
+import {
+  getFilePointerForAttachment,
+  getUnavailableFilePointerForAttachment,
+} from './util/filePointers.preload.ts';
 import type { BackupContentPolicy } from './policy.std.ts';
 import { getBackupMediaRootKey } from './crypto.preload.ts';
 import type {
@@ -3296,12 +3299,15 @@ export class BackupExportStream {
             return {
               contentType: attachment.contentType,
               fileName: attachment.fileName ?? null,
-              thumbnail: attachment.thumbnail
-                ? await this.#processMessageAttachment({
-                    attachment: attachment.thumbnail,
-                    message,
-                  })
-                : null,
+              thumbnail:
+                attachment.thumbnail &&
+                this.#includesLocalBackupMedia(attachment.contentType) &&
+                this.#includesLocalBackupMedia(attachment.thumbnail.contentType)
+                  ? await this.#processMessageAttachment({
+                      attachment: attachment.thumbnail,
+                      message,
+                    })
+                  : null,
             };
           }
         )
@@ -3376,6 +3382,24 @@ export class BackupExportStream {
     return Backups.MessageAttachment.Flag.NONE;
   }
 
+  #includesLocalBackupMedia(contentType: string): boolean {
+    const policy = this.#policy;
+    if (policy.type !== 'local-encrypted' || !policy.mediaSelection) {
+      return true;
+    }
+
+    switch (contentType.toLowerCase().split('/')[0]) {
+      case 'image':
+        return policy.mediaSelection.includes('photos');
+      case 'video':
+        return policy.mediaSelection.includes('videos');
+      case 'audio':
+        return policy.mediaSelection.includes('audio');
+      default:
+        return policy.mediaSelection.includes('files');
+    }
+  }
+
   async #processMessageAttachment({
     attachment,
     message,
@@ -3384,15 +3408,20 @@ export class BackupExportStream {
     message: Pick<MessageAttributesType, 'quote' | 'received_at' | 'body'>;
   }): Promise<Backups.MessageAttachment.Params> {
     const { clientUuid } = attachment;
-    const filePointer = await this.#processAttachment({
-      attachment,
-      messageReceivedAt: message.received_at,
-    });
+    const includeMedia = this.#includesLocalBackupMedia(attachment.contentType);
+    // Omit both local and CDN locators. Otherwise restore could fetch the bytes
+    // or reuse a file shared by another snapshot.
+    const filePointer = includeMedia
+      ? await this.#processAttachment({
+          attachment,
+          messageReceivedAt: message.received_at,
+        })
+      : getUnavailableFilePointerForAttachment(attachment);
 
     return {
       pointer: filePointer,
       flag: this.#getMessageAttachmentFlag(message, attachment),
-      wasDownloaded: isDownloaded(attachment),
+      wasDownloaded: includeMedia && isDownloaded(attachment),
       clientUuid: clientUuid ? uuidToBytes(clientUuid) : null,
     };
   }
@@ -3691,12 +3720,14 @@ export class BackupExportStream {
                   title: preview.title ?? null,
                   description: preview.description ?? null,
                   date: getSafeLongFromTimestamp(preview.date ?? 0),
-                  image: preview.image
-                    ? await this.#processAttachment({
-                        attachment: preview.image,
-                        messageReceivedAt: message.received_at,
-                      })
-                    : null,
+                  image:
+                    preview.image &&
+                    this.#includesLocalBackupMedia(preview.image.contentType)
+                      ? await this.#processAttachment({
+                          attachment: preview.image,
+                          messageReceivedAt: message.received_at,
+                        })
+                      : null,
                 };
               }
             )
