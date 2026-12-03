@@ -12,17 +12,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  native-availability:
+  native-delivery:
     if: github.repository == '0cwa/Collie-Desktop'
-    name: Windows 11 share capability
+    name: Windows 11 synthetic share target
     runs-on: windows-11-arm
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts/probe-windows-share.ps1
-          sparse-checkout-cone-mode: false
-      - name: Request native share UI with a synthetic window
+          sparse-checkout: .github/scripts/windows-share-probe
+      - name: Verify native sharing and picker cancellation with an offline recipient
         shell: powershell
-        run: powershell -NoProfile -STA -File .github/scripts/probe-windows-share.ps1
+        run: powershell -NoProfile -STA -File .github/scripts/windows-share-probe/run.ps1

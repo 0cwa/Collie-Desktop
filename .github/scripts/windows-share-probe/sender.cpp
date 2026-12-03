@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Disposable native share sender for the offline receiving-app probe.
+#include <windows.h>
+#include <shobjidl_core.h>
+#include <winrt/Windows.ApplicationModel.DataTransfer.h>
+#include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/Windows.Storage.h>
+#include <winrt/Windows.Storage.Streams.h>
+
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <string>
+#include <vector>
+
+using namespace winrt;
+using namespace Windows::ApplicationModel::DataTransfer;
+using namespace Windows::Foundation;
+using namespace Windows::Storage;
+using namespace Windows::Storage::Streams;
+
+DataTransferManager manager{nullptr};
+std::filesystem::path senderLog;
+
+void log(std::string const& message) {
+    std::ofstream output(senderLog, std::ios::app);
+    output << message << '\n';
+}
+
+fire_and_forget serveFile(StreamedFileDataRequest request,
+                         std::vector<uint8_t> bytes, std::string name) {
+    try {
+        log("stream requested " + name);
+        DataWriter writer(request);
+        writer.WriteBytes(bytes);
+        co_await writer.StoreAsync();
+        writer.DetachStream();
+        request.Close();
+        log("stream finished " + name);
+    } catch (hresult_error const& error) {
+        log("stream failed " + to_string(error.message()));
+        request.FailAndClose(StreamedFileFailureMode::Incomplete);
+    }
+}
+
+IAsyncOperation<StorageFile> streamFile(std::filesystem::path path) {
+    std::ifstream input(path, std::ios::binary);
+    if (!input) {
+        throw hresult_error(E_FAIL, L"Synthetic input file missing");
+    }
+    std::vector<uint8_t> bytes(
+        (std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    auto name = path.filename().wstring();
+    StorageFile streamed = co_await StorageFile::CreateStreamedFileAsync(
+        name, [bytes = std::move(bytes), name](StreamedFileDataRequest const& request) {
+            serveFile(request, bytes, to_string(name));
+        }, nullptr);
+    co_return streamed;
+}
+
+fire_and_forget openShare(HWND window, std::filesystem::path first,
+                          std::filesystem::path second) {
+    try {
+        StorageFile photo = co_await streamFile(first);
+        StorageFile audio = co_await streamFile(second);
+        auto interop = get_activation_factory<DataTransferManager, IDataTransferManagerInterop>();
+        check_hresult(interop->GetForWindow(
+            window, guid_of<IDataTransferManager>(), put_abi(manager)));
+        manager.DataRequested([photo, audio](auto const&, DataRequestedEventArgs const& args) {
+            auto package = args.Request().Data();
+            package.Properties().Title(L"Synthetic Collie share");
+            std::vector<IStorageItem> items{photo, audio};
+            package.SetStorageItems(items, true);
+            package.ShareCompleted([](auto const&, auto const&) { log("share completed"); });
+            package.ShareCanceled([](auto const&, auto const&) { log("share canceled"); });
+            log("data requested");
+        });
+        check_hresult(interop->ShowShareUIForWindow(window));
+        log("chooser requested");
+    } catch (hresult_error const& error) {
+        log("sender failed " + to_string(error.message()));
+        PostMessageW(window, WM_CLOSE, 0, 0);
+    }
+}
+
+LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
+    switch (message) {
+    case WM_TIMER:
+        DestroyWindow(hwnd);
+        return 0;
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        return 0;
+    default:
+        return DefWindowProcW(hwnd, message, wParam, lParam);
+    }
+}
+
+int wmain(int argc, wchar_t** argv) {
+    if (argc != 4) {
+        return 2;
+    }
+    senderLog = argv[1];
+    init_apartment(apartment_type::single_threaded);
+    WNDCLASSW cls{};
+    cls.hInstance = GetModuleHandleW(nullptr);
+    cls.lpfnWndProc = WindowProc;
+    cls.lpszClassName = L"CollieSyntheticShareSender";
+    if (!RegisterClassW(&cls)) {
+        return 3;
+    }
+    HWND hwnd = CreateWindowExW(0, cls.lpszClassName, L"Collie Synthetic Share Sender",
+                               WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 550, 350,
+                               nullptr, nullptr, cls.hInstance, nullptr);
+    if (!hwnd) {
+        return 4;
+    }
+    ShowWindow(hwnd, SW_SHOWNORMAL);
+    UpdateWindow(hwnd);
+    SetTimer(hwnd, 1, 35000, nullptr);
+    openShare(hwnd, argv[2], argv[3]);
+
+    MSG message{};
+    while (GetMessageW(&message, nullptr, 0, 0) > 0) {
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+    manager = nullptr;
+    return 0;
+}
