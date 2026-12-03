@@ -261,7 +261,7 @@ const useProps = (overrideProps: OverridePropsType = {}): PropsType => {
       <DialogRelink
         i18n={i18n}
         relinkDevice={action('relinkDevice')}
-        renderClearingDataView={action('renderClearingDataView')}
+        prepareClearingDataView={() => action('renderClearingDataView')}
         reregister={action('reregister')}
         weArePrimaryDevice={false}
         {...props}
