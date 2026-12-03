@@ -14,12 +14,14 @@ export type PropsType = {
   className: string;
   i18n: LocalizerType;
   onChange: (avatar: Uint8Array<ArrayBuffer>) => unknown;
+  onErrorChange: (hasError: boolean) => void;
 };
 
 export function AvatarUploadButton({
   className,
   i18n,
   onChange,
+  onErrorChange,
 }: PropsType): JSX.Element {
   const fileInputRef = useRef<null | HTMLInputElement>(null);
 
@@ -36,9 +38,11 @@ export function AvatarUploadButton({
       let newAvatar: Uint8Array<ArrayBuffer>;
       try {
         newAvatar = await processImageFile(processingFile);
-      } catch (err) {
-        // Processing errors should be rare; if they do, we silently fail. In an ideal
-        //   world, we may want to show a toast instead.
+      } catch {
+        if (!shouldCancel) {
+          setProcessingFile(undefined);
+          onErrorChange(true);
+        }
         return;
       }
       if (shouldCancel) {
@@ -51,11 +55,12 @@ export function AvatarUploadButton({
     return () => {
       shouldCancel = true;
     };
-  }, [onChange, processingFile]);
+  }, [onChange, onErrorChange, processingFile]);
 
   const onInputChange: ChangeEventHandler<HTMLInputElement> = event => {
     const file = event.target.files && event.target.files[0];
     if (file) {
+      onErrorChange(false);
       setProcessingFile(file);
     }
   };

@@ -8296,6 +8296,10 @@
     "messageformat": "Select an avatar",
     "description": "Label for the avatar selector"
   },
+  "icu:AvatarEditor--photo-error": {
+    "messageformat": "Could not open this photo. Try another image.",
+    "description": "Error shown when a selected avatar photo cannot be read or processed"
+  },
   "icu:AvatarColorPicker--choose": {
     "messageformat": "Choose a color",
     "description": "Label for when you need to choose your fighter, err color"
