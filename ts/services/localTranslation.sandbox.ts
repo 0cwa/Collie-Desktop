@@ -13,9 +13,12 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { useIsWindowActive } from '../hooks/useIsWindowActive.dom.ts';
 import { LocalTranslationChannel } from '../util/localTranslation.std.ts';
-import type { LocalTranslationResult } from '../util/localTranslation.std.ts';
+import type {
+  LocalTranslationReply,
+  LocalTranslationResult,
+} from '../util/localTranslation.std.ts';
+import { LongTimeout } from '../util/timeout.std.ts';
 
 const consentByChat = new Map<string, boolean | null>();
 const loading = new Set<string>();
@@ -23,6 +26,27 @@ const listeners = new Set<() => void>();
 let visible:
   | Readonly<{ id: string; messages: ReadonlySet<string> }>
   | undefined;
+let agePolicyRevision = 0;
+
+ipcRenderer.on(LocalTranslationChannel.AgeLimitChanged, () => {
+  agePolicyRevision += 1;
+  notify();
+});
+
+function subscribeWindowFocus(listener: () => void): () => void {
+  window.addEventListener('focus', listener);
+  window.addEventListener('blur', listener);
+  document.addEventListener('visibilitychange', listener);
+  return () => {
+    window.removeEventListener('focus', listener);
+    window.removeEventListener('blur', listener);
+    document.removeEventListener('visibilitychange', listener);
+  };
+}
+
+function isWindowFocused(): boolean {
+  return !document.hidden && document.hasFocus();
+}
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
@@ -141,8 +165,9 @@ export function useMessageTranslation(
   result: LocalTranslationResult | undefined;
   onTranslate: (() => void) | undefined;
 }> {
-  const isActive = useIsWindowActive();
+  const isFocused = useSyncExternalStore(subscribeWindowFocus, isWindowFocused);
   const enabled = useConsent(conversationId) === true;
+  const ageRevision = useSyncExternalStore(subscribe, () => agePolicyRevision);
   const isVisible = useSyncExternalStore(
     subscribe,
     () => visible?.id === conversationId && visible.messages.has(messageId)
@@ -151,23 +176,29 @@ export function useMessageTranslation(
   const revision = source?.revision;
   const scope = useMemo(
     () =>
-      isActive && isVisible && enabled && sourceText != null && revision != null
-        ? { conversationId, messageId, revision, sourceText }
+      isFocused &&
+      isVisible &&
+      enabled &&
+      sourceText != null &&
+      revision != null
+        ? { conversationId, messageId, revision, sourceText, ageRevision }
         : undefined,
     [
       conversationId,
       enabled,
-      isActive,
+      isFocused,
       isVisible,
       messageId,
       revision,
       sourceText,
+      ageRevision,
     ]
   );
   const request = useRef<string>(undefined);
   const [last, setLast] = useState<{
     scope: NonNullable<typeof scope>;
     result: LocalTranslationResult;
+    expiresAt?: number;
   }>();
 
   if (last && last.scope !== scope) {
@@ -189,10 +220,23 @@ export function useMessageTranslation(
     };
   }, [scope]);
 
+  const expiresAt = last?.scope === scope ? last?.expiresAt : undefined;
+  useLayoutEffect(() => {
+    if (expiresAt == null) {
+      return;
+    }
+    const timer = new LongTimeout(
+      () => setLast(undefined),
+      Math.max(0, expiresAt - Date.now())
+    );
+    return () => timer.clear();
+  }, [expiresAt]);
+
   const translate = useCallback(async () => {
     if (
       !scope ||
       request.current ||
+      !isWindowFocused() ||
       consentByChat.get(conversationId) !== true ||
       visible?.id !== conversationId ||
       !visible.messages.has(messageId)
@@ -202,9 +246,9 @@ export function useMessageTranslation(
     const id = window.crypto.randomUUID();
     request.current = id;
     setLast({ scope, result: { type: 'pending' } });
-    let text: unknown;
+    let response: LocalTranslationReply | undefined;
     try {
-      text = await ipcRenderer.invoke(
+      response = await ipcRenderer.invoke(
         LocalTranslationChannel.Request,
         id,
         conversationId,
@@ -216,11 +260,16 @@ export function useMessageTranslation(
     }
     if (request.current === id) {
       request.current = undefined;
+      if (response?.expiresAt != null && response.expiresAt <= Date.now()) {
+        setLast(undefined);
+        return;
+      }
       setLast({
         scope,
+        expiresAt: response?.expiresAt,
         result:
-          typeof text === 'string'
-            ? { type: 'translated', text }
+          typeof response?.text === 'string'
+            ? { type: 'translated', text: response.text }
             : { type: 'unavailable' },
       });
     }

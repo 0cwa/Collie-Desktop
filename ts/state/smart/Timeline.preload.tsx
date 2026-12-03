@@ -209,9 +209,9 @@ export const SmartTimeline = memo(function SmartTimeline({
 
   const isConversationSelected = selectedConversationId === id;
   const updateVisibleMessages = useCallback(
-    (messageIds: Array<string>) => {
+    (messageIds: Array<string>, reason?: 'observer-reset') => {
       AttachmentDownloadManager.updateVisibleTimelineMessages(messageIds);
-      if (isConversationSelected) {
+      if (isConversationSelected && reason !== 'observer-reset') {
         updateLocalTranslationVisibility(id, messageIds);
       }
     },

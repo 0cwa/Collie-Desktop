@@ -6,11 +6,17 @@ import type { ReadonlyMessageAttributesType } from '../model-types.std.ts';
 
 export const LOCAL_TRANSLATION_REQUEST_BYTES = 4096;
 export const LocalTranslationChannel = {
+  AgeLimitChanged: 'local-translation:age-limit-changed',
   Status: 'local-translation:status',
   Consent: 'local-translation:consent',
   Cancel: 'local-translation:cancel',
   Request: 'local-translation:request',
 } as const;
+
+export type LocalTranslationReply = Readonly<{
+  text: string;
+  expiresAt?: number;
+}>;
 
 export type LocalTranslationResult =
   | Readonly<{ type: 'pending' | 'unavailable' }>
