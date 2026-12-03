@@ -10,6 +10,7 @@ on:
       - app/localTranslationWorker.node.ts
       - app/registerLocalTranslation.main.ts
       - package.json
+      - tooling/ci/run-focused-mock.node.mjs
       - tooling/local-translation-worker/**
       - ts/services/localTranslation.dom.ts
       - ts/test-mock/messaging/local_translation_test.node.ts
