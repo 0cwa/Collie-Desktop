@@ -16,7 +16,6 @@ import { deriveGroupID, deriveGroupSecretParams } from './zkgroup.node.ts';
 import {
   evaluateGroupAdmission,
   getGroupApprovalId,
-  getKnownJoinRevision,
   hasVerifiedCurrentMembership,
   type GroupAdmissionDocument,
   type GroupAdmissionEvidence,
@@ -26,37 +25,25 @@ import {
   type GroupApproval,
 } from './groupAdmission.std.ts';
 import { GroupAdmissionSendError } from '../textsecure/Errors.std.ts';
+import {
+  activeUpdates,
+  getApproval,
+  getGroupAdmissionPermission,
+  getMemberJoin,
+  getPolicy,
+  isCurrentFullMember,
+  isSamePolicy,
+  isUpdating,
+} from './groupAdmissionState.dom.ts';
+
+export {
+  isGroupAdmissionHeld,
+  getGroupAdmissionPermission,
+} from './groupAdmissionState.dom.ts';
 
 const writes = new PQueue({ concurrency: 1 });
-const activeUpdates = new Map<
-  string,
-  { policy: GroupAdmissionDocument; committed: boolean }
->();
-
-function getPolicy(): GroupAdmissionDocument | undefined {
-  const policy = itemStorage.get('groupAdmission');
-  if (
-    policy?.mode === 'contacts' &&
-    policy.ownerAci === itemStorage.user.getAci()
-  ) {
-    return policy;
-  }
-  return undefined;
-}
-
 export function isGroupAdmissionEnabled(): boolean {
   return getPolicy() != null;
-}
-
-function isSamePolicy(
-  current: GroupAdmissionDocument | undefined,
-  previous: GroupAdmissionDocument
-): current is GroupAdmissionDocument {
-  return (
-    current != null &&
-    current.ownerAci === previous.ownerAci &&
-    current.generation === previous.generation
-  );
 }
 
 export async function setGroupAdmissionEnabled(
@@ -131,36 +118,6 @@ export function prepareLocalGroupAdmission():
   };
 }
 
-function isUpdating(groupId: string, policy: GroupAdmissionDocument): boolean {
-  const update = activeUpdates.get(groupId);
-  return update?.committed === false && isSamePolicy(update.policy, policy);
-}
-
-function getMemberJoin(
-  group: ConversationAttributesType,
-  ownerAci: AciString
-): number | undefined {
-  if (group.left || group.terminated) {
-    return undefined;
-  }
-  return getKnownJoinRevision(
-    group.membersV2?.find(member => member.aci === ownerAci)?.joinedAtVersion,
-    group.revision
-  );
-}
-
-function isCurrentFullMember(
-  group: ConversationAttributesType,
-  ownerAci: AciString
-): boolean {
-  return (
-    !group.left &&
-    !group.terminated &&
-    !group.isTemporary &&
-    Boolean(group.membersV2?.some(member => member.aci === ownerAci))
-  );
-}
-
 function getCurrentMembership(
   group: ConversationAttributesType,
   ownerAci: AciString
@@ -188,27 +145,6 @@ function getCurrentMembership(
     addedBy: invite.addedByUserId,
     invitedAt: invite.timestamp,
   };
-}
-
-function getApproval(
-  group: ConversationAttributesType,
-  policy: GroupAdmissionDocument
-): GroupApproval | undefined {
-  const { groupId } = group;
-  if (groupId == null || isUpdating(groupId, policy)) {
-    return undefined;
-  }
-  const record = policy.groups?.[groupId];
-  const join = getMemberJoin(group, policy.ownerAci);
-  if (
-    record?.kind === 'admitted' &&
-    isCurrentFullMember(group, policy.ownerAci) &&
-    record.approval.joinedAtRevision === join &&
-    record.approval.revision === group.revision
-  ) {
-    return record.approval;
-  }
-  return undefined;
 }
 
 function getReview(
@@ -283,12 +219,6 @@ export async function approveGroupAdmission(
   });
 }
 
-export function isGroupAdmissionHeld(
-  group: ConversationAttributesType | undefined
-): boolean {
-  return getGroupAdmissionPermission(group) === false;
-}
-
 export function getGroupAdmissionEffectGuard(
   group: ConversationAttributesType
 ): (() => void) | undefined {
@@ -309,19 +239,6 @@ export function getGroupAdmissionEffectGuard(
       throw new GroupAdmissionSendError();
     }
   };
-}
-
-export function getGroupAdmissionPermission(
-  group: ConversationAttributesType | undefined
-): GroupApproval | false | undefined {
-  if (group?.groupVersion !== 2) {
-    return undefined;
-  }
-  const policy = getPolicy();
-  if (!policy || !isGroupV2(group)) {
-    return undefined;
-  }
-  return getApproval(group, policy) ?? false;
 }
 
 export function getGroupAdmissionPermissionForConversation(

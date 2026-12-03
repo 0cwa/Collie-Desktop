@@ -26,7 +26,7 @@ import {
   allowsDeviceCalling,
   getDeviceCallingGuard,
   getIncomingGroupCallGuard,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { truncateAudioLevel } from '../../calling/truncateAudioLevel.std.ts';
 import type { StateType as RootStateType } from '../reducer.preload.ts';

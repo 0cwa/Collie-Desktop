@@ -39,6 +39,7 @@ import type { PDFWindowPropsType } from './windows/pdf/types.std.ts';
 import type * as sqlChannels from './sql/channels.sandbox.ts';
 import type { Unsubscribe } from './services/expiring/createExpiringEntityCleanupService.std.ts';
 import type { MenuOptionsType } from './types/menu.std.ts';
+import type { LocalTranslationReply } from './util/localTranslation.std.ts';
 
 export type IPCType = {
   addSetupMenuItems: () => void;
@@ -57,6 +58,17 @@ export type IPCType = {
     erase: () => Promise<void>;
   };
   sqlChannels: typeof sqlChannels;
+  localTranslation: {
+    status: (conversationId: string) => Promise<unknown>;
+    setConsent: (conversationId: string, enabled: boolean) => Promise<unknown>;
+    cancel: (requestId: string) => Promise<void>;
+    request: (
+      requestId: string,
+      conversationId: string,
+      messageId: string,
+      revision: number
+    ) => Promise<LocalTranslationReply | undefined>;
+  };
   CI:
     | {
         getArgs: () => TestElectronArgs;

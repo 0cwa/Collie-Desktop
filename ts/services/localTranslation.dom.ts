@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
-import { ipcRenderer } from 'electron';
 import {
   useCallback,
   useEffect,
@@ -13,7 +12,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { LocalTranslationChannel } from '../util/localTranslation.std.ts';
 import type {
   LocalTranslationReply,
   LocalTranslationResult,
@@ -28,10 +26,10 @@ let visible:
   | undefined;
 let agePolicyRevision = 0;
 
-ipcRenderer.on(LocalTranslationChannel.AgeLimitChanged, () => {
+export function invalidateLocalTranslationAgePolicy(): void {
   agePolicyRevision += 1;
   notify();
-});
+}
 
 function subscribeWindowFocus(listener: () => void): () => void {
   window.addEventListener('focus', listener);
@@ -86,10 +84,7 @@ async function loadConsent(id: string): Promise<void> {
   }
   loading.add(id);
   try {
-    const value: unknown = await ipcRenderer.invoke(
-      LocalTranslationChannel.Status,
-      id
-    );
+    const value = await window.IPC.localTranslation.status(id);
     updateConsent(id, typeof value === 'boolean' ? value : null);
   } catch {
     updateConsent(id, null);
@@ -113,8 +108,7 @@ async function toggleConsent(id: string, canEnable: boolean): Promise<void> {
     updateConsent(id, false);
   }
   try {
-    const accepted: unknown = await ipcRenderer.invoke(
-      LocalTranslationChannel.Consent,
+    const accepted = await window.IPC.localTranslation.setConsent(
       id,
       !previous
     );
@@ -130,7 +124,7 @@ async function toggleConsent(id: string, canEnable: boolean): Promise<void> {
 
 async function cancelRequest(id: string): Promise<void> {
   try {
-    await ipcRenderer.invoke(LocalTranslationChannel.Cancel, id);
+    await window.IPC.localTranslation.cancel(id);
   } catch {
     // The main process also retires requests when the app window is unloaded.
   }
@@ -248,8 +242,7 @@ export function useMessageTranslation(
     setLast({ scope, result: { type: 'pending' } });
     let response: LocalTranslationReply | undefined;
     try {
-      response = await ipcRenderer.invoke(
-        LocalTranslationChannel.Request,
+      response = await window.IPC.localTranslation.request(
         id,
         conversationId,
         messageId,

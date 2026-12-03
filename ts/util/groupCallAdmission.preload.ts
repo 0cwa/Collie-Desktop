@@ -5,7 +5,7 @@ import * as Bytes from '../Bytes.std.ts';
 import { RingRTCGroupContext } from '../protobuf/index.std.ts';
 import { getCallLinksByRoomId } from '../state/selectors/calling.std.ts';
 import { GroupAdmissionSendError } from '../textsecure/Errors.std.ts';
-import { getDeviceCallingGuard } from './callPermissions.preload.ts';
+import { getDeviceCallingGuard } from './callPermissions.dom.ts';
 import {
   getGroupAdmissionPermission,
   getGroupAdmissionPermissionForConversation,

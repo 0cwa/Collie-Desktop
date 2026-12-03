@@ -163,7 +163,7 @@ import {
   getLocalCallPermissionGuard,
   getLocalIncomingCallOverride,
   requireDeviceCalling,
-} from '../util/callPermissions.preload.ts';
+} from '../util/callPermissions.dom.ts';
 import { requestMicrophonePermissions } from '../util/requestMicrophonePermissions.dom.ts';
 import { SignalService as Proto } from '../protobuf/index.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.dom.ts';

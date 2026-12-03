@@ -14,6 +14,7 @@ import {
 } from '@signalapp/ringrtc';
 import { assert } from 'chai';
 import * as sinon from 'sinon';
+import { toBase64 } from '../../Bytes.std.ts';
 
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
@@ -33,7 +34,7 @@ import {
   canRunCallWork,
   DeviceCallingPermissionError,
   getDeviceCallingRevision,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 
 describe('Device-local incoming direct calls', () => {
   const permission = 'allowIncomingDirectCalls';
@@ -178,7 +179,7 @@ describe('Device-local incoming direct calls', () => {
     const otherBytes = new Uint8Array(32).fill(2);
     const group = {
       kind: 'group' as const,
-      id: Buffer.from(groupBytes).toString('base64'),
+      id: toBase64(groupBytes),
     };
     const makeGroupRing = (bytes: Uint8Array<ArrayBuffer>) => ({
       ...emptyCall,

@@ -11,9 +11,10 @@ on:
       - app/registerLocalTranslation.main.ts
       - package.json
       - tooling/local-translation-worker/**
-      - ts/services/localTranslation.sandbox.ts
+      - ts/services/localTranslation.dom.ts
       - ts/test-mock/messaging/local_translation_test.node.ts
       - ts/util/localTranslation.std.ts
+      - ts/windows/main/phase0-sandbox.sandbox.ts
 
 permissions:
   contents: read
