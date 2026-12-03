@@ -147,6 +147,7 @@ import {
   SVC_DEFAULT_MODE_FOR_SCREENSHARE,
 } from '../calling/constants.std.ts';
 import { callingMessageToProto } from '../util/callingMessageToProto.node.ts';
+import { isLocalCallPermissionAllowed } from '../util/callPermissions.std.ts';
 import { requestMicrophonePermissions } from '../util/requestMicrophonePermissions.dom.ts';
 import { SignalService as Proto } from '../protobuf/index.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
@@ -294,6 +295,13 @@ export type SetPresentingOptionsType = Readonly<{
 function getIncomingCallNotification(): boolean {
   return itemStorage.get('incoming-call-notification', true);
 }
+function getIncomingDirectCallGuard(): () => boolean {
+  const generation = itemStorage.incomingDirectCallsGeneration;
+  return () =>
+    generation === itemStorage.incomingDirectCallsGeneration &&
+    isLocalCallPermissionAllowed(itemStorage.get('allowIncomingDirectCalls'));
+}
+
 function getAlwaysRelayCalls(): boolean {
   return itemStorage.get('always-relay-calls', false);
 }
@@ -3498,6 +3506,16 @@ class CallingClass {
     const logId = `CallingClass.handleCallingMessage(${envelope.timestamp})`;
     log.info(logId);
 
+    // Opaque group signaling can carry an incomplete offer that RingRTC ignores.
+    const { offer, opaque } = callingMessage;
+    const isDirectOffer = offer && (!opaque || (offer.id && offer.opaque));
+    const canReceiveOffer = isDirectOffer
+      ? getIncomingDirectCallGuard()
+      : undefined;
+    if (canReceiveOffer?.() === false) {
+      return;
+    }
+
     const enableIncomingCalls = getIncomingCallNotification();
     if (callingMessage.offer && !enableIncomingCalls) {
       // Drop offers silently if incoming call notifications are disabled.
@@ -3514,6 +3532,9 @@ class CallingClass {
 
     const senderIdentityRecord =
       await signalProtocolStore.getOrMigrateIdentityRecord(remoteUserId);
+    if (canReceiveOffer?.() === false) {
+      return;
+    }
     if (!senderIdentityRecord) {
       log.error(
         `${logId}: Missing sender identity record; ignoring call message.`
@@ -4012,8 +4033,13 @@ class CallingClass {
     }
   }
 
-  // If we return null here, we hang up the call.
+  // Returning false tells RingRTC to ignore the incoming call.
   async #handleIncomingCall(call: Call): Promise<boolean> {
+    const canReceiveOffer = getIncomingDirectCallGuard();
+    if (!canReceiveOffer()) {
+      return false;
+    }
+
     if (!this.#reduxInterface || !this.#localDeviceId) {
       log.error(
         'handleIncomingCall: Missing required objects, ignoring incoming call.'
@@ -4069,6 +4095,9 @@ class CallingClass {
       // This is mostly the safety number check, unverified meaning that they were
       // verified before but now they are not.
       const verifiedEnum = await conversation.safeGetVerified();
+      if (!canReceiveOffer()) {
+        return false;
+      }
       if (verifiedEnum === signalProtocolStore.VerifiedStatus.UNVERIFIED) {
         log.info(`${logId}: Peer is not trusted, ignoring incoming call`);
 
