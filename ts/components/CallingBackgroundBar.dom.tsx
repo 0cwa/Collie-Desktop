@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { JSX } from 'react';
-import classNames from 'classnames';
+import { createPortal } from 'react-dom';
 import { AxoButton } from '../axo/AxoButton.dom.tsx';
 import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
@@ -10,6 +10,8 @@ import type { SetLocalAudioType } from '../state/ducks/calling.preload.ts';
 import { CallMode } from '../types/CallDisposition.std.ts';
 import type { ActiveCallType } from '../types/Calling.std.ts';
 import type { LocalizerType } from '../types/Util.std.ts';
+
+export const CALLING_BACKGROUND_BAR_OUTLET_ID = 'calling-background-bar-outlet';
 
 export function CallingBackgroundBar({
   activeCall,
@@ -31,14 +33,11 @@ export function CallingBackgroundBar({
       ('sharingScreen' in participant && participant.sharingScreen)
   );
 
-  return (
+  const bar = (
     <section
       aria-label={i18n('icu:CallingBackgroundBar__label')}
-      className={classNames(
-        'CallingBackgroundBar',
-        tw(
-          'flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-secondary bg-surface-primary px-4 py-2 text-primary'
-        )
+      className={tw(
+        'flex flex-wrap items-center justify-between gap-2 border-t border-secondary bg-surface-primary px-4 py-2 text-primary'
       )}
     >
       <div className={tw('min-w-24 flex-1')}>
@@ -81,4 +80,9 @@ export function CallingBackgroundBar({
       </div>
     </section>
   );
+
+  // The other call views live in a modal portal. Reserve space for the
+  // background bar inside the app, where it cannot cover the inbox.
+  const outlet = document.getElementById(CALLING_BACKGROUND_BAR_OUTLET_ID);
+  return outlet ? createPortal(bar, outlet) : bar;
 }
