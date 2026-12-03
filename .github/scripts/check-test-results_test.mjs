@@ -49,6 +49,8 @@ describe('Desktop test result evidence', () => {
         encoding: 'utf8',
         env: {
           ...process.env,
+          // The plain JavaScript CLI runs from a checkout without tsx.
+          NODE_OPTIONS: undefined,
           ELECTRON_RUN_AS_NODE: '1',
           GITHUB_STEP_SUMMARY: summary,
         },
