@@ -122,23 +122,8 @@ try {
         return $sender
     }
 
-    $shareButtonCondition = [Windows.Automation.PropertyCondition]::new(
-        [Windows.Automation.AutomationElement]::NameProperty, 'Share synthetic files')
-    function Open-SharePicker([Diagnostics.Process]$sender) {
-        $element = Await-Value {
-            $sender.Refresh()
-            if (!$sender.MainWindowHandle) { return }
-            $owner = [Windows.Automation.AutomationElement]::FromHandle($sender.MainWindowHandle)
-            $button = $owner.FindFirst([Windows.Automation.TreeScope]::Descendants, $shareButtonCondition)
-            if ($button -and $button.Current.IsEnabled) { return $button }
-        }
-        if (!$element) { throw 'Sender Share button was not reachable' }
-        $element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-    }
-
     $cancelLog = Join-Path $root 'cancel.log'
     $activeSender = Start-NormalSender $cancelLog
-    Open-SharePicker $activeSender
     if (!(Await-Value $findTile)) {
         if (Test-Path $cancelLog) { Get-Content $cancelLog }
         $top = [Windows.Automation.AutomationElement]::RootElement
@@ -162,7 +147,6 @@ try {
 
     $deliveryLog = Join-Path $root 'delivery.log'
     $activeSender = Start-NormalSender $deliveryLog
-    Open-SharePicker $activeSender
     $tile = Await-Value $findTile
     if (!$tile) { throw 'Could not select the synthetic receiver' }
     $tile.Invoke()

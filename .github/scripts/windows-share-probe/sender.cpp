@@ -79,7 +79,10 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
             log("data requested");
         });
         log("registered data callback on thread " + std::to_string(GetCurrentThreadId()));
-        EnableWindow(GetDlgItem(window, shareButtonId), TRUE);
+        auto button = GetDlgItem(window, shareButtonId);
+        EnableWindow(button, TRUE);
+        PostMessageW(window, WM_COMMAND, MAKEWPARAM(shareButtonId, BN_CLICKED),
+                     reinterpret_cast<LPARAM>(button));
     } catch (hresult_error const& error) {
         log("sender failed " + to_string(error.message()));
         PostMessageW(window, WM_CLOSE, 0, 0);
