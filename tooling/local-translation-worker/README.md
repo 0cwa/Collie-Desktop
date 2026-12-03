@@ -61,9 +61,9 @@ Add the matching libc++, libc++abi and LLVM unwind files when using that
 toolchain. The supplied binaries and library paths are trusted development
 inputs. The harness verifies all model bytes into sealed memory before
 mounting read-only copies. The worker's filesystem exposes only those files,
-its executable and the listed libraries. The test denies socket creation and
-checks both IP and filesystem/abstract Unix sockets, absence of host files,
-model writability and unrelated inherited descriptors.
+its executable and the listed libraries. The filter denies socket creation and
+nested user namespaces, including on Jammy's bubblewrap. The test also checks
+absence of host files, model writability and unrelated inherited descriptors.
 
 The one-request process reads a four-byte big-endian size followed by 1 to
 4,096 bytes of valid, nonblank UTF-8 with no NUL bytes. End of input is required. On success it
