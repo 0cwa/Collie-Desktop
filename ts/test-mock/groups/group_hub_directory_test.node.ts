@@ -3,7 +3,12 @@
 
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
-import { Proto, type Group, type PrimaryDevice } from '@signalapp/mock-server';
+import {
+  Proto,
+  StorageState,
+  type Group,
+  type PrimaryDevice,
+} from '@signalapp/mock-server';
 import { assert } from 'chai';
 import { expect, type Page } from 'playwright/test';
 import * as durations from '../../util/durations/index.std.ts';
@@ -80,6 +85,11 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
       server: sender.server,
     });
     await recipient.init();
+    await recipient.phone.setStorageState(
+      StorageState.getEmpty().updateAccount({
+        profileKey: recipient.phone.profileKey.serialize(),
+      })
+    );
     // Both apps provision on the same server, but each has its own identity and profile.
     senderApp = await sender.link();
     recipientApp = await recipient.link();
@@ -140,11 +150,13 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
 
     await openGroup(from, GENERAL);
     await from.locator('.module-ConversationHeader__header--clickable').click();
-    await from
-      .getByRole('button', { name: 'Edit group hub', exact: true })
+    await from.getByRole('button', { name: 'Group Hub', exact: true }).click();
+    const panel = from.getByRole('region', { name: GENERAL, exact: true });
+    await panel
+      .getByRole('button', { name: 'Edit rooms', exact: true })
       .click();
     const hubEditor = from.getByRole('dialog', {
-      name: 'Group Hub',
+      name: `Edit rooms for ${GENERAL}`,
       exact: true,
     });
     await hubEditor
@@ -155,20 +167,24 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
       .check();
     await hubEditor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(hubEditor).toBeHidden();
-    await from.getByRole('button', { name: 'Go back', exact: true }).click();
+    await panel
+      .getByRole('button', { name: 'Open main chat', exact: true })
+      .click();
     const input = await waitForEnabledComposer(from);
 
     const dialog = from.getByRole('dialog', {
       name: 'Share group directory',
       exact: true,
     });
-    const openDirectory = () =>
-      from
-        .getByRole('button', {
-          name: `Share directory for ${GENERAL}`,
-          exact: true,
-        })
+    const openDirectory = async () => {
+      await from
+        .getByRole('region', { name: 'Group Hubs', exact: true })
+        .getByRole('button', { name: GENERAL, exact: true })
         .click();
+      await panel
+        .getByRole('button', { name: 'Share as message', exact: true })
+        .click();
+    };
     const preview = dialog.getByTestId('GroupHubDirectory__Preview');
     const heading = `Group directory for ${GENERAL}`;
     const messages = to.locator('.module-message__text');
@@ -193,6 +209,12 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
       await dialog.getByRole('button', { name: 'Back', exact: true }).click();
       await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
       await expect(dialog).toBeHidden();
+      await expect(
+        panel.getByRole('button', { name: 'Share as message', exact: true })
+      ).toBeFocused();
+      await panel
+        .getByRole('button', { name: 'Open main chat', exact: true })
+        .click();
     };
 
     await openDirectory();
@@ -247,5 +269,29 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
     assert.equal(dataMessage.body, reviewed);
     await expect(received).toHaveCount(1);
     await expect(received).toHaveText(reviewed, { useInnerText: true });
+
+    // The ordinary message exposes the opted-in invite through Signal's native
+    // link flow. Viewing a directory or canceling the prompt changes no membership.
+    const link = received.getByRole('link');
+    const join = to.getByRole('dialog', { name: SELECTED, exact: true });
+    const readRoom = () =>
+      sender.server.getGroup(selected.publicParams.serialize());
+    await link.click();
+    await expect(
+      join.getByRole('button', { name: 'Request to Join', exact: true })
+    ).toBeVisible();
+    await join.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(join).toBeHidden();
+    assert.equal((await readRoom())?.revision, 0);
+
+    await link.click();
+    await join
+      .getByRole('button', { name: 'Request to Join', exact: true })
+      .click();
+    await expect(join).toBeHidden();
+    const requested = await inviter.waitForGroupUpdate(selected);
+    const { aci } = recipient.phone.device;
+    assert.isUndefined(requested.getMemberByServiceId(aci));
+    assert.isNotNull(requested.getPendingAdminApprovalMemberByServiceId(aci));
   });
 });

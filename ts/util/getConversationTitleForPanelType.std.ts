@@ -31,6 +31,10 @@ export function getConversationTitleForPanelType(
     return undefined;
   }
 
+  if (panelType === PanelType.GroupHub) {
+    return i18n('icu:GroupHubs__PanelTitle');
+  }
+
   if (panelType === PanelType.GroupInvites) {
     return i18n('icu:ConversationDetails--requests-and-invites');
   }

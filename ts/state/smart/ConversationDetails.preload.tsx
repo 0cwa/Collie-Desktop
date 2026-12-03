@@ -20,7 +20,6 @@ import {
 import { getActiveCallState } from '../selectors/calling.std.ts';
 import {
   getAllComposableConversations,
-  getAllConversations,
   getCachedConversationMemberColorsSelector,
   getConversationByIdSelector,
   getConversationByServiceIdSelector,
@@ -58,14 +57,7 @@ import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { getCanAddLabel } from '../../types/GroupMemberLabels.std.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
-import {
-  getGroupHubsForAci,
-  isJoinedGroupV2,
-  updateGroupHubSelection,
-} from '../../util/groupHubs.dom.ts';
-import { useItemsActions } from '../ducks/items.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.dom.ts';
-import { isDone as isRegistrationDone } from '../../util/registration.dom.ts';
+import { isJoinedGroupV2 } from '../../util/groupHubs.dom.ts';
 
 const { sortBy } = lodash;
 
@@ -120,7 +112,6 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
   const version = useSelector(getVersion);
   const items = useSelector(getItems);
   const allComposableConversations = useSelector(getAllComposableConversations);
-  const allConversations = useSelector(getAllConversations);
   const areWeASubscriber = useSelector(getAreWeASubscriber);
   const badgesSelector = useSelector(getBadgesSelector);
   const conversationByServiceIdSelector = useSelector(
@@ -169,7 +160,6 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
     toggleEditNicknameAndNoteModal,
     toggleSafetyNumberModal,
   } = useGlobalModalActions();
-  const { putItem } = useItemsActions();
 
   const conversation = conversationSelector(conversationId);
   assertDev(
@@ -214,29 +204,6 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
     conversation.accessControlAddFromInviteLink !== ACCESS_ENUM.UNSATISFIABLE;
   const isAdmin = conversation.areWeAdmin ?? false;
   const isGroup = conversation.type === 'group';
-  const groupHubJoinedGroups = allConversations.filter(isJoinedGroupV2);
-  const groupHubByGroupId = getGroupHubsForAci(items.groupHubs, ourAci);
-  function saveGroupHub(selectedGroupIds: ReadonlyArray<string>) {
-    if (
-      !ourAci ||
-      !isRegistrationDone() ||
-      itemStorage.user.getAci() !== ourAci ||
-      !conversation ||
-      !isJoinedGroupV2(conversation)
-    ) {
-      return;
-    }
-    const updatedGroupHubs = updateGroupHubSelection(
-      itemStorage.get('groupHubs'),
-      ourAci,
-      conversation.groupId,
-      selectedGroupIds,
-      new Set(groupHubJoinedGroups.map(group => group.groupId))
-    );
-    if (updatedGroupHubs) {
-      void putItem('groupHubs', updatedGroupHubs);
-    }
-  }
   const maxGroupSize = getGroupSizeHardLimit(1001);
   const maxRecommendedGroupSize = getGroupSizeRecommendedLimit(151);
   const userAvatarData = conversation.avatars ?? [];
@@ -341,17 +308,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
       getPreferredBadge={getPreferredBadge}
       getProfilesForConversation={getProfilesForConversation}
       groupsInCommon={groupsInCommon}
-      groupHub={
-        ourAci && isJoinedGroupV2(conversation)
-          ? {
-              ownerAci: ourAci,
-              groupId: conversation.groupId,
-              joinedGroups: groupHubJoinedGroups,
-              selectedGroupIds: groupHubByGroupId[conversation.groupId] ?? [],
-              onSave: saveGroupHub,
-            }
-          : undefined
-      }
+      canOpenGroupHub={ourAci != null && isJoinedGroupV2(conversation)}
       hasActiveCall={hasActiveCall}
       hasGroupLink={hasGroupLink}
       i18n={i18n}

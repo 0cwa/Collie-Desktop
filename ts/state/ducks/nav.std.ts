@@ -13,6 +13,7 @@ import {
   getSelectedLocation,
 } from '../selectors/nav.std.ts';
 import type { PanelArgsType } from '../../types/Panels.std.ts';
+import { PanelType } from '../../types/Panels.std.ts';
 import type { BoundActionCreatorsMapObject } from '../../hooks/useBoundActions.std.ts';
 import type { Location, PanelInfo } from '../../types/Nav.std.ts';
 import type { AsyncStateThunk } from '../types.std.ts';
@@ -206,6 +207,21 @@ export function popPanelForConversation(): AsyncStateThunk<ChangeLocationAction>
     }
 
     const watermark = Math.max(panels.watermark - 1, -1);
+    if (poppedPanel.type === PanelType.GroupHub && watermark === -1) {
+      const { previousConversationId } = poppedPanel.args;
+      if (
+        previousConversationId &&
+        state.conversations.conversationLookup[previousConversationId]
+      ) {
+        await dispatch(
+          changeLocation({
+            tab: NavTab.Chats,
+            details: { conversationId: previousConversationId },
+          })
+        );
+        return;
+      }
+    }
 
     const newPanels = {
       isAnimating: false,

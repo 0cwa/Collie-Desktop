@@ -142,7 +142,7 @@ export function GroupHubDirectory({
             <p
               data-testid="GroupHubDirectory__Preview"
               className={tw(
-                'max-h-60 overflow-y-auto break-all whitespace-pre-wrap'
+                'max-h-60 overflow-y-auto rounded-lg border border-secondary bg-control p-3 break-all whitespace-pre-wrap'
               )}
             >
               {preview}

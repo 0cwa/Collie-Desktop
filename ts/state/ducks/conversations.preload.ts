@@ -4924,6 +4924,7 @@ function showMediaNoLongerAvailableToast(): ShowToastActionType {
 type ShowConversationArgsType = ReadonlyDeep<{
   conversationId?: string;
   messageId?: string;
+  panel?: PanelArgsType;
   switchToAssociatedView?: boolean;
 }>;
 export type ShowConversationType = ReadonlyDeep<
@@ -4948,6 +4949,7 @@ function startConversationWithSharedContact(
 export function showConversation({
   conversationId,
   messageId,
+  panel,
   switchToAssociatedView,
 }: ShowConversationArgsType): AsyncStateThunk<TargetedConversationChangedActionType> {
   return async (dispatch, getState) => {
@@ -4978,6 +4980,15 @@ export function showConversation({
         tab: NavTab.Chats,
         details: {
           conversationId,
+          ...(panel && {
+            panels: {
+              direction: 'push',
+              isAnimating: false,
+              stack: [panel],
+              wasAnimated: false,
+              watermark: 0,
+            },
+          }),
         },
       })
     );
@@ -4993,6 +5004,7 @@ export function showConversation({
 
     // If the user explicitly tries to open this conversation again
     if (
+      !panel &&
       originalLocation.tab === NavTab.Chats &&
       originalLocation.details.conversationId === conversationId
     ) {
