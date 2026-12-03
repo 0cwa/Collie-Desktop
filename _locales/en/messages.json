@@ -1778,6 +1778,26 @@
     "messageformat": "Info",
     "description": "Shown on the drop-down menu for an individual message, takes you to message detail screen"
   },
+  "icu:LocalTranslation__chat-option": {
+    "messageformat": "Spanish-to-English translation on this device",
+    "description": "Checkbox in the chat menu to allow translating individual messages in this chat until the app window is closed"
+  },
+  "icu:LocalTranslation__translate": {
+    "messageformat": "Translate to English",
+    "description": "Message action that translates the incoming message locally from Spanish into English"
+  },
+  "icu:LocalTranslation__result-label": {
+    "messageformat": "Translated from Spanish",
+    "description": "Label above a local English translation beneath the Spanish message"
+  },
+  "icu:LocalTranslation__pending": {
+    "messageformat": "Translating…",
+    "description": "Status shown below a message while its local translation is running"
+  },
+  "icu:LocalTranslation__unavailable": {
+    "messageformat": "Translation unavailable. Try again from the message menu.",
+    "description": "Status shown below a message when local translation could not finish"
+  },
   "icu:MessageContextMenu__PinMessage": {
     "messageformat": "Pin",
     "description": "Shown on the drop-down menu for an individual message, pins the current message"

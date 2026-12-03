@@ -69,6 +69,7 @@ export type PropsActions = {
   canStarMessage: boolean;
   isStarred: boolean;
   onToggleStarred: () => void;
+  onTranslate?: () => void;
   onPinnedMessageRemove: (messageId: string) => void;
   pushPanelForConversation: PushPanelForConversationActionType;
   toggleDeleteMessagesModal: (props: DeleteMessagesPropsType) => void;
@@ -134,6 +135,7 @@ export function TimelineMessage(props: Props): JSX.Element {
     canStarMessage,
     isStarred,
     onToggleStarred,
+    onTranslate,
     containerElementRef,
     containerWidthBreakpoint,
     conversationId,
@@ -353,6 +355,7 @@ export function TimelineMessage(props: Props): JSX.Element {
             canRetryDeleteForEveryone ? () => retryDeleteForEveryone(id) : null
           }
           onCopy={canCopy ? () => copyMessageText(id) : null}
+          onTranslate={onTranslate}
           onSelect={
             canSelect
               ? () => toggleSelectMessage(conversationId, id, false, true)
@@ -408,6 +411,7 @@ export function TimelineMessage(props: Props): JSX.Element {
       canStarMessage,
       isStarred,
       onToggleStarred,
+      onTranslate,
       canReplyPrivately,
       canRetry,
       canSelect,
