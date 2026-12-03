@@ -102,6 +102,29 @@ describe('backup/bubble messages', () => {
     await loadAllAndReinitializeRedux();
   });
 
+  (['remote', 'link-and-sync'] as const).forEach(exportType => {
+    it(`leaves sending-device provenance unknown after ${exportType} restore`, async () => {
+      const message: MessageAttributesType = {
+        conversationId: contactA.id,
+        id: generateGuid(),
+        type: 'incoming',
+        received_at: 3,
+        received_at_ms: 3,
+        sent_at: 3,
+        timestamp: 3,
+        sourceServiceId: CONTACT_A,
+        body: 'Message with local sending-device provenance',
+        readStatus: ReadStatus.Unread,
+        seenStatus: SeenStatus.Unseen,
+      };
+      await asymmetricRoundtripHarness(
+        [{ ...message, sourceDevice: 1, verifiedSourceDevice: 1 }],
+        [message],
+        { backupLevel: BackupLevel.Free, exportType }
+      );
+    });
+  });
+
   it('roundtrips incoming edited message', async () => {
     await symmetricRoundtripHarness([
       {

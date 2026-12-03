@@ -8,7 +8,7 @@ import { getAreWePrimaryDevice, getIntl } from '../selectors/user.std.ts';
 import { useNetworkActions } from '../ducks/network.dom.ts';
 
 import type { WidthBreakpoint } from '../../components/_util.std.ts';
-import { renderClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
+import { prepareClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
 
 type SmartRelinkDialogProps = Readonly<{
   containerWidthBreakpoint: WidthBreakpoint;
@@ -26,7 +26,7 @@ export const SmartRelinkDialog = memo(function SmartRelinkDialog({
       i18n={i18n}
       containerWidthBreakpoint={containerWidthBreakpoint}
       relinkDevice={relinkDevice}
-      renderClearingDataView={renderClearingDataView}
+      prepareClearingDataView={prepareClearingDataView}
       reregister={reregister}
       weArePrimaryDevice={weArePrimaryDevice}
     />

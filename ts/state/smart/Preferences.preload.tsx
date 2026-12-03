@@ -57,7 +57,7 @@ import {
   getUser,
   getUserNumber,
 } from '../selectors/user.std.ts';
-import { renderClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
+import { prepareClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
 import OS from '../../util/os/osPreload.sandbox.ts';
 import { themeChanged } from '../../shims/themeChanged.dom.ts';
 import * as Settings from '../../types/Settings.std.ts';
@@ -83,6 +83,7 @@ import { sendSyncRequests } from '../../textsecure/syncRequests.preload.ts';
 import { SmartUpdateDialog } from './UpdateDialog.dom.tsx';
 import { Preferences } from '../../components/Preferences.dom.tsx';
 import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.preload.tsx';
+import { SmartMessageAgeLimitSettings } from './MessageAgeLimitSettings.preload.tsx';
 import { useUpdatesActions } from '../ducks/updates.dom.ts';
 import { getUpdateDialogType } from '../selectors/updates.std.ts';
 import { getHasAnyFailedStorySends } from '../selectors/stories.preload.ts';
@@ -370,7 +371,6 @@ export function SmartPreferences(): JSX.Element | null {
   const validateBackup = () => backupsService._internalValidate();
   const pickLocalBackupFolder = () => backupsService.pickLocalBackupFolder();
 
-  const doDeleteAllData = () => renderClearingDataView();
   const refreshCloudBackupStatus =
     backupsService.throttledFetchCloudBackupStatus;
   const refreshBackupSubscriptionStatus =
@@ -994,6 +994,11 @@ export function SmartPreferences(): JSX.Element | null {
     }
   );
 
+  const [audioOnlyCallPip, onAudioOnlyCallPipChange] = createItemsAccess(
+    'audioOnlyCallPip',
+    STORAGE_KEY_DEFAULTS.audioOnlyCallPip
+  );
+
   const [hasRelayCalls, onRelayCallsChange] = createItemsAccess(
     'always-relay-calls',
     false
@@ -1183,6 +1188,7 @@ export function SmartPreferences(): JSX.Element | null {
     <AppProvider>
       <Preferences
         messageTextFiltersRow={<SmartMessageTextFiltersRow />}
+        messageAgeLimitSettings={<SmartMessageAgeLimitSettings />}
         backupKey={backupKey}
         backupKeyHash={backupKeyHash}
         addCustomColor={addCustomColor}
@@ -1217,7 +1223,7 @@ export function SmartPreferences(): JSX.Element | null {
         emojiSkinToneDefault={emojiSkinToneDefault}
         e164={e164}
         phoneNumber={phoneNumber}
-        doDeleteAllData={doDeleteAllData}
+        prepareDeleteData={prepareClearingDataView}
         editCustomColor={editCustomColor}
         getConversationsWithCustomColor={getConversationsWithCustomColor}
         getMessageCountBySchemaVersion={
@@ -1256,6 +1262,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasReactionNotificationSound={hasReactionNotificationSound}
         hasReadReceipts={hasReadReceipts}
         hasRegistrationLock={hasRegistrationLock}
+        audioOnlyCallPip={audioOnlyCallPip}
         hasRelayCalls={hasRelayCalls}
         hasSealedSenderIndicators={hasSealedSenderIndicators}
         hasSpellCheck={hasSpellCheck}
@@ -1337,6 +1344,7 @@ export function SmartPreferences(): JSX.Element | null {
         onReactionNotificationSoundChange={onReactionNotificationSoundChange}
         onReadReceiptsChange={onReadReceiptsChange}
         onRegistrationLockChange={onRegistrationLockChange}
+        onAudioOnlyCallPipChange={onAudioOnlyCallPipChange}
         onRelayCallsChange={onRelayCallsChange}
         onResetNotificationSettings={onResetNotificationSettings}
         onSealedSenderIndicatorsChange={onSealedSenderIndicatorsChange}

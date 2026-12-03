@@ -101,6 +101,7 @@ import type { SmartPreferencesChatFoldersPageProps } from '../state/smart/Prefer
 import type { SmartPreferencesEditChatFolderPageProps } from '../state/smart/PreferencesEditChatFolderPage.preload.tsx';
 import type { ExternalProps as SmartNotificationProfilesProps } from '../state/smart/PreferencesNotificationProfiles.preload.tsx';
 import type { LocalBackupExportMetadata } from '../types/LocalExport.std.ts';
+import type { LocalBackupMediaSelection } from '../services/backups/types.std.ts';
 import { isDonationsPage } from './PreferencesDonations.dom.tsx';
 import type { VisibleRemoteMegaphoneType } from '../types/Megaphone.std.ts';
 import { TitlebarDragArea } from './TitlebarDragArea.dom.tsx';
@@ -131,6 +132,7 @@ type SelectChangeHandlerType<T = string | number> = (value: T) => unknown;
 
 export type PropsDataType = {
   messageTextFiltersRow?: ReactNode;
+  messageAgeLimitSettings?: ReactNode;
   // Settings
   backupKey: string | undefined;
   backupKeyHash: string | undefined;
@@ -185,6 +187,7 @@ export type PropsDataType = {
   hasReactionNotificationSound: boolean;
   hasReadReceipts: boolean;
   hasRegistrationLock: boolean | undefined;
+  audioOnlyCallPip: boolean;
   hasRelayCalls?: boolean;
   hasSpellCheck: boolean | undefined;
   hasStoriesDisabled: boolean;
@@ -303,7 +306,7 @@ type PropsFunctionType = {
     deleteExistingBackups: boolean;
   }) => Promise<void>;
   disableSignalPin: () => Promise<void>;
-  doDeleteAllData: () => unknown;
+  prepareDeleteData: () => (() => void) | undefined;
   editCustomColor: (customChatColor: ChatStyle.CustomChatColor) => unknown;
   getMessageCountBySchemaVersion: () => Promise<MessageCountBySchemaVersionType>;
   getMessageSampleForSchemaVersion: (
@@ -332,7 +335,7 @@ type PropsFunctionType = {
   setSettingsLocation: (settingsLocation: SettingsLocation) => unknown;
   showPinChangeModal: () => void;
   showToast: (toast: AnyToast) => unknown;
-  startLocalBackupExport: () => void;
+  startLocalBackupExport: (mediaSelection: LocalBackupMediaSelection) => void;
   startPlaintextExport: () => unknown;
   validateBackup: () => Promise<BackupValidationResultType>;
 
@@ -392,6 +395,7 @@ type PropsFunctionType = {
   onReactionNotificationSoundChange: CheckboxChangeHandlerType;
   onReadReceiptsChange: CheckboxChangeHandlerType;
   onRegistrationLockChange: CheckboxChangeHandlerType;
+  onAudioOnlyCallPipChange: CheckboxChangeHandlerType;
   onRelayCallsChange: CheckboxChangeHandlerType;
   onResetNotificationSettings: () => unknown;
   onSealedSenderIndicatorsChange: CheckboxChangeHandlerType;
@@ -508,7 +512,7 @@ export function Preferences({
   groupAdmissionSaving,
   disableLocalBackups,
   disableSignalPin,
-  doDeleteAllData,
+  prepareDeleteData,
   e164,
   editCustomColor,
   emojiSkinToneDefault,
@@ -544,6 +548,7 @@ export function Preferences({
   hasReactionNotificationSound,
   hasReadReceipts,
   hasRegistrationLock,
+  audioOnlyCallPip,
   hasRelayCalls,
   hasSealedSenderIndicators,
   hasSpellCheck,
@@ -556,6 +561,7 @@ export function Preferences({
   hasKeepMutedChatsArchived,
   i18n,
   messageTextFiltersRow,
+  messageAgeLimitSettings,
   initialSpellCheckSetting,
   isAutoDownloadUpdatesSupported,
   isAutoLaunchSupported,
@@ -615,6 +621,7 @@ export function Preferences({
   onReactionNotificationSoundChange,
   onReadReceiptsChange,
   onRegistrationLockChange,
+  onAudioOnlyCallPipChange,
   onRelayCallsChange,
   onResetNotificationSettings,
   onSealedSenderIndicatorsChange,
@@ -720,13 +727,30 @@ export function Preferences({
   keyTransparencySelfHealth,
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pendingDeletion, setPendingDeletion] = useState<
+    | { action: () => void; stage: 'linked' | 'primary' }
+    | { action: () => void; stage: 'verify-number'; e164: string }
+  >();
   const [customAppearanceColorOpen, setCustomAppearanceColorOpen] =
     useState(false);
   const customAppearanceColor = parseCustomAppearanceColor(appearancePalette);
   const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
     useState<SettingsLocation>();
-  const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
+  const openDeleteDataDialog = () => {
+    const action = prepareDeleteData();
+    if (!action) {
+      return;
+    }
+
+    if (weArePrimaryDevice && e164) {
+      setPendingDeletion({ action, stage: 'verify-number', e164 });
+    } else {
+      setPendingDeletion({
+        action,
+        stage: weArePrimaryDevice ? 'primary' : 'linked',
+      });
+    }
+  };
   const [confirmStoriesOff, setConfirmStoriesOff] = useState(false);
   const [confirmContentProtection, setConfirmContentProtection] =
     useState(false);
@@ -1121,7 +1145,7 @@ export function Preferences({
               action={
                 <AxoItem.Action
                   variant="subtle-destructive"
-                  onClick={() => setConfirmDelete(true)}
+                  onClick={openDeleteDataDialog}
                 >
                   {i18n('icu:clearDataButton')}
                 </AxoItem.Action>
@@ -1129,15 +1153,19 @@ export function Preferences({
             />
           )}
           <AxoConfirmDialog.Root
-            open={confirmDelete && !weArePrimaryDevice}
-            onOpenChange={setConfirmDelete}
+            open={pendingDeletion?.stage === 'linked' && !weArePrimaryDevice}
+            onOpenChange={open => {
+              if (!open) {
+                setPendingDeletion(undefined);
+              }
+            }}
             title={i18n('icu:deleteAllDataHeader')}
             description={i18n('icu:deleteAllDataBody')}
           >
             <AxoConfirmDialog.Cancel />
             <AxoConfirmDialog.Action
               variant="strong-destructive"
-              onClick={doDeleteAllData}
+              onClick={pendingDeletion?.action}
             >
               {i18n('icu:clearDataButton')}
             </AxoConfirmDialog.Action>
@@ -1149,13 +1177,7 @@ export function Preferences({
               action={
                 <AxoItem.Action
                   variant="subtle-destructive"
-                  onClick={() => {
-                    if (e164) {
-                      setSuperConfirmDelete(true);
-                    } else {
-                      setConfirmDelete(true);
-                    }
-                  }}
+                  onClick={openDeleteDataDialog}
                 >
                   {i18n('icu:deleteAccountButton')}
                 </AxoItem.Action>
@@ -1163,32 +1185,38 @@ export function Preferences({
             />
           )}
           {/* Delete account, first confirmation if user has a phone number */}
-          {e164 && (
+          {pendingDeletion?.stage === 'verify-number' && weArePrimaryDevice && (
             <DeleteAccountConfirmDialog
-              key={e164}
+              key={pendingDeletion.e164}
               i18n={i18n}
-              open={superConfirmDelete}
-              e164={e164}
+              open
+              e164={pendingDeletion.e164}
               onDelete={() => {
-                setSuperConfirmDelete(false);
-                setConfirmDelete(true);
+                setPendingDeletion({
+                  action: pendingDeletion.action,
+                  stage: 'primary',
+                });
               }}
               setClosed={() => {
-                setSuperConfirmDelete(false);
+                setPendingDeletion(undefined);
               }}
             />
           )}
           {/* Delete account, second confirmation */}
           <AxoConfirmDialog.Root
-            open={confirmDelete && weArePrimaryDevice}
-            onOpenChange={setConfirmDelete}
+            open={pendingDeletion?.stage === 'primary' && weArePrimaryDevice}
+            onOpenChange={open => {
+              if (!open) {
+                setPendingDeletion(undefined);
+              }
+            }}
             title={i18n('icu:deleteAccountDialogHeader')}
             description={i18n('icu:deleteAccountDialogBody')}
           >
             <AxoConfirmDialog.Cancel />
             <AxoConfirmDialog.Action
               variant="strong-destructive"
-              onClick={doDeleteAllData}
+              onClick={pendingDeletion?.action}
             >
               {i18n('icu:deleteAccountButton')}
             </AxoConfirmDialog.Action>
@@ -1616,6 +1644,14 @@ export function Preferences({
             label={i18n('icu:callRingtoneNotificationDescription')}
             checked={hasCallRingtoneNotification}
             onCheckedChange={onCallRingtoneNotificationChange}
+          />
+        </PreferencesList>
+        <PreferencesList label={i18n('icu:Preferences__calls--display')}>
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__calls--audio-pip')}
+            description={i18n('icu:Preferences__calls--audio-pip-description')}
+            checked={audioOnlyCallPip}
+            onCheckedChange={onAudioOnlyCallPipChange}
           />
         </PreferencesList>
         <PreferencesList label={i18n('icu:Preferences__devices')}>
@@ -2140,6 +2176,9 @@ export function Preferences({
   } else if (settingsLocation.page === SettingsPage.DataUsage) {
     const pageContents = (
       <AxoList.Group>
+        {messageAgeLimitSettings && (
+          <PreferencesList>{messageAgeLimitSettings}</PreferencesList>
+        )}
         <PreferencesList
           label={i18n('icu:Preferences__media-auto-download')}
           footerDescription={i18n(

@@ -77,6 +77,7 @@ export type PropsData = {
   >;
   receivedAt: number;
   sentAt: number;
+  verifiedSourceDevice?: number;
 
   i18n: LocalizerType;
   platform: string;
@@ -166,6 +167,7 @@ export function MessageDetail({
   startConversationWithSharedContact,
   theme,
   toggleSafetyNumberModal,
+  verifiedSourceDevice,
   viewStory,
 }: Props): JSX.Element {
   const messageContainerElementRef = useRef<HTMLDivElement>(null);
@@ -287,6 +289,13 @@ export function MessageDetail({
                       {formatDateTimeLong(i18n, receivedAt)}
                     </Time>
                   }
+                />
+              )}
+
+              {verifiedSourceDevice != null && (
+                <AxoTextItem.Root
+                  label={i18n('icu:MessageDetail__sending-device-id')}
+                  description={String(verifiedSourceDevice)}
                 />
               )}
 
