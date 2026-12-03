@@ -2741,6 +2741,26 @@
     "messageformat": "Call permissions on this device",
     "description": "Heading for call permissions that apply only to this desktop"
   },
+  "icu:IncomingCallPermission__title": {
+    "messageformat": "Incoming calls on this device",
+    "description": "Label of the per-contact or per-group incoming call permission selector"
+  },
+  "icu:IncomingCallPermission__group-description": {
+    "messageformat": "Controls new group rings and background checks for active group calls.",
+    "description": "Explains the scope of the group call permission selector"
+  },
+  "icu:IncomingCallPermission__inherit": {
+    "messageformat": "Use device default",
+    "description": "Option to use the device's global direct or group call setting"
+  },
+  "icu:IncomingCallPermission__allow": {
+    "messageformat": "Allow incoming calls",
+    "description": "Option to allow new incoming calls in this conversation"
+  },
+  "icu:IncomingCallPermission__block": {
+    "messageformat": "Block incoming calls",
+    "description": "Option to block new incoming calls in this conversation"
+  },
   "icu:Preferences__calls--disable-calling": {
     "messageformat": "Disable all calling on this device",
     "description": "Absolute switch for calling on this desktop"

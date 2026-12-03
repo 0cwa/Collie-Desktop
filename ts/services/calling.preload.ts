@@ -80,7 +80,7 @@ import {
   getGroupCallApprovalId,
   getGroupCallGuard,
   getGroupIdFromOpaqueCall,
-  isGroupCallRingRequest,
+  getGroupCallRingRequestId,
   isKnownCallLink,
   requireGroupCallAdmission,
 } from '../util/groupCallAdmission.preload.ts';
@@ -90,7 +90,10 @@ import {
 } from '../util/groupCallSfuScope.preload.ts';
 import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 import { isGroupAdmissionEnabled } from '../util/groupAdmission.preload.ts';
-import { isMe } from '../util/whatTypeOfConversation.dom.ts';
+import {
+  isDirectConversation,
+  isMe,
+} from '../util/whatTypeOfConversation.dom.ts';
 import { getAbsoluteTempPath } from '../util/migrations.preload.ts';
 import { isKnownProtoEnumMember } from '../util/isKnownProtoEnumMember.std.ts';
 import type {
@@ -156,7 +159,9 @@ import {
   DeviceCallingPermissionError,
   getDeviceCallingGuard,
   getDeviceCallingRevision,
+  getIncomingGroupCallGuard,
   getLocalCallPermissionGuard,
+  getLocalIncomingCallOverride,
   requireDeviceCalling,
 } from '../util/callPermissions.preload.ts';
 import { requestMicrophonePermissions } from '../util/requestMicrophonePermissions.dom.ts';
@@ -1578,7 +1583,8 @@ class CallingClass {
     conversationId: string
   ): Promise<PeekInfo | undefined> {
     const hasGroupAdmission = getGroupCallGuard(conversationId);
-    const canPeek = getLocalCallPermissionGuard('allowIncomingGroupCalls');
+    const conversation = window.ConversationController.get(conversationId);
+    const canPeek = getIncomingGroupCallGuard(conversation?.get('groupId'));
     const canUseGroupCall = () => hasGroupAdmission() && canPeek();
     if (!canUseGroupCall()) {
       return undefined;
@@ -1601,7 +1607,6 @@ class CallingClass {
       throw new Error('Missing SFU URL; not peeking group call');
     }
 
-    const conversation = window.ConversationController.get(conversationId);
     if (!conversation) {
       throw new Error('Missing conversation; not peeking group call');
     }
@@ -3772,17 +3777,29 @@ class CallingClass {
     // Opaque group signaling can carry an incomplete offer that RingRTC ignores.
     const { offer, opaque } = callingMessage;
     const isDirectOffer = offer && (!opaque || (offer.id && offer.opaque));
-    const canReceiveOffer = isDirectOffer
-      ? getLocalCallPermissionGuard('allowIncomingDirectCalls')
+    const remoteUserId = envelope.sourceServiceId;
+    const contact = isAciString(remoteUserId)
+      ? { kind: 'contact' as const, id: remoteUserId }
       : undefined;
-    const canReceiveGroupRing = getLocalCallPermissionGuard(
-      'allowIncomingGroupCalls'
-    );
-    const shouldIgnoreGroupRing = () =>
-      opaque?.data != null &&
-      !canReceiveGroupRing() &&
-      isGroupCallRingRequest(opaque.data);
-    if (canReceiveOffer?.() === false || shouldIgnoreGroupRing()) {
+    const isLocalAciDestination =
+      envelope.destinationServiceId === itemStorage.user.getAci();
+    const contactOverride = isDirectOffer
+      ? getLocalIncomingCallOverride(contact)
+      : 'inherit';
+    const canReceiveOffer = isDirectOffer
+      ? getLocalCallPermissionGuard(
+          'allowIncomingDirectCalls',
+          isLocalAciDestination || contactOverride === 'block'
+            ? contact
+            : undefined
+        )
+      : undefined;
+    const groupId =
+      opaque?.data == null ? undefined : getGroupCallRingRequestId(opaque.data);
+    const canReceiveGroupRing = groupId
+      ? getIncomingGroupCallGuard(groupId)
+      : undefined;
+    if (canReceiveOffer?.() === false || canReceiveGroupRing?.() === false) {
       return;
     }
 
@@ -3793,7 +3810,6 @@ class CallingClass {
       return;
     }
 
-    const remoteUserId = envelope.sourceServiceId;
     const remoteDeviceId = this.#parseDeviceId(envelope.sourceDevice);
     if (!remoteUserId || !remoteDeviceId || !this.#localDeviceId) {
       log.error(`${logId}: Missing identifier, ignoring call message.`);
@@ -3805,7 +3821,7 @@ class CallingClass {
     if (
       !canUseCalling() ||
       canReceiveOffer?.() === false ||
-      shouldIgnoreGroupRing()
+      canReceiveGroupRing?.() === false
     ) {
       return;
     }
@@ -3843,10 +3859,42 @@ class CallingClass {
       return;
     }
 
+    const isContactGrant = Boolean(
+      isDirectOffer && isLocalAciDestination && contactOverride === 'allow'
+    );
     if (
-      callingMessage.offer &&
-      !conversation.getAccepted({ ignoreEmptyConvo: true })
+      isContactGrant &&
+      (conversation.getServiceId() !== contact?.id ||
+        !isDirectConversation(conversation.attributes) ||
+        isMe(conversation.attributes) ||
+        conversation.isBlocked() ||
+        !Number.isInteger(remoteDeviceId) ||
+        remoteDeviceId <= 0 ||
+        (callingMessage.destinationDeviceId != null &&
+          callingMessage.destinationDeviceId !== this.#localDeviceId))
     ) {
+      return;
+    }
+    const isUnacceptedOffer =
+      offer != null &&
+      !conversation.getAccepted({
+        ignoreEmptyConvo: true,
+      });
+
+    if (isContactGrant) {
+      // This call-only grant leaves Message Requests and profile sharing alone.
+      const verified = await conversation.safeGetVerified();
+      if (
+        verified === signalProtocolStore.VerifiedStatus.UNVERIFIED ||
+        !canUseCalling() ||
+        canReceiveOffer?.() === false ||
+        canReceiveGroupRing?.() === false ||
+        conversation.isBlocked() ||
+        conversation.getServiceId() !== contact?.id
+      ) {
+        return;
+      }
+    } else if (isUnacceptedOffer && offer) {
       if (isPniString(envelope.destinationServiceId)) {
         log.info(
           `${logId}: Conversation was not approved by user; ` +
@@ -3860,7 +3908,7 @@ class CallingClass {
           'rejecting call message.'
       );
 
-      const { id: callId } = callingMessage.offer;
+      const { id: callId } = offer;
       assertDev(callId != null, 'Call ID missing from offer');
 
       const hangup = new HangupMessage(
@@ -3875,8 +3923,7 @@ class CallingClass {
       await this.handleOutgoingSignaling(remoteUserId, message);
 
       const wasVideoCall =
-        callingMessage.offer.type ===
-        Proto.CallMessage.Offer.Type.OFFER_VIDEO_CALL;
+        offer.type === Proto.CallMessage.Offer.Type.OFFER_VIDEO_CALL;
 
       const peerId = getPeerIdFromConversation(conversation.attributes);
       const eventTimestamp = envelope.timestamp;
@@ -4114,14 +4161,11 @@ class CallingClass {
     update: RingUpdate
   ): Promise<void> {
     log.info(`handleGroupCallRingUpdate(): got ring update ${update}`);
-    const canReceiveRing = getLocalCallPermissionGuard(
-      'allowIncomingGroupCalls'
-    );
+    const groupId = Bytes.toBase64(groupIdBytes);
+    const canReceiveRing = getIncomingGroupCallGuard(groupId);
     if (update === RingUpdate.Requested && !canReceiveRing()) {
       return;
     }
-
-    const groupId = Bytes.toBase64(groupIdBytes);
 
     const ringerUuid = bytesToUuid(ringerBytes);
     if (!ringerUuid) {
@@ -4345,8 +4389,12 @@ class CallingClass {
 
   // Returning false tells RingRTC to ignore the incoming call.
   async #handleIncomingCall(call: Call): Promise<boolean> {
+    const contact = isAciString(call.remoteUserId)
+      ? { kind: 'contact' as const, id: call.remoteUserId }
+      : undefined;
     const canReceiveOffer = getLocalCallPermissionGuard(
-      'allowIncomingDirectCalls'
+      'allowIncomingDirectCalls',
+      contact
     );
     if (
       !canReceiveOffer() ||

@@ -14,9 +14,15 @@ import { DataReader, DataWriter } from '../sql/Client.preload.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { getChatPrivacyOverride } from '../util/chatPrivacyPolicy.std.ts';
 import {
+  getIncomingCallOverride,
+  getIncomingCallPermissionKey,
   isDeviceCallingAllowed,
+  type ConversationCallPermissions,
+  type IncomingCallPermissionTarget,
+  type IncomingConversationCallPermission,
   type LocalCallPermissionKey,
 } from '../util/callPermissions.std.ts';
+import type { AciString } from '../types/ServiceId.std.ts';
 import type { GroupAdmissionDocument } from '../util/groupAdmission.std.ts';
 
 const log = createLogger('Storage');
@@ -181,6 +187,51 @@ export class Storage implements StorageInterface {
       return true;
     });
     return changed ?? false;
+  }
+
+  public async setIncomingCallOverride(
+    ownerAci: AciString,
+    target: IncomingCallPermissionTarget,
+    permission: IncomingConversationCallPermission
+  ): Promise<void> {
+    await this.#callPermissionWrites.add(async () => {
+      if (this.user.getAci() !== ownerAci) {
+        return;
+      }
+
+      const current = this.get('conversationCallPermissions');
+      if (getIncomingCallOverride(current, ownerAci, target) === permission) {
+        return;
+      }
+
+      const overrides =
+        current?.ownerAci === ownerAci ? { ...current.overrides } : {};
+      const key = getIncomingCallPermissionKey(target);
+      if (permission === 'inherit') {
+        delete overrides[key];
+      } else {
+        overrides[key] = permission;
+      }
+      const value: ConversationCallPermissions = { ownerAci, overrides };
+      await DataWriter.createOrUpdateItem({
+        id: 'conversationCallPermissions',
+        value,
+      });
+      if (this.user.getAci() !== ownerAci) {
+        return;
+      }
+
+      this.#items.conversationCallPermissions = value;
+      const mode =
+        target.kind === 'contact'
+          ? 'allowIncomingDirectCalls'
+          : 'allowIncomingGroupCalls';
+      this.#callPermissionGenerations[mode] += 1;
+      window.reduxActions?.items.putItemExternal(
+        'conversationCallPermissions',
+        value
+      );
+    });
   }
 
   public async removeGroupAdmission(): Promise<void> {
