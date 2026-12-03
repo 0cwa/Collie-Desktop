@@ -16,11 +16,14 @@ import { CallMode } from '../../types/CallDisposition.std.ts';
 import { PanelType } from '../../types/Panels.std.ts';
 import { StoryViewModeType } from '../../types/Stories.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
-import { getAddedByForGroup } from '../../util/getAddedByForGroup.preload.ts';
+import { getAddedByForGroup } from '../../util/getAddedByForGroup.dom.ts';
 import { getGroupMemberships } from '../../util/getGroupMemberships.std.ts';
 import { isConversationSMSOnly } from '../../util/isConversationSMSOnly.std.ts';
 import { isGroupOrAdhocCallState } from '../../util/isGroupOrAdhocCall.std.ts';
-import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
+import {
+  isSignalConversation,
+  isReservedConversation,
+} from '../../util/isReservedConversation.dom.ts';
 import { missingCaseError } from '../../util/missingCaseError.std.ts';
 import { getConversationCallMode } from '../../util/getConversationCallMode.std.ts';
 import { useCallingActions } from '../ducks/calling.preload.ts';
@@ -54,8 +57,8 @@ import { SmartMiniPlayer } from './MiniPlayer.preload.tsx';
 import { SmartPinnedMessagesBar } from './PinnedMessagesBar.preload.tsx';
 import { getContactSpoofingWarningSelector } from '../selectors/timeline.preload.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
-import { DataReader } from '../../sql/Client.preload.ts';
-import { useLocalTranslationConsent } from '../../services/localTranslation.sandbox.ts';
+import { DataReader } from '../../sql/Client.dom.ts';
+import { useLocalTranslationConsent } from '../../services/localTranslation.dom.ts';
 
 function renderCollidingAvatars(
   props: SmartCollidingAvatarsProps
@@ -329,6 +332,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       i18n={i18n}
       isMissingMandatoryProfileSharing={isMissingMandatoryProfileSharing}
       isSelectMode={isSelectMode}
+      isReservedConversation={isReservedConversation(conversation)}
       isSignalConversation={isSignalConversation(conversation)}
       isSmsOnlyOrUnregistered={
         isDirectConversation(conversation) &&

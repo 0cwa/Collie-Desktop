@@ -14,18 +14,19 @@ import {
 } from '@signalapp/ringrtc';
 import { assert } from 'chai';
 import * as sinon from 'sinon';
+import { toBase64 } from '../../Bytes.std.ts';
 
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
-import { DataWriter } from '../../sql/Client.preload.ts';
+import { DataWriter } from '../../sql/Client.dom.ts';
 import { conversationJobQueue } from '../../jobs/conversationJobQueue.preload.ts';
 import {
   generateAci,
   generatePni,
 } from '../../test-helpers/serviceIdUtils.std.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import type { ProcessedEnvelope } from '../../textsecure/Types.d.ts';
 import type { IdentityKeyType } from '../../sql/Interface.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
@@ -33,7 +34,7 @@ import {
   canRunCallWork,
   DeviceCallingPermissionError,
   getDeviceCallingRevision,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 
 describe('Device-local incoming direct calls', () => {
   const permission = 'allowIncomingDirectCalls';
@@ -178,7 +179,7 @@ describe('Device-local incoming direct calls', () => {
     const otherBytes = new Uint8Array(32).fill(2);
     const group = {
       kind: 'group' as const,
-      id: Buffer.from(groupBytes).toString('base64'),
+      id: toBase64(groupBytes),
     };
     const makeGroupRing = (bytes: Uint8Array<ArrayBuffer>) => ({
       ...emptyCall,

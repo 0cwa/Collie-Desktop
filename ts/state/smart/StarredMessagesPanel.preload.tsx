@@ -4,7 +4,7 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
-import { DataReader } from '../../sql/Client.preload.ts';
+import { DataReader } from '../../sql/Client.dom.ts';
 import type { StarredMessagePreloadData } from '../../sql/server/starredMessages.std.ts';
 import { TargetedMessageSource } from '../ducks/conversationsEnums.std.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';

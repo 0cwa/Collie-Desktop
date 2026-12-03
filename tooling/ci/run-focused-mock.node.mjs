@@ -121,6 +121,8 @@ try {
     const env = {
       ...process.env,
       NODE_ENV: 'production',
+      // The local mock server requires libsignal's test native bindings.
+      LIBSIGNAL_TESTING: '1',
       HOME: scratch,
       TMPDIR: scratch,
       XDG_CONFIG_HOME: config,

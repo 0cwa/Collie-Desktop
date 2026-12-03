@@ -1,6 +1,6 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
-import assert from 'node:assert/strict';
+import { assert } from 'chai';
 
 import {
   getEmptyState,
@@ -17,12 +17,12 @@ describe('search date filters', () => {
       const start = getLocalDateFilterTimestamp('2026-03-08', false);
       const end = getLocalDateFilterTimestamp('2026-03-08', true);
       assert.ok(start != null && end != null);
-      assert.equal(end - start, 23 * 60 * 60 * 1000);
+      assert.strictEqual(end - start, 23 * 60 * 60 * 1000);
 
       const fallStart = getLocalDateFilterTimestamp('2026-11-01', false);
       const fallEnd = getLocalDateFilterTimestamp('2026-11-01', true);
       assert.ok(fallStart != null && fallEnd != null);
-      assert.equal(fallEnd - fallStart, 25 * 60 * 60 * 1000);
+      assert.strictEqual(fallEnd - fallStart, 25 * 60 * 60 * 1000);
     } finally {
       if (previousTimezone == null) {
         delete process.env.TZ;

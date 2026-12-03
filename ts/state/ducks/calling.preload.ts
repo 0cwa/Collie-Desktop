@@ -3,7 +3,6 @@
 
 import type { RefObject } from 'react';
 import lodash from 'lodash';
-import { ipcRenderer } from 'electron';
 import type { ReadonlyDeep } from 'type-fest';
 import {
   CallLinkRootKey,
@@ -27,7 +26,7 @@ import {
   allowsDeviceCalling,
   getDeviceCallingGuard,
   getIncomingGroupCallGuard,
-} from '../../util/callPermissions.preload.ts';
+} from '../../util/callPermissions.dom.ts';
 import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { truncateAudioLevel } from '../../calling/truncateAudioLevel.std.ts';
 import type { StateType as RootStateType } from '../reducer.preload.ts';
@@ -62,7 +61,7 @@ import {
   getDefaultAudioPreference,
 } from '../../types/Calling.std.ts';
 import { CallMode } from '../../types/CallDisposition.std.ts';
-import { callingTones } from '../../util/callingTones.preload.ts';
+import { callingTones } from '../../util/callingTones.dom.ts';
 import { requestCameraPermissions } from '../../util/callingPermissions.dom.ts';
 import {
   CALL_LINK_DEFAULT_STATE,
@@ -82,7 +81,7 @@ import { updateLastMessage } from './conversations.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import { getConversationCallMode } from '../../util/getConversationCallMode.std.ts';
-import { waitForOnline } from '../../util/waitForOnline.dom.ts';
+import { waitForOnline } from '../../util/waitForOnline.std.ts';
 import * as mapUtil from '../../util/mapUtil.std.ts';
 import { isCallSafe } from '../../util/isCallSafe.dom.ts';
 import { isDirectConversation } from '../../util/whatTypeOfConversation.dom.ts';
@@ -117,11 +116,12 @@ import {
 import { CallQualitySurvey } from '../../types/CallQualitySurvey.std.ts';
 import { isCallFailure } from '../../util/callQualitySurvey.std.ts';
 import { ButtonVariant } from '../../components/Button.dom.tsx';
-import { getConversationIdForLogging } from '../../util/idForLogging.preload.ts';
-import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
+import { getConversationIdForLogging } from '../../util/idForLogging.dom.ts';
+import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
 import { isAciString } from '../../util/isAciString.std.ts';
 import type { CallHistoryAdd } from './callHistory.preload.ts';
 import { addCallHistory, reloadCallHistory } from './callHistory.preload.ts';
+import { getIsRecording } from './audioRecorder.preload.ts';
 import { saveDraftRecordingIfNeeded } from './composer.preload.ts';
 import type { StartCallData } from '../../components/ConfirmLeaveCallModal.dom.tsx';
 import {
@@ -133,22 +133,23 @@ import { runStorageServiceUploadJob } from '../../services/storage.preload.ts';
 import { callLinkRefreshJobQueue } from '../../jobs/callLinkRefreshJobQueue.preload.ts';
 import {
   isOnline,
+  onOnline,
   submitCallQualitySurvey as submitCallQualitySurveyToServer,
   type CallQualitySurveyType,
 } from '../../textsecure/WebAPI.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
 import type { SizeCallbackType } from '../../calling/VideoSupport.preload.ts';
 import { noopAction, type NoopActionType } from './noop.std.ts';
 import { Emoji } from '../../axo/emoji.std.ts';
 import type { ErrorModalDataProps } from '../../components/ErrorModal.dom.tsx';
-import { callLinkCleanupService } from '../../services/expiring/callLinkCleanupService.preload.ts';
+import { callLinkCleanupService } from '../../services/expiring/callLinkCleanupService.dom.ts';
 import type {
   AsyncStateThunk,
   StateDispatch,
   SyncStateThunk,
 } from '../types.std.ts';
-import OS from '../../util/os/osMain.node.ts';
+import OS from '../../util/os/osPreload.dom.ts';
 
 const { omit } = lodash;
 
@@ -212,6 +213,7 @@ export type GroupCallStateType = {
   localDemuxId: number | undefined;
   joinState: GroupCallJoinState;
   peekInfo?: GroupCallPeekInfoType;
+  callIdAwaitingPeek?: string;
   raisedHands?: Array<number>;
   remoteParticipants: Array<GroupCallParticipantInfoType>;
   remoteAudioLevels?: Map<number, number>;
@@ -386,6 +388,7 @@ type SendGroupCallReactionLocalCopyType = ReadonlyDeep<{
 export type PeekNotConnectedGroupCallType = ReadonlyDeep<{
   callMode: CallMode.Group | CallMode.Adhoc;
   conversationId: string;
+  callIdAwaitingPeek?: string;
 }>;
 
 export type StartCallType = ReadonlyDeep<{
@@ -536,12 +539,14 @@ const peekQueueByConversation = new Map<string, LatestQueue>();
 const doGroupCallPeek = ({
   conversationId,
   callMode,
+  callIdAwaitingPeek,
   dispatch,
   getState,
 }: {
   conversationId: string;
   callMode: CallMode.Group | CallMode.Adhoc;
-  dispatch: StateDispatch<PeekGroupCallFulfilledActionType>;
+  callIdAwaitingPeek?: string;
+  dispatch: StateDispatch<GroupCallPeekActionType>;
   getState: () => RootStateType;
 }) => {
   let logId: string;
@@ -578,8 +583,22 @@ const doGroupCallPeek = ({
     queue = new LatestQueue();
     queue.onceEmpty(() => {
       peekQueueByConversation.delete(conversationId);
+      if (callMode === CallMode.Group) {
+        dispatch({
+          type: GROUP_CALL_PEEKS_SETTLED,
+          payload: { conversationId },
+        });
+        drop(dispatch(updateLastMessage(conversationId)));
+      }
     });
     peekQueueByConversation.set(conversationId, queue);
+  }
+
+  if (callMode === CallMode.Group && callIdAwaitingPeek != null) {
+    dispatch({
+      type: GROUP_CALL_DISCOVERED,
+      payload: { conversationId, callId: callIdAwaitingPeek },
+    });
   }
 
   queue.add(async () => {
@@ -607,7 +626,10 @@ const doGroupCallPeek = ({
     // If we peek right after receiving the message, we may get outdated information.
     //   This is most noticeable when someone leaves. We add a delay and then make sure
     //   to only be peeking once.
-    await Promise.all([sleep(1000), waitForOnline({ server: { isOnline } })]);
+    await Promise.all([
+      sleep(1000),
+      waitForOnline({ server: { isOnline, onOnline } }),
+    ]);
     if (!canPeekGroupCall()) {
       return;
     }
@@ -633,6 +655,15 @@ const doGroupCallPeek = ({
 
     log.info(`doGroupCallPeek/${logId}: Found ${peekInfo.deviceCount} devices`);
 
+    dispatch({
+      type: GROUP_CALL_PEEK_FULFILLED,
+      payload: {
+        callMode,
+        conversationId,
+        peekInfo: calling.formatGroupCallPeekInfoForRedux(peekInfo),
+      },
+    });
+
     const joinState = isGroupOrAdhocCallState(existingCall)
       ? existingCall.joinState
       : null;
@@ -650,12 +681,6 @@ const doGroupCallPeek = ({
           Errors.toLogFormat(error)
         );
       }
-
-      if (!canPeekGroupCall()) {
-        return;
-      }
-
-      void dispatch(updateLastMessage(conversationId));
     } else if (callMode === CallMode.Adhoc) {
       await calling.updateCallHistoryForAdhocCall(
         conversationId,
@@ -663,21 +688,6 @@ const doGroupCallPeek = ({
         peekInfo
       );
     }
-
-    if (!canPeekGroupCall()) {
-      return;
-    }
-
-    const formattedPeekInfo = calling.formatGroupCallPeekInfoForRedux(peekInfo);
-
-    dispatch({
-      type: PEEK_GROUP_CALL_FULFILLED,
-      payload: {
-        callMode,
-        conversationId,
-        peekInfo: formattedPeekInfo,
-      },
-    });
   });
 };
 
@@ -704,7 +714,10 @@ const DECLINE_DIRECT_CALL = 'calling/DECLINE_DIRECT_CALL';
 const GROUP_CALL_AUDIO_LEVELS_CHANGE = 'calling/GROUP_CALL_AUDIO_LEVELS_CHANGE';
 const DIRECT_CALL_AUDIO_LEVELS_CHANGE =
   'calling/DIRECT_CALL_AUDIO_LEVELS_CHANGE';
+const GROUP_CALL_DISCOVERED = 'calling/GROUP_CALL_DISCOVERED';
 const GROUP_CALL_ENDED = 'calling/GROUP_CALL_ENDED';
+const GROUP_CALL_PEEK_FULFILLED = 'calling/GROUP_CALL_PEEK_FULFILLED';
+const GROUP_CALL_PEEKS_SETTLED = 'calling/GROUP_CALL_PEEKS_SETTLED';
 const GROUP_CALL_RAISED_HANDS_CHANGE = 'calling/GROUP_CALL_RAISED_HANDS_CHANGE';
 const GROUP_CALL_STATE_CHANGE = 'calling/GROUP_CALL_STATE_CHANGE';
 const GROUP_CALL_REACTIONS_RECEIVED = 'calling/GROUP_CALL_REACTIONS_RECEIVED';
@@ -714,7 +727,6 @@ const HANDLE_CALL_LINK_DELETE = 'calling/HANDLE_CALL_LINK_DELETE';
 const HANG_UP = 'calling/HANG_UP';
 const INCOMING_DIRECT_CALL = 'calling/INCOMING_DIRECT_CALL';
 const INCOMING_GROUP_CALL = 'calling/INCOMING_GROUP_CALL';
-const PEEK_GROUP_CALL_FULFILLED = 'calling/PEEK_GROUP_CALL_FULFILLED';
 const RAISE_HAND_GROUP_CALL = 'calling/RAISE_HAND_GROUP_CALL';
 const REFRESH_IO_DEVICES = 'calling/REFRESH_IO_DEVICES';
 const REMOTE_AUDIO_CHANGE = 'calling/REMOTE_AUDIO_CHANGE';
@@ -925,14 +937,35 @@ export type SendGroupCallReactionActionType = ReadonlyDeep<{
   payload: SendGroupCallReactionLocalCopyType;
 }>;
 
-export type PeekGroupCallFulfilledActionType = ReadonlyDeep<{
-  type: 'calling/PEEK_GROUP_CALL_FULFILLED';
+export type GroupCallPeekFulfilledActionType = ReadonlyDeep<{
+  type: 'calling/GROUP_CALL_PEEK_FULFILLED';
   payload: {
     callMode: CallMode;
     conversationId: string;
     peekInfo: GroupCallPeekInfoType;
   };
 }>;
+
+type GroupCallDiscoveredActionType = ReadonlyDeep<{
+  type: 'calling/GROUP_CALL_DISCOVERED';
+  payload: {
+    conversationId: string;
+    callId: string;
+  };
+}>;
+
+type GroupCallPeeksSettledActionType = ReadonlyDeep<{
+  type: 'calling/GROUP_CALL_PEEKS_SETTLED';
+  payload: {
+    conversationId: string;
+  };
+}>;
+
+type GroupCallPeekActionType = ReadonlyDeep<
+  | GroupCallDiscoveredActionType
+  | GroupCallPeekFulfilledActionType
+  | GroupCallPeeksSettledActionType
+>;
 
 export type PendingUserActionPayloadType = ReadonlyDeep<{
   serviceId: ServiceIdString | undefined;
@@ -1098,7 +1131,10 @@ export type CallingActionType =
   | ConversationRemovedActionType
   | DeclineCallActionType
   | GroupCallAudioLevelsChangeActionType
+  | GroupCallDiscoveredActionType
   | GroupCallEndedActionType
+  | GroupCallPeekFulfilledActionType
+  | GroupCallPeeksSettledActionType
   | GroupCallRaisedHandsChangeActionType
   | GroupCallStateChangeActionType
   | GroupCallReactionsReceivedActionType
@@ -1109,7 +1145,6 @@ export type CallingActionType =
   | StopDeviceCallsActionType
   | IncomingDirectCallActionType
   | IncomingGroupCallActionType
-  | PeekGroupCallFulfilledActionType
   | RefreshIODevicesActionType
   | RemoteAudioChangeActionType
   | RemoteSharingScreenChangeActionType
@@ -1892,7 +1927,7 @@ function joinedAdhocCall(roomId: string): AsyncStateThunk {
 
 function maybePeekGroupCall(
   conversationId: string
-): SyncStateThunk<PeekGroupCallFulfilledActionType> {
+): SyncStateThunk<GroupCallPeekActionType> {
   return (dispatch, getState) => {
     const call = getOwn(getState().calling.callsByConversation, conversationId);
 
@@ -1929,12 +1964,13 @@ function maybePeekGroupCall(
 
 function peekNotConnectedGroupCall(
   payload: PeekNotConnectedGroupCallType
-): SyncStateThunk<PeekGroupCallFulfilledActionType> {
+): SyncStateThunk<GroupCallPeekActionType> {
   return (dispatch, getState) => {
-    const { callMode, conversationId } = payload;
+    const { callMode, conversationId, callIdAwaitingPeek } = payload;
     doGroupCallPeek({
       conversationId,
       callMode,
+      callIdAwaitingPeek,
       dispatch,
       getState,
     });
@@ -1991,7 +2027,7 @@ function selectPresentingSource(id: string): SelectPresentingSourceActionType {
 
 function setIsCallActive(isCallActive: boolean): SyncStateThunk {
   return () => {
-    window.SignalContext.setIsCallActive(isCallActive);
+    window.IPC.setIsCallActive(isCallActive);
   };
 }
 
@@ -2025,6 +2061,8 @@ function setLocalAudio(
   };
 }
 
+let setLocalVideoAbortController: AbortController | null = null;
+
 function setLocalVideo(
   payload: Parameters<SetLocalVideoType>[0]
 ): AsyncStateThunk<SetLocalVideoFulfilledActionType> {
@@ -2035,15 +2073,20 @@ function setLocalVideo(
       return;
     }
 
+    setLocalVideoAbortController?.abort();
+    const abortController = new AbortController();
+    setLocalVideoAbortController = abortController;
+
     let enabled = payload.enabled;
-    if (await requestCameraPermissions()) {
+    if (await requestCameraPermissions({ forCalling: true })) {
       if (
         isGroupOrAdhocCallState(activeCall) ||
         (activeCall.callMode === CallMode.Direct && activeCall.callState)
       ) {
         await calling.setOutgoingVideo(
           activeCall.conversationId,
-          payload.enabled
+          payload.enabled,
+          abortController.signal
         );
       } else if (payload.enabled) {
         await calling.enableLocalCamera(activeCall.callMode);
@@ -2053,6 +2096,11 @@ function setLocalVideo(
     } else {
       enabled = false;
     }
+
+    if (abortController.signal.aborted) {
+      return;
+    }
+    setLocalVideoAbortController = null;
 
     dispatch({
       type: SET_LOCAL_VIDEO_FULFILLED,
@@ -2507,15 +2555,33 @@ const _startCallLinkLobby = async ({
     });
 
     let callLinkState: CallLinkStateType | null = null;
-    callLinkState = await calling.readCallLink(callLinkRootKey);
-
-    if (callLinkState == null) {
+    try {
+      callLinkState = await calling.readCallLink(callLinkRootKey);
+    } catch (error) {
+      log.error(
+        `${logId}: Failed to read call link`,
+        Errors.toLogFormat(error)
+      );
       const i18n = getIntl(getState());
       dispatch({
         type: SHOW_ERROR_MODAL,
         payload: {
           title: i18n('icu:calling__cant-join'),
           description: i18n('icu:calling__call-link-connection-issues'),
+          buttonVariant: ButtonVariant.Primary,
+        },
+      });
+      return;
+    }
+
+    // readCallLink returns null only when the server responds 404
+    if (callLinkState == null) {
+      const i18n = getIntl(getState());
+      dispatch({
+        type: SHOW_ERROR_MODAL,
+        payload: {
+          title: i18n('icu:calling__cant-join'),
+          description: i18n('icu:calling__call-link-no-longer-valid'),
           buttonVariant: ButtonVariant.Primary,
         },
       });
@@ -2662,6 +2728,12 @@ function startCallingLobby({
     );
 
     const logId = `startCallingLobby(${getConversationIdForLogging(conversation)})`;
+
+    if (getIsRecording(state.audioRecorder)) {
+      log.warn(`${logId}: ignoring, voice note recording in progress`);
+      return;
+    }
+
     const { activeCallState } = state.calling;
 
     if (activeCallState && activeCallState.conversationId === conversationId) {
@@ -2950,13 +3022,7 @@ function submitCallQualitySurvey(
       let debugLogUrl: string | undefined;
 
       if (shareDebugLog) {
-        const logData = await ipcRenderer.invoke('fetch-log');
-        const logs: string = await ipcRenderer.invoke(
-          'DebugLogs.getLogs',
-          logData,
-          window.navigator.userAgent
-        );
-        debugLogUrl = await ipcRenderer.invoke('DebugLogs.upload', logs);
+        debugLogUrl = await window.IPC.shareDebugLog();
       }
 
       const { qualityStats } = callSummary;
@@ -3145,6 +3211,20 @@ export function getEmptyState(): CallingStateType {
       failedAttempts: 0,
       state: { status: 'idle' },
     },
+  };
+}
+
+function getNotConnectedGroupCall(
+  conversationId: string,
+  callMode: CallMode.Group | CallMode.Adhoc
+): GroupCallStateType {
+  return {
+    callMode,
+    conversationId,
+    connectionState: GroupCallConnectionState.NotConnected,
+    joinState: GroupCallJoinState.NotJoined,
+    localDemuxId: undefined,
+    remoteParticipants: [],
   };
 }
 
@@ -3355,6 +3435,7 @@ export function reducer(
               deviceCount: remoteParticipants.length,
             },
           remoteParticipants,
+          callIdAwaitingPeek: existingCall?.callIdAwaitingPeek,
           ...ringState,
         };
 
@@ -3602,18 +3683,7 @@ export function reducer(
       };
     } else {
       groupCall = {
-        callMode: CallMode.Group,
-        conversationId,
-        connectionState: GroupCallConnectionState.NotConnected,
-        joinState: GroupCallJoinState.NotJoined,
-        localDemuxId: undefined,
-        peekInfo: {
-          acis: [],
-          pendingAcis: [],
-          maxDevices: Infinity,
-          deviceCount: 0,
-        },
-        remoteParticipants: [],
+        ...getNotConnectedGroupCall(conversationId, CallMode.Group),
         ringId,
         ringerAci,
       };
@@ -3954,6 +4024,7 @@ export function reducer(
       peekInfo: newPeekInfo,
       remoteParticipants,
       raisedHands: existingCall?.raisedHands ?? [],
+      callIdAwaitingPeek: existingCall?.callIdAwaitingPeek,
       ...newRingState,
     };
 
@@ -3982,30 +4053,52 @@ export function reducer(
     };
   }
 
-  if (action.type === PEEK_GROUP_CALL_FULFILLED) {
+  if (action.type === GROUP_CALL_DISCOVERED) {
+    const { conversationId, callId } = action.payload;
+    const existingCall = getGroupCall(conversationId, state, CallMode.Group);
+    if (existingCall?.callIdAwaitingPeek === callId) {
+      return state;
+    }
+
+    return {
+      ...state,
+      callsByConversation: {
+        ...callsByConversation,
+        [conversationId]: existingCall
+          ? { ...existingCall, callIdAwaitingPeek: callId }
+          : {
+              ...getNotConnectedGroupCall(conversationId, CallMode.Group),
+              callIdAwaitingPeek: callId,
+            },
+      },
+    };
+  }
+
+  if (action.type === GROUP_CALL_PEEKS_SETTLED) {
+    const { conversationId } = action.payload;
+    const existingCall = getGroupCall(conversationId, state, CallMode.Group);
+    if (existingCall?.callIdAwaitingPeek == null) {
+      return state;
+    }
+
+    return {
+      ...state,
+      callsByConversation: {
+        ...callsByConversation,
+        [conversationId]: { ...existingCall, callIdAwaitingPeek: undefined },
+      },
+    };
+  }
+
+  if (action.type === GROUP_CALL_PEEK_FULFILLED) {
     const { callMode, conversationId, peekInfo } = action.payload;
     if (!isGroupOrAdhocCallMode(callMode)) {
       return state;
     }
 
-    const existingCall: GroupCallStateType = getGroupCall(
-      conversationId,
-      state,
-      callMode
-    ) || {
-      callMode,
-      conversationId,
-      connectionState: GroupCallConnectionState.NotConnected,
-      joinState: GroupCallJoinState.NotJoined,
-      localDemuxId: undefined,
-      peekInfo: {
-        acis: [],
-        pendingAcis: [],
-        maxDevices: Infinity,
-        deviceCount: 0,
-      },
-      remoteParticipants: [],
-    };
+    const existingCall: GroupCallStateType =
+      getGroupCall(conversationId, state, callMode) ||
+      getNotConnectedGroupCall(conversationId, callMode);
 
     // This action should only update non-connected group calls. It's not necessarily a
     //   mistake if this action is dispatched "over" a connected call. Here's a valid

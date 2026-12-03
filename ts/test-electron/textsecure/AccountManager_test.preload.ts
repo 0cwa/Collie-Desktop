@@ -16,7 +16,7 @@ import type {
 import { ServiceIdKind } from '../../types/ServiceId.std.ts';
 import { DAY, MINUTE } from '../../util/durations/index.std.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { prepareClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import { PhoneNumberDiscoverability } from '../../util/phoneNumberDiscoverability.std.ts';

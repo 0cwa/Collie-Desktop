@@ -19,7 +19,7 @@ pnpm versions. `pnpm run` lists the available scripts.
   [settings channel](ts/main/settingsChannel.main.ts). Startup preferences
   such as saving debug logs read [user config](app/user_config.main.ts).
 - For database behavior, follow the caller through the
-  [SQL client](ts/sql/Client.preload.ts) to the
+  [SQL client](ts/sql/Client.dom.ts) to the
   [SQL server](ts/sql/Server.node.ts). The
   [migration registry](ts/sql/migrations/index.node.ts) shows the current order.
   Find upgrade and query fixtures in [SQL tests](ts/test-node/sql).

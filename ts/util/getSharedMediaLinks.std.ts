@@ -38,7 +38,7 @@ export function getSharedMediaLinks(
 
   function add(preview: LinkPreviewType, isTextOnly?: true): void {
     const { url } = preview;
-    if (!isValidLink(url) || isLinkSneaky(url) !== false) {
+    if (!isValidLink(url) || isLinkSneaky(url)) {
       return;
     }
 

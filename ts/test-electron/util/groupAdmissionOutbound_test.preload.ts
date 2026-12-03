@@ -2,10 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Readable } from 'node:stream';
-import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:https';
-import tls from 'node:tls';
 import {
   AuthenticatedChatConnection,
   UnauthenticatedChatConnection,
@@ -33,7 +29,7 @@ import {
 } from '../../textsecure/SendMessage.preload.ts';
 import { getLibsignalNet } from '../../textsecure/preconnect.preload.ts';
 import { SocketManager } from '../../textsecure/SocketManager.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import {
   createFetchForAttachmentUpload,
   getAttachmentUploadForm,
@@ -43,7 +39,6 @@ import {
   sendUnsealedMessage,
 } from '../../textsecure/WebAPI.preload.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
-import { drop } from '../../util/drop.std.ts';
 import { getChatTypingSendToken } from '../../util/chatTypingIndicators.preload.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import {
@@ -52,6 +47,7 @@ import {
 } from '../../util/groupSendAdmission.preload.ts';
 import { generateMessageId } from '../../util/generateMessageId.node.ts';
 import { writeNewAttachmentData } from '../../util/migrations.preload.ts';
+import { startAttachmentUploadCdn } from './groupAdmissionUploadFixture.node.ts';
 
 describe('Group V2 admission outbound', () => {
   const ownerAci = generateAci();
@@ -497,51 +493,11 @@ describe('Group V2 admission outbound', () => {
 
   it('ends a queued send when a hold starts before a TUS resume PATCH', async () => {
     await admit('first-grant');
-    const [ca, cert, key] = await Promise.all([
-      readFile('packages/mock-server/certs/ca-cert.pem'),
-      readFile('packages/mock-server/certs/full-cert.pem'),
-      readFile('packages/mock-server/certs/key.pem'),
-    ]);
-    const methods: Array<string | undefined> = [];
-    const cdn = createServer({ cert, key }, (request, response) => {
-      methods.push(request.method);
-      if (request.method === 'POST') {
-        // Disconnect after accepting bytes so the real TUS implementation
-        // checks the current offset and tries to resume.
-        request.once('data', () => request.destroy());
-        return;
-      }
-      if (request.method === 'HEAD') {
-        drop(
-          (async () => {
-            try {
-              await setAdmission({ kind: 'held' });
-              response.writeHead(200, { 'Upload-Offset': '0' }).end();
-            } catch (error) {
-              response.destroy(error);
-            }
-          })()
-        );
-        return;
-      }
-      response.writeHead(500).end();
-    });
-    cdn.listen(0, '127.0.0.1');
-    await once(cdn, 'listening');
+    const { port, methods, close } = await startAttachmentUploadCdn(
+      sandbox,
+      () => setAdmission({ kind: 'held' })
+    );
     try {
-      const address = cdn.address();
-      if (!address || typeof address === 'string') {
-        throw new Error('Expected the synthetic CDN loopback address');
-      }
-      const { port } = address;
-      const connect = tls.connect.bind(tls);
-      sandbox
-        .stub(tls, 'connect')
-        .callThrough()
-        .withArgs(port)
-        .callsFake(() =>
-          connect(port, '127.0.0.1', { ca, servername: 'localhost' })
-        );
       const chat = sandbox.createStubInstance(AuthenticatedChatConnection);
       chat.getUploadForm.resolves({
         cdn: 3,
@@ -620,9 +576,7 @@ describe('Group V2 admission outbound', () => {
         SendStatus.Failed
       );
     } finally {
-      cdn.closeAllConnections();
-      cdn.close();
-      await once(cdn, 'close');
+      await close();
     }
   });
 });

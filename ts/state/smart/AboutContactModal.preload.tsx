@@ -4,7 +4,7 @@ import { memo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 
 import { AboutContactModal } from '../../components/conversation/AboutContactModal.dom.tsx';
-import { isSignalConnection } from '../../util/getSignalConnections.preload.ts';
+import { isSignalConnection } from '../../util/getSignalConnections.dom.ts';
 import { getIntl, getVersion } from '../selectors/user.std.ts';
 import { getAboutContactModalState } from '../selectors/globalModals.std.ts';
 import {
@@ -17,7 +17,7 @@ import type { ConversationType } from '../ducks/conversations.preload.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import { useGlobalModalActions } from '../ducks/globalModals.preload.ts';
 import { strictAssert } from '../../util/assert.std.ts';
-import { getAddedByForGroup } from '../../util/getAddedByForGroup.preload.ts';
+import { getAddedByForGroup } from '../../util/getAddedByForGroup.dom.ts';
 import { getItems } from '../selectors/items.dom.ts';
 import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { getCanAddLabel } from '../../types/GroupMemberLabels.std.ts';
@@ -31,7 +31,7 @@ import {
 import { getSelectedLocation } from '../selectors/nav.std.ts';
 import { getLeafPanelOnly } from '../../components/conversation/conversation-details/GroupMemberLabelEditor.dom.tsx';
 import { isAciString } from '../../util/isAciString.std.ts';
-import { SmartIncomingCallPermissionItem } from './IncomingCallPermissionItem.preload.tsx';
+import { SmartIncomingCallPermissionItem } from './IncomingCallPermissionItem.dom.tsx';
 
 function isFromOrAddedByTrustedContact(
   conversation: ConversationType

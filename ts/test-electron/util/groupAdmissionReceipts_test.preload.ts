@@ -11,7 +11,7 @@ import { createLogger } from '../../logging/log.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
-import { DataWriter } from '../../sql/Client.preload.ts';
+import { DataWriter } from '../../sql/Client.dom.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import OutgoingMessage from '../../textsecure/OutgoingMessage.preload.ts';
@@ -19,9 +19,9 @@ import {
   MessageSender,
   messageSender,
 } from '../../textsecure/SendMessage.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { type Receipt, ReceiptType } from '../../types/Receipt.std.ts';
-import { getChatReadReceiptSendToken } from '../../util/chatReadReceipts.preload.ts';
+import { getChatReadReceiptSendToken } from '../../util/chatReadReceipts.dom.ts';
 import type { GroupAdmissionRecord } from '../../util/groupAdmission.std.ts';
 import { sendReceipts } from '../../util/sendReceipts.preload.ts';
 

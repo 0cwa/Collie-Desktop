@@ -45,17 +45,17 @@ import type { MessageRequestState } from '../../components/conversation/MessageR
 import { TargetedMessageSource } from '../ducks/conversationsEnums.std.ts';
 import { MessageInteractivity } from '../../components/conversation/Message.dom.tsx';
 import { useNavActions } from '../ducks/nav.std.ts';
-import { DataReader } from '../../sql/Client.preload.ts';
+import { DataReader } from '../../sql/Client.dom.ts';
 import { isInternalFeaturesEnabled } from '../../util/isInternalFeaturesEnabled.std.ts';
 import type { CollapseSet } from '../../util/CollapseSet.std.ts';
-import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
+import { isSignalConversation } from '../../util/isReservedConversation.dom.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { useStickersActions } from '../ducks/stickers.preload.ts';
 import { drop } from '../../util/drop.std.ts';
-import { setMessageStarred } from '../../services/starredMessages.preload.ts';
+import { setMessageStarred } from '../../services/starredMessages.dom.ts';
 import { getLocalTranslationMessage } from '../../util/localTranslation.std.ts';
-import { useMessageTranslation } from '../../services/localTranslation.sandbox.ts';
+import { useMessageTranslation } from '../../services/localTranslation.dom.ts';
 import { getSelectedConversationId } from '../selectors/nav.std.ts';
 
 const log = createLogger('TimelineItem');
