@@ -27,7 +27,7 @@ import {
 } from '../helpers.node.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
-import { IMAGE_PNG, VIDEO_MP4 } from '../../types/MIME.std.ts';
+import { IMAGE_JPEG, IMAGE_PNG, VIDEO_MP4 } from '../../types/MIME.std.ts';
 import { toBase64 } from '../../Bytes.std.ts';
 
 export const debug = createDebug('mock:test:attachments');
@@ -241,6 +241,103 @@ describe('attachments', function (this: Mocha.Suite) {
 
     assert.strictEqual(incomingAttachment?.key, sentAttachment?.key);
     assert.strictEqual(incomingAttachment?.digest, sentAttachment?.digest);
+  });
+
+  it('shows local JPEG and PNG thumbnails in the timeline', async () => {
+    const page = await app.getWindow();
+    const { desktop } = bootstrap;
+    await page.getByTestId(pinned.device.aci).click();
+
+    const timestamp = bootstrap.getTimestamp();
+    const jpeg = join(__dirname, '..', '..', '..', 'fixtures', 'snow.jpg');
+    const attachments = await Promise.all([
+      bootstrap.encryptAndStoreAttachmentOnCDN(
+        await readFile(jpeg),
+        IMAGE_JPEG
+      ),
+      bootstrap.encryptAndStoreAttachmentOnCDN(
+        await readFile(CAT_PATH),
+        IMAGE_PNG
+      ),
+    ]);
+    await sendTextMessage({
+      from: pinned,
+      to: desktop,
+      desktop,
+      text: 'Two sandboxed previews',
+      attachments,
+      timestamp,
+    });
+
+    const message = getMessageInTimelineByTimestamp(page, timestamp);
+    const images = getLoadedImagesInside(message);
+    await expect(images).toHaveCount(2);
+
+    const [downloaded] = await app.getMessagesInDBBySentAt(timestamp);
+    const [first, second] = downloaded?.attachments ?? [];
+    strictAssert(first?.thumbnail?.path, 'JPEG has a stored thumbnail');
+    strictAssert(second?.thumbnail?.path, 'PNG has a stored thumbnail');
+    assert.notEqual(first.thumbnail.path, first.path);
+    assert.notEqual(second.thumbnail.path, second.path);
+    assert.include(
+      await images.nth(0).getAttribute('src'),
+      first.thumbnail.path.replaceAll('\\', '/')
+    );
+    assert.include(
+      await images.nth(1).getAttribute('src'),
+      second.thumbnail.path.replaceAll('\\', '/')
+    );
+  });
+
+  it('keeps a placeholder and the conversation usable when a preview is refused', async () => {
+    const page = await app.getWindow();
+    const { desktop } = bootstrap;
+    await page.getByTestId(pinned.device.aci).click();
+
+    // A standard PNG with the wrong advertised type triggers an ordinary refusal.
+    const pointer = await bootstrap.encryptAndStoreAttachmentOnCDN(
+      await readFile(CAT_PATH),
+      IMAGE_JPEG
+    );
+    const timestamp = bootstrap.getTimestamp();
+    await sendTextMessage({
+      from: pinned,
+      to: desktop,
+      desktop,
+      text: 'Image with no preview',
+      attachments: [pointer],
+      timestamp,
+    });
+
+    const message = getMessageInTimelineByTimestamp(page, timestamp);
+    const openImage = message.locator('.module-image[data-loaded=true] button');
+    await expect(openImage).toBeVisible();
+    const [downloaded] = await app.getMessagesInDBBySentAt(timestamp);
+    const attachment = downloaded?.attachments?.[0];
+    strictAssert(attachment?.path, 'the original is available');
+    const originalPath = attachment.path.replaceAll('\\', '/');
+    assert.isUndefined(attachment.thumbnail);
+    const preview = message.locator('img.module-image__image');
+    await expect(preview).toHaveAttribute('src', /^data:image\//);
+
+    await openImage.click();
+    const lightbox = page.locator('#lightbox');
+    await expect(lightbox.locator('img.Lightbox__object')).toHaveAttribute(
+      'src',
+      new RegExp(originalPath)
+    );
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toBeHidden();
+
+    const sentinel = 'Next message after a refused preview';
+    await sendTextMessage({
+      from: pinned,
+      to: desktop,
+      desktop,
+      text: sentinel,
+      timestamp: bootstrap.getTimestamp(),
+    });
+    await expect(getTimelineMessageWithText(page, sentinel)).toBeVisible();
   });
 
   it('can download videos with incrementalMac and is resilient to bad incrementalMacs', async () => {

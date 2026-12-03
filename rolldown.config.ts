@@ -45,6 +45,8 @@ const sandboxPreload = {
   // Preload
   'preload/about': 'ts/windows/about/preload.sandbox.ts',
   'preload/calldiagnostic': 'ts/windows/calldiagnostic/preload.sandbox.ts',
+  'preload/conversation-preview':
+    'ts/windows/conversation-preview/preload.sandbox.ts',
   'preload/debuglog': 'ts/windows/debuglog/preload.sandbox.ts',
   'preload/pdf': 'ts/windows/pdf/preload.sandbox.ts',
   'preload/loading': 'ts/windows/loading/preload.sandbox.ts',
