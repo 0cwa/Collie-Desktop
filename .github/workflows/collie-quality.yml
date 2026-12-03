@@ -59,6 +59,9 @@ jobs:
           pnpm run generate
           pnpm run check:types
 
+      - name: Check database schema documentation
+        run: pnpm run build:db-schema --check
+
       - name: Check lint and translations
         run: |
           pnpm run oxlint:ci

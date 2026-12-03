@@ -42,7 +42,7 @@ function getSqlUserVersion(db) {
 
 /**
  * @typedef {{
- *   type: 'table' | 'index' | 'trigger';
+ *   type: 'table' | 'index' | 'trigger' | 'view';
  *   name: string;
  *   tbl_name: string;
  *   rootpage: number;
@@ -256,18 +256,19 @@ function getSchemaTrigger(triggerEntity) {
 
 /**
  * @typedef {{
+ *   kind: 'Table' | 'View';
  *   name: string;
  *   sql: string | null;
  *   columns: ReadonlyArray<SchemaTableColumn>;
  *   indexes: ReadonlyArray<SchemaIndex>;
  *   triggers: ReadonlyArray<SchemaTrigger>;
- * }} SchemaTable
+ * }} SchemaRelation
  */
 
 /**
  * @typedef {{
  *   userVersion: number;
- *   tables: ReadonlyArray<SchemaTable>;
+ *   relations: ReadonlyArray<SchemaRelation>;
  * }} Schema
  */
 
@@ -281,7 +282,9 @@ function getSchema(db) {
     return a.name.localeCompare(b.name);
   });
 
-  const tableEntities = entities.filter(entity => entity.type === 'table');
+  const relationEntities = entities.filter(
+    entity => entity.type === 'table' || entity.type === 'view'
+  );
   const indexEntities = entities.filter(entity => entity.type === 'index');
   const triggerEntities = entities.filter(entity => entity.type === 'trigger');
 
@@ -294,22 +297,24 @@ function getSchema(db) {
   );
 
   /**
-   * @param {SqlEntity} tableEntity
-   * @returns {SchemaTable}
+   * @param {SqlEntity} relation
+   * @returns {SchemaRelation}
    */
-  function getSchemaTable(tableEntity) {
-    const tableColumns = getSqlTableColumns(db, tableEntity.name);
-    const tableIndexes = getSqlTableIndexes(db, tableEntity.name).toSorted(
-      (a, b) => {
-        return a.name.localeCompare(b.name);
-      }
-    );
-    const tableTriggerEntities =
-      triggerEntitiesByTable.get(tableEntity.name) ?? [];
+  function getSchemaRelation(relation) {
+    const isView = relation.type === 'view';
+    const tableColumns = isView ? [] : getSqlTableColumns(db, relation.name);
+    const tableIndexes = isView
+      ? []
+      : getSqlTableIndexes(db, relation.name).toSorted((a, b) => {
+          return a.name.localeCompare(b.name);
+        });
+    const triggerEntitiesForRelation =
+      triggerEntitiesByTable.get(relation.name) ?? [];
 
     return {
-      name: tableEntity.name,
-      sql: sqlFormat(tableEntity.sql),
+      kind: isView ? 'View' : 'Table',
+      name: relation.name,
+      sql: sqlFormat(relation.sql),
       columns: tableColumns.map(tableColumn => {
         return getSchemaTableColumn(tableColumn);
       }),
@@ -317,7 +322,7 @@ function getSchema(db) {
         const indexEntity = indexEntityByName.get(tableIndex.name) ?? null;
         return getSchemaIndex(tableIndex, indexEntity);
       }),
-      triggers: tableTriggerEntities.map(triggerEntity => {
+      triggers: triggerEntitiesForRelation.map(triggerEntity => {
         return getSchemaTrigger(triggerEntity);
       }),
     };
@@ -325,9 +330,7 @@ function getSchema(db) {
 
   return {
     userVersion,
-    tables: tableEntities.map(tableEntity => {
-      return getSchemaTable(tableEntity);
-    }),
+    relations: relationEntities.map(getSchemaRelation),
   };
 }
 
@@ -415,30 +418,30 @@ function printSchemaTrigger(trigger) {
 }
 
 /**
- * @param {SchemaTable} table
+ * @param {SchemaRelation} relation
  * @returns {string}
  */
-function printSchemaTable(table) {
+function printSchemaRelation(relation) {
   let res = '';
-  if (table.sql != null) {
-    res += printCodeBlock('sql', table.sql);
+  if (relation.sql != null) {
+    res += printCodeBlock('sql', relation.sql);
   } else {
     res += printCodeBlock('text', '404: SQL Not Found');
   }
-  if (table.indexes.length !== 0) {
+  if (relation.indexes.length !== 0) {
     res += '\n';
-    res += printSections(table.indexes, index => {
+    res += printSections(relation.indexes, index => {
       return printDetails(
-        `Index: ${table.name} → ${index.name}`,
+        `Index: ${relation.name} → ${index.name}`,
         printSchemaIndex(index)
       );
     });
   }
-  if (table.triggers.length !== 0) {
+  if (relation.triggers.length !== 0) {
     res += '\n';
-    res += printSections(table.triggers, trigger => {
+    res += printSections(relation.triggers, trigger => {
       return printDetails(
-        `Trigger: ${table.name} → ${trigger.name}`,
+        `Trigger: ${relation.name} → ${trigger.name}`,
         printSchemaTrigger(trigger)
       );
     });
@@ -447,7 +450,7 @@ function printSchemaTable(table) {
   res += '\n';
   res += '---\n';
 
-  return printDetails(`Table: ${table.name}`, res);
+  return printDetails(`${relation.kind}: ${relation.name}`, res);
 }
 
 /**
@@ -462,9 +465,7 @@ function printSchema(schema) {
   res += '\n';
   res += '# Database Schema\n';
   res += '\n';
-  res += printSections(schema.tables, table => {
-    return printSchemaTable(table);
-  });
+  res += printSections(schema.relations, printSchemaRelation);
 
   return res;
 }
