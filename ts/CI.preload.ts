@@ -43,6 +43,10 @@ export type CIType = {
   getMessagesInDBBySentAt: (
     sentAt: number
   ) => Promise<ReadonlyArray<MessageAttributesType>>;
+  setMessageReceivedAtForTest: (
+    sentAt: number,
+    receivedAt: number
+  ) => Promise<void>;
   getPendingEventCount: (event: string) => number;
   getSocketStatus: () => SocketStatuses;
   handleEvent: (event: string, data: unknown) => unknown;
@@ -196,6 +200,20 @@ export function getCI({
       'getMessagesBySentAt',
       [sentAt]
     );
+  }
+
+  async function setMessageReceivedAtForTest(
+    sentAt: number,
+    receivedAt: number
+  ): Promise<void> {
+    const [message] = await getMessagesInDBBySentAt(sentAt);
+    strictAssert(
+      message,
+      'Expected a synthetic message at the given timestamp'
+    );
+    const model = window.MessageCache.register(new MessageModel(message));
+    model.set({ received_at_ms: receivedAt });
+    await window.MessageCache.saveMessage(model);
   }
 
   function getConversationId(address: string | null): string | null {
@@ -401,6 +419,7 @@ export function getCI({
     createNotificationToken,
     getMessagesBySentAt,
     getMessagesInDBBySentAt,
+    setMessageReceivedAtForTest,
     getSocketStatus,
     handleEvent,
     setProvisioningURL,

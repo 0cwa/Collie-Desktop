@@ -9912,6 +9912,26 @@
     "messageformat": "Never",
     "description": "Text shown when no local backup has been created yet."
   },
+  "icu:Preferences__message-age-limit": {
+    "messageformat": "Maximum message age",
+    "description": "Label and title for the setting that automatically deletes old messages from this device."
+  },
+  "icu:Preferences__message-age-limit-description": {
+    "messageformat": "Messages older than this limit will be deleted from this device. Leave the field blank to turn off the limit.",
+    "description": "Explains the effect of setting or removing the local message age limit."
+  },
+  "icu:Preferences__message-age-limit-save-error": {
+    "messageformat": "Couldn't save the message age limit.",
+    "description": "Shown when saving the local message age limit fails."
+  },
+  "icu:MessageAgeLimit__field-days": {
+    "messageformat": "Age in days",
+    "description": "Label for the message age limit input."
+  },
+  "icu:MessageAgeLimit__days": {
+    "messageformat": "{count, plural, one {# day} other {# days}}",
+    "description": "A message age limit expressed as a number of days."
+  },
   "icu:Preferences__local-backups-backup-now": {
     "messageformat": "Back up now",
     "description": "Button to trigger a local backup immediately."

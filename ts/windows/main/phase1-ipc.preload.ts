@@ -140,6 +140,7 @@ const IPC: IPCType = {
   getMediaCameraPermissions: () =>
     ipc.invoke('settings:get:mediaCameraPermissions'),
   getSaveDebugLogsToDisk: () => ipc.invoke('settings:get:saveDebugLogsToDisk'),
+  getMessageAgeLimitDays: () => ipc.invoke('settings:get:messageAgeLimitDays'),
   logAppLoadedEvent: ({ processedCount }) =>
     ipc.send('signal-app-loaded', {
       // Sequence of events:
@@ -191,6 +192,8 @@ const IPC: IPCType = {
     ipc.invoke('settings:set:mediaCameraPermissions', value),
   setSaveDebugLogsToDisk: (value: boolean) =>
     ipc.invoke('settings:set:saveDebugLogsToDisk', value),
+  setMessageAgeLimitDays: days =>
+    ipc.invoke('settings:set:messageAgeLimitDays', days),
   showSettings: () => ipc.send('show-settings'),
   showWindow: () => {
     log.info('show window');

@@ -339,12 +339,14 @@ export class BackupsService {
     try {
       await mkdir(snapshotDir, { recursive: true });
 
+      const messageAgeLimitDays = await window.IPC.getMessageAgeLimitDays();
       const exportResult = await this.#runExclusiveExport(() =>
         this.#exportEncryptedAndValidate({
           path: join(snapshotDir, 'main'),
           policy: getBackupContentPolicy({
             type: 'local-encrypted',
             mediaSelection: options.mediaSelection,
+            messageAgeLimitDays,
           }),
           abortSignal: options.abortSignal,
           encoding: {
