@@ -104,8 +104,9 @@ try {
     }
 
     function Start-NormalSender([string]$logPath) {
-        & (Join-Path $root 'launch-normal.exe') (Join-Path $root 'sender.exe') $logPath $png $wave
+        $launchMessage = & (Join-Path $root 'launch-normal.exe') (Join-Path $root 'sender.exe') $logPath $png $wave
         Require-Exit 'Could not start the restricted sender'
+        Write-Host $launchMessage
         $pidLine = Await-Value {
             if (Test-Path $logPath) {
                 Select-String -Path $logPath -Pattern '^sender pid ([0-9]+)$' | Select-Object -First 1
