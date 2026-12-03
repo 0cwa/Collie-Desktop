@@ -14,6 +14,7 @@ const createProps = (overrideProps: Partial<PropsType> = {}): PropsType => ({
   className: overrideProps.className || '',
   i18n,
   onChange: action('onChange'),
+  onErrorChange: action('onErrorChange'),
 });
 
 export default {

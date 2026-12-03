@@ -24,6 +24,7 @@ import { isSameAvatarData } from '../util/isSameAvatarData.std.ts';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
 import { useConfirmDiscard } from '../hooks/useConfirmDiscard.dom.tsx';
 import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
+import { tw } from '../axo/tw.dom.tsx';
 
 const { isEqual } = lodash;
 
@@ -79,6 +80,7 @@ export function AvatarEditor({
     userAvatarData.slice()
   );
   const [pendingClear, setPendingClear] = useState(false);
+  const [hasPhotoError, setHasPhotoError] = useState(false);
 
   const [editMode, setEditMode] = useState<EditMode>(EditMode.Main);
 
@@ -182,6 +184,19 @@ export function AvatarEditor({
     []
   );
 
+  const handlePhotoSelected = useCallback(
+    (newAvatar: Uint8Array<ArrayBuffer>) => {
+      const avatarData = createAvatarData({
+        buffer: newAvatar,
+        // This is so that the newly created avatar gets an X
+        imagePath: 'TMP',
+      });
+      saveAvatarToDisk(avatarData, conversationId);
+      updateAvatarDataList(avatarData);
+    },
+    [conversationId, saveAvatarToDisk, updateAvatarDataList]
+  );
+
   let content: JSX.Element | undefined;
 
   if (editMode === EditMode.Main) {
@@ -207,15 +222,8 @@ export function AvatarEditor({
             <AvatarUploadButton
               className="AvatarEditor__button AvatarEditor__button--photo"
               i18n={i18n}
-              onChange={newAvatar => {
-                const avatarData = createAvatarData({
-                  buffer: newAvatar,
-                  // This is so that the newly created avatar gets an X
-                  imagePath: 'TMP',
-                });
-                saveAvatarToDisk(avatarData, conversationId);
-                updateAvatarDataList(avatarData);
-              }}
+              onChange={handlePhotoSelected}
+              onErrorChange={setHasPhotoError}
             />
             <button
               className="AvatarEditor__button AvatarEditor__button--text"
@@ -228,6 +236,16 @@ export function AvatarEditor({
               {i18n('icu:text')}
             </button>
           </div>
+          {hasPhotoError && (
+            <p
+              className={tw(
+                'mt-2 text-center type-body-small text-destructive'
+              )}
+              role="alert"
+            >
+              {i18n('icu:AvatarEditor--photo-error')}
+            </p>
+          )}
         </div>
         <hr className="AvatarEditor__divider" />
         <div className="AvatarEditor__avatar-selector-title">
