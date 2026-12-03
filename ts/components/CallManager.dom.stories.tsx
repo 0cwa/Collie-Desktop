@@ -8,6 +8,7 @@ import type { Meta } from '@storybook/react';
 import type { PropsType } from './CallManager.dom.tsx';
 import { CallManager } from './CallManager.dom.tsx';
 import {
+  CallDisplayMode,
   CallEndedReason,
   CallState,
   CallViewMode,
@@ -97,7 +98,7 @@ const getCommonActiveCallData = () => ({
   localAudioLevel: 0,
   viewMode: CallViewMode.Paginated,
   outgoingRing: true,
-  pip: false,
+  displayMode: CallDisplayMode.Full,
   selfViewExpanded: false,
   settingsDialogOpen: false,
   showParticipantsList: false,
@@ -161,7 +162,10 @@ const createProps = (storyProps: Partial<PropsType> = {}): PropsType => ({
     'toggle-call-link-pending-participant-modal'
   ),
   toggleParticipants: action('toggle-participants'),
+  minimizeCallForNavigation: action('minimize-for-navigation'),
+  returnToActiveCall: action('return-to-call'),
   togglePip: action('toggle-pip'),
+  canShowBackgroundCallControls: false,
   toggleScreenRecordingPermissionsDialog: action(
     'toggle-screen-recording-permissions-dialog'
   ),
@@ -181,7 +185,7 @@ const getActiveCallForCallLink = (
     localAudioLevel: 0,
     viewMode: CallViewMode.Paginated,
     outgoingRing: false,
-    pip: false,
+    displayMode: CallDisplayMode.Full,
     settingsDialogOpen: false,
     showParticipantsList: overrideProps.showParticipantsList ?? true,
     callMode: CallMode.Adhoc,

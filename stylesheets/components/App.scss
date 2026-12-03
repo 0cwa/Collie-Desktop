@@ -10,4 +10,8 @@
   // TitleBar support
   display: flex;
   flex-direction: column;
+
+  &:has(> .CallingBackgroundBar) > .Inbox {
+    min-height: 0;
+  }
 }
