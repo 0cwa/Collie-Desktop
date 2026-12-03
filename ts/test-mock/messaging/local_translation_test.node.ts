@@ -97,12 +97,12 @@ describe('local message translation', function (this: Mocha.Suite) {
       ).toBeVisible();
       await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
 
-      await page.evaluate(`(() => {
+      await app.executeInPreload(`(() => {
         Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => false });
         window.dispatchEvent(new Event('blur'));
       })()`);
       await expect(row.getByText(RESULT, { exact: true })).toHaveCount(0);
-      await page.evaluate(`(() => {
+      await app.executeInPreload(`(() => {
         Reflect.deleteProperty(document, 'hasFocus');
         window.dispatchEvent(new Event('focus'));
       })()`);
@@ -110,10 +110,12 @@ describe('local message translation', function (this: Mocha.Suite) {
       await translate.click();
       await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
 
-      await page.evaluate('window.IPC.setMessageAgeLimitDays(1)');
+      await app.executeInPreload('window.IPC.setMessageAgeLimitDays(1)');
       await expect(row.getByText(RESULT, { exact: true })).toHaveCount(0);
       await expect(row.getByText(BODY, { exact: true })).toBeVisible();
-      await page.evaluate('window.IPC.setMessageAgeLimitDays(undefined)');
+      await app.executeInPreload(
+        'window.IPC.setMessageAgeLimitDays(undefined)'
+      );
       await openMessageMenu(page, timestamp);
       await translate.click();
       await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
