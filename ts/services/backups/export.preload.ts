@@ -177,6 +177,10 @@ import { KIBIBYTE } from '../../types/AttachmentSize.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import { ChatFolderType } from '../../types/ChatFolder.std.ts';
 import { canIncludeExpiringMessageInBackup } from './util/expiration.std.ts';
+import {
+  getMessageAgeCutoff,
+  isMessagePastAgeLimit,
+} from '../../util/messageAgeLimit.std.ts';
 import type { PinnedMessage } from '../../types/PinnedMessage.std.ts';
 import type { ThemeType } from '../../util/preload.sandbox.ts';
 import { safeParseStrict } from '../../util/schemas.std.ts';
@@ -1582,6 +1586,17 @@ export class BackupExportStream {
     }
 
     if (message.type === 'story') {
+      return undefined;
+    }
+
+    if (
+      this.#policy.type === 'local-encrypted' &&
+      this.#policy.messageAgeLimitDays !== undefined &&
+      isMessagePastAgeLimit(
+        message,
+        getMessageAgeCutoff(this.#now, this.#policy.messageAgeLimitDays)
+      )
+    ) {
       return undefined;
     }
 
