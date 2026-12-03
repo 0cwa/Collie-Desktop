@@ -22,6 +22,7 @@ import type { IdentityKeyType } from '../../sql/Interface.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 
 describe('Device-local incoming direct calls', () => {
+  const permission = 'allowIncomingDirectCalls';
   const ourAci = generateAci();
   const senderAci = generateAci();
   const emptyCall = Proto.CallMessage.decode(new Uint8Array());
@@ -90,7 +91,7 @@ describe('Device-local incoming direct calls', () => {
 
   afterEach(async () => {
     sandbox.restore();
-    await itemStorage.remove('allowIncomingDirectCalls');
+    await itemStorage.remove(permission);
   });
 
   it('passes an accepted offer to RingRTC with stock defaults', async () => {
@@ -99,7 +100,7 @@ describe('Device-local incoming direct calls', () => {
   });
 
   it('silently drops new offers when disabled and preserves call continuations', async () => {
-    await itemStorage.setAllowIncomingDirectCalls(false);
+    await itemStorage.setCallPermission(permission, false);
     await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
     sinon.assert.notCalled(readSender);
     sinon.assert.notCalled(dispatch);
@@ -116,7 +117,7 @@ describe('Device-local incoming direct calls', () => {
   });
 
   it('preserves opaque group signaling that has an incomplete offer', async () => {
-    await itemStorage.setAllowIncomingDirectCalls(false);
+    await itemStorage.setCallPermission(permission, false);
     const opaque = {
       ...Proto.CallMessage.Opaque.decode(new Uint8Array()),
       data: Uint8Array.of(18, 34, 10, 32, ...new Uint8Array(32)),
@@ -134,6 +135,28 @@ describe('Device-local incoming direct calls', () => {
     sinon.assert.calledTwice(dispatch);
   });
 
+  it('blocks opaque group ring requests before native and preserves cancellations and direct offers', async () => {
+    await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
+    try {
+      const makeRing = (type: number) => ({
+        ...emptyCall,
+        opaque: {
+          ...Proto.CallMessage.Opaque.decode(new Uint8Array()),
+          data: Uint8Array.of(18, 36, 10, 32, ...new Uint8Array(32), 16, type),
+        },
+      });
+      await calling.handleCallingMessage(envelope, makeRing(0));
+      sinon.assert.notCalled(readSender);
+      sinon.assert.notCalled(dispatch);
+
+      await calling.handleCallingMessage(envelope, makeRing(1));
+      await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+      sinon.assert.calledTwice(dispatch);
+    } finally {
+      await itemStorage.remove('allowIncomingGroupCalls');
+    }
+  });
+
   it('does not revive an offer from before a disable and re-enable', async () => {
     const identity = explodePromise<IdentityKeyType>();
     readSender.returns(identity.promise);
@@ -143,26 +166,29 @@ describe('Device-local incoming direct calls', () => {
       offer,
     });
     sinon.assert.calledOnce(readSender);
-    await itemStorage.setAllowIncomingDirectCalls(false);
-    await itemStorage.setAllowIncomingDirectCalls(true);
+    await itemStorage.setCallPermission(permission, false);
+    await itemStorage.setCallPermission(permission, true);
     identity.resolve(senderIdentity);
     await pending;
     sinon.assert.notCalled(dispatch);
   });
 
   it('preserves the current decision and generation when a save fails', async () => {
-    const generation = itemStorage.incomingDirectCallsGeneration;
+    const generation = itemStorage.getCallPermissionGeneration(permission);
     const failure = new Error('test write failure');
     sandbox.stub(DataWriter, 'createOrUpdateItem').rejects(failure);
     let caught: unknown;
     try {
-      await itemStorage.setAllowIncomingDirectCalls(false);
+      await itemStorage.setCallPermission(permission, false);
     } catch (error) {
       caught = error;
     }
 
     assert.strictEqual(caught, failure);
-    assert.strictEqual(itemStorage.incomingDirectCallsGeneration, generation);
-    assert.isTrue(itemStorage.get('allowIncomingDirectCalls', true));
+    assert.strictEqual(
+      itemStorage.getCallPermissionGeneration(permission),
+      generation
+    );
+    assert.isTrue(itemStorage.get(permission, true));
   });
 });

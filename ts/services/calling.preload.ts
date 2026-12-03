@@ -80,6 +80,7 @@ import {
   getGroupCallApprovalId,
   getGroupCallGuard,
   getGroupIdFromOpaqueCall,
+  isGroupCallRingRequest,
   isKnownCallLink,
   requireGroupCallAdmission,
 } from '../util/groupCallAdmission.preload.ts';
@@ -147,7 +148,7 @@ import {
   SVC_DEFAULT_MODE_FOR_SCREENSHARE,
 } from '../calling/constants.std.ts';
 import { callingMessageToProto } from '../util/callingMessageToProto.node.ts';
-import { isLocalCallPermissionAllowed } from '../util/callPermissions.std.ts';
+import { getLocalCallPermissionGuard } from '../util/callPermissions.preload.ts';
 import { requestMicrophonePermissions } from '../util/requestMicrophonePermissions.dom.ts';
 import { SignalService as Proto } from '../protobuf/index.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
@@ -295,13 +296,6 @@ export type SetPresentingOptionsType = Readonly<{
 function getIncomingCallNotification(): boolean {
   return itemStorage.get('incoming-call-notification', true);
 }
-function getIncomingDirectCallGuard(): () => boolean {
-  const generation = itemStorage.incomingDirectCallsGeneration;
-  return () =>
-    generation === itemStorage.incomingDirectCallsGeneration &&
-    isLocalCallPermissionAllowed(itemStorage.get('allowIncomingDirectCalls'));
-}
-
 function getAlwaysRelayCalls(): boolean {
   return itemStorage.get('always-relay-calls', false);
 }
@@ -1439,7 +1433,9 @@ class CallingClass {
   public async peekGroupCall(
     conversationId: string
   ): Promise<PeekInfo | undefined> {
-    const canUseGroupCall = getGroupCallGuard(conversationId);
+    const hasGroupAdmission = getGroupCallGuard(conversationId);
+    const canPeek = getLocalCallPermissionGuard('allowIncomingGroupCalls');
+    const canUseGroupCall = () => hasGroupAdmission() && canPeek();
     if (!canUseGroupCall()) {
       return undefined;
     }
@@ -3510,9 +3506,16 @@ class CallingClass {
     const { offer, opaque } = callingMessage;
     const isDirectOffer = offer && (!opaque || (offer.id && offer.opaque));
     const canReceiveOffer = isDirectOffer
-      ? getIncomingDirectCallGuard()
+      ? getLocalCallPermissionGuard('allowIncomingDirectCalls')
       : undefined;
-    if (canReceiveOffer?.() === false) {
+    const canReceiveGroupRing = getLocalCallPermissionGuard(
+      'allowIncomingGroupCalls'
+    );
+    const shouldIgnoreGroupRing = () =>
+      opaque?.data != null &&
+      !canReceiveGroupRing() &&
+      isGroupCallRingRequest(opaque.data);
+    if (canReceiveOffer?.() === false || shouldIgnoreGroupRing()) {
       return;
     }
 
@@ -3532,7 +3535,7 @@ class CallingClass {
 
     const senderIdentityRecord =
       await signalProtocolStore.getOrMigrateIdentityRecord(remoteUserId);
-    if (canReceiveOffer?.() === false) {
+    if (canReceiveOffer?.() === false || shouldIgnoreGroupRing()) {
       return;
     }
     if (!senderIdentityRecord) {
@@ -3827,6 +3830,12 @@ class CallingClass {
     update: RingUpdate
   ): Promise<void> {
     log.info(`handleGroupCallRingUpdate(): got ring update ${update}`);
+    const canReceiveRing = getLocalCallPermissionGuard(
+      'allowIncomingGroupCalls'
+    );
+    if (update === RingUpdate.Requested && !canReceiveRing()) {
+      return;
+    }
 
     const groupId = Bytes.toBase64(groupIdBytes);
 
@@ -3909,7 +3918,7 @@ class CallingClass {
 
     if (update === RingUpdate.Requested) {
       const wasCanceled = await wasGroupCallRingPreviouslyCanceled(ringId);
-      if (!canUseGroupCall()) {
+      if (!canUseGroupCall() || !canReceiveRing()) {
         return;
       }
       if (wasCanceled) {
@@ -4035,7 +4044,9 @@ class CallingClass {
 
   // Returning false tells RingRTC to ignore the incoming call.
   async #handleIncomingCall(call: Call): Promise<boolean> {
-    const canReceiveOffer = getIncomingDirectCallGuard();
+    const canReceiveOffer = getLocalCallPermissionGuard(
+      'allowIncomingDirectCalls'
+    );
     if (!canReceiveOffer()) {
       return false;
     }
@@ -4799,7 +4810,8 @@ class CallingClass {
   public async updateCallHistoryForGroupCallOnPeek(
     conversationId: string,
     joinState: GroupCallJoinState | null,
-    peekInfo: PeekInfo | null
+    peekInfo: PeekInfo | null,
+    canPublish?: () => boolean
   ): Promise<void> {
     const groupCallMeta = getGroupCallMeta(peekInfo);
     // If we don't have the necessary pieces to peek, bail. (It's okay if we don't.)
@@ -4825,6 +4837,9 @@ class CallingClass {
       groupCallMeta.callId,
       peerId
     );
+    if (canPublish?.() === false) {
+      return;
+    }
 
     const isNewCall =
       callHistory == null || isGroupCallHistoryWithUnknownCreator(callHistory);
@@ -4862,7 +4877,8 @@ class CallingClass {
       isNewCall &&
       !wasStartedByMe &&
       isAnybodyElseInGroupCall &&
-      !conversation.isMuted()
+      !conversation.isMuted() &&
+      canPublish?.() !== false
     ) {
       await this.#notifyForGroupCall(conversation, creatorConversation);
     }
