@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Collie Desktop
+Comment=Private messaging and calls
+Exec=collie-desktop %U
+Icon=io.github._0cwa.CollieDesktop
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/sgnl;x-scheme-handler/signalcaptcha;
+StartupWMClass=io.github._0cwa.CollieDesktop
