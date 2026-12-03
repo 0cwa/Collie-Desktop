@@ -64,6 +64,7 @@ export type BackupImportOptions = (
   | {
       type: 'local-encrypted';
       localBackupSnapshotDir: string;
+      messageAgeLimitDays?: number;
     }
   | { type: 'link-and-sync'; ephemeralBackupKey: BackupKey }
 ) & {

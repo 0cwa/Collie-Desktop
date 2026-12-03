@@ -3,8 +3,11 @@
 
 import { itemStorage } from '../textsecure/Storage.preload.ts';
 import {
+  getIncomingCallOverride,
   isDeviceCallingAllowed,
   isLocalCallPermissionAllowed,
+  type IncomingCallPermissionTarget,
+  type IncomingConversationCallPermission,
   type LocalCallPermissionKey,
 } from './callPermissions.std.ts';
 
@@ -39,20 +42,52 @@ export function requireDeviceCalling(canUse = allowsDeviceCalling): void {
 }
 
 export function allowsLocalCallPermission(
-  key: LocalCallPermissionKey
+  key: LocalCallPermissionKey,
+  target?: IncomingCallPermissionTarget
 ): boolean {
-  return (
-    allowsDeviceCalling() && isLocalCallPermissionAllowed(itemStorage.get(key))
+  if (!allowsDeviceCalling()) {
+    return false;
+  }
+  const kind = key === 'allowIncomingDirectCalls' ? 'contact' : 'group';
+  const override = getLocalIncomingCallOverride(
+    target?.kind === kind ? target : undefined
   );
+  return override === 'inherit'
+    ? isLocalCallPermissionAllowed(itemStorage.get(key))
+    : override === 'allow';
+}
+
+export function getLocalIncomingCallOverride(
+  target?: IncomingCallPermissionTarget
+): IncomingConversationCallPermission {
+  return target
+    ? getIncomingCallOverride(
+        itemStorage.get('conversationCallPermissions'),
+        itemStorage.user.getAci(),
+        target
+      )
+    : 'inherit';
 }
 
 export function getLocalCallPermissionGuard(
-  key: LocalCallPermissionKey
+  key: LocalCallPermissionKey,
+  target?: IncomingCallPermissionTarget
 ): () => boolean {
   const generation = itemStorage.getCallPermissionGeneration(key);
   const canUseCalling = getDeviceCallingGuard();
+  const ownerAci = itemStorage.user.getAci();
   return () =>
     canUseCalling() &&
     generation === itemStorage.getCallPermissionGeneration(key) &&
-    isLocalCallPermissionAllowed(itemStorage.get(key));
+    ownerAci === itemStorage.user.getAci() &&
+    allowsLocalCallPermission(key, target);
+}
+
+export function getIncomingGroupCallGuard(
+  groupId: string | undefined
+): () => boolean {
+  return getLocalCallPermissionGuard(
+    'allowIncomingGroupCalls',
+    groupId ? { kind: 'group', id: groupId } : undefined
+  );
 }

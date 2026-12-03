@@ -917,10 +917,6 @@ async function handleGroupCallUpdateMessage({
 }>): Promise<void> {
   strictAssert(dataMessage.groupCallUpdate, 'groupCallUpdate must exist');
 
-  if (isIncoming && !allowsLocalCallPermission('allowIncomingGroupCalls')) {
-    return;
-  }
-
   if (!dataMessage.groupV2 || !isGroupV2(conversation.attributes)) {
     log.warn(
       'Dropping a group call update for a conversation that is not a GV2 group'
@@ -932,6 +928,17 @@ async function handleGroupCallUpdateMessage({
     log.warn(
       `handleGroupCallUpdateMessage: Dropping group call update for terminated group ${conversation.idForLogging()}`
     );
+    return;
+  }
+
+  const groupId = conversation.get('groupId');
+  if (
+    isIncoming &&
+    !allowsLocalCallPermission(
+      'allowIncomingGroupCalls',
+      groupId ? { kind: 'group', id: groupId } : undefined
+    )
+  ) {
     return;
   }
 

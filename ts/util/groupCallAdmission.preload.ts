@@ -15,17 +15,25 @@ import { getGroupApprovalId } from './groupAdmission.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { ServiceIdString } from '../types/ServiceId.std.ts';
 
-export function isGroupCallRingRequest(data: Uint8Array<ArrayBuffer>): boolean {
+export function getGroupCallRingRequestId(
+  data: Uint8Array<ArrayBuffer>
+): string | undefined {
+  if (data.byteLength > 64 * 1024) {
+    return undefined;
+  }
   try {
     const { ringIntention } = RingRTCGroupContext.CallMessage.decode(data);
-    return (
-      ringIntention != null &&
+    if (
+      ringIntention?.groupId?.length === 32 &&
       ringIntention.type !==
         RingRTCGroupContext.CallMessage.RingIntention.Type.CANCELLED
-    );
+    ) {
+      return Bytes.toBase64(ringIntention.groupId);
+    }
   } catch {
-    return false;
+    // Let RingRTC handle unrelated or malformed opaque messages normally.
   }
+  return undefined;
 }
 
 export function getGroupIdFromOpaqueCall(

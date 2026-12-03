@@ -402,13 +402,27 @@ function finishInstall({
     cancelByBaton.get(baton)?.();
     cancelByBaton.delete(baton);
 
-    if (isLinkAndSync) {
-      dispatch({ type: SHOW_BACKUP_IMPORT });
-    } else {
-      dispatch({ type: SHOW_LINK_IN_PROGRESS });
-    }
-
     try {
+      const canProceed =
+        await backupsService.confirmStagedLocalBackupBeforeLink();
+      const currentInstaller = getState().installer;
+      if (
+        currentInstaller.step !== InstallScreenStep.QrCodeNotScanned ||
+        currentInstaller.baton !== baton
+      ) {
+        return;
+      }
+      if (!canProceed) {
+        void dispatch(startInstaller());
+        return;
+      }
+
+      if (isLinkAndSync) {
+        dispatch({ type: SHOW_BACKUP_IMPORT });
+      } else {
+        dispatch({ type: SHOW_LINK_IN_PROGRESS });
+      }
+
       await accountManager.registerAsLinkedDevice(
         Provisioner.prepareLinkData({
           envelope,

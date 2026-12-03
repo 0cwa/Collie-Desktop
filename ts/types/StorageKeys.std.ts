@@ -30,7 +30,10 @@ import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.pre
 import type { AudioDevicePref } from './Calling.std.ts';
 import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
 import type { ChatPrivacyOverrides } from '../util/chatPrivacyPolicy.std.ts';
-import type { DeviceCallingPermission } from '../util/callPermissions.std.ts';
+import type {
+  ConversationCallPermissions,
+  DeviceCallingPermission,
+} from '../util/callPermissions.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -80,6 +83,7 @@ export type StorageAccessType = {
   allowIncomingDirectCalls: boolean;
   allowIncomingGroupCalls: boolean;
   deviceCallingPermission: DeviceCallingPermission;
+  conversationCallPermissions: ConversationCallPermissions;
   'always-relay-calls': boolean;
   audioOnlyCallPip: boolean;
   'audio-notification': boolean;
@@ -648,6 +652,7 @@ const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'payments',
   'groupHubs',
   'groupAdmission',
+  'conversationCallPermissions',
   'call-system-notification',
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 

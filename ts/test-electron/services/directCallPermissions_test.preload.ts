@@ -21,7 +21,10 @@ import { ConversationModel } from '../../models/conversations.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
 import { DataWriter } from '../../sql/Client.preload.ts';
 import { conversationJobQueue } from '../../jobs/conversationJobQueue.preload.ts';
-import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
+import {
+  generateAci,
+  generatePni,
+} from '../../test-helpers/serviceIdUtils.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import type { ProcessedEnvelope } from '../../textsecure/Types.d.ts';
 import type { IdentityKeyType } from '../../sql/Interface.std.ts';
@@ -36,6 +39,7 @@ describe('Device-local incoming direct calls', () => {
   const permission = 'allowIncomingDirectCalls';
   const ourAci = generateAci();
   const senderAci = generateAci();
+  const contact = { kind: 'contact' as const, id: senderAci };
   const emptyCall = Proto.CallMessage.decode(new Uint8Array());
   const offer = {
     ...Proto.CallMessage.Offer.decode(new Uint8Array()),
@@ -74,19 +78,22 @@ describe('Device-local incoming direct calls', () => {
   let sandbox: sinon.SinonSandbox;
   let dispatch: sinon.SinonStub;
   let readSender: sinon.SinonStub;
+  let conversation: ConversationModel;
+  let getAccepted: sinon.SinonStub;
+  let localAci: sinon.SinonStub;
 
   beforeEach(() => {
     sandbox = sinon.createSandbox();
     sandbox.stub(itemStorage.user, 'getDeviceId').returns(2);
-    sandbox.stub(itemStorage.user, 'getCheckedAci').returns(ourAci);
-    const conversation = new ConversationModel({
+    localAci = sandbox.stub(itemStorage.user, 'getAci').returns(ourAci);
+    conversation = new ConversationModel({
       id: 'local-call-permission-sender',
       type: 'private',
       version: 2,
       expireTimerVersion: 1,
       serviceId: senderAci,
     });
-    sandbox.stub(conversation, 'getAccepted').returns(true);
+    getAccepted = sandbox.stub(conversation, 'getAccepted').returns(true);
     sandbox
       .stub(window.ConversationController, 'get')
       .withArgs(senderAci)
@@ -107,11 +114,94 @@ describe('Device-local incoming direct calls', () => {
     sandbox.restore();
     await itemStorage.remove(permission);
     await itemStorage.remove('deviceCallingPermission');
+    await itemStorage.remove('conversationCallPermissions');
   });
 
   it('passes an accepted offer to RingRTC with stock defaults', async () => {
     await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
     sinon.assert.calledOnce(dispatch);
+  });
+
+  it('lets an explicit ACI contact grant allow calls without accepting the message request', async () => {
+    getAccepted.returns(false);
+    const verified = sandbox
+      .stub(conversation, 'safeGetVerified')
+      .resolves(signalProtocolStore.VerifiedStatus.DEFAULT);
+    await itemStorage.setCallPermission(permission, false);
+    await itemStorage.setIncomingCallOverride(ourAci, contact, 'allow');
+
+    await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+    sinon.assert.calledOnce(dispatch);
+    assert.isFalse(conversation.getAccepted());
+    assert.notStrictEqual(conversation.get('profileSharing'), true);
+
+    dispatch.resetHistory();
+    await calling.handleCallingMessage(
+      { ...envelope, destinationServiceId: generatePni() },
+      { ...emptyCall, offer }
+    );
+    verified.resolves(signalProtocolStore.VerifiedStatus.UNVERIFIED);
+    await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+    sinon.assert.notCalled(dispatch);
+  });
+
+  it('inherits later device changes when an explicit contact block is cleared', async () => {
+    await itemStorage.setIncomingCallOverride(ourAci, contact, 'block');
+    await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+    sinon.assert.notCalled(dispatch);
+
+    await itemStorage.setIncomingCallOverride(ourAci, contact, 'inherit');
+    await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+    sinon.assert.calledOnce(dispatch);
+
+    await itemStorage.setCallPermission(permission, false);
+    await calling.handleCallingMessage(envelope, { ...emptyCall, offer });
+    sinon.assert.calledOnce(dispatch);
+  });
+
+  it('ignores a grant belonging to a different account', async () => {
+    await itemStorage.setCallPermission(permission, false);
+    await itemStorage.setIncomingCallOverride(ourAci, contact, 'allow');
+    const anotherAci = generateAci();
+    localAci.returns(anotherAci);
+
+    await calling.handleCallingMessage(
+      { ...envelope, destinationServiceId: anotherAci },
+      { ...emptyCall, offer }
+    );
+    sinon.assert.notCalled(readSender);
+    sinon.assert.notCalled(dispatch);
+  });
+
+  it('applies a group override only to its own ring context', async () => {
+    const groupBytes = new Uint8Array(32).fill(1);
+    const otherBytes = new Uint8Array(32).fill(2);
+    const group = {
+      kind: 'group' as const,
+      id: Buffer.from(groupBytes).toString('base64'),
+    };
+    const makeGroupRing = (bytes: Uint8Array<ArrayBuffer>) => ({
+      ...emptyCall,
+      opaque: {
+        ...Proto.CallMessage.Opaque.decode(new Uint8Array()),
+        data: Uint8Array.of(18, 36, 10, 32, ...bytes, 16, 0),
+      },
+    });
+    await itemStorage.setIncomingCallOverride(ourAci, group, 'block');
+    await calling.handleCallingMessage(envelope, makeGroupRing(groupBytes));
+    sinon.assert.notCalled(dispatch);
+
+    await calling.handleCallingMessage(envelope, makeGroupRing(otherBytes));
+    sinon.assert.calledOnce(dispatch);
+
+    try {
+      await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
+      await itemStorage.setIncomingCallOverride(ourAci, group, 'allow');
+      await calling.handleCallingMessage(envelope, makeGroupRing(groupBytes));
+      sinon.assert.calledTwice(dispatch);
+    } finally {
+      await itemStorage.remove('allowIncomingGroupCalls');
+    }
   });
 
   it('silently drops new offers when disabled and preserves call continuations', async () => {
