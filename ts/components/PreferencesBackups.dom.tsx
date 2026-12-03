@@ -27,6 +27,7 @@ import type {
 } from '../util/os/promptOSAuthMain.main.ts';
 import { AxoButton } from '../axo/AxoButton.dom.tsx';
 import { BackupLevel } from '../services/backups/types.std.ts';
+import type { LocalBackupMediaSelection } from '../services/backups/types.std.ts';
 import {
   BackupsDetailsPage,
   renderSubscriptionDetails,
@@ -113,7 +114,7 @@ export function PreferencesBackups({
   refreshBackupSubscriptionStatus: () => void;
   setSettingsLocation: (settingsLocation: SettingsLocation) => void;
   showToast: ShowToastAction;
-  startLocalBackupExport: () => void;
+  startLocalBackupExport: (mediaSelection: LocalBackupMediaSelection) => void;
 }): JSX.Element | null {
   const [isAuthPending, setIsAuthPending] = useState<boolean>(false);
   const [authError, setAuthError] = useState<boolean>(false);

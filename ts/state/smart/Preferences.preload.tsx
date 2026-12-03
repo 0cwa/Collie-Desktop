@@ -57,7 +57,7 @@ import {
   getUser,
   getUserNumber,
 } from '../selectors/user.std.ts';
-import { renderClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
+import { prepareClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
 import OS from '../../util/os/osPreload.sandbox.ts';
 import { themeChanged } from '../../shims/themeChanged.dom.ts';
 import * as Settings from '../../types/Settings.std.ts';
@@ -370,7 +370,6 @@ export function SmartPreferences(): JSX.Element | null {
   const validateBackup = () => backupsService._internalValidate();
   const pickLocalBackupFolder = () => backupsService.pickLocalBackupFolder();
 
-  const doDeleteAllData = () => renderClearingDataView();
   const refreshCloudBackupStatus =
     backupsService.throttledFetchCloudBackupStatus;
   const refreshBackupSubscriptionStatus =
@@ -1217,7 +1216,7 @@ export function SmartPreferences(): JSX.Element | null {
         emojiSkinToneDefault={emojiSkinToneDefault}
         e164={e164}
         phoneNumber={phoneNumber}
-        doDeleteAllData={doDeleteAllData}
+        prepareDeleteData={prepareClearingDataView}
         editCustomColor={editCustomColor}
         getConversationsWithCustomColor={getConversationsWithCustomColor}
         getMessageCountBySchemaVersion={

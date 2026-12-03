@@ -78,6 +78,7 @@ import type {
   BackupImportOptions,
   ExportResultType,
   LocalBackupExportResultType,
+  LocalBackupMediaSelection,
   OnProgressCallback,
 } from './types.std.ts';
 import {
@@ -298,6 +299,7 @@ export class BackupsService {
     backupsBaseDir: string;
     abortSignal: AbortSignal;
     onProgress: OnProgressCallback;
+    mediaSelection?: LocalBackupMediaSelection;
   }): Promise<LocalBackupExportResultType> {
     const fnLog = log.child('exportLocalBackup');
     fnLog.info('starting...');
@@ -340,7 +342,10 @@ export class BackupsService {
       const exportResult = await this.#runExclusiveExport(() =>
         this.#exportEncryptedAndValidate({
           path: join(snapshotDir, 'main'),
-          policy: getBackupContentPolicy({ type: 'local-encrypted' }),
+          policy: getBackupContentPolicy({
+            type: 'local-encrypted',
+            mediaSelection: options.mediaSelection,
+          }),
           abortSignal: options.abortSignal,
           encoding: {
             type: 'encrypted',
