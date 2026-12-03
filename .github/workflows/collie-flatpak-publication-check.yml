@@ -1,0 +1,40 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Flatpak publication checks
+on:
+  pull_request:
+    paths:
+      - .github/workflows/collie-flatpak-publish.yml
+      - .github/workflows/collie-flatpak-publication-check.yml
+      - tooling/flatpak/release-input.py
+      - tooling/flatpak/test_release_input.py
+      - tooling/flatpak/repository*.sh
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/collie-flatpak-publish.yml
+      - .github/workflows/collie-flatpak-publication-check.yml
+      - tooling/flatpak/release-input.py
+      - tooling/flatpak/test_release_input.py
+      - tooling/flatpak/repository*.sh
+
+permissions:
+  contents: read
+
+jobs:
+  signed-repository-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check release evidence
+        run: python3 -m unittest discover -s tooling/flatpak -v
+      - name: Install Flatpak and OSTree
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree gnupg
+      - name: Sign, install and update a synthetic publication
+        run: bash tooling/flatpak/repository-test.sh
