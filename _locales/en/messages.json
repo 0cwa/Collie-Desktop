@@ -2757,6 +2757,18 @@
     "messageformat": "Video or screen share available",
     "description": "Status shown when someone starts video or shares their screen during a call in the background."
   },
+  "icu:Preferences__calls--permissions": {
+    "messageformat": "Call permissions on this device",
+    "description": "Heading for call permissions that apply only to this desktop"
+  },
+  "icu:Preferences__calls--allow-incoming-direct": {
+    "messageformat": "Allow new incoming direct calls",
+    "description": "Device-local setting allowing new incoming calls from an individual"
+  },
+  "icu:Preferences__calls--allow-incoming-direct-description": {
+    "messageformat": "Turn off to block new one-to-one calls on this device. You can still place calls.",
+    "description": "Explains the device-local incoming direct call switch"
+  },
   "icu:Preferences__calls--display": {
     "messageformat": "Call display",
     "description": "Heading for the call display section in Calls settings."
