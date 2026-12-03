@@ -1859,6 +1859,26 @@ WHERE
 </details>
 
 <details>
+<summary>Index: messages → messages_local_age</summary>
+
+```sql
+CREATE INDEX messages_local_age ON messages (
+  COALESCE(
+    received_at_ms,
+    sent_at
+  )
+)
+WHERE
+  type IN (
+    'incoming',
+    'outgoing'
+  )
+  AND callId IS NULL
+```
+
+</details>
+
+<details>
 <summary>Index: messages → messages_preview</summary>
 
 ```sql

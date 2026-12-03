@@ -9,11 +9,16 @@ import SQL from '@signalapp/sqlcipher';
 
 import type { WritableDB } from '../../sql/Interface.std.ts';
 import { DataReader, DataWriter, setupTests } from '../../sql/Server.node.ts';
+import { SCHEMA_VERSIONS } from '../../sql/migrations/index.node.ts';
+import { getUserVersion } from '../../sql/util.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { getTableData, insertData, updateToVersion } from './helpers.node.ts';
 
 describe('SQL/updateToSchemaVersion1920', () => {
   it('preserves legacy routing data without inferring provenance on upgrade and reopen', () => {
+    const newest = SCHEMA_VERSIONS.at(-1)?.version;
+    assert.ok(newest != null && newest >= 1920);
+
     const userDataPath = mkdtempSync(join(tmpdir(), 'Signal-provenance-'));
     const databasePath = join(userDataPath, 'messages.sqlite');
     const key = '01'.repeat(32);
@@ -31,7 +36,7 @@ describe('SQL/updateToSchemaVersion1920', () => {
     try {
       db = openProfileDb();
       updateToVersion(db, 1910, { userDataPath });
-      assert.equal(db.pragma('user_version', { simple: true }), 1910);
+      assert.equal(getUserVersion(db), 1910);
 
       const now = Date.now();
       insertData(db, 'conversations', [{ id: 'legacy-conversation' }]);
@@ -87,13 +92,13 @@ describe('SQL/updateToSchemaVersion1920', () => {
 
       db = openProfileDb();
       setupTests(db, { userDataPath });
-      assert.equal(db.pragma('user_version', { simple: true }), 1920);
+      assert.equal(getUserVersion(db), newest);
       db.close();
       db = undefined;
 
       db = openProfileDb();
       setupTests(db, { userDataPath });
-      assert.equal(db.pragma('user_version', { simple: true }), 1920);
+      assert.equal(getUserVersion(db), newest);
       assert.deepEqual(getTableData(db, 'unprocessed'), legacyQueue);
       assert.deepEqual(getTableData(db, 'starredMessages'), legacyStars);
 
