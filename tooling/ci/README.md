@@ -22,3 +22,22 @@ and tracked suite path. The workflow tests the exact commit from the dispatch
 event on standard Ubuntu. GitHub makes manual dispatch available after the
 workflow is registered on the default branch. The fork's broad quality workflow
 remains the place for full-suite evidence.
+
+## Focused Chromium regressions
+
+From a checkout with the pinned Node, pnpm and frozen dependencies installed,
+install the Playwright Chromium headless shell for the locked version and run:
+
+```sh
+pnpm exec playwright install --only-shell chromium
+pnpm run test:axo:focused
+```
+
+Use `pnpm exec playwright install --with-deps --only-shell chromium` if your
+Linux machine also needs the browser's system libraries. The test command runs
+the composer and phone number privacy suites and fails when no tests are
+collected. It builds the required `@signalapp/types` workspace package and
+generates the protobuf modules and emoji data. It uses repository fonts and a
+local stand-in for the optional large emoji font, so the tests can run offline
+after setup.
+**Collie Desktop Chromium** runs the same command on relevant pull requests.
