@@ -139,14 +139,6 @@
     "messageformat": "Send",
     "description": "Label of send button on voice note recording UI"
   },
-  "icu:RecordingComposer__pause": {
-    "messageformat": "Pause",
-    "description": "Label of pause button on voice note recording UI"
-  },
-  "icu:RecordingComposer__resume": {
-    "messageformat": "Resume",
-    "description": "Label of resume button on paused voice note recording UI"
-  },
   "icu:GroupListItem__message-default": {
     "messageformat": "{count, plural, one {# member} other {# members}}",
     "description": "Shown below the group name when selecting a group to invite a contact to"
@@ -158,70 +150,6 @@
   "icu:GroupListItem__message-pending": {
     "messageformat": "Membership is pending",
     "description": "Shown below the group name when selecting a group to invite a contact to, when the group item is disabled"
-  },
-  "icu:GroupHubs__Title": {
-    "messageformat": "Group Hubs",
-    "description": "Heading for the local group hubs section in the chats list"
-  },
-  "icu:GroupHubs__Manage": {
-    "messageformat": "Manage",
-    "description": "Button that opens group hub setup from the chats list"
-  },
-  "icu:GroupHubs__Edit": {
-    "messageformat": "Edit group hub",
-    "description": "Group information action that edits the local group hub"
-  },
-  "icu:GroupHubs__EditForGroup": {
-    "messageformat": "Edit hub for {groupName}",
-    "description": "Accessible label for editing a group hub in the chats list"
-  },
-  "icu:GroupHubs__OnlyOnThisDevice": {
-    "messageformat": "Only on this device",
-    "description": "Privacy note explaining that group hub selections are local to this device"
-  },
-  "icu:GroupHubs__Editor__Title": {
-    "messageformat": "Group Hub",
-    "description": "Title of the dialog for selecting groups in a local group hub"
-  },
-  "icu:GroupHubs__Editor__GeneralGroup": {
-    "messageformat": "General group",
-    "description": "Label for choosing which joined group owns a local group hub"
-  },
-  "icu:GroupHubDirectory__Open": {
-    "messageformat": "Share directory for {groupName}",
-    "description": "Opens the directory sharing dialog for this hub's General group"
-  },
-  "icu:GroupHubDirectory__Title": {
-    "messageformat": "Share group directory",
-    "description": "Title of the dialog for preparing a group directory message"
-  },
-  "icu:GroupHubDirectory__Audience": {
-    "messageformat": "When you send, this goes to {groupName}. Recipients can forward names and links.",
-    "description": "Explains the destination and who can share the directory onward"
-  },
-  "icu:GroupHubDirectory__IncludeInviteLink": {
-    "messageformat": "Include invite link for {groupName}",
-    "description": "Checkbox to explicitly include this group's existing enabled invite link"
-  },
-  "icu:GroupHubDirectory__Heading": {
-    "messageformat": "Group directory for {groupName}",
-    "description": "First line of the plain-text group directory message"
-  },
-  "icu:GroupHubDirectory__Preview": {
-    "messageformat": "Preview directory",
-    "description": "Button to review the exact text of the group directory before using it as a draft"
-  },
-  "icu:GroupHubDirectory__UseDraft": {
-    "messageformat": "Use as draft",
-    "description": "Places the reviewed directory text in the General group's composer"
-  },
-  "icu:GroupHubDirectory__Stale": {
-    "messageformat": "The directory changed. Go back to review the current selection.",
-    "description": "Shown when a group name, selected invite link or availability changes after preview"
-  },
-  "icu:GroupHubDirectory__StageFailed": {
-    "messageformat": "Couldn’t open the draft. Check that you can send to this group and its composer is empty, then review the directory again.",
-    "description": "Shown when staging the directory is rejected, including when a draft already exists"
   },
   "icu:Preferences__sent-media-quality": {
     "messageformat": "Sent media quality",
@@ -695,10 +623,6 @@
     "messageformat": "Archive",
     "description": "Shown in menu for conversation, and moves conversation out of main conversation list"
   },
-  "icu:conversationsArchived": {
-    "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
-    "description": "Shown after archiving multiple conversations"
-  },
   "icu:markUnread": {
     "messageformat": "Mark as unread",
     "description": "Shown in menu for conversation, and marks conversation as unread"
@@ -778,30 +702,6 @@
   "icu:moveConversationToInbox": {
     "messageformat": "Unarchive",
     "description": "Undoes Archive Conversation action, and moves archived conversation back to the main conversation list"
-  },
-  "icu:selectConversations": {
-    "messageformat": "Select chats",
-    "description": "Button that enters conversation selection mode"
-  },
-  "icu:bulkConversationSelectionCount": {
-    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}",
-    "description": "Shows how many chats are selected for a bulk action, including hidden chats"
-  },
-  "icu:bulkConversationHiddenCount": {
-    "messageformat": "{count, plural, one {# hidden by filters} other {# hidden by filters}}",
-    "description": "Shows how many selected chats are hidden by filters"
-  },
-  "icu:bulkConversationSelectionWithHiddenCount": {
-    "messageformat": "{selected}; {hidden}",
-    "description": "Joins the localized selected chat count and the localized hidden chat count"
-  },
-  "icu:selectConversation": {
-    "messageformat": "Select conversation {name}",
-    "description": "Accessible label for an unchecked conversation in bulk selection mode"
-  },
-  "icu:deselectConversation": {
-    "messageformat": "Deselect conversation {name}",
-    "description": "Accessible label for a checked conversation in bulk selection mode"
   },
   "icu:pinConversation": {
     "messageformat": "Pin chat",
@@ -1323,22 +1223,6 @@
     "messageformat": "Search",
     "description": "Placeholder text in the search input"
   },
-  "icu:JumpToDate__action": {
-    "messageformat": "Jump to date",
-    "description": "Conversation menu item and button for jumping to messages from a selected date"
-  },
-  "icu:JumpToDate__title": {
-    "messageformat": "Jump to date",
-    "description": "Title and date field label in the jump to date dialog"
-  },
-  "icu:JumpToDate__noMessages": {
-    "messageformat": "No messages on this date",
-    "description": "Shown when a conversation has no messages on the selected date"
-  },
-  "icu:JumpToDate__error": {
-    "messageformat": "Could not find messages for this date. Try again.",
-    "description": "Shown when a jump to date lookup fails"
-  },
   "icu:searchUnreadChats": {
     "messageformat": "Search unread chats",
     "description": "Placeholder text in the search input when unread filter is enabled"
@@ -1374,26 +1258,6 @@
   "icu:filterByUnreadButtonLabel": {
     "messageformat": "Filter by unread",
     "description": "Shown when you hover over the filter by unread button"
-  },
-  "icu:searchDateFrom": {
-    "messageformat": "From",
-    "description": "Start date filter for message search"
-  },
-  "icu:searchDateThrough": {
-    "messageformat": "Through",
-    "description": "Inclusive end date filter for message search"
-  },
-  "icu:searchAuthor": {
-    "messageformat": "From author",
-    "description": "Author filter for message search"
-  },
-  "icu:searchAnyAuthor": {
-    "messageformat": "Anyone",
-    "description": "No author filter in message search"
-  },
-  "icu:searchClearFilters": {
-    "messageformat": "Clear filters",
-    "description": "Clear date and author filters in message search"
   },
   "icu:clearFilterButton": {
     "messageformat": "Clear filter",
@@ -1529,6 +1393,10 @@
   "icu:videoCallingPermissionNeeded": {
     "messageformat": "For video calling, you must allow Signal Desktop to access your camera.",
     "description": "Shown if the user attempts access the camera for video calling without video permissions turned on"
+  },
+  "icu:cameraPermissionNeeded": {
+    "messageformat": "Allow Signal Desktop to access your camera.",
+    "description": "Shown if the user attempts to access the camera outside of calling without camera permissions turned on"
   },
   "icu:allowAccess": {
     "messageformat": "Allow Access",
@@ -1676,7 +1544,7 @@
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
     "messageformat": "“{title}” is the profile name this person set for themselves in Signal.",
-    "description": "Tooltip for the non-nickname title of a conversation."
+    "description": "(Deleted 2026/12/03) Tooltip for the non-nickname title of a conversation."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Verified",
@@ -1778,26 +1646,6 @@
     "messageformat": "Info",
     "description": "Shown on the drop-down menu for an individual message, takes you to message detail screen"
   },
-  "icu:LocalTranslation__chat-option": {
-    "messageformat": "Spanish-to-English translation on this device",
-    "description": "Checkbox in the chat menu to allow translating individual messages in this chat until the app window is closed"
-  },
-  "icu:LocalTranslation__translate": {
-    "messageformat": "Translate to English",
-    "description": "Message action that translates the incoming message locally from Spanish into English"
-  },
-  "icu:LocalTranslation__result-label": {
-    "messageformat": "Translated from Spanish",
-    "description": "Label above a local English translation beneath the Spanish message"
-  },
-  "icu:LocalTranslation__pending": {
-    "messageformat": "Translating…",
-    "description": "Status shown below a message while its local translation is running"
-  },
-  "icu:LocalTranslation__unavailable": {
-    "messageformat": "Translation unavailable. Try again from the message menu.",
-    "description": "Status shown below a message when local translation could not finish"
-  },
   "icu:MessageContextMenu__PinMessage": {
     "messageformat": "Pin",
     "description": "Shown on the drop-down menu for an individual message, pins the current message"
@@ -1805,38 +1653,6 @@
   "icu:MessageContextMenu__UnpinMessage": {
     "messageformat": "Unpin",
     "description": "Shown on the drop-down menu for an individual message, unpins the current message"
-  },
-  "icu:MessageContextMenu__StarMessage": {
-    "messageformat": "Star message",
-    "description": "Shown on the drop-down menu for an individual message, stars the current message locally"
-  },
-  "icu:MessageContextMenu__UnstarMessage": {
-    "messageformat": "Unstar message",
-    "description": "Shown on the drop-down menu for an individual message, removes the local star from the current message"
-  },
-  "icu:MessageContextMenu__ViewStarredMessages": {
-    "messageformat": "View starred messages in this chat",
-    "description": "Shown on the drop-down menu for an individual message, opens this chat's locally starred messages"
-  },
-  "icu:StarredMessagesPanel__Title": {
-    "messageformat": "Starred messages",
-    "description": "Title of the panel listing locally starred messages in the current chat"
-  },
-  "icu:Preferences__button--starred-messages": {
-    "messageformat": "Starred messages",
-    "description": "Preferences navigation button for the app-wide starred messages view"
-  },
-  "icu:StarredMessagesPanel__Empty": {
-    "messageformat": "No starred messages",
-    "description": "Empty state in the locally starred messages panel"
-  },
-  "icu:StarredMessagesPanel__NoText": {
-    "messageformat": "Message",
-    "description": "Fallback preview label for a starred message without text"
-  },
-  "icu:StarredMessagesPanel__JumpToMessage": {
-    "messageformat": "Jump to message",
-    "description": "Button that closes the starred messages panel and scrolls to the original message"
   },
   "icu:Poll__end-poll": {
     "messageformat": "End poll",
@@ -2414,14 +2230,6 @@
     "messageformat": "Phone Number",
     "description": "The label in settings panel shown for the phone number associated with user's account"
   },
-  "icu:Preferences--show-phone-number": {
-    "messageformat": "Show phone number",
-    "description": "Button in settings to reveal the user's masked phone number"
-  },
-  "icu:Preferences--hide-phone-number": {
-    "messageformat": "Hide phone number",
-    "description": "Button in settings to mask the user's revealed phone number"
-  },
   "icu:Preferences--device-name": {
     "messageformat": "Device Name",
     "description": "The label in settings panel shown for the user-provided name for this desktop instance"
@@ -2740,86 +2548,6 @@
   "icu:calling__join": {
     "messageformat": "Join call",
     "description": "Button label in the call lobby for joining a call"
-  },
-  "icu:CallingBackgroundBar__label": {
-    "messageformat": "Call in progress",
-    "description": "Label of the persistent bar for an ongoing call when the full call view is closed."
-  },
-  "icu:CallingBackgroundBar__backToApp": {
-    "messageformat": "Back to app",
-    "description": "Label for the button that leaves the full call screen while keeping an audio-only call active in the compact controls."
-  },
-  "icu:CallingBackgroundBar__mute": {
-    "messageformat": "Mute microphone",
-    "description": "Label of the toggle for muting the microphone in the ongoing call bar. Pressed means the microphone is muted."
-  },
-  "icu:CallingBackgroundBar__videoAvailable": {
-    "messageformat": "Video or screen share available",
-    "description": "Status shown when someone starts video or shares their screen during a call in the background."
-  },
-  "icu:Preferences__calls--permissions": {
-    "messageformat": "Call permissions on this device",
-    "description": "Heading for call permissions that apply only to this desktop"
-  },
-  "icu:IncomingCallPermission__title": {
-    "messageformat": "Incoming calls on this device",
-    "description": "Label of the per-contact or per-group incoming call permission selector"
-  },
-  "icu:IncomingCallPermission__group-description": {
-    "messageformat": "Controls new group rings and background checks for active group calls.",
-    "description": "Explains the scope of the group call permission selector"
-  },
-  "icu:IncomingCallPermission__inherit": {
-    "messageformat": "Use device default",
-    "description": "Option to use the device's global direct or group call setting"
-  },
-  "icu:IncomingCallPermission__allow": {
-    "messageformat": "Allow incoming calls",
-    "description": "Option to allow new incoming calls in this conversation"
-  },
-  "icu:IncomingCallPermission__block": {
-    "messageformat": "Block incoming calls",
-    "description": "Option to block new incoming calls in this conversation"
-  },
-  "icu:Preferences__calls--disable-calling": {
-    "messageformat": "Disable all calling on this device",
-    "description": "Absolute switch for calling on this desktop"
-  },
-  "icu:Preferences__calls--disable-calling-description": {
-    "messageformat": "Ends any call in progress and turns off direct calls, group calls, and call links on this device.",
-    "description": "Explains what happens when calling is disabled on this desktop"
-  },
-  "icu:calling__disabled-on-device": {
-    "messageformat": "Calling is disabled on this device.",
-    "description": "Toast shown when trying to make or manage a call with device calling disabled"
-  },
-  "icu:Preferences__calls--allow-incoming-direct": {
-    "messageformat": "Allow new incoming direct calls",
-    "description": "Device-local setting allowing new incoming calls from an individual"
-  },
-  "icu:Preferences__calls--allow-incoming-direct-description": {
-    "messageformat": "Turn off to block new one-to-one calls on this device. You can still place calls.",
-    "description": "Explains the device-local incoming direct call switch"
-  },
-  "icu:Preferences__calls--allow-incoming-group": {
-    "messageformat": "Allow new incoming group calls",
-    "description": "Device-local setting allowing new incoming group calls"
-  },
-  "icu:Preferences__calls--allow-incoming-group-description": {
-    "messageformat": "Turn off new group rings and background checks for active group calls on this device. You can still start or join a group call.",
-    "description": "Explains the device-local incoming group call switch"
-  },
-  "icu:Preferences__calls--display": {
-    "messageformat": "Call display",
-    "description": "Heading for the call display section in Calls settings."
-  },
-  "icu:Preferences__calls--audio-pip": {
-    "messageformat": "Picture-in-picture for audio-only calls",
-    "description": "Label for the switch that enables automatic picture-in-picture for audio-only calls."
-  },
-  "icu:Preferences__calls--audio-pip-description": {
-    "messageformat": "Show audio-only calls in picture-in-picture when you leave the call screen.",
-    "description": "Explanation of the automatic audio-only picture-in-picture switch."
   },
   "icu:calling__return": {
     "messageformat": "Return to call",
@@ -3607,62 +3335,6 @@
   "icu:themeDark": {
     "messageformat": "Dark",
     "description": "Label text for dark theme"
-  },
-  "icu:Preferences--appearancePalette": {
-    "messageformat": "Color palette",
-    "description": "Label for the setting that changes the app’s appearance colors, separate from chat bubble colors"
-  },
-  "icu:Preferences--customAppearanceColorOption": {
-    "messageformat": "Custom",
-    "description": "Choice in the color palette menu for picking a custom application color"
-  },
-  "icu:Preferences--customAppearanceColor": {
-    "messageformat": "Custom appearance color",
-    "description": "Title of the dialog for picking the application’s custom color"
-  },
-  "icu:Preferences--editCustomAppearanceColor": {
-    "messageformat": "Edit custom color",
-    "description": "Button to reopen the active custom appearance color"
-  },
-  "icu:Preferences--customAppearanceColorDescription": {
-    "messageformat": "Save to apply this color across the app.",
-    "description": "Description of the custom appearance color dialog"
-  },
-  "icu:Preferences--customAppearanceColorPicker": {
-    "messageformat": "Color picker",
-    "description": "Accessible label for the native color picker"
-  },
-  "icu:Preferences--customAppearanceColorHex": {
-    "messageformat": "Hex color",
-    "description": "Label for the custom appearance color’s text field"
-  },
-  "icu:Preferences--customAppearanceColorHexHint": {
-    "messageformat": "Enter six hexadecimal digits, such as #485D92.",
-    "description": "Input format hint for an RGB hex color. Keep the example a six-digit RGB hex color."
-  },
-  "icu:appearancePaletteCollie": {
-    "messageformat": "Collie",
-    "description": "The default appearance color palette. Collie is the product name."
-  },
-  "icu:appearancePaletteBlue": {
-    "messageformat": "Blue",
-    "description": "The name of a built-in appearance color palette"
-  },
-  "icu:appearancePaletteTeal": {
-    "messageformat": "Teal",
-    "description": "The name of a built-in appearance color palette"
-  },
-  "icu:appearancePalettePlum": {
-    "messageformat": "Plum",
-    "description": "The name of a built-in purple appearance color palette"
-  },
-  "icu:appearancePaletteSlate": {
-    "messageformat": "Slate",
-    "description": "The name of a built-in blue-gray appearance color palette"
-  },
-  "icu:themePureBlack": {
-    "messageformat": "Pure black",
-    "description": "Appearance setting for black base surfaces in dark mode"
   },
   "icu:themeSystem": {
     "messageformat": "System",
@@ -4618,22 +4290,6 @@
     "messageformat": "Add a Sticker",
     "description": "Sticker Picker > Trigger Button > Accessibility label"
   },
-  "icu:FunPicker__Label--StickerReply": {
-    "messageformat": "Reply",
-    "description": "(Deleted 2026/10/28) When replying to a message and previewing a sticker to send, this is the label for the preview view."
-  },
-  "icu:FunPicker__Label--SendStickerReply": {
-    "messageformat": "Send",
-    "description": "(Deleted 2026/10/28) When replying to a message and previewing a sticker to send, this is the accessibility label for the Send button. Sticker Picker > Preview sticker > Send button > Accessibility label"
-  },
-  "icu:FunPicker__Label--CancelStickerReply": {
-    "messageformat": "Cancel",
-    "description": "(Deleted 2026/10/28) When replying to a message and previewing a sticker to send, this is the accessibility label for the Cancel button. Sticker Picker > Preview sticker > Cancel button > Accessibility label"
-  },
-  "icu:FunPicker__Label--Sticker": {
-    "messageformat": "Sticker",
-    "description": "(Deleted 2026/10/28) When replying to a message and previewing a sticker to send, this is the accessibility label for the sticker preview image."
-  },
   "icu:confirmation-dialog--Cancel": {
     "messageformat": "Cancel",
     "description": "Appears on the cancel button in confirmation dialogs."
@@ -5034,10 +4690,6 @@
     "messageformat": "Chat marked unread",
     "description": "A toast that shows up when user marks a conversation as unread"
   },
-  "icu:conversationsMarkedUnread": {
-    "messageformat": "{count, plural, one {# chat marked unread} other {# chats marked unread}}",
-    "description": "A toast showing how many chats were newly marked unread by a bulk action"
-  },
   "icu:ArtCreator--Authentication--error": {
     "messageformat": "Please set up Signal on your phone and desktop to use the Sticker Pack Creator",
     "description": "The error message which appears when the user has not linked their account and attempts to use the Sticker Creator"
@@ -5045,18 +4697,6 @@
   "icu:Reactions--remove": {
     "messageformat": "Remove reaction",
     "description": "Shown when you want to remove a reaction you've made"
-  },
-  "icu:Reactions--react-with": {
-    "messageformat": "React with {emoji}",
-    "description": "Accessible label for adding a reaction. The emoji placeholder is the reaction emoji."
-  },
-  "icu:Reactions--remove-emoji": {
-    "messageformat": "Remove {emoji} reaction",
-    "description": "Accessible label for removing your reaction. The emoji placeholder is the reaction emoji."
-  },
-  "icu:Reactions--more-reactions": {
-    "messageformat": "More reactions",
-    "description": "Accessible label for opening the full emoji picker from the reaction bar"
   },
   "icu:Reactions--error": {
     "messageformat": "Failed to send reaction. Please try again.",
@@ -5298,10 +4938,6 @@
     "messageformat": "Only accept requests from people you trust. <bold>Signal will never</bold> message you for a registration code, PIN, or recovery key.",
     "description": "Body text of confirmation dialog shown before accepting a message request"
   },
-  "icu:GroupAdmission--refresh-membership": {
-    "messageformat": "Review membership",
-    "description": "Refreshes the membership of a group awaiting local approval"
-  },
   "icu:MessageRequests--continue": {
     "messageformat": "Continue",
     "description": "Shown as a button to share your profile, necessary to continue messaging in a conversation"
@@ -5385,10 +5021,6 @@
   "icu:Timeline--signal-official-chat--chip": {
     "messageformat": "The only official chat from Signal.",
     "description": "Description text at the bottom of the official Signal conversation"
-  },
-  "icu:Timeline__historyScrubber--label": {
-    "messageformat": "Conversation history",
-    "description": "Timeline > History scrubber > Accessibility label"
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Keep up to date with news and release notes.",
@@ -5662,10 +5294,6 @@
     "messageformat": "Lower Hand",
     "description": "Menu item to lower your previously raised hand during a call."
   },
-  "icu:callingDeviceSelection__settings": {
-    "messageformat": "Settings",
-    "description": "(Deleted 2026/10/28) Title for device selection settings"
-  },
   "icu:callingDeviceSelection__settings-v2": {
     "messageformat": "Call Settings",
     "description": "Title for device selection settings"
@@ -5809,10 +5437,6 @@
   "icu:callingDeviceSelection__select--no-device": {
     "messageformat": "No devices available",
     "description": "Message for when there are no available devices to select for input/output audio or video"
-  },
-  "icu:callingDeviceSelection__select--default": {
-    "messageformat": "Default",
-    "description": "(Deleted 2026/10/28) Shown when the device is the default device"
   },
   "icu:callingDeviceSelection__select--default-nonwin": {
     "messageformat": "Default: {deviceName}",
@@ -6654,17 +6278,9 @@
     "messageformat": "Learn More",
     "description": "Shown on a bubble below a 'group was migrated' timeline notification, or as button on Migrate dialog"
   },
-  "icu:GroupV1--Migration--migrate": {
-    "messageformat": "Upgrade",
-    "description": "(Deleted 2026/10/28) Shown on Migrate dialog to kick off the process"
-  },
   "icu:GroupV1--Migration--info--title": {
     "messageformat": "What are New Groups?",
     "description": "Shown on Learn More popup after GV1 migration"
-  },
-  "icu:GroupV1--Migration--migrate--title": {
-    "messageformat": "Upgrade to New Group",
-    "description": "(Deleted 2026/10/28) Shown on Migration popup after choosing to migrate group"
   },
   "icu:GroupV1--Migration--info--summary": {
     "messageformat": "New Groups have features like @mentions and group admins, and will support more features in the future.",
@@ -6673,10 +6289,6 @@
   "icu:GroupV1--Migration--info--keep-history": {
     "messageformat": "All message history and media has been kept from before the upgrade.",
     "description": "Shown on Learn More popup after GV1 migration"
-  },
-  "icu:GroupV1--Migration--migrate--keep-history": {
-    "messageformat": "All message history and media will be kept from before the upgrade.",
-    "description": "(Deleted 2026/10/28) Shown on Migration popup before GV1 migration"
   },
   "icu:GroupV1--Migration--info--invited--you": {
     "messageformat": "You will need to accept an invite to join this group again, and will not receive group messages until you accept.",
@@ -6693,18 +6305,6 @@
   "icu:GroupV1--Migration--info--invited--count": {
     "messageformat": "{count, plural, one {# member} other {# members}} will need to accept an invite to join this group again, and will not receive group messages until they accept.",
     "description": "Shown on Learn More popup after or Migration popup before GV1 migration"
-  },
-  "icu:GroupV1--Migration--info--removed--before--many": {
-    "messageformat": "These members are not capable of joining New Groups, and will be removed from the group:",
-    "description": "(Deleted 2026/10/28) Shown on Learn More popup after or Migration popup before GV1 migration"
-  },
-  "icu:GroupV1--Migration--info--removed--before--one": {
-    "messageformat": "This member is not capable of joining New Groups, and will be removed from the group:",
-    "description": "(Deleted 2026/10/28) Shown on Learn More popup after or Migration popup before GV1 migration"
-  },
-  "icu:GroupV1--Migration--info--removed--before--count": {
-    "messageformat": "{count, plural, one {# member is} other {# members are}} not capable of joining New Groups, and will be removed from the group.",
-    "description": "(Deleted 2026/10/28) Shown on Learn More popup after or Migration popup before GV1 migration"
   },
   "icu:GroupV1--Migration--info--removed--after--many": {
     "messageformat": "These members were not capable of joining New Groups, and were removed from the group:",
@@ -6850,6 +6450,10 @@
     "messageformat": "Syncing paused",
     "description": "Label indicating media (attachment) download progress has been paused (due to user interaction)"
   },
+  "icu:BackupMediaDownloadProgress__title-paused-for-call": {
+    "messageformat": "Syncing paused during call",
+    "description": "Label indicating media (attachment) download progress is paused because the user is in a call. It resumes automatically after the call."
+  },
   "icu:BackupMediaDownloadProgress__title-idle": {
     "messageformat": "{currentSize} of {totalSize} restored",
     "description": "Label indicating media (attachment) download progress"
@@ -6909,6 +6513,10 @@
   "icu:BackupMediaDownloadProgressSettings__paused--description": {
     "messageformat": "Click “{resumeButtonText}” to continue syncing",
     "description": "Shown below progress bar when the transfer has been paused. {resumeButtonText} will be 'icu:BackupMediaDownloadProgressSettings__button-resume'"
+  },
+  "icu:BackupMediaDownloadProgressSettings__paused-for-call--description": {
+    "messageformat": "Syncing will resume after your call",
+    "description": "Shown below progress bar when the transfer is paused because the user is in a call. It resumes automatically after the call."
   },
   "icu:BackupMediaDownloadProgressSettings__button-resume": {
     "messageformat": "Resume",
@@ -7867,22 +7475,6 @@
     "messageformat": "Delete",
     "description": "Text of a button in confirmation modal when deleting an attachment from media gallery"
   },
-  "icu:DeleteAttachmentModal__DeviceOnlyTitle": {
-    "messageformat": "Remove attachment from this device?",
-    "description": "Title of the confirmation dialog for device-only attachment removal"
-  },
-  "icu:DeleteAttachmentModal__DeviceOnlyBody": {
-    "messageformat": "The message text and copies of the attachment on other devices will be kept.",
-    "description": "Explains what is kept after removing an attachment from only the current device"
-  },
-  "icu:DeleteAttachmentModal__Remove": {
-    "messageformat": "Remove attachment",
-    "description": "Confirms removal of an attachment from only the current device"
-  },
-  "icu:message--attachmentRemovedFromDevice": {
-    "messageformat": "Attachment removed from this device",
-    "description": "Shown in a message after an attachment was removed from the current device"
-  },
   "icu:SelectModeActions__toast--TooManyMessagesToForward": {
     "messageformat": "You can only forward up to 30 messages",
     "description": "conversation > in select mode > composition area actions > forward selected messages (disabled) > toast message when too many messages"
@@ -8142,10 +7734,6 @@
   "icu:ChatColorPicker__menu-title": {
     "messageformat": "Chat Color",
     "description": "View title for the chat color picker and editor"
-  },
-  "icu:ChatColorPicker__system": {
-    "messageformat": "System",
-    "description": "Chat color preset that follows the system accent color."
   },
   "icu:ChatColorPicker__reset": {
     "messageformat": "Reset chat color",
@@ -8415,10 +8003,6 @@
     "messageformat": "Delete",
     "description": "Title of context menu action for media gallery item for deleting the attachment on disk"
   },
-  "icu:MediaGallery__ContextMenu__RemoveFromDevice": {
-    "messageformat": "Remove from this device",
-    "description": "Media gallery action for removing an attachment from only the current device"
-  },
   "icu:MediaQualitySelector--button": {
     "messageformat": "Select media quality",
     "description": "aria-label for the media quality selector button"
@@ -8470,10 +8054,6 @@
   "icu:MessageDetail--disappears-in": {
     "messageformat": "Disappears in",
     "description": "In the message details screen, shown as a label of how long it will be before the message disappears"
-  },
-  "icu:MessageDetail__sending-device-id": {
-    "messageformat": "Sending device ID",
-    "description": "In message details, label for the numeric ID of the device that sent the message"
   },
   "icu:MessageDetail__view-edits": {
     "messageformat": "View edit history",
@@ -8748,14 +8328,6 @@
     "messageformat": "Notify when someone reacts to your message",
     "description": "Description of setting to enable/disable system notifications when someone reacts to your message"
   },
-  "icu:Preferences__reaction-notification-sound": {
-    "messageformat": "Reaction notification sounds",
-    "description": "Label for the setting to allow sounds when someone reacts to your message"
-  },
-  "icu:Preferences__reaction-notification-sound-description": {
-    "messageformat": "Allow reaction notification sounds on this device.",
-    "description": "Description of the device-local reaction notification sound setting"
-  },
   "icu:Preferences__button--account": {
     "messageformat": "Account",
     "description": "Button to switch the settings view"
@@ -8856,14 +8428,6 @@
     "messageformat": "System",
     "description": "Title for system type settings"
   },
-  "icu:Preferences--save-debug-logs-to-disk": {
-    "messageformat": "Save debug logs to disk",
-    "description": "Label for the setting that controls whether Signal saves debug logs to files"
-  },
-  "icu:Preferences--save-debug-logs-to-disk-description": {
-    "messageformat": "Turning this off stops Signal from saving new entries to debug log files after you restart. Existing log files remain available to view or upload while this is off.",
-    "description": "Explains when the debug log storage setting takes effect and what happens to existing log files"
-  },
   "icu:LinkDevice--OSPrompt--Mac": {
     "messageformat": "link a new device",
     "description": "Shown as part of an OS prompt with a final string like 'Signal Desktop is trying to link a new device'"
@@ -8944,6 +8508,14 @@
     "messageformat": "Edit device name",
     "description": "Title of the dialog shown when the user chooses to rename one of their devices"
   },
+  "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--title": {
+    "messageformat": "Couldn’t change device name",
+    "description": "Title of the dialog shown when we failed to edit device name"
+  },
+  "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--description": {
+    "messageformat": "Unable to change device name. Check your connection and try again.",
+    "description": "Description of the dialog shown when we failed to edit device name"
+  },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--title": {
     "messageformat": "Unlink \"{name}\"",
     "description": "Title of the dialog shown when the user chooses to remove one of their devices"
@@ -8955,6 +8527,14 @@
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--unlinkButton": {
     "messageformat": "Unlink",
     "description": "Button to unlink device, shown on the dialog to confirm the unlink"
+  },
+  "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--title": {
+    "messageformat": "Couldn’t unlink device",
+    "description": "Title of the dialog shown when we failed to unlink device"
+  },
+  "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--description": {
+    "messageformat": "Unable to unlink device. Check your connection and try again.",
+    "description": "Description of the dialog shown when we failed to unlink device"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--title": {
     "messageformat": "Scan QR code",
@@ -9002,7 +8582,7 @@
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--progress": {
     "messageformat": "{percentage, number, percent} complete",
-    "description": "Label shown beneath animated progress bar showing progress"
+    "description": "(Deleted 2026/12/03) Label shown beneath animated progress bar showing progress"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
     "messageformat": "Do not close Signal",
@@ -9156,14 +8736,6 @@
     "messageformat": "Zoom level",
     "description": "Label for changing the zoom level"
   },
-  "icu:Preferences__composer-text-size--title": {
-    "messageformat": "Message composer text size",
-    "description": "Label for changing the message composer text size"
-  },
-  "icu:Preferences__composer-text-size--description": {
-    "messageformat": "Adjust the text size in the message composer only.",
-    "description": "Description of the message composer text size setting"
-  },
   "icu:Preferences__link-previews--title": {
     "messageformat": "Generate link previews",
     "description": "Title for the generate link previews setting"
@@ -9171,14 +8743,6 @@
   "icu:Preferences__link-previews--new-description": {
     "messageformat": "Retrieve link previews directly from websites for messages you send.",
     "description": "Description for the generate link previews setting"
-  },
-  "icu:Preferences__web-link-preview-images--title": {
-    "messageformat": "Include website thumbnails",
-    "description": "Title for the setting that includes images in outgoing website link previews"
-  },
-  "icu:Preferences__web-link-preview-images--description": {
-    "messageformat": "Download thumbnails for website previews you send. Turn off to keep previews text only.",
-    "description": "Description for the setting that includes images in outgoing website link previews"
   },
   "icu:Preferences__address-book-photos--title": {
     "messageformat": "Use address book photos",
@@ -10016,65 +9580,9 @@
     "messageformat": "Never",
     "description": "Text shown when no local backup has been created yet."
   },
-  "icu:Preferences__message-age-limit": {
-    "messageformat": "Maximum message age",
-    "description": "Label and title for the setting that automatically deletes old messages from this device."
-  },
-  "icu:Preferences__message-age-limit-description": {
-    "messageformat": "Messages older than this limit will be deleted from this device. Leave the field blank to turn off the limit.",
-    "description": "Explains the effect of setting or removing the local message age limit."
-  },
-  "icu:Preferences__message-age-limit-save-error": {
-    "messageformat": "Couldn't save the message age limit.",
-    "description": "Shown when saving the local message age limit fails."
-  },
-  "icu:MessageAgeLimit__field-days": {
-    "messageformat": "Age in days",
-    "description": "Label for the message age limit input."
-  },
-  "icu:MessageAgeLimit__days": {
-    "messageformat": "{count, plural, one {# day} other {# days}}",
-    "description": "A message age limit expressed as a number of days."
-  },
-  "icu:LocalBackupImport__age-limit": {
-    "messageformat": "Choose how much history to import",
-    "description": "Title of the dialog asking for a message age limit before staging a local backup."
-  },
-  "icu:LocalBackupImport__age-limit-description": {
-    "messageformat": "This device keeps messages for up to {age}. Choose that limit or a shorter one for this backup.",
-    "description": "Explains the current device limit and the permitted range. {age} is a localized duration, such as 30 days."
-  },
-  "icu:LocalBackupImport__age-limit-continue": {
-    "messageformat": "Continue",
-    "description": "Confirms the import age limit and continues to staging the local backup."
-  },
   "icu:Preferences__local-backups-backup-now": {
     "messageformat": "Back up now",
     "description": "Button to trigger a local backup immediately."
-  },
-  "icu:Preferences__local-backups-select-media": {
-    "messageformat": "Choose attachments for this backup",
-    "description": "Title of the attachment selection dialog before creating a local backup."
-  },
-  "icu:Preferences__local-backups-select-media-description": {
-    "messageformat": "Attachment types you uncheck will be unavailable after restoring this backup.",
-    "description": "Explains what happens to unchecked attachment categories in a manual local backup."
-  },
-  "icu:Preferences__local-backups-include-photos": {
-    "messageformat": "Photos",
-    "description": "Checkbox for including images in a local backup."
-  },
-  "icu:Preferences__local-backups-include-videos": {
-    "messageformat": "Videos",
-    "description": "Checkbox for including videos in a local backup."
-  },
-  "icu:Preferences__local-backups-include-audio": {
-    "messageformat": "Audio and voice messages",
-    "description": "Checkbox for including audio in a local backup."
-  },
-  "icu:Preferences__local-backups-include-files": {
-    "messageformat": "Other attachments",
-    "description": "Checkbox for including files outside the photo, video and audio categories in a local backup."
   },
   "icu:Preferences__local-backups-folder": {
     "messageformat": "Backup folder",
@@ -10220,80 +9728,6 @@
     "messageformat": "If you change “{settingTitle}” to “{nobodyLabel}” it will make it harder for people to find you on Signal.",
     "description": "Description for the confirmation modal when turning the phone number discoverability setting to nobody"
   },
-  "icu:ChatReadReceipts__title": {
-    "messageformat": "Read receipts"
-  },
-  "icu:ChatPrivacy__description": {
-    "messageformat": "Applies to this chat on this device."
-  },
-  "icu:ChatPrivacy__inherit": {
-    "messageformat": "Use global settings"
-  },
-  "icu:ChatPrivacy__custom": {
-    "messageformat": "Custom"
-  },
-  "icu:ChatReadReceipts__send": {
-    "messageformat": "Send read receipts"
-  },
-  "icu:ChatReadReceipts__show": {
-    "messageformat": "Show read receipts"
-  },
-  "icu:ChatReadReceipts__confirm-title": {
-    "messageformat": "Allow read receipts in this chat?"
-  },
-  "icu:ChatReadReceipts__confirm-description": {
-    "messageformat": "Your global settings will allow contacts in this chat to see when you read new messages."
-  },
-  "icu:ChatPrivacy__confirm-action": {
-    "messageformat": "Use global settings and allow sending"
-  },
-  "icu:ChatTypingIndicators__title": {
-    "messageformat": "Typing indicators"
-  },
-  "icu:ChatTypingIndicators__send": {
-    "messageformat": "Send typing indicators"
-  },
-  "icu:ChatTypingIndicators__show": {
-    "messageformat": "Show typing indicators"
-  },
-  "icu:ChatTypingIndicators__confirm-title": {
-    "messageformat": "Allow typing indicators in this chat?"
-  },
-  "icu:ChatTypingIndicators__confirm-description": {
-    "messageformat": "Your global settings will allow people in this chat to see when you start typing."
-  },
-  "icu:MessageTextFilters__title": {
-    "messageformat": "Text filters",
-    "description": "Label and title for local message text filters"
-  },
-  "icu:MessageTextFilters__all-chats": {
-    "messageformat": "Hide matching messages in all chats on this device.",
-    "description": "Description of the device-wide text filters setting"
-  },
-  "icu:MessageTextFilters__this-chat": {
-    "messageformat": "Add filters for this chat on this device.",
-    "description": "Description of the per-chat text filters setting"
-  },
-  "icu:MessageTextFilters__description": {
-    "messageformat": "Enter one phrase per line. Matching message text and captions are hidden in the chat until you reveal them. Quotes, previews, notifications, and search results can still show the text.",
-    "description": "Explanation of the scope and behavior of local message text filters"
-  },
-  "icu:MessageTextFilters__phrases": {
-    "messageformat": "Phrases to hide",
-    "description": "Label of the multiline text filters input"
-  },
-  "icu:MessageTextFilters__hidden": {
-    "messageformat": "Filtered message",
-    "description": "Placeholder for a message that matches a local text filter"
-  },
-  "icu:MessageTextFilters__reveal": {
-    "messageformat": "Show filtered message",
-    "description": "Button to reveal a message hidden by a local text filter"
-  },
-  "icu:MessageTextFilters__hide": {
-    "messageformat": "Hide filtered message",
-    "description": "Button to hide a filtered message again"
-  },
   "icu:Preferences--messaging": {
     "messageformat": "Messaging",
     "description": "Title for the messaging settings"
@@ -10305,22 +9739,6 @@
   "icu:Preferences--typing-indicators": {
     "messageformat": "Typing indicators",
     "description": "Label for the typing indicators setting"
-  },
-  "icu:Preferences--discard-unknown-direct-messages": {
-    "messageformat": "Discard first messages from unknown senders",
-    "description": "Label for the device-local setting to discard first incoming direct messages from unknown senders"
-  },
-  "icu:Preferences--discard-unknown-direct-messages-description": {
-    "messageformat": "When enabled, this device discards first direct messages from people outside your contacts and existing chats before they appear as Message Requests. Turning this off allows future requests. Discarded messages can’t be recovered.",
-    "description": "Explain the consequence of opting in to discard first direct messages from unknown senders"
-  },
-  "icu:Preferences--group-admission": {
-    "messageformat": "Review group membership on this device",
-    "description": "Label for the device-local Group V2 admission setting"
-  },
-  "icu:Preferences--group-admission-description": {
-    "messageformat": "This device allows groups when a synced phone contact adds you. Review other groups and memberships this device can’t verify. Turning this off clears your group approvals on this device.",
-    "description": "Explain which group memberships require review and what happens when this setting is turned off"
   },
   "icu:Preferences--messaging-help": {
     "messageformat": "Choose the default for read receipts and typing indicators. You can override these defaults in individual chats.",
@@ -12016,14 +11434,6 @@
     "messageformat": "No longer available",
     "description": "Label for when a story is not found"
   },
-  "icu:ContextMenu--button": {
-    "messageformat": "Context menu",
-    "description": "(Deleted 2026/10/28) Default aria-label for the context menu buttons"
-  },
-  "icu:EditUsernameModalBody__generate-nickname": {
-    "messageformat": "Generate nickname",
-    "description": "Button to generate a random username nickname"
-  },
   "icu:EditUsernameModalBody__username-label": {
     "messageformat": "Username",
     "description": "Accessibility label for the nickname portion of the username editor"
@@ -12666,6 +12076,14 @@
   },
   "icu:MessageContextMenu__reply-privately": {
     "messageformat": "Reply privately",
+    "description": "(Deleted 2026/12/03) Shown on the drop-down menu for a message in a group, opens a 1:1 chat with the message's author with a reply to the message"
+  },
+  "icu:Toast--PrivateReplyNotSupported": {
+    "messageformat": "This person is on a version of Signal that does not support direct replies",
+    "description": "Toast shown when you choose 'Reply directly' on a group message but the message's author is on a version of Signal that can't receive direct replies"
+  },
+  "icu:MessageContextMenu__reply-directly": {
+    "messageformat": "Reply directly",
     "description": "Shown on the drop-down menu for a message in a group, opens a 1:1 chat with the message's author with a reply to the message"
   },
   "icu:WhatsNew__modal-title": {
@@ -13318,5 +12736,571 @@
   "icu:WhatsNew__8.36--0--fix": {
     "messageformat": "Your top stickers now have a place to remain stuck. Add any sticker to your list of favorites so it's easy to stick with the ones you love.",
     "description": "(Deleted 2026/11/19) Release notes for 8.36"
+  },
+  "icu:RecordingComposer__pause": {
+    "messageformat": "Pause",
+    "description": "Label of pause button on voice note recording UI"
+  },
+  "icu:RecordingComposer__resume": {
+    "messageformat": "Resume",
+    "description": "Label of resume button on paused voice note recording UI"
+  },
+  "icu:GroupHubs__Title": {
+    "messageformat": "Group Hubs",
+    "description": "Heading for the local group hubs section in the chats list"
+  },
+  "icu:GroupHubs__Manage": {
+    "messageformat": "Manage",
+    "description": "Button that opens group hub setup from the chats list"
+  },
+  "icu:GroupHubs__Edit": {
+    "messageformat": "Edit group hub",
+    "description": "Group information action that edits the local group hub"
+  },
+  "icu:GroupHubs__EditForGroup": {
+    "messageformat": "Edit hub for {groupName}",
+    "description": "Accessible label for editing a group hub in the chats list"
+  },
+  "icu:GroupHubs__OnlyOnThisDevice": {
+    "messageformat": "Only on this device",
+    "description": "Privacy note explaining that group hub selections are local to this device"
+  },
+  "icu:GroupHubs__Editor__Title": {
+    "messageformat": "Group Hub",
+    "description": "Title of the dialog for selecting groups in a local group hub"
+  },
+  "icu:GroupHubs__Editor__GeneralGroup": {
+    "messageformat": "General group",
+    "description": "Label for choosing which joined group owns a local group hub"
+  },
+  "icu:GroupHubDirectory__Open": {
+    "messageformat": "Share directory for {groupName}",
+    "description": "Opens the directory sharing dialog for this hub's General group"
+  },
+  "icu:GroupHubDirectory__Title": {
+    "messageformat": "Share group directory",
+    "description": "Title of the dialog for preparing a group directory message"
+  },
+  "icu:GroupHubDirectory__Audience": {
+    "messageformat": "When you send, this goes to {groupName}. Recipients can forward names and links.",
+    "description": "Explains the destination and who can share the directory onward"
+  },
+  "icu:GroupHubDirectory__IncludeInviteLink": {
+    "messageformat": "Include invite link for {groupName}",
+    "description": "Checkbox to explicitly include this group's existing enabled invite link"
+  },
+  "icu:GroupHubDirectory__Heading": {
+    "messageformat": "Group directory for {groupName}",
+    "description": "First line of the plain-text group directory message"
+  },
+  "icu:GroupHubDirectory__Preview": {
+    "messageformat": "Preview directory",
+    "description": "Button to review the exact text of the group directory before using it as a draft"
+  },
+  "icu:GroupHubDirectory__UseDraft": {
+    "messageformat": "Use as draft",
+    "description": "Places the reviewed directory text in the General group's composer"
+  },
+  "icu:GroupHubDirectory__Stale": {
+    "messageformat": "The directory changed. Go back to review the current selection.",
+    "description": "Shown when a group name, selected invite link or availability changes after preview"
+  },
+  "icu:GroupHubDirectory__StageFailed": {
+    "messageformat": "Couldn’t open the draft. Check that you can send to this group and its composer is empty, then review the directory again.",
+    "description": "Shown when staging the directory is rejected, including when a draft already exists"
+  },
+  "icu:conversationsArchived": {
+    "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
+    "description": "Shown after archiving multiple conversations"
+  },
+  "icu:selectConversations": {
+    "messageformat": "Select chats",
+    "description": "Button that enters conversation selection mode"
+  },
+  "icu:bulkConversationSelectionCount": {
+    "messageformat": "{count, plural, one {# chat selected} other {# chats selected}}",
+    "description": "Shows how many chats are selected for a bulk action, including hidden chats"
+  },
+  "icu:bulkConversationHiddenCount": {
+    "messageformat": "{count, plural, one {# hidden by filters} other {# hidden by filters}}",
+    "description": "Shows how many selected chats are hidden by filters"
+  },
+  "icu:bulkConversationSelectionWithHiddenCount": {
+    "messageformat": "{selected}; {hidden}",
+    "description": "Joins the localized selected chat count and the localized hidden chat count"
+  },
+  "icu:selectConversation": {
+    "messageformat": "Select conversation {name}",
+    "description": "Accessible label for an unchecked conversation in bulk selection mode"
+  },
+  "icu:deselectConversation": {
+    "messageformat": "Deselect conversation {name}",
+    "description": "Accessible label for a checked conversation in bulk selection mode"
+  },
+  "icu:JumpToDate__action": {
+    "messageformat": "Jump to date",
+    "description": "Conversation menu item and button for jumping to messages from a selected date"
+  },
+  "icu:JumpToDate__title": {
+    "messageformat": "Jump to date",
+    "description": "Title and date field label in the jump to date dialog"
+  },
+  "icu:JumpToDate__noMessages": {
+    "messageformat": "No messages on this date",
+    "description": "Shown when a conversation has no messages on the selected date"
+  },
+  "icu:JumpToDate__error": {
+    "messageformat": "Could not find messages for this date. Try again.",
+    "description": "Shown when a jump to date lookup fails"
+  },
+  "icu:searchDateFrom": {
+    "messageformat": "From",
+    "description": "Start date filter for message search"
+  },
+  "icu:searchDateThrough": {
+    "messageformat": "Through",
+    "description": "Inclusive end date filter for message search"
+  },
+  "icu:searchAuthor": {
+    "messageformat": "From author",
+    "description": "Author filter for message search"
+  },
+  "icu:searchAnyAuthor": {
+    "messageformat": "Anyone",
+    "description": "No author filter in message search"
+  },
+  "icu:searchClearFilters": {
+    "messageformat": "Clear filters",
+    "description": "Clear date and author filters in message search"
+  },
+  "icu:LocalTranslation__chat-option": {
+    "messageformat": "Spanish-to-English translation on this device",
+    "description": "Checkbox in the chat menu to allow translating individual messages in this chat until the app window is closed"
+  },
+  "icu:LocalTranslation__translate": {
+    "messageformat": "Translate to English",
+    "description": "Message action that translates the incoming message locally from Spanish into English"
+  },
+  "icu:LocalTranslation__result-label": {
+    "messageformat": "Translated from Spanish",
+    "description": "Label above a local English translation beneath the Spanish message"
+  },
+  "icu:LocalTranslation__pending": {
+    "messageformat": "Translating…",
+    "description": "Status shown below a message while its local translation is running"
+  },
+  "icu:LocalTranslation__unavailable": {
+    "messageformat": "Translation unavailable. Try again from the message menu.",
+    "description": "Status shown below a message when local translation could not finish"
+  },
+  "icu:MessageContextMenu__StarMessage": {
+    "messageformat": "Star message",
+    "description": "Shown on the drop-down menu for an individual message, stars the current message locally"
+  },
+  "icu:MessageContextMenu__UnstarMessage": {
+    "messageformat": "Unstar message",
+    "description": "Shown on the drop-down menu for an individual message, removes the local star from the current message"
+  },
+  "icu:MessageContextMenu__ViewStarredMessages": {
+    "messageformat": "View starred messages in this chat",
+    "description": "Shown on the drop-down menu for an individual message, opens this chat's locally starred messages"
+  },
+  "icu:StarredMessagesPanel__Title": {
+    "messageformat": "Starred messages",
+    "description": "Title of the panel listing locally starred messages in the current chat"
+  },
+  "icu:Preferences__button--starred-messages": {
+    "messageformat": "Starred messages",
+    "description": "Preferences navigation button for the app-wide starred messages view"
+  },
+  "icu:StarredMessagesPanel__Empty": {
+    "messageformat": "No starred messages",
+    "description": "Empty state in the locally starred messages panel"
+  },
+  "icu:StarredMessagesPanel__NoText": {
+    "messageformat": "Message",
+    "description": "Fallback preview label for a starred message without text"
+  },
+  "icu:StarredMessagesPanel__JumpToMessage": {
+    "messageformat": "Jump to message",
+    "description": "Button that closes the starred messages panel and scrolls to the original message"
+  },
+  "icu:Preferences--show-phone-number": {
+    "messageformat": "Show phone number",
+    "description": "Button in settings to reveal the user's masked phone number"
+  },
+  "icu:Preferences--hide-phone-number": {
+    "messageformat": "Hide phone number",
+    "description": "Button in settings to mask the user's revealed phone number"
+  },
+  "icu:CallingBackgroundBar__label": {
+    "messageformat": "Call in progress",
+    "description": "Label of the persistent bar for an ongoing call when the full call view is closed."
+  },
+  "icu:CallingBackgroundBar__backToApp": {
+    "messageformat": "Back to app",
+    "description": "Label for the button that leaves the full call screen while keeping an audio-only call active in the compact controls."
+  },
+  "icu:CallingBackgroundBar__mute": {
+    "messageformat": "Mute microphone",
+    "description": "Label of the toggle for muting the microphone in the ongoing call bar. Pressed means the microphone is muted."
+  },
+  "icu:CallingBackgroundBar__videoAvailable": {
+    "messageformat": "Video or screen share available",
+    "description": "Status shown when someone starts video or shares their screen during a call in the background."
+  },
+  "icu:Preferences__calls--permissions": {
+    "messageformat": "Call permissions on this device",
+    "description": "Heading for call permissions that apply only to this desktop"
+  },
+  "icu:IncomingCallPermission__title": {
+    "messageformat": "Incoming calls on this device",
+    "description": "Label of the per-contact or per-group incoming call permission selector"
+  },
+  "icu:IncomingCallPermission__group-description": {
+    "messageformat": "Controls new group rings and background checks for active group calls.",
+    "description": "Explains the scope of the group call permission selector"
+  },
+  "icu:IncomingCallPermission__inherit": {
+    "messageformat": "Use device default",
+    "description": "Option to use the device's global direct or group call setting"
+  },
+  "icu:IncomingCallPermission__allow": {
+    "messageformat": "Allow incoming calls",
+    "description": "Option to allow new incoming calls in this conversation"
+  },
+  "icu:IncomingCallPermission__block": {
+    "messageformat": "Block incoming calls",
+    "description": "Option to block new incoming calls in this conversation"
+  },
+  "icu:Preferences__calls--disable-calling": {
+    "messageformat": "Disable all calling on this device",
+    "description": "Absolute switch for calling on this desktop"
+  },
+  "icu:Preferences__calls--disable-calling-description": {
+    "messageformat": "Ends any call in progress and turns off direct calls, group calls, and call links on this device.",
+    "description": "Explains what happens when calling is disabled on this desktop"
+  },
+  "icu:calling__disabled-on-device": {
+    "messageformat": "Calling is disabled on this device.",
+    "description": "Toast shown when trying to make or manage a call with device calling disabled"
+  },
+  "icu:Preferences__calls--allow-incoming-direct": {
+    "messageformat": "Allow new incoming direct calls",
+    "description": "Device-local setting allowing new incoming calls from an individual"
+  },
+  "icu:Preferences__calls--allow-incoming-direct-description": {
+    "messageformat": "Turn off to block new one-to-one calls on this device. You can still place calls.",
+    "description": "Explains the device-local incoming direct call switch"
+  },
+  "icu:Preferences__calls--allow-incoming-group": {
+    "messageformat": "Allow new incoming group calls",
+    "description": "Device-local setting allowing new incoming group calls"
+  },
+  "icu:Preferences__calls--allow-incoming-group-description": {
+    "messageformat": "Turn off new group rings and background checks for active group calls on this device. You can still start or join a group call.",
+    "description": "Explains the device-local incoming group call switch"
+  },
+  "icu:Preferences__calls--display": {
+    "messageformat": "Call display",
+    "description": "Heading for the call display section in Calls settings."
+  },
+  "icu:Preferences__calls--audio-pip": {
+    "messageformat": "Picture-in-picture for audio-only calls",
+    "description": "Label for the switch that enables automatic picture-in-picture for audio-only calls."
+  },
+  "icu:Preferences__calls--audio-pip-description": {
+    "messageformat": "Show audio-only calls in picture-in-picture when you leave the call screen.",
+    "description": "Explanation of the automatic audio-only picture-in-picture switch."
+  },
+  "icu:Preferences--appearancePalette": {
+    "messageformat": "Color palette",
+    "description": "Label for the setting that changes the app’s appearance colors, separate from chat bubble colors"
+  },
+  "icu:Preferences--customAppearanceColorOption": {
+    "messageformat": "Custom",
+    "description": "Choice in the color palette menu for picking a custom application color"
+  },
+  "icu:Preferences--customAppearanceColor": {
+    "messageformat": "Custom appearance color",
+    "description": "Title of the dialog for picking the application’s custom color"
+  },
+  "icu:Preferences--editCustomAppearanceColor": {
+    "messageformat": "Edit custom color",
+    "description": "Button to reopen the active custom appearance color"
+  },
+  "icu:Preferences--customAppearanceColorDescription": {
+    "messageformat": "Save to apply this color across the app.",
+    "description": "Description of the custom appearance color dialog"
+  },
+  "icu:Preferences--customAppearanceColorPicker": {
+    "messageformat": "Color picker",
+    "description": "Accessible label for the native color picker"
+  },
+  "icu:Preferences--customAppearanceColorHex": {
+    "messageformat": "Hex color",
+    "description": "Label for the custom appearance color’s text field"
+  },
+  "icu:Preferences--customAppearanceColorHexHint": {
+    "messageformat": "Enter six hexadecimal digits, such as #485D92.",
+    "description": "Input format hint for an RGB hex color. Keep the example a six-digit RGB hex color."
+  },
+  "icu:appearancePaletteCollie": {
+    "messageformat": "Collie",
+    "description": "The default appearance color palette. Collie is the product name."
+  },
+  "icu:appearancePaletteBlue": {
+    "messageformat": "Blue",
+    "description": "The name of a built-in appearance color palette"
+  },
+  "icu:appearancePaletteTeal": {
+    "messageformat": "Teal",
+    "description": "The name of a built-in appearance color palette"
+  },
+  "icu:appearancePalettePlum": {
+    "messageformat": "Plum",
+    "description": "The name of a built-in purple appearance color palette"
+  },
+  "icu:appearancePaletteSlate": {
+    "messageformat": "Slate",
+    "description": "The name of a built-in blue-gray appearance color palette"
+  },
+  "icu:themePureBlack": {
+    "messageformat": "Pure black",
+    "description": "Appearance setting for black base surfaces in dark mode"
+  },
+  "icu:conversationsMarkedUnread": {
+    "messageformat": "{count, plural, one {# chat marked unread} other {# chats marked unread}}",
+    "description": "A toast showing how many chats were newly marked unread by a bulk action"
+  },
+  "icu:Reactions--react-with": {
+    "messageformat": "React with {emoji}",
+    "description": "Accessible label for adding a reaction. The emoji placeholder is the reaction emoji."
+  },
+  "icu:Reactions--remove-emoji": {
+    "messageformat": "Remove {emoji} reaction",
+    "description": "Accessible label for removing your reaction. The emoji placeholder is the reaction emoji."
+  },
+  "icu:Reactions--more-reactions": {
+    "messageformat": "More reactions",
+    "description": "Accessible label for opening the full emoji picker from the reaction bar"
+  },
+  "icu:GroupAdmission--refresh-membership": {
+    "messageformat": "Review membership",
+    "description": "Refreshes the membership of a group awaiting local approval"
+  },
+  "icu:Timeline__historyScrubber--label": {
+    "messageformat": "Conversation history",
+    "description": "Timeline > History scrubber > Accessibility label"
+  },
+  "icu:DeleteAttachmentModal__DeviceOnlyTitle": {
+    "messageformat": "Remove attachment from this device?",
+    "description": "Title of the confirmation dialog for device-only attachment removal"
+  },
+  "icu:DeleteAttachmentModal__DeviceOnlyBody": {
+    "messageformat": "The message text and copies of the attachment on other devices will be kept.",
+    "description": "Explains what is kept after removing an attachment from only the current device"
+  },
+  "icu:DeleteAttachmentModal__Remove": {
+    "messageformat": "Remove attachment",
+    "description": "Confirms removal of an attachment from only the current device"
+  },
+  "icu:message--attachmentRemovedFromDevice": {
+    "messageformat": "Attachment removed from this device",
+    "description": "Shown in a message after an attachment was removed from the current device"
+  },
+  "icu:ChatColorPicker__system": {
+    "messageformat": "System",
+    "description": "Chat color preset that follows the system accent color."
+  },
+  "icu:MediaGallery__ContextMenu__RemoveFromDevice": {
+    "messageformat": "Remove from this device",
+    "description": "Media gallery action for removing an attachment from only the current device"
+  },
+  "icu:MessageDetail__sending-device-id": {
+    "messageformat": "Sending device ID",
+    "description": "In message details, label for the numeric ID of the device that sent the message"
+  },
+  "icu:Preferences__reaction-notification-sound": {
+    "messageformat": "Reaction notification sounds",
+    "description": "Label for the setting to allow sounds when someone reacts to your message"
+  },
+  "icu:Preferences__reaction-notification-sound-description": {
+    "messageformat": "Allow reaction notification sounds on this device.",
+    "description": "Description of the device-local reaction notification sound setting"
+  },
+  "icu:Preferences--save-debug-logs-to-disk": {
+    "messageformat": "Save debug logs to disk",
+    "description": "Label for the setting that controls whether Signal saves debug logs to files"
+  },
+  "icu:Preferences--save-debug-logs-to-disk-description": {
+    "messageformat": "Turning this off stops Signal from saving new entries to debug log files after you restart. Existing log files remain available to view or upload while this is off.",
+    "description": "Explains when the debug log storage setting takes effect and what happens to existing log files"
+  },
+  "icu:Preferences__composer-text-size--title": {
+    "messageformat": "Message composer text size",
+    "description": "Label for changing the message composer text size"
+  },
+  "icu:Preferences__composer-text-size--description": {
+    "messageformat": "Adjust the text size in the message composer only.",
+    "description": "Description of the message composer text size setting"
+  },
+  "icu:Preferences__web-link-preview-images--title": {
+    "messageformat": "Include website thumbnails",
+    "description": "Title for the setting that includes images in outgoing website link previews"
+  },
+  "icu:Preferences__web-link-preview-images--description": {
+    "messageformat": "Download thumbnails for website previews you send. Turn off to keep previews text only.",
+    "description": "Description for the setting that includes images in outgoing website link previews"
+  },
+  "icu:Preferences__message-age-limit": {
+    "messageformat": "Maximum message age",
+    "description": "Label and title for the setting that automatically deletes old messages from this device."
+  },
+  "icu:Preferences__message-age-limit-description": {
+    "messageformat": "Messages older than this limit will be deleted from this device. Leave the field blank to turn off the limit.",
+    "description": "Explains the effect of setting or removing the local message age limit."
+  },
+  "icu:Preferences__message-age-limit-save-error": {
+    "messageformat": "Couldn't save the message age limit.",
+    "description": "Shown when saving the local message age limit fails."
+  },
+  "icu:MessageAgeLimit__field-days": {
+    "messageformat": "Age in days",
+    "description": "Label for the message age limit input."
+  },
+  "icu:MessageAgeLimit__days": {
+    "messageformat": "{count, plural, one {# day} other {# days}}",
+    "description": "A message age limit expressed as a number of days."
+  },
+  "icu:LocalBackupImport__age-limit": {
+    "messageformat": "Choose how much history to import",
+    "description": "Title of the dialog asking for a message age limit before staging a local backup."
+  },
+  "icu:LocalBackupImport__age-limit-description": {
+    "messageformat": "This device keeps messages for up to {age}. Choose that limit or a shorter one for this backup.",
+    "description": "Explains the current device limit and the permitted range. {age} is a localized duration, such as 30 days."
+  },
+  "icu:LocalBackupImport__age-limit-continue": {
+    "messageformat": "Continue",
+    "description": "Confirms the import age limit and continues to staging the local backup."
+  },
+  "icu:Preferences__local-backups-select-media": {
+    "messageformat": "Choose attachments for this backup",
+    "description": "Title of the attachment selection dialog before creating a local backup."
+  },
+  "icu:Preferences__local-backups-select-media-description": {
+    "messageformat": "Attachment types you uncheck will be unavailable after restoring this backup.",
+    "description": "Explains what happens to unchecked attachment categories in a manual local backup."
+  },
+  "icu:Preferences__local-backups-include-photos": {
+    "messageformat": "Photos",
+    "description": "Checkbox for including images in a local backup."
+  },
+  "icu:Preferences__local-backups-include-videos": {
+    "messageformat": "Videos",
+    "description": "Checkbox for including videos in a local backup."
+  },
+  "icu:Preferences__local-backups-include-audio": {
+    "messageformat": "Audio and voice messages",
+    "description": "Checkbox for including audio in a local backup."
+  },
+  "icu:Preferences__local-backups-include-files": {
+    "messageformat": "Other attachments",
+    "description": "Checkbox for including files outside the photo, video and audio categories in a local backup."
+  },
+  "icu:ChatReadReceipts__title": {
+    "messageformat": "Read receipts"
+  },
+  "icu:ChatPrivacy__description": {
+    "messageformat": "Applies to this chat on this device."
+  },
+  "icu:ChatPrivacy__inherit": {
+    "messageformat": "Use global settings"
+  },
+  "icu:ChatPrivacy__custom": {
+    "messageformat": "Custom"
+  },
+  "icu:ChatReadReceipts__send": {
+    "messageformat": "Send read receipts"
+  },
+  "icu:ChatReadReceipts__show": {
+    "messageformat": "Show read receipts"
+  },
+  "icu:ChatReadReceipts__confirm-title": {
+    "messageformat": "Allow read receipts in this chat?"
+  },
+  "icu:ChatReadReceipts__confirm-description": {
+    "messageformat": "Your global settings will allow contacts in this chat to see when you read new messages."
+  },
+  "icu:ChatPrivacy__confirm-action": {
+    "messageformat": "Use global settings and allow sending"
+  },
+  "icu:ChatTypingIndicators__title": {
+    "messageformat": "Typing indicators"
+  },
+  "icu:ChatTypingIndicators__send": {
+    "messageformat": "Send typing indicators"
+  },
+  "icu:ChatTypingIndicators__show": {
+    "messageformat": "Show typing indicators"
+  },
+  "icu:ChatTypingIndicators__confirm-title": {
+    "messageformat": "Allow typing indicators in this chat?"
+  },
+  "icu:ChatTypingIndicators__confirm-description": {
+    "messageformat": "Your global settings will allow people in this chat to see when you start typing."
+  },
+  "icu:MessageTextFilters__title": {
+    "messageformat": "Text filters",
+    "description": "Label and title for local message text filters"
+  },
+  "icu:MessageTextFilters__all-chats": {
+    "messageformat": "Hide matching messages in all chats on this device.",
+    "description": "Description of the device-wide text filters setting"
+  },
+  "icu:MessageTextFilters__this-chat": {
+    "messageformat": "Add filters for this chat on this device.",
+    "description": "Description of the per-chat text filters setting"
+  },
+  "icu:MessageTextFilters__description": {
+    "messageformat": "Enter one phrase per line. Matching message text and captions are hidden in the chat until you reveal them. Quotes, previews, notifications, and search results can still show the text.",
+    "description": "Explanation of the scope and behavior of local message text filters"
+  },
+  "icu:MessageTextFilters__phrases": {
+    "messageformat": "Phrases to hide",
+    "description": "Label of the multiline text filters input"
+  },
+  "icu:MessageTextFilters__hidden": {
+    "messageformat": "Filtered message",
+    "description": "Placeholder for a message that matches a local text filter"
+  },
+  "icu:MessageTextFilters__reveal": {
+    "messageformat": "Show filtered message",
+    "description": "Button to reveal a message hidden by a local text filter"
+  },
+  "icu:MessageTextFilters__hide": {
+    "messageformat": "Hide filtered message",
+    "description": "Button to hide a filtered message again"
+  },
+  "icu:Preferences--discard-unknown-direct-messages": {
+    "messageformat": "Discard first messages from unknown senders",
+    "description": "Label for the device-local setting to discard first incoming direct messages from unknown senders"
+  },
+  "icu:Preferences--discard-unknown-direct-messages-description": {
+    "messageformat": "When enabled, this device discards first direct messages from people outside your contacts and existing chats before they appear as Message Requests. Turning this off allows future requests. Discarded messages can’t be recovered.",
+    "description": "Explain the consequence of opting in to discard first direct messages from unknown senders"
+  },
+  "icu:Preferences--group-admission": {
+    "messageformat": "Review group membership on this device",
+    "description": "Label for the device-local Group V2 admission setting"
+  },
+  "icu:Preferences--group-admission-description": {
+    "messageformat": "This device allows groups when a synced phone contact adds you. Review other groups and memberships this device can’t verify. Turning this off clears your group approvals on this device.",
+    "description": "Explain which group memberships require review and what happens when this setting is turned off"
+  },
+  "icu:EditUsernameModalBody__generate-nickname": {
+    "messageformat": "Generate nickname",
+    "description": "Button to generate a random username nickname"
   }
 }

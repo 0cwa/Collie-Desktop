@@ -25,7 +25,7 @@ import {
   putEncryptedAttachment,
   getConfig,
 } from '../textsecure/WebAPI.preload.ts';
-import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { isGroupAdmissionSendError } from '../textsecure/Errors.std.ts';
 import {
   type EncryptedAttachmentV2,
@@ -40,7 +40,7 @@ import { DAY, HOUR } from './durations/index.std.ts';
 import { isImageAttachment, isVideoAttachment } from './Attachment.std.ts';
 import { getAbsoluteAttachmentPath } from './migrations.preload.ts';
 import { isMoreRecentThan } from './timestamp.std.ts';
-import { DataReader } from '../sql/Client.preload.ts';
+import { DataReader } from '../sql/Client.dom.ts';
 import {
   isValidAttachmentKey,
   isValidDigest,
@@ -322,11 +322,13 @@ export async function uploadFile({
   absoluteCiphertextPath,
   ciphertextFileSize,
   uploadForm,
+  abortSignal,
 }: {
   beforeRequest?: () => void;
   absoluteCiphertextPath: string;
   ciphertextFileSize: number;
   uploadForm: AttachmentUploadFormType;
+  abortSignal?: AbortSignal;
 }): Promise<void> {
   if (CDNS_SUPPORTING_TUS.has(uploadForm.cdn)) {
     const fetchFn = createFetchForAttachmentUpload(uploadForm, beforeRequest);
@@ -346,13 +348,15 @@ export async function uploadFile({
           }
         : undefined,
       fetchFn,
+      signal: abortSignal,
     });
   } else {
     await putEncryptedAttachment(
       (start, end) => createReadStream(absoluteCiphertextPath, { start, end }),
       ciphertextFileSize,
       uploadForm,
-      beforeRequest
+      beforeRequest,
+      abortSignal
     );
   }
 }

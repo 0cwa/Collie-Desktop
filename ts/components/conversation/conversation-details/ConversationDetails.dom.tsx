@@ -102,6 +102,7 @@ export type StateProps = {
   isEditMemberLabelEnabled: boolean;
   isGroup: boolean;
   isSignalConversation: boolean;
+  isReservedConversation: boolean;
   isTerminateGroupEnabled: boolean;
   groupsInCommon: ReadonlyArray<ConversationType>;
   maxGroupSize: number;
@@ -207,6 +208,7 @@ export function ConversationDetails({
   isAdmin,
   isEditMemberLabelEnabled,
   isGroup,
+  isReservedConversation,
   isSignalConversation,
   isTerminateGroupEnabled,
   leaveGroup,
@@ -446,7 +448,7 @@ export function ConversationDetails({
               }}
             />
           )}
-          {!conversation.isMe && !isSignalConversation && (
+          {!conversation.isMe && !isReservedConversation && (
             <>
               {!conversation.terminated && (
                 <InAnotherCallTooltip i18n={i18n} inAnotherCall={hasActiveCall}>
@@ -546,7 +548,7 @@ export function ConversationDetails({
           />
         )}
 
-        {!isSignalConversation && (
+        {!isReservedConversation && (
           <List>
             {(!isGroup ||
               canEditGroupInfo ||
@@ -771,7 +773,7 @@ export function ConversationDetails({
           </List>
         )}
 
-        {!isGroup && !conversation.isMe && !isSignalConversation && (
+        {!isGroup && !conversation.isMe && !isReservedConversation && (
           <ConversationDetailsGroups
             contactId={conversation.id}
             i18n={i18n}
@@ -796,7 +798,7 @@ export function ConversationDetails({
             isBlocked={Boolean(conversation.isBlocked)}
             isGroup={isGroup}
             isGroupTerminated={isGroupTerminated}
-            isSignalConversation={isSignalConversation}
+            isReservedConversation={isReservedConversation}
             left={Boolean(conversation.left)}
             onArchive={onConversationArchive}
             onDelete={onConversationDeleteMessages}

@@ -1,14 +1,14 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { itemStorage } from '../textsecure/Storage.dom.ts';
 import type { ChatPrivacyChoices } from './chatPrivacyPolicy.std.ts';
 import {
   getChatPrivacyOverride,
   resolveChatPrivacyPolicy,
   updateChatPrivacyOverride,
 } from './chatPrivacyPolicy.std.ts';
-import { getReadReceiptSetting } from './Settings.preload.ts';
+import { getReadReceiptSetting } from './Settings.dom.ts';
 
 export function getChatReadReceiptPolicy(
   conversationId: string

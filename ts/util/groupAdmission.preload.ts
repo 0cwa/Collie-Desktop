@@ -8,7 +8,7 @@ import { SenderKeyDistributionMessage } from '@signalapp/libsignal-client';
 import * as Bytes from '../Bytes.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { SignalService as Proto } from '../protobuf/index.std.ts';
-import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { itemStorage } from '../textsecure/Storage.dom.ts';
 import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
 import { isGroupV2 } from './whatTypeOfConversation.dom.ts';
 import { isInSystemContacts } from './isInSystemContacts.std.ts';

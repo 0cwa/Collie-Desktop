@@ -6,7 +6,7 @@ import { z } from 'zod';
 import * as Bytes from '../Bytes.std.ts';
 import type { ConversationModel } from '../models/conversations.preload.ts';
 import { SignalService as Proto } from '../protobuf/index.std.ts';
-import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { serviceIdSchema } from '../types/ServiceId.std.ts';
 import {
   decryptServiceId,

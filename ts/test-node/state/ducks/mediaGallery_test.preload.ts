@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import type { MessageAttributesType } from '../../../model-types.std.ts';
-import { DataReader } from '../../../sql/Client.preload.ts';
+import { DataReader } from '../../../sql/Client.dom.ts';
 import type { LinkPreviewMediaItemDBType } from '../../../sql/Interface.std.ts';
 import {
   MESSAGE_CHANGED,

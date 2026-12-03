@@ -33,7 +33,7 @@ import {
 } from '../../textsecure/SendMessage.preload.ts';
 import { getLibsignalNet } from '../../textsecure/preconnect.preload.ts';
 import { SocketManager } from '../../textsecure/SocketManager.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import {
   createFetchForAttachmentUpload,
   getAttachmentUploadForm,

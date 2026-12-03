@@ -29,21 +29,21 @@ import {
   cleanupAttachmentFiles,
   cleanupMessages,
 } from '../util/cleanup.preload.ts';
-import { DataReader, DataWriter } from '../sql/Client.preload.ts';
+import { DataReader, DataWriter } from '../sql/Client.dom.ts';
 import {
   testAttachmentLocalKey,
   testPlaintextHash,
 } from '../test-helpers/attachments.node.ts';
 import { generateAci } from '../test-helpers/serviceIdUtils.std.ts';
 import { removeLocalAttachment } from '../util/removeLocalAttachment.preload.ts';
-import { itemStorage } from '../textsecure/Storage.preload.ts';
+import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { DurationInSeconds } from '../util/durations/index.std.ts';
 import {
   addAttachmentToMessage,
   AttachmentNotNeededForMessageError,
 } from '../messageModifiers/AttachmentDownloads.preload.ts';
 import { getLocalAttachmentId } from '../util/localAttachmentRemoval.std.ts';
-import { getMessageById } from '../messages/getMessageById.preload.ts';
+import { getMessageById } from '../messages/getMessageById.dom.ts';
 
 const { emptyDir, ensureFile } = fsExtra;
 

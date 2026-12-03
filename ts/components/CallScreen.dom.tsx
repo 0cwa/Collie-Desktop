@@ -694,11 +694,13 @@ export function CallScreen({
             />
           </div>
         )}
-        <CallingAudioIndicator
-          hasAudio={hasLocalAudio}
-          audioLevel={localAudioLevel}
-          shouldShowSpeaking={isSpeaking}
-        />
+        {!isConnecting && (
+          <CallingAudioIndicator
+            hasAudio={hasLocalAudio}
+            audioLevel={localAudioLevel}
+            shouldShowSpeaking={isSpeaking}
+          />
+        )}
         <div
           className={classNames(
             'CallingButton__Button--self-view',

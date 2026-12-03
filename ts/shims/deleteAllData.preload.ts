@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createLogger } from '../logging/log.std.ts';
-import { DataWriter } from '../sql/Client.preload.ts';
+import { DataWriter } from '../sql/Client.dom.ts';
 import { deleteAllLogs } from '../util/deleteAllLogs.preload.ts';
 import * as Errors from '../types/errors.std.ts';
 import { unlink, deleteAccount } from '../textsecure/WebAPI.preload.ts';
-import { leaveAllGroups } from '../util/leaveAllGroups.preload.ts';
+import { leaveAllGroups } from '../util/leaveAllGroups.dom.ts';
 import type { AccountDataDeletionTarget } from '../textsecure/AccountManager.preload.ts';
 
 const log = createLogger('deleteAllData');

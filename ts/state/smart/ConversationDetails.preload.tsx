@@ -48,9 +48,12 @@ import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import { useCallingActions } from '../ducks/calling.preload.ts';
 import { useSearchActions } from '../ducks/search.preload.ts';
 import { useGlobalModalActions } from '../ducks/globalModals.preload.ts';
-import { isSignalConversation } from '../../util/isSignalConversation.dom.ts';
+import {
+  isSignalConversation,
+  isReservedConversation,
+} from '../../util/isReservedConversation.dom.ts';
 import { drop } from '../../util/drop.std.ts';
-import { DataReader } from '../../sql/Client.preload.ts';
+import { DataReader } from '../../sql/Client.dom.ts';
 import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { getCanAddLabel } from '../../types/GroupMemberLabels.std.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
@@ -61,8 +64,8 @@ import {
   updateGroupHubSelection,
 } from '../../util/groupHubs.dom.ts';
 import { useItemsActions } from '../ducks/items.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
-import { isDone as isRegistrationDone } from '../../util/registration.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
+import { isDone as isRegistrationDone } from '../../util/registration.dom.ts';
 
 const { sortBy } = lodash;
 
@@ -355,6 +358,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
       isAdmin={isAdmin}
       isEditMemberLabelEnabled={isEditMemberLabelEnabled}
       isGroup={isGroup}
+      isReservedConversation={isReservedConversation(conversation)}
       isSignalConversation={isSignalConversation(conversation)}
       isTerminateGroupEnabled={isTerminateGroupEnabled}
       leaveGroup={leaveGroup}

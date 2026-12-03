@@ -4,7 +4,7 @@
 import { useState, type JSX } from 'react';
 import { useSelector } from 'react-redux';
 import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
 import {
   getIncomingCallOverride,

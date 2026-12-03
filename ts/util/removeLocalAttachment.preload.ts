@@ -8,7 +8,7 @@ import {
   matchesLocalAttachment,
   getLocalAttachmentId,
 } from './localAttachmentRemoval.std.ts';
-import { getMessageById } from '../messages/getMessageById.preload.ts';
+import { getMessageById } from '../messages/getMessageById.dom.ts';
 import { cleanupAttachmentFiles } from './cleanup.preload.ts';
 
 export async function removeLocalAttachment({
