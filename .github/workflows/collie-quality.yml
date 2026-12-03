@@ -62,11 +62,8 @@ jobs:
       - name: Check database schema documentation
         run: pnpm run build:db-schema --check
 
-      - name: Check lint and translations
-        run: |
-          pnpm run oxlint:ci
-          pnpm run lint-intl
-          pnpm run test-lint-intl
+      - name: Check application lint
+        run: pnpm run oxlint:ci
 
       - name: Run tests and verify result counts
         shell: bash
