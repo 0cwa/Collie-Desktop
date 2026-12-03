@@ -86,7 +86,7 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(await openCalls()).not.toBeChecked();
   });
 
-  it('keeps the device-local direct call permission after restarting', async () => {
+  it('keeps the device-local call permissions after restarting', async () => {
     const openCalls = async () => {
       const page = await app.getWindow();
       await page.locator('.NavTabs__ItemIcon--Settings').click();
@@ -95,22 +95,35 @@ describe('settings', function (this: Mocha.Suite) {
     };
 
     const page = await openCalls();
-    const permission = page.getByRole('switch', {
+    const direct = page.getByRole('switch', {
       name: 'Allow new incoming direct calls',
     });
-    await expect(permission).toBeChecked();
-    await permission.focus();
-    await permission.press('Space');
-    await expect(permission).not.toBeChecked();
+    const group = page.getByRole('switch', {
+      name: 'Allow new incoming group calls',
+    });
+    await expect(direct).toBeChecked();
+    await expect(group).toBeChecked();
+    await direct.focus();
+    await direct.press('Space');
+    await expect(direct).not.toBeChecked();
+    await expect(group).toBeChecked();
+    await group.click();
+    await expect(group).not.toBeChecked();
     await expect(
       page.getByRole('switch', { name: 'Enable incoming calls', exact: true })
     ).toBeChecked();
 
     await app.close();
     app = await bootstrap.startApp();
+    const reopened = await openCalls();
     await expect(
-      (await openCalls()).getByRole('switch', {
+      reopened.getByRole('switch', {
         name: 'Allow new incoming direct calls',
+      })
+    ).not.toBeChecked();
+    await expect(
+      reopened.getByRole('switch', {
+        name: 'Allow new incoming group calls',
       })
     ).not.toBeChecked();
   });
