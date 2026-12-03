@@ -10,7 +10,7 @@ import { AxoTextField } from '../../axo/fields/AxoTextField.dom.tsx';
 import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import { createLogger } from '../../logging/log.std.ts';
-import { update } from '../../services/expiringMessagesDeletion.preload.ts';
+import { setMessageAgeLimitDays } from '../../services/expiringMessagesDeletion.preload.ts';
 import { drop } from '../../util/drop.std.ts';
 import { isMessageAgeLimitDays } from '../../util/messageAgeLimit.std.ts';
 import { getIntl } from '../selectors/user.std.ts';
@@ -50,10 +50,9 @@ export function SmartMessageAgeLimitSettings(): JSX.Element {
     setPending(true);
     setFailed(false);
     try {
-      await window.IPC.setMessageAgeLimitDays(days);
+      await setMessageAgeLimitDays(days);
       setLimit({ days });
       setInput(undefined);
-      update();
     } catch (error) {
       log.error('Could not save local message age limit', error);
       setFailed(true);
