@@ -6,6 +6,7 @@ import { reducer as rootReducer } from '../../../state/reducer.preload.ts';
 import { noopAction } from '../../../state/ducks/noop.std.ts';
 import { actions as userActions } from '../../../state/ducks/user.preload.ts';
 import {
+  CallDisplayMode,
   CallState,
   CallViewMode,
   GroupCallConnectionState,
@@ -77,7 +78,7 @@ describe('state/selectors/calling', () => {
       viewMode: CallViewMode.Paginated,
       showParticipantsList: false,
       outgoingRing: true,
-      pip: false,
+      displayMode: CallDisplayMode.Full,
       selfViewExpanded: false,
       settingsDialogOpen: false,
       joinedAt: null,

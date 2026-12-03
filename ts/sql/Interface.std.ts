@@ -1004,6 +1004,8 @@ type ReadableInterface = {
     end: number
   ) => string | undefined;
   getExpiredMessages: () => Array<MessageType>;
+  getMessagesAtOrBeforeAgeCutoff: (cutoff: number) => Array<MessageType>;
+  getOldestMessageAgeTimestamp: () => number | undefined;
   getMessagesUnexpectedlyMissingExpirationStartTimestamp: () => Array<MessageType>;
   getSoonestMessageExpiry: () => undefined | number;
   getNextTapToViewMessageTimestampToAgeOut: () => undefined | number;

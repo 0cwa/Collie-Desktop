@@ -31,6 +31,7 @@ import type { LocalizerType } from '../../types/I18N.std.ts';
 import { toLogFormat } from '../../types/errors.std.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
 import type { AsyncStateThunk } from '../types.std.ts';
+import type { LocalBackupMediaSelection } from '../../services/backups/types.std.ts';
 
 const log = createLogger('ducks/backups');
 
@@ -115,7 +116,9 @@ function clearWorkflow(): SetWorkflowAction {
 
 // Local Backup Export Actions
 
-function startLocalBackupExport(): AsyncStateThunk<SetWorkflowAction> {
+function startLocalBackupExport(
+  mediaSelection?: LocalBackupMediaSelection
+): AsyncStateThunk<SetWorkflowAction> {
   return async (dispatch, getState) => {
     const state = getBackups(getState());
     if (state.workflow != null) {
@@ -179,6 +182,7 @@ function startLocalBackupExport(): AsyncStateThunk<SetWorkflowAction> {
         backupsBaseDir: localBackupFolder,
         abortSignal: abortController.signal,
         onProgress,
+        mediaSelection,
       });
 
       complete = true;

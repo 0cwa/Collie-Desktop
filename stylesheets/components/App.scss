@@ -10,4 +10,12 @@
   // TitleBar support
   display: flex;
   flex-direction: column;
+
+  &:has(> .App__background-call:not(:empty)) > .Inbox {
+    min-height: 0;
+  }
+
+  &__background-call {
+    flex-shrink: 0;
+  }
 }
