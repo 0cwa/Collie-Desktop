@@ -133,7 +133,6 @@ try {
             if ($button -and $button.Current.IsEnabled) { return $button }
         }
         if (!$element) { throw 'Sender Share button was not reachable' }
-        $element.SetFocus()
         $element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     }
 
