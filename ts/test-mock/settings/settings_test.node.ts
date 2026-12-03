@@ -86,6 +86,35 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(await openCalls()).not.toBeChecked();
   });
 
+  it('keeps the device-local direct call permission after restarting', async () => {
+    const openCalls = async () => {
+      const page = await app.getWindow();
+      await page.locator('.NavTabs__ItemIcon--Settings').click();
+      await page.getByRole('button', { name: 'Calls', exact: true }).click();
+      return page;
+    };
+
+    const page = await openCalls();
+    const permission = page.getByRole('switch', {
+      name: 'Allow new incoming direct calls',
+    });
+    await expect(permission).toBeChecked();
+    await permission.focus();
+    await permission.press('Space');
+    await expect(permission).not.toBeChecked();
+    await expect(
+      page.getByRole('switch', { name: 'Enable incoming calls', exact: true })
+    ).toBeChecked();
+
+    await app.close();
+    app = await bootstrap.startApp();
+    await expect(
+      (await openCalls()).getByRole('switch', {
+        name: 'Allow new incoming direct calls',
+      })
+    ).not.toBeChecked();
+  });
+
   it('masks the own phone number until revealed and resets on navigation', async function (this: Mocha.Context) {
     const phoneNumber = bootstrap.phone.device.number;
     if (!phoneNumber) {
