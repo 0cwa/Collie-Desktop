@@ -72,7 +72,9 @@ jobs:
           probe="$worker/target/release/isolation-smoke"
           system_lib=/lib/x86_64-linux-gnu
           cpp_lib="$(g++-11 -print-file-name=libstdc++.so.6)"
-          python3 "$tool/check_linux_abi.py" package.json "$binary" "$probe" "$cpp_lib" "$system_lib/libgcc_s.so.1"
+          # libgcc_s, libc and the loader stay supplied by the target system.
+          python3 "$tool/check_linux_abi.py" package.json "$binary" "$probe" "$cpp_lib"
+          readelf --wide --dynamic "$binary" | grep '(NEEDED)'
           sha256sum "$binary" "$probe"
           python3 "$tool/prepare_smoke_model.py" .collieglot "$worker/assets"
           python3 "$tool/probe.py" \

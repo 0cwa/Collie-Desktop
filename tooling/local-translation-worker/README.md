@@ -75,10 +75,10 @@ data crosses the pipes. The harness times out and terminates the worker after
 ## Check Linux compatibility
 
 The Linux translation compatibility job builds the same verified worker on
-Ubuntu 22.04. It checks the imported glibc versions of both binaries and their
-non-glibc runtime libraries against Desktop's existing DEB minimum. The
-synthetic test then verifies and uses the pinned Spanish fixture and the
-runner's system glibc. No binary or model is uploaded.
+Ubuntu 22.04. It checks the imported glibc versions of both binaries and
+libstdc++ against Desktop's existing DEB minimum. The synthetic test uses the
+pinned Spanish fixture and the runner's system glibc and libgcc. Those system
+libraries are not bundled. No binary or model is uploaded.
 
 [prepare]: https://github.com/0cwa/Collieglot/blob/0a3dcc6a68d9bc018ba93d63bf95cbcd6cd700d4/tooling/native/prepare.py
 [policy]: https://github.com/0cwa/Collieglot/blob/0a3dcc6a68d9bc018ba93d63bf95cbcd6cd700d4/app/src/hardened/assets/model-policy.json
