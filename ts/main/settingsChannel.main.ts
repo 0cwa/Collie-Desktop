@@ -11,6 +11,7 @@ import { ephemeralConfig } from '../../app/ephemeral_config.main.ts';
 import { installPermissionsHandler } from '../../app/permissions.std.ts';
 import { strictAssert } from '../util/assert.std.ts';
 import { isMessageAgeLimitDays } from '../util/messageAgeLimit.std.ts';
+import { LocalTranslationChannel } from '../util/localTranslation.std.ts';
 
 import type { EphemeralSettings } from '../util/preload.sandbox.ts';
 
@@ -80,6 +81,11 @@ export class SettingsChannel extends EventEmitter {
       } else {
         strictAssert(isMessageAgeLimitDays(days), 'Invalid message age limit');
         userConfig.set('messageAgeLimitDays', days);
+      }
+      if (this.#mainWindow && !this.#mainWindow.isDestroyed()) {
+        this.#mainWindow.webContents.send(
+          LocalTranslationChannel.AgeLimitChanged
+        );
       }
     });
     ipc.handle('settings:set:saveDebugLogsToDisk', (_event, value) => {

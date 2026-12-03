@@ -16,6 +16,7 @@ import { useCallingActions } from '../ducks/calling.preload.ts';
 import { getPreferredBadgeSelector } from '../selectors/badges.preload.ts';
 import { getIntl, getTheme, getPlatform } from '../selectors/user.std.ts';
 import {
+  getConversationSelector,
   getMessages,
   getSelectedMessageIds,
   getTargetedMessage,
@@ -53,6 +54,9 @@ import { createLogger } from '../../logging/log.std.ts';
 import { useStickersActions } from '../ducks/stickers.preload.ts';
 import { drop } from '../../util/drop.std.ts';
 import { setMessageStarred } from '../../services/starredMessages.preload.ts';
+import { getLocalTranslationMessage } from '../../util/localTranslation.std.ts';
+import { useMessageTranslation } from '../../services/localTranslation.sandbox.ts';
+import { getSelectedConversationId } from '../selectors/nav.std.ts';
 
 const log = createLogger('TimelineItem');
 
@@ -190,6 +194,28 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       window.ConversationController.onConvoMessageMount(conversationId);
     }
   }, [conversationId, matchesTextFilter]);
+  const translationSource = useSelector((state: StateType) => {
+    if (
+      !messageData ||
+      matchesTextFilter ||
+      isBlocked ||
+      selectedMessageIds != null ||
+      interactivity !== MessageInteractivity.Normal ||
+      conversationId !== getSelectedConversationId(state)
+    ) {
+      return undefined;
+    }
+    const conversation = getConversationSelector(state)(conversationId);
+    if (!conversation?.acceptedMessageRequest || conversation.left) {
+      return undefined;
+    }
+    return getLocalTranslationMessage(getMessages(state)[messageId]);
+  }, shallowEqual);
+  const { result: translationResult, onTranslate } = useMessageTranslation(
+    conversationId,
+    messageId,
+    translationSource
+  );
   const targetedMessage = useSelector(getTargetedMessage);
   const targetedMessageSource = useSelector(getTargetedMessageSource);
   const isTargeted = Boolean(
@@ -370,6 +396,8 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       isStarred={isStarred}
       canStarMessage={canStarMessage && hasLoadedStar}
       onToggleStarred={onToggleStarred}
+      translationResult={translationResult}
+      onTranslate={onTranslate}
       id={messageId}
       containerElementRef={containerElementRef}
       containerWidthBreakpoint={containerWidthBreakpoint}

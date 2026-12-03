@@ -6,8 +6,14 @@ on:
   pull_request:
     paths:
       - .github/workflows/collie-translation-linux.yml
+      - app/localTranslationProvider.main.ts
+      - app/localTranslationWorker.node.ts
+      - app/registerLocalTranslation.main.ts
       - package.json
       - tooling/local-translation-worker/**
+      - ts/services/localTranslation.sandbox.ts
+      - ts/test-mock/messaging/local_translation_test.node.ts
+      - ts/util/localTranslation.std.ts
 
 permissions:
   contents: read
@@ -21,9 +27,10 @@ jobs:
     name: Linux translation compatibility
     if: github.repository == '0cwa/Collie-Desktop' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       COLLIEGLOT_REVISION: 0a3dcc6a68d9bc018ba93d63bf95cbcd6cd700d4
+      COLLIE_TRANSLATION_TEST_BUNDLE: /usr/lib/collie-translation-test
       EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -44,7 +51,7 @@ jobs:
       - name: Install build and confinement dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends binutils bubblewrap cmake g++-11 libseccomp2 make
+          sudo apt-get install -y --no-install-recommends binutils bubblewrap cmake g++-11 libseccomp2 libpulse0 make xauth xvfb
           rustup toolchain install 1.88.0 --profile minimal
           getconf GNU_LIBC_VERSION
           bwrap --version
@@ -70,15 +77,46 @@ jobs:
           tool=tooling/local-translation-worker
           binary="$worker/target/release/translation-worker"
           probe="$worker/target/release/isolation-smoke"
+          assets="$worker/test-profile/translation-models/es-en"
           system_lib=/lib/x86_64-linux-gnu
           cpp_lib="$(g++-11 -print-file-name=libstdc++.so.6)"
           # libgcc_s, libc and the loader stay supplied by the target system.
           python3 "$tool/check_linux_abi.py" package.json "$binary" "$probe" "$cpp_lib"
           readelf --wide --dynamic "$binary" | grep '(NEEDED)'
           sha256sum "$binary" "$probe"
-          python3 "$tool/prepare_smoke_model.py" .collieglot "$worker/assets"
+          mkdir -p "$(dirname "$assets")"
+          python3 "$tool/prepare_smoke_model.py" .collieglot "$assets"
+          printf 'Synthetic linked-app fixture kept within this CI job.\n' > "$worker/test-notices.txt"
           python3 "$tool/probe.py" \
-            --assets "$worker/assets" --worker "$binary" --isolation-probe "$probe" \
+            --assets "$assets" --worker "$binary" --isolation-probe "$probe" \
             --library /lib64/ld-linux-x86-64.so.2 --library "$system_lib/libc.so.6" \
             --library "$system_lib/libgcc_s.so.1" --library "$system_lib/libm.so.6" \
-            --library "$cpp_lib"
+            --library "$cpp_lib" \
+            --stage-resources "$worker/resources" --package-json package.json \
+            --notices "$worker/test-notices.txt"
+          sudo install -d -o root -g root -m 755 "$COLLIE_TRANSLATION_TEST_BUNDLE"
+          sudo install -o root -g root -m 755 "$worker/resources/translation-worker" "$COLLIE_TRANSLATION_TEST_BUNDLE/"
+          sudo install -o root -g root -m 644 "$worker/resources/worker.bpf" "$worker/resources/approval.json" "$COLLIE_TRANSLATION_TEST_BUNDLE/"
+          printf '\n/.collieglot/\n' >> "$(git rev-parse --git-path info/exclude)"
+
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install locked dependencies and Electron
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec install-electron
+
+      - name: Test translation in the linked app
+        run: |
+          export COLLIE_TRANSLATION_TEST_MODELS="$RUNNER_TEMP/collie-translation-worker/test-profile/translation-models/es-en"
+          namei -l "$COLLIE_TRANSLATION_TEST_BUNDLE/translation-worker" /usr/bin/bwrap \
+            /lib64/ld-linux-x86-64.so.2 /lib/x86_64-linux-gnu/{libc.so.6,libgcc_s.so.1,libm.so.6} \
+            /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+          node --experimental-test-module-mocks --import=tsx \
+            tooling/local-translation-worker/check-installed-provider.node.mjs
+          xvfb-run --auto-servernum node tooling/ci/run-focused-mock.node.mjs \
+            --commit "$EXPECTED_SHA" --suite ts/test-mock/messaging/local_translation_test.node.ts
