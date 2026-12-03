@@ -82,9 +82,14 @@ describe('local backup recovery key authentication', () => {
     ) {
       const prompt = prompts[index];
       expect(prompt).toBeDefined();
-      await act(async () => {
-        prompt?.resolve(result);
-      });
+      vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+      try {
+        await act(async () => {
+          prompt?.resolve(result);
+        });
+      } finally {
+        vi.unstubAllGlobals();
+      }
     }
 
     await renderAxo(<Harness />);
