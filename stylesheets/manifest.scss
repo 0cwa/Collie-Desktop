@@ -3,8 +3,10 @@
 
 // Global Settings, Variables, and Mixins
 $is-storybook: false !default;
+$use-local-emoji-font: false !default;
 @use 'fontfaces' with (
-  $is-storybook: $is-storybook
+  $is-storybook: $is-storybook,
+  $use-local-emoji-font: $use-local-emoji-font
 );
 @use 'variables';
 @use 'mixins';

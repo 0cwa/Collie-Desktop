@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Desktop Chromium
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/collie-focused-chromium.yml
+      - .nvmrc
+      - .npmrc
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - patches/**
+      - vitest.config.mts
+      - _locales/en/messages.json
+      - fonts/**
+      - protos/**
+      - scripts/emoji-datasource/**
+      - scripts/generate-emoji-data.mjs
+      - stylesheets/**
+      - ts/Bytes.std.ts
+      - ts/axo/**
+      - ts/components/CompositionInput.*
+      - ts/components/PreferencesPhoneNumber.*
+      - ts/components/PreferencesUtil.dom.tsx
+      - ts/components/SimpleQuillWrapper.dom.tsx
+      - ts/quill/**
+      - ts/types/PhoneNumberSharingMode.std.ts
+      - ts/util/phoneNumberDiscoverability.std.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromium:
+    name: Focused Chromium regressions
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install locked dependencies and Chromium
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Run composer and phone privacy tests
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          git log -1 --format='Tested commit %H%ntested tree %T'
+          pnpm run test:axo:focused
