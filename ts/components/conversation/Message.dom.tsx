@@ -117,6 +117,7 @@ import { useGroupedAndOrderedReactions } from '../../util/groupAndOrderReactions
 import type { AxoMenuBuilder } from '../../axo/menus/AxoMenuBuilder.dom.tsx';
 import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
 import type { RenderAudioAttachmentProps } from '../../state/smart/renderAudioAttachment.preload.tsx';
+import type { LocalTranslationResult } from '../../util/localTranslation.std.ts';
 import type { MemberLabelType } from '../../types/GroupMemberLabels.std.ts';
 import type { ContactModalStateType } from '../../types/globalModals.std.ts';
 import { tw } from '../../axo/tw.dom.tsx';
@@ -210,6 +211,7 @@ function ReactionEmoji(props: { emoji: Emoji.Variant }) {
 export type PropsData = {
   id: string;
   renderingContext: RenderingContextType;
+  translationResult?: LocalTranslationResult;
   contactNameColor?: ContactNameColorType;
   contactLabel?: MemberLabelType;
   bubbleColor: BubbleColorRenderData;
@@ -827,6 +829,7 @@ export class Message extends PureComponent<Props, State> {
       shouldHideMetadata,
       status,
       text,
+      translationResult,
     }: Readonly<Props> = this.props
   ): MetadataPlacement {
     if (
@@ -863,6 +866,10 @@ export class Message extends PureComponent<Props, State> {
       }
 
       return MetadataPlacement.RenderedElsewhere;
+    }
+
+    if (translationResult) {
+      return MetadataPlacement.Bottom;
     }
 
     if (!text && !deletedForEveryone && !attachmentDroppedDueToSize) {
@@ -2391,6 +2398,7 @@ export class Message extends PureComponent<Props, State> {
       status,
 
       textAttachment,
+      translationResult,
     } = this.props;
     const { metadataWidth } = this.state;
 
@@ -2464,6 +2472,26 @@ export class Message extends PureComponent<Props, State> {
             text={text}
             textAttachment={textAttachment}
           />
+        )}
+        {messageStatusContents == null && text != null && translationResult && (
+          <div className="module-message__translation" role="status">
+            {translationResult.type === 'translated' ? (
+              <>
+                <span className="module-message__translation-label">
+                  {i18n('icu:LocalTranslation__result-label')}
+                </span>
+                <span lang="en" dir="auto">
+                  {translationResult.text}
+                </span>
+              </>
+            ) : (
+              <span className="module-message__translation-label">
+                {translationResult.type === 'pending'
+                  ? i18n('icu:LocalTranslation__pending')
+                  : i18n('icu:LocalTranslation__unavailable')}
+              </span>
+            )}
+          </div>
         )}
         {this.#getMetadataPlacement() === MetadataPlacement.InlineWithText && (
           <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
