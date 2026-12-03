@@ -135,6 +135,7 @@ export type EphemeralBackupType = Readonly<
 >;
 
 export type LinkOptionsType = Readonly<{
+  app?: App;
   extraConfig?: Partial<RendererConfigType>;
   ephemeralBackup?: EphemeralBackupType;
   localBackup?: string;
@@ -583,13 +584,14 @@ export class Bootstrap {
   }
 
   public async link({
+    app: existingApp,
     extraConfig,
     ephemeralBackup,
     localBackup,
   }: LinkOptionsType = {}): Promise<App> {
     debug('linking');
 
-    const app = await this.startApp(extraConfig);
+    const app = existingApp ?? (await this.startApp(extraConfig));
 
     const window = await app.getWindow();
 

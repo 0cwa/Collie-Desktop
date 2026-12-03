@@ -381,7 +381,7 @@ export async function validateLocalBackupStructure(
   for (const file of ['main', 'metadata', 'files']) {
     try {
       // oxlint-disable-next-line no-await-in-loop
-      await stat(join(snapshotDir, 'main'));
+      await stat(join(snapshotDir, file));
     } catch (error) {
       return {
         success: false,

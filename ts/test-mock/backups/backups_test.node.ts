@@ -144,6 +144,190 @@ describe('backups', function (this: Mocha.Suite) {
     assert.lengthOf(await app.getMessagesInDBBySentAt(recent), 1);
   });
 
+  it('asks before restoring an older local backup and honors the selected age', async () => {
+    const { contacts, phone, server } = bootstrap;
+    const [friend] = contacts as [PrimaryDevice];
+    await phone.setStorageState(
+      StorageState.getEmpty()
+        .updateAccount({
+          profileKey: phone.profileKey.serialize(),
+          givenName: phone.profileName,
+        })
+        .addContact(friend, {
+          identityKey: friend.publicKey.serialize(),
+          profileKey: friend.profileKey.serialize(),
+          whitelisted: true,
+        })
+        .pin(friend)
+    );
+    app = await bootstrap.link();
+    const { desktop } = bootstrap;
+    const sourcePage = await app.getWindow();
+    await sourcePage.getByTestId(friend.device.aci).click();
+
+    const send = async (dataMessage: Partial<Proto.DataMessage.Params>) => {
+      const timestamp = bootstrap.getTimestamp();
+      await friend.sendRaw(
+        desktop,
+        {
+          content: {
+            dataMessage: {
+              ...EMPTY_DATA_MESSAGE,
+              ...dataMessage,
+              timestamp: BigInt(timestamp),
+            },
+          },
+          pniSignatureMessage: null,
+          senderKeyDistributionMessage: null,
+        },
+        { timestamp }
+      );
+      await expect(
+        getMessageInTimelineByTimestamp(sourcePage, timestamp)
+      ).toBeVisible();
+      return timestamp;
+    };
+
+    const photo = await bootstrap.encryptAndStoreAttachmentOnCDN(
+      await readFile(CAT_PATH),
+      IMAGE_JPEG
+    );
+    const old = await send({ body: 'Older history' });
+    const retained = await send({
+      body: 'Keep this photo until its original deadline',
+      attachments: [photo],
+      expireTimer: (2 * durations.DAY) / durations.SECOND,
+    });
+    const viewOnce = await send({ attachments: [photo], isViewOnce: true });
+    await expect(
+      getLoadedImagesInside(
+        getMessageInTimelineByTimestamp(sourcePage, retained)
+      )
+    ).toBeVisible();
+    await expect
+      .poll(async () => {
+        const [message] = await app.getMessagesInDBBySentAt(retained);
+        return Boolean(message?.expirationStartTimestamp);
+      })
+      .toBe(true);
+
+    const oldReceipt = Date.now() - 20 * durations.DAY;
+    await sourcePage.evaluate(
+      async ({ sentAt, receivedAt }) => {
+        const { SignalCI } = globalThis.window;
+        if (!SignalCI) {
+          throw new Error('Expected the synthetic app to expose SignalCI');
+        }
+        await SignalCI.setMessageReceivedAtForTest(sentAt, receivedAt);
+      },
+      { sentAt: old, receivedAt: oldReceipt }
+    );
+    const [originalOld] = await app.getMessagesInDBBySentAt(old);
+    const [originalRecent] = await app.getMessagesInDBBySentAt(retained);
+    strictAssert(
+      originalOld?.received_at_ms === oldReceipt,
+      'old history was backdated'
+    );
+    strictAssert(originalRecent, 'active disappearing message exists');
+
+    const backupsBaseDir = await fs.mkdtemp(join(os.tmpdir(), 'SignalBackups'));
+    const snapshotDir = getLocalBackupSnapshotDirectory(
+      backupsBaseDir,
+      Date.now() - 10 * durations.DAY
+    );
+    await fs.rename(await app.exportLocalBackup(backupsBaseDir), snapshotDir);
+
+    async function configureDeviceAgeLimit(page: typeof sourcePage) {
+      await page.evaluate(async () => {
+        const { SignalCI } = globalThis.window;
+        if (!SignalCI) {
+          throw new Error('Expected the synthetic app to expose SignalCI');
+        }
+        await SignalCI.setMessageAgeLimitDays(30);
+      });
+    }
+
+    await configureDeviceAgeLimit(sourcePage);
+    const beforeCancel = await readFile(join(snapshotDir, 'main'));
+    const [cancel, cancelClick] = await Promise.allSettled([
+      app.stageLocalBackupForImport(snapshotDir),
+      sourcePage
+        .getByRole('dialog', { name: 'Choose how much history to import' })
+        .getByRole('button', { name: 'Cancel' })
+        .click(),
+    ]);
+    assert.equal(cancelClick.status, 'fulfilled');
+    assert.equal(cancel.status, 'rejected');
+    if (cancel.status === 'rejected') {
+      assert.match(String(cancel.reason), /Backup import cancelled/);
+    }
+    assert.isFalse(
+      await sourcePage.evaluate(() =>
+        globalThis.window.SignalCI?.isLocalBackupStaged()
+      )
+    );
+    assert.deepEqual((await app.getMessagesInDBBySentAt(old))[0], originalOld);
+    assert.deepEqual(
+      (await app.getMessagesInDBBySentAt(retained))[0],
+      originalRecent
+    );
+    assert.deepEqual(await readFile(join(snapshotDir, 'main')), beforeCancel);
+
+    await app.close();
+    await bootstrap.eraseStorage();
+    await server.removeAllCDNAttachments();
+    app = await bootstrap.startApp();
+    const restorePage = await app.getWindow();
+    await configureDeviceAgeLimit(restorePage);
+
+    await Promise.all([
+      bootstrap.link({ app, localBackup: snapshotDir }),
+      (async () => {
+        const dialog = restorePage.getByRole('dialog', {
+          name: 'Choose how much history to import',
+        });
+        await expect(dialog).toContainText(
+          'This device keeps messages for up to 30 days.'
+        );
+        const field = dialog.getByRole('textbox', { name: 'Age in days' });
+        const confirm = dialog.getByRole('button', { name: 'Continue' });
+        await expect(field).toHaveValue('30');
+        await field.fill('31');
+        await expect(confirm).toBeDisabled();
+        await field.fill('7');
+        await confirm.click();
+      })(),
+    ]);
+    await app.waitForBackupImportComplete();
+    await app.waitForContactSync();
+
+    assert.isEmpty(await app.getMessagesInDBBySentAt(old));
+    const [restored] = await app.getMessagesInDBBySentAt(retained);
+    strictAssert(restored, 'recent disappearing message restored');
+    assert.equal(restored.body, originalRecent.body);
+    assert.equal(
+      restored.expirationStartTimestamp,
+      originalRecent.expirationStartTimestamp
+    );
+    assert.equal(restored.expireTimer, originalRecent.expireTimer);
+    await expect
+      .poll(async () => {
+        const [message] = await app.getMessagesInDBBySentAt(retained);
+        return Boolean(message?.attachments?.[0]?.path);
+      })
+      .toBe(true);
+    const [restoredViewOnce] = await app.getMessagesInDBBySentAt(viewOnce);
+    assert.isTrue(restoredViewOnce?.isViewOnce);
+    assert.isEmpty(restoredViewOnce?.attachments ?? []);
+
+    assert.equal(
+      await restorePage.evaluate(() =>
+        globalThis.window.SignalCI?.getMessageAgeLimitDays()
+      ),
+      30
+    );
+  });
+
   async function generateTestDataThenRestoreBackup(
     thisVal: Mocha.Context,
     exportBackupFn: () => Promise<void>,
