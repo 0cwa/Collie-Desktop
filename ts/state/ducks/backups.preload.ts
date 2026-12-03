@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { debounce, throttle } from 'lodash';
-import { ipcRenderer } from 'electron';
 import type { ReadonlyDeep } from 'type-fest';
 import { createLogger } from '../../logging/log.std.ts';
 import { useBoundActions } from '../../hooks/useBoundActions.std.ts';
 import { getBackups, getPlaintextWorkflow } from '../selectors/backups.std.ts';
 import { getIntl } from '../selectors/user.std.ts';
-import { promptOSAuth } from '../../util/promptOSAuth.sandbox.ts';
 import { missingCaseError } from '../../util/missingCaseError.std.ts';
 import { backupsService } from '../../services/backups/index.preload.ts';
 import {
@@ -29,7 +27,7 @@ import type {
 } from '../../types/LocalExport.std.ts';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import { toLogFormat } from '../../types/errors.std.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import type { AsyncStateThunk } from '../types.std.ts';
 import type { LocalBackupMediaSelection } from '../../services/backups/types.std.ts';
 
@@ -332,7 +330,7 @@ function verifyWithOSForExport(
       },
     });
 
-    const result = await promptOSAuth('plaintext-export');
+    const result = await window.IPC.promptOSAuth('plaintext-export');
     switch (result) {
       case 'success':
         void dispatch(chooseExportLocation());
@@ -340,6 +338,10 @@ function verifyWithOSForExport(
       case 'unsupported':
         log.warn(`verifyWithOSForExport: Unsupported, continuing on`);
         void dispatch(chooseExportLocation());
+        break;
+      case 'canceled':
+        log.warn('verifyWithOSForExport: Canceled; clearing workflow');
+        dispatch(clearWorkflow());
         break;
       case 'unauthorized':
         log.warn('verifyWithOSForExport: Not authorized; clearing workflow');
@@ -542,7 +544,7 @@ function showExportLocationChooser(i18n: LocalizerType): Promise<{
   canceled: boolean;
   dirPath?: string;
 }> {
-  return ipcRenderer.invoke('show-open-folder-dialog', {
+  return window.IPC.showOpenFolderDialog({
     useMainWindow: true,
     title: i18n('icu:SaveMultiDialog__title'),
     buttonLabel: i18n('icu:save'),

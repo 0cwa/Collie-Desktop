@@ -15,13 +15,13 @@ import { createLogger } from '../../logging/log.std.ts';
 import type { ConversationAttributesType } from '../../model-types.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
-import { DataReader } from '../../sql/Client.preload.ts';
+import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
 import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { isSelfRemovalRequest } from '../../util/groupSelfRemoval.preload.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
@@ -122,7 +122,7 @@ describe('group admission durability and replay', () => {
       update?.finish();
     }
     assert.isTrue(isGroupAdmissionHeld(group));
-    await itemStorage.fetch();
+    await itemStorage.fetch({ DataReader, DataWriter });
     assert.isTrue(isGroupAdmissionHeld(group));
 
     const retry = await beginGroupAdmissionUpdate(group);

@@ -4,7 +4,7 @@
 import type { JSX } from 'react';
 import { useSelector } from 'react-redux';
 import { MessageTextFiltersRow } from '../../components/MessageTextFiltersRow.dom.tsx';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { drop } from '../../util/drop.std.ts';
 import { getItems } from '../selectors/items.dom.ts';
 import type { StateType } from '../reducer.preload.ts';

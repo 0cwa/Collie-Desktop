@@ -19,13 +19,13 @@ import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
-import { DataWriter } from '../../sql/Client.preload.ts';
+import { DataWriter } from '../../sql/Client.dom.ts';
 import { conversationJobQueue } from '../../jobs/conversationJobQueue.preload.ts';
 import {
   generateAci,
   generatePni,
 } from '../../test-helpers/serviceIdUtils.std.ts';
-import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import type { ProcessedEnvelope } from '../../textsecure/Types.d.ts';
 import type { IdentityKeyType } from '../../sql/Interface.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';

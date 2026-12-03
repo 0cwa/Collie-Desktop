@@ -1,9 +1,6 @@
 // Copyright 2017 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { ipcRenderer as ipc } from 'electron';
-import * as path from 'node:path';
-
 import {
   initLogger,
   LogLevel as SignalClientLogLevel,
@@ -27,14 +24,12 @@ export function initialize(): void {
   }
   isInitialized = true;
 
-  const shouldSaveLogs = ipc.sendSync('get-save-debug-logs-to-disk');
-  if (!shouldSaveLogs) {
+  const { rendererLogFilePath, shouldSaveDebugLogsToDisk } =
+    window.SignalContext.config;
+  if (!shouldSaveDebugLogsToDisk) {
     setPinoDestination(undefined, redactAll);
     return;
   }
-
-  const basePath = ipc.sendSync('get-user-data-path');
-  const logFile = path.join(basePath, 'logs', 'app.log');
 
   const onClose = () => {
     if (shouldRestart) {
@@ -43,7 +38,7 @@ export function initialize(): void {
   };
 
   const stream = createRotatingPinoDest({
-    logFile,
+    logFile: rendererLogFilePath,
   });
 
   stream.on('close', onClose);
