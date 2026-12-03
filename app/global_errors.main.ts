@@ -10,6 +10,7 @@ import { drop } from '../ts/util/drop.std.ts';
 import { createLogger } from '../ts/logging/log.std.ts';
 import { reallyJsonStringify } from '../ts/util/reallyJsonStringify.std.ts';
 import type { LocaleType } from './locale.node.ts';
+import { isConversationImagePreviewWorker } from './conversationImagePreview.main.ts';
 
 const log = createLogger('global_errors');
 
@@ -65,10 +66,13 @@ function _getError(reason: unknown): Error {
 }
 
 export const addHandler = (): void => {
-  app.on('render-process-gone', (_event, _webContents, details) => {
+  app.on('render-process-gone', (_event, webContents, details) => {
     const { reason, exitCode } = details;
 
-    if (reason === 'clean-exit') {
+    if (
+      reason === 'clean-exit' ||
+      isConversationImagePreviewWorker(webContents)
+    ) {
       return;
     }
 

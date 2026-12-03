@@ -29,6 +29,7 @@ import { Image, CurveType } from './Image.dom.tsx';
 import type { LocalizerType, ThemeType } from '../../types/Util.std.ts';
 import { AttachmentDetailPill } from './AttachmentDetailPill.dom.tsx';
 import { strictAssert } from '../../util/assert.std.ts';
+import { isConversationPreviewImage } from '../../util/conversationImagePreview.std.ts';
 
 export type DirectionType = 'incoming' | 'outgoing';
 
@@ -37,6 +38,7 @@ export type Props = {
   bottomOverlay?: boolean;
   direction: DirectionType;
   isSticker?: boolean;
+  useConversationImagePreviews?: boolean;
   shouldCollapseAbove?: boolean;
   shouldCollapseBelow?: boolean;
   stickerSize?: number;
@@ -53,18 +55,6 @@ export type Props = {
 };
 
 const GAP = 1;
-
-function getDisplayUrl(attachment: AttachmentForUIType): string | undefined {
-  return areDimensionsDisplayable(attachment) ? getUrl(attachment) : undefined;
-}
-
-function getDisplayThumbnailUrl(
-  attachment: AttachmentForUIType
-): string | undefined {
-  return attachment.thumbnail
-    ? getThumbnailUrl(attachment)
-    : getDisplayUrl(attachment);
-}
 
 function getCurves({
   direction,
@@ -128,6 +118,7 @@ export function ImageGrid({
   direction,
   i18n,
   isSticker,
+  useConversationImagePreviews,
   stickerSize,
   showMediaNoLongerAvailableToast,
   showVisualAttachment,
@@ -139,6 +130,29 @@ export function ImageGrid({
   withContentAbove,
   withContentBelow,
 }: Props): JSX.Element | null {
+  const getDisplayUrl = (
+    attachment: AttachmentForUIType,
+    { preferThumbnail = false, allowBackupThumbnail = false } = {}
+  ): string | undefined => {
+    if (
+      useConversationImagePreviews &&
+      isConversationPreviewImage(attachment.contentType)
+    ) {
+      // Backup thumbnails are separate preview files, never the original media.
+      return attachment.thumbnail?.url ?? attachment.thumbnailFromBackup?.url;
+    }
+    if (preferThumbnail && attachment.thumbnail) {
+      return getThumbnailUrl(attachment);
+    }
+    const url = areDimensionsDisplayable(attachment)
+      ? getUrl(attachment)
+      : undefined;
+    return (
+      url ??
+      (allowBackupThumbnail ? attachment.thumbnailFromBackup?.url : undefined)
+    );
+  };
+
   const { curveTopLeft, curveTopRight, curveBottomLeft, curveBottomRight } =
     getCurves({
       direction,
@@ -236,7 +250,7 @@ export function ImageGrid({
           playIconOverlay={isVideoAttachment(attachment)}
           height={height}
           width={width}
-          url={getDisplayUrl(attachment) ?? attachment.thumbnailFromBackup?.url}
+          url={getDisplayUrl(attachment, { allowBackupThumbnail: true })}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
           cancelDownload={cancelDownload}
@@ -267,7 +281,7 @@ export function ImageGrid({
           height={150}
           width={150}
           cropWidth={GAP}
-          url={getDisplayThumbnailUrl(attachment1)}
+          url={getDisplayUrl(attachment1, { preferThumbnail: true })}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
           cancelDownload={cancelDownload}
@@ -286,7 +300,7 @@ export function ImageGrid({
           height={150}
           width={150}
           attachment={attachment2}
-          url={getDisplayThumbnailUrl(attachment2)}
+          url={getDisplayUrl(attachment2, { preferThumbnail: true })}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(1)}
           cancelDownload={cancelDownload}
@@ -337,7 +351,7 @@ export function ImageGrid({
             cropHeight={GAP}
             attachment={attachment2}
             playIconOverlay={isVideoAttachment(attachment2)}
-            url={getDisplayThumbnailUrl(attachment2)}
+            url={getDisplayUrl(attachment2, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showAttachmentOrNoLongerAvailableToast(1)}
             cancelDownload={cancelDownload}
@@ -355,7 +369,7 @@ export function ImageGrid({
             width={100}
             attachment={attachment3}
             playIconOverlay={isVideoAttachment(attachment3)}
-            url={getDisplayThumbnailUrl(attachment3)}
+            url={getDisplayUrl(attachment3, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showAttachmentOrNoLongerAvailableToast(2)}
             cancelDownload={cancelDownload}
@@ -391,7 +405,7 @@ export function ImageGrid({
               width={150}
               cropHeight={GAP}
               cropWidth={GAP}
-              url={getDisplayThumbnailUrl(attachment1)}
+              url={getDisplayUrl(attachment1, { preferThumbnail: true })}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
               cancelDownload={cancelDownload}
@@ -409,7 +423,7 @@ export function ImageGrid({
               width={150}
               cropHeight={GAP}
               attachment={attachment2}
-              url={getDisplayThumbnailUrl(attachment2)}
+              url={getDisplayUrl(attachment2, { preferThumbnail: true })}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(1)}
               cancelDownload={cancelDownload}
@@ -430,7 +444,7 @@ export function ImageGrid({
               width={150}
               cropWidth={GAP}
               attachment={attachment3}
-              url={getDisplayThumbnailUrl(attachment3)}
+              url={getDisplayUrl(attachment3, { preferThumbnail: true })}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(2)}
               cancelDownload={cancelDownload}
@@ -448,7 +462,7 @@ export function ImageGrid({
               height={150}
               width={150}
               attachment={attachment4}
-              url={getDisplayThumbnailUrl(attachment4)}
+              url={getDisplayUrl(attachment4, { preferThumbnail: true })}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(3)}
               cancelDownload={cancelDownload}
@@ -490,7 +504,7 @@ export function ImageGrid({
             height={150}
             width={150}
             cropWidth={GAP}
-            url={getDisplayThumbnailUrl(attachment1)}
+            url={getDisplayUrl(attachment1, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -506,7 +520,7 @@ export function ImageGrid({
             height={150}
             width={150}
             attachment={attachment2}
-            url={getDisplayThumbnailUrl(attachment2)}
+            url={getDisplayUrl(attachment2, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -527,7 +541,7 @@ export function ImageGrid({
             width={100}
             cropWidth={GAP}
             attachment={attachment3}
-            url={getDisplayThumbnailUrl(attachment3)}
+            url={getDisplayUrl(attachment3, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -545,7 +559,7 @@ export function ImageGrid({
             width={100}
             cropWidth={GAP}
             attachment={attachment4}
-            url={getDisplayThumbnailUrl(attachment4)}
+            url={getDisplayUrl(attachment4, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -565,7 +579,7 @@ export function ImageGrid({
             darkOverlay={moreMessagesOverlay}
             overlayText={moreMessagesOverlayText}
             attachment={attachment5}
-            url={getDisplayThumbnailUrl(attachment5)}
+            url={getDisplayUrl(attachment5, { preferThumbnail: true })}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={undefined}
