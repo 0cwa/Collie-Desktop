@@ -16,7 +16,7 @@ export type PropsType = {
   containerWidthBreakpoint: WidthBreakpoint;
   i18n: LocalizerType;
   relinkDevice: () => void;
-  renderClearingDataView: () => void;
+  prepareClearingDataView: () => (() => void) | undefined;
   reregister: () => void;
   weArePrimaryDevice: boolean;
 };
@@ -25,12 +25,12 @@ export function DialogRelink({
   containerWidthBreakpoint,
   i18n,
   relinkDevice,
-  renderClearingDataView,
+  prepareClearingDataView,
   reregister,
   weArePrimaryDevice,
 }: PropsType): JSX.Element | null {
   const [relinkDialogStep, setRelinkDialogStep] = useState<
-    'maybe-transfer' | 'confirm-deletion' | null
+    'maybe-transfer' | { deleteLocalData: () => void } | null
   >(null);
 
   if (weArePrimaryDevice) {
@@ -61,17 +61,22 @@ export function DialogRelink({
       <MaybeTransferModal
         open={relinkDialogStep === 'maybe-transfer'}
         i18n={i18n}
-        onTransfer={() => setRelinkDialogStep('confirm-deletion')}
+        onTransfer={() => {
+          const deleteData = prepareClearingDataView();
+          if (deleteData) {
+            setRelinkDialogStep({ deleteLocalData: deleteData });
+          }
+        }}
         onDontTransfer={relinkDevice}
         onCancel={() => setRelinkDialogStep(null)}
       />
-      {relinkDialogStep === 'confirm-deletion' ? (
+      {relinkDialogStep != null && relinkDialogStep !== 'maybe-transfer' ? (
         <DeleteDataAndRelinkConfirmationDialog
-          open={relinkDialogStep === 'confirm-deletion'}
+          open
           i18n={i18n}
           onCancel={() => setRelinkDialogStep('maybe-transfer')}
           onConfirm={() => {
-            renderClearingDataView();
+            relinkDialogStep.deleteLocalData();
             setRelinkDialogStep(null);
           }}
         />

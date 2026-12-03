@@ -35,6 +35,16 @@ export type OnProgressCallback = (
   totalBytes: number
 ) => void;
 
+export const LOCAL_BACKUP_MEDIA_CATEGORIES = [
+  'photos',
+  'videos',
+  'audio',
+  'files',
+] as const;
+export type LocalBackupMediaCategory =
+  (typeof LOCAL_BACKUP_MEDIA_CATEGORIES)[number];
+export type LocalBackupMediaSelection = ReadonlyArray<LocalBackupMediaCategory>;
+
 export type BackupExportOptions =
   | {
       type: 'remote' | 'cross-client-integration-test';
@@ -42,7 +52,11 @@ export type BackupExportOptions =
     }
   | { type: 'link-and-sync' }
   | { type: 'plaintext-export' }
-  | { type: 'local-encrypted' };
+  | {
+      type: 'local-encrypted';
+      mediaSelection?: LocalBackupMediaSelection;
+      messageAgeLimitDays?: number;
+    };
 export type BackupExportType = BackupExportOptions['type'];
 
 export type BackupImportOptions = (

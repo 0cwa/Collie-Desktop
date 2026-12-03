@@ -298,11 +298,21 @@ export type CreateAccountReturnType =
       response: LinkDeviceResultType;
     };
 
+export type AccountDataDeletionTarget = Readonly<{
+  generation: number;
+  username: string;
+  deviceId: number | undefined;
+}>;
+
 /** @testexport */
 export default class AccountManager extends EventTarget {
   pending: Promise<void>;
 
   pendingQueue?: PQueue;
+
+  #registrationGeneration = 0;
+  #registrationInProgress = false;
+  #dataDeletionStarted = false;
 
   constructor() {
     super();
@@ -316,6 +326,50 @@ export default class AccountManager extends EventTarget {
     return this.pendingQueue.add(() =>
       runTaskWithTimeout(task, 'AccountManager task')
     );
+  }
+
+  async #queueRegistration<T>(task: () => Promise<T>): Promise<T> {
+    return this.#queueTask(async () => {
+      if (this.#dataDeletionStarted || this.#registrationInProgress) {
+        throw new Error('Cannot register while account data is changing');
+      }
+
+      this.#registrationInProgress = true;
+      this.#registrationGeneration += 1;
+      try {
+        return await task();
+      } finally {
+        this.#registrationInProgress = false;
+      }
+    });
+  }
+
+  captureAccountDataDeletionTarget(): AccountDataDeletionTarget | undefined {
+    if (this.#registrationInProgress || this.#dataDeletionStarted) {
+      return undefined;
+    }
+
+    return {
+      generation: this.#registrationGeneration,
+      username: itemStorage.user.getWebAPICredentials().username,
+      deviceId: itemStorage.user.getDeviceId(),
+    };
+  }
+
+  beginAccountDataDeletion(target: AccountDataDeletionTarget): boolean {
+    const current = this.captureAccountDataDeletionTarget();
+    if (
+      !current ||
+      current.generation !== target.generation ||
+      current.username !== target.username ||
+      current.deviceId !== target.deviceId
+    ) {
+      return false;
+    }
+
+    // Keep registration out of the unlink and local wipe until the app restarts.
+    this.#dataDeletionStarted = true;
+    return true;
   }
 
   async maybeUpdateDeviceName(): Promise<void> {
@@ -357,7 +411,7 @@ export default class AccountManager extends EventTarget {
     registrationLockToken?: string;
     phoneNumberDiscoverability: PhoneNumberDiscoverability;
   }): Promise<RegisterAccountResponse> {
-    return this.#queueTask(async () => {
+    return this.#queueRegistration(async () => {
       const aciKeyPair = generateKeyPair();
       const pniKeyPair = generateKeyPair();
       const profileKey = getRandomBytes(PROFILE_KEY_LENGTH);
@@ -397,7 +451,7 @@ export default class AccountManager extends EventTarget {
   async registerAsLinkedDevice(
     options: CreateLinkedDeviceOptionsType
   ): Promise<LinkDeviceResultType> {
-    return this.#queueTask(async () => {
+    return this.#queueRegistration(async () => {
       const result = await this.#createAccount(options);
 
       if (result.type !== AccountType.Linked) {
