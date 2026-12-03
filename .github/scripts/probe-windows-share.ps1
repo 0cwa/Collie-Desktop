@@ -4,10 +4,13 @@ Write-Output ("Windows: " + [Environment]::OSVersion.Version)
 Write-Output ("Interactive: " + [Environment]::UserInteractive)
 Write-Output ("Session: " + [Diagnostics.Process]::GetCurrentProcess().SessionId)
 Get-Process explorer, ShellExperienceHost -ErrorAction SilentlyContinue |
-    Select-Object ProcessName, SessionId
+    ForEach-Object { Write-Host ('Process {0}, session {1}' -f $_.ProcessName, $_.SessionId) }
+Write-Host 'Resolving WinRT DataTransferManager.'
 $manager = [Windows.ApplicationModel.DataTransfer.DataTransferManager, Windows.ApplicationModel.DataTransfer, ContentType=WindowsRuntime]
+Write-Host 'Calling DataTransferManager.IsSupported.'
 if (!$manager::IsSupported()) { throw 'WinRT sharing is unavailable' }
 
+Write-Host 'Loading WPF and compiling the WinRT interop probe.'
 Add-Type -AssemblyName PresentationFramework
 Add-Type -TypeDefinition @'
 using System;
@@ -47,24 +50,17 @@ public static class ShareSheetProbe {
 }
 '@
 
-$script:opened = $false
-$script:shareError = $null
+Write-Host 'Creating an owner HWND without waiting for WPF render events.'
 $window = [Windows.Window]::new()
 $window.Title = 'Synthetic native share availability probe'
 $window.Width = 400
 $window.Height = 200
-$window.Add_ContentRendered({
-    try {
-        $handle = [Windows.Interop.WindowInteropHelper]::new($window).Handle
-        [ShareSheetProbe]::Open($handle)
-        $script:opened = $true
-    } catch {
-        $script:shareError = $_
-    } finally {
-        $window.Close()
-    }
-})
-$null = $window.ShowDialog()
-if ($script:shareError) { throw $script:shareError }
-if (!$script:opened) { throw 'WinRT accepted no share window request' }
-Write-Output 'WinRT accepted ShowShareUIForWindow. This does not verify a receiver or file handoff.'
+try {
+    $handle = [Windows.Interop.WindowInteropHelper]::new($window).EnsureHandle()
+    if (!$handle) { throw 'WPF did not create an owner window' }
+    Write-Host 'Requesting native share UI.'
+    [ShareSheetProbe]::Open($handle)
+    Write-Host 'WinRT accepted ShowShareUIForWindow. This does not verify a receiver or file handoff.'
+} finally {
+    $window.Close()
+}
