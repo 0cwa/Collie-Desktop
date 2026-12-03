@@ -24,7 +24,7 @@ import { PanelType } from '../../types/Panels.std.ts';
 export type { Contact } from '../../components/conversation/MessageDetail.dom.tsx';
 export type OwnProps = Pick<
   MessageDetailProps,
-  'contacts' | 'errors' | 'message' | 'receivedAt'
+  'contacts' | 'errors' | 'message' | 'receivedAt' | 'verifiedSourceDevice'
 >;
 
 const log = createLogger('SmartMessageDetail');
@@ -93,7 +93,8 @@ export const SmartMessageDetail = memo(function SmartMessageDetail({
     return null;
   }
 
-  const { contacts, errors, message, receivedAt } = messageDetails;
+  const { contacts, errors, message, receivedAt, verifiedSourceDevice } =
+    messageDetails;
 
   const contactNameColor =
     message.conversationType === 'group'
@@ -142,6 +143,7 @@ export const SmartMessageDetail = memo(function SmartMessageDetail({
       startConversationWithSharedContact={startConversationWithSharedContact}
       theme={theme}
       toggleSafetyNumberModal={toggleSafetyNumberModal}
+      verifiedSourceDevice={verifiedSourceDevice}
       viewStory={viewStory}
     />
   );

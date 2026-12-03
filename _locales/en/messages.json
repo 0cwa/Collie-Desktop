@@ -8371,6 +8371,10 @@
     "messageformat": "Disappears in",
     "description": "In the message details screen, shown as a label of how long it will be before the message disappears"
   },
+  "icu:MessageDetail__sending-device-id": {
+    "messageformat": "Sending device ID",
+    "description": "In message details, label for the numeric ID of the device that sent the message"
+  },
   "icu:MessageDetail__view-edits": {
     "messageformat": "View edit history",
     "description": "Link to view a message's edit history"
