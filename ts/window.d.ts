@@ -40,6 +40,8 @@ import type * as sqlChannels from './sql/channels.sandbox.ts';
 import type { Unsubscribe } from './services/expiring/createExpiringEntityCleanupService.std.ts';
 import type { MenuOptionsType } from './types/menu.std.ts';
 import type { LocalTranslationReply } from './util/localTranslation.std.ts';
+import type { MIMEType } from './types/MIME.std.ts';
+import type { ConversationImagePreview } from './util/conversationImagePreview.std.ts';
 
 export type IPCType = {
   addSetupMenuItems: () => void;
@@ -176,6 +178,10 @@ export type IPCType = {
     uuid: string,
     data: Uint8Array<ArrayBuffer>
   ) => Promise<Uint8Array<ArrayBuffer>>;
+  createConversationImagePreview: (
+    bytes: Uint8Array<ArrayBuffer>,
+    type: MIMEType
+  ) => Promise<ConversationImagePreview | null>;
   selectCaptureSources: (
     selector: (
       sources: ReadonlyArray<DesktopCapturerSource>

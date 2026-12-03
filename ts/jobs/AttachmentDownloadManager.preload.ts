@@ -48,6 +48,7 @@ import {
 import type { ReadonlyMessageAttributesType } from '../model-types.std.ts';
 import { backupsService } from '../services/backups/index.preload.ts';
 import { getMessageById } from '../messages/getMessageById.dom.ts';
+import { isIncoming } from '../messages/helpers.std.ts';
 import {
   getMaximumIncomingAttachmentSize,
   isAttachmentTooLarge,
@@ -628,6 +629,7 @@ export async function runDownloadAttachmentJob({
 
     const result = await dependencies.runDownloadAttachmentJobInner({
       job,
+      incoming: isIncoming(message.attributes),
       abortSignal: options.abortSignal,
       hasMediaBackups: options.hasMediaBackups,
       isForCurrentlyVisibleMessage:
@@ -859,6 +861,7 @@ type DownloadAttachmentResultType =
 /** @internal Exported only for testing */
 export async function runDownloadAttachmentJobInner({
   job,
+  incoming,
   abortSignal,
   isForCurrentlyVisibleMessage,
   maxCiphertextAttachmentSize,
@@ -868,6 +871,7 @@ export async function runDownloadAttachmentJobInner({
   dependencies,
 }: {
   job: AttachmentDownloadJobType;
+  incoming?: boolean;
   dependencies: Omit<DependenciesType, 'runDownloadAttachmentJobInner'>;
   messageExpiresAt: number | null;
 } & RunDownloadAttachmentJobOptions): Promise<DownloadAttachmentResultType> {
@@ -1029,7 +1033,8 @@ export async function runDownloadAttachmentJobInner({
         ...omit(attachment, ['error', 'pending']),
         ...attachmentDataToUse,
       },
-      attachmentType
+      attachmentType,
+      { incoming }
     );
 
     const isShowingLightbox = (): boolean => {

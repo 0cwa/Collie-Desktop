@@ -1,0 +1,31 @@
+// Copyright 2026 Collie Desktop contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
+
+import { assert } from 'chai';
+import { captureConversationImagePreview } from '../../util/captureConversationImagePreview.std.ts';
+import { IMAGE_PNG } from '../../types/MIME.std.ts';
+
+describe('captureConversationImagePreview', () => {
+  it('keeps the original and writes no thumbnail on an ordinary decoder failure', async () => {
+    const attachment = { contentType: IMAGE_PNG, path: 'image', size: 1 };
+    let decodeCalled = false;
+    let writeCalled = false;
+
+    const result = await captureConversationImagePreview(attachment, {
+      read: async () => new Uint8Array(1),
+      decode: async () => {
+        decodeCalled = true;
+        return null;
+      },
+      write: async () => {
+        writeCalled = true;
+        throw new Error('there is no preview to write');
+      },
+    });
+
+    assert.isTrue(decodeCalled);
+    assert.isFalse(writeCalled);
+    assert.strictEqual(result, attachment);
+  });
+});
