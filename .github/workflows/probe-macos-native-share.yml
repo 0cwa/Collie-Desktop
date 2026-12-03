@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: macOS native share probe
+on:
+  push:
+    branches: [probe-macos-native-share]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-native-share-probe
+  cancel-in-progress: true
+
+jobs:
+  services:
+    if: github.repository == '0cwa/Collie-Desktop'
+    name: macOS services for two synthetic local images
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/probe-macos-share.swift
+          sparse-checkout-cone-mode: false
+      - name: Enumerate AppKit sharing services
+        run: |
+          set -euo pipefail
+          probe_dir=$(mktemp -d "$RUNNER_TEMP/collie-share.XXXXXXXX")
+          trap 'rm -rf -- "$probe_dir"' EXIT
+          swift .github/scripts/probe-macos-share.swift "$probe_dir"
