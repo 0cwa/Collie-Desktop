@@ -79,10 +79,7 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
             log("data requested");
         });
         log("registered data callback on thread " + std::to_string(GetCurrentThreadId()));
-        auto button = GetDlgItem(window, shareButtonId);
-        EnableWindow(button, TRUE);
-        PostMessageW(window, WM_COMMAND, MAKEWPARAM(shareButtonId, BN_CLICKED),
-                     reinterpret_cast<LPARAM>(button));
+        EnableWindow(GetDlgItem(window, shareButtonId), TRUE);
     } catch (hresult_error const& error) {
         log("sender failed " + to_string(error.message()));
         PostMessageW(window, WM_CLOSE, 0, 0);
@@ -151,6 +148,8 @@ int wmain(int argc, wchar_t** argv) {
         reinterpret_cast<HMENU>(shareButtonId), cls.hInstance, nullptr);
     if (!button) return 5;
     ShowWindow(hwnd, SW_SHOWNORMAL);
+    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     UpdateWindow(hwnd);
     SetTimer(hwnd, 1, 35000, nullptr);
     log("owner HWND created on thread " + std::to_string(GetCurrentThreadId()));

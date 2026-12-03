@@ -122,8 +122,77 @@ try {
         return $sender
     }
 
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class SyntheticShareClick {
+    [StructLayout(LayoutKind.Sequential)] struct Point { public int x, y; }
+    [StructLayout(LayoutKind.Sequential)] struct Rect { public int left, top, right, bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct MouseInput {
+        public int dx, dy;
+        public uint data, flags, time;
+        public UIntPtr extra;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct Input { public uint type; public MouseInput mouse; }
+
+    [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr parent, int controlId);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect bounds);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] input, int size);
+
+    public static bool ButtonReady(IntPtr owner) {
+        IntPtr button = GetDlgItem(owner, 100);
+        return button != IntPtr.Zero && IsWindowEnabled(button);
+    }
+
+    public static uint ForegroundProcess() {
+        uint pid;
+        GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+        return pid;
+    }
+
+    public static void Click(IntPtr owner, uint expectedProcess) {
+        IntPtr button = GetDlgItem(owner, 100);
+        Rect bounds;
+        if (button == IntPtr.Zero || !GetWindowRect(button, out bounds))
+            throw new InvalidOperationException("Synthetic Share button has no onscreen position");
+        Point point = new Point { x = (bounds.left + bounds.right) / 2, y = (bounds.top + bounds.bottom) / 2 };
+        uint actualProcess;
+        GetWindowThreadProcessId(WindowFromPoint(point), out actualProcess);
+        if (actualProcess != expectedProcess)
+            throw new InvalidOperationException("Synthetic sender does not own the proposed click position");
+        if (!SetCursorPos(point.x, point.y))
+            throw new InvalidOperationException("The test desktop rejected pointer positioning");
+        Input[] events = new Input[] {
+            new Input { mouse = new MouseInput { flags = 0x2 } },
+            new Input { mouse = new MouseInput { flags = 0x4 } }
+        };
+        if (SendInput((uint)events.Length, events, Marshal.SizeOf(typeof(Input))) != events.Length)
+            throw new InvalidOperationException("The test desktop rejected input");
+    }
+}
+'@
+
+    function Click-SyntheticShareButton([Diagnostics.Process]$sender) {
+        $ready = Await-Value {
+            $sender.Refresh()
+            if ($sender.MainWindowHandle -and [SyntheticShareClick]::ButtonReady($sender.MainWindowHandle)) {
+                return $true
+            }
+        }
+        if (!$ready) { throw 'Synthetic Share button was not ready' }
+        [SyntheticShareClick]::Click($sender.MainWindowHandle, [uint32]$sender.Id)
+        Write-Host "Foreground PID after guarded click: $([SyntheticShareClick]::ForegroundProcess())"
+    }
+
     $cancelLog = Join-Path $root 'cancel.log'
     $activeSender = Start-NormalSender $cancelLog
+    Click-SyntheticShareButton $activeSender
     if (!(Await-Value $findTile)) {
         if (Test-Path $cancelLog) { Get-Content $cancelLog }
         $top = [Windows.Automation.AutomationElement]::RootElement
@@ -147,6 +216,7 @@ try {
 
     $deliveryLog = Join-Path $root 'delivery.log'
     $activeSender = Start-NormalSender $deliveryLog
+    Click-SyntheticShareButton $activeSender
     $tile = Await-Value $findTile
     if (!$tile) { throw 'Could not select the synthetic receiver' }
     $tile.Invoke()
