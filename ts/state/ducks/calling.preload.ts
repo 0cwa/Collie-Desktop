@@ -23,6 +23,7 @@ import {
   type DesktopCapturerBaton,
 } from '../../util/desktopCapturer.preload.ts';
 import { calling } from '../../services/calling.preload.ts';
+import { getLocalCallPermissionGuard } from '../../util/callPermissions.preload.ts';
 import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { truncateAudioLevel } from '../../calling/truncateAudioLevel.std.ts';
 import type { StateType as RootStateType } from '../reducer.preload.ts';
@@ -539,6 +540,14 @@ const doGroupCallPeek = ({
   dispatch: StateDispatch<PeekGroupCallFulfilledActionType>;
   getState: () => RootStateType;
 }) => {
+  const canPeekGroupCall =
+    callMode === CallMode.Group
+      ? getLocalCallPermissionGuard('allowIncomingGroupCalls')
+      : undefined;
+  if (canPeekGroupCall?.() === false) {
+    return;
+  }
+
   let logId: string;
   if (callMode === CallMode.Group) {
     const conversation = getOwn(
@@ -597,6 +606,9 @@ const doGroupCallPeek = ({
     //   This is most noticeable when someone leaves. We add a delay and then make sure
     //   to only be peeking once.
     await Promise.all([sleep(1000), waitForOnline({ server: { isOnline } })]);
+    if (canPeekGroupCall?.() === false) {
+      return;
+    }
 
     let peekInfo = null;
     try {
@@ -613,7 +625,7 @@ const doGroupCallPeek = ({
       return;
     }
 
-    if (!peekInfo) {
+    if (!peekInfo || canPeekGroupCall?.() === false) {
       return;
     }
 
@@ -627,13 +639,18 @@ const doGroupCallPeek = ({
         await calling.updateCallHistoryForGroupCallOnPeek(
           conversationId,
           joinState,
-          peekInfo
+          peekInfo,
+          canPeekGroupCall
         );
       } catch (error) {
         log.error(
           'doGroupCallPeek/groupv2: Failed to update call history',
           Errors.toLogFormat(error)
         );
+      }
+
+      if (canPeekGroupCall?.() === false) {
+        return;
       }
 
       void dispatch(updateLastMessage(conversationId));

@@ -2749,6 +2749,14 @@
     "messageformat": "Turn off to block new one-to-one calls on this device. You can still place calls.",
     "description": "Explains the device-local incoming direct call switch"
   },
+  "icu:Preferences__calls--allow-incoming-group": {
+    "messageformat": "Allow new incoming group calls",
+    "description": "Device-local setting allowing new incoming group calls"
+  },
+  "icu:Preferences__calls--allow-incoming-group-description": {
+    "messageformat": "Turn off new group rings and background checks for active group calls on this device. You can still start or join a group call.",
+    "description": "Explains the device-local incoming group call switch"
+  },
   "icu:Preferences__calls--display": {
     "messageformat": "Call display",
     "description": "Heading for the call display section in Calls settings."

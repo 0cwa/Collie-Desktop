@@ -12,6 +12,7 @@ import { Blocked } from './storage/Blocked.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { getChatPrivacyOverride } from '../util/chatPrivacyPolicy.std.ts';
+import type { LocalCallPermissionKey } from '../util/callPermissions.std.ts';
 import type { GroupAdmissionDocument } from '../util/groupAdmission.std.ts';
 
 const log = createLogger('Storage');
@@ -30,7 +31,11 @@ export class Storage implements StorageInterface {
 
   #ready = false;
   readonly #callPermissionWrites = new PQueue({ concurrency: 1 });
-  #incomingDirectCallsGeneration = 0;
+  readonly #callPermissionGenerations: Record<LocalCallPermissionKey, number> =
+    {
+      allowIncomingDirectCalls: 0,
+      allowIncomingGroupCalls: 0,
+    };
   #typingIndicatorGeneration = 0;
   #readyCallbacks: Array<() => void> = [];
   #items: Partial<Access> = Object.create(null);
@@ -131,26 +136,23 @@ export class Storage implements StorageInterface {
     window.reduxActions?.items.putItemExternal('groupAdmission', value);
   }
 
-  public get incomingDirectCallsGeneration(): number {
-    return this.#incomingDirectCallsGeneration;
+  public getCallPermissionGeneration(key: LocalCallPermissionKey): number {
+    return this.#callPermissionGenerations[key];
   }
 
-  public async setAllowIncomingDirectCalls(value: boolean): Promise<void> {
+  public async setCallPermission(
+    key: LocalCallPermissionKey,
+    value: boolean
+  ): Promise<void> {
     await this.#callPermissionWrites.add(async () => {
-      if (value === this.get('allowIncomingDirectCalls', true)) {
+      if (value === this.get(key, true)) {
         return;
       }
 
-      await DataWriter.createOrUpdateItem({
-        id: 'allowIncomingDirectCalls',
-        value,
-      });
-      this.#items.allowIncomingDirectCalls = value;
-      this.#incomingDirectCallsGeneration += 1;
-      window.reduxActions?.items.putItemExternal(
-        'allowIncomingDirectCalls',
-        value
-      );
+      await DataWriter.createOrUpdateItem({ id: key, value });
+      this.#items[key] = value;
+      this.#callPermissionGenerations[key] += 1;
+      window.reduxActions?.items.putItemExternal(key, value);
     });
   }
 

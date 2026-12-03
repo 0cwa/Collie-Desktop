@@ -136,6 +136,7 @@ describe('Group V2 admission calls', () => {
   afterEach(async () => {
     sandbox.restore();
     await itemStorage.remove('groupAdmission');
+    await itemStorage.remove('allowIncomingGroupCalls');
   });
 
   it('reads group IDs from RingRTC messages, ring intentions and ring responses', () => {
@@ -234,6 +235,37 @@ describe('Group V2 admission calls', () => {
       RingUpdate.Requested
     );
     assert.isFalse(await DataReader.wasGroupCallRingPreviouslyCanceled(ringId));
+    await calling.handleGroupCallRingUpdate(
+      groupBytes,
+      ringId,
+      uuidToBytes(recipientAci),
+      RingUpdate.CancelledByRinger
+    );
+    assert.isTrue(await DataReader.wasGroupCallRingPreviouslyCanceled(ringId));
+  });
+
+  it('blocks passive peeking even for a group with an approval', async () => {
+    await admit('group-call-permission-test');
+    await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
+    assert.isTrue(getGroupCallGuard(groupConversationId)());
+    assert.isUndefined(await calling.peekGroupCall(groupConversationId));
+  });
+
+  it('still consumes a remote cancellation when new group rings are disabled', async () => {
+    const ringId = 3897266n;
+    await admit('group-call-permission-test');
+    sandbox.stub(group, 'getAccepted').returns(true);
+    groupMembers.returns([
+      recipient,
+      new ConversationModel({
+        id: 'group-call-permission-owner',
+        type: 'private',
+        version: 2,
+        expireTimerVersion: 1,
+        serviceId: ownerAci,
+      }),
+    ]);
+    await itemStorage.setCallPermission('allowIncomingGroupCalls', false);
     await calling.handleGroupCallRingUpdate(
       groupBytes,
       ringId,
