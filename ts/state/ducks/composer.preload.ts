@@ -1390,7 +1390,11 @@ function stageGroupHubDirectory({
       return false;
     }
 
-    await dispatch(showConversation({ conversationId: target.id }));
+    const alreadyInGeneral =
+      getSelectedConversationId(getState()) === target.id;
+    if (!alreadyInGeneral) {
+      await dispatch(showConversation({ conversationId: target.id }));
+    }
 
     // Include text already typed into the ordinary composer but not yet committed.
     debouncedSaveDraft.flush();
@@ -1436,6 +1440,10 @@ function stageGroupHubDirectory({
       type: LOAD_STAGED_DRAFT,
       payload: { conversationId: target.id },
     });
+    if (alreadyInGeneral) {
+      // Keep the hub and its preview open when draft validation fails.
+      drop(dispatch(showConversation({ conversationId: target.id })));
+    }
     return true;
   };
 }

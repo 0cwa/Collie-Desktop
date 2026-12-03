@@ -78,7 +78,29 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
       );
       return group;
     }
+    const hubsTitle = { name: 'Group Hubs', exact: true } as const;
+    await expect(page.locator('#LeftPane')).toBeVisible();
+    await expect(page.getByRole('region', hubsTitle)).toHaveCount(0);
+
     const general = await seedGroup(generalTitle);
+    let hubs = page.getByRole('region', hubsTitle);
+    await hubs.getByRole('button', { name: 'Add hub', exact: true }).click();
+    const add = page.getByRole('dialog', { name: 'Add hub', exact: true });
+    await expect(
+      add.getByRole('combobox', { name: 'Main group' })
+    ).toBeFocused();
+    await expect(
+      add.getByText('Join another group to add it as a room here.')
+    ).toBeVisible();
+    await expect(
+      add.getByRole('button', { name: 'Save', exact: true })
+    ).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(add).toBeHidden();
+    await expect(
+      hubs.getByRole('button', { name: 'Add hub', exact: true })
+    ).toBeFocused();
+
     const subgroup = await seedGroup(subgroupTitle);
     const unselected = await seedGroup(unselectedTitle);
 
@@ -91,16 +113,26 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
     );
     await expect(header).toContainText(generalTitle);
     await header.click();
-    await page
-      .getByRole('button', { name: 'Edit group hub', exact: true })
-      .click();
-    const editor = page.getByRole('dialog', { name: 'Group Hub', exact: true });
+    await page.getByRole('button', { name: 'Group Hub', exact: true }).click();
+    let panel = page.getByRole('region', { name: generalTitle, exact: true });
+    const edit = panel.getByRole('button', { name: 'Edit rooms', exact: true });
+    await edit.press('Enter');
+    const editor = page.getByRole('dialog', {
+      name: `Edit rooms for ${generalTitle}`,
+      exact: true,
+    });
     await expect(editor.getByText('Only on this device')).toBeVisible();
+    await expect(editor.getByRole('checkbox').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeHidden();
+    await expect(edit).toBeFocused();
+    await edit.press('Enter');
     await editor
       .getByRole('checkbox', { name: subgroupTitle, exact: true })
       .check();
     await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(editor).toBeHidden();
+    await expect(edit).toBeFocused();
 
     const serverGroups = await Promise.all(
       [general, subgroup, unselected].map(group =>
@@ -112,29 +144,52 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
       [0, 0, 0]
     );
 
-    let hubs = page.getByRole('region', { name: 'Group Hubs', exact: true });
-    await hubs.getByRole('button', { name: 'Manage', exact: true }).click();
-    await expect(editor).toBeVisible();
-    await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await expect(editor).toBeHidden();
+    const back = page.getByRole('button', { name: 'Go back', exact: true });
+    await back.click();
     await expect(
-      hubs.getByRole('button', { name: generalTitle, exact: true })
+      page.getByRole('button', { name: 'Group Hub', exact: true })
     ).toBeVisible();
-    await expect(hubs.getByText(unselectedTitle, { exact: true })).toHaveCount(
+    await back.click();
+    await page
+      .locator('#LeftPane')
+      .getByText(unselectedTitle, { exact: true })
+      .click();
+    await expect(header).toContainText(unselectedTitle);
+
+    const expand = hubs.getByRole('button', {
+      name: 'Group Hubs',
+      exact: true,
+    });
+    const openHub = hubs.getByRole('button', {
+      name: generalTitle,
+      exact: true,
+    });
+    await expand.press('Enter');
+    await expect(openHub).toBeHidden();
+    await expand.press('Enter');
+    await openHub.press('Enter');
+    await expect(panel.getByText(unselectedTitle, { exact: true })).toHaveCount(
       0
     );
-    await hubs
-      .getByRole('button', { name: subgroupTitle, exact: true })
-      .click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(header).toContainText(unselectedTitle);
+    await openHub.press('Enter');
+    await panel
+      .getByRole('button', { name: `Open ${subgroupTitle}`, exact: true })
+      .press('Enter');
     await expect(header).toContainText(subgroupTitle);
 
     await app.close();
     app = await bootstrap.startApp();
     page = await app.getWindow();
-    hubs = page.getByRole('region', { name: 'Group Hubs', exact: true });
-    await expect(hubs.getByText(generalTitle, { exact: true })).toBeVisible();
-    await expect(hubs.getByText(subgroupTitle, { exact: true })).toBeVisible();
-    await expect(hubs.getByText(unselectedTitle, { exact: true })).toHaveCount(
+    hubs = page.getByRole('region', hubsTitle);
+    await hubs.getByRole('button', { name: generalTitle, exact: true }).click();
+    panel = page.getByRole('region', { name: generalTitle, exact: true });
+    await expect(
+      panel.getByRole('button', { name: `Open ${subgroupTitle}`, exact: true })
+    ).toBeVisible();
+    await expect(panel.getByText(unselectedTitle, { exact: true })).toHaveCount(
       0
     );
   });
