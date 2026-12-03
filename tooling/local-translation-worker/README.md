@@ -1,11 +1,9 @@
 # Linux offline translation worker proof
 
 This development tool runs Spanish-to-English inference in a disposable Linux x64
-worker with synthetic input. Collie-Desktop does not expose a translation
-feature or pass it message content. This tool neither downloads nor redistributes
-a model, a worker binary, or a library. A production integration needs
-approved and immutable runtime artifacts, source and license notices, and its
-own installed-app acceptance tests.
+worker with synthetic input. Normal Desktop builds omit translation resources.
+The chat controls appear only in an eligible installed Linux x64 build after
+the worker translates the known synthetic input with verified local models.
 
 ## Build from verified source
 
@@ -38,7 +36,7 @@ system C++ compatibility library and LLVM's libc++ libraries.
 ## Run the synthetic proof
 
 Use bubblewrap with user namespaces and libseccomp available. Set
-`spanish_assets` to a directory with the three *installed*, decompressed
+`spanish_assets` to a directory with the three _installed_, decompressed
 Spanish-to-English files named in `probe.py`. Their sizes and SHA-256 digests
 match the [Collieglot approved model policy][policy]. Supply one `--library`
 argument for every dynamic loader dependency of the just-built worker and
@@ -79,6 +77,37 @@ Ubuntu 22.04. It checks the imported glibc versions of both binaries and
 libstdc++ against Desktop's existing DEB minimum. The synthetic test uses the
 pinned Spanish fixture and the runner's system glibc and libgcc. Those system
 libraries are not bundled. No binary or model is uploaded.
+
+## Stage an optional Linux DEB worker
+
+Use the Ubuntu 22.04 build above and its verified source and model pins. Run
+the synthetic proof with these additional arguments from a Desktop checkout:
+
+```sh
+  --stage-resources "$PWD/build/local-translation" \
+  --package-json "$PWD/package.json" \
+  --notices "$native_notices"
+```
+
+The staging directory must be new. Staging checks the two executables against
+the Desktop DEB's glibc minimum and requires the synthetic translation and
+isolation probes to pass. It copies the worker, seccomp program, an approval
+manifest with their SHA-256 digests, and the audited native notices. The
+notices need to cover the exact linked native dependencies and point to their
+corresponding source. The normal DEB build copies these optional resources
+into `resources/local-translation`. The installed files and their parent
+directories must be controlled by root. The app expects the OS to supply
+bubblewrap, its user-namespace support, and the Debian x64 dynamic libraries.
+
+To provision a test profile, copy the three decompressed Spanish model files
+from the approved policy into `translation-models/es-en` under that profile's
+user data directory before launching Desktop. The model files are separately
+distributed under MPL-2.0. Desktop checks their sizes and hashes on each
+request and passes the verified bytes to the worker in read-only mounts.
+Model provisioning and worker availability do not add any network requests
+to the chat or message actions. The chat checkbox grants consent for the
+window session. Translations are held in the message view and cleared when
+the row becomes ineligible or leaves the active view.
 
 [prepare]: https://github.com/0cwa/Collieglot/blob/0a3dcc6a68d9bc018ba93d63bf95cbcd6cd700d4/tooling/native/prepare.py
 [policy]: https://github.com/0cwa/Collieglot/blob/0a3dcc6a68d9bc018ba93d63bf95cbcd6cd700d4/app/src/hardened/assets/model-policy.json

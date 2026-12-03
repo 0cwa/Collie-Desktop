@@ -1050,6 +1050,19 @@ $message-padding-horizontal: 12px;
   }
 }
 
+.module-message__translation {
+  margin-block-start: 8px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid
+    color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.module-message__translation-label {
+  @include mixins.font-caption;
+
+  display: block;
+}
+
 .module-message__text--incoming {
   @include mixins.light-theme {
     color: variables.$color-gray-90;

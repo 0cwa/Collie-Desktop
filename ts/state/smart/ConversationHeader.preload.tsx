@@ -55,6 +55,7 @@ import { SmartPinnedMessagesBar } from './PinnedMessagesBar.preload.tsx';
 import { getContactSpoofingWarningSelector } from '../selectors/timeline.preload.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { DataReader } from '../../sql/Client.preload.ts';
+import { useLocalTranslationConsent } from '../../services/localTranslation.sandbox.ts';
 
 function renderCollidingAvatars(
   props: SmartCollidingAvatarsProps
@@ -306,6 +307,13 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
   }, [viewUserStories, conversation.id]);
 
   const minimalConversation = useMinimalConversation(conversation);
+  const translationConsent = useLocalTranslationConsent(
+    id,
+    conversation.acceptedMessageRequest &&
+      !conversation.isBlocked &&
+      !conversation.left &&
+      !isSignalConversation(conversation)
+  );
 
   return (
     <ConversationHeader
@@ -314,6 +322,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       cannotLeaveBecauseYouAreLastAdmin={cannotLeaveBecauseYouAreLastAdmin}
       conversation={minimalConversation}
       conversationName={conversationName}
+      translationConsent={translationConsent}
       hasActiveCall={hasActiveCall}
       hasPanelShowing={hasPanelShowing}
       hasStories={hasStories}

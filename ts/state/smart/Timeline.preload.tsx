@@ -48,6 +48,7 @@ import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
 import { DataReader } from '../../sql/Client.preload.ts';
 import type { ConversationHistoryScrubberMetrics } from '../../components/conversation/ConversationHistoryScrubber.dom.tsx';
 import { createLogger } from '../../logging/log.std.ts';
+import { updateLocalTranslationVisibility } from '../../services/localTranslation.sandbox.ts';
 
 const log = createLogger('SmartTimeline');
 
@@ -207,6 +208,21 @@ export const SmartTimeline = memo(function SmartTimeline({
     ]);
 
   const isConversationSelected = selectedConversationId === id;
+  const updateVisibleMessages = useCallback(
+    (messageIds: Array<string>, reason?: 'observer-reset') => {
+      AttachmentDownloadManager.updateVisibleTimelineMessages(messageIds);
+      if (isConversationSelected && reason !== 'observer-reset') {
+        updateLocalTranslationVisibility(id, messageIds);
+      }
+    },
+    [id, isConversationSelected]
+  );
+  useLayoutEffect(() => {
+    if (isConversationSelected) {
+      return () => updateLocalTranslationVisibility(id, []);
+    }
+    return undefined;
+  }, [id, isConversationSelected]);
   const isIncomingMessageRequest =
     !acceptedMessageRequest && removalStage !== 'justNotification';
   const isSomeoneTyping =
@@ -329,9 +345,7 @@ export const SmartTimeline = memo(function SmartTimeline({
       maybePeekGroupCall={maybePeekGroupCall}
       messageChangeCounter={messageChangeCounter}
       messageLoadingState={messageLoadingState}
-      updateVisibleMessages={
-        AttachmentDownloadManager.updateVisibleTimelineMessages
-      }
+      updateVisibleMessages={updateVisibleMessages}
       oldestUnseenIndex={updatedOldestLastSeenIndex}
       renderContactSpoofingReviewDialog={renderContactSpoofingReviewDialog}
       renderHeroRow={renderHeroRow}

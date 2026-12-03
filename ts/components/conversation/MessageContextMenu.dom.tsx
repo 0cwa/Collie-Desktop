@@ -22,6 +22,7 @@ type MessageContextMenuProps = Readonly<{
   onRetryMessageSend: (() => void) | null;
   onRetryDeleteForEveryone: (() => void) | null;
   onCopy: (() => void) | null;
+  onTranslate?: () => void;
   onForward: (() => void) | null;
   onDeleteMessage: (() => void) | null;
   onFavoriteSticker: (() => void) | null;
@@ -53,6 +54,7 @@ export function MessageContextMenu({
   onEndPoll,
   onMoreInfo,
   onCopy,
+  onTranslate,
   onSelect,
   onRetryMessageSend,
   onRetryDeleteForEveryone,
@@ -166,6 +168,11 @@ export function MessageContextMenu({
         {onCopy && (
           <AxoMenuBuilder.Item symbol="copy" onSelect={onCopy}>
             {i18n('icu:copy')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onTranslate && (
+          <AxoMenuBuilder.Item symbol="globe" onSelect={onTranslate}>
+            {i18n('icu:LocalTranslation__translate')}
           </AxoMenuBuilder.Item>
         )}
         {onPinMessage && (

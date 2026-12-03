@@ -143,6 +143,7 @@ export type PropsDataType = {
   cannotLeaveBecauseYouAreLastAdmin: boolean;
   conversation: MinimalConversation;
   conversationName: ContactNameData;
+  translationConsent?: Readonly<{ enabled: boolean; toggle: () => void }>;
   hasPanelShowing?: boolean;
   hasStories?: HasStories;
   hasActiveCall?: boolean;
@@ -211,6 +212,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   cannotLeaveBecauseYouAreLastAdmin,
   conversation,
   conversationName,
+  translationConsent,
   hasActiveCall,
   hasPanelShowing,
   hasStories,
@@ -426,6 +428,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                 <HeaderDropdownMenuContent
                   i18n={i18n}
                   conversation={conversation}
+                  translationConsent={translationConsent}
                   isTerminated={isTerminated}
                   isMissingMandatoryProfileSharing={
                     isMissingMandatoryProfileSharing ?? false
@@ -651,6 +654,7 @@ function HeaderContent({
 
 function HeaderDropdownMenuContent({
   conversation,
+  translationConsent,
   i18n,
   isMissingMandatoryProfileSharing,
   isSelectMode,
@@ -678,6 +682,7 @@ function HeaderDropdownMenuContent({
   onViewConversationDetails,
 }: {
   conversation: MinimalConversation;
+  translationConsent?: PropsDataType['translationConsent'];
   i18n: LocalizerType;
   isMissingMandatoryProfileSharing: boolean;
   isSelectMode: boolean;
@@ -859,6 +864,14 @@ function HeaderDropdownMenuContent({
       )}
       {conversation.acceptedMessageRequest && (
         <>
+          {translationConsent && (
+            <AxoDropdownMenu.CheckboxItem
+              checked={translationConsent.enabled}
+              onCheckedChange={translationConsent.toggle}
+            >
+              {i18n('icu:LocalTranslation__chat-option')}
+            </AxoDropdownMenu.CheckboxItem>
+          )}
           {disableTimerChanges ? null : (
             <AxoDropdownMenu.Sub>
               <AxoDropdownMenu.SubTrigger symbol="timer">
