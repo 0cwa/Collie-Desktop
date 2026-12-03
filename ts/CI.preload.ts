@@ -65,6 +65,9 @@ export type CIType = {
   configureLocalBackup: (backupsBaseDir: string) => Promise<void>;
   exportLocalBackup: (backupsBaseDir: string) => Promise<string>;
   stageLocalBackupForImport: (snapshotDir: string) => Promise<void>;
+  isLocalBackupStaged: () => boolean;
+  getMessageAgeLimitDays: () => Promise<number | undefined>;
+  setMessageAgeLimitDays: (days: number | undefined) => Promise<void>;
   uploadBackup: () => Promise<void>;
   unlink: () => void;
   print: (...args: ReadonlyArray<unknown>) => void;
@@ -431,6 +434,9 @@ export function getCI({
     configureLocalBackup,
     exportLocalBackup,
     stageLocalBackupForImport,
+    isLocalBackupStaged: () => backupsService.isLocalBackupStaged(),
+    getMessageAgeLimitDays: () => window.IPC.getMessageAgeLimitDays(),
+    setMessageAgeLimitDays: days => window.IPC.setMessageAgeLimitDays(days),
     uploadBackup,
     unlink,
     getPendingEventCount,

@@ -51,7 +51,9 @@ import { measureSize } from '../../AttachmentCrypto.node.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
 import { isTestOrMockEnvironment } from '../../environment.std.ts';
 import { runStorageServiceSyncJob } from '../storage.preload.ts';
+import { getMessageAgeLimitDaysForBackup } from '../expiringMessagesDeletion.preload.ts';
 import { BackupExportStream } from './export.preload.ts';
+import { showLocalBackupAgeLimitDialog } from './showLocalBackupAgeLimitDialog.dom.tsx';
 import { AttachmentBackupManager } from '../../jobs/AttachmentBackupManager.preload.ts';
 import { getBackupContentPolicy } from './policy.std.ts';
 import type { BackupContentPolicy } from './policy.std.ts';
@@ -190,7 +192,10 @@ export class BackupsService {
     | ExplodePromiseResultType<ErrorDialogDecision>
     | undefined;
 
-  #localBackupSnapshotDir: string | undefined;
+  #stagedLocalBackup:
+    | { snapshotDir: string; messageAgeLimitDays: number | undefined }
+    | undefined;
+  #isStagingLocalBackup = false;
 
   public readonly credentials = new BackupCredentials();
   public readonly api = new BackupAPI(this.credentials);
@@ -829,11 +834,44 @@ export class BackupsService {
   public async stageLocalBackupForImport(
     snapshotDir: string
   ): Promise<ValidateLocalBackupStructureResultType> {
-    const result = await validateLocalBackupStructure(snapshotDir);
-    const { success, error } = result;
-    if (success) {
-      this.#localBackupSnapshotDir = snapshotDir;
+    if (this.#isStagingLocalBackup) {
+      return {
+        success: false,
+        error: 'A backup import is already being staged',
+        snapshotDir: undefined,
+      };
+    }
 
+    this.#isStagingLocalBackup = true;
+    try {
+      const result = await validateLocalBackupStructure(snapshotDir);
+      if (!result.success) {
+        this.#stagedLocalBackup = undefined;
+        // oxlint-disable-next-line no-alert
+        window.alert(
+          'Invalid backup snapshot directory; make sure you choose a snapshot directory (e.g. `signal-backup-2026-01-01-12-00-00`)'
+        );
+        log.info(
+          `stageLocalBackupForImport: Invalid snapshot ${snapshotDir}. Error: ${result.error}.`
+        );
+        return result;
+      }
+
+      const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
+      let messageAgeLimitDays: number | undefined;
+      if (deviceLimitDays !== undefined) {
+        messageAgeLimitDays =
+          await showLocalBackupAgeLimitDialog(deviceLimitDays);
+        if (messageAgeLimitDays === undefined) {
+          return {
+            success: false,
+            error: 'Backup import cancelled',
+            snapshotDir: undefined,
+          };
+        }
+      }
+
+      this.#stagedLocalBackup = { snapshotDir, messageAgeLimitDays };
       if (!isTestOrMockEnvironment()) {
         // Regenerate QR code without link & sync option
         window.reduxActions.installer.startInstaller();
@@ -847,46 +885,88 @@ export class BackupsService {
       log.info(
         `stageLocalBackupForImport: Staged ${snapshotDir} for import. Please link to perform import.`
       );
-    } else {
-      this.#localBackupSnapshotDir = undefined;
-      // oxlint-disable-next-line no-alert
-      window.alert(
-        'Invalid backup snapshot directory; make sure you choose a snapshot directory (e.g. `signal-backup-2026-01-01-12-00-00`)'
-      );
-      log.info(
-        `stageLocalBackupForImport: Invalid snapshot ${snapshotDir}. Error: ${error}.`
-      );
+      return result;
+    } finally {
+      this.#isStagingLocalBackup = false;
     }
-    return result;
   }
 
   public isLocalBackupStaged(): boolean {
-    return Boolean(this.#localBackupSnapshotDir);
+    return Boolean(this.#stagedLocalBackup);
   }
 
-  public async importLocalBackup(): Promise<void> {
+  public async confirmStagedLocalBackupBeforeLink(): Promise<boolean> {
+    if (this.#isStagingLocalBackup) {
+      return false;
+    }
+
+    const stagedBackup = this.#stagedLocalBackup;
+    if (!stagedBackup || stagedBackup.messageAgeLimitDays !== undefined) {
+      return true;
+    }
+
+    this.#isStagingLocalBackup = true;
+    try {
+      const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
+      if (deviceLimitDays === undefined) {
+        return true;
+      }
+
+      const days = await showLocalBackupAgeLimitDialog(deviceLimitDays);
+      this.#stagedLocalBackup =
+        days === undefined
+          ? undefined
+          : { ...stagedBackup, messageAgeLimitDays: days };
+      return days !== undefined;
+    } finally {
+      this.#isStagingLocalBackup = false;
+    }
+  }
+
+  public async importLocalBackup(): Promise<boolean> {
+    const stagedBackup = this.#stagedLocalBackup;
     strictAssert(
-      this.#localBackupSnapshotDir,
+      stagedBackup,
       'importLocalBackup: Staged backup is required, use stageLocalBackupForImport()'
     );
 
-    log.info(`importLocalBackup: Importing ${this.#localBackupSnapshotDir}`);
+    const { snapshotDir, messageAgeLimitDays: approvedLimitDays } =
+      stagedBackup;
+    const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
+    if (approvedLimitDays === undefined && deviceLimitDays !== undefined) {
+      // Consent can only be gathered before linking changes the profile.
+      log.warn('importLocalBackup: Device age limit changed after linking');
+      if (this.#stagedLocalBackup === stagedBackup) {
+        this.#stagedLocalBackup = undefined;
+      }
+      return false;
+    }
 
-    const backupFile = join(this.#localBackupSnapshotDir, 'main');
+    const messageAgeLimitDays =
+      approvedLimitDays === undefined || deviceLimitDays === undefined
+        ? approvedLimitDays
+        : Math.min(approvedLimitDays, deviceLimitDays);
+    log.info(`importLocalBackup: Importing ${snapshotDir}`);
+
+    const backupFile = join(snapshotDir, 'main');
     await this.importFromDisk(backupFile, {
       type: 'local-encrypted',
-      localBackupSnapshotDir: this.#localBackupSnapshotDir,
+      localBackupSnapshotDir: snapshotDir,
+      messageAgeLimitDays,
     });
 
     await verifyLocalBackupMetadata({
-      snapshotDir: this.#localBackupSnapshotDir,
+      snapshotDir,
       backupId: getBackupId(),
       metadataKey: getLocalBackupMetadataKey(),
     });
 
-    this.#localBackupSnapshotDir = undefined;
+    if (this.#stagedLocalBackup === stagedBackup) {
+      this.#stagedLocalBackup = undefined;
+    }
 
     log.info('importLocalBackup: Done');
+    return true;
   }
 
   // Public Status API

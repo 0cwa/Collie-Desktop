@@ -10016,6 +10016,18 @@
     "messageformat": "{count, plural, one {# day} other {# days}}",
     "description": "A message age limit expressed as a number of days."
   },
+  "icu:LocalBackupImport__age-limit": {
+    "messageformat": "Choose how much history to import",
+    "description": "Title of the dialog asking for a message age limit before staging a local backup."
+  },
+  "icu:LocalBackupImport__age-limit-description": {
+    "messageformat": "This device keeps messages for up to {age}. Choose that limit or a shorter one for this backup.",
+    "description": "Explains the current device limit and the permitted range. {age} is a localized duration, such as 30 days."
+  },
+  "icu:LocalBackupImport__age-limit-continue": {
+    "messageformat": "Continue",
+    "description": "Confirms the import age limit and continues to staging the local backup."
+  },
   "icu:Preferences__local-backups-backup-now": {
     "messageformat": "Back up now",
     "description": "Button to trigger a local backup immediately."

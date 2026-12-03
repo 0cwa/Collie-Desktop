@@ -167,4 +167,14 @@ export async function setMessageAgeLimitDays(
   update();
 }
 
+export async function getMessageAgeLimitDaysForBackup(): Promise<
+  number | undefined
+> {
+  // Wait for any in-flight Settings save before deciding what can be restored.
+  return (
+    (await ageLimitQueue.add(() => window.IPC.getMessageAgeLimitDays())) ??
+    undefined
+  );
+}
+
 let instance: ExpiringMessagesDeletionService;

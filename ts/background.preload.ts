@@ -2069,8 +2069,7 @@ async function startApp(): Promise<void> {
     try {
       let wasBackupImported = false;
       if (isLocalBackupAvailable) {
-        await backupsService.importLocalBackup();
-        wasBackupImported = true;
+        wasBackupImported = await backupsService.importLocalBackup();
       } else {
         ({ wasBackupImported } = await backupsService.downloadAndImport({
           onProgress: (backupStep, currentBytes, totalBytes) => {
