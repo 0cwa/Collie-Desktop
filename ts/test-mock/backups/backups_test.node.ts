@@ -193,6 +193,7 @@ describe('backups', function (this: Mocha.Suite) {
       IMAGE_JPEG
     );
     const old = await send({ body: 'Older history' });
+    const intermediate = await send({ body: 'Between four and five days old' });
     const retained = await send({
       body: 'Keep this photo until its original deadline',
       attachments: [photo],
@@ -213,14 +214,28 @@ describe('backups', function (this: Mocha.Suite) {
 
     const oldReceipt = Date.now() - 20 * durations.DAY;
     await sourcePage.evaluate(
-      async ({ sentAt, receivedAt }) => {
+      async ({
+        oldSentAt,
+        oldReceivedAt,
+        intermediateSentAt,
+        intermediateReceivedAt,
+      }) => {
         const { SignalCI } = globalThis.window;
         if (!SignalCI) {
           throw new Error('Expected the synthetic app to expose SignalCI');
         }
-        await SignalCI.setMessageReceivedAtForTest(sentAt, receivedAt);
+        await SignalCI.setMessageReceivedAtForTest(oldSentAt, oldReceivedAt);
+        await SignalCI.setMessageReceivedAtForTest(
+          intermediateSentAt,
+          intermediateReceivedAt
+        );
       },
-      { sentAt: old, receivedAt: oldReceipt }
+      {
+        oldSentAt: old,
+        oldReceivedAt: oldReceipt,
+        intermediateSentAt: intermediate,
+        intermediateReceivedAt: Date.now() - 4.5 * durations.DAY,
+      }
     );
     const [originalOld] = await app.getMessagesInDBBySentAt(old);
     const [originalRecent] = await app.getMessagesInDBBySentAt(retained);
@@ -237,14 +252,14 @@ describe('backups', function (this: Mocha.Suite) {
     );
     await fs.rename(await app.exportLocalBackup(backupsBaseDir), snapshotDir);
 
-    async function configureDeviceAgeLimit(page: typeof sourcePage) {
-      await page.evaluate(async () => {
+    async function configureDeviceAgeLimit(page: typeof sourcePage, days = 30) {
+      await page.evaluate(async limit => {
         const { SignalCI } = globalThis.window;
         if (!SignalCI) {
           throw new Error('Expected the synthetic app to expose SignalCI');
         }
-        await SignalCI.setMessageAgeLimitDays(30);
-      });
+        await SignalCI.setMessageAgeLimitDays(limit);
+      }, days);
     }
 
     await configureDeviceAgeLimit(sourcePage);
@@ -302,6 +317,7 @@ describe('backups', function (this: Mocha.Suite) {
     await app.waitForContactSync();
 
     assert.isEmpty(await app.getMessagesInDBBySentAt(old));
+    assert.lengthOf(await app.getMessagesInDBBySentAt(intermediate), 1);
     const [restored] = await app.getMessagesInDBBySentAt(retained);
     strictAssert(restored, 'recent disappearing message restored');
     assert.equal(restored.body, originalRecent.body);
@@ -326,6 +342,32 @@ describe('backups', function (this: Mocha.Suite) {
       ),
       30
     );
+
+    await app.close();
+    await bootstrap.eraseStorage();
+    app = await bootstrap.startApp();
+    const changedLimitPage = await app.getWindow();
+    // Stage without a cap, then enable one before the installer registers.
+    await app.stageLocalBackupForImport(snapshotDir);
+    await configureDeviceAgeLimit(changedLimitPage, 5);
+    await Promise.all([
+      bootstrap.link({ app }),
+      (async () => {
+        const dialog = changedLimitPage.getByRole('dialog', {
+          name: 'Choose how much history to import',
+        });
+        await expect(dialog).toContainText(
+          'This device keeps messages for up to 5 days.'
+        );
+        // Simulate a tighter cap arriving while the confirmation is open.
+        await configureDeviceAgeLimit(changedLimitPage, 4);
+        await dialog.getByRole('button', { name: 'Continue' }).click();
+      })(),
+    ]);
+    await app.waitForBackupImportComplete();
+    await app.waitForContactSync();
+    assert.isEmpty(await app.getMessagesInDBBySentAt(intermediate));
+    assert.lengthOf(await app.getMessagesInDBBySentAt(retained), 1);
   });
 
   async function generateTestDataThenRestoreBackup(
