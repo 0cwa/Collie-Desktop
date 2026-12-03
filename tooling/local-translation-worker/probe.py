@@ -86,7 +86,8 @@ def run_executable(executable, libraries, assets, content):
         command = [
             '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns',
             '--die-with-parent', '--new-session', '--clearenv',
-            '--setenv', 'LC_ALL', 'C', '--seccomp', str(filter_fd),
+            '--setenv', 'LC_ALL', 'C', '--setenv', 'LD_LIBRARY_PATH', '/lib64',
+            '--seccomp', str(filter_fd),
             '--ro-bind', str(executable.resolve(strict=True)), '/translation-worker',
         ]
         for path in libraries:

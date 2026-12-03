@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Desktop Linux Translation Worker
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/collie-translation-linux.yml
+      - package.json
+      - tooling/local-translation-worker/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  translation:
+    name: Linux translation compatibility
+    if: github.repository == '0cwa/Collie-Desktop' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      COLLIEGLOT_REVISION: 0a3dcc6a68d9bc018ba93d63bf95cbcd6cd700d4
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Check out the pinned Collieglot source policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: 0cwa/Collieglot
+          ref: ${{ env.COLLIEGLOT_REVISION }}
+          path: .collieglot
+          persist-credentials: false
+
+      - name: Install build and confinement dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils bubblewrap cmake g++-11 libseccomp2 make
+          rustup toolchain install 1.88.0 --profile minimal
+          getconf GNU_LIBC_VERSION
+          bwrap --version
+
+      - name: Build the verified native source
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(git -C .collieglot rev-parse HEAD)" = "$COLLIEGLOT_REVISION"
+          git log -1 --format='Tested commit %H tree %T'
+          worker="$RUNNER_TEMP/collie-translation-worker"
+          tool="$PWD/tooling/local-translation-worker"
+          mkdir "$worker"
+          python3 .collieglot/tooling/native/prepare.py .collieglot/tooling/native/sources.json slimt "$worker/slimt"
+          python3 "$tool/verify_slimt.py" .collieglot "$worker/slimt"
+          cp "$tool/Cargo.toml" "$tool/Cargo.lock" "$worker/"
+          cp -R "$tool/src" "$worker/src"
+          cargo +1.88.0 fetch --locked --manifest-path "$worker/Cargo.toml"
+          CC=gcc-11 CXX=g++-11 cargo +1.88.0 build --release --locked --offline --jobs 2 --manifest-path "$worker/Cargo.toml"
+
+      - name: Check the ABI and test real offline translation
+        run: |
+          worker="$RUNNER_TEMP/collie-translation-worker"
+          tool=tooling/local-translation-worker
+          binary="$worker/target/release/translation-worker"
+          probe="$worker/target/release/isolation-smoke"
+          system_lib=/lib/x86_64-linux-gnu
+          cpp_lib="$(g++-11 -print-file-name=libstdc++.so.6)"
+          python3 "$tool/check_linux_abi.py" package.json "$binary" "$probe" "$cpp_lib" "$system_lib/libgcc_s.so.1"
+          sha256sum "$binary" "$probe"
+          python3 "$tool/prepare_smoke_model.py" .collieglot "$worker/assets"
+          python3 "$tool/probe.py" \
+            --assets "$worker/assets" --worker "$binary" --isolation-probe "$probe" \
+            --library /lib64/ld-linux-x86-64.so.2 --library "$system_lib/libc.so.6" \
+            --library "$system_lib/libgcc_s.so.1" --library "$system_lib/libm.so.6" \
+            --library "$cpp_lib"
