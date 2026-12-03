@@ -70,6 +70,7 @@ export default {
     contactNameColor: undefined,
     fromOrAddedByTrustedContact: false,
     i18n,
+    incomingCallPermission: undefined,
     isSignalConnection: false,
     isEditMemberLabelEnabled: true,
     onClose: action('onClose'),
