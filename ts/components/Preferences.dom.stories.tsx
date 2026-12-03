@@ -522,6 +522,8 @@ export default {
     hasFailedStorySends: false,
     hasHideMenuBar: false,
     hasIncomingCallNotifications: true,
+    allowIncomingDirectCalls: true,
+    incomingDirectCallsSaving: false,
     hasKeyTransparencyDisabled: false,
     hasLinkPreviews: true,
     hasWebLinkPreviewImages: true,
@@ -675,6 +677,9 @@ export default {
     onHideMenuBarChange: action('onHideMenuBarChange'),
     onIncomingCallNotificationsChange: action(
       'onIncomingCallNotificationsChange'
+    ),
+    onAllowIncomingDirectCallsChange: action(
+      'onAllowIncomingDirectCallsChange'
     ),
     onKeepMutedChatsArchivedChange: action('onKeepMutedChatsArchivedChange'),
     onPinRemindersChange: action('onHasPinRemindersChange'),

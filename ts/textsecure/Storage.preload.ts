@@ -1,6 +1,7 @@
 // Copyright 2020 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import PQueue from 'p-queue';
 import type {
   StorageAccessType as Access,
   StorageInterface,
@@ -28,6 +29,8 @@ export class Storage implements StorageInterface {
   public readonly blocked: Blocked;
 
   #ready = false;
+  readonly #callPermissionWrites = new PQueue({ concurrency: 1 });
+  #incomingDirectCallsGeneration = 0;
   #typingIndicatorGeneration = 0;
   #readyCallbacks: Array<() => void> = [];
   #items: Partial<Access> = Object.create(null);
@@ -126,6 +129,29 @@ export class Storage implements StorageInterface {
     await DataWriter.createOrUpdateItem({ id: 'groupAdmission', value });
     this.#items.groupAdmission = value;
     window.reduxActions?.items.putItemExternal('groupAdmission', value);
+  }
+
+  public get incomingDirectCallsGeneration(): number {
+    return this.#incomingDirectCallsGeneration;
+  }
+
+  public async setAllowIncomingDirectCalls(value: boolean): Promise<void> {
+    await this.#callPermissionWrites.add(async () => {
+      if (value === this.get('allowIncomingDirectCalls', true)) {
+        return;
+      }
+
+      await DataWriter.createOrUpdateItem({
+        id: 'allowIncomingDirectCalls',
+        value,
+      });
+      this.#items.allowIncomingDirectCalls = value;
+      this.#incomingDirectCallsGeneration += 1;
+      window.reduxActions?.items.putItemExternal(
+        'allowIncomingDirectCalls',
+        value
+      );
+    });
   }
 
   public async removeGroupAdmission(): Promise<void> {
