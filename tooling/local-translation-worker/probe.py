@@ -8,9 +8,11 @@ import ctypes
 import errno
 import fcntl
 import hashlib
+import json
 import os
 from pathlib import Path
 import resource
+import shutil
 import stat
 import struct
 import subprocess
@@ -141,18 +143,51 @@ def require(condition, failure):
         raise RuntimeError(failure)
 
 
+def stage_resources(destination, worker, notices):
+    # Create a new staging directory. Publish approval last so an incomplete
+    # bundle cannot satisfy Desktop's readiness check.
+    destination.mkdir()
+    installed_worker = destination / 'translation-worker'
+    shutil.copyfile(worker, installed_worker)
+    installed_worker.chmod(0o755)
+    shutil.copyfile(notices, destination / 'THIRD-PARTY-NOTICES.txt')
+    filter_path = destination / 'worker.bpf'
+    with worker_filter() as file, filter_path.open('xb') as output:
+        with os.fdopen(os.dup(file), 'rb') as source:
+            shutil.copyfileobj(source, output)
+    worker_digest = hashlib.sha256(installed_worker.read_bytes()).hexdigest()
+    filter_digest = hashlib.sha256(filter_path.read_bytes()).hexdigest()
+    (destination / 'approval.json').write_text(
+        json.dumps({'workerSha256': worker_digest, 'filterSha256': filter_digest}) + '\n',
+        encoding='utf-8',
+    )
+    print('Staged verified worker and filter with release notices')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--assets', type=Path, required=True)
     parser.add_argument('--worker', type=Path, required=True)
     parser.add_argument('--isolation-probe', type=Path, required=True)
     parser.add_argument('--library', type=Path, action='append', required=True)
+    parser.add_argument('--stage-resources', type=Path)
+    parser.add_argument('--package-json', type=Path)
+    parser.add_argument('--notices', type=Path)
     options = parser.parse_args()
     files = [options.worker, options.isolation_probe, *options.library]
     if not all(path.is_file() for path in files):
         parser.error('Worker, probe and library paths must refer to regular files')
     if len({path.name for path in options.library}) != len(options.library):
         parser.error('Library basenames must be unique')
+    if options.stage_resources:
+        if not options.package_json or not options.notices or not options.notices.is_file():
+            parser.error('Staging requires package.json and the audited native notices')
+        if options.notices.stat().st_size == 0:
+            parser.error('Native notices must not be empty')
+        subprocess.run([
+            'python3', str(Path(__file__).with_name('check_linux_abi.py')),
+            str(options.package_json), str(options.worker), str(options.isolation_probe),
+        ], check=True)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
     def run(executable, payload):
@@ -199,6 +234,8 @@ def main():
         os.close(inherited)
     require(isolation.returncode == 0, 'Worker isolation control failed')
     print('Socket, nested namespace, filesystem, readonly model and file descriptor controls passed')
+    if options.stage_resources:
+        stage_resources(options.stage_resources, options.worker, options.notices)
 
 
 if __name__ == '__main__':

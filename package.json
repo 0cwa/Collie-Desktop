@@ -549,7 +549,11 @@
           "from": "build",
           "to": "",
           "filter": [
-            "org.signalapp.*.policy"
+            "org.signalapp.*.policy",
+            "local-translation/approval.json",
+            "local-translation/translation-worker",
+            "local-translation/worker.bpf",
+            "local-translation/THIRD-PARTY-NOTICES.txt"
           ]
         }
       ]
