@@ -523,6 +523,8 @@ export const DataReader: ServerReadableInterface = {
   getMessagesBySentAt,
   getFirstMessageIdForConversationInSentAtRange,
   getExpiredMessages,
+  getMessagesAtOrBeforeAgeCutoff,
+  getOldestMessageAgeTimestamp,
   getMessagesUnexpectedlyMissingExpirationStartTimestamp,
   getSoonestMessageExpiry,
   getNextTapToViewMessageTimestampToAgeOut,
@@ -6580,6 +6582,42 @@ function getExpiredMessages(db: ReadableDB): Array<MessageType> {
 
     return hydrateMessages(db, rows);
   })();
+}
+
+function getMessagesAtOrBeforeAgeCutoff(
+  db: ReadableDB,
+  cutoff: number
+): Array<MessageType> {
+  return db.transaction(() => {
+    const [query, params] = sql`
+      SELECT ${MESSAGE_COLUMNS_FRAGMENT} FROM messages
+      WHERE type IN ('incoming', 'outgoing') AND callId IS NULL
+        AND COALESCE(received_at_ms, sent_at) <= ${cutoff}
+      ORDER BY COALESCE(received_at_ms, sent_at)
+      LIMIT 100;
+    `;
+    return hydrateMessages(
+      db,
+      db.prepare(query).all<MessageTypeUnhydrated>(params)
+    );
+  })();
+}
+
+function getOldestMessageAgeTimestamp(db: ReadableDB): number | undefined {
+  return (
+    db
+      .prepare(
+        `
+        SELECT COALESCE(received_at_ms, sent_at) FROM messages
+        WHERE type IN ('incoming', 'outgoing') AND callId IS NULL
+          AND COALESCE(received_at_ms, sent_at) IS NOT NULL
+        ORDER BY COALESCE(received_at_ms, sent_at)
+        LIMIT 1;
+        `,
+        { pluck: true }
+      )
+      .get<number>() ?? undefined
+  );
 }
 
 function getMessagesUnexpectedlyMissingExpirationStartTimestamp(

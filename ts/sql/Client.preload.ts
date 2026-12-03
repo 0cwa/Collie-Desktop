@@ -774,7 +774,7 @@ async function removeMessagesById(
   return removeMessages(messages, options);
 }
 
-async function removeMessages(
+export async function removeMessages(
   messages: ReadonlyArray<MessageAttributesType>,
   options: RemoveMessageOptions
 ): Promise<void> {

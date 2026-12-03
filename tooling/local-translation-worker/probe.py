@@ -1,0 +1,177 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Synthetic fixture runner only. Never pass a private message to this script."""
+import argparse
+import contextlib
+import ctypes
+import errno
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import resource
+import stat
+import struct
+import subprocess
+
+ROLES = (
+    ('model.esen.intgemm.alphas.bin', 'model', 31561787,
+     '4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033'),
+    ('vocab.esen.spm', 'vocabulary', 816054,
+     '5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad'),
+    ('lex.50.50.esen.s2t.bin', 'shortlist', 4636248,
+     'e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa'),
+)
+
+
+@contextlib.contextmanager
+def model_snapshot(path, size, expected):
+    original = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(original, 'rb') as source, os.fdopen(
+        os.memfd_create('verified-translation-model', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING), 'wb+'
+    ) as snapshot:
+        metadata = os.fstat(source.fileno())
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_size != size:
+            raise ValueError(f'wrong input size for {path.name}')
+        digest = hashlib.sha256()
+        remaining = size
+        while remaining:
+            block = source.read(min(remaining, 1024 * 1024))
+            if not block:
+                raise ValueError(f'truncated input for {path.name}')
+            snapshot.write(block)
+            digest.update(block)
+            remaining -= len(block)
+        if source.read(1) or digest.hexdigest() != expected:
+            raise ValueError(f'wrong digest for {path.name}')
+        snapshot.flush()
+        fcntl.fcntl(snapshot, fcntl.F_ADD_SEALS,
+                    fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE)
+        snapshot.seek(0)
+        yield snapshot.fileno()
+
+
+@contextlib.contextmanager
+def socket_filter():
+    lib = ctypes.CDLL('libseccomp.so.2')
+    lib.seccomp_init.argtypes = [ctypes.c_uint32]
+    lib.seccomp_init.restype = ctypes.c_void_p
+    lib.seccomp_release.argtypes = [ctypes.c_void_p]
+    lib.seccomp_syscall_resolve_name.argtypes = [ctypes.c_char_p]
+    lib.seccomp_rule_add.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint]
+    lib.seccomp_export_bpf.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    context = lib.seccomp_init(0x7fff0000)
+    if not context:
+        raise RuntimeError('seccomp init failed')
+    try:
+        for name in (b'socket', b'socketpair', b'connect', b'io_uring_setup',
+                     b'io_uring_enter', b'io_uring_register'):
+            number = lib.seccomp_syscall_resolve_name(name)
+            if number < 0 or lib.seccomp_rule_add(context, 0x00050000 | errno.EPERM, number, 0):
+                raise RuntimeError('seccomp rule failed')
+        with os.fdopen(os.memfd_create('translation-seccomp', os.MFD_CLOEXEC), 'wb+') as bpf:
+            if lib.seccomp_export_bpf(context, bpf.fileno()):
+                raise RuntimeError('seccomp export failed')
+            bpf.seek(0)
+            yield bpf.fileno()
+    finally:
+        lib.seccomp_release(context)
+
+
+def run_executable(executable, libraries, assets, content):
+    with contextlib.ExitStack() as stack:
+        filter_fd = stack.enter_context(socket_filter())
+        fds = [filter_fd]
+        command = [
+            '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns',
+            '--die-with-parent', '--new-session', '--clearenv',
+            '--setenv', 'LC_ALL', 'C', '--seccomp', str(filter_fd),
+            '--ro-bind', str(executable.resolve(strict=True)), '/translation-worker',
+        ]
+        for path in libraries:
+            command += ['--ro-bind', str(path.resolve(strict=True)), '/lib64/' + path.name]
+        for source, role, size, digest in ROLES:
+            fd = stack.enter_context(model_snapshot(assets / source, size, digest))
+            fds.append(fd)
+            command += ['--ro-bind-data', str(fd), '/models/' + role]
+        command += ['--remount-ro', '/', '--', '/translation-worker']
+        result = subprocess.run(
+            command, input=content, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            close_fds=True, check=False,
+            pass_fds=fds, timeout=15, env={},
+        )
+        return result
+
+
+def frame(payload):
+    return struct.pack('>I', len(payload)) + payload
+
+
+def require(condition, failure):
+    if not condition:
+        raise RuntimeError(failure)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--assets', type=Path, required=True)
+    parser.add_argument('--worker', type=Path, required=True)
+    parser.add_argument('--isolation-probe', type=Path, required=True)
+    parser.add_argument('--library', type=Path, action='append', required=True)
+    options = parser.parse_args()
+    files = [options.worker, options.isolation_probe, *options.library]
+    if not all(path.is_file() for path in files):
+        parser.error('Worker, probe and library paths must refer to regular files')
+    if len({path.name for path in options.library}) != len(options.library):
+        parser.error('Library basenames must be unique')
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    def run(executable, payload):
+        return run_executable(executable, options.library, options.assets, payload)
+
+    result = run(options.worker, frame('Buenos días.'.encode()))
+    require(result.returncode == 0 and result.stdout == frame(b'Good morning.'),
+            'Confined synthetic translation failed')
+    print('Confined synthetic Spanish to English translation passed')
+
+    # Check that every rejected frame produces neither a result nor a process error dump.
+    bad_frames = {
+        'empty': frame(b''),
+        'oversized': struct.pack('>I', 4097),
+        'truncated': struct.pack('>I', 2) + b'a',
+        'trailing bytes': frame(b'a') + b'b',
+        'malformed UTF-8': frame(b'\xff'),
+        'embedded NUL': frame(b'a\x00b'),
+        'blank text': frame(b' '),
+    }
+    for label, payload in bad_frames.items():
+        bad = run(options.worker, payload)
+        require(bad.returncode != 0 and not bad.stdout, f'Invalid frame accepted: {label}')
+        print(f'Invalid frame rejected: {label}')
+
+    first_model = ROLES[0]
+    try:
+        with model_snapshot(options.assets / first_model[0], first_model[2], '0' * 64):
+            raise RuntimeError('Wrong model digest accepted')
+    except ValueError:
+        print('Wrong model digest rejected')
+
+    # Deliberately open an inheritable descriptor in the launcher.
+    other = os.open('/dev/null', os.O_RDONLY)
+    try:
+        inherited = fcntl.fcntl(other, fcntl.F_DUPFD, 200)
+    finally:
+        os.close(other)
+    try:
+        require(inherited == 200 and os.get_inheritable(inherited),
+                'Could not establish inherited file descriptor control')
+        isolation = run(options.isolation_probe, b'')
+    finally:
+        os.close(inherited)
+    require(isolation.returncode == 0, 'Worker isolation control failed')
+    print('IP, filesystem and abstract Unix sockets, unrelated files, readonly models and file descriptor controls passed')
+
+
+if __name__ == '__main__':
+    main()
