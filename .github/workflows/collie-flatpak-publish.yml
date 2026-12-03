@@ -1,0 +1,208 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Flatpak publication
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: First successful run ID of the manual main Flatpak build
+        required: true
+        type: string
+      source_sha:
+        description: Exact Collie main source commit SHA
+        required: true
+        type: string
+      ostree_commit:
+        description: Exact built OSTree commit checksum
+        required: true
+        type: string
+      bundle_sha256:
+        description: Exact Flatpak bundle SHA-256
+        required: true
+        type: string
+      previous_commit:
+        description: Currently served signed OSTree commit, or none for first publication
+        required: true
+        type: string
+      publish:
+        description: Sign and deploy the verified preview feed
+        default: false
+        type: boolean
+
+permissions: {}
+concurrency:
+  group: collie-flatpak-pages
+  cancel-in-progress: false
+
+env:
+  BUILD_RUN: ${{ inputs.build_run }}
+  SOURCE_SHA: ${{ inputs.source_sha }}
+  OSTREE_COMMIT: ${{ inputs.ostree_commit }}
+  BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+  PREVIOUS_COMMIT: ${{ inputs.previous_commit }}
+  SITE: https://0cwa.github.io/Collie-Desktop
+  APP: io.github._0cwa.CollieDesktop
+
+jobs:
+  candidate:
+    if: github.repository == '0cwa/Collie-Desktop' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Admit exact successful build and immutable artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[1-9][0-9]{0,19}$ ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$OSTREE_COMMIT" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$BUNDLE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$PREVIOUS_COMMIT" == none || "$PREVIOUS_COMMIT" =~ ^[0-9a-f]{64}$ ]]
+          test "$OSTREE_COMMIT" != "$PREVIOUS_COMMIT"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+
+          root=repos/0cwa/Collie-Desktop
+          gh api "$root/commits/$SOURCE_SHA" --jq '.commit.verification.verified' | grep -qx true
+          gh api "$root/actions/runs/$BUILD_RUN" > "$RUNNER_TEMP/build-run.json"
+          gh api "$root/actions/runs/$BUILD_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/build-artifacts.json"
+          id=$(python3 tooling/flatpak/release-input.py \
+            "$RUNNER_TEMP/build-run.json" "$RUNNER_TEMP/build-artifacts.json" "$BUILD_RUN" "$SOURCE_SHA")
+          gh api "$root/actions/artifacts/$id/zip" > "$RUNNER_TEMP/build.zip"
+          python3 tooling/flatpak/release-input.py \
+            "$RUNNER_TEMP/build-run.json" "$RUNNER_TEMP/build-artifacts.json" "$BUILD_RUN" "$SOURCE_SHA" \
+            --archive "$RUNNER_TEMP/build.zip" --output "$RUNNER_TEMP/admitted" \
+            --commit "$OSTREE_COMMIT" --bundle "$BUNDLE_SHA256"
+          cat "$RUNNER_TEMP/admitted/build.json"
+
+      - name: Verify the imported Flatpak application
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree
+          ostree init --repo="$RUNNER_TEMP/candidate" --mode=archive-z2
+          bash tooling/flatpak/repository.sh import "$RUNNER_TEMP/candidate" \
+            "$RUNNER_TEMP/admitted/collie-desktop.flatpak" "$OSTREE_COMMIT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.publish
+        id: upload
+        with:
+          name: admitted-collie-flatpak
+          path: ${{ runner.temp }}/admitted/collie-desktop.flatpak
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  sign:
+    if: inputs.publish
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: collie-flatpak-signing
+    permissions:
+      contents: read
+    outputs:
+      fingerprint: ${{ steps.sign.outputs.fingerprint }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.candidate.outputs.artifact_id }}
+          path: ${{ runner.temp }}/admitted
+      - name: Verify the previous public feed and stage the candidate
+        env:
+          COLLIE_FLATPAK_GPG_FINGERPRINT: ${{ vars.COLLIE_FLATPAK_GPG_FINGERPRINT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree gnupg
+          bundle="$RUNNER_TEMP/admitted/collie-desktop.flatpak"
+          test "$(sha256sum -- "$bundle" | cut -d ' ' -f1)" = "$BUNDLE_SHA256"
+          ostree init --repo="$RUNNER_TEMP/candidate" --mode=archive-z2
+          bash tooling/flatpak/repository.sh import "$RUNNER_TEMP/candidate" "$bundle" "$OSTREE_COMMIT"
+          bash tooling/flatpak/repository.sh stage "$RUNNER_TEMP/candidate" \
+            "$OSTREE_COMMIT" "$PREVIOUS_COMMIT" "$RUNNER_TEMP"
+      - name: Sign commit and summary and verify the site
+        id: sign
+        env:
+          COLLIE_FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.COLLIE_FLATPAK_GPG_PRIVATE_KEY }}
+          COLLIE_FLATPAK_GPG_FINGERPRINT: ${{ vars.COLLIE_FLATPAK_GPG_FINGERPRINT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tooling/flatpak/repository.sh sign "$OSTREE_COMMIT" "$RUNNER_TEMP"
+          printf 'fingerprint=%s\n' "$COLLIE_FLATPAK_GPG_FINGERPRINT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: deploy
+
+  verify:
+    needs: [sign, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify served signatures and install in a clean client
+        env:
+          EXPECTED_FINGERPRINT: ${{ needs.sign.outputs.fingerprint }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree gnupg
+          curl --fail --silent --show-error --proto '=https' --retry 4 \
+            "$SITE/collie-flatpak.gpg" -o "$RUNNER_TEMP/collie-flatpak.gpg"
+          curl --fail --silent --show-error --proto '=https' --retry 4 \
+            "$SITE/collie-desktop.flatpakrepo" -o "$RUNNER_TEMP/collie-desktop.flatpakrepo"
+          export GNUPGHOME="$RUNNER_TEMP/client-gpg"
+          mkdir -m 700 -- "$GNUPGHOME"
+          source tooling/flatpak/repository.sh
+          check_key "$RUNNER_TEMP/collie-flatpak.gpg" "$EXPECTED_FINGERPRINT"
+          write_descriptor "$RUNNER_TEMP/collie-flatpak.gpg" |
+            cmp -s - "$RUNNER_TEMP/collie-desktop.flatpakrepo"
+          bash tooling/flatpak/repository.sh verify "$RUNNER_TEMP/served" "$SITE/repo/" \
+            "$RUNNER_TEMP/collie-flatpak.gpg" "$OSTREE_COMMIT"
+
+          export FLATPAK_USER_DIR="$RUNNER_TEMP/clean-flatpak"
+          flatpak remote-add --user collie-desktop "$RUNNER_TEMP/collie-desktop.flatpakrepo"
+          flatpak install --user --noninteractive --no-deps --no-related collie-desktop "$APP//preview"
+          test "$(flatpak info --user --show-commit "$APP//preview")" = "$OSTREE_COMMIT"
+          printf 'Installed %s at %s from %s\n' "$APP//preview" "$OSTREE_COMMIT" "$SITE"
