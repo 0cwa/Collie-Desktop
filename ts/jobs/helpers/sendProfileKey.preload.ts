@@ -7,6 +7,11 @@ import { ContentHint } from '@signalapp/libsignal-client';
 import { handleMessageSend } from '../../util/handleMessageSend.preload.ts';
 import { getSendOptions } from '../../util/getSendOptions.preload.ts';
 import {
+  canRunCallWork,
+  DeviceCallingPermissionError,
+  requireDeviceCalling,
+} from '../../util/callPermissions.preload.ts';
+import {
   isDirectConversation,
   isGroup,
   isGroupV2,
@@ -85,6 +90,12 @@ export async function sendProfileKey(
     log.info('Ran out of time. Giving up on sending profile key');
     return;
   }
+  const isForCall = data.type === 'ProfileKeyForCall';
+  const canSendCallWork = () =>
+    !isForCall || canRunCallWork(data.deviceCallingRevision);
+  if (!canSendCallWork()) {
+    return;
+  }
 
   beforeGroupSend?.();
   if (data?.isOneTimeSend) {
@@ -143,6 +154,7 @@ export async function sendProfileKey(
     }
 
     sendPromise = conversation.queueJob('sendProfileKey/direct', async () => {
+      requireDeviceCalling(canSendCallWork);
       const proto = await messaging.getContentMessage({
         flags: Proto.DataMessage.Flags.PROFILE_KEY_UPDATE,
         profileKey,
@@ -152,7 +164,13 @@ export async function sendProfileKey(
         includePniSignatureMessage: true,
       });
 
-      const sendOptions = await getSendOptions(conversation.attributes);
+      const sendOptions = await getSendOptions(
+        conversation.attributes,
+        isForCall
+          ? { beforeSend: () => requireDeviceCalling(canSendCallWork) }
+          : undefined
+      );
+      requireDeviceCalling(canSendCallWork);
       return messaging.sendIndividualProto({
         contentHint,
         serviceId: conversation.getSendTarget(),
@@ -176,6 +194,7 @@ export async function sendProfileKey(
     }
 
     sendPromise = conversation.queueJob('sendProfileKey/group', async () => {
+      requireDeviceCalling(canSendCallWork);
       const groupV2Info = conversation.getGroupV2Info();
       strictAssert(groupV2Info, 'Missing groupV2Info');
       if (isNumber(revision)) {
@@ -184,8 +203,13 @@ export async function sendProfileKey(
 
       const sendOptions = await getSendOptions(conversation.attributes, {
         beforeSend:
-          beforeGroupSend && (() => beforeGroupSend(groupV2Info.members)),
+          (isForCall || beforeGroupSend) &&
+          (() => {
+            requireDeviceCalling(canSendCallWork);
+            beforeGroupSend?.(groupV2Info.members);
+          }),
       });
+      requireDeviceCalling(canSendCallWork);
       return sendToGroup({
         contentHint,
         groupSendOptions: {
@@ -209,6 +233,9 @@ export async function sendProfileKey(
       sendType,
     });
   } catch (error: unknown) {
+    if (error instanceof DeviceCallingPermissionError) {
+      return;
+    }
     if (canAllErrorsBeIgnored(conversation.attributes, error)) {
       log.info(
         'Group send failures were all OutgoingIdentityKeyError, SendMessageChallengeError, or UnregisteredUserError. Returning successfully.'

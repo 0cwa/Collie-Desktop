@@ -5,6 +5,7 @@ import * as Bytes from '../Bytes.std.ts';
 import { RingRTCGroupContext } from '../protobuf/index.std.ts';
 import { getCallLinksByRoomId } from '../state/selectors/calling.std.ts';
 import { GroupAdmissionSendError } from '../textsecure/Errors.std.ts';
+import { getDeviceCallingGuard } from './callPermissions.preload.ts';
 import {
   getGroupAdmissionPermission,
   getGroupAdmissionPermissionForConversation,
@@ -13,6 +14,19 @@ import {
 import { getGroupApprovalId } from './groupAdmission.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { ServiceIdString } from '../types/ServiceId.std.ts';
+
+export function isGroupCallRingRequest(data: Uint8Array<ArrayBuffer>): boolean {
+  try {
+    const { ringIntention } = RingRTCGroupContext.CallMessage.decode(data);
+    return (
+      ringIntention != null &&
+      ringIntention.type !==
+        RingRTCGroupContext.CallMessage.RingIntention.Type.CANCELLED
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function getGroupIdFromOpaqueCall(
   data: Uint8Array<ArrayBuffer>
@@ -64,9 +78,14 @@ export function canSendGroupCall(
 }
 
 export function getGroupCallGuard(conversationId: string): () => boolean {
+  const canUseCalling = getDeviceCallingGuard();
   const admission = getGroupAdmissionPermissionForConversation(conversationId);
   const approvalId = admission ? getGroupApprovalId(admission) : undefined;
   return () => {
+    if (!canUseCalling()) {
+      return false;
+    }
+
     const current = getGroupAdmissionPermissionForConversation(conversationId);
     if (
       isGroupAdmissionEnabled() &&

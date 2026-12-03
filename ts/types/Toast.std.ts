@@ -21,6 +21,7 @@ export enum ToastType {
   CannotOpenGiftBadgeIncoming = 'CannotOpenGiftBadgeIncoming',
   CannotOpenGiftBadgeOutgoing = 'CannotOpenGiftBadgeOutgoing',
   CannotStartGroupCall = 'CannotStartGroupCall',
+  DeviceCallingDisabled = 'DeviceCallingDisabled',
   ChatFolderCreated = 'ChatFolderCreated',
   ChatFolderAddedChat = 'ChatFolderAddedChat',
   ChatFolderRemovedChat = 'ChatFolderRemovedChat',
@@ -149,6 +150,7 @@ export type AnyToast =
   | { toastType: ToastType.CannotOpenGiftBadgeIncoming }
   | { toastType: ToastType.CannotOpenGiftBadgeOutgoing }
   | { toastType: ToastType.CannotStartGroupCall }
+  | { toastType: ToastType.DeviceCallingDisabled }
   | { toastType: ToastType.CaptchaFailed }
   | { toastType: ToastType.CaptchaSolved }
   | {

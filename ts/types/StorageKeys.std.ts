@@ -30,6 +30,7 @@ import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.pre
 import type { AudioDevicePref } from './Calling.std.ts';
 import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
 import type { ChatPrivacyOverrides } from '../util/chatPrivacyPolicy.std.ts';
+import type { DeviceCallingPermission } from '../util/callPermissions.std.ts';
 
 export type AutoDownloadAttachmentType = {
   photos: boolean;
@@ -77,6 +78,8 @@ export type ComposerTextSizeType = 14 | 16 | 22 | 28;
 
 export type StorageAccessType = {
   allowIncomingDirectCalls: boolean;
+  allowIncomingGroupCalls: boolean;
+  deviceCallingPermission: DeviceCallingPermission;
   'always-relay-calls': boolean;
   audioOnlyCallPip: boolean;
   'audio-notification': boolean;
@@ -391,6 +394,8 @@ export type StorageAccessType = {
 export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   // UI & user-setting-related keys
   'allowIncomingDirectCalls',
+  'allowIncomingGroupCalls',
+  'deviceCallingPermission',
   'always-relay-calls',
   'audioOnlyCallPip',
   'audio-notification',

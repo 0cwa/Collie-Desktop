@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import PQueue from 'p-queue';
+import { randomUUID } from 'node:crypto';
 import type {
   StorageAccessType as Access,
   StorageInterface,
@@ -12,6 +13,10 @@ import { Blocked } from './storage/Blocked.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.preload.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { getChatPrivacyOverride } from '../util/chatPrivacyPolicy.std.ts';
+import {
+  isDeviceCallingAllowed,
+  type LocalCallPermissionKey,
+} from '../util/callPermissions.std.ts';
 import type { GroupAdmissionDocument } from '../util/groupAdmission.std.ts';
 
 const log = createLogger('Storage');
@@ -30,7 +35,11 @@ export class Storage implements StorageInterface {
 
   #ready = false;
   readonly #callPermissionWrites = new PQueue({ concurrency: 1 });
-  #incomingDirectCallsGeneration = 0;
+  readonly #callPermissionGenerations: Record<LocalCallPermissionKey, number> =
+    {
+      allowIncomingDirectCalls: 0,
+      allowIncomingGroupCalls: 0,
+    };
   #typingIndicatorGeneration = 0;
   #readyCallbacks: Array<() => void> = [];
   #items: Partial<Access> = Object.create(null);
@@ -131,27 +140,47 @@ export class Storage implements StorageInterface {
     window.reduxActions?.items.putItemExternal('groupAdmission', value);
   }
 
-  public get incomingDirectCallsGeneration(): number {
-    return this.#incomingDirectCallsGeneration;
+  public getCallPermissionGeneration(key: LocalCallPermissionKey): number {
+    return this.#callPermissionGenerations[key];
   }
 
-  public async setAllowIncomingDirectCalls(value: boolean): Promise<void> {
+  public async setCallPermission(
+    key: LocalCallPermissionKey,
+    value: boolean
+  ): Promise<void> {
     await this.#callPermissionWrites.add(async () => {
-      if (value === this.get('allowIncomingDirectCalls', true)) {
+      if (value === this.get(key, true)) {
         return;
       }
 
+      await DataWriter.createOrUpdateItem({ id: key, value });
+      this.#items[key] = value;
+      this.#callPermissionGenerations[key] += 1;
+      window.reduxActions?.items.putItemExternal(key, value);
+    });
+  }
+
+  public async setDeviceCallingAllowed(allowed: boolean): Promise<boolean> {
+    const changed = await this.#callPermissionWrites.add(async () => {
+      if (
+        allowed === isDeviceCallingAllowed(this.get('deviceCallingPermission'))
+      ) {
+        return false;
+      }
+
+      const value = { allowed, revision: randomUUID() };
       await DataWriter.createOrUpdateItem({
-        id: 'allowIncomingDirectCalls',
+        id: 'deviceCallingPermission',
         value,
       });
-      this.#items.allowIncomingDirectCalls = value;
-      this.#incomingDirectCallsGeneration += 1;
+      this.#items.deviceCallingPermission = value;
       window.reduxActions?.items.putItemExternal(
-        'allowIncomingDirectCalls',
+        'deviceCallingPermission',
         value
       );
+      return true;
     });
+    return changed ?? false;
   }
 
   public async removeGroupAdmission(): Promise<void> {

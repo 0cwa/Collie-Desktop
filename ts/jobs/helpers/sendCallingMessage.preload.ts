@@ -33,6 +33,11 @@ import * as Bytes from '../../Bytes.std.ts';
 import { getValidRecipients } from './getValidRecipients.dom.ts';
 import { isGroupAdmissionEnabled } from '../../util/groupAdmission.preload.ts';
 import {
+  canRunCallWork,
+  DeviceCallingPermissionError,
+  requireDeviceCalling,
+} from '../../util/callPermissions.preload.ts';
+import {
   canSendGroupCall,
   getGroupIdFromOpaqueCall,
   isKnownCallLink,
@@ -54,6 +59,10 @@ export async function sendCallingMessage(
   const logId = `sendCallingMessage(${conversation.idForLogging()}.${timestamp})`;
   if (!shouldContinue) {
     log.info(`${logId}: Ran out of time. Giving up.`);
+    return;
+  }
+  const canSendCallWork = () => canRunCallWork(data.deviceCallingRevision);
+  if (!canSendCallWork()) {
     return;
   }
 
@@ -85,6 +94,9 @@ export async function sendCallingMessage(
   const targetGroupId =
     admissionGroupId ?? groupId ?? conversation.get('groupId');
   const canSend = (recipients?: ReadonlyArray<ServiceIdString>) => {
+    if (!canSendCallWork()) {
+      return false;
+    }
     if (!isGroupAdmissionEnabled()) {
       return groupApprovalId == null;
     }
@@ -140,13 +152,15 @@ export async function sendCallingMessage(
     if (!canSendToRecipients()) {
       return;
     }
-    const sendOptions =
-      targetGroupId || opaque
-        ? {
-            ...metadata,
-            beforeSend: () => requireGroupCallAdmission(canSendToRecipients),
-          }
-        : metadata;
+    const sendOptions = {
+      ...metadata,
+      beforeSend: () => {
+        requireDeviceCalling(canSendCallWork);
+        if (targetGroupId || opaque) {
+          requireGroupCallAdmission(canSendToRecipients);
+        }
+      },
+    };
 
     try {
       if (isGroup(conversation.attributes)) {
@@ -187,7 +201,10 @@ export async function sendCallingMessage(
         );
       }
     } catch (error: unknown) {
-      if (isGroupAdmissionSendError(error)) {
+      if (
+        error instanceof DeviceCallingPermissionError ||
+        isGroupAdmissionSendError(error)
+      ) {
         return;
       }
       if (

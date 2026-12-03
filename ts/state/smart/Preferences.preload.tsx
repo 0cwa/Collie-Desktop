@@ -98,7 +98,11 @@ import { NavTab } from '../../types/Nav.std.ts';
 import { renderToastManagerWithoutMegaphone } from './ToastManager.preload.tsx';
 import { useToastActions } from '../ducks/toast.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
-import { isLocalCallPermissionAllowed } from '../../util/callPermissions.std.ts';
+import {
+  isDeviceCallingAllowed,
+  isLocalCallPermissionAllowed,
+  type LocalCallPermissionKey,
+} from '../../util/callPermissions.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.preload.ts';
 import {
   incrementMessageCounter,
@@ -870,20 +874,44 @@ export function SmartPreferences(): JSX.Element | null {
   const allowIncomingDirectCalls = isLocalCallPermissionAllowed(
     items.allowIncomingDirectCalls
   );
-  const [incomingDirectCallsSaving, setIncomingDirectCallsSaving] =
-    useState(false);
-  const onAllowIncomingDirectCallsChange = async (enabled: boolean) => {
-    setIncomingDirectCallsSaving(true);
+  const allowIncomingGroupCalls = isLocalCallPermissionAllowed(
+    items.allowIncomingGroupCalls
+  );
+  const deviceCallingDisabled = !isDeviceCallingAllowed(
+    items.deviceCallingPermission
+  );
+  const [callPermissionSaving, setCallPermissionSaving] = useState(false);
+  const onCallPermissionChange = async (
+    key: LocalCallPermissionKey,
+    enabled: boolean
+  ) => {
+    setCallPermissionSaving(true);
     try {
-      await itemStorage.setAllowIncomingDirectCalls(enabled);
+      await itemStorage.setCallPermission(key, enabled);
     } catch (error) {
       log.error(
-        'Could not change incoming direct call permission',
+        'Could not change local call permission',
         Errors.toLogFormat(error)
       );
       showToast({ toastType: ToastType.Error });
     }
-    setIncomingDirectCallsSaving(false);
+    setCallPermissionSaving(false);
+  };
+  const onDeviceCallingDisabledChange = async (disabled: boolean) => {
+    setCallPermissionSaving(true);
+    try {
+      const changed = await itemStorage.setDeviceCallingAllowed(!disabled);
+      if (changed && disabled) {
+        window.reduxActions.calling.stopDeviceCalls();
+      }
+    } catch (error) {
+      log.error(
+        'Could not change device calling permission',
+        Errors.toLogFormat(error)
+      );
+      showToast({ toastType: ToastType.Error });
+    }
+    setCallPermissionSaving(false);
   };
   const [hasCallRingtoneNotification, onCallRingtoneNotificationChange] =
     createItemsAccess('call-ringtone-notification', true);
@@ -1264,8 +1292,10 @@ export function SmartPreferences(): JSX.Element | null {
         hasFailedStorySends={hasFailedStorySends}
         hasHideMenuBar={hasHideMenuBar}
         hasIncomingCallNotifications={hasIncomingCallNotifications}
+        deviceCallingDisabled={deviceCallingDisabled}
         allowIncomingDirectCalls={allowIncomingDirectCalls}
-        incomingDirectCallsSaving={incomingDirectCallsSaving}
+        allowIncomingGroupCalls={allowIncomingGroupCalls}
+        callPermissionSaving={callPermissionSaving}
         hasKeyTransparencyDisabled={hasKeyTransparencyDisabled}
         hasLinkPreviews={hasLinkPreviews}
         hasWebLinkPreviewImages={hasWebLinkPreviewImages}
@@ -1338,7 +1368,13 @@ export function SmartPreferences(): JSX.Element | null {
         onHasStoriesDisabledChanged={onHasStoriesDisabledChanged}
         onHideMenuBarChange={onHideMenuBarChange}
         onIncomingCallNotificationsChange={onIncomingCallNotificationsChange}
-        onAllowIncomingDirectCallsChange={onAllowIncomingDirectCallsChange}
+        onDeviceCallingDisabledChange={onDeviceCallingDisabledChange}
+        onAllowIncomingDirectCallsChange={enabled =>
+          onCallPermissionChange('allowIncomingDirectCalls', enabled)
+        }
+        onAllowIncomingGroupCallsChange={enabled =>
+          onCallPermissionChange('allowIncomingGroupCalls', enabled)
+        }
         onKeepMutedChatsArchivedChange={onKeepMutedChatsArchivedChange}
         onLastSyncTimeChange={onLastSyncTimeChange}
         onLinkPreviewsChange={onLinkPreviewsChange}

@@ -522,8 +522,10 @@ export default {
     hasFailedStorySends: false,
     hasHideMenuBar: false,
     hasIncomingCallNotifications: true,
+    deviceCallingDisabled: false,
     allowIncomingDirectCalls: true,
-    incomingDirectCallsSaving: false,
+    allowIncomingGroupCalls: true,
+    callPermissionSaving: false,
     hasKeyTransparencyDisabled: false,
     hasLinkPreviews: true,
     hasWebLinkPreviewImages: true,
@@ -678,9 +680,11 @@ export default {
     onIncomingCallNotificationsChange: action(
       'onIncomingCallNotificationsChange'
     ),
+    onDeviceCallingDisabledChange: action('onDeviceCallingDisabledChange'),
     onAllowIncomingDirectCallsChange: action(
       'onAllowIncomingDirectCallsChange'
     ),
+    onAllowIncomingGroupCallsChange: action('onAllowIncomingGroupCallsChange'),
     onKeepMutedChatsArchivedChange: action('onKeepMutedChatsArchivedChange'),
     onPinRemindersChange: action('onHasPinRemindersChange'),
     onLocaleChange: action('onLocaleChange'),
