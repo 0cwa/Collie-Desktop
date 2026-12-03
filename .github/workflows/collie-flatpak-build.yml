@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Build Collie Desktop Flatpak
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/collie-flatpak-build.yml
+      - .github/actions/**
+      - tooling/flatpak/**
+      - scripts/**
+      - packages/**
+      - build/**
+      - config/**
+      - patches/**
+      - .nvmrc
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flatpak:
+    name: Build and launch Linux x86_64 Flatpak
+    if: >-
+      github.repository == '0cwa/Collie-Desktop' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+
+      - name: Verify the Collie source
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          source_status=$(git status --porcelain --ignored --untracked-files=all) || exit 1
+          test -z "$source_status"
+          git log -1 --format='Building Collie source %H tree %T'
+
+      - name: Verify the release source signature
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/commits/$EXPECTED_SHA" --jq '.commit.verification.verified')
+          test "$verified" = true
+
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install Flatpak tooling and verified Flathub runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            appstream dbus-daemon desktop-file-utils flatpak jq x11-utils xvfb xauth
+          sudo flatpak --system remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak --system install --noninteractive flathub \
+            org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08 org.electronjs.Electron2.BaseApp//26.08
+          for ref in org.freedesktop.Sdk org.freedesktop.Platform org.electronjs.Electron2.BaseApp; do
+            printf '%s %s\n' "$ref" "$(flatpak info --show-commit "$ref//26.08")"
+          done
+
+      - name: Install locked Collie dependencies
+        env:
+          npm_config_node_gyp: echo
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the Flatpak bundle
+        run: |
+          desktop-file-validate tooling/flatpak/*.desktop
+          appstreamcli validate --no-net tooling/flatpak/*.metainfo.xml
+          bash tooling/flatpak/build.sh "$EXPECTED_SHA" "$RUNNER_TEMP/collie-flatpak-artifact"
+
+      - name: Install and launch the exact bundle with a private profile
+        run: |
+          export XDG_RUNTIME_DIR
+          XDG_RUNTIME_DIR=$(mktemp -d "$RUNNER_TEMP/collie-runtime.XXXXXXXX")
+          trap 'rm -rf -- "$XDG_RUNTIME_DIR"' EXIT
+          dbus-run-session -- xvfb-run --auto-servernum \
+            bash tooling/flatpak/smoke.sh "$RUNNER_TEMP/collie-flatpak-artifact" "$RUNNER_TEMP"
+
+      - name: Upload the verified bundle and build receipt
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: collie-desktop-flatpak-x86_64
+          path: |
+            ${{ runner.temp }}/collie-flatpak-artifact/collie-desktop.flatpak
+            ${{ runner.temp }}/collie-flatpak-artifact/SHA256SUMS
+            ${{ runner.temp }}/collie-flatpak-artifact/build.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

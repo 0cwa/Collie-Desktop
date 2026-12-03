@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github._0cwa.CollieDesktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>Collie Desktop</name>
+  <summary>Private messaging and calls</summary>
+  <description>
+    <p>Collie Desktop is an independent fork of Signal Desktop for messaging and calls. Link Collie Desktop to a compatible mobile account to use it.</p>
+  </description>
+  <developer id="io.github._0cwa">
+    <name>Collie Desktop contributors</name>
+  </developer>
+  <launchable type="desktop-id">io.github._0cwa.CollieDesktop.desktop</launchable>
+  <url type="homepage">https://github.com/0cwa/Collie-Desktop</url>
+  <url type="bugtracker">https://github.com/0cwa/Collie-Desktop/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>
