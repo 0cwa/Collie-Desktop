@@ -35,8 +35,9 @@ pnpm run test:axo:focused
 
 Use `pnpm exec playwright install --with-deps --only-shell chromium` if your
 Linux machine also needs the browser's system libraries. The test command runs
-the composer and phone number privacy suites, generates the required protobuf
-and emoji data, and fails when no tests are collected. It uses repository fonts
-and a local stand-in for the optional large emoji font, so the tests can run
-offline after setup.
+the composer and phone number privacy suites and fails when no tests are
+collected. It builds the required `@signalapp/types` workspace package and
+generates the protobuf modules and emoji data. It uses repository fonts and a
+local stand-in for the optional large emoji font, so the tests can run offline
+after setup.
 **Collie Desktop Chromium** runs the same command on relevant pull requests.

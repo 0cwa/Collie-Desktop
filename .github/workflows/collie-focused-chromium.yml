@@ -16,6 +16,7 @@ on:
       - vitest.config.mts
       - _locales/en/messages.json
       - fonts/**
+      - packages/types/**
       - protos/**
       - scripts/emoji-datasource/**
       - scripts/generate-emoji-data.mjs
