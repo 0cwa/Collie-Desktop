@@ -13,6 +13,7 @@ import * as groups from '../../groups.preload.ts';
 import * as joinViaLink from '../../groups/joinViaLink.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { calling } from '../../services/calling.preload.ts';
+import { CallDisplayMode } from '../../types/Calling.std.ts';
 import { retryPlaceholders } from '../../services/retryPlaceholders.std.ts';
 import { getOwn } from '../../util/getOwn.std.ts';
 import { hasDraft } from '../../util/hasDraft.std.ts';
@@ -1630,7 +1631,7 @@ function markMessageRead(
     }
 
     const activeCall = getActiveCallState(getState());
-    if (activeCall && !activeCall.pip) {
+    if (activeCall?.displayMode === CallDisplayMode.Full) {
       return;
     }
 

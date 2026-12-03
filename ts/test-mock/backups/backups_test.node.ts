@@ -7,7 +7,11 @@ import { join } from 'node:path';
 import os from 'node:os';
 import createDebug from 'debug';
 import type { PrimaryDevice } from '@signalapp/mock-server';
-import { Proto, StorageState } from '@signalapp/mock-server';
+import {
+  EMPTY_DATA_MESSAGE,
+  Proto,
+  StorageState,
+} from '@signalapp/mock-server';
 import { assert } from 'chai';
 import { expect } from 'playwright/test';
 
@@ -15,7 +19,7 @@ import * as Bytes from '../../Bytes.std.ts';
 import { generateStoryDistributionId } from '../../types/StoryDistributionId.std.ts';
 import { MY_STORY_ID } from '../../types/Stories.std.ts';
 import { generateBackup } from '../../test-helpers/generateBackup.node.ts';
-import { IMAGE_JPEG } from '../../types/MIME.std.ts';
+import { APPLICATION_OCTET_STREAM, IMAGE_JPEG } from '../../types/MIME.std.ts';
 import { uuidToBytes } from '../../util/uuidToBytes.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
@@ -29,6 +33,11 @@ import {
 import { toBase64 } from '../../Bytes.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import { BackupLevel } from '../../services/backups/types.std.ts';
+import {
+  getLocalBackupPathForMediaName,
+  getLocalBackupSnapshotDirectory,
+  readLocalBackupFilesList,
+} from '../../services/backups/util/localBackup.node.ts';
 import { generateNotificationProfileId } from '../../types/NotificationProfile-node.node.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { Emoji } from '../../axo/emoji.std.ts';
@@ -67,6 +76,72 @@ describe('backups', function (this: Mocha.Suite) {
     await bootstrap.maybeSaveLogs(this.currentTest, app);
     await app.close();
     await bootstrap.teardown();
+  });
+
+  it('applies the local message age limit from Settings', async () => {
+    const { contacts, phone } = bootstrap;
+    const [friend] = contacts as [PrimaryDevice];
+    await phone.setStorageState(
+      StorageState.getEmpty()
+        .addContact(friend, {
+          identityKey: friend.publicKey.serialize(),
+          profileKey: friend.profileKey.serialize(),
+          whitelisted: true,
+        })
+        .pin(friend)
+    );
+    app = await bootstrap.link();
+    const { desktop } = bootstrap;
+    const page = await app.getWindow();
+    await page.getByTestId(friend.device.aci).click();
+
+    const old = bootstrap.getTimestamp();
+    const recent = bootstrap.getTimestamp();
+    await sendTextMessage({
+      from: friend,
+      to: desktop,
+      desktop,
+      text: 'Old message',
+      timestamp: old,
+    });
+    await sendTextMessage({
+      from: friend,
+      to: desktop,
+      desktop,
+      text: 'Recent message',
+      timestamp: recent,
+    });
+    await expect(getMessageInTimelineByTimestamp(page, recent)).toBeVisible();
+    await page.evaluate(
+      async ({ oldSentAt, recentSentAt, oldReceipt, newReceipt }) => {
+        const { SignalCI } = globalThis.window;
+        if (!SignalCI) {
+          throw new Error('Expected the synthetic app to expose SignalCI');
+        }
+        await SignalCI.setMessageReceivedAtForTest(oldSentAt, oldReceipt);
+        await SignalCI.setMessageReceivedAtForTest(recentSentAt, newReceipt);
+      },
+      {
+        oldSentAt: old,
+        recentSentAt: recent,
+        oldReceipt: Date.now() - 15 * durations.DAY,
+        newReceipt: Date.now() - durations.DAY,
+      }
+    );
+    assert.lengthOf(await app.getMessagesInDBBySentAt(old), 1);
+    assert.lengthOf(await app.getMessagesInDBBySentAt(recent), 1);
+
+    await page.getByRole('tab', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Data usage' }).click();
+    await page.getByRole('button', { name: 'Maximum message age' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Maximum message age' });
+    await expect(
+      dialog.getByRole('textbox', { name: 'Age in days' })
+    ).toHaveValue('');
+    await dialog.getByRole('textbox', { name: 'Age in days' }).fill('10');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => app.getMessagesInDBBySentAt(old)).toHaveLength(0);
+    assert.lengthOf(await app.getMessagesInDBBySentAt(recent), 1);
   });
 
   async function generateTestDataThenRestoreBackup(
@@ -441,6 +516,204 @@ describe('backups', function (this: Mocha.Suite) {
       },
       () => ({ localBackup: snapshotDir })
     );
+  });
+
+  it('restores a selective local backup without excluded media or changed deadlines', async () => {
+    const { contacts, phone, server } = bootstrap;
+    const [friend] = contacts as [PrimaryDevice];
+    await phone.setStorageState(
+      StorageState.getEmpty()
+        .addContact(friend, {
+          identityKey: friend.publicKey.serialize(),
+          profileKey: friend.profileKey.serialize(),
+          whitelisted: true,
+        })
+        .pin(friend)
+    );
+    app = await bootstrap.link();
+    const { desktop } = bootstrap;
+    const window = await app.getWindow();
+    await window.getByTestId(friend.device.aci).click();
+
+    const [photo, file] = await Promise.all([
+      bootstrap.encryptAndStoreAttachmentOnCDN(
+        await readFile(CAT_PATH),
+        IMAGE_JPEG
+      ),
+      bootstrap.encryptAndStoreAttachmentOnCDN(
+        Buffer.from('Synthetic backup test attachment'),
+        APPLICATION_OCTET_STREAM
+      ),
+    ]);
+
+    const send = async (dataMessage: Partial<Proto.DataMessage.Params>) => {
+      const timestamp = bootstrap.getTimestamp();
+      await friend.sendRaw(
+        desktop,
+        {
+          content: {
+            dataMessage: {
+              ...EMPTY_DATA_MESSAGE,
+              ...dataMessage,
+              timestamp: BigInt(timestamp),
+            },
+          },
+          pniSignatureMessage: null,
+          senderKeyDistributionMessage: null,
+        },
+        { timestamp }
+      );
+      await expect(
+        getMessageInTimelineByTimestamp(window, timestamp)
+      ).toBeVisible();
+      return timestamp;
+    };
+
+    const photoTimestamp = await send({
+      body: 'Photo and caption with a timer',
+      attachments: [photo],
+      expireTimer: (2 * durations.DAY) / durations.SECOND,
+    });
+    const fileTimestamp = await send({
+      attachments: [{ ...file, fileName: 'example.bin' }],
+    });
+    const shortLivedTimestamp = await send({
+      body: 'Short-lived message',
+      expireTimer: 600,
+    });
+    const viewOnceTimestamp = await send({
+      attachments: [photo],
+      isViewOnce: true,
+    });
+
+    await expect
+      .poll(async () => {
+        const [message] = await app.getMessagesInDBBySentAt(photoTimestamp);
+        return Boolean(
+          message?.attachments?.[0]?.path && message.expirationStartTimestamp
+        );
+      })
+      .toBe(true);
+    await expect
+      .poll(async () => {
+        const [message] = await app.getMessagesInDBBySentAt(fileTimestamp);
+        return Boolean(message?.attachments?.[0]?.path);
+      })
+      .toBe(true);
+    const [original] = await app.getMessagesInDBBySentAt(photoTimestamp);
+    strictAssert(original, 'original photo message exists');
+
+    const backupsBaseDir = await fs.mkdtemp(join(os.tmpdir(), 'SignalBackups'));
+    const fullSnapshot = getLocalBackupSnapshotDirectory(
+      backupsBaseDir,
+      Date.now() - durations.DAY
+    );
+    // Keep an earlier snapshot in the same folder to exercise file reuse.
+    // Local snapshot names have one-second precision.
+    await fs.rename(await app.exportLocalBackup(backupsBaseDir), fullSnapshot);
+    await window.evaluate(async folder => {
+      const { SignalCI } = globalThis.window;
+      if (!SignalCI) {
+        throw new Error('Expected the synthetic app to expose SignalCI');
+      }
+      await SignalCI.configureLocalBackup(folder);
+    }, backupsBaseDir);
+    await window.getByRole('tab', { name: 'Settings' }).click();
+    await window.getByRole('button', { name: 'Backups', exact: true }).click();
+    await window
+      .getByRole('group', { name: 'Other ways to back up' })
+      .getByRole('button', { name: 'Manage', exact: true })
+      .click();
+    await window.getByRole('button', { name: 'Back up now' }).click();
+    const dialog = window.getByRole('dialog', {
+      name: 'Choose attachments for this backup',
+    });
+    await expect(
+      dialog.getByRole('checkbox', { name: 'Photos' })
+    ).toBeChecked();
+    for (const name of [
+      'Videos',
+      'Audio and voice messages',
+      'Other attachments',
+    ]) {
+      const checkbox = dialog.getByRole('checkbox', { name });
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(checkbox).toBeChecked();
+      // oxlint-disable-next-line no-await-in-loop
+      await checkbox.click();
+    }
+    await dialog.getByRole('button', { name: 'Back up now' }).click();
+    await expect(
+      window.getByRole('dialog', { name: 'Backup export complete' })
+    ).toBeVisible();
+    const [snapshotDir] = (await fs.readdir(backupsBaseDir))
+      .filter(dir => dir.startsWith('signal-backup-'))
+      .map(dir => join(backupsBaseDir, dir))
+      .filter(dir => dir !== fullSnapshot);
+    strictAssert(
+      snapshotDir,
+      'Backup settings produced a new encrypted snapshot'
+    );
+    const fullFiles = await readLocalBackupFilesList(fullSnapshot);
+    const selectedFiles = await readLocalBackupFilesList(snapshotDir);
+    assert.lengthOf(fullFiles, 2);
+    assert.lengthOf(selectedFiles, 1);
+    assert.include(fullFiles, selectedFiles[0]);
+    const [excludedMediaName] = fullFiles.filter(
+      mediaName => !selectedFiles.includes(mediaName)
+    );
+    strictAssert(excludedMediaName, 'one file excluded from this snapshot');
+    await fs.access(
+      getLocalBackupPathForMediaName({
+        backupsBaseDir,
+        mediaName: excludedMediaName,
+      })
+    );
+
+    const [originalFile] = await app.getMessagesInDBBySentAt(fileTimestamp);
+    assert.isString(originalFile?.attachments?.[0]?.path);
+
+    await app.close();
+    await bootstrap.eraseStorage();
+    await server.removeAllCDNAttachments();
+    app = await bootstrap.link({ localBackup: snapshotDir });
+    await app.waitForBackupImportComplete();
+    await app.waitForContactSync();
+
+    const [restoredPhoto] = await app.getMessagesInDBBySentAt(photoTimestamp);
+    strictAssert(restoredPhoto, 'photo message restored');
+    assert.equal(restoredPhoto.body, original.body);
+    assert.equal(restoredPhoto.expireTimer, original.expireTimer);
+    assert.equal(
+      restoredPhoto.expirationStartTimestamp,
+      original.expirationStartTimestamp
+    );
+    await expect
+      .poll(async () => {
+        const [message] = await app.getMessagesInDBBySentAt(photoTimestamp);
+        return message?.attachments?.[0]?.plaintextHash;
+      })
+      .toEqual(original.attachments?.[0]?.plaintextHash);
+    await expect
+      .poll(async () => {
+        const [message] = await app.getMessagesInDBBySentAt(photoTimestamp);
+        return Boolean(message?.attachments?.[0]?.path);
+      })
+      .toBe(true);
+
+    const [restoredFile] = await app.getMessagesInDBBySentAt(fileTimestamp);
+    const [unavailable] = restoredFile?.attachments ?? [];
+    strictAssert(unavailable, 'attachment-only message restored');
+    assert.equal(unavailable.fileName, 'example.bin');
+    assert.isTrue(unavailable.error);
+    assert.isUndefined(unavailable.path);
+    assert.isUndefined(unavailable.localBackupPath);
+    assert.isUndefined(unavailable.cdnKey);
+    assert.isUndefined(unavailable.backupCdnNumber);
+    assert.isEmpty(await app.getMessagesInDBBySentAt(shortLivedTimestamp));
+    const [viewOnce] = await app.getMessagesInDBBySentAt(viewOnceTimestamp);
+    assert.isTrue(viewOnce?.isViewOnce);
+    assert.isEmpty(viewOnce?.attachments ?? []);
   });
 
   it('exports and imports regular backup', async function () {

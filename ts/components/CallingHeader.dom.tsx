@@ -16,6 +16,7 @@ export type PropsType = {
   callViewMode?: CallViewMode;
   i18n: LocalizerType;
   isGroupCall?: boolean;
+  onBackToApp?: () => void;
   onCancel?: () => void;
   participantCount: number;
   togglePip?: () => void;
@@ -28,6 +29,7 @@ export function CallingHeader({
   changeCallView,
   i18n,
   isGroupCall = false,
+  onBackToApp,
   onCancel,
   participantCount,
   togglePip,
@@ -98,6 +100,15 @@ export function CallingHeader({
         label={i18n('icu:callingDeviceSelection__settings-v2')}
         onClick={() => toggleSettings(true)}
       />
+      {onBackToApp && (
+        <AxoIconButton.Root
+          variant="elevated-secondary"
+          size="lg"
+          symbol="chevron-[start]"
+          label={i18n('icu:CallingBackgroundBar__backToApp')}
+          onClick={onBackToApp}
+        />
+      )}
       {togglePip && (
         <AxoIconButton.Root
           variant="elevated-secondary"

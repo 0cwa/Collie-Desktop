@@ -1,0 +1,19 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+[package]
+name = "collie-local-translation-worker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+slimt-sys = { path = "slimt" }
+
+[[bin]]
+name = "translation-worker"
+path = "src/main.rs"
+
+[[bin]]
+name = "isolation-smoke"
+path = "src/isolation.rs"

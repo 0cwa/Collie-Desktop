@@ -81,7 +81,7 @@ type PropsActionType = {
   toggleAdmin: (conversationId: string, contactId: string) => void;
   toggleAddUserToAnotherGroupModal: (conversationId: string) => void;
   toggleGroupMemberLabelInfoModal: ToggleGroupMemberLabelInfoModalType;
-  togglePip: () => void;
+  minimizeCallForNavigation: () => void;
   toggleSafetyNumberModal: (conversationId: string) => unknown;
   viewUserStories: ViewUserStoriesActionCreatorType;
 };
@@ -139,7 +139,7 @@ export function ContactModal({
   toggleAddUserToAnotherGroupModal,
   toggleAdmin,
   toggleGroupMemberLabelInfoModal,
-  togglePip,
+  minimizeCallForNavigation,
   toggleSafetyNumberModal,
   viewUserStories,
 }: PropsType): JSX.Element {
@@ -169,7 +169,7 @@ export function ContactModal({
                   switchToAssociatedView: true,
                 });
                 if (isInFullScreenCall) {
-                  togglePip();
+                  minimizeCallForNavigation();
                 }
               }}
             />
@@ -208,7 +208,7 @@ export function ContactModal({
       onOutgoingAudioCallInConversation,
       onOutgoingVideoCallInConversation,
       showConversation,
-      togglePip,
+      minimizeCallForNavigation,
     ]
   );
 

@@ -36,6 +36,10 @@ import { AxoAlertDialog } from '../axo/dialogs/AxoAlertDialog.dom.tsx';
 import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
 import { LocalBackupsConfirmKeyDialog } from './LocalBackupsConfirmKeyDialog.dom.tsx';
 import { LocalBackupsSetupIcon } from './LocalBackupsSetupIcon.dom.tsx';
+import {
+  LOCAL_BACKUP_MEDIA_CATEGORIES,
+  type LocalBackupMediaSelection,
+} from '../services/backups/types.std.ts';
 
 const { noop } = lodash;
 const log = createLogger('PreferencesLocalBackups');
@@ -82,7 +86,7 @@ export function PreferencesLocalBackups({
   ) => Promise<PromptOSAuthResultType>;
   setSettingsLocation: (settingsLocation: SettingsLocation) => void;
   showToast: ShowToastAction;
-  startLocalBackupExport: () => void;
+  startLocalBackupExport: (mediaSelection: LocalBackupMediaSelection) => void;
 }): JSX.Element | null {
   const [authError, setAuthError] =
     useState<Exclude<PromptOSAuthResultType, 'success' | 'unsupported'>>();
@@ -90,6 +94,7 @@ export function PreferencesLocalBackups({
   const [isDisablePending, setIsDisablePending] = useState<boolean>(false);
   const [isShowingBackupKeyChangedModal, setIsShowingBackupKeyChangedModal] =
     useState<boolean>(false);
+  const [isSelectingMedia, setIsSelectingMedia] = useState(false);
 
   if (settingsLocation.page === SettingsPage.LocalBackupsSetupFolder) {
     if (localBackupFolder) {
@@ -216,14 +221,14 @@ export function PreferencesLocalBackups({
             <AxoButton.Root
               variant="strong-secondary"
               size="lg"
-              onClick={async () => {
+              onClick={() => {
                 if (
                   !previouslyViewedBackupKeyHash ||
                   previouslyViewedBackupKeyHash !== backupKeyHash
                 ) {
                   setIsShowingBackupKeyChangedModal(true);
                 } else {
-                  startLocalBackupExport();
+                  setIsSelectingMedia(true);
                 }
               }}
             >
@@ -332,6 +337,16 @@ export function PreferencesLocalBackups({
         </div>
       </SettingsRow>
 
+      {isSelectingMedia && (
+        <LocalBackupMediaDialog
+          i18n={i18n}
+          onCancel={() => setIsSelectingMedia(false)}
+          onConfirm={mediaSelection => {
+            setIsSelectingMedia(false);
+            startLocalBackupExport(mediaSelection);
+          }}
+        />
+      )}
       {isDisablePending ? (
         <DisableLocalBackupsDialog
           i18n={i18n}
@@ -391,6 +406,89 @@ export function PreferencesLocalBackups({
         </AxoAlertDialog.Root>
       ) : null}
     </>
+  );
+}
+
+function LocalBackupMediaDialog({
+  i18n,
+  onCancel,
+  onConfirm,
+}: {
+  i18n: LocalizerType;
+  onCancel: () => void;
+  onConfirm: (mediaSelection: LocalBackupMediaSelection) => void;
+}): JSX.Element {
+  const [selection, setSelection] = useState<LocalBackupMediaSelection>(
+    LOCAL_BACKUP_MEDIA_CATEGORIES
+  );
+  const labels = {
+    photos: i18n('icu:Preferences__local-backups-include-photos'),
+    videos: i18n('icu:Preferences__local-backups-include-videos'),
+    audio: i18n('icu:Preferences__local-backups-include-audio'),
+    files: i18n('icu:Preferences__local-backups-include-files'),
+  };
+
+  return (
+    <AxoDialog.Root
+      open
+      onOpenChange={open => {
+        if (!open) {
+          onCancel();
+        }
+      }}
+    >
+      <AxoDialog.Content size="md" escape="cancel-is-noop">
+        <AxoDialog.Header>
+          <AxoDialog.Title>
+            {i18n('icu:Preferences__local-backups-select-media')}
+          </AxoDialog.Title>
+        </AxoDialog.Header>
+        <AxoDialog.Body>
+          <AxoDialog.Description>
+            {i18n('icu:Preferences__local-backups-select-media-description')}
+          </AxoDialog.Description>
+          <div className={tw('mt-3 flex flex-col gap-3')}>
+            {LOCAL_BACKUP_MEDIA_CATEGORIES.map(category => {
+              const id = `local-backup-include-${category}`;
+              return (
+                <label
+                  key={category}
+                  htmlFor={id}
+                  className={tw('flex items-center gap-3 text-primary')}
+                >
+                  <AxoCheckbox.Root
+                    id={id}
+                    variant="square"
+                    checked={selection.includes(category)}
+                    onCheckedChange={checked => {
+                      setSelection(current =>
+                        checked
+                          ? [...current, category]
+                          : current.filter(value => value !== category)
+                      );
+                    }}
+                  />
+                  {labels[category]}
+                </label>
+              );
+            })}
+          </div>
+        </AxoDialog.Body>
+        <AxoDialog.Footer>
+          <AxoDialog.Actions>
+            <AxoDialog.Action variant="subtle-secondary" onClick={onCancel}>
+              {i18n('icu:cancel')}
+            </AxoDialog.Action>
+            <AxoDialog.Action
+              variant="strong-primary"
+              onClick={() => onConfirm(selection)}
+            >
+              {i18n('icu:Preferences__local-backups-backup-now')}
+            </AxoDialog.Action>
+          </AxoDialog.Actions>
+        </AxoDialog.Footer>
+      </AxoDialog.Content>
+    </AxoDialog.Root>
   );
 }
 

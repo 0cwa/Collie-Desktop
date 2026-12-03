@@ -539,6 +539,7 @@ export default {
     hasReactionNotificationSound: true,
     hasReadReceipts: true,
     hasRegistrationLock: false,
+    audioOnlyCallPip: true,
     hasRelayCalls: false,
     hasSealedSenderIndicators: true,
     hasSpellCheck: true,
@@ -642,7 +643,7 @@ export default {
     getConversationsWithCustomColor: () => [],
 
     addCustomColor: action('addCustomColor'),
-    doDeleteAllData: action('doDeleteAllData'),
+    prepareDeleteData: () => action('deleteData'),
     editCustomColor: action('editCustomColor'),
     getMessageCountBySchemaVersion: async () => [
       { schemaVersion: 10, count: 1024 },
@@ -704,6 +705,7 @@ export default {
     ),
     onReadReceiptsChange: action('onReadReceiptsChange'),
     onRegistrationLockChange: action('onRegistrationLockChange'),
+    onAudioOnlyCallPipChange: action('onAudioOnlyCallPipChange'),
     onRelayCallsChange: action('onRelayCallsChange'),
     onResetNotificationSettings: action('onResetNotificationSettings'),
     onSealedSenderIndicatorsChange: action('onSealedSenderIndicatorsChange'),

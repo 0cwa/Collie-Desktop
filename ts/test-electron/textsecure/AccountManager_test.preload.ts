@@ -14,9 +14,16 @@ import type {
   PreKeyType,
 } from '../../textsecure/Types.d.ts';
 import { ServiceIdKind } from '../../types/ServiceId.std.ts';
-import { DAY } from '../../util/durations/index.std.ts';
+import { DAY, MINUTE } from '../../util/durations/index.std.ts';
 import { signalProtocolStore } from '../../SignalProtocolStore.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.preload.ts';
+import { prepareClearingDataView } from '../../shims/renderClearingDataView.preload.tsx';
+import { explodePromise } from '../../util/explodePromise.std.ts';
+import { PhoneNumberDiscoverability } from '../../util/phoneNumberDiscoverability.std.ts';
+import {
+  resumeTasksWithTimeout,
+  suspendTasksWithTimeout,
+} from '../../textsecure/TaskWithTimeout.std.ts';
 import {
   generateAci,
   generatePni,
@@ -581,5 +588,98 @@ describe('AccountManager', () => {
       await accountManager._cleanKyberPreKeys(ServiceIdKind.ACI);
       assert.deepEqual(removedKeys, [6]);
     });
+  });
+});
+
+describe('account-bound data deletion', () => {
+  let sandbox: sinon.SinonSandbox;
+  const registration = {
+    number: '+12025550190',
+    sessionId: 'synthetic',
+    phoneNumberDiscoverability: PhoneNumberDiscoverability.NotDiscoverable,
+  };
+
+  beforeEach(() => {
+    sandbox = sinon.createSandbox();
+    sandbox.stub(itemStorage.user, 'getDeviceId').returns(2);
+  });
+
+  afterEach(() => sandbox.restore());
+
+  it('does not start the deferred deletion view after the selected account changes', () => {
+    const credentials = sandbox
+      .stub(itemStorage.user, 'getWebAPICredentials')
+      .returns({ username: `${generateAci()}.2`, password: '' });
+    const deleteData = prepareClearingDataView();
+    assert.isDefined(deleteData);
+
+    credentials.returns({ username: `${generateAci()}.2`, password: '' });
+    // Fail safely if the stale action gets as far as mounting the wipe effect.
+    const findContainer = sandbox
+      .stub(document, 'getElementById')
+      .returns(null);
+    deleteData?.();
+    sinon.assert.notCalled(findContainer);
+  });
+
+  it('keeps deletion blocked when a timed-out registration still owns storage', async () => {
+    const accountManager = new AccountManager();
+    const target = accountManager.captureAccountDataDeletionTarget();
+    if (!target) {
+      throw new Error('Expected a deletion target');
+    }
+
+    const transitionStarted = explodePromise<void>();
+    const transition = explodePromise<void>();
+    sandbox
+      .stub(signalProtocolStore, 'removeAllConfiguration')
+      .callsFake(() => {
+        transitionStarted.resolve();
+        return transition.promise;
+      });
+
+    suspendTasksWithTimeout();
+    const clock = sandbox.useFakeTimers({
+      toFake: ['setInterval', 'clearInterval'],
+    });
+    resumeTasksWithTimeout();
+    try {
+      const registering = accountManager.registerAsPrimaryDevice(registration);
+      const timedOut = assert.isRejected(registering, 'timed out');
+      await transitionStarted.promise;
+      await clock.tickAsync(30 * MINUTE);
+      await timedOut;
+
+      assert.isUndefined(accountManager.captureAccountDataDeletionTarget());
+      assert.isFalse(accountManager.beginAccountDataDeletion(target));
+    } finally {
+      transition.reject(new Error('End synthetic account transition'));
+      await clock.tickAsync(0);
+      suspendTasksWithTimeout();
+      clock.restore();
+      resumeTasksWithTimeout();
+    }
+    assert.isDefined(accountManager.captureAccountDataDeletionTarget());
+    assert.isFalse(accountManager.beginAccountDataDeletion(target));
+  });
+
+  it('keeps new registration from replacing storage once clearing starts', async () => {
+    const accountManager = new AccountManager();
+    const target = accountManager.captureAccountDataDeletionTarget();
+    if (!target) {
+      throw new Error('Expected a deletion target');
+    }
+
+    const eraseConfiguration = sandbox.stub(
+      signalProtocolStore,
+      'removeAllConfiguration'
+    );
+    assert.isTrue(accountManager.beginAccountDataDeletion(target));
+    assert.isFalse(accountManager.beginAccountDataDeletion(target));
+    await assert.isRejected(
+      accountManager.registerAsPrimaryDevice(registration),
+      'Cannot register while account data is changing'
+    );
+    sinon.assert.notCalled(eraseConfiguration);
   });
 });
