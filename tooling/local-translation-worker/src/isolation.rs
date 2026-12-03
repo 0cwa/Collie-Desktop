@@ -9,6 +9,7 @@ use std::io;
 
 unsafe extern "C" {
     fn fcntl(fd: i32, command: i32, ...) -> i32;
+    fn syscall(number: std::ffi::c_long, ...) -> std::ffi::c_long;
 }
 
 fn assert_denied<T>(result: io::Result<T>) {
@@ -23,6 +24,28 @@ fn main() {
     let abstract_addr = SocketAddr::from_abstract_name("offline-translation-probe").unwrap();
     assert_denied(UnixStream::connect_addr(&abstract_addr));
     assert_denied(UnixStream::pair());
+    // Linux x86-64 ABI. NEWUSER combined with THREAD is invalid even without
+    // the filter, so a failed control cannot start a second process.
+    const CLONE: std::ffi::c_long = 56;
+    const CLONE_THREAD_WITH_NEWUSER: std::ffi::c_ulong = 0x1001_0000;
+    const UNSHARE: std::ffi::c_long = 272;
+    const SETNS: std::ffi::c_long = 308;
+    const CLONE3: std::ffi::c_long = 435;
+    assert_eq!(
+        unsafe {
+            syscall(
+                CLONE, CLONE_THREAD_WITH_NEWUSER, 0usize, 0usize, 0usize, 0usize,
+            )
+        },
+        -1
+    );
+    assert_eq!(io::Error::last_os_error().raw_os_error(), Some(1));
+    assert_eq!(unsafe { syscall(UNSHARE, 0usize) }, -1);
+    assert_eq!(io::Error::last_os_error().raw_os_error(), Some(1));
+    assert_eq!(unsafe { syscall(SETNS, -1i32, 0i32) }, -1);
+    assert_eq!(io::Error::last_os_error().raw_os_error(), Some(1));
+    assert_eq!(unsafe { syscall(CLONE3, 0usize, 0usize) }, -1);
+    assert_eq!(io::Error::last_os_error().raw_os_error(), Some(38));
     assert!(File::open("/etc/passwd").is_err());
     assert!(File::open("/proc/self/fd").is_err());
     assert!(File::open("/models/model").is_ok());
