@@ -76,6 +76,9 @@ try {
     $receiver = Get-AppxPackage -Name $receiverName
     if (!$receiver) { throw 'Synthetic Share Target was not registered' }
     Write-Host "Registered share receiver: $($receiver.PackageFamilyName)"
+    whoami /groups | Select-String 'Mandatory Label'
+    Get-Process explorer, ShellExperienceHost -ErrorAction SilentlyContinue |
+        ForEach-Object { Write-Host "Shell process $($_.Name), session $($_.SessionId)" }
     $receipt = Join-Path $env:LOCALAPPDATA "Packages\$($receiver.PackageFamilyName)\LocalState\receipt.txt"
 
     $png = Join-Path $root 'first.png'
@@ -102,6 +105,12 @@ try {
     $activeSender = Start-Process -FilePath (Join-Path $root 'sender.exe') -ArgumentList @($cancelLog, $png, $wave) -PassThru
     if (!(Await-Value $findTile)) {
         if (Test-Path $cancelLog) { Get-Content $cancelLog }
+        $top = [Windows.Automation.AutomationElement]::RootElement
+        $windows = $top.FindAll([Windows.Automation.TreeScope]::Children, [Windows.Automation.Condition]::TrueCondition)
+        foreach ($child in $windows) {
+            Write-Host ("Desktop window: name={0}, class={1}, id={2}" -f
+                $child.Current.Name, $child.Current.ClassName, $child.Current.AutomationId)
+        }
         throw 'Registered test receiver was not visible in the native chooser'
     }
     [Windows.Forms.SendKeys]::SendWait('{ESC}')

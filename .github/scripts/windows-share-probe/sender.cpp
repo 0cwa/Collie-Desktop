@@ -20,6 +20,7 @@ using namespace Windows::Foundation;
 using namespace Windows::Storage;
 using namespace Windows::Storage::Streams;
 
+constexpr UINT openChooser = WM_APP + 1;
 DataTransferManager manager{nullptr};
 std::filesystem::path senderLog;
 
@@ -68,6 +69,7 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
         check_hresult(interop->GetForWindow(
             window, guid_of<IDataTransferManager>(), put_abi(manager)));
         manager.DataRequested([photo, audio](auto const&, DataRequestedEventArgs const& args) {
+            log("data callback entered");
             auto package = args.Request().Data();
             package.Properties().Title(L"Synthetic Collie share");
             std::vector<IStorageItem> items{photo, audio};
@@ -76,8 +78,8 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
             package.ShareCanceled([](auto const&, auto const&) { log("share canceled"); });
             log("data requested");
         });
-        check_hresult(interop->ShowShareUIForWindow(window));
-        log("chooser requested");
+        log("registered data callback on thread " + std::to_string(GetCurrentThreadId()));
+        PostMessageW(window, openChooser, 0, 0);
     } catch (hresult_error const& error) {
         log("sender failed " + to_string(error.message()));
         PostMessageW(window, WM_CLOSE, 0, 0);
@@ -86,6 +88,19 @@ fire_and_forget openShare(HWND window, std::filesystem::path first,
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
+    case openChooser:
+        try {
+            SetForegroundWindow(hwnd);
+            log("sender session UI thread " + std::to_string(GetCurrentThreadId()) +
+                (GetForegroundWindow() == hwnd ? " foreground" : " background"));
+            auto interop = get_activation_factory<DataTransferManager, IDataTransferManagerInterop>();
+            check_hresult(interop->ShowShareUIForWindow(hwnd));
+            log("chooser requested from message loop");
+        } catch (hresult_error const& error) {
+            log("chooser failed " + to_string(error.message()));
+            PostMessageW(hwnd, WM_CLOSE, 0, 0);
+        }
+        return 0;
     case WM_TIMER:
         DestroyWindow(hwnd);
         return 0;
@@ -119,6 +134,7 @@ int wmain(int argc, wchar_t** argv) {
     ShowWindow(hwnd, SW_SHOWNORMAL);
     UpdateWindow(hwnd);
     SetTimer(hwnd, 1, 35000, nullptr);
+    log("owner HWND created on thread " + std::to_string(GetCurrentThreadId()));
     openShare(hwnd, argv[2], argv[3]);
 
     MSG message{};
