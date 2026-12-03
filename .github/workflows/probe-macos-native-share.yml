@@ -15,7 +15,7 @@ jobs:
   services:
     if: github.repository == '0cwa/Collie-Desktop'
     name: macOS services for two synthetic local images
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
