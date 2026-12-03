@@ -101,6 +101,7 @@ import type { SmartPreferencesChatFoldersPageProps } from '../state/smart/Prefer
 import type { SmartPreferencesEditChatFolderPageProps } from '../state/smart/PreferencesEditChatFolderPage.preload.tsx';
 import type { ExternalProps as SmartNotificationProfilesProps } from '../state/smart/PreferencesNotificationProfiles.preload.tsx';
 import type { LocalBackupExportMetadata } from '../types/LocalExport.std.ts';
+import type { LocalBackupMediaSelection } from '../services/backups/types.std.ts';
 import { isDonationsPage } from './PreferencesDonations.dom.tsx';
 import type { VisibleRemoteMegaphoneType } from '../types/Megaphone.std.ts';
 import { TitlebarDragArea } from './TitlebarDragArea.dom.tsx';
@@ -333,7 +334,7 @@ type PropsFunctionType = {
   setSettingsLocation: (settingsLocation: SettingsLocation) => unknown;
   showPinChangeModal: () => void;
   showToast: (toast: AnyToast) => unknown;
-  startLocalBackupExport: () => void;
+  startLocalBackupExport: (mediaSelection: LocalBackupMediaSelection) => void;
   startPlaintextExport: () => unknown;
   validateBackup: () => Promise<BackupValidationResultType>;
 
