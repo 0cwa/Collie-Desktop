@@ -5,11 +5,13 @@ import createDebug from 'debug';
 import type { PrimaryDevice } from '@signalapp/mock-server';
 import { Proto, StorageState } from '@signalapp/mock-server';
 import { assert } from 'chai';
+import { expect } from 'playwright/test';
 
 import { strictAssert } from '../../util/assert.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
+import { getMessageInTimelineByTimestamp } from '../helpers.node.ts';
 
 export const debug = createDebug('mock:test:unprocessed');
 
@@ -51,7 +53,7 @@ describe('unprocessed', function (this: Mocha.Suite) {
     await bootstrap.teardown();
   });
 
-  it('generates and loads unprocessed envelopes', async () => {
+  it('replays unprocessed envelopes and shows only verified sending devices', async () => {
     const { desktop, contacts, phone, server } = bootstrap;
     const [alice] = contacts as [PrimaryDevice];
 
@@ -143,17 +145,40 @@ describe('unprocessed', function (this: Mocha.Suite) {
 
     const senderDevice = alice.device.deviceId;
     const phoneDevice = phone.device.deviceId;
+    const deviceRow = page.getByRole('listitem').filter({
+      has: page.getByText('Sending device ID', { exact: true }),
+    });
+    const goBack = page.getByRole('button', { name: 'Go back', exact: true });
+
+    /* oxlint-disable no-await-in-loop -- The same conversation panel is reused for each message. */
     for (const [timestamp, routingDevice, verifiedDevice] of [
       [sealedTimestamp, senderDevice, senderDevice],
       [directTimestamp, senderDevice, senderDevice],
       [fallbackTimestamp, 1, undefined],
       [syncTimestamp, phoneDevice, phoneDevice],
     ] as const) {
-      // oxlint-disable-next-line no-await-in-loop
       const [message] = await app.getMessagesInDBBySentAt(timestamp);
       strictAssert(message, `Expected a stored message at ${timestamp}`);
       assert.strictEqual(message.sourceDevice, routingDevice);
       assert.strictEqual(message.verifiedSourceDevice, verifiedDevice);
+
+      await getMessageInTimelineByTimestamp(page, timestamp)
+        .getByRole('button', { name: 'More actions', exact: true })
+        .click();
+      await page.getByRole('menuitem', { name: 'Info', exact: true }).click();
+      await expect(
+        page.getByRole('button', { name: 'Copy timestamp', exact: true })
+      ).toBeVisible();
+      if (verifiedDevice == null) {
+        await expect(deviceRow).toHaveCount(0);
+      } else {
+        await expect(
+          deviceRow.getByText(String(verifiedDevice), { exact: true })
+        ).toBeVisible();
+      }
+      await goBack.click();
+      await expect(goBack).toBeHidden();
     }
+    /* oxlint-enable no-await-in-loop */
   });
 });
