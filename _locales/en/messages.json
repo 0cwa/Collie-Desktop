@@ -9944,6 +9944,30 @@
     "messageformat": "Back up now",
     "description": "Button to trigger a local backup immediately."
   },
+  "icu:Preferences__local-backups-select-media": {
+    "messageformat": "Choose attachments for this backup",
+    "description": "Title of the attachment selection dialog before creating a local backup."
+  },
+  "icu:Preferences__local-backups-select-media-description": {
+    "messageformat": "Attachment types you uncheck will be unavailable after restoring this backup.",
+    "description": "Explains what happens to unchecked attachment categories in a manual local backup."
+  },
+  "icu:Preferences__local-backups-include-photos": {
+    "messageformat": "Photos",
+    "description": "Checkbox for including images in a local backup."
+  },
+  "icu:Preferences__local-backups-include-videos": {
+    "messageformat": "Videos",
+    "description": "Checkbox for including videos in a local backup."
+  },
+  "icu:Preferences__local-backups-include-audio": {
+    "messageformat": "Audio and voice messages",
+    "description": "Checkbox for including audio in a local backup."
+  },
+  "icu:Preferences__local-backups-include-files": {
+    "messageformat": "Other attachments",
+    "description": "Checkbox for including files outside the photo, video and audio categories in a local backup."
+  },
   "icu:Preferences__local-backups-folder": {
     "messageformat": "Backup folder",
     "description": "Label for current folder in which local on-device backups are stored."

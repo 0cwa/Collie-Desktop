@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { missingCaseError } from '../../util/missingCaseError.std.ts';
-import type { BackupExportOptions } from './types.std.ts';
+import type {
+  BackupExportOptions,
+  LocalBackupMediaSelection,
+} from './types.std.ts';
 
 // These types mirror the definitions in `getBackupContentPolicy`, but the redundancy
 // provides some additional security against mistakes
@@ -42,6 +45,7 @@ type AttachmentTargetPolicy =
   | {
       type: 'local-encrypted';
       attachmentTarget: 'local-encrypted';
+      mediaSelection?: LocalBackupMediaSelection;
     };
 
 export type BackupContentPolicy = ExpiringMessagePolicy &
@@ -74,6 +78,7 @@ export function getBackupContentPolicy(
         expiringMessages: 'exclude-short-lived',
         includeViewOnceAttachments: false,
         attachmentTarget: 'local-encrypted',
+        mediaSelection: options.mediaSelection,
       };
     case 'plaintext-export':
       return {
