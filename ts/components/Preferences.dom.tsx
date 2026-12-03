@@ -169,6 +169,7 @@ export type PropsDataType = {
   hasCountMutedConversations: boolean;
   hasHideMenuBar?: boolean;
   hasIncomingCallNotifications: boolean;
+  deviceCallingDisabled: boolean;
   allowIncomingDirectCalls: boolean;
   allowIncomingGroupCalls: boolean;
   callPermissionSaving: boolean;
@@ -372,6 +373,7 @@ type PropsFunctionType = {
   onHasStoriesDisabledChanged: SelectChangeHandlerType<boolean>;
   onHideMenuBarChange: CheckboxChangeHandlerType;
   onIncomingCallNotificationsChange: CheckboxChangeHandlerType;
+  onDeviceCallingDisabledChange: CheckboxChangeHandlerType;
   onAllowIncomingDirectCallsChange: CheckboxChangeHandlerType;
   onAllowIncomingGroupCallsChange: CheckboxChangeHandlerType;
   onKeepMutedChatsArchivedChange: CheckboxChangeHandlerType;
@@ -536,6 +538,7 @@ export function Preferences({
   hasFailedStorySends,
   hasHideMenuBar,
   hasIncomingCallNotifications,
+  deviceCallingDisabled,
   allowIncomingDirectCalls,
   allowIncomingGroupCalls,
   callPermissionSaving,
@@ -606,6 +609,7 @@ export function Preferences({
   onHasStoriesDisabledChanged,
   onHideMenuBarChange,
   onIncomingCallNotificationsChange,
+  onDeviceCallingDisabledChange,
   onAllowIncomingDirectCallsChange,
   onAllowIncomingGroupCallsChange,
   onKeepMutedChatsArchivedChange,
@@ -1658,12 +1662,21 @@ export function Preferences({
         </PreferencesList>
         <PreferencesList label={i18n('icu:Preferences__calls--permissions')}>
           <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__calls--disable-calling')}
+            description={i18n(
+              'icu:Preferences__calls--disable-calling-description'
+            )}
+            checked={deviceCallingDisabled}
+            disabled={callPermissionSaving}
+            onCheckedChange={onDeviceCallingDisabledChange}
+          />
+          <AxoSwitchItem.Root
             label={i18n('icu:Preferences__calls--allow-incoming-direct')}
             description={i18n(
               'icu:Preferences__calls--allow-incoming-direct-description'
             )}
             checked={allowIncomingDirectCalls}
-            disabled={callPermissionSaving}
+            disabled={callPermissionSaving || deviceCallingDisabled}
             onCheckedChange={onAllowIncomingDirectCallsChange}
           />
           <AxoSwitchItem.Root
@@ -1672,7 +1685,7 @@ export function Preferences({
               'icu:Preferences__calls--allow-incoming-group-description'
             )}
             checked={allowIncomingGroupCalls}
-            disabled={callPermissionSaving}
+            disabled={callPermissionSaving || deviceCallingDisabled}
             onCheckedChange={onAllowIncomingGroupCallsChange}
           />
         </PreferencesList>

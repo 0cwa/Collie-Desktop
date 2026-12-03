@@ -236,6 +236,14 @@ function renderToast({
     );
   }
 
+  if (toastType === ToastType.DeviceCallingDisabled) {
+    return (
+      <Toast onClose={hideToast}>
+        {i18n('icu:calling__disabled-on-device')}
+      </Toast>
+    );
+  }
+
   if (toastType === ToastType.ChatFolderAddedChat) {
     return (
       <Toast onClose={hideToast}>
