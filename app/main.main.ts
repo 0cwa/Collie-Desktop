@@ -151,6 +151,7 @@ import { getFreeDiskSpace } from '../ts/util/getFreeDiskSpace.node.ts';
 import { trackHeapSize } from '../ts/util/oomNotifier.node.ts';
 import { sendDummyKeystroke } from './WindowsNotifications.main.ts';
 import { maybeMigrateSafeStorageBackend } from '../ts/util/linuxPasswordStoreMigration.main.ts';
+import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
 
 const { chmod, realpath, writeFile } = fsExtra;
 const { get, pick, isNumber, isBoolean, some, debounce, noop } = lodash;
@@ -645,6 +646,17 @@ function isVisible(window: BoundsType, bounds: BoundsType) {
 let windowIcon: string;
 const rootDir = getAppRootDir();
 
+function getMainDocumentUrl(): string {
+  return getEnvironment() === Environment.Test
+    ? prepareFileUrl([rootDir, 'test', 'index.html'])
+    : prepareFileUrl([rootDir, 'background.html']);
+}
+
+const withMainWindowIpcSender = createMainWindowIpcHandler(
+  getMainWindow,
+  getMainDocumentUrl
+);
+
 if (OS.isWindows()) {
   windowIcon = join(rootDir, 'build', 'icons', 'win', 'icon.ico');
 } else if (OS.isLinux()) {
@@ -1078,32 +1090,30 @@ async function createWindow() {
     });
   }
 
-  await safeLoadURL(
-    mainWindow,
-    getEnvironment() === Environment.Test
-      ? prepareFileUrl([rootDir, 'test', 'index.html'])
-      : prepareFileUrl([rootDir, 'background.html'])
-  );
+  await safeLoadURL(mainWindow, getMainDocumentUrl());
 }
 
 // Renderer asks if we are done with the database
-ipc.handle('database-ready', async () => {
-  if (!sqlInitPromise) {
-    log.error('database-ready requested, but sqlInitPromise is falsey');
-    return;
-  }
+ipc.handle(
+  'database-ready',
+  withMainWindowIpcSender(async () => {
+    if (!sqlInitPromise) {
+      log.error('database-ready requested, but sqlInitPromise is falsey');
+      return;
+    }
 
-  const { error } = await sqlInitPromise;
-  if (error) {
-    log.error(
-      'database-ready requested, but got sql error',
-      Errors.toLogFormat(error)
-    );
-    return;
-  }
+    const { error } = await sqlInitPromise;
+    if (error) {
+      log.error(
+        'database-ready requested, but got sql error',
+        Errors.toLogFormat(error)
+      );
+      return;
+    }
 
-  log.info('sending `database-ready`');
-});
+    log.info('sending `database-ready`');
+  })
+);
 
 ipc.handle(
   'art-creator:uploadStickerPack',
@@ -2526,9 +2536,10 @@ app.on('ready', async () => {
   attachmentChannel.initialize({
     sql,
     configDir: userDataPath,
+    withMainWindowIpcSender,
   });
   initializeConversationImagePreview(rootDir, () => mainWindow?.webContents);
-  sqlChannels.initialize(sql);
+  sqlChannels.initialize(sql, withMainWindowIpcSender);
   PowerChannel.initialize({
     send(event) {
       if (!mainWindow) {
