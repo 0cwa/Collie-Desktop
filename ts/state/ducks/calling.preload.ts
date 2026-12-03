@@ -26,7 +26,7 @@ import { calling } from '../../services/calling.preload.ts';
 import {
   allowsDeviceCalling,
   getDeviceCallingGuard,
-  getLocalCallPermissionGuard,
+  getIncomingGroupCallGuard,
 } from '../../util/callPermissions.preload.ts';
 import { getCallDisplayModeForNavigation } from '../../calling/getCallDisplayModeForNavigation.std.ts';
 import { truncateAudioLevel } from '../../calling/truncateAudioLevel.std.ts';
@@ -544,15 +544,8 @@ const doGroupCallPeek = ({
   dispatch: StateDispatch<PeekGroupCallFulfilledActionType>;
   getState: () => RootStateType;
 }) => {
-  const canPeekGroupCall =
-    callMode === CallMode.Group
-      ? getLocalCallPermissionGuard('allowIncomingGroupCalls')
-      : getDeviceCallingGuard();
-  if (!canPeekGroupCall()) {
-    return;
-  }
-
   let logId: string;
+  let canPeekGroupCall: () => boolean;
   if (callMode === CallMode.Group) {
     const conversation = getOwn(
       getState().conversations.conversationLookup,
@@ -567,12 +560,17 @@ const doGroupCallPeek = ({
     }
 
     logId = getConversationIdForLogging(conversation);
+    canPeekGroupCall = getIncomingGroupCallGuard(conversation.groupId);
   } else {
     const callLink = getOwn(getState().calling.callLinks, conversationId);
     if (!callLink) {
       return;
     }
     logId = `adhoc(${conversationId})`;
+    canPeekGroupCall = getDeviceCallingGuard();
+  }
+  if (!canPeekGroupCall()) {
+    return;
   }
 
   let queue = peekQueueByConversation.get(conversationId);
