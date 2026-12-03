@@ -26,6 +26,20 @@ successfully. Invalid inputs and histories cause a nonzero exit.
 
 Run the Git fixture tests with `node --test tooling/upstream/preview_test.node.mjs`.
 
+## Check the live branches
+
+**Collie upstream status** runs daily at 06:43 UTC. Dispatch it manually on
+`main` to check immediately. The job summary records the fetched Collie and
+Signal main SHAs and counts commits unique to each. Any Signal-only commit
+fails the job with a lag message. Fetch and ancestry errors report which
+operation failed. The check fetches commit history into a temporary repository
+and never builds Desktop.
+
+Run the same check locally with `bash tooling/upstream/status.sh`. Exit status
+0 means the observed Signal main is included in Collie main, 1 means lag, and
+2 means the measurement failed. Run the synthetic checks with
+`bash tooling/upstream/status_test.sh`.
+
 ## Rehearse the merge and run the affected tests
 
 For each path the preview flags, look up the Collie merge that touched it.
