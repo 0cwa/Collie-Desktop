@@ -147,6 +147,7 @@ export default defineConfig(({ mode }) => ({
           include: [
             'ts/axo/**/*.dom.test.{ts,tsx}',
             'ts/components/CompositionInput.dom.test.tsx',
+            'ts/components/PreferencesLocalBackups.dom.test.tsx',
             'ts/components/PreferencesPhoneNumber.dom.test.tsx',
           ],
           // Reruns failed tests to record a trace, see `trace` above

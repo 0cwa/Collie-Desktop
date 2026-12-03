@@ -24,6 +24,7 @@ on:
       - ts/Bytes.std.ts
       - ts/axo/**
       - ts/components/CompositionInput.*
+      - ts/components/PreferencesLocalBackups.*
       - ts/components/PreferencesPhoneNumber.*
       - ts/components/PreferencesUtil.dom.tsx
       - ts/components/SimpleQuillWrapper.dom.tsx
@@ -64,7 +65,7 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm exec playwright install --with-deps --only-shell chromium
 
-      - name: Run composer and phone privacy tests
+      - name: Run focused Chromium regressions
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
