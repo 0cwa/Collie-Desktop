@@ -33,6 +33,10 @@ import { getLocalAttachmentUrl } from '../util/getLocalAttachmentUrl.std.ts';
 import { removeConversation } from '../util/Conversation.preload.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { getPreJoinConversation } from '../state/selectors/conversations.dom.ts';
+import {
+  canUsePublishedGroupHubInvite,
+  type PublishedGroupHubSource,
+} from '../services/publishedGroupHubs.preload.ts';
 
 const log = createLogger('joinViaLink');
 const { i18n } = window.SignalContext;
@@ -41,11 +45,51 @@ function getCurrentPreJoinConversation(): PreJoinConversationType | null {
   return getPreJoinConversation(window.reduxStore.getState()) ?? null;
 }
 
+async function checkPublishedHubSource(
+  source: PublishedGroupHubSource,
+  groupId: string
+): Promise<boolean> {
+  try {
+    if (await canUsePublishedGroupHubInvite(source, groupId)) {
+      return true;
+    }
+  } catch (error) {
+    log.error('Could not recheck published Group Hub invite', error);
+  }
+  return false;
+}
+
+function showPublishedHubUnavailable(): void {
+  window.reduxActions.globalModals.showErrorModal({
+    title: i18n('icu:ErrorModal--title'),
+    description: i18n('icu:PublishedGroupHub__RoomUnavailable'),
+  });
+}
+
+class PublishedGroupHubInviteUnavailableError extends Error {}
+
+function getInviteRequestAuthorization(
+  source: PublishedGroupHubSource | undefined,
+  groupId: string
+): (() => Promise<void>) | undefined {
+  if (!source) {
+    return undefined;
+  }
+  return async () => {
+    if (!(await checkPublishedHubSource(source, groupId))) {
+      throw new PublishedGroupHubInviteUnavailableError();
+    }
+  };
+}
+
 /**
  * Validates the group link and fetches the group's info, then shows the join
  * dialog. The dialog calls `completeJoinViaLink()` or `cancelJoinViaLink()`.
  */
-export async function startJoinViaLink(value: string): Promise<void> {
+export async function startJoinViaLink(
+  value: string,
+  publishedHubSource?: PublishedGroupHubSource
+): Promise<void> {
   // Only one join dialog can be open at a time
   if (getCurrentPreJoinConversation() != null) {
     log.warn('Another join dialog is already open, ignoring');
@@ -80,6 +124,14 @@ export async function startJoinViaLink(value: string): Promise<void> {
   const secretParams = Bytes.toBase64(data.secretParams);
   const publicParams = Bytes.toBase64(data.publicParams);
 
+  if (
+    publishedHubSource &&
+    !(await checkPublishedHubSource(publishedHubSource, id))
+  ) {
+    showPublishedHubUnavailable();
+    return;
+  }
+
   const existingConversation =
     window.ConversationController.get(id) ||
     window.ConversationController.getByDerivedGroupV2Id(id);
@@ -105,9 +157,18 @@ export async function startJoinViaLink(value: string): Promise<void> {
       // If an error happens here, we won't show a dialog. We'll rely on the catch a few
       //   lines below.
       suppressErrorDialog: true,
-      task: () => getPreJoinGroupInfo(inviteLinkPassword, masterKey),
+      task: () =>
+        getPreJoinGroupInfo(
+          inviteLinkPassword,
+          masterKey,
+          getInviteRequestAuthorization(publishedHubSource, id)
+        ),
     });
   } catch (error: unknown) {
+    if (error instanceof PublishedGroupHubInviteUnavailableError) {
+      showPublishedHubUnavailable();
+      return;
+    }
     const errorString = Errors.toLogFormat(error);
     log.error(`${logId}: Failed to fetch group info - ${errorString}`);
 
@@ -135,6 +196,14 @@ export async function startJoinViaLink(value: string): Promise<void> {
         title: i18n('icu:GroupV2--join--general-join-failure--title'),
       });
     }
+    return;
+  }
+
+  if (
+    publishedHubSource &&
+    !(await checkPublishedHubSource(publishedHubSource, id))
+  ) {
+    showPublishedHubUnavailable();
     return;
   }
 
@@ -207,6 +276,7 @@ export async function startJoinViaLink(value: string): Promise<void> {
     revision: result.version ?? null,
     remoteAvatarUrl,
     localAvatar: null,
+    publishedHubSource,
   });
 
   log.info(`${logId}: Showing modal`);
@@ -276,10 +346,28 @@ async function fetchAvatar({
  * Called when the user confirms the join dialog.
  */
 export async function completeJoinViaLink(): Promise<void> {
-  const preJoinConversation = getCurrentPreJoinConversation();
+  let preJoinConversation = getCurrentPreJoinConversation();
   if (preJoinConversation == null) {
     log.warn('completeJoinViaLink: No pre-join conversation, ignoring');
     return;
+  }
+
+  const { publishedHubSource } = preJoinConversation;
+  if (publishedHubSource) {
+    const allowed = await checkPublishedHubSource(
+      publishedHubSource,
+      preJoinConversation.groupId
+    );
+    preJoinConversation = getCurrentPreJoinConversation();
+    // Cancel or another confirmation can win while reading the source.
+    if (preJoinConversation?.publishedHubSource !== publishedHubSource) {
+      return;
+    }
+    if (!allowed) {
+      await cancelJoinViaLink();
+      showPublishedHubUnavailable();
+      return;
+    }
   }
 
   const {
@@ -389,9 +477,14 @@ export async function completeJoinViaLink(): Promise<void> {
             await DataWriter.updateConversation(targetConversation.attributes);
           }
 
+          const authorizeInviteRequest = getInviteRequestAuthorization(
+            publishedHubSource,
+            id
+          );
           if (isGroupV1(targetConversation.attributes)) {
             await targetConversation.joinGroupV2ViaLinkAndMigrate({
               approvalRequired,
+              authorizeInviteRequest,
               inviteLinkPassword,
               revision: revision ?? 0,
             });
@@ -399,6 +492,7 @@ export async function completeJoinViaLink(): Promise<void> {
             await targetConversation.joinGroupV2ViaLink({
               inviteLinkPassword,
               approvalRequired,
+              authorizeInviteRequest,
             });
           }
 
@@ -428,6 +522,10 @@ export async function completeJoinViaLink(): Promise<void> {
       },
     });
   } catch (error) {
+    if (error instanceof PublishedGroupHubInviteUnavailableError) {
+      showPublishedHubUnavailable();
+      return;
+    }
     log.error(`${logId}: Failed to join group`, Errors.toLogFormat(error));
     window.reduxActions.globalModals.showErrorModal({
       title: i18n('icu:GroupV2--join--general-join-failure--title'),

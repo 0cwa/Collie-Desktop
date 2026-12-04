@@ -24,6 +24,7 @@ import {
 import { drop } from '../../util/drop.std.ts';
 import type { DecryptionErrorEventData } from '../../textsecure/messageReceiverEvents.std.ts';
 import { retryPlaceholders } from '../../services/retryPlaceholders.std.ts';
+import { recordPublishedGroupHubResendRequest } from '../../services/publishedGroupHubs.preload.ts';
 import type { LoggerType } from '../../types/Logging.std.ts';
 import { startAutomaticSessionReset } from '../../util/handleRetry.preload.ts';
 import * as Bytes from '../../Bytes.std.ts';
@@ -62,6 +63,7 @@ export async function sendResendRequest(
     plaintext: plaintextBase64,
     receivedAtCounter,
     receivedAtDate,
+    senderDevice,
     timestamp,
   } = data;
 
@@ -106,6 +108,11 @@ export async function sendResendRequest(
   const targetConversationId = groupConversationId ?? conversation.get('id');
 
   try {
+    await recordPublishedGroupHubResendRequest(
+      senderAci,
+      senderDevice,
+      timestamp
+    );
     await conversation.queueJob('sendResendRequest', async () => {
       const options = await getSendOptions(conversation.attributes, {
         groupId,

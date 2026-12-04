@@ -882,6 +882,7 @@ export class ConversationModel {
   }
 
   async modifyGroupV2({
+    authorizeInviteRequest,
     usingCredentialsFrom,
     createGroupChange,
     extraConversationsForSend,
@@ -892,6 +893,7 @@ export class ConversationModel {
     selfRemoval,
     syncMessageOnly,
   }: {
+    authorizeInviteRequest?: () => Promise<void>;
     usingCredentialsFrom: ReadonlyArray<ConversationModel>;
     createGroupChange: (
       beforeRequest?: () => void
@@ -905,6 +907,7 @@ export class ConversationModel {
     syncMessageOnly?: boolean;
   }): Promise<void> {
     await modifyGroupV2({
+      authorizeInviteRequest,
       conversation: this,
       usingCredentialsFrom,
       createGroupChange,
@@ -3010,15 +3013,18 @@ export class ConversationModel {
 
   async joinGroupV2ViaLinkAndMigrate({
     approvalRequired,
+    authorizeInviteRequest,
     inviteLinkPassword,
     revision,
   }: {
     approvalRequired: boolean;
+    authorizeInviteRequest?: () => Promise<void>;
     inviteLinkPassword: string;
     revision: number;
   }): Promise<void> {
     await joinGroupV2ViaLinkAndMigrate({
       approvalRequired,
+      authorizeInviteRequest,
       conversation: this,
       inviteLinkPassword,
       revision,
@@ -3028,9 +3034,11 @@ export class ConversationModel {
   async joinGroupV2ViaLink({
     inviteLinkPassword,
     approvalRequired,
+    authorizeInviteRequest,
   }: {
     inviteLinkPassword: string;
     approvalRequired: boolean;
+    authorizeInviteRequest?: () => Promise<void>;
   }): Promise<void> {
     const ourAci = itemStorage.user.getCheckedAci();
     const ourConversation =
@@ -3039,6 +3047,7 @@ export class ConversationModel {
       if (approvalRequired) {
         await this.modifyGroupV2({
           name: 'requestToJoin',
+          authorizeInviteRequest,
           selfJoinViaLink: 'join-request',
           usingCredentialsFrom: [ourConversation],
           inviteLinkPassword,
@@ -3047,6 +3056,7 @@ export class ConversationModel {
       } else {
         await this.modifyGroupV2({
           name: 'joinGroup',
+          authorizeInviteRequest,
           selfJoinViaLink: 'member',
           usingCredentialsFrom: [ourConversation],
           inviteLinkPassword,

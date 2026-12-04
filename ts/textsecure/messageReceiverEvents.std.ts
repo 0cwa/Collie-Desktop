@@ -300,6 +300,7 @@ export type MessageEventData = Readonly<{
   message: ProcessedDataMessage;
   receivedAtCounter: number;
   receivedAtDate: ReceivedTimestampMs;
+  firstLiveReceiptCounter?: number;
 }>;
 
 export class MessageEvent extends ConfirmableEvent {

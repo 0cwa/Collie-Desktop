@@ -2690,14 +2690,14 @@ export class SignalProtocolStore {
   }
 
   async removeAllData(): Promise<void> {
-    await DataWriter.removeAll();
-    await this.hydrateCaches();
-
-    itemStorage.reset();
-    await itemStorage.fetch({ DataReader, DataWriter });
-
-    window.ConversationController.reset();
-    await window.ConversationController.load();
+    await itemStorage.withPublishedGroupHubWritesPaused(async () => {
+      await DataWriter.removeAll();
+      itemStorage.reset();
+      await this.hydrateCaches();
+      await itemStorage.fetch({ DataReader, DataWriter });
+      window.ConversationController.reset();
+      await window.ConversationController.load();
+    });
 
     this.#emitRemoveAllData();
   }
@@ -2713,12 +2713,12 @@ export class SignalProtocolStore {
       });
     });
 
-    await DataWriter.removeAllConfiguration(isPrimary);
-
-    await this.hydrateCaches();
-
-    itemStorage.reset();
-    await itemStorage.fetch({ DataReader, DataWriter });
+    await itemStorage.withPublishedGroupHubWritesPaused(async () => {
+      await DataWriter.removeAllConfiguration(isPrimary);
+      itemStorage.reset();
+      await this.hydrateCaches();
+      await itemStorage.fetch({ DataReader, DataWriter });
+    });
   }
 
   signAlternateIdentity(): PniSignatureMessageType | undefined {
