@@ -6,6 +6,7 @@ import type { MainSQL } from '../ts/sql/main.main.ts';
 
 type Storage = Readonly<{
   configDir: string;
+  eraseConfig: () => void;
   sql: Pick<
     MainSQL,
     | 'sqlRead'
@@ -52,6 +53,10 @@ export class AccountStorage {
 
   async revokeAndDrain(): Promise<void> {
     this.#revoked = true;
+    await this.drainAcceptedWork();
+  }
+
+  async drainAcceptedWork(): Promise<void> {
     this.#storage.sql.resumeWriteAccess();
     await this.#drain();
     await Promise.allSettled([this.#databaseRemoval]);

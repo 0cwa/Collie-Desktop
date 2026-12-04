@@ -79,6 +79,7 @@ import * as userConfig from './user_config.main.ts';
 import * as attachments from './attachments.node.ts';
 import * as attachmentChannel from './attachment_channel.main.ts';
 import { AccountStorage } from './accountStorage.std.ts';
+import { AccountStorageIpc } from './accountStorageIpc.std.ts';
 import { initializeConversationImagePreview } from './conversationImagePreview.main.ts';
 import * as bounce from '../ts/services/bounce.main.ts';
 import * as updater from '../ts/updater/index.main.ts';
@@ -662,6 +663,10 @@ const withMainWindowIpcSender = createMainWindowIpcHandler(
   getMainWindow,
   getMainDocumentUrl
 );
+const accountStorageIpc = new AccountStorageIpc(
+  getMainWindow,
+  getMainDocumentUrl
+);
 
 if (OS.isWindows()) {
   windowIcon = join(rootDir, 'build', 'icons', 'win', 'icon.ico');
@@ -816,7 +821,9 @@ async function createWindow() {
   log.info('Initializing BrowserWindow config:', windowOptions);
 
   // Create the browser window.
+  strictAssert(accountStorage, 'Account storage must exist before the window');
   mainWindow = new BrowserWindow(windowOptions);
+  drop(accountStorageIpc.bindWindow(mainWindow, accountStorage));
 
   mainWindow.webContents.on('preload-error', (_event, _preloadPath, error) => {
     log.error(Errors.toLogFormat(error));
@@ -2075,7 +2082,7 @@ function onUnknownSqlError(error: Error) {
 const onDatabaseInitializationError = async (error: Error) => {
   // Prevent window from re-opening
   ready = false;
-  await accountStorage?.revokeAndDrain();
+  await accountStorageIpc.revokeAndDrain();
 
   if (mainWindow) {
     mainWindow.close();
@@ -2588,14 +2595,20 @@ app.on('ready', async () => {
 
   // Initialize IPC channels before creating the window
 
-  accountStorage = new AccountStorage({ sql, configDir: userDataPath });
-  attachmentChannel.initialize({
-    storage: accountStorage,
+  accountStorage = new AccountStorage({
+    sql,
     configDir: userDataPath,
-    withMainWindowIpcSender,
+    eraseConfig() {
+      userConfig.remove();
+      ephemeralConfig.remove();
+    },
+  });
+  attachmentChannel.initialize({
+    storageIpc: accountStorageIpc,
+    configDir: userDataPath,
   });
   initializeConversationImagePreview(rootDir, () => mainWindow?.webContents);
-  sqlChannels.initialize(accountStorage, withMainWindowIpcSender);
+  sqlChannels.initialize(accountStorageIpc);
   PowerChannel.initialize({
     send(event) {
       if (!mainWindow) {
@@ -2825,7 +2838,7 @@ async function requestShutdown() {
 function closeAccountStorage(): Promise<void> {
   accountStorageShutdown ??= (async () => {
     try {
-      await accountStorage?.revokeAndDrain();
+      await accountStorageIpc.revokeAndDrain();
       await sql.close();
     } catch (error) {
       log.error('closeAccountStorage:', Errors.toLogFormat(error));

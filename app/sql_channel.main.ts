@@ -3,10 +3,7 @@
 
 import { ipcMain } from 'electron';
 
-import type { AccountStorage } from './accountStorage.std.ts';
-import type { MainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
-import { remove as removeUserConfig } from './user_config.main.ts';
-import { remove as removeEphemeralConfig } from './ephemeral_config.main.ts';
+import type { AccountStorageIpc } from './accountStorageIpc.std.ts';
 
 let initialized = false;
 
@@ -37,10 +34,7 @@ function wrapResult<Params extends Array<unknown>, T>(
   };
 }
 
-export function initialize(
-  storage: AccountStorage,
-  withMainWindowIpcSender: MainWindowIpcHandler
-): void {
+export function initialize(storageIpc: AccountStorageIpc): void {
   if (initialized) {
     throw new Error('sqlChannels: already initialized!');
   }
@@ -49,7 +43,7 @@ export function initialize(
   ipcMain.handle(
     SQL_READ_KEY,
     wrapResult(
-      withMainWindowIpcSender((callName, serialized) =>
+      storageIpc.handle((storage, callName, serialized) =>
         storage.run(({ sql }) => sql.sqlRead(callName, ...serialized))
       )
     )
@@ -58,7 +52,7 @@ export function initialize(
   ipcMain.handle(
     SQL_WRITE_KEY,
     wrapResult(
-      withMainWindowIpcSender((callName, serialized) =>
+      storageIpc.handle((storage, callName, serialized) =>
         storage.run(({ sql }) => sql.sqlWrite(callName, ...serialized))
       )
     )
@@ -66,29 +60,26 @@ export function initialize(
 
   ipcMain.handle(
     SQL_REMOVE_DB_KEY,
-    withMainWindowIpcSender(() => storage.removeDatabase())
+    storageIpc.handle(storage => storage.removeDatabase())
   );
 
   ipcMain.handle(
     ERASE_SQL_KEY,
-    withMainWindowIpcSender(() =>
-      storage.erase(() => {
-        removeUserConfig();
-        removeEphemeralConfig();
-      })
+    storageIpc.handle(storage =>
+      storage.erase(({ eraseConfig }) => eraseConfig())
     )
   );
 
   ipcMain.handle(
     PAUSE_WRITE_ACCESS,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(storage =>
       storage.run(({ sql }) => sql.pauseWriteAccess())
     )
   );
 
   ipcMain.handle(
     RESUME_WRITE_ACCESS,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(storage =>
       storage.run(({ sql }) => sql.resumeWriteAccess())
     )
   );
