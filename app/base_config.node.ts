@@ -1,7 +1,14 @@
 // Copyright 2018 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { readFileSync, unlinkSync } from 'node:fs';
+import {
+  closeSync,
+  fsyncSync,
+  openSync,
+  readFileSync,
+  unlinkSync,
+} from 'node:fs';
+import { dirname } from 'node:path';
 import { sync as writeFileSync } from 'write-file-atomic';
 
 import lodash from 'lodash';
@@ -19,8 +26,16 @@ const ENCODING = 'utf8';
 
 type InternalConfigType = Record<string, unknown>;
 
+export class ConfigDurabilityError extends Error {
+  constructor(cause: unknown) {
+    super('Config was replaced but its directory sync failed', { cause });
+    this.name = 'ConfigDurabilityError';
+  }
+}
+
 export type ConfigType = {
   set: (keyPath: string, value: unknown) => void;
+  setMany: (values: Readonly<Record<string, unknown>>) => void;
   get: (keyPath: string) => unknown;
   remove: () => void;
 
@@ -72,8 +87,14 @@ export function start({
     return get(cachedValue, keyPath);
   }
 
-  function ourSet(keyPath: string, value: unknown): void {
-    const newCachedValue = set(keyPath, value, cachedValue);
+  function writeValues(
+    values: Readonly<Record<string, unknown>>,
+    syncDirectory: boolean
+  ): void {
+    let newCachedValue = cachedValue;
+    for (const [keyPath, value] of Object.entries(values)) {
+      newCachedValue = set(keyPath, value, newCachedValue);
+    }
 
     log.info(`config/set: Saving ${name} config to disk`);
 
@@ -83,8 +104,22 @@ export function start({
     const outgoingJson = JSON.stringify(newCachedValue, null, '  ');
     try {
       writeFileSync(targetPath, outgoingJson, ENCODING);
-      log.info(`config/set: Saved ${name} config to disk`);
       cachedValue = newCachedValue;
+      if (syncDirectory && process.platform === 'linux') {
+        // write-file-atomic flushes the file before rename. Flush the rename
+        // too before SQLCipher can commit under a new key.
+        try {
+          const fd = openSync(dirname(targetPath), 'r');
+          try {
+            fsyncSync(fd);
+          } finally {
+            closeSync(fd);
+          }
+        } catch (error) {
+          throw new ConfigDurabilityError(error);
+        }
+      }
+      log.info(`config/set: Saved ${name} config to disk`);
     } catch (err: unknown) {
       if (throwOnFilesystemErrors) {
         throw err;
@@ -94,6 +129,10 @@ export function start({
         );
       }
     }
+  }
+
+  function ourSet(keyPath: string, value: unknown): void {
+    writeValues({ [keyPath]: value }, false);
   }
 
   function remove(): void {
@@ -119,6 +158,7 @@ export function start({
 
   return {
     set: ourSet,
+    setMany: values => writeValues(values, true),
     get: ourGet,
     remove,
     _getCachedValue: () => cachedValue,

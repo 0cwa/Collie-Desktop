@@ -609,6 +609,7 @@
       "permissions_popup.html",
       "debug_log.html",
       "loading.html",
+      "passphrase_lock.html",
       "call_diagnostic.html",
       {
         "from": "build/compact-locales",

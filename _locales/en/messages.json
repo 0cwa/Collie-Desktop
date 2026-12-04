@@ -9840,6 +9840,166 @@
     "messageformat": "Disable",
     "description": "Text of the button confirm disabling screen security modal in Settings > Privacy > Application"
   },
+  "icu:Preferences__passphrase-lock__label": {
+    "messageformat": "Database passphrase",
+    "description": "Label of local database passphrase lock in Settings > Privacy"
+  },
+  "icu:Preferences__passphrase-lock__description-off": {
+    "messageformat": "Require a passphrase before this desktop can open its local message database.",
+    "description": "Description of disabled local database passphrase lock in Settings > Privacy"
+  },
+  "icu:Preferences__passphrase-lock__description-on": {
+    "messageformat": "A passphrase is required to open this desktop's local message database at startup.",
+    "description": "Description of enabled local database passphrase lock in Settings > Privacy"
+  },
+  "icu:Preferences__passphrase-lock__loading": {
+    "messageformat": "Checking passphrase lock availability…",
+    "description": "Loading text for the local database passphrase lock row"
+  },
+  "icu:Preferences__passphrase-lock__unavailable": {
+    "messageformat": "Available only on Linux when KWallet 6 is available.",
+    "description": "Explanation when local database passphrase lock is not supported on this platform or key storage backend"
+  },
+  "icu:Preferences__passphrase-lock__enable-button": {
+    "messageformat": "Turn on",
+    "description": "Button to enable local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__change-button": {
+    "messageformat": "Change passphrase",
+    "description": "Button to change the local database passphrase"
+  },
+  "icu:Preferences__passphrase-lock__disable-button": {
+    "messageformat": "Turn off",
+    "description": "Button to disable local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__enable-title": {
+    "messageformat": "Turn on database passphrase",
+    "description": "Title of dialog for enabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__change-title": {
+    "messageformat": "Change database passphrase",
+    "description": "Title of dialog for changing local database passphrase"
+  },
+  "icu:Preferences__passphrase-lock__disable-title": {
+    "messageformat": "Turn off database passphrase",
+    "description": "Title of dialog for disabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__enable-disclaimer": {
+    "messageformat": "To finish turning on the lock, restart Collie and enter the new passphrase. Keep a safe copy of it. If you forget it, you cannot reset it or open this desktop’s message database. Linked devices keep working as usual.",
+    "description": "Important data access warning shown before enabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__understand": {
+    "messageformat": "I understand this passphrase cannot be reset and may be the only way to access this local message history.",
+    "description": "Required confirmation before enabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__change-description": {
+    "messageformat": "Choose a new passphrase, then restart Collie and enter it to finish changing the database key.",
+    "description": "Description of the change local database passphrase dialog"
+  },
+  "icu:Preferences__passphrase-lock__disable-description": {
+    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key in KWallet 6.",
+    "description": "Description of the disable local database passphrase dialog"
+  },
+  "icu:Preferences__passphrase-lock__current-label": {
+    "messageformat": "Current passphrase",
+    "description": "Label for current passphrase input in local database lock settings"
+  },
+  "icu:Preferences__passphrase-lock__new-label": {
+    "messageformat": "New passphrase",
+    "description": "Label for new passphrase input in local database lock settings"
+  },
+  "icu:Preferences__passphrase-lock__confirm-label": {
+    "messageformat": "Confirm new passphrase",
+    "description": "Label for confirming new passphrase input in local database lock settings"
+  },
+  "icu:Preferences__passphrase-lock__save-button": {
+    "messageformat": "Save",
+    "description": "Button to save the new local database passphrase"
+  },
+  "icu:Preferences__passphrase-lock__mismatch": {
+    "messageformat": "The passphrases do not match.",
+    "description": "Error shown when new local database passphrase inputs differ"
+  },
+  "icu:Preferences__passphrase-lock__too-short": {
+    "messageformat": "Choose a passphrase with at least 12 characters. Several unrelated words work well.",
+    "description": "Error shown when local database passphrase is shorter than the minimum"
+  },
+  "icu:Preferences__passphrase-lock__wrong-passphrase": {
+    "messageformat": "The current passphrase is incorrect.",
+    "description": "Error shown when the current local database passphrase is incorrect"
+  },
+  "icu:Preferences__passphrase-lock__unsupported": {
+    "messageformat": "Passphrase lock is not available with the current platform or key storage backend.",
+    "description": "Error shown when local database passphrase lock is unavailable"
+  },
+  "icu:Preferences__passphrase-lock__recovery-pending": {
+    "messageformat": "Restart Collie and unlock the database before making another change.",
+    "description": "Error shown when a local database key recovery must finish before changing lock settings"
+  },
+  "icu:Preferences__passphrase-lock__durability-uncertain": {
+    "messageformat": "Collie could not confirm the changes were saved. Keep any passphrases you entered, then restart Collie to check the lock.",
+    "description": "Error shown after replacing passphrase settings when the disk sync could not be confirmed"
+  },
+  "icu:Preferences__passphrase-lock__failed": {
+    "messageformat": "Collie could not finish updating the passphrase lock. Restart Collie to check the current status.",
+    "description": "Generic error shown when local database passphrase lock operation fails"
+  },
+  "icu:Preferences__passphrase-lock__unlock-title": {
+    "messageformat": "Unlock Collie",
+    "description": "Title of startup local database passphrase unlock window"
+  },
+  "icu:Preferences__passphrase-lock__unlock-prompt": {
+    "messageformat": "Enter your passphrase to open this local database.",
+    "description": "Prompt in startup local database passphrase unlock window"
+  },
+  "icu:Preferences__passphrase-lock__passphrase-placeholder": {
+    "messageformat": "Passphrase",
+    "description": "Placeholder for startup local database passphrase input"
+  },
+  "icu:Preferences__passphrase-lock__unlock-button": {
+    "messageformat": "Unlock",
+    "description": "Button in startup local database passphrase unlock window"
+  },
+  "icu:Preferences__passphrase-lock__checking": {
+    "messageformat": "Checking…",
+    "description": "Busy label while startup local database passphrase is checked"
+  },
+  "icu:Preferences__passphrase-lock__wrong": {
+    "messageformat": "That passphrase did not unlock the database. Try again.",
+    "description": "Error shown when startup local database passphrase is incorrect"
+  },
+  "icu:Preferences__passphrase-lock__recovery-error": {
+    "messageformat": "Collie could not verify the database recovery data. Quit Collie and keep your local files for recovery.",
+    "description": "Error shown when startup database rekey recovery data is invalid"
+  },
+  "icu:Preferences__passphrase-lock__database-error": {
+    "messageformat": "Collie could not safely open the database. Quit Collie and keep your local files for recovery.",
+    "description": "Error shown when opening the locked local database fails"
+  },
+  "icu:Preferences__passphrase-lock__unreadable-title": {
+    "messageformat": "Database lock settings cannot be read",
+    "description": "Title shown when local database passphrase lock configuration is invalid"
+  },
+  "icu:Preferences__passphrase-lock__unreadable-body": {
+    "messageformat": "Collie could not safely open the database. Keep your local files for recovery.",
+    "description": "Body shown when local database passphrase lock configuration is invalid"
+  },
+  "icu:Preferences__passphrase-lock__restart-needed": {
+    "messageformat": "Restart Collie and enter your new passphrase to finish encrypting the database with a new key.",
+    "description": "Settings row text after staging a local database passphrase change"
+  },
+  "icu:Preferences__passphrase-lock__restart-button": {
+    "messageformat": "Restart Collie",
+    "description": "Button to restart after staging a local database passphrase change"
+  },
+  "icu:Preferences__passphrase-lock__wallet-needed": {
+    "messageformat": "The passphrase is required at startup. To turn it off, make KWallet 6 available.",
+    "description": "Settings row text when the passphrase is enabled but KWallet 6 cannot be used to disable it"
+  },
+  "icu:Preferences__passphrase-lock__busy": {
+    "messageformat": "A passphrase update is in progress. Try again when it finishes.",
+    "description": "Error shown when another local database passphrase operation is in progress"
+  },
   "icu:DialogUpdate--version-available": {
     "messageformat": "Update to version {version} available",
     "description": "Tooltip for new update available"
