@@ -450,6 +450,7 @@ type PropsFunctionType = {
 
 const appearancePaletteLabels = {
   collie: 'icu:appearancePaletteCollie',
+  system: 'icu:appearancePaletteSystemAccent',
   blue: 'icu:appearancePaletteBlue',
   teal: 'icu:appearancePaletteTeal',
   plum: 'icu:appearancePalettePlum',
@@ -1339,6 +1340,11 @@ export function Preferences({
           <AxoSelectItem.Root
             symbol="palette"
             label={i18n('icu:Preferences--appearancePalette')}
+            description={
+              appearancePalette === 'system'
+                ? i18n('icu:appearancePaletteSystemAccentDescription')
+                : undefined
+            }
             disabled={appearancePalette === undefined}
             value={
               customAppearanceColor ? 'custom' : (appearancePalette ?? 'collie')

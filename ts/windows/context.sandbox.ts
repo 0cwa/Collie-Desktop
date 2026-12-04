@@ -49,6 +49,10 @@ export type MinimalSignalContextType = {
   getVersion: () => string;
   isTestOrMockEnvironment: () => boolean;
   nativeThemeListener: NativeThemeType;
+  systemAccent: Readonly<{
+    getValue: () => string | undefined;
+    subscribe: (listener: () => void) => () => void;
+  }>;
   restartApp: () => void;
   Settings: {
     themeSetting: SettingType<SettingsValuesType['themeSetting']>;
