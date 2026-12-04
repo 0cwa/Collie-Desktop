@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
-import type { ServerWritableInterface } from '../Interface.std.ts';
+import type {
+  ServerReadableInterface,
+  ServerWritableInterface,
+} from '../Interface.std.ts';
 
 // Check audience, expiry and ambiguity in the same statement as insertion.
 // A timestamp may belong to multiple distribution lists.
@@ -29,3 +32,17 @@ export const saveCollieStoryInteraction: ServerWritableInterface['saveCollieStor
     `
     ).run({ ...input, now: Date.now() });
   };
+
+export const getCollieStoryInteractionBodies: ServerReadableInterface['getCollieStoryInteractionBodies'] =
+  (db, storyId) =>
+    db
+      .prepare(
+        `
+    SELECT interaction.body FROM collieStoryInteractions AS interaction
+    JOIN messages AS story ON story.id = interaction.storyId
+    WHERE interaction.storyId = $storyId AND story.expiresAt > $now
+    ORDER BY interaction.interactionTimestamp, interaction.senderAci
+  `
+      )
+      .all<{ body: string }>({ storyId, now: Date.now() })
+      .map(row => row.body);

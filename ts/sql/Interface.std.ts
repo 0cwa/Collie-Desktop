@@ -1194,6 +1194,7 @@ type ReadableInterface = {
     conversationId: string
   ) => ReadonlyArray<PinnedMessagePreloadData>;
   getNextExpiringPinnedMessageAcrossConversations: () => PinnedMessage | null;
+  getCollieStoryInteractionBodies: (storyId: string) => Array<string>;
   getStarredMessages: (
     conversationId?: string
   ) => ReadonlyArray<StarredMessagePreloadData>;
