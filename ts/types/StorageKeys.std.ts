@@ -29,6 +29,7 @@ import type { PartialRegistrationType } from './StandaloneRegistration.std.ts';
 import type { RegistrationQueueJobState } from '../jobs/registrationJobQueue.preload.ts';
 import type { AudioDevicePref } from './Calling.std.ts';
 import type { MessageTextFilters } from '../util/messageTextFilters.std.ts';
+import type { SmartChatFolders } from './SmartChatFolders.std.ts';
 import type {
   ConversationCallPermissions,
   DeviceCallingPermission,
@@ -108,6 +109,7 @@ export type StorageAccessType = {
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
   messageTextFilters: MessageTextFilters;
+  collieChatFolderRules: SmartChatFolders;
   attachmentMigration_isComplete: boolean;
   attachmentMigration_lastProcessedIndex: number;
   blocked: ReadonlyArray<BlockedNumber>;
@@ -543,6 +545,7 @@ const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'discardUnknownDirectMessagesAfter',
   'readReceiptGlobalSendGeneration',
   'messageTextFilters',
+  'collieChatFolderRules',
   'unreadRemindersEnabledAt',
   'lastCallQualitySurveyTime',
   'lastCallQualityFailureSurveyTime',

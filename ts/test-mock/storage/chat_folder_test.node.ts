@@ -228,10 +228,13 @@ describe('storage service/chat folders', function (this: Mocha.Suite) {
     const allChatsListItem = getAllChatsListItem(window);
     const groupPresetBtn = getGroupsPresetAddButton(window);
 
-    const groupsFolderBtn = window
+    const folderTitles = window
       .getByTestId('ChatFoldersList')
-      .locator('.Preferences__ChatFolders__ChatSelection__Item')
-      .getByText('Groups');
+      .locator('.Preferences__ChatFolders__ChatSelection__ItemTitle');
+    const groupsFolderBtn = folderTitles.filter({ hasText: /^Groups$/ });
+    const renamedGroupsFolderBtn = folderTitles.filter({
+      hasText: /^My Groups$/,
+    });
 
     const editChatFolderNameInput = window
       .getByTestId('EditChatFolderName')
@@ -292,7 +295,7 @@ describe('storage service/chat folders', function (this: Mocha.Suite) {
 
     debug('deleting group');
     {
-      await groupsFolderBtn.click();
+      await renamedGroupsFolderBtn.click();
       await deleteChatFolderBtn.click();
       await confirmDeleteBtn.click();
 
@@ -305,7 +308,7 @@ describe('storage service/chat folders', function (this: Mocha.Suite) {
           ),
       });
 
-      await expect(groupsFolderBtn).not.toBeAttached();
+      await expect(renamedGroupsFolderBtn).not.toBeAttached();
       await expect(groupPresetBtn).toBeVisible();
     }
   });

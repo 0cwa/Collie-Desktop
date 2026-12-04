@@ -6,7 +6,12 @@ import { useSelector } from 'react-redux';
 import type { PreferencesChatFoldersPageProps } from '../../components/preferences/chatFolders/PreferencesChatFoldersPage.dom.tsx';
 import { PreferencesChatFoldersPage } from '../../components/preferences/chatFolders/PreferencesChatFoldersPage.dom.tsx';
 import { getIntl } from '../selectors/user.std.ts';
-import { getCurrentChatFolders } from '../selectors/chatFolders.std.ts';
+import {
+  getCatchAllTabConfig,
+  getChatFolderView,
+  getCurrentChatFolders,
+  getSmartChatFolders,
+} from '../selectors/chatFolders.std.ts';
 import type { ChatFolderId } from '../../types/ChatFolder.std.ts';
 import { useChatFolderActions } from '../ducks/chatFolders.preload.ts';
 import type { Location } from '../../types/Nav.std.ts';
@@ -23,6 +28,9 @@ export function SmartPreferencesChatFoldersPage(
 ): JSX.Element {
   const i18n = useSelector(getIntl);
   const currentChatFolders = useSelector(getCurrentChatFolders);
+  const preferences = useSelector(getSmartChatFolders);
+  const catchAll = useSelector(getCatchAllTabConfig);
+  const { uncategorizedCount } = useSelector(getChatFolderView);
   const { createChatFolder, deleteChatFolder, updateChatFoldersPositions } =
     useChatFolderActions();
   const { changeLocation } = useNavActions();
@@ -34,6 +42,9 @@ export function SmartPreferencesChatFoldersPage(
       onOpenEditChatFoldersPage={props.onOpenEditChatFoldersPage}
       changeLocation={changeLocation}
       currentChatFolders={currentChatFolders}
+      preferences={preferences}
+      catchAll={catchAll}
+      uncategorizedCount={uncategorizedCount}
       onCreateChatFolder={createChatFolder}
       onDeleteChatFolder={deleteChatFolder}
       onUpdateChatFoldersPositions={updateChatFoldersPositions}
