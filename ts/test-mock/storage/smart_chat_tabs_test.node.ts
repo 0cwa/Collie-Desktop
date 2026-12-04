@@ -449,6 +449,8 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
         .getByRole('button', { name: 'Archive', exact: true })
         .press('Enter');
       await expect(tab('Loose ends')).toHaveCount(0);
+      await expect(row('Book club')).toHaveCount(0);
+      await tab('Small').click();
       await expect(row('Book club')).toBeVisible();
       await openSettings(page);
       await expect(allRow).toContainText('Hidden (0)');
