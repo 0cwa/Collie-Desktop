@@ -22,6 +22,16 @@ import {
 import { waitForSettingsChange } from '../context/waitForSettingsChange.sandbox.ts';
 import { isTestOrMockEnvironment } from '../environment.std.ts';
 
+let systemAccent = config.systemAccent;
+const systemAccentListeners = new Set<() => void>();
+
+ipcRenderer.on('system-accent-changed', (_event, accent: unknown) => {
+  systemAccent = typeof accent === 'string' ? accent : undefined;
+  for (const listener of systemAccentListeners) {
+    listener();
+  }
+});
+
 export const MinimalSignalContext: MinimalSignalContextType = {
   activeWindowService,
   config,
@@ -56,6 +66,15 @@ export const MinimalSignalContext: MinimalSignalContextType = {
   getLocaleOverride: () => config.localeOverride,
   isTestOrMockEnvironment,
   nativeThemeListener: createNativeThemeListener(ipcRenderer, window),
+  systemAccent: {
+    getValue: () => systemAccent,
+    subscribe(listener) {
+      systemAccentListeners.add(listener);
+      return () => {
+        systemAccentListeners.delete(listener);
+      };
+    },
+  },
   restartApp: () => ipcRenderer.send('restart'),
   OS: {
     // oxlint-disable-next-line signal-desktop/enforce-static-class-names

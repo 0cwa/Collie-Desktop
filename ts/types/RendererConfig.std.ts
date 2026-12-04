@@ -65,7 +65,7 @@ export const rendererConfigSchema = z.object({
   sfuUrl: configRequiredStringSchema,
   storageUrl: configRequiredStringSchema,
   stripePublishableKey: configRequiredStringSchema,
-  systemChatAccent: configOptionalStringSchema,
+  systemAccent: configOptionalStringSchema,
   tempPath: configRequiredStringSchema,
   theme: themeSettingSchema,
   updatesUrl: configRequiredStringSchema,

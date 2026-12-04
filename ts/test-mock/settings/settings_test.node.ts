@@ -353,6 +353,35 @@ describe('settings', function (this: Mocha.Suite) {
     );
   });
 
+  it('persists and resets the System accent appearance choice', async () => {
+    const openAppearance = async (target: App) => {
+      const window = await target.getWindow();
+      await window.locator('.NavTabs__ItemIcon--Settings').click();
+      await window.getByRole('button', { name: 'Appearance' }).click();
+      return window.getByRole('combobox', { name: 'Color palette' });
+    };
+
+    let palette = await openAppearance(app);
+    await selectAxoOption(await app.getWindow(), palette, {
+      name: 'System accent',
+      exact: true,
+    });
+    await expect(palette).toContainText('System accent');
+
+    await app.close();
+    app = await bootstrap.startApp();
+    palette = await openAppearance(app);
+    await expect(palette).toContainText('System accent');
+    await selectAxoOption(await app.getWindow(), palette, {
+      name: 'Collie',
+      exact: true,
+    });
+    await expect(palette).toContainText('Collie');
+    await expect((await app.getWindow()).locator('html')).not.toHaveAttribute(
+      'data-appearance-palette'
+    );
+  });
+
   it('keeps the appearance palette across theme changes and restart', async () => {
     const openAppearance = async (target: App) => {
       const window = await target.getWindow();
