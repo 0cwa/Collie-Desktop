@@ -240,8 +240,11 @@ import {
 } from '../../types/MessageRequestResponseEvent.std.ts';
 import { JobCancelReason } from '../../jobs/types.std.ts';
 import type { ChatFolderId } from '../../types/ChatFolder.std.ts';
-import { isConversationInChatFolder } from '../../types/ChatFolder.std.ts';
-import { getCurrentChatFolders } from '../selectors/chatFolders.std.ts';
+
+import {
+  getChatFolderMatcher,
+  getCurrentChatFolders,
+} from '../selectors/chatFolders.std.ts';
 import { isConversationUnread } from '../../util/isConversationUnread.std.ts';
 import { getGroupReceiptApprovalTime } from '../../util/groupAdmission.preload.ts';
 import { getGroupSendApproval } from '../../util/groupSendAdmission.preload.ts';
@@ -1575,10 +1578,10 @@ function _getAllConversationsInChatFolder(
     chatFolderId,
     '_getAllConversationsInChatFolder'
   );
-  const allConversations = getAllConversations(state);
-  return allConversations.filter(conversation => {
-    return isConversationInChatFolder(chatFolder, conversation);
-  });
+  const match = getChatFolderMatcher(state);
+  return getAllConversations(state).filter(conversation =>
+    match(chatFolder, conversation)
+  );
 }
 
 function markChatFolderRead(

@@ -1,5 +1,10 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
+import {
+  getGroupSizeRule,
+  type SmartChatFolders,
+} from '../../types/SmartChatFolders.std.ts';
+import type { GroupSizeRule } from '../../types/ChatFolder.std.ts';
 import type { FC, ReactNode, JSX } from 'react';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { MuteExpiration } from '@signalapp/types';
@@ -39,6 +44,7 @@ export type LeftPaneConversationListItemContextMenuProps = Readonly<{
   conversation: ConversationType;
   selectedChatFolder: ChatFolder | null;
   currentChatFolders: CurrentChatFolders;
+  preferences?: SmartChatFolders;
   isActivelySearching: boolean;
   onMarkUnread: (conversationId: string) => void;
   onMarkRead: (conversationId: string) => void;
@@ -215,6 +221,7 @@ export const LeftPaneConversationListItemContextMenu: FC<LeftPaneConversationLis
                   <AxoContextMenu.SubContent>
                     <ContextMenuChatFolderToggleChatsSubMenu
                       currentChatFolders={props.currentChatFolders}
+                      preferences={props.preferences}
                       conversation={conversation}
                       onChatFolderToggleChat={props.onChatFolderToggleChat}
                     />
@@ -326,6 +333,7 @@ function ContextMenuCopyTextItem(props: {
 
 function ContextMenuChatFolderToggleChatsSubMenu(props: {
   currentChatFolders: CurrentChatFolders;
+  preferences?: SmartChatFolders;
   conversation: ConversationType;
   onChatFolderToggleChat: ChatFolderToggleChat;
 }) {
@@ -346,6 +354,7 @@ function ContextMenuChatFolderToggleChatsSubMenu(props: {
           <ContextMenuChatFolderToggleChatItem
             key={chatFolder.id}
             chatFolder={chatFolder}
+            groupSizeRule={getGroupSizeRule(props.preferences, chatFolder.id)}
             conversation={props.conversation}
             onChatFolderToggleChat={props.onChatFolderToggleChat}
           />
@@ -357,6 +366,7 @@ function ContextMenuChatFolderToggleChatsSubMenu(props: {
 
 function ContextMenuChatFolderToggleChatItem(props: {
   chatFolder: ChatFolder;
+  groupSizeRule: GroupSizeRule | null;
   conversation: ConversationType;
   onChatFolderToggleChat: ChatFolderToggleChat;
 }) {
@@ -368,8 +378,9 @@ function ContextMenuChatFolderToggleChatItem(props: {
     return isConversationInChatFolder(chatFolder, conversation, {
       ignoreShowOnlyUnread: true,
       ignoreShowMutedChats: true,
+      groupSizeRule: props.groupSizeRule,
     });
-  }, [chatFolder, conversation]);
+  }, [chatFolder, conversation, props.groupSizeRule]);
 
   const isExcludedByMute = useMemo(() => {
     return !chatFolder.showMutedChats && isConversationMuted(conversation);

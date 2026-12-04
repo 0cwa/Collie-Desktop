@@ -121,6 +121,7 @@ export type BootstrapOptions = Readonly<{
 
   useLegacyStorageEncryption?: boolean;
   appEntryPoint?: string;
+  appArgs?: ReadonlyArray<string>;
 
   // Optional. specify a server to use instead of creating and initializing one.
   server?: Server;
@@ -700,7 +701,10 @@ export class Bootstrap {
 
       const startedApp = new App({
         main: ELECTRON_BINARY_PATH,
-        args: [this.#options.appEntryPoint ?? CI_SCRIPT],
+        args: [
+          this.#options.appEntryPoint ?? CI_SCRIPT,
+          ...(this.#options.appArgs ?? []),
+        ],
         config,
       });
 

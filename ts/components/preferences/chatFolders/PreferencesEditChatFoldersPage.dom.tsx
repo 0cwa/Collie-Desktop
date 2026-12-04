@@ -22,6 +22,7 @@ import {
 import type {
   ChatFolderId,
   ChatFolderParams,
+  GroupSizeRule,
 } from '../../../types/ChatFolder.std.ts';
 import type { GetConversationByIdType } from '../../../state/selectors/conversations.dom.ts';
 import { strictAssert } from '../../../util/assert.std.ts';
@@ -47,12 +48,20 @@ import {
 import { AxoButton } from '../../../axo/AxoButton.dom.tsx';
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
 import { AxoConfirmDialog } from '../../../axo/dialogs/AxoConfirmDialog.dom.tsx';
+import { countChatFolderMatches } from '../../../types/SmartChatFolders.std.ts';
+import {
+  ChatFolderRuleControls,
+  getGroupRule,
+  getGroupRuleDraft,
+} from './ChatFolderRuleControls.dom.tsx';
 
 export type PreferencesEditChatFolderPageProps = Readonly<{
   i18n: LocalizerType;
   previousLocation: Location | null;
   existingChatFolderId: ChatFolderId | null;
   initChatFolderParams: ChatFolderParams;
+  initGroupSizeRule: GroupSizeRule | null;
+  inboxConversations: ReadonlyArray<ConversationType>;
   changeLocation: (location: Location) => void;
   conversations: ReadonlyArray<ConversationType>;
   preferredBadgeSelector: PreferredBadgeSelectorType;
@@ -62,11 +71,13 @@ export type PreferencesEditChatFolderPageProps = Readonly<{
   onDeleteChatFolder: (chatFolderId: ChatFolderId) => void;
   onCreateChatFolder: (
     chatFolderParams: ChatFolderParams,
-    showToastOnSuccess: boolean
+    showToastOnSuccess: boolean,
+    groupSizeRule: GroupSizeRule | null
   ) => void;
   onUpdateChatFolder: (
     chatFolderId: ChatFolderId,
-    chatFolderParams: ChatFolderParams
+    chatFolderParams: ChatFolderParams,
+    groupSizeRule: GroupSizeRule | null
   ) => void;
 }>;
 
@@ -90,20 +101,54 @@ export function PreferencesEditChatFolderPage(
   const [chatFolderParams, setChatFolderParams] =
     useState(initChatFolderParams);
 
+  const [groupRuleDraft, setGroupRuleDraft] = useState(() =>
+    getGroupRuleDraft(
+      initChatFolderParams.includeAllGroupChats,
+      props.initGroupSizeRule
+    )
+  );
+  const groupSizeRule = getGroupRule(groupRuleDraft);
+
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const [showInclusionsDialog, setShowInclusionsDialog] = useState(false);
   const [showExclusionsDialog, setShowExclusionsDialog] = useState(false);
 
   const normalizedChatFolderParams = useMemo(() => {
-    return parseStrict(ChatFolderParamsSchema, chatFolderParams);
-  }, [chatFolderParams]);
+    return parseStrict(ChatFolderParamsSchema, {
+      ...chatFolderParams,
+      includeAllGroupChats: groupRuleDraft.mode !== 'none',
+    });
+  }, [chatFolderParams, groupRuleDraft.mode]);
+  const counts = useMemo(
+    () =>
+      groupSizeRule === undefined
+        ? null
+        : countChatFolderMatches(
+            normalizedChatFolderParams,
+            groupSizeRule,
+            props.inboxConversations
+          ),
+    [normalizedChatFolderParams, groupSizeRule, props.inboxConversations]
+  );
+  const hasAutomaticRules =
+    normalizedChatFolderParams.includeAllIndividualChats ||
+    normalizedChatFolderParams.includeAllGroupChats;
 
   const isChanged = useMemo(() => {
-    return !isSameChatFolderParams(
-      initChatFolderParams,
-      normalizedChatFolderParams
+    return (
+      groupSizeRule === undefined ||
+      (groupSizeRule?.minMembers ?? null) !==
+        (props.initGroupSizeRule?.minMembers ?? null) ||
+      (groupSizeRule?.maxMembers ?? null) !==
+        (props.initGroupSizeRule?.maxMembers ?? null) ||
+      !isSameChatFolderParams(initChatFolderParams, normalizedChatFolderParams)
     );
-  }, [initChatFolderParams, normalizedChatFolderParams]);
+  }, [
+    groupSizeRule,
+    props.initGroupSizeRule,
+    initChatFolderParams,
+    normalizedChatFolderParams,
+  ]);
 
   const didSaveOrDiscardChangesRef = useRef(false);
 
@@ -112,8 +157,11 @@ export function PreferencesEditChatFolderPage(
   });
 
   const isValid = useMemo(() => {
-    return validateChatFolderParams(normalizedChatFolderParams);
-  }, [normalizedChatFolderParams]);
+    return (
+      groupSizeRule !== undefined &&
+      validateChatFolderParams(normalizedChatFolderParams)
+    );
+  }, [normalizedChatFolderParams, groupSizeRule]);
 
   const handleNameChange = useCallback((newName: string) => {
     setChatFolderParams(prevParams => {
@@ -139,6 +187,13 @@ export function PreferencesEditChatFolderPage(
 
       return { ...prevParams, name: newName };
     });
+  }, []);
+
+  const handleDirectChange = useCallback((value: boolean) => {
+    setChatFolderParams(previous => ({
+      ...previous,
+      includeAllIndividualChats: value,
+    }));
   }, []);
 
   const handleShowOnlyUnreadChange = useCallback((newValue: boolean) => {
@@ -172,12 +227,19 @@ export function PreferencesEditChatFolderPage(
 
   const handleSaveChanges = useCallback(() => {
     strictAssert(isChanged, 'tried saving when unchanged');
-    strictAssert(isValid, 'tried saving when invalid');
+    strictAssert(
+      isValid && groupSizeRule !== undefined,
+      'tried saving when invalid'
+    );
 
     if (existingChatFolderId != null) {
-      onUpdateChatFolder(existingChatFolderId, normalizedChatFolderParams);
+      onUpdateChatFolder(
+        existingChatFolderId,
+        normalizedChatFolderParams,
+        groupSizeRule
+      );
     } else {
-      onCreateChatFolder(normalizedChatFolderParams, false);
+      onCreateChatFolder(normalizedChatFolderParams, false, groupSizeRule);
     }
 
     didSaveOrDiscardChangesRef.current = true;
@@ -185,6 +247,7 @@ export function PreferencesEditChatFolderPage(
     existingChatFolderId,
     isChanged,
     isValid,
+    groupSizeRule,
     normalizedChatFolderParams,
     onCreateChatFolder,
     onUpdateChatFolder,
@@ -226,8 +289,6 @@ export function PreferencesEditChatFolderPage(
       setChatFolderParams(prevParams => {
         return {
           ...prevParams,
-          includeAllIndividualChats: selection.selectAllIndividualChats,
-          includeAllGroupChats: selection.selectAllGroupChats,
           includedConversationIds: selection.selectedRecipientIds,
         };
       });
@@ -241,8 +302,6 @@ export function PreferencesEditChatFolderPage(
       setChatFolderParams(prevParams => {
         return {
           ...prevParams,
-          includeAllIndividualChats: !selection.selectAllIndividualChats,
-          includeAllGroupChats: !selection.selectAllGroupChats,
           excludedConversationIds: selection.selectedRecipientIds,
         };
       });
@@ -294,11 +353,15 @@ export function PreferencesEditChatFolderPage(
               </Input>
             </div>
           </SettingsRow>
-          <SettingsRow
-            title={i18n(
-              'icu:Preferences__EditChatFolderPage__IncludedChatsSection__Title'
-            )}
-          >
+          <ChatFolderRuleControls
+            i18n={i18n}
+            direct={chatFolderParams.includeAllIndividualChats}
+            group={groupRuleDraft}
+            counts={counts}
+            onDirectChange={handleDirectChange}
+            onGroupChange={setGroupRuleDraft}
+          />
+          <SettingsRow title={i18n('icu:SmartChatTabs__Exceptions')}>
             <button
               type="button"
               className={classNames(itemClassName, itemButtonClassName)}
@@ -309,41 +372,15 @@ export function PreferencesEditChatFolderPage(
                 <ItemBody>
                   <ItemTitle>
                     {i18n(
-                      'icu:Preferences__EditChatFolderPage__IncludedChatsSection__AddChatsButton'
+                      hasAutomaticRules
+                        ? 'icu:SmartChatTabs__AlwaysInclude'
+                        : 'icu:Preferences__EditChatFolderPage__IncludedChatsSection__Title'
                     )}
                   </ItemTitle>
                 </ItemBody>
               </ItemContent>
             </button>
             <ul className="Preferences__ChatFolders__ChatSelection__List">
-              {chatFolderParams.includeAllIndividualChats && (
-                <li className={itemClassName}>
-                  <ItemContent>
-                    <ItemAvatar kind="DirectChats" />
-                    <ItemBody>
-                      <ItemTitle>
-                        {i18n(
-                          'icu:Preferences__EditChatFolderPage__IncludedChatsSection__DirectChats'
-                        )}
-                      </ItemTitle>
-                    </ItemBody>
-                  </ItemContent>
-                </li>
-              )}
-              {chatFolderParams.includeAllGroupChats && (
-                <li className={itemClassName}>
-                  <ItemContent>
-                    <ItemAvatar kind="GroupChats" />
-                    <ItemBody>
-                      <ItemTitle>
-                        {i18n(
-                          'icu:Preferences__EditChatFolderPage__IncludedChatsSection__GroupChats'
-                        )}
-                      </ItemTitle>
-                    </ItemBody>
-                  </ItemContent>
-                </li>
-              )}
               {chatFolderParams.includedConversationIds.map(conversationId => {
                 const conversation = conversationSelector(conversationId);
                 return (
@@ -368,17 +405,9 @@ export function PreferencesEditChatFolderPage(
             </ul>
             <div className="Preferences__padding">
               <p className="Preferences__description">
-                {i18n(
-                  'icu:Preferences__EditChatFolderPage__IncludedChatsSection__Help'
-                )}
+                {hasAutomaticRules && i18n('icu:SmartChatTabs__IncludeHelp')}
               </p>
             </div>
-          </SettingsRow>
-          <SettingsRow
-            title={i18n(
-              'icu:Preferences__EditChatFolderPage__ExceptionsSection__Title'
-            )}
-          >
             <button
               type="button"
               className={classNames(itemClassName, itemButtonClassName)}
@@ -388,9 +417,7 @@ export function PreferencesEditChatFolderPage(
                 <ItemAvatar kind="Add" />
                 <ItemBody>
                   <ItemTitle>
-                    {i18n(
-                      'icu:Preferences__EditChatFolderPage__ExceptionsSection__ExcludeChatsButton'
-                    )}
+                    {i18n('icu:SmartChatTabs__AlwaysExclude')}
                   </ItemTitle>
                 </ItemBody>
               </ItemContent>
@@ -420,13 +447,11 @@ export function PreferencesEditChatFolderPage(
             </ul>
             <div className="Preferences__padding">
               <p className="Preferences__description">
-                {i18n(
-                  'icu:Preferences__EditChatFolderPage__ExceptionsSection__Help'
-                )}
+                {i18n('icu:SmartChatTabs__ExcludeHelp')}
               </p>
             </div>
           </SettingsRow>
-          <SettingsRow>
+          <SettingsRow title={i18n('icu:SmartChatTabs__Filters')}>
             <SettingsControl
               left={i18n(
                 'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Label'
@@ -436,6 +461,9 @@ export function PreferencesEditChatFolderPage(
               )}
               right={
                 <AxoSwitch.Root
+                  label={i18n(
+                    'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Label'
+                  )}
                   checked={chatFolderParams.showOnlyUnread}
                   onCheckedChange={handleShowOnlyUnreadChange}
                 />
@@ -447,6 +475,9 @@ export function PreferencesEditChatFolderPage(
               )}
               right={
                 <AxoSwitch.Root
+                  label={i18n(
+                    'icu:Preferences__EditChatFolderPage__IncludeMutedChatsCheckbox__Label'
+                  )}
                   checked={chatFolderParams.showMutedChats}
                   onCheckedChange={handleShowMutedChatsChange}
                 />
@@ -495,12 +526,11 @@ export function PreferencesEditChatFolderPage(
               theme={props.theme}
               conversationSelector={props.conversationSelector}
               initialSelection={{
-                selectAllIndividualChats:
-                  chatFolderParams.includeAllIndividualChats,
-                selectAllGroupChats: chatFolderParams.includeAllGroupChats,
+                selectAllIndividualChats: false,
+                selectAllGroupChats: false,
                 selectedRecipientIds: chatFolderParams.includedConversationIds,
               }}
-              showChatTypes
+              showChatTypes={false}
             />
           )}
           {showExclusionsDialog && (
@@ -515,9 +545,8 @@ export function PreferencesEditChatFolderPage(
               theme={props.theme}
               conversationSelector={props.conversationSelector}
               initialSelection={{
-                selectAllIndividualChats:
-                  !chatFolderParams.includeAllIndividualChats,
-                selectAllGroupChats: !chatFolderParams.includeAllGroupChats,
+                selectAllIndividualChats: false,
+                selectAllGroupChats: false,
                 selectedRecipientIds: chatFolderParams.excludedConversationIds,
               }}
               showChatTypes={false}
@@ -527,6 +556,7 @@ export function PreferencesEditChatFolderPage(
             <SaveChangesFolderDialog
               i18n={i18n}
               onSave={handleBlockerSaveChanges}
+              canSave={isValid}
               onDiscard={handleBlockerDiscardChanges}
               onClose={handleBlockerCancelNavigation}
             />
@@ -564,12 +594,13 @@ export function PreferencesEditChatFolderPage(
   );
 }
 
-function SaveChangesFolderDialog(props: {
+export function SaveChangesFolderDialog(props: {
+  canSave?: boolean;
   i18n: LocalizerType;
   onSave: () => void;
   onDiscard: () => void;
   onClose: () => void;
-}) {
+}): JSX.Element {
   const { i18n } = props;
   return (
     <AxoConfirmDialog.Root
@@ -590,7 +621,11 @@ function SaveChangesFolderDialog(props: {
           'icu:Preferences__EditChatFolderPage__SaveChangesFolderDialog__DiscardButton'
         )}
       </AxoConfirmDialog.Action>
-      <AxoConfirmDialog.Action variant="strong-primary" onClick={props.onSave}>
+      <AxoConfirmDialog.Action
+        variant="strong-primary"
+        onClick={props.onSave}
+        disabled={props.canSave === false}
+      >
         {i18n(
           'icu:Preferences__EditChatFolderPage__SaveChangesFolderDialog__SaveButton'
         )}

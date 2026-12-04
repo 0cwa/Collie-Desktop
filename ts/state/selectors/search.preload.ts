@@ -29,6 +29,7 @@ import {
   getAllConversations,
 } from './conversations.dom.ts';
 import {
+  getChatFolderMatcher,
   getSelectedChatFolder,
   getStableSelectedConversationIdInChatFolder,
 } from './chatFolders.std.ts';
@@ -39,7 +40,7 @@ import { createLogger } from '../../logging/log.std.ts';
 import { getOwn } from '../../util/getOwn.std.ts';
 import type { MessageAttributesType } from '../../model-types.std.ts';
 import { getSelectedConversationId } from './nav.std.ts';
-import { isConversationInChatFolder } from '../../types/ChatFolder.std.ts';
+import type { ChatFolderMatcher } from '../../types/SmartChatFolders.std.ts';
 import type { CurrentChatFolder } from '../../types/CurrentChatFolders.std.ts';
 import { isConversationUnread } from '../../util/countUnreadStats.std.ts';
 import { filterAndSortConversations } from '../../util/filterAndSortConversations.std.ts';
@@ -130,15 +131,13 @@ const getMessageSearchResultLookup = createSelector(
 function isUnreadAndInChatFolder(
   conversation: ConversationType,
   selectedChatFolder: CurrentChatFolder | null,
-  stableSelectedConversationIdInChatFolder: string | null
+  stableSelectedConversationIdInChatFolder: string | null,
+  match: ChatFolderMatcher
 ): boolean {
   if (stableSelectedConversationIdInChatFolder === conversation.id) {
     return true;
   }
-  if (
-    selectedChatFolder != null &&
-    !isConversationInChatFolder(selectedChatFolder, conversation)
-  ) {
+  if (selectedChatFolder != null && !match(selectedChatFolder, conversation)) {
     return false;
   }
   return isConversationUnread(conversation, {
@@ -156,6 +155,7 @@ export const getSearchResults = createSelector(
     getAllConversations,
     getSelectedChatFolder,
     getStableSelectedConversationIdInChatFolder,
+    getChatFolderMatcher,
     getRegionCode,
   ],
   (
@@ -166,6 +166,7 @@ export const getSearchResults = createSelector(
     allConversations: Array<ConversationType>,
     selectedChatFolder: CurrentChatFolder | null,
     stableSelectedConversationIdInChatFolder: string | null,
+    match: ChatFolderMatcher,
     regionCode: string | undefined
   ): Pick<
     LeftPaneSearchPropsType,
@@ -187,7 +188,8 @@ export const getSearchResults = createSelector(
         isUnreadAndInChatFolder(
           conversation,
           selectedChatFolder,
-          stableSelectedConversationIdInChatFolder
+          stableSelectedConversationIdInChatFolder,
+          match
         )
       );
       const sorted = filterAndSortConversations(

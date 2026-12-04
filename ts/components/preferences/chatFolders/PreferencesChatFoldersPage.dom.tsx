@@ -41,6 +41,11 @@ import {
   ItemDragHandle,
   ItemTitle,
 } from './PreferencesChatFolderItems.dom.tsx';
+import {
+  getGroupSizeRule,
+  type CatchAllTabConfig,
+  type SmartChatFolders,
+} from '../../../types/SmartChatFolders.std.ts';
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
 
 function moveChatFolders(
@@ -80,6 +85,9 @@ export type PreferencesChatFoldersPageProps = Readonly<{
   onOpenEditChatFoldersPage: (chatFolderId: ChatFolderId | null) => void;
   changeLocation: (location: Location) => void;
   currentChatFolders: CurrentChatFolders;
+  preferences: SmartChatFolders | undefined;
+  catchAll: CatchAllTabConfig;
+  uncategorizedCount: number;
   onCreateChatFolder: (
     params: ChatFolderParams,
     showToastOnSuccess: boolean
@@ -154,30 +162,36 @@ export function PreferencesChatFoldersPage(
     setChatFoldersReordered(sortedChatFolders);
   }, [sortedChatFolders]);
 
+  function applyOrder(next: ReadonlyArray<CurrentChatFolder>): void {
+    if (hasChatFoldersOrderChanged(chatFoldersReordered, next)) {
+      setChatFoldersReordered(next);
+      onUpdateChatFoldersPositions(next.map(folder => folder.id));
+    }
+  }
+
+  function moveBy(id: ChatFolderId, delta: number): void {
+    const index = chatFoldersReordered.findIndex(folder => folder.id === id);
+    const target = chatFoldersReordered[index + delta];
+    if (index >= 0 && target != null) {
+      applyOrder(
+        moveChatFolders(
+          chatFoldersReordered,
+          target.id,
+          new Set([id]),
+          delta < 0 ? 'before' : 'after'
+        )
+      );
+    }
+  }
+
   const { dragAndDropHooks } = useDragAndDrop({
-    getItems: () => {
-      return sortedChatFolders.map(chatFolder => {
-        return { 'signal-chat-folder-id': chatFolder.id.slice(-3) };
-      });
-    },
+    getItems: keys =>
+      Array.from(keys, key => ({ 'signal-chat-folder-id': String(key) })),
     getAllowedDropOperations() {
       return ['move'];
     },
     acceptedDragTypes: ['signal-chat-folder-id'],
     getDropOperation: () => 'move',
-    onDragEnd: () => {
-      if (
-        !hasChatFoldersOrderChanged(sortedChatFolders, chatFoldersReordered)
-      ) {
-        return;
-      }
-
-      onUpdateChatFoldersPositions(
-        chatFoldersReordered.map(chatFolder => {
-          return chatFolder.id;
-        })
-      );
-    },
     onReorder: event => {
       const target = event.target.key as ChatFolderId;
       const moving = event.keys as Set<ChatFolderId>;
@@ -187,9 +201,9 @@ export function PreferencesChatFoldersPage(
         return;
       }
 
-      setChatFoldersReordered(prevChatFolders => {
-        return moveChatFolders(prevChatFolders, target, moving, position);
-      });
+      applyOrder(
+        moveChatFolders(chatFoldersReordered, target, moving, position)
+      );
     },
     renderDropIndicator: () => {
       return <div className={tw('-my-px h-0.5 rounded-full bg-inverted')} />;
@@ -232,12 +246,15 @@ export function PreferencesChatFoldersPage(
 
     const filtered = initial.filter(config => {
       return !sortedChatFolders.some(chatFolder => {
-        return matchesChatFolderPreset(chatFolder, config.preset);
+        return (
+          getGroupSizeRule(props.preferences, chatFolder.id) == null &&
+          matchesChatFolderPreset(chatFolder, config.preset)
+        );
       });
     });
 
     return filtered;
-  }, [i18n, sortedChatFolders]);
+  }, [i18n, sortedChatFolders, props.preferences]);
 
   return (
     <>
@@ -277,6 +294,9 @@ export function PreferencesChatFoldersPage(
               </button>
               <ListBox
                 selectionMode="single"
+                aria-label={i18n(
+                  'icu:Preferences__ChatFoldersPage__FoldersSection__Title'
+                )}
                 data-testid="ChatFoldersList"
                 items={chatFoldersReordered}
                 dragAndDropHooks={dragAndDropHooks}
@@ -286,6 +306,14 @@ export function PreferencesChatFoldersPage(
                     <ChatFolderListItem
                       i18n={i18n}
                       chatFolder={chatFolder}
+                      preferences={props.preferences}
+                      catchAll={props.catchAll}
+                      uncategorizedCount={props.uncategorizedCount}
+                      onMove={delta => moveBy(chatFolder.id, delta)}
+                      canMoveUp={chatFoldersReordered[0]?.id !== chatFolder.id}
+                      canMoveDown={
+                        chatFoldersReordered.at(-1)?.id !== chatFolder.id
+                      }
                       onChatFolderEdit={handleChatFolderEdit}
                       onChatFolderDelete={handleChatFolderDeleteInit}
                     />
@@ -404,6 +432,12 @@ function ChatFolderPresetItem(props: ChatFolderPresetItemProps) {
 function ChatFolderListItem(props: {
   i18n: LocalizerType;
   chatFolder: ChatFolder;
+  preferences: SmartChatFolders | undefined;
+  catchAll: CatchAllTabConfig;
+  uncategorizedCount: number;
+  onMove: (delta: number) => void;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onChatFolderEdit: (chatFolder: ChatFolder) => void;
   onChatFolderDelete: (chatFolder: ChatFolder) => void;
 }): JSX.Element {
@@ -413,55 +447,109 @@ function ChatFolderListItem(props: {
     onChatFolderEdit(chatFolder);
   }, [chatFolder, onChatFolderEdit]);
 
-  return (
-    <>
-      {props.chatFolder.folderType === ChatFolderType.ALL && (
-        <ListBoxItem
-          id={chatFolder.id}
-          data-testid={`ChatFolder--${chatFolder.id}`}
-          className={itemClassName}
-        >
-          <ItemContent>
-            <ItemAvatar kind="Folder" />
-            <ItemBody>
-              <ItemTitle>
-                {i18n(
-                  'icu:Preferences__ChatFoldersPage__FoldersSection__AllChatsFolder__Title'
-                )}
-              </ItemTitle>
-            </ItemBody>
-            <ItemDragHandle i18n={i18n} />
-          </ItemContent>
-        </ListBoxItem>
-      )}
+  const isAll = chatFolder.folderType === ChatFolderType.ALL;
+  const isOther = isAll && props.catchAll.mode === 'uncategorized';
+  let name = chatFolder.name;
+  if (isOther) {
+    name = props.catchAll.customName.trim() || i18n('icu:SmartChatTabs__Other');
+  } else if (isAll) {
+    name = i18n(
+      'icu:Preferences__ChatFoldersPage__FoldersSection__AllChatsFolder__Title'
+    );
+  }
+  const parts: Array<string> = [];
+  if (isOther) {
+    parts.push(i18n('icu:SmartChatTabs__Uncategorized'));
+    if (props.catchAll.hideWhenEmpty) {
+      parts.push(i18n('icu:SmartChatTabs__HidesWhenEmpty'));
+    }
+    parts.push(
+      props.catchAll.hideWhenEmpty && props.uncategorizedCount === 0
+        ? i18n('icu:SmartChatTabs__HiddenCount')
+        : i18n('icu:SmartChatTabs__FolderCount', {
+            count: props.uncategorizedCount,
+          })
+    );
+  } else if (isAll) {
+    parts.push(i18n('icu:SmartChatTabs__AllChatsSummary'));
+  } else {
+    const rule = getGroupSizeRule(props.preferences, chatFolder.id);
+    if (chatFolder.includeAllIndividualChats) {
+      parts.push(i18n('icu:SmartChatTabs__DirectMessages'));
+    }
+    if (rule?.minMembers != null && rule.maxMembers != null) {
+      parts.push(
+        i18n('icu:SmartChatTabs__RangeGroupSummary', {
+          min: rule.minMembers,
+          max: rule.maxMembers,
+        })
+      );
+    } else if (rule?.minMembers != null) {
+      parts.push(
+        i18n('icu:SmartChatTabs__LargeGroupSummary', { min: rule.minMembers })
+      );
+    } else if (rule?.maxMembers != null) {
+      parts.push(
+        i18n('icu:SmartChatTabs__SmallGroupSummary', { max: rule.maxMembers })
+      );
+    } else if (chatFolder.includeAllGroupChats) {
+      parts.push(i18n('icu:SmartChatTabs__AllGroupSummary'));
+    }
+    if (chatFolder.includedConversationIds.length > 0) {
+      parts.push(
+        i18n('icu:SmartChatTabs__IncludedSummary', {
+          count: chatFolder.includedConversationIds.length,
+        })
+      );
+    }
+    if (chatFolder.excludedConversationIds.length > 0) {
+      parts.push(
+        i18n('icu:SmartChatTabs__ExcludedSummary', {
+          count: chatFolder.excludedConversationIds.length,
+        })
+      );
+    }
+    if (chatFolder.showOnlyUnread) {
+      parts.push(i18n('icu:SmartChatTabs__UnreadSummary'));
+    }
+    if (!chatFolder.showMutedChats) {
+      parts.push(i18n('icu:SmartChatTabs__MutedSummary'));
+    }
+  }
 
-      {props.chatFolder.folderType === ChatFolderType.CUSTOM && (
-        <ListBoxItem
-          id={chatFolder.id}
-          data-testid={`ChatFolder--${chatFolder.id}`}
-          textValue={props.chatFolder.name}
-          onAction={handleClickChatFolder}
-          className={classNames(itemClassName, itemClickableClassName)}
-        >
-          <ChatFolderListItemContextMenu
-            i18n={i18n}
-            chatFolder={props.chatFolder}
-            onChatFolderEdit={props.onChatFolderEdit}
-            onChatFolderDelete={props.onChatFolderDelete}
-          >
-            <ItemContent>
-              <ItemAvatar kind="Folder" />
-              <ItemBody>
-                <ItemTitle>
-                  <UserText text={props.chatFolder.name} />
-                </ItemTitle>
-              </ItemBody>
-              <ItemDragHandle i18n={i18n} />
-            </ItemContent>
-          </ChatFolderListItemContextMenu>
-        </ListBoxItem>
-      )}
-    </>
+  return (
+    <ChatFolderListItemContextMenu
+      i18n={i18n}
+      chatFolder={chatFolder}
+      onChatFolderEdit={props.onChatFolderEdit}
+      onChatFolderDelete={props.onChatFolderDelete}
+      onMove={props.onMove}
+      canMoveUp={props.canMoveUp}
+      canMoveDown={props.canMoveDown}
+    >
+      <ListBoxItem
+        id={chatFolder.id}
+        data-testid={`ChatFolder--${chatFolder.id}`}
+        textValue={name}
+        onAction={handleClickChatFolder}
+        className={classNames(itemClassName, itemClickableClassName)}
+      >
+        <ItemContent>
+          <ItemAvatar kind="Folder" />
+          <ItemBody>
+            <ItemTitle>
+              <UserText text={name} />
+            </ItemTitle>
+            <ItemDescription>
+              {parts.length > 0
+                ? parts.join(' · ')
+                : i18n('icu:SmartChatTabs__NoRules')}
+            </ItemDescription>
+          </ItemBody>
+          <ItemDragHandle i18n={i18n} />
+        </ItemContent>
+      </ListBoxItem>
+    </ChatFolderListItemContextMenu>
   );
 }
 
@@ -470,6 +558,9 @@ function ChatFolderListItemContextMenu(props: {
   chatFolder: ChatFolder;
   onChatFolderEdit: (chatFolder: ChatFolder) => void;
   onChatFolderDelete: (chatFolder: ChatFolder) => void;
+  onMove: (delta: number) => void;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   children: ReactNode;
 }) {
   const { i18n, chatFolder, onChatFolderEdit, onChatFolderDelete } = props;
@@ -482,10 +573,6 @@ function ChatFolderListItemContextMenu(props: {
     onChatFolderDelete(chatFolder);
   }, [chatFolder, onChatFolderDelete]);
 
-  if (chatFolder.folderType !== ChatFolderType.CUSTOM) {
-    return <>{props.children}</>;
-  }
-
   return (
     <AxoContextMenu.Root>
       <AxoContextMenu.Trigger>{props.children}</AxoContextMenu.Trigger>
@@ -495,17 +582,31 @@ function ChatFolderListItemContextMenu(props: {
           onSelect={handleSelectChatFolderEdit}
         >
           {i18n(
-            'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__EditFolder'
+            chatFolder.folderType === ChatFolderType.ALL
+              ? 'icu:SmartChatTabs__EditCatchAll'
+              : 'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__EditFolder'
           )}
         </AxoContextMenu.Item>
-        <AxoContextMenu.Item
-          symbol="trash"
-          onSelect={handleSelectChatFolderDelete}
-        >
-          {i18n(
-            'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__DeleteFolder'
-          )}
-        </AxoContextMenu.Item>
+        {props.canMoveUp && (
+          <AxoContextMenu.Item onSelect={() => props.onMove(-1)}>
+            {i18n('icu:SmartChatTabs__MoveUp')}
+          </AxoContextMenu.Item>
+        )}
+        {props.canMoveDown && (
+          <AxoContextMenu.Item onSelect={() => props.onMove(1)}>
+            {i18n('icu:SmartChatTabs__MoveDown')}
+          </AxoContextMenu.Item>
+        )}
+        {chatFolder.folderType === ChatFolderType.CUSTOM && (
+          <AxoContextMenu.Item
+            symbol="trash"
+            onSelect={handleSelectChatFolderDelete}
+          >
+            {i18n(
+              'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__DeleteFolder'
+            )}
+          </AxoContextMenu.Item>
+        )}
       </AxoContextMenu.Content>
     </AxoContextMenu.Root>
   );

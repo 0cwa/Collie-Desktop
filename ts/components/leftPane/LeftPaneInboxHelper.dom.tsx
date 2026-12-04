@@ -36,6 +36,7 @@ export type LeftPaneInboxPropsType = {
   searchTerm: string;
   searchConversation: undefined | ConversationType;
   selectedChatFolder: ChatFolder | null;
+  isUncategorizedTab?: boolean;
   filterByUnread: boolean;
 };
 
@@ -51,6 +52,7 @@ export class LeftPaneInboxHelper extends LeftPaneHelper<LeftPaneInboxPropsType> 
   readonly #searchTerm: string;
   readonly #searchConversation: undefined | ConversationType;
   readonly #selectedChatFolder: ChatFolder | null;
+  readonly #isUncategorizedTab: boolean;
   readonly #filterByUnread: boolean;
 
   constructor({
@@ -64,6 +66,7 @@ export class LeftPaneInboxHelper extends LeftPaneHelper<LeftPaneInboxPropsType> 
     searchTerm,
     searchConversation,
     selectedChatFolder,
+    isUncategorizedTab = false,
     filterByUnread,
   }: Readonly<LeftPaneInboxPropsType>) {
     super();
@@ -78,6 +81,7 @@ export class LeftPaneInboxHelper extends LeftPaneHelper<LeftPaneInboxPropsType> 
     this.#searchTerm = searchTerm;
     this.#searchConversation = searchConversation;
     this.#selectedChatFolder = selectedChatFolder;
+    this.#isUncategorizedTab = isUncategorizedTab;
     this.#filterByUnread = filterByUnread;
   }
 
@@ -159,6 +163,15 @@ export class LeftPaneInboxHelper extends LeftPaneHelper<LeftPaneInboxPropsType> 
     selectedLocation: Location | undefined;
   }>): ReactNode | null {
     if (this.getRowCount() === 0) {
+      if (this.#isUncategorizedTab) {
+        return (
+          <EmptyView>
+            <p className={tw('type-body-medium text-secondary')}>
+              {i18n('icu:SmartChatTabs__EmptyOther')}
+            </p>
+          </EmptyView>
+        );
+      }
       if (selectedChatFolder?.folderType === ChatFolderType.CUSTOM) {
         return (
           <EmptyView>
@@ -205,6 +218,14 @@ export class LeftPaneInboxHelper extends LeftPaneHelper<LeftPaneInboxPropsType> 
 
   #shouldShowArchiveButton(): boolean {
     if (this.#archivedConversations.length === 0) {
+      return false;
+    }
+
+    if (
+      this.#isUncategorizedTab &&
+      !this.#hasPinned() &&
+      !this.#hasNotPinned()
+    ) {
       return false;
     }
 

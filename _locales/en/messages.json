@@ -523,6 +523,159 @@
     "messageformat": "Folder Settings",
     "description": "Left Pane > Inbox > Chat List > Empty View (when you have a custom chat folder selected) > Folder Settings Button"
   },
+  "icu:SmartChatTabs__Other": {
+    "messageformat": "Other"
+  },
+  "icu:SmartChatTabs__EditCatchAll": {
+    "messageformat": "Edit catch-all tab"
+  },
+  "icu:SmartChatTabs__FolderSettings": {
+    "messageformat": "Folder settings"
+  },
+  "icu:SmartChatTabs__AllChats": {
+    "messageformat": "All chats"
+  },
+  "icu:SmartChatTabs__AllChatsHelp": {
+    "messageformat": "Always show a tab with every chat."
+  },
+  "icu:SmartChatTabs__AllChatsSummary": {
+    "messageformat": "Shows every chat"
+  },
+  "icu:SmartChatTabs__Uncategorized": {
+    "messageformat": "Uncategorized chats"
+  },
+  "icu:SmartChatTabs__UncategorizedOnly": {
+    "messageformat": "Uncategorized chats only"
+  },
+  "icu:SmartChatTabs__UncategorizedHelp": {
+    "messageformat": "Replace ‘All chats’ with a tab for chats that don’t match any other tab."
+  },
+  "icu:SmartChatTabs__HideWhenEmpty": {
+    "messageformat": "Hide tab when empty"
+  },
+  "icu:SmartChatTabs__HideWhenEmptyHelp": {
+    "messageformat": "Automatically hide this tab when all chats are covered by your other tabs."
+  },
+  "icu:SmartChatTabs__HidesWhenEmpty": {
+    "messageformat": "Hides when empty"
+  },
+  "icu:SmartChatTabs__UnreadOnlyHelp": {
+    "messageformat": "Unread-only tabs don’t count as categories, so chats won’t disappear after you read them."
+  },
+  "icu:SmartChatTabs__TabName": {
+    "messageformat": "Tab name"
+  },
+  "icu:SmartChatTabs__SaveError": {
+    "messageformat": "Could not save your tab. Try again."
+  },
+  "icu:SmartChatTabs__MoveUp": {
+    "messageformat": "Move up"
+  },
+  "icu:SmartChatTabs__MoveDown": {
+    "messageformat": "Move down"
+  },
+  "icu:SmartChatTabs__FolderCount": {
+    "messageformat": "{count, plural, one {# chat} other {# chats}}"
+  },
+  "icu:SmartChatTabs__UnreadChatCount": {
+    "messageformat": "{count, plural, one {# unread chat} other {# unread chats}}"
+  },
+  "icu:SmartChatTabs__HiddenCount": {
+    "messageformat": "Hidden (0)"
+  },
+  "icu:SmartChatTabs__EmptyOther": {
+    "messageformat": "All chats are organized — every conversation matches one of your tabs."
+  },
+  "icu:SmartChatTabs__AutomaticRules": {
+    "messageformat": "Automatic rules"
+  },
+  "icu:SmartChatTabs__DirectMessages": {
+    "messageformat": "Direct messages"
+  },
+  "icu:SmartChatTabs__GroupChats": {
+    "messageformat": "Group chats"
+  },
+  "icu:SmartChatTabs__None": {
+    "messageformat": "None"
+  },
+  "icu:SmartChatTabs__AllGroups": {
+    "messageformat": "All groups"
+  },
+  "icu:SmartChatTabs__SmallGroups": {
+    "messageformat": "Small groups"
+  },
+  "icu:SmartChatTabs__LargeGroups": {
+    "messageformat": "Large groups"
+  },
+  "icu:SmartChatTabs__CustomRange": {
+    "messageformat": "Custom range"
+  },
+  "icu:SmartChatTabs__Minimum": {
+    "messageformat": "Min"
+  },
+  "icu:SmartChatTabs__Maximum": {
+    "messageformat": "Max"
+  },
+  "icu:SmartChatTabs__UpToMembers": {
+    "messageformat": "Up to {input} members"
+  },
+  "icu:SmartChatTabs__AtLeastMembers": {
+    "messageformat": "{input} or more members"
+  },
+  "icu:SmartChatTabs__MembersValue": {
+    "messageformat": "Number of members"
+  },
+  "icu:SmartChatTabs__InvalidGroupSize": {
+    "messageformat": "Enter whole numbers of at least 2, with the minimum no greater than the maximum."
+  },
+  "icu:SmartChatTabs__MatchCount": {
+    "messageformat": "Matches {count, plural, one {# chat} other {# chats}} ({direct, number} direct, {groups, number} groups)"
+  },
+  "icu:SmartChatTabs__Exceptions": {
+    "messageformat": "Exceptions"
+  },
+  "icu:SmartChatTabs__AlwaysInclude": {
+    "messageformat": "Always include"
+  },
+  "icu:SmartChatTabs__AlwaysExclude": {
+    "messageformat": "Always exclude"
+  },
+  "icu:SmartChatTabs__IncludeHelp": {
+    "messageformat": "Include specific chats even if they don’t match the rules above."
+  },
+  "icu:SmartChatTabs__ExcludeHelp": {
+    "messageformat": "Exclude specific chats even if they match the rules above."
+  },
+  "icu:SmartChatTabs__Filters": {
+    "messageformat": "Filters"
+  },
+  "icu:SmartChatTabs__AllGroupSummary": {
+    "messageformat": "Groups"
+  },
+  "icu:SmartChatTabs__SmallGroupSummary": {
+    "messageformat": "Groups (≤ {max, number})"
+  },
+  "icu:SmartChatTabs__LargeGroupSummary": {
+    "messageformat": "Groups ({min, number}+)"
+  },
+  "icu:SmartChatTabs__RangeGroupSummary": {
+    "messageformat": "Groups ({min, number}–{max, number})"
+  },
+  "icu:SmartChatTabs__IncludedSummary": {
+    "messageformat": "+{count, number} included"
+  },
+  "icu:SmartChatTabs__ExcludedSummary": {
+    "messageformat": "−{count, number} excluded"
+  },
+  "icu:SmartChatTabs__UnreadSummary": {
+    "messageformat": "Unread only"
+  },
+  "icu:SmartChatTabs__MutedSummary": {
+    "messageformat": "Hides muted chats"
+  },
+  "icu:SmartChatTabs__NoRules": {
+    "messageformat": "No automatic rules"
+  },
   "icu:LeftPaneChatFolders__ItemLabel--All--Short": {
     "messageformat": "All",
     "description": "Left Pane > Inbox > Chat List > Chat Folders > Item Label > All chats (needs to fit in very small space)"
@@ -2419,7 +2572,7 @@
     "description": "Preferences > Edit Chat Folder Page > Exceptions Section > Exclude chats button"
   },
   "icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Label": {
-    "messageformat": "Only show unread chats",
+    "messageformat": "Show only unread",
     "description": "Preferences > Edit Chat Folder Page > Only Show Unread Chats Checkbox > Label"
   },
   "icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Description": {
@@ -2427,7 +2580,7 @@
     "description": "Preferences > Edit Chat Folder Page > Only Show Unread Chats Checkbox > Description"
   },
   "icu:Preferences__EditChatFolderPage__IncludeMutedChatsCheckbox__Label": {
-    "messageformat": "Include muted chats",
+    "messageformat": "Show muted chats",
     "description": "Preferences > Edit Chat Folder Page > Include Muted Chats Checkbox > Label"
   },
   "icu:Preferences__EditChatFolderPage__DeleteFolderButton": {

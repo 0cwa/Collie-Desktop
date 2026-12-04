@@ -52,6 +52,7 @@ export class Storage implements StorageInterface {
   #ready = false;
   readonly #callPermissionWrites = new PQueue({ concurrency: 1 });
   readonly #publishedGroupHubWrites = new PQueue({ concurrency: 1 });
+  readonly #chatFolderRuleWrites = new PQueue({ concurrency: 1 });
   readonly #callPermissionGenerations: Record<LocalCallPermissionKey, number> =
     {
       allowIncomingDirectCalls: 0,
@@ -191,10 +192,44 @@ export class Storage implements StorageInterface {
     return changed ?? false;
   }
 
-  public async withPublishedGroupHubWritesPaused(
+  public async withAccountScopedSettingsWritesPaused(
     clearStorage: () => Promise<void>
   ): Promise<void> {
-    await this.#publishedGroupHubWrites.add(clearStorage);
+    await this.#publishedGroupHubWrites.add(async () => {
+      await this.#chatFolderRuleWrites.add(clearStorage);
+    });
+  }
+
+  public async updateChatFolderRules(
+    update: (
+      current: Access['collieChatFolderRules'] | undefined
+    ) =>
+      | Promise<Access['collieChatFolderRules'] | undefined>
+      | Access['collieChatFolderRules']
+      | undefined
+  ): Promise<void> {
+    const items = this.#items;
+    await this.#chatFolderRuleWrites.add(async () => {
+      if (items !== this.#items) {
+        return;
+      }
+      const current = items.collieChatFolderRules;
+      const value = await update(current);
+      if (items !== this.#items || value === undefined || value === current) {
+        return;
+      }
+      await this.#getDataWriter().createOrUpdateItem({
+        id: 'collieChatFolderRules',
+        value,
+      });
+      if (items === this.#items) {
+        items.collieChatFolderRules = value;
+        window.reduxActions?.items.putItemExternal(
+          'collieChatFolderRules',
+          value
+        );
+      }
+    });
   }
 
   public getCallPermissionGeneration(key: LocalCallPermissionKey): number {
@@ -320,6 +355,16 @@ export class Storage implements StorageInterface {
 
     this.#ready = true;
 
+    const chatFolderRules = this.#items.collieChatFolderRules;
+    if (chatFolderRules === undefined) {
+      window.reduxActions?.items.removeItemExternal('collieChatFolderRules');
+    } else {
+      window.reduxActions?.items.putItemExternal(
+        'collieChatFolderRules',
+        chatFolderRules
+      );
+    }
+
     const publishedGroupHubs = this.#items.publishedGroupHubs;
     if (publishedGroupHubs === undefined) {
       window.reduxActions?.items.removeItemExternal('publishedGroupHubs');
@@ -336,6 +381,9 @@ export class Storage implements StorageInterface {
 
   public reset(): void {
     this.#ready = false;
+    if (this.#items.collieChatFolderRules !== undefined) {
+      window.reduxActions?.items.removeItemExternal('collieChatFolderRules');
+    }
     if (this.#items.publishedGroupHubs !== undefined) {
       window.reduxActions?.items.removeItemExternal('publishedGroupHubs');
     }
