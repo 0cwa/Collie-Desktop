@@ -3,21 +3,10 @@
 
 import { ipcMain } from 'electron';
 
-import type { MainSQL } from '../ts/sql/main.main.ts';
+import type { AccountStorage } from './accountStorage.std.ts';
 import type { MainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
 import { remove as removeUserConfig } from './user_config.main.ts';
 import { remove as removeEphemeralConfig } from './ephemeral_config.main.ts';
-
-let sql:
-  | Pick<
-      MainSQL,
-      | 'sqlRead'
-      | 'sqlWrite'
-      | 'pauseWriteAccess'
-      | 'resumeWriteAccess'
-      | 'removeDB'
-    >
-  | undefined;
 
 let initialized = false;
 
@@ -49,7 +38,7 @@ function wrapResult<Params extends Array<unknown>, T>(
 }
 
 export function initialize(
-  mainSQL: typeof sql,
+  storage: AccountStorage,
   withMainWindowIpcSender: MainWindowIpcHandler
 ): void {
   if (initialized) {
@@ -57,67 +46,50 @@ export function initialize(
   }
   initialized = true;
 
-  sql = mainSQL;
-
   ipcMain.handle(
     SQL_READ_KEY,
     wrapResult(
-      withMainWindowIpcSender((callName, serialized) => {
-        if (!sql) {
-          throw new Error(`${SQL_READ_KEY}: Not yet initialized!`);
-        }
-        return sql.sqlRead(callName, ...serialized);
-      })
+      withMainWindowIpcSender((callName, serialized) =>
+        storage.run(({ sql }) => sql.sqlRead(callName, ...serialized))
+      )
     )
   );
 
   ipcMain.handle(
     SQL_WRITE_KEY,
     wrapResult(
-      withMainWindowIpcSender((callName, serialized) => {
-        if (!sql) {
-          throw new Error(`${SQL_WRITE_KEY}: Not yet initialized!`);
-        }
-        return sql.sqlWrite(callName, ...serialized);
-      })
+      withMainWindowIpcSender((callName, serialized) =>
+        storage.run(({ sql }) => sql.sqlWrite(callName, ...serialized))
+      )
     )
   );
 
   ipcMain.handle(
     SQL_REMOVE_DB_KEY,
-    withMainWindowIpcSender(() => {
-      if (!sql) {
-        throw new Error(`${SQL_REMOVE_DB_KEY}: Not yet initialized!`);
-      }
-      return sql.removeDB();
-    })
+    withMainWindowIpcSender(() => storage.removeDatabase())
   );
 
   ipcMain.handle(
     ERASE_SQL_KEY,
-    withMainWindowIpcSender(() => {
-      removeUserConfig();
-      removeEphemeralConfig();
-    })
+    withMainWindowIpcSender(() =>
+      storage.erase(() => {
+        removeUserConfig();
+        removeEphemeralConfig();
+      })
+    )
   );
 
   ipcMain.handle(
     PAUSE_WRITE_ACCESS,
-    withMainWindowIpcSender(() => {
-      if (!sql) {
-        throw new Error(`${PAUSE_WRITE_ACCESS}: Not yet initialized!`);
-      }
-      return sql.pauseWriteAccess();
-    })
+    withMainWindowIpcSender(() =>
+      storage.run(({ sql }) => sql.pauseWriteAccess())
+    )
   );
 
   ipcMain.handle(
     RESUME_WRITE_ACCESS,
-    withMainWindowIpcSender(() => {
-      if (!sql) {
-        throw new Error(`${PAUSE_WRITE_ACCESS}: Not yet initialized!`);
-      }
-      return sql.resumeWriteAccess();
-    })
+    withMainWindowIpcSender(() =>
+      storage.run(({ sql }) => sql.resumeWriteAccess())
+    )
   );
 }
