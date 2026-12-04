@@ -13,7 +13,7 @@ import { parseArgs, promisify } from 'node:util';
 import { unzipSync } from 'fflate';
 import * as YAML from 'js-yaml';
 import * as semver from 'semver';
-import { Parser } from 'tar';
+import { entriesSync } from 'tar';
 import packageJson from '../../../package.json' with { type: 'json' };
 
 /** @typedef {'darwin' | 'win32' | 'linux'} Platform */
@@ -230,25 +230,11 @@ function hasSha256(sha256) {
 function extractTarGz(archive) {
   /** @type {Map<string, Buffer>} */
   const files = new Map();
-  // Parses synchronously, so every entry has ended once end() returns
-  const parser = new Parser({
-    strict: true,
-    onReadEntry: entry => {
-      if (entry.type !== 'File') {
-        entry.resume();
-        return;
-      }
-      /** @type {Array<Buffer>} */
-      const chunks = [];
-      entry.on('data', chunk => {
-        chunks.push(chunk);
-      });
-      entry.on('end', () => {
-        files.set(posix.normalize(entry.path), Buffer.concat(chunks));
-      });
-    },
-  });
-  parser.end(archive);
+  for (const entry of entriesSync(archive, { strict: true })) {
+    if (entry.type === 'File') {
+      files.set(posix.normalize(entry.path), Buffer.from(entry.bytes()));
+    }
+  }
   return files;
 }
 
