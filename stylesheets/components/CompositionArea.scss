@@ -60,11 +60,15 @@
     & {
       @include mixins.rounded-corners;
       align-items: center;
-      background-color: variables.$color-gray-45;
+      background-color: var(--axo-color-fill-secondary);
       display: flex;
       height: 28px;
       justify-content: center;
       width: 28px;
+    }
+
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
     }
 
     &::before {
@@ -77,17 +81,17 @@
       &::before {
         @include mixins.color-svg(
           '../images/icons/v3/x/x.svg',
-          variables.$color-white
+          var(--axo-color-label-primary)
         );
       }
     }
     &--accept {
-      background-color: variables.$color-ultramarine;
+      background-color: var(--axo-color-fill-accent);
       margin-inline-start: 16px;
       &::before {
         @include mixins.color-svg(
           '../images/icons/v3/check/check.svg',
-          variables.$color-white
+          var(--axo-color-label-primary-oncolor)
         );
       }
       &:disabled {
