@@ -1194,6 +1194,7 @@ type ReadableInterface = {
     conversationId: string
   ) => ReadonlyArray<PinnedMessagePreloadData>;
   getNextExpiringPinnedMessageAcrossConversations: () => PinnedMessage | null;
+  getCollieStoryInteractionBodies: (storyId: string) => Array<string>;
   getStarredMessages: (
     conversationId?: string
   ) => ReadonlyArray<StarredMessagePreloadData>;
@@ -1638,6 +1639,18 @@ type WritableInterface = {
   deleteAllExpiredPinnedMessagesBefore: (
     beforeTimestamp: number
   ) => ReadonlyArray<PinnedMessage>;
+  saveCollieStoryInteraction: (
+    interaction: Readonly<{
+      ourAci: string;
+      ourConversationId: string;
+      senderAci: string;
+      senderConversationId: string;
+      storyTimestamp: number;
+      interactionTimestamp: number;
+      kind: 'comment' | 'reaction' | 'remove';
+      body: string;
+    }>
+  ) => void;
   setMessageStarred: (messageId: string, starred: boolean) => boolean;
 
   getAndProtectExistingAttachmentPath: ({

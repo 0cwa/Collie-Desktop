@@ -167,6 +167,9 @@ import {
 } from '../util/callDisposition.preload.ts';
 import { checkOurPniIdentityKey } from '../util/checkOurPniIdentityKey.preload.ts';
 import { CallLinkUpdateSyncType } from '../types/CallLink.std.ts';
+import { Emoji } from '../axo/emoji.std.ts';
+import { isTestOrMockEnvironment } from '../environment.std.ts';
+import { DataWriter } from '../sql/Client.dom.ts';
 import { bytesToUuid } from '../util/uuidToBytes.std.ts';
 import { isBodyTooLong } from '../util/longAttachment.std.ts';
 import {
@@ -2711,6 +2714,9 @@ export default class MessageReceiver
       return;
     }
     if (content.content?.nullMessage) {
+      if (isTestOrMockEnvironment() && content.$unknown.length > 0) {
+        await this.#receiveCollieStoryInteraction(envelope, plaintext);
+      }
       this.#handleNullMessage(envelope);
       return;
     }
@@ -2999,6 +3005,71 @@ export default class MessageReceiver
         },
       })
     );
+  }
+
+  async #receiveCollieStoryInteraction(
+    envelope: UnsealedEnvelope,
+    plaintext: Uint8Array<ArrayBuffer>
+  ): Promise<void> {
+    const senderAci = envelope.sourceServiceId;
+    const ourAci = this.#storage.user.getCheckedAci();
+    if (
+      envelope.urgent ||
+      plaintext.length > 8192 ||
+      !isAciString(senderAci) ||
+      senderAci === ourAci ||
+      this.#isServiceIdBlocked(senderAci) ||
+      (envelope.source && this.#isBlocked(envelope.source))
+    ) {
+      return;
+    }
+    let item: Proto.CollieStoryInteraction | null;
+    try {
+      item =
+        Proto.CollieContentOverlay.decode(plaintext).collieStoryInteraction;
+    } catch {
+      return;
+    }
+    if (
+      item?.version !== 1 ||
+      item.storyAuthorAci?.length !== 16 ||
+      bytesToUuid(item.storyAuthorAci) !== ourAci ||
+      item.postId != null ||
+      item.storySentTimestamp == null ||
+      item.storySentTimestamp <= 0n ||
+      item.storySentTimestamp > BigInt(Number.MAX_SAFE_INTEGER) ||
+      item.interactionTimestamp !== BigInt(envelope.timestamp)
+    ) {
+      return;
+    }
+    const reaction = item.action?.reaction;
+    const comment = item.action?.comment;
+    const body = comment ?? reaction?.emoji;
+    if (!body?.trim() || body.length > (comment == null ? 32 : 512)) {
+      return;
+    }
+    let kind: 'comment' | 'reaction' | 'remove' = 'comment';
+    if (reaction) {
+      if (!Emoji.isEmoji(body)) {
+        return;
+      }
+      kind = reaction.remove ? 'remove' : 'reaction';
+    }
+    const sender = window.ConversationController.get(senderAci);
+    if (!sender) {
+      return;
+    }
+    await DataWriter.saveCollieStoryInteraction({
+      ourAci,
+      ourConversationId:
+        window.ConversationController.getOurConversationIdOrThrow(),
+      senderAci,
+      senderConversationId: sender.id,
+      storyTimestamp: Number(item.storySentTimestamp),
+      interactionTimestamp: envelope.timestamp,
+      kind,
+      body,
+    });
   }
 
   #handleNullMessage(envelope: UnsealedEnvelope): void {
