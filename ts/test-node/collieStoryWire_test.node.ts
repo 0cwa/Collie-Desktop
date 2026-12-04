@@ -52,6 +52,42 @@ describe('provisional Collie story wire overlays', () => {
     );
     assert.strictEqual(decoded?.originalExpiresAtMs, BigInt(vector.expiryMs));
   });
+  it('round-trips the complete padded interaction used for Android parity', () => {
+    const v = fixtures.interaction;
+    const overlay = Proto.CollieContentOverlay.encode({
+      collieStoryInteraction: {
+        version: v.version,
+        storyAuthorAci: Buffer.from(
+          v.storyAuthorAci.replaceAll('-', ''),
+          'hex'
+        ),
+        storySentTimestamp: BigInt(v.storySentTimestamp),
+        interactionTimestamp: BigInt(v.interactionTimestamp),
+        postId: null,
+        action: { comment: v.comment },
+      },
+    });
+    assert.strictEqual(Buffer.from(overlay).toString('hex'), v.overlayHex);
+    const padding = Uint8Array.from({ length: 256 }, (_, i) => i);
+    const content = Proto.Content.encode({
+      content: { nullMessage: { padding } },
+      senderKeyDistributionMessage: null,
+      pniSignatureMessage: null,
+      $unknown: [overlay],
+    });
+    assert.strictEqual(Buffer.from(content).toString('hex'), v.contentHex);
+    const stock = Proto.Content.decode(content);
+    assert.deepEqual(stock.content?.nullMessage?.padding, padding);
+    const decoded =
+      Proto.CollieContentOverlay.decode(content).collieStoryInteraction;
+    assert.strictEqual(decoded?.action?.comment, v.comment);
+    assert.strictEqual(
+      decoded?.interactionTimestamp,
+      BigInt(v.envelope.clientTimestamp)
+    );
+    assert.isNull(decoded?.postId);
+  });
+
   it('reads a comment at Content field 1000 without changing stock content', () => {
     const bytes = Uint8Array.from(
       Buffer.from('22020a00c23e0608013a026869', 'hex')
