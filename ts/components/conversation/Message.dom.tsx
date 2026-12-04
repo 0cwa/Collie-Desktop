@@ -2424,6 +2424,7 @@ export class Message extends PureComponent<Props, State> {
       <div // oxlint-disable-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-static-element-interactions
         className={classNames(
           'module-message__text',
+          messageStatusContents == null && 'module-message__text--body',
           direction === 'incoming' && 'module-message__text--incoming',
           direction === 'outgoing' && 'module-message__text--outgoing',
           status === 'error' && direction === 'incoming' && !deletedForEveryone

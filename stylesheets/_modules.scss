@@ -1057,6 +1057,11 @@ $message-padding-horizontal: 12px;
     color-mix(in srgb, currentColor 24%, transparent);
 }
 
+.module-message__text--body {
+  font-size: var(--message-text-size, 14px);
+  line-height: calc(20 / 14 * 1em);
+}
+
 .module-message__translation-label {
   @include mixins.font-caption;
 

@@ -1,6 +1,6 @@
 // Copyright 2021 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
-import { memo, type JSX } from 'react';
+import { memo, useLayoutEffect, type JSX } from 'react';
 import { useSelector } from 'react-redux';
 import { App } from '../../components/App.dom.tsx';
 import OS from '../../util/os/osPreload.dom.ts';
@@ -23,6 +23,7 @@ import { ModalContainer } from '../../components/ModalContainer.dom.tsx';
 import { SmartInbox } from './Inbox.preload.tsx';
 import { SmartInstallScreen } from './InstallScreen.preload.tsx';
 import { getApp } from '../selectors/app.std.ts';
+import { getMessageTextSize } from '../selectors/items.dom.ts';
 import { SmartEntryPoint } from './EntryPoint.preload.tsx';
 import { SmartFunProvider } from './FunProvider.preload.tsx';
 import { SmartStandaloneRegistration } from './StandaloneRegistration.preload.tsx';
@@ -78,6 +79,16 @@ export const SmartApp = memo(function SmartApp() {
   const isFullScreen = useSelector(getIsMainWindowFullScreen);
   const hasSelectedStoryData = useSelector(getHasSelectedStoryData);
   const theme = useSelector(getTheme);
+  const messageTextSize = useSelector(getMessageTextSize);
+
+  useLayoutEffect(() => {
+    // Message bodies can also render in dialogs portaled outside the app root.
+    const { style } = document.body;
+    style.setProperty('--message-text-size', `${messageTextSize}px`);
+    return () => {
+      style.removeProperty('--message-text-size');
+    };
+  }, [messageTextSize]);
 
   const { scrollToMessage } = useConversationsActions();
   const { viewStory } = useStoriesActions();
