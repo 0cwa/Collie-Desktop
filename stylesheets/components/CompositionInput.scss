@@ -230,6 +230,7 @@
 
   // Note: This is referenced in ModalHost to ensure 'external' clicks on it still work
   &__suggestions {
+    background: var(--axo-color-surface-quaternary);
     padding: 0;
     margin-bottom: 6px;
     border-radius: 8px;
@@ -243,14 +244,6 @@
 
     @include mixins.popper-shadow();
 
-    @include mixins.light-theme() {
-      background: variables.$color-white;
-    }
-
-    @include mixins.dark-theme() {
-      background: variables.$color-gray-75;
-    }
-
     &__row {
       height: 34px;
       padding-block: 0;
@@ -261,6 +254,7 @@
       justify-content: flex-start;
       background: none;
       border: none;
+      color: var(--axo-color-label-secondary);
       width: 100%;
 
       &--mention {
@@ -268,19 +262,11 @@
       }
 
       &:focus-visible {
-        outline: none;
+        @include mixins.axo-focus-ring-inset;
       }
 
       & {
         @include mixins.font-body-2;
-      }
-
-      @include mixins.light-theme() {
-        color: variables.$color-gray-60;
-      }
-
-      @include mixins.dark-theme() {
-        color: variables.$color-gray-25;
       }
 
       &__short-name {
@@ -289,14 +275,17 @@
 
       &--selected,
       &:hover {
-        @include mixins.light-theme() {
-          background: variables.$color-gray-05;
-          color: variables.$color-gray-90;
-        }
+        background: var(
+          --appearance-selection,
+          var(--axo-color-fill-primary-pressed)
+        );
+        color: var(--appearance-selection-text, var(--axo-color-label-primary));
+      }
 
-        @include mixins.dark-theme() {
-          background: variables.$color-gray-60;
-          color: variables.$color-gray-05;
+      &--selected {
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
         }
       }
     }
@@ -325,15 +314,8 @@
 
       @include mixins.color-svg(
         '../images/icons/v3/edit/edit.svg',
-        variables.$color-black
+        var(--axo-color-label-primary)
       );
-
-      @include mixins.dark-theme {
-        @include mixins.color-svg(
-          '../images/icons/v3/edit/edit.svg',
-          variables.$color-gray-15
-        );
-      }
     }
 
     &__attachment img {
