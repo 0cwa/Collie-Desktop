@@ -95,6 +95,7 @@ export type WrappedWorkerResponse =
 
 type ResponseEntry<T> = {
   errorId: string;
+  isClose: boolean;
   resolve: (response: T) => void;
   reject: (error: Error) => void;
 };
@@ -105,13 +106,14 @@ type KnownErrorResolverType = Readonly<{
   once?: boolean;
 }>;
 
-type CreateWorkerResultType = Readonly<{
-  worker: Worker;
-  onExit: Promise<void>;
-}>;
-
 type PoolEntry = {
   readonly worker: Worker;
+  readonly onExit: Promise<void>;
+  // oxlint-disable-next-line typescript/no-explicit-any
+  readonly responses: Map<number, ResponseEntry<any>>;
+  failure?: Error;
+  closing: boolean;
+  closed: boolean;
   load: number;
 };
 
@@ -140,9 +142,6 @@ export class MainSQL {
   #seq = 0;
   #logger?: LoggerType;
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  readonly #onResponse = new Map<number, ResponseEntry<any>>();
-
   #checkpointPendingReason: string | null = null;
 
   readonly #shouldLogQueryTime: (queryName: string) => boolean;
@@ -153,15 +152,13 @@ export class MainSQL {
     statsByQuery: Map<string, QueryStatsType>;
   };
 
-  constructor() {
-    const exitPromises = new Array<Promise<void>>();
+  constructor(
+    workerScriptPath = join(getAppRootDir(), 'bundles', 'workers', 'sql.js')
+  ) {
     for (let i = 0; i < WORKER_COUNT; i += 1) {
-      const { worker, onExit } = this.#createWorker();
-      this.#pool.push({ worker, load: 0 });
-
-      exitPromises.push(onExit);
+      this.#pool.push(this.#createWorker(workerScriptPath, i === 0));
     }
-    this.#onExit = Promise.all(exitPromises);
+    this.#onExit = Promise.all(this.#pool.map(entry => entry.onExit));
 
     const timeQueryEnvVar = process.env.TIME_QUERIES;
     this.#shouldLogQueryTime = (queryName: string) => {
@@ -217,6 +214,11 @@ export class MainSQL {
 
   public pauseWriteAccess(): void {
     strictAssert(this.#pauseWaiters == null, 'Already paused');
+
+    const primary = this.#pool[0];
+    if (primary?.failure) {
+      throw primary.failure;
+    }
 
     this.#pauseWaiters = [];
   }
@@ -405,9 +407,20 @@ export class MainSQL {
     // oxlint-disable-next-line no-bitwise
     this.#seq = (this.#seq + 1) >>> 0;
 
+    if (entry.failure) {
+      throw entry.failure;
+    }
+    if (entry.closing) {
+      throw new Error('SQL worker is closing');
+    }
+
+    const isClose = request.type === 'close';
+    // oxlint-disable-next-line no-param-reassign
+    entry.closing = isClose;
     const { promise: result, resolve, reject } = explodePromise<Response>();
-    this.#onResponse.set(seq, {
+    entry.responses.set(seq, {
       errorId,
+      isClose,
       resolve,
       reject,
     });
@@ -416,13 +429,17 @@ export class MainSQL {
       seq,
       request,
     };
-    entry.worker.postMessage(wrappedRequest);
-
+    // oxlint-disable-next-line no-param-reassign
+    entry.load += 1;
     try {
-      // oxlint-disable-next-line no-param-reassign
-      entry.load += 1;
+      entry.worker.postMessage(wrappedRequest);
       return await result;
     } finally {
+      entry.responses.delete(seq);
+      if (isClose && !entry.closed) {
+        // oxlint-disable-next-line no-param-reassign
+        entry.closing = false;
+      }
       // oxlint-disable-next-line no-param-reassign
       entry.load -= 1;
       this.#maybeRunCheckpoint();
@@ -444,20 +461,51 @@ export class MainSQL {
     this.#checkpointPendingReason = null;
     const primary = this.#pool[0];
     strictAssert(primary, 'Missing primary');
-    void this.#send(primary, { type: 'walCheckpoint', reason });
+    if (!primary.failure && !primary.closing) {
+      void this.#runCheckpoint(primary, reason);
+    }
   }
 
-  async #terminate(request: WorkerRequest): Promise<void> {
+  async #runCheckpoint(primary: PoolEntry, reason: string): Promise<void> {
+    try {
+      await this.#send(primary, { type: 'walCheckpoint', reason });
+    } catch (error) {
+      this.#logger?.error(Errors.toLogFormat(error));
+    }
+  }
+
+  async #terminate(
+    request: Extract<WorkerRequest, { type: 'close' | 'removeDB' }>
+  ): Promise<void> {
     const primary = this.#pool[0];
     strictAssert(primary, 'Missing primary');
 
     const rest = this.#pool.slice(1);
 
     // Terminate non-primary workers first
-    await Promise.all(rest.map(worker => this.#send(worker, request)));
+    await Promise.all(rest.map(entry => this.#finishWorker(entry, request)));
 
     // Primary last
-    await this.#send(primary, request);
+    await this.#finishWorker(primary, request, request.type === 'removeDB');
+  }
+
+  async #finishWorker(
+    entry: PoolEntry,
+    request: Extract<WorkerRequest, { type: 'close' | 'removeDB' }>,
+    requireLiveWorker = false
+  ): Promise<void> {
+    if (entry.closed && request.type === 'close') {
+      return;
+    }
+    try {
+      await this.#send(entry, request);
+    } catch (error) {
+      if (!entry.failure || requireLiveWorker) {
+        throw error;
+      }
+      // The dead reader must release its connection before the primary removes the database.
+      await entry.onExit;
+    }
   }
 
   #onError(errorKind: SqliteErrorKind, error: Error): void {
@@ -543,12 +591,45 @@ export class MainSQL {
     }
   }
 
-  #createWorker(): CreateWorkerResultType {
-    const scriptPath = join(getAppRootDir(), 'bundles', 'workers', 'sql.js');
-
+  #createWorker(scriptPath: string, isPrimary: boolean): PoolEntry {
     const worker = new Worker(scriptPath);
+    const { promise: onExit, resolve: resolveOnExit } = explodePromise<void>();
+    const poolEntry: PoolEntry = {
+      worker,
+      onExit,
+      responses: new Map(),
+      closing: false,
+      closed: false,
+      load: 0,
+    };
+
+    const fail = (error: Error): void => {
+      if (poolEntry.failure) {
+        return;
+      }
+      poolEntry.failure = error;
+      for (const response of poolEntry.responses.values()) {
+        response.reject(error);
+      }
+      poolEntry.responses.clear();
+      if (isPrimary) {
+        this.resumeWriteAccess();
+      }
+      this.#onError(SqliteErrorKind.Unknown, error);
+    };
+
+    worker.once('error', fail);
+    worker.once('exit', code => {
+      resolveOnExit();
+      if (!poolEntry.closed || code !== 0) {
+        fail(new Error(`SQL worker exited unexpectedly (code ${code})`));
+      }
+    });
 
     worker.on('message', (wrappedResponse: WrappedWorkerResponse) => {
+      if (poolEntry.failure) {
+        return;
+      }
       if (wrappedResponse.type === 'log') {
         const { level, args } = wrappedResponse;
         strictAssert(this.#logger !== undefined, 'Logger not initialized');
@@ -564,8 +645,8 @@ export class MainSQL {
 
       const { seq, error, errorKind, response } = wrappedResponse;
 
-      const entry = this.#onResponse.get(seq);
-      this.#onResponse.delete(seq);
+      const entry = poolEntry.responses.get(seq);
+      poolEntry.responses.delete(seq);
       if (!entry) {
         throw new Error(`Unexpected worker response with seq: ${seq}`);
       }
@@ -578,27 +659,29 @@ export class MainSQL {
 
         entry.reject(errorObj);
       } else {
+        if (entry.isClose) {
+          poolEntry.closed = true;
+        }
         entry.resolve(response);
       }
     });
 
-    const { promise: onExit, resolve: resolveOnExit } = explodePromise<void>();
-    worker.once('exit', resolveOnExit);
-
-    return { worker, onExit };
+    return poolEntry;
   }
 
   // Find first pool entry with minimal load
   #getWorker(): PoolEntry {
-    let min = this.#pool[0];
-    strictAssert(min, 'Missing min');
+    let min: PoolEntry | undefined;
 
     for (const entry of this.#pool) {
-      if (min && min.load < entry.load) {
+      if (entry.failure || entry.closing || (min && min.load < entry.load)) {
         continue;
       }
 
       min = entry;
+    }
+    if (!min) {
+      throw this.#pool[0]?.failure ?? new Error('No SQL workers available');
     }
     return min;
   }
