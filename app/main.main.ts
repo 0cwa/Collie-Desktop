@@ -821,6 +821,9 @@ async function createWindow() {
   log.info('Initializing BrowserWindow config:', windowOptions);
 
   // Create the browser window.
+  if (accountStorageIpc.revoked) {
+    return;
+  }
   strictAssert(accountStorage, 'Account storage must exist before the window');
   mainWindow = new BrowserWindow(windowOptions);
   drop(accountStorageIpc.bindWindow(mainWindow, accountStorage));
@@ -2838,8 +2841,11 @@ async function requestShutdown() {
 function closeAccountStorage(): Promise<void> {
   accountStorageShutdown ??= (async () => {
     try {
-      await accountStorageIpc.revokeAndDrain();
-      await sql.close();
+      try {
+        await accountStorageIpc.revokeAndDrain();
+      } finally {
+        await sql.close();
+      }
     } catch (error) {
       log.error('closeAccountStorage:', Errors.toLogFormat(error));
     } finally {

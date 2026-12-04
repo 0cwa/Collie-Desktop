@@ -23,6 +23,7 @@ export class AccountStorageIpc {
   readonly #getDocumentUrl: () => string;
   readonly #retired = new Set<Promise<void>>();
   #binding?: WindowBinding;
+  #shutdown?: Promise<void>;
 
   constructor(
     getMainWindow: () => BrowserWindow | undefined,
@@ -32,7 +33,15 @@ export class AccountStorageIpc {
     this.#getDocumentUrl = getDocumentUrl;
   }
 
+  get revoked(): boolean {
+    return this.#shutdown != null;
+  }
+
   bindWindow(window: BrowserWindow, storage: AccountStorage): Promise<void> {
+    if (this.revoked) {
+      throw new Error('Account storage IPC has been revoked');
+    }
+
     const previous = this.#binding;
     if (previous?.window === window) {
       throw new Error('Account storage is already bound to this window');
@@ -43,7 +52,7 @@ export class AccountStorageIpc {
     const retired =
       previous && !sameStorage
         ? this.#retire(previous.storage)
-        : (previous?.ready ?? Promise.resolve());
+        : Promise.resolve();
 
     const contents = window.webContents;
     const invalidateDocument = () => {
@@ -67,9 +76,9 @@ export class AccountStorageIpc {
     const binding: WindowBinding = {
       window,
       storage,
-      ready: sameStorage ? retired : Promise.resolve(),
+      ready: sameStorage ? storage.drainAcceptedWork() : Promise.resolve(),
       disconnect() {
-        invalidateDocument();
+        binding.document = undefined;
         contents.off('did-navigate', commitDocument);
         contents.off('render-process-gone', invalidateDocument);
         contents.off('destroyed', invalidateDocument);
@@ -83,14 +92,23 @@ export class AccountStorageIpc {
     return retired;
   }
 
-  async revokeAndDrain(): Promise<void> {
+  revokeAndDrain(): Promise<void> {
+    this.#shutdown ??= this.#revokeAndDrain();
+    return this.#shutdown;
+  }
+
+  async #revokeAndDrain(): Promise<void> {
     const binding = this.#binding;
     this.#binding = undefined;
     if (binding) {
       binding.disconnect();
       void this.#retire(binding.storage);
     }
-    await Promise.all(this.#retired);
+    const results = await Promise.allSettled(this.#retired);
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure) {
+      throw failure.reason;
+    }
   }
 
   #retire(storage: AccountStorage): Promise<void> {
