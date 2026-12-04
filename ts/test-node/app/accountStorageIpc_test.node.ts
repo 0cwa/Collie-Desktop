@@ -3,6 +3,7 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { EventEmitter } from 'node:events';
+import { setImmediate } from 'node:timers/promises';
 import { assert } from 'chai';
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron';
 import { AccountStorage } from '../../../app/accountStorage.std.ts';
@@ -139,5 +140,42 @@ describe('AccountStorageIpc', () => {
     detached.resolve();
     await Promise.all([retired, closing, concurrentClose]);
     assert.isTrue(closed);
+  });
+
+  it('refuses late binding and waits for every retirement before reporting an error', async () => {
+    const first = createWindow();
+    const second = createWindow();
+    let active = first.window;
+    const router = new AccountStorageIpc(
+      () => active,
+      () => DOCUMENT_URL
+    );
+    const alpha = createStorage('alpha');
+    const beta = createStorage('beta');
+    const finishAlpha = explodePromise<void>();
+    alpha.revokeAndDrain = () => finishAlpha.promise;
+    beta.revokeAndDrain = async () => {
+      throw new Error('beta drain failed');
+    };
+    await router.bindWindow(first.window, alpha);
+    active = second.window;
+    const retired = router.bindWindow(second.window, beta);
+
+    const shutdown = router.revokeAndDrain();
+    const failure = assert.isRejected(shutdown, 'beta drain failed');
+    assert.strictEqual(router.revokeAndDrain(), shutdown);
+    assert.throws(
+      () => router.bindWindow(createWindow().window, createStorage('late')),
+      'Account storage IPC has been revoked'
+    );
+    const pending = Symbol('pending');
+    await setImmediate();
+    assert.strictEqual(
+      await Promise.race([shutdown, Promise.resolve(pending)]),
+      pending
+    );
+
+    finishAlpha.resolve();
+    await Promise.all([retired, failure]);
   });
 });
