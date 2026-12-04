@@ -4,32 +4,14 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { MinimalSignalContext } from '../minimalContext.sandbox.ts';
 
-function downloadLog(logText: string) {
-  ipcRenderer.send('show-debug-log-save-dialog', logText);
-}
-
-async function fetchLogs() {
-  const data = await ipcRenderer.invoke('fetch-log');
-  return ipcRenderer.invoke(
-    'DebugLogs.getLogs',
-    data,
-    window.navigator.userAgent
-  );
-}
-
-function uploadLogs(logs: string) {
-  return ipcRenderer.invoke('DebugLogs.upload', logs);
-}
-
-const urlParams = new URLSearchParams(window.location.search);
-const mode = urlParams.get('mode') === 'close' ? 'close' : 'submit';
-
 const Signal = {
   DebugLogWindowProps: {
-    downloadLog,
-    fetchLogs,
-    uploadLogs,
-    mode,
+    fetchLogs: (): Promise<string> => ipcRenderer.invoke('debug-log:preview'),
+    saveLog: (): Promise<boolean> => ipcRenderer.invoke('debug-log:save'),
+    revealSavedFile: (): Promise<void> =>
+      ipcRenderer.invoke('debug-log:reveal'),
+    openSupport: (): Promise<void> =>
+      ipcRenderer.invoke('debug-log:open-support'),
   },
 };
 contextBridge.exposeInMainWorld('Signal', Signal);

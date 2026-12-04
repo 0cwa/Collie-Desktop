@@ -28,6 +28,5 @@ export namespace CallQualitySurvey {
     userSatisfied: boolean;
     callQualityIssues: ReadonlySet<Issue>;
     additionalIssuesDescription: string;
-    shareDebugLog: boolean;
   }>;
 }

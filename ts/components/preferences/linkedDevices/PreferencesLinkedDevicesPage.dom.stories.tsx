@@ -46,7 +46,7 @@ export default {
 function getDefaultProps(): Props {
   return {
     cancelLinking: action('cancelLinking'),
-    contactSupport: async (...props) => action('contactSupport')(...props),
+    contactSupport: action('contactSupport'),
     devices: [],
     goToQRCodeScanning: action('goToQRCodeScanning'),
     i18n,
@@ -375,7 +375,7 @@ export function ErrorGeneric(): ReactNode {
 export function ContactSupportDialogStory(): ReactNode {
   return (
     <ContactSupportDialog
-      contactSupport={async (...props) => action('contactSupport')(...props)}
+      contactSupport={action('contactSupport')}
       open
       setClosed={action('setClosed')}
       viewDebugLog={action('viewDebugLog')}

@@ -1,20 +1,18 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { memo, useCallback, useState, type JSX } from 'react';
+import { memo, useCallback, type JSX } from 'react';
 import { useSelector } from 'react-redux';
 import { KeyTransparencyErrorDialog } from '../../components/KeyTransparencyErrorDialog.dom.tsx';
-import { createSupportUrl } from '../../util/createSupportUrl.std.ts';
+import { COLLIE_SUPPORT_URL } from '../../types/support.std.ts';
 import { openLinkInWebBrowser } from '../../util/openLinkInWebBrowser.dom.ts';
 import { useGlobalModalActions } from '../ducks/globalModals.preload.ts';
 import { getIntl } from '../selectors/user.std.ts';
-import { uploadDebugLogs } from '../../util/uploadDebugLogs.dom.ts';
 
 export const SmartKeyTransparencyErrorDialog = memo(
   function SmartKeyTransparencyErrorDialog(): JSX.Element | null {
     const i18n = useSelector(getIntl);
     const { hideKeyTransparencyErrorDialog } = useGlobalModalActions();
-    const [submitting, setSubmitting] = useState(false);
 
     const handleOpenChange = useCallback(
       (open: boolean) => {
@@ -25,35 +23,18 @@ export const SmartKeyTransparencyErrorDialog = memo(
       [hideKeyTransparencyErrorDialog]
     );
 
-    const handleSubmit = useCallback(
-      async (shareDebugLog: boolean) => {
-        setSubmitting(true);
-
-        let debugLogUrl: string | null = null;
-        if (shareDebugLog) {
-          debugLogUrl = await uploadDebugLogs();
-        }
-
-        const supportURL = createSupportUrl({
-          locale: window.SignalContext.getI18nLocale(),
-          query: debugLogUrl ? { kt: debugLogUrl } : undefined,
-        });
-
-        openLinkInWebBrowser(supportURL);
-        setSubmitting(false);
-        hideKeyTransparencyErrorDialog();
-      },
-      [hideKeyTransparencyErrorDialog]
-    );
+    const handleContactSupport = useCallback(() => {
+      openLinkInWebBrowser(COLLIE_SUPPORT_URL);
+      hideKeyTransparencyErrorDialog();
+    }, [hideKeyTransparencyErrorDialog]);
 
     return (
       <KeyTransparencyErrorDialog
         i18n={i18n}
         open
         onOpenChange={handleOpenChange}
-        onViewDebugLog={() => window.IPC.showDebugLog({ mode: 'close' })}
-        onSubmit={handleSubmit}
-        isSubmitting={submitting}
+        onViewDebugLog={() => window.IPC.showDebugLog()}
+        onContactSupport={handleContactSupport}
       />
     );
   }
