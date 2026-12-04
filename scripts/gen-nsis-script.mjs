@@ -12,6 +12,7 @@ import fs from 'node:fs';
 // Make sure to sync up the values in `util/nsis` with upstream
 // `app-builder-lib`.
 import { REQUIRED_LANGUAGES, LCID } from './utils/nsis.mjs';
+import { loadEnglishMessages } from './utils/load-english-messages.mjs';
 
 const STRING_VARS = new Map([
   [
@@ -41,9 +42,7 @@ const USED = new Set();
 const ROOT_DIR = path.join(import.meta.dirname, '..');
 const LOCALES_DIR = path.join(ROOT_DIR, '_locales');
 
-const fallbackMessages = JSON.parse(
-  fs.readFileSync(path.join(LOCALES_DIR, 'en', 'messages.json')).toString()
-);
+const fallbackMessages = loadEnglishMessages(path.join(LOCALES_DIR, 'en'));
 
 /** @type {Array<string>} */
 const nsisStrings = [];

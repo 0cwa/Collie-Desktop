@@ -7,7 +7,7 @@ import type {
   Location,
 } from '@formatjs/icu-messageformat-parser';
 import parseJsonToAst from 'json-to-ast';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join as pathJoin, relative as pathRelative } from 'node:path';
 import { styleText } from 'node:util';
 import { deepEqual } from 'node:assert';
@@ -126,96 +126,110 @@ function assert(condition: unknown, message: string): asserts condition {
 
 async function lintMessages() {
   const repoRoot = pathJoin(__dirname, '..', '..');
-  const filePath = pathJoin(repoRoot, '_locales/en/messages.json');
-  const relativePath = pathRelative(repoRoot, filePath);
-  let file = await readFile(filePath, 'utf-8');
-
-  if (process.argv.includes('--test')) {
-    file = JSON.stringify(tests);
-  }
-
-  const jsonAst = parseJsonToAst(file);
-
+  const shardDir = pathJoin(repoRoot, '_locales/en/collie');
+  const shards = (await readdir(shardDir))
+    .filter(name => name.endsWith('.json'))
+    .sort();
+  const files = process.argv.includes('--test')
+    ? [pathJoin(repoRoot, '_locales/en/messages.json')]
+    : [
+        pathJoin(repoRoot, '_locales/en/messages.json'),
+        ...shards.map(name => pathJoin(shardDir, name)),
+      ];
   let failed = false;
-
-  assert(jsonAst.type === 'Object', 'Expected an object');
-  for (const topProp of jsonAst.children) {
-    if (topProp.key.value === 'smartling') {
-      continue;
-    }
-
-    const messageId = topProp.key.value;
-
-    assert(topProp.value.type === 'Object', 'Expected an object');
-
-    const icuMessageProp = topProp.value.children.find(messageProp => {
-      return messageProp.key.value === 'messageformat';
-    });
-    if (icuMessageProp == null) {
-      continue;
-    }
-
-    const icuMesssageLiteral = icuMessageProp.value;
-    assert(
-      icuMesssageLiteral.type === 'Literal' &&
-        typeof icuMesssageLiteral.value === 'string',
-      'Expected a string'
-    );
-
-    const icuMessage: string = icuMesssageLiteral.value;
-
-    const ast = parseIcuMessage(icuMessage, {
-      captureLocation: true,
-      shouldParseSkeletons: true,
-      requiresOtherClause: true,
-    });
-
-    const reports = lintMessage(messageId, ast, RULES);
-    const key = topProp.key.value;
+  const contents = await Promise.all(
+    files.map(file => readFile(file, 'utf-8'))
+  );
+  for (const [index, filePath] of files.entries()) {
+    const relativePath = pathRelative(repoRoot, filePath);
+    let file = contents[index];
+    assert(file != null, 'Expected file contents');
 
     if (process.argv.includes('--test')) {
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      const test = tests[key]!;
-      const actualErrors = reports.map(report => report.id);
-      deepEqual(actualErrors, test.expectErrors);
-      continue;
+      file = JSON.stringify(tests);
     }
 
-    for (const report of reports) {
-      let loc = '';
+    const jsonAst = parseJsonToAst(file);
 
-      if (report.location != null && icuMesssageLiteral.loc != null) {
-        const line =
-          icuMesssageLiteral.loc.start.line + (report.location.start.line - 1);
-        const column =
-          icuMesssageLiteral.loc.start.column +
-          report.location.start.column +
-          report.locationOffset;
-        loc = `:${line}:${column}`;
-      } else if (icuMesssageLiteral.loc != null) {
-        const { line, column } = icuMesssageLiteral.loc.start;
-        loc = `:${line}:${column + report.locationOffset}`;
+    assert(jsonAst.type === 'Object', 'Expected an object');
+    for (const topProp of jsonAst.children) {
+      if (topProp.key.value === 'smartling') {
+        continue;
       }
 
-      // oxlint-disable-next-line no-console
-      console.error(
-        styleText(['bold', 'cyan'], `${relativePath}${loc}`) +
-          `${report.message} ` +
-          styleText('magenta', `(${styleText('underline', report.id)})`)
-      );
-      // oxlint-disable-next-line no-console
-      console.error(
-        styleText('dim', `in ${key} is "`) +
-          styleText('red', icuMessage) +
-          styleText('dim', '"')
-      );
-      // oxlint-disable-next-line no-console
-      console.error();
+      const messageId = topProp.key.value;
 
-      failed = true;
+      assert(topProp.value.type === 'Object', 'Expected an object');
+
+      const icuMessageProp = topProp.value.children.find(messageProp => {
+        return messageProp.key.value === 'messageformat';
+      });
+      if (icuMessageProp == null) {
+        continue;
+      }
+
+      const icuMesssageLiteral = icuMessageProp.value;
+      assert(
+        icuMesssageLiteral.type === 'Literal' &&
+          typeof icuMesssageLiteral.value === 'string',
+        'Expected a string'
+      );
+
+      const icuMessage: string = icuMesssageLiteral.value;
+
+      const ast = parseIcuMessage(icuMessage, {
+        captureLocation: true,
+        shouldParseSkeletons: true,
+        requiresOtherClause: true,
+      });
+
+      const reports = lintMessage(messageId, ast, RULES);
+      const key = topProp.key.value;
+
+      if (process.argv.includes('--test')) {
+        // oxlint-disable-next-line typescript/no-non-null-assertion
+        const test = tests[key]!;
+        const actualErrors = reports.map(report => report.id);
+        deepEqual(actualErrors, test.expectErrors);
+        continue;
+      }
+
+      for (const report of reports) {
+        let loc = '';
+
+        if (report.location != null && icuMesssageLiteral.loc != null) {
+          const line =
+            icuMesssageLiteral.loc.start.line +
+            (report.location.start.line - 1);
+          const column =
+            icuMesssageLiteral.loc.start.column +
+            report.location.start.column +
+            report.locationOffset;
+          loc = `:${line}:${column}`;
+        } else if (icuMesssageLiteral.loc != null) {
+          const { line, column } = icuMesssageLiteral.loc.start;
+          loc = `:${line}:${column + report.locationOffset}`;
+        }
+
+        // oxlint-disable-next-line no-console
+        console.error(
+          styleText(['bold', 'cyan'], `${relativePath}${loc}`) +
+            `${report.message} ` +
+            styleText('magenta', `(${styleText('underline', report.id)})`)
+        );
+        // oxlint-disable-next-line no-console
+        console.error(
+          styleText('dim', `in ${key} is "`) +
+            styleText('red', icuMessage) +
+            styleText('dim', '"')
+        );
+        // oxlint-disable-next-line no-console
+        console.error();
+
+        failed = true;
+      }
     }
   }
-
   if (failed) {
     process.exit(1);
   }
