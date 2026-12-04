@@ -15,10 +15,11 @@ import {
   TAG_SCOPES,
   compareCriteriaItems,
   explainCriteria,
-  isArea,
+  isGeoPoint,
   isValidCondition,
   matchesCriteria,
   type Area,
+  type GeoPoint,
   type CollieCriteriaSpec,
   type Condition,
   type CriteriaField,
@@ -53,9 +54,9 @@ const fieldValues = {
   Record<CriteriaField, ReadonlyArray<keyof typeof enumLabels>>
 >;
 
+const emptyAnchor: GeoPoint = { lat: NaN, lng: NaN };
 const emptyArea: Area = {
-  lat: NaN,
-  lng: NaN,
+  ...emptyAnchor,
   radiusMeters: NaN,
   approximateMode: 'intersects',
 };
@@ -172,7 +173,7 @@ export function isReadyCriteria(spec: CollieCriteriaSpec): boolean {
     [...matchGroups.flatMap(group => group.conditions), ...except].every(
       isValidCondition
     ) &&
-    (sort.primary !== 'nearestToArea' || isArea(sort.area))
+    (sort.primary !== 'nearestToArea' || isGeoPoint(sort.anchor))
   );
 }
 
@@ -253,6 +254,31 @@ function NumberControl(
   );
 }
 
+function PointControls({
+  i18n,
+  point,
+  onChange,
+}: Readonly<{
+  i18n: LocalizerType;
+  point: GeoPoint;
+  onChange: (point: GeoPoint) => void;
+}>): JSX.Element {
+  return (
+    <div className={tw('flex flex-wrap gap-2')}>
+      <NumberControl
+        label={i18n('icu:CollieCriteria__Lat')}
+        value={point.lat}
+        onChange={lat => onChange({ ...point, lat })}
+      />
+      <NumberControl
+        label={i18n('icu:CollieCriteria__Lng')}
+        value={point.lng}
+        onChange={lng => onChange({ ...point, lng })}
+      />
+    </div>
+  );
+}
+
 function AreaControls(
   props: Readonly<{
     i18n: LocalizerType;
@@ -263,15 +289,10 @@ function AreaControls(
   const { i18n, area, onChange } = props;
   return (
     <div className={tw('flex flex-wrap gap-2')}>
-      <NumberControl
-        label={i18n('icu:CollieCriteria__Lat')}
-        value={area.lat}
-        onChange={lat => onChange({ ...area, lat })}
-      />
-      <NumberControl
-        label={i18n('icu:CollieCriteria__Lng')}
-        value={area.lng}
-        onChange={lng => onChange({ ...area, lng })}
+      <PointControls
+        i18n={i18n}
+        point={area}
+        onChange={point => onChange({ ...area, ...point })}
       />
       <NumberControl
         label={i18n('icu:CollieCriteria__Radius')}
@@ -920,12 +941,12 @@ export function RuleBuilder({
           )}
           {spec.sort.primary === 'nearestToArea' && (
             <fieldset className={tw('min-w-0')}>
-              <legend>{i18n('icu:CollieCriteria__SortArea')}</legend>
-              <AreaControls
+              <legend>{i18n('icu:CollieCriteria__SortAnchor')}</legend>
+              <PointControls
                 i18n={i18n}
-                area={spec.sort.area ?? emptyArea}
-                onChange={area =>
-                  onChange({ ...spec, sort: { ...spec.sort, area } })
+                point={spec.sort.anchor ?? emptyAnchor}
+                onChange={anchor =>
+                  onChange({ ...spec, sort: { ...spec.sort, anchor } })
                 }
               />
             </fieldset>

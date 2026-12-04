@@ -66,13 +66,13 @@ export type CriteriaOperator =
 export type TagScope = (typeof TAG_SCOPES)[number];
 export type SortField = (typeof SORT_FIELDS)[CriteriaDomain][number];
 
-type Point = Readonly<{ lat: number; lng: number }>;
-export type Area = Point &
+export type GeoPoint = Readonly<{ lat: number; lng: number }>;
+export type Area = GeoPoint &
   Readonly<{
     radiusMeters: number;
     approximateMode: 'intersects' | 'fully_inside';
   }>;
-type Location = Point &
+type Location = GeoPoint &
   Readonly<{
     precision: 'exact' | 'approximate';
     radiusMeters: number;
@@ -95,7 +95,7 @@ export type SortSpec = Readonly<{
   primary: SortField;
   direction: 'asc' | 'desc';
   pinnedFirst: boolean;
-  area?: Area;
+  anchor?: GeoPoint;
 }>;
 export type CollieCriteriaSpec = Readonly<{
   schemaVersion: 1;
@@ -159,7 +159,7 @@ function hasNumbers<K extends string>(
   );
 }
 
-function validPoint(point: unknown): point is Point {
+export function isGeoPoint(point: unknown): point is GeoPoint {
   return (
     hasNumbers(point, 'lat', 'lng') &&
     Math.abs(point.lat) <= 90 &&
@@ -169,7 +169,7 @@ function validPoint(point: unknown): point is Point {
 
 export function isArea(value: unknown): value is Area {
   return (
-    validPoint(value) &&
+    isGeoPoint(value) &&
     hasNumbers(value, 'radiusMeters') &&
     value.radiusMeters >= 0 &&
     (Reflect.get(value, 'approximateMode') === 'intersects' ||
@@ -181,7 +181,7 @@ function getLocation(item: CriteriaItem): Location | undefined {
   const { location } = item;
   if (
     location == null ||
-    !validPoint(location) ||
+    !isGeoPoint(location) ||
     !['exact', 'approximate'].includes(location.precision) ||
     !Number.isFinite(location.radiusMeters) ||
     location.radiusMeters < 0
@@ -191,7 +191,7 @@ function getLocation(item: CriteriaItem): Location | undefined {
   return location;
 }
 
-function distanceInMeters(left: Point, right: Point): number {
+function distanceInMeters(left: GeoPoint, right: GeoPoint): number {
   const rad = Math.PI / 180;
   const latitude = (right.lat - left.lat) * rad;
   const longitude = (right.lng - left.lng) * rad;
@@ -286,7 +286,7 @@ export function isValidCriteriaSpec(spec: CollieCriteriaSpec): boolean {
     new Set(spec.matchGroups.map(group => group.id)).size ===
       spec.matchGroups.length &&
     spec.except.every(validCondition) &&
-    (spec.sort.primary !== 'nearestToArea' || isArea(spec.sort.area))
+    (spec.sort.primary !== 'nearestToArea' || isGeoPoint(spec.sort.anchor))
   );
 }
 
@@ -500,8 +500,10 @@ function sortValue(
 ): string | number | undefined {
   const { values } = item;
   switch (sort.primary) {
-    case 'unreadFirst':
-      return values['chat.isUnread'] === true ? 0 : 1;
+    case 'unreadFirst': {
+      const unread = values['chat.isUnread'];
+      return typeof unread === 'boolean' ? Number(!unread) : undefined;
+    }
     case 'alphabetical': {
       const title = values['chat.title'];
       return typeof title === 'string' ? normalize(title) : undefined;
@@ -518,8 +520,8 @@ function sortValue(
     }
     case 'nearestToArea': {
       const location = getLocation(item);
-      return location != null && isArea(sort.area)
-        ? distanceInMeters(location, sort.area)
+      return location != null && isGeoPoint(sort.anchor)
+        ? distanceInMeters(location, sort.anchor)
         : undefined;
     }
     case 'default':

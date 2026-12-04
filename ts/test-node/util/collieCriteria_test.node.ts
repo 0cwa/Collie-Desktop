@@ -13,35 +13,62 @@ import {
   type CollieCriteriaSpec,
   type CriteriaItem,
   type CriteriaReason,
+  type SortSpec,
 } from '../../util/criteria/CollieCriteria.std.ts';
 
 const fixtures = readFileSync(
   new URL('../fixtures/criteria/criteria-parity-fixtures.json', import.meta.url)
 );
-const input = JSON.parse(fixtures.toString()) as {
-  schemaVersion: number;
+type FixtureDatasets = {
   chatDataset: ReadonlyArray<
     Record<string, unknown> & { id: string; lastActivityMs: number }
   >;
   storyDataset: ReadonlyArray<
     Record<string, unknown> & {
       id: string;
-      tags: CriteriaItem['tags'];
+      tags?: CriteriaItem['tags'];
       createdAtMs: number;
-      expiresAtMs: number;
-      hasLocation: boolean;
-      locationPrecision: 'exact' | 'approximate';
-      locationLat: number;
-      locationLng: number;
-      locationRadiusMeters: number;
-    }
+      expiresAtMs?: number;
+    } & (
+        | {
+            hasLocation: true;
+            locationPrecision: 'exact' | 'approximate';
+            locationLat: number;
+            locationLng: number;
+            locationRadiusMeters: number;
+          }
+        | { hasLocation: false }
+      )
   >;
+};
+
+const input = JSON.parse(fixtures.toString()) as FixtureDatasets & {
+  schemaVersion: number;
   cases: ReadonlyArray<{
     name: string;
     spec: CollieCriteriaSpec;
     expectedMatchedIdsInOrder: ReadonlyArray<string>;
   }>;
 };
+
+const sortFixtures = JSON.parse(
+  readFileSync(
+    new URL(
+      '../fixtures/criteria/criteria-sort-parity-v1.json',
+      import.meta.url
+    ),
+    'utf8'
+  )
+) as FixtureDatasets & {
+  schemaVersion: number;
+  cases: ReadonlyArray<{
+    name: string;
+    domain: CriteriaItem['domain'];
+    sort: SortSpec;
+    expectedSortedIds: ReadonlyArray<string>;
+  }>;
+};
+
 const golden = JSON.parse(
   readFileSync(
     new URL(
@@ -65,33 +92,37 @@ function prefixValues(
   );
 }
 
-const datasets: Record<
-  CollieCriteriaSpec['domain'],
-  ReadonlyArray<CriteriaItem>
-> = {
-  chat: input.chatDataset.map(row => ({
-    id: row.id,
-    domain: 'chat',
-    timestamp: row.lastActivityMs,
-    values: prefixValues('chat', row),
-  })),
-  story: input.storyDataset.map(row => ({
-    id: row.id,
-    domain: 'story',
-    timestamp: row.createdAtMs,
-    expiresAtMs: row.expiresAtMs,
-    values: prefixValues('story', row),
-    tags: row.tags,
-    location: row.hasLocation
-      ? {
-          lat: row.locationLat,
-          lng: row.locationLng,
-          precision: row.locationPrecision,
-          radiusMeters: row.locationRadiusMeters,
-        }
-      : undefined,
-  })),
-} as const;
+function toCriteriaDatasets(
+  data: FixtureDatasets
+): Record<CriteriaItem['domain'], ReadonlyArray<CriteriaItem>> {
+  return {
+    chat: data.chatDataset.map(row => ({
+      id: row.id,
+      domain: 'chat',
+      timestamp: row.lastActivityMs,
+      values: prefixValues('chat', row),
+    })),
+    story: data.storyDataset.map(row => ({
+      id: row.id,
+      domain: 'story',
+      timestamp: row.createdAtMs,
+      expiresAtMs: row.expiresAtMs,
+      values: prefixValues('story', row),
+      tags: row.tags,
+      location: row.hasLocation
+        ? {
+            lat: row.locationLat,
+            lng: row.locationLng,
+            precision: row.locationPrecision,
+            radiusMeters: row.locationRadiusMeters,
+          }
+        : undefined,
+    })),
+  };
+}
+
+const datasets = toCriteriaDatasets(input);
+const sortDatasets = toCriteriaDatasets(sortFixtures);
 
 describe('Collie criteria shared fixtures', () => {
   it('pins the oracle to all fixture cases and IDs', () => {
@@ -121,6 +152,19 @@ describe('Collie criteria shared fixtures', () => {
           items.map(item => [item.id, explainCriteria(item, spec)])
         ),
         golden.cases.find(item => item.name === name)?.byId
+      );
+    });
+  }
+
+  for (const { name, domain, sort, expectedSortedIds } of sortFixtures.cases) {
+    it(name, () => {
+      assert.equal(sortFixtures.schemaVersion, input.schemaVersion);
+      const sorted = sortDatasets[domain].toSorted((left, right) =>
+        compareCriteriaItems(left, right, sort)
+      );
+      assert.deepEqual(
+        sorted.map(item => item.id),
+        expectedSortedIds
       );
     });
   }
