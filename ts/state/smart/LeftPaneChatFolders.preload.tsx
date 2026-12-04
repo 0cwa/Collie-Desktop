@@ -1,10 +1,13 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
-import { memo, useCallback, useContext } from 'react';
+import { memo, useCallback, useContext, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { LeftPaneChatFolders } from '../../components/leftPane/LeftPaneChatFolders.dom.tsx';
 import {
+  getCatchAllTabConfig,
   getCurrentChatFolders,
+  getRequestedChatFolderId,
+  getVisibleChatFolders,
   getSelectedChatFolder,
 } from '../selectors/chatFolders.std.ts';
 import { getIntl } from '../selectors/user.std.ts';
@@ -25,6 +28,9 @@ export const SmartLeftPaneChatFolders = memo(
   function SmartLeftPaneChatFolders() {
     const i18n = useSelector(getIntl);
     const currentChatFolders = useSelector(getCurrentChatFolders);
+    const visibleFolders = useSelector(getVisibleChatFolders);
+    const catchAll = useSelector(getCatchAllTabConfig);
+    const requestedChatFolderId = useSelector(getRequestedChatFolderId);
     const allChatFoldersUnreadStats = useSelector(getAllChatFoldersUnreadStats);
     const allChatFoldersMutedStats = useSelector(getAllChatFoldersMutedStats);
     const unreadCountBadgeType = useSelector(getUnreadCountBadgeType);
@@ -35,6 +41,12 @@ export const SmartLeftPaneChatFolders = memo(
     const location = useSelector(getSelectedLocation);
 
     const { updateSelectedChatFolderId } = useChatFolderActions();
+    const effectiveId = selectedChatFolder?.id;
+    useEffect(() => {
+      if (effectiveId != null && effectiveId !== requestedChatFolderId) {
+        updateSelectedChatFolderId(effectiveId);
+      }
+    }, [effectiveId, requestedChatFolderId, updateSelectedChatFolderId]);
     const { changeLocation } = useNavActions();
     const { markChatFolderRead, setChatFolderMuteExpiration } =
       useConversationsActions();
@@ -54,11 +66,21 @@ export const SmartLeftPaneChatFolders = memo(
       [changeLocation, location]
     );
 
+    const openFolderSettings = useCallback(() => {
+      void changeLocation({
+        tab: NavTab.Settings,
+        details: { page: SettingsPage.ChatFolders, previousLocation: location },
+      });
+    }, [changeLocation, location]);
+
     return (
       <LeftPaneChatFolders
         i18n={i18n}
         navSidebarWidthBreakpoint={navSidebarWidthBreakpoint}
         currentChatFolders={currentChatFolders}
+        visibleFolders={visibleFolders}
+        catchAll={catchAll}
+        onOpenFolderSettings={openFolderSettings}
         allChatFoldersUnreadStats={allChatFoldersUnreadStats}
         allChatFoldersMutedStats={allChatFoldersMutedStats}
         unreadCountBadgeType={unreadCountBadgeType}

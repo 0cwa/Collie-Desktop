@@ -2690,7 +2690,7 @@ export class SignalProtocolStore {
   }
 
   async removeAllData(): Promise<void> {
-    await itemStorage.withPublishedGroupHubWritesPaused(async () => {
+    await itemStorage.withAccountScopedSettingsWritesPaused(async () => {
       await DataWriter.removeAll();
       itemStorage.reset();
       await this.hydrateCaches();
@@ -2713,7 +2713,7 @@ export class SignalProtocolStore {
       });
     });
 
-    await itemStorage.withPublishedGroupHubWritesPaused(async () => {
+    await itemStorage.withAccountScopedSettingsWritesPaused(async () => {
       await DataWriter.removeAllConfiguration(isPrimary);
       itemStorage.reset();
       await this.hydrateCaches();

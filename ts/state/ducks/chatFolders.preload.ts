@@ -7,14 +7,19 @@ import type { BoundActionCreatorsMapObject } from '../../hooks/useBoundActions.s
 import { useBoundActions } from '../../hooks/useBoundActions.std.ts';
 import {
   ChatFolderParamsSchema,
-  isConversationInChatFolder,
+  ChatFolderType,
+  isSameChatFolderParams,
   type ChatFolder,
   type ChatFolderId,
   type ChatFolderParams,
+  type GroupSizeRule,
 } from '../../types/ChatFolder.std.ts';
 import {
   getCurrentChatFolders,
   getSelectedChatFolder,
+  getCatchAllTabConfig,
+  getChatFolderMatcher,
+  getVisibleChatFolders,
 } from '../selectors/chatFolders.std.ts';
 import { getFilterByUnread } from '../selectors/search.preload.ts';
 import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
@@ -31,6 +36,12 @@ import { getConversationLookup } from '../selectors/conversations.dom.ts';
 import { getOwn } from '../../util/getOwn.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import type { AsyncStateThunk } from '../types.std.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
+import { pruneDeletedChatFolderRules } from '../../services/chatFoldersLoader.dom.ts';
+import {
+  setGroupSizeRule,
+  type CatchAllTabConfig,
+} from '../../types/SmartChatFolders.std.ts';
 
 export type ChatFoldersState = ReadonlyDeep<{
   currentChatFolders: CurrentChatFolders;
@@ -96,6 +107,7 @@ function _refetchChatFolders(): AsyncStateThunk<ChatFolderRecordReplaceAll> {
     const chatFolders = await DataReader.getCurrentChatFolders();
     const currentChatFolders = CurrentChatFolders.fromArray(chatFolders);
     dispatch(replaceAllChatFolderRecords(currentChatFolders));
+    await pruneDeletedChatFolderRules(chatFolders);
   };
 }
 
@@ -105,7 +117,8 @@ const refetchChatFolders = throttle(_refetchChatFolders, 100);
 
 function createChatFolder(
   chatFolderParams: ChatFolderParams,
-  showToastOnSuccess: boolean
+  showToastOnSuccess: boolean,
+  groupSizeRule: GroupSizeRule | null = null
 ): AsyncStateThunk<ShowToastActionType> {
   return async (dispatch, getState) => {
     const currentChatFolders = getCurrentChatFolders(getState());
@@ -123,6 +136,9 @@ function createChatFolder(
     };
 
     await DataWriter.createChatFolder(chatFolder);
+    if (groupSizeRule != null) {
+      await updateLocalRule(chatFolder.id, groupSizeRule);
+    }
     runStorageServiceUploadJob({ reason: 'createChatFolder' });
     void dispatch(_refetchChatFolders());
 
@@ -147,26 +163,83 @@ function createAllChatsChatFolder(): AsyncStateThunk<ChatFolderRecordReplaceAll>
 
 function updateChatFolder(
   chatFolderId: ChatFolderId,
-  chatFolderParams: ChatFolderParams
+  chatFolderParams: ChatFolderParams,
+  groupSizeRule?: GroupSizeRule | null
 ): AsyncStateThunk {
-  return async (dispatch, getState) => {
-    const currentChatFolders = getCurrentChatFolders(getState());
+  return async dispatch => {
+    const prevChatFolder = await DataReader.getChatFolder(chatFolderId);
+    if (
+      prevChatFolder?.folderType !== ChatFolderType.CUSTOM ||
+      prevChatFolder.deletedAtTimestampMs !== 0
+    ) {
+      return;
+    }
 
-    const prevChatFolder = CurrentChatFolders.expect(
-      currentChatFolders,
-      chatFolderId,
-      'updateChatFolder'
+    const params = parseStrict(ChatFolderParamsSchema, chatFolderParams);
+    const needsSync = !isSameChatFolderParams(prevChatFolder, params);
+    if (needsSync) {
+      await DataWriter.updateChatFolder({
+        ...prevChatFolder,
+        ...params,
+        storageNeedsSync: true,
+      });
+    }
+    if (groupSizeRule !== undefined) {
+      await updateLocalRule(chatFolderId, groupSizeRule);
+    }
+    if (needsSync) {
+      runStorageServiceUploadJob({ reason: 'updateChatFolder' });
+      void dispatch(_refetchChatFolders());
+    }
+  };
+}
+
+async function updateLocalRule(
+  id: ChatFolderId,
+  rule: GroupSizeRule | null
+): Promise<void> {
+  await itemStorage.updateChatFolderRules(async current => {
+    const folder = await DataReader.getChatFolder(id);
+    return setGroupSizeRule(
+      current,
+      id,
+      folder?.folderType === ChatFolderType.CUSTOM &&
+        folder.deletedAtTimestampMs === 0
+        ? rule
+        : null
     );
+  });
+}
 
-    const nextChatFolder: ChatFolder = {
-      ...prevChatFolder,
-      ...parseStrict(ChatFolderParamsSchema, chatFolderParams),
-      storageNeedsSync: true,
-    };
-
-    await DataWriter.updateChatFolder(nextChatFolder);
-    runStorageServiceUploadJob({ reason: 'updateChatFolder' });
-    void dispatch(_refetchChatFolders());
+function updateCatchAllTab(config: CatchAllTabConfig): AsyncStateThunk {
+  return async dispatch => {
+    await itemStorage.updateChatFolderRules(async current => {
+      const firstUse =
+        config.mode === 'uncategorized' && !current?.hasUsedUncategorized;
+      if (firstUse) {
+        const { order, currentAllChatFolder } = CurrentChatFolders.fromArray(
+          await DataReader.getCurrentChatFolders()
+        );
+        if (
+          currentAllChatFolder != null &&
+          order.length > 1 &&
+          order[0] === currentAllChatFolder.id
+        ) {
+          await dispatch(
+            updateChatFoldersPositions([
+              ...order.slice(1),
+              currentAllChatFolder.id,
+            ])
+          );
+        }
+      }
+      return {
+        ...current,
+        catchAll: config,
+        hasUsedUncategorized:
+          firstUse || current?.hasUsedUncategorized === true,
+      };
+    });
   };
 }
 
@@ -182,16 +255,24 @@ function deleteChatFolder(chatFolderId: ChatFolderId): AsyncStateThunk {
 function updateChatFoldersPositions(
   chatFolderIds: ReadonlyArray<ChatFolderId>
 ): AsyncStateThunk {
-  return async (dispatch, getState) => {
-    const currentChatFolders = getCurrentChatFolders(getState());
-    const chatFolders = chatFolderIds.map((chatFolderId, index) => {
-      const chatFolder = CurrentChatFolders.expect(
-        currentChatFolders,
-        chatFolderId,
+  return async dispatch => {
+    const currentFolders = CurrentChatFolders.fromArray(
+      await DataReader.getCurrentChatFolders()
+    );
+    const orderedIds = Array.from(
+      new Set([...chatFolderIds, ...currentFolders.order])
+    ).filter(id => CurrentChatFolders.has(currentFolders, id));
+    if (orderedIds.every((id, index) => id === currentFolders.order[index])) {
+      return;
+    }
+    const chatFolders = orderedIds.map((id, index) => ({
+      ...CurrentChatFolders.expect(
+        currentFolders,
+        id,
         'updateChatFoldersPositions'
-      );
-      return { ...chatFolder, position: index + 1 };
-    });
+      ),
+      position: index + 1,
+    }));
     await DataWriter.updateChatFolderPositions(chatFolders);
     runStorageServiceUploadJob({ reason: 'updateChatFoldersPositions' });
     void dispatch(_refetchChatFolders());
@@ -266,6 +347,9 @@ function updateChatFolderStateOnTargetConversationChanged(
 
     const state = getState();
     const selectedChatFolder = getSelectedChatFolder(state);
+    const match = getChatFolderMatcher(state);
+    const uncategorizedMode =
+      getCatchAllTabConfig(state).mode === 'uncategorized';
     const filterByUnread = getFilterByUnread(state);
 
     if (selectedChatFolder == null && !filterByUnread) {
@@ -277,14 +361,35 @@ function updateChatFolderStateOnTargetConversationChanged(
     strictAssert(conversation != null, 'Target conversation not found');
 
     const inSelectedFolder =
-      selectedChatFolder == null ||
-      isConversationInChatFolder(selectedChatFolder, conversation);
+      selectedChatFolder == null || match(selectedChatFolder, conversation);
 
     if (inSelectedFolder) {
       // Make sure the targetted conversation doesn't disappear from the view
       // while its open (in case it gets marked read for example, or moved out
       // of the chat folder).
-      dispatch(updateStableSelectedConversationIdInChatFolder(conversationId));
+      if (
+        !uncategorizedMode ||
+        selectedChatFolder?.folderType !== ChatFolderType.ALL
+      ) {
+        dispatch(
+          updateStableSelectedConversationIdInChatFolder(conversationId)
+        );
+      }
+      return;
+    }
+
+    if (uncategorizedMode) {
+      const folder = getVisibleChatFolders(state).find(candidate =>
+        match(candidate, conversation)
+      );
+      if (folder != null) {
+        dispatch(updateSelectedChatFolderId(folder.id));
+        if (folder.folderType !== ChatFolderType.ALL) {
+          dispatch(
+            updateStableSelectedConversationIdInChatFolder(conversationId)
+          );
+        }
+      }
       return;
     }
 
@@ -301,6 +406,7 @@ export const actions = {
   createChatFolder,
   createAllChatsChatFolder,
   updateChatFolder,
+  updateCatchAllTab,
   deleteChatFolder,
   updateChatFoldersPositions,
   updateSelectedChatFolderId,

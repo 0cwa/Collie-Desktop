@@ -368,6 +368,9 @@ function renderPreferencesChatFoldersPage(
       settingsPaneRef={props.settingsPaneRef}
       changeLocation={action('changeLocation')}
       currentChatFolders={CurrentChatFolders.createEmpty()}
+      preferences={undefined}
+      catchAll={{ mode: 'all', customName: '', hideWhenEmpty: true }}
+      uncategorizedCount={0}
       onOpenEditChatFoldersPage={props.onOpenEditChatFoldersPage}
       onCreateChatFolder={action('onCreateChatFolder')}
       onDeleteChatFolder={action('onDeletChatFolder')}
@@ -390,6 +393,8 @@ function renderPreferencesEditChatFolderPage(
       settingsPaneRef={props.settingsPaneRef}
       existingChatFolderId={props.existingChatFolderId}
       initChatFolderParams={CHAT_FOLDER_DEFAULTS}
+      initGroupSizeRule={null}
+      inboxConversations={conversations}
       changeLocation={action('changeLocation')}
       onCreateChatFolder={action('onCreateChatFolder')}
       onUpdateChatFolder={action('onUpdateChatFolder')}
