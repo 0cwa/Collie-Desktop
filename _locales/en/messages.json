@@ -523,6 +523,393 @@
     "messageformat": "Folder Settings",
     "description": "Left Pane > Inbox > Chat List > Empty View (when you have a custom chat folder selected) > Folder Settings Button"
   },
+  "icu:CollieCriteria__fields_chat_type": {
+    "messageformat": "Chat type"
+  },
+  "icu:CollieCriteria__fields_chat_title": {
+    "messageformat": "Chat name"
+  },
+  "icu:CollieCriteria__fields_chat_groupMemberCount": {
+    "messageformat": "Group size"
+  },
+  "icu:CollieCriteria__fields_chat_isUnread": {
+    "messageformat": "Unread"
+  },
+  "icu:CollieCriteria__fields_chat_hasUnreadMention": {
+    "messageformat": "Unread mention"
+  },
+  "icu:CollieCriteria__fields_chat_isMuted": {
+    "messageformat": "Muted"
+  },
+  "icu:CollieCriteria__fields_chat_isPinned": {
+    "messageformat": "Pinned"
+  },
+  "icu:CollieCriteria__fields_chat_isInContacts": {
+    "messageformat": "In contacts"
+  },
+  "icu:CollieCriteria__fields_chat_hasDisappearingTimer": {
+    "messageformat": "Disappearing messages"
+  },
+  "icu:CollieCriteria__fields_chat_inFolder": {
+    "messageformat": "In folder"
+  },
+  "icu:CollieCriteria__fields_story_sourceContextType": {
+    "messageformat": "Source"
+  },
+  "icu:CollieCriteria__fields_story_immediateSender": {
+    "messageformat": "Sender"
+  },
+  "icu:CollieCriteria__fields_story_sourceGroup": {
+    "messageformat": "Source group"
+  },
+  "icu:CollieCriteria__fields_story_senderInDistributionList": {
+    "messageformat": "Sender in list"
+  },
+  "icu:CollieCriteria__fields_story_originType": {
+    "messageformat": "Original or repost"
+  },
+  "icu:CollieCriteria__fields_story_hopCount": {
+    "messageformat": "Repost hops"
+  },
+  "icu:CollieCriteria__fields_story_corroboratingFriendCount": {
+    "messageformat": "Friends who shared"
+  },
+  "icu:CollieCriteria__fields_story_tags": {
+    "messageformat": "Tags"
+  },
+  "icu:CollieCriteria__fields_story_sharingPreference": {
+    "messageformat": "Sharing preference"
+  },
+  "icu:CollieCriteria__fields_story_hasCollieMetadata": {
+    "messageformat": "Has Collie details"
+  },
+  "icu:CollieCriteria__fields_story_hasLocation": {
+    "messageformat": "Has location"
+  },
+  "icu:CollieCriteria__fields_story_locationPrecision": {
+    "messageformat": "Location precision"
+  },
+  "icu:CollieCriteria__fields_story_hasDirectionArrow": {
+    "messageformat": "Has direction arrow"
+  },
+  "icu:CollieCriteria__fields_story_geoArea": {
+    "messageformat": "Geographic area"
+  },
+  "icu:CollieCriteria__fields_story_format": {
+    "messageformat": "Format"
+  },
+  "icu:CollieCriteria__fields_story_text": {
+    "messageformat": "Story text"
+  },
+  "icu:CollieCriteria__fields_story_remainingHours": {
+    "messageformat": "Hours left"
+  },
+  "icu:CollieCriteria__operators_has_any": {
+    "messageformat": "has any of"
+  },
+  "icu:CollieCriteria__operators_has_all": {
+    "messageformat": "has all of"
+  },
+  "icu:CollieCriteria__operators_has_none": {
+    "messageformat": "has none of"
+  },
+  "icu:CollieCriteria__operators_is_empty": {
+    "messageformat": "is empty"
+  },
+  "icu:CollieCriteria__operators_is_not_empty": {
+    "messageformat": "is not empty"
+  },
+  "icu:CollieCriteria__operators_is": {
+    "messageformat": "is"
+  },
+  "icu:CollieCriteria__operators_is_not": {
+    "messageformat": "is not"
+  },
+  "icu:CollieCriteria__operators_is_any_of": {
+    "messageformat": "is any of"
+  },
+  "icu:CollieCriteria__operators_gte": {
+    "messageformat": "is at least"
+  },
+  "icu:CollieCriteria__operators_lte": {
+    "messageformat": "is at most"
+  },
+  "icu:CollieCriteria__operators_between": {
+    "messageformat": "is between"
+  },
+  "icu:CollieCriteria__operators_eq": {
+    "messageformat": "is exactly"
+  },
+  "icu:CollieCriteria__operators_is_true": {
+    "messageformat": "is on"
+  },
+  "icu:CollieCriteria__operators_is_false": {
+    "messageformat": "is off"
+  },
+  "icu:CollieCriteria__operators_within_area": {
+    "messageformat": "is within"
+  },
+  "icu:CollieCriteria__operators_outside_area": {
+    "messageformat": "is outside"
+  },
+  "icu:CollieCriteria__operators_contains": {
+    "messageformat": "contains"
+  },
+  "icu:CollieCriteria__operators_not_contains": {
+    "messageformat": "does not contain"
+  },
+  "icu:CollieCriteria__sorts_default": {
+    "messageformat": "Default"
+  },
+  "icu:CollieCriteria__sorts_lastActivity": {
+    "messageformat": "Last activity"
+  },
+  "icu:CollieCriteria__sorts_unreadFirst": {
+    "messageformat": "Unread first"
+  },
+  "icu:CollieCriteria__sorts_alphabetical": {
+    "messageformat": "Chat name"
+  },
+  "icu:CollieCriteria__sorts_groupSize": {
+    "messageformat": "Group size"
+  },
+  "icu:CollieCriteria__sorts_newest": {
+    "messageformat": "Newest"
+  },
+  "icu:CollieCriteria__sorts_soonestExpiring": {
+    "messageformat": "Soonest expiring"
+  },
+  "icu:CollieCriteria__sorts_mostFriendsShared": {
+    "messageformat": "Most friends who shared"
+  },
+  "icu:CollieCriteria__sorts_nearestToArea": {
+    "messageformat": "Nearest to area"
+  },
+  "icu:CollieCriteria__scopes_original_only": {
+    "messageformat": "Original author"
+  },
+  "icu:CollieCriteria__scopes_original_and_sender": {
+    "messageformat": "Original author and sender"
+  },
+  "icu:CollieCriteria__scopes_all_shared": {
+    "messageformat": "Everyone who shared"
+  },
+  "icu:CollieCriteria__scopes_private_only": {
+    "messageformat": "Only me"
+  },
+  "icu:CollieCriteria__enumLabels_direct": {
+    "messageformat": "Direct chat"
+  },
+  "icu:CollieCriteria__enumLabels_group": {
+    "messageformat": "Group"
+  },
+  "icu:CollieCriteria__enumLabels_note_to_self": {
+    "messageformat": "Note to Self"
+  },
+  "icu:CollieCriteria__enumLabels_direct_friend": {
+    "messageformat": "Friend"
+  },
+  "icu:CollieCriteria__enumLabels_original": {
+    "messageformat": "Original"
+  },
+  "icu:CollieCriteria__enumLabels_repost": {
+    "messageformat": "Repost"
+  },
+  "icu:CollieCriteria__enumLabels_allow": {
+    "messageformat": "Allow"
+  },
+  "icu:CollieCriteria__enumLabels_unspecified": {
+    "messageformat": "Unspecified"
+  },
+  "icu:CollieCriteria__enumLabels_request_not_to": {
+    "messageformat": "Request not to share"
+  },
+  "icu:CollieCriteria__enumLabels_exact": {
+    "messageformat": "Exact"
+  },
+  "icu:CollieCriteria__enumLabels_approximate": {
+    "messageformat": "Approximate"
+  },
+  "icu:CollieCriteria__enumLabels_photo": {
+    "messageformat": "Photo"
+  },
+  "icu:CollieCriteria__enumLabels_video": {
+    "messageformat": "Video"
+  },
+  "icu:CollieCriteria__enumLabels_text": {
+    "messageformat": "Text"
+  },
+  "icu:CollieCriteria__AdvancedRules": {
+    "messageformat": "Use advanced rules"
+  },
+  "icu:CollieCriteria__SimpleRules": {
+    "messageformat": "Use simple rules"
+  },
+  "icu:CollieCriteria__BuilderTitle": {
+    "messageformat": "Automatic rules"
+  },
+  "icu:CollieCriteria__MatchAll": {
+    "messageformat": "Match when all of these are true"
+  },
+  "icu:CollieCriteria__MatchAny": {
+    "messageformat": "Match when any of these are true"
+  },
+  "icu:CollieCriteria__MatchMode": {
+    "messageformat": "Match mode"
+  },
+  "icu:CollieCriteria__Or": {
+    "messageformat": "OR"
+  },
+  "icu:CollieCriteria__AddGroup": {
+    "messageformat": "Or match another set"
+  },
+  "icu:CollieCriteria__AddException": {
+    "messageformat": "Add exception"
+  },
+  "icu:CollieCriteria__Except": {
+    "messageformat": "Except when any of these are true"
+  },
+  "icu:CollieCriteria__AddCondition": {
+    "messageformat": "Add condition"
+  },
+  "icu:CollieCriteria__RemoveCondition": {
+    "messageformat": "Remove condition"
+  },
+  "icu:CollieCriteria__RemoveGroup": {
+    "messageformat": "Remove set"
+  },
+  "icu:CollieCriteria__Field": {
+    "messageformat": "Field"
+  },
+  "icu:CollieCriteria__Operator": {
+    "messageformat": "Operator"
+  },
+  "icu:CollieCriteria__Value": {
+    "messageformat": "Value"
+  },
+  "icu:CollieCriteria__Values": {
+    "messageformat": "Values, separated by commas"
+  },
+  "icu:CollieCriteria__TagScope": {
+    "messageformat": "Tag source"
+  },
+  "icu:CollieCriteria__Min": {
+    "messageformat": "Minimum"
+  },
+  "icu:CollieCriteria__Max": {
+    "messageformat": "Maximum"
+  },
+  "icu:CollieCriteria__Lat": {
+    "messageformat": "Latitude"
+  },
+  "icu:CollieCriteria__Lng": {
+    "messageformat": "Longitude"
+  },
+  "icu:CollieCriteria__Radius": {
+    "messageformat": "Radius in meters"
+  },
+  "icu:CollieCriteria__PrecisionMode": {
+    "messageformat": "Approximate locations"
+  },
+  "icu:CollieCriteria__Intersects": {
+    "messageformat": "Intersects the area"
+  },
+  "icu:CollieCriteria__FullyInside": {
+    "messageformat": "Fully inside the area"
+  },
+  "icu:CollieCriteria__SortBy": {
+    "messageformat": "Sort by"
+  },
+  "icu:CollieCriteria__Direction": {
+    "messageformat": "Sort direction"
+  },
+  "icu:CollieCriteria__Ascending": {
+    "messageformat": "Ascending"
+  },
+  "icu:CollieCriteria__Descending": {
+    "messageformat": "Descending"
+  },
+  "icu:CollieCriteria__PinnedFirst": {
+    "messageformat": "Pinned chats first"
+  },
+  "icu:CollieCriteria__ReadyError": {
+    "messageformat": "Complete each condition before saving."
+  },
+  "icu:CollieCriteria__Preview": {
+    "messageformat": "Preview"
+  },
+  "icu:CollieCriteria__Matches": {
+    "messageformat": "{count, plural, one {Matches # of {total, number} items} other {Matches # of {total, number} items}}"
+  },
+  "icu:CollieCriteria__PreviewItem": {
+    "messageformat": "Choose an item to see why"
+  },
+  "icu:CollieCriteria__Match": {
+    "messageformat": "Matches"
+  },
+  "icu:CollieCriteria__Skipped": {
+    "messageformat": "Skipped"
+  },
+  "icu:CollieCriteria__IncludeId": {
+    "messageformat": "Always included"
+  },
+  "icu:CollieCriteria__ExcludeId": {
+    "messageformat": "Always excluded"
+  },
+  "icu:CollieCriteria__MissingGroup": {
+    "messageformat": "No set matched"
+  },
+  "icu:CollieCriteria__MatchedGroup": {
+    "messageformat": "A set matched"
+  },
+  "icu:CollieCriteria__HiddenByFilter": {
+    "messageformat": "Hidden by the folder filters"
+  },
+  "icu:CollieCriteria__Yes": {
+    "messageformat": "True"
+  },
+  "icu:CollieCriteria__No": {
+    "messageformat": "False"
+  },
+  "icu:CollieCriteria__Sentence": {
+    "messageformat": "Match {groups}."
+  },
+  "icu:CollieCriteria__MatchEverything": {
+    "messageformat": "Everything"
+  },
+  "icu:CollieCriteria__NoRule": {
+    "messageformat": "Only explicitly included items"
+  },
+  "icu:CollieCriteria__WithExceptions": {
+    "messageformat": "Match {groups}, except {exceptions}."
+  },
+  "icu:CollieCriteria__Range": {
+    "messageformat": "{min, number} – {max, number}"
+  },
+  "icu:CollieCriteria__Area": {
+    "messageformat": "{lat, number}, {lng, number} within {radius, number} m"
+  },
+  "icu:CollieCriteria__Clause": {
+    "messageformat": "{field} {operator} {value}"
+  },
+  "icu:CollieCriteria__ClauseWithoutValue": {
+    "messageformat": "{field} {operator}"
+  },
+  "icu:CollieCriteria__MatchedPreview": {
+    "messageformat": "{name} — matches"
+  },
+  "icu:CollieCriteria__SkippedPreview": {
+    "messageformat": "{name} — skipped"
+  },
+  "icu:CollieCriteria__Unknown": {
+    "messageformat": "Unavailable"
+  },
+  "icu:CollieCriteria__SelectValue": {
+    "messageformat": "Choose a value"
+  },
+  "icu:CollieCriteria__SortArea": {
+    "messageformat": "Sort reference area"
+  },
   "icu:SmartChatTabs__Other": {
     "messageformat": "Other"
   },

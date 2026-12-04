@@ -80,9 +80,12 @@ import {
   type ChatFolder,
   isConversationInChatFolder,
 } from '../../types/ChatFolder.std.ts';
+import type { SortSpec } from '../../util/criteria/CollieCriteria.std.ts';
+import { sortChatsByCriteria } from '../../util/criteria/ChatFolderCriteria.std.ts';
 import type { ChatFolderMatcher } from '../../types/SmartChatFolders.std.ts';
 import {
   getChatFolderMatcher,
+  getSelectedChatFolderSort,
   getSelectedChatFolder,
   getCurrentChatFolders,
   getStableSelectedConversationIdInChatFolder,
@@ -447,6 +450,7 @@ type GetLeftPaneListsProps = Readonly<{
   selectedChatFolder: ChatFolder | null;
   stableSelectedConversationIdInChatFolder: string | null;
   matchChatFolder?: ChatFolderMatcher;
+  folderSort?: SortSpec;
 }>;
 
 export const _getLeftPaneLists = ({
@@ -457,6 +461,7 @@ export const _getLeftPaneLists = ({
   selectedChatFolder,
   stableSelectedConversationIdInChatFolder,
   matchChatFolder = isConversationInChatFolder,
+  folderSort,
 }: GetLeftPaneListsProps): LeftPaneLists => {
   const conversations: Array<ConversationType> = [];
   const archivedConversations: Array<ConversationType> = [];
@@ -483,7 +488,7 @@ export const _getLeftPaneLists = ({
       matchChatFolder
     );
 
-    if (isPinned && matchesChatFolder) {
+    if (isPinned && matchesChatFolder && folderSort?.pinnedFirst !== false) {
       pinnedConversations.push(conversation);
       continue;
     }
@@ -491,7 +496,7 @@ export const _getLeftPaneLists = ({
     const isActive =
       conversation.activeAt != null && conversation.activeAt !== 0;
 
-    if (!isActive) {
+    if (!isActive && !isPinned) {
       continue;
     }
 
@@ -508,16 +513,24 @@ export const _getLeftPaneLists = ({
     }
   }
 
-  conversations.sort(conversationComparator);
+  const pinOrder = pinnedConversationIds ?? [];
+  const sortByPinPosition = (
+    a: ConversationType,
+    b: ConversationType
+  ): number => pinOrder.indexOf(a.id) - pinOrder.indexOf(b.id);
   archivedConversations.sort(conversationComparator);
-
-  pinnedConversations.sort(
-    (a, b) =>
-      (pinnedConversationIds || []).indexOf(a.id) -
-      (pinnedConversationIds || []).indexOf(b.id)
-  );
-
-  return { conversations, archivedConversations, pinnedConversations };
+  if (folderSort == null) {
+    return {
+      conversations: conversations.sort(conversationComparator),
+      archivedConversations,
+      pinnedConversations: pinnedConversations.sort(sortByPinPosition),
+    };
+  }
+  return {
+    conversations: sortChatsByCriteria(conversations, folderSort),
+    archivedConversations,
+    pinnedConversations: sortChatsByCriteria(pinnedConversations, folderSort),
+  };
 };
 
 export const getLeftPaneLists = createSelector(
@@ -528,6 +541,7 @@ export const getLeftPaneLists = createSelector(
   getSelectedChatFolder,
   getStableSelectedConversationIdInChatFolder,
   getChatFolderMatcher,
+  getSelectedChatFolderSort,
   (
     conversationLookup,
     conversationComparator,
@@ -535,7 +549,8 @@ export const getLeftPaneLists = createSelector(
     pinnedConversationIds,
     selectedChatFolder,
     stableSelectedConversationIdInChatFolder,
-    matchChatFolder
+    matchChatFolder,
+    folderSort
   ) => {
     return _getLeftPaneLists({
       conversationLookup,
@@ -545,6 +560,7 @@ export const getLeftPaneLists = createSelector(
       selectedChatFolder,
       stableSelectedConversationIdInChatFolder,
       matchChatFolder,
+      folderSort,
     });
   }
 );
