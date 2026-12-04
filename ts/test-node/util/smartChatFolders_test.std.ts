@@ -96,7 +96,12 @@ describe('smart chat tabs', () => {
   };
 
   it('uses the five shared chats and responds to reads and membership changes', () => {
-    const bookClub = group('book', 6, { membersCount: 9 });
+    const bookClub = group('book', 6, {
+      membersCount: 9,
+      pendingMemberships: [{ serviceId: generateAci() }],
+      pendingApprovalMemberships: [{ aci: generateAci() }],
+      bannedMemberships: [generateAci()],
+    });
     const family = group('family', 12);
     const work = group('work', 4);
     const nightShift = group('night', 4, {
@@ -130,6 +135,7 @@ describe('smart chat tabs', () => {
     assert.isFalse(view.match(small, promoted));
     assert.isTrue(view.match(all, promoted));
     assert.isFalse(view.match(all, { ...work, isArchived: true }));
+    assert.isFalse(view.match(small, { ...bookClub, isArchived: true }));
 
     const updated = CurrentChatFolders.fromArray([
       { ...small, includedConversationIds: ['family', 'book'] },

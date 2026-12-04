@@ -222,6 +222,7 @@ function updateCatchAllTab(config: CatchAllTabConfig): AsyncStateThunk {
         );
         if (
           currentAllChatFolder != null &&
+          currentAllChatFolder.position === 0 &&
           order.length > 1 &&
           order[0] === currentAllChatFolder.id
         ) {
