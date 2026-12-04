@@ -133,10 +133,15 @@ export function createChatFolderView(
   const catchAll = preferences?.catchAll ?? DEFAULT_CATCH_ALL_TAB;
   const matchCustom: ChatFolderMatcher = (folder, conversation) => {
     const groupSizeRule = getGroupSizeRule(preferences, folder.id);
+    const usesSmartRules =
+      folder.folderType === ChatFolderType.CUSTOM &&
+      (groupSizeRule != null || catchAll.mode === 'uncategorized');
+    if (usesSmartRules && !isInboxChat(conversation)) {
+      return false;
+    }
     return isConversationInChatFolder(folder, conversation, {
       groupSizeRule,
-      useActiveMuteStatus:
-        groupSizeRule != null || catchAll.mode === 'uncategorized',
+      useActiveMuteStatus: usesSmartRules,
     });
   };
   if (catchAll.mode === 'all') {
