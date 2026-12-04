@@ -223,7 +223,7 @@ function initialCondition(
 }
 
 const inputClass = tw(
-  'min-w-0 rounded-md border border-secondary bg-primary p-1.5 text-primary focus-visible:outline-2'
+  'min-w-0 rounded-md border border-secondary bg-primary p-1.5 text-primary focus-visible:axo-focus-ring'
 );
 
 function NumberControl(
