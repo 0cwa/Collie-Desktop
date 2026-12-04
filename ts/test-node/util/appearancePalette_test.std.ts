@@ -6,6 +6,7 @@ import { assert } from 'chai';
 import {
   APPEARANCE_PALETTES,
   getAppearancePalette,
+  getSystemAppearanceColor,
   parseCustomAppearanceColor,
 } from '../../util/appearancePalette.std.ts';
 
@@ -27,6 +28,19 @@ describe('appearancePalette', () => {
       {},
     ]) {
       assert.isUndefined(parseCustomAppearanceColor(value));
+    }
+  });
+
+  it('reads an opaque seed from the native accent and rejects unavailable values', () => {
+    assert.strictEqual(getSystemAppearanceColor('A1B2C380'), '#a1b2c3');
+    for (const unavailable of [
+      '',
+      undefined,
+      'abcdef00',
+      '#123456',
+      '12ff00xy',
+    ]) {
+      assert.isUndefined(getSystemAppearanceColor(unavailable));
     }
   });
 

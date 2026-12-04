@@ -38,23 +38,18 @@ import { CREATE_CONVERSATION_PREVIEW } from '../../util/conversationImagePreview
 
 const log = createLogger('phase0-sandbox');
 
-let systemChatAccent = getSystemChatAccent(
-  window.SignalContext.config.systemChatAccent
-);
+const { systemAccent } = window.SignalContext;
 const applySystemChatAccent = () => {
   document.documentElement?.style.setProperty(
     SYSTEM_CHAT_COLOR_PROPERTY,
-    systemChatAccent
+    getSystemChatAccent(systemAccent.getValue())
   );
 };
 applySystemChatAccent();
 document.addEventListener('DOMContentLoaded', applySystemChatAccent, {
   once: true,
 });
-ipc.on('system-chat-accent-changed', (_event, accent: unknown) => {
-  systemChatAccent = getSystemChatAccent(accent);
-  applySystemChatAccent();
-});
+systemAccent.subscribe(applySystemChatAccent);
 
 let preloadConnectTime = 0;
 window.logAuthenticatedConnect = () => {

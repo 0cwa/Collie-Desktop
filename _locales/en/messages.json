@@ -13881,6 +13881,14 @@
     "messageformat": "Enter six hexadecimal digits, such as #485D92.",
     "description": "Input format hint for an RGB hex color. Keep the example a six-digit RGB hex color."
   },
+  "icu:appearancePaletteSystemAccent": {
+    "messageformat": "System accent",
+    "description": "Color palette option that follows the operating system accent color"
+  },
+  "icu:appearancePaletteSystemAccentDescription": {
+    "messageformat": "Uses Collie when a system accent is unavailable.",
+    "description": "Explains the fallback when the System accent palette is selected"
+  },
   "icu:appearancePaletteCollie": {
     "messageformat": "Collie",
     "description": "The default appearance color palette. Collie is the product name."
