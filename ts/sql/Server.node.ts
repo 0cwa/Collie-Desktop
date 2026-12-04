@@ -347,6 +347,7 @@ import {
   getExternalDraftFilesForConversation,
   getExternalAvatarFilesForConversation,
 } from '../util/conversationFilePaths.std.ts';
+import { saveCollieStoryInteraction } from './server/collieStoryInteractions.std.ts';
 import {
   createFavoriteSticker,
   addFavoriteStickerFromStickerRef,
@@ -666,6 +667,7 @@ export const DataReader: ServerReadableInterface = {
 };
 
 export const DataWriter: ServerWritableInterface = {
+  saveCollieStoryInteraction,
   close: closeWritable,
   removeIndexedDBFiles,
 
