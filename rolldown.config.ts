@@ -51,6 +51,7 @@ const sandboxPreload = {
   'preload/pdf': 'ts/windows/pdf/preload.sandbox.ts',
   'preload/loading': 'ts/windows/loading/preload.sandbox.ts',
   'preload/permissions': 'ts/windows/permissions/preload.sandbox.ts',
+  'preload/passphraseLock': 'ts/passphraseLock/window/preload.sandbox.ts',
   'preload/screenShare': 'ts/windows/screenShare/preload.sandbox.ts',
   'preload/sticker-creator': 'ts/windows/sticker-creator/preload.sandbox.ts',
 };
@@ -62,6 +63,7 @@ const sandboxDOM = {
   'dom/loading': 'ts/windows/loading/start.dom.ts',
   'dom/pdf': 'ts/windows/pdf/app.dom.tsx',
   'dom/permissions': 'ts/windows/permissions/app.dom.tsx',
+  'dom/passphraseLock': 'ts/passphraseLock/window/start.dom.ts',
   'dom/screenShare': 'ts/windows/screenShare/app.dom.tsx',
 };
 

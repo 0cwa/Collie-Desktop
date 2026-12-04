@@ -5,7 +5,7 @@
 import type { RowType } from '@signalapp/sqlcipher';
 import SQL, { setLogger as setSqliteLogger } from '@signalapp/sqlcipher';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ReadonlyDeep } from 'type-fest';
 import { z } from 'zod';
@@ -1000,7 +1000,11 @@ function migrateSchemaVersion(db: WritableDB): void {
   setUserVersion(db, newUserVersion);
 }
 
-function openAndMigrateDatabase(filePath: string, key: string): WritableDB {
+function openAndMigrateDatabase(
+  filePath: string,
+  key: string,
+  requireExisting: boolean
+): WritableDB {
   let db: WritableDB | undefined;
 
   // First, we try to open the database without any cipher changes
@@ -1009,6 +1013,10 @@ function openAndMigrateDatabase(filePath: string, key: string): WritableDB {
       cacheStatements: true,
     }) as WritableDB;
     keyDatabase(db, key);
+    if (requireExisting) {
+      // Read the schema before changing WAL or migration state.
+      db.prepare('SELECT count(*) FROM sqlite_master').get();
+    }
     switchToWAL(db);
     migrateSchemaVersion(db);
 
@@ -1016,6 +1024,9 @@ function openAndMigrateDatabase(filePath: string, key: string): WritableDB {
   } catch (error) {
     if (db) {
       db.close();
+    }
+    if (requireExisting) {
+      throw error;
     }
     logger.info('migrateDatabase: Migration without cipher change failed');
   }
@@ -1051,13 +1062,15 @@ function openAndMigrateDatabase(filePath: string, key: string): WritableDB {
 }
 
 const INVALID_KEY = /[^0-9A-Fa-f]/;
-function openAndSetUpSQLCipher(filePath: string, { key }: { key: string }) {
-  const match = INVALID_KEY.exec(key);
-  if (match) {
-    throw new Error(`setupSQLCipher: key '${key}' is not valid`);
+function openAndSetUpSQLCipher(
+  filePath: string,
+  { key, requireExisting = false }: { key: string; requireExisting?: boolean }
+) {
+  if (INVALID_KEY.test(key)) {
+    throw new Error('setupSQLCipher: invalid key');
   }
 
-  const db = openAndMigrateDatabase(filePath, key);
+  const db = openAndMigrateDatabase(filePath, key, requireExisting);
 
   try {
     // Because foreign key support is not enabled by default!
@@ -1089,11 +1102,81 @@ function openAndSetUpSQLCipher(filePath: string, { key }: { key: string }) {
   return db;
 }
 
+const PASSPHRASE_LOCK_KEY = /^[0-9a-f]{64}$/;
+let isProbingPassphraseLockKey = false;
+
+function requireExistingDatabase(filePath: string): void {
+  // The SQLCipher binding opens with SQLITE_OPEN_CREATE. Reject missing or
+  // empty files before invoking it with passphrase-protected keys.
+  const info = statSync(filePath, { throwIfNoEntry: false });
+  if (!info?.isFile() || info.size === 0) {
+    throw new Error('passphrase-lock: existing database file required');
+  }
+}
+
+// Adapted from Wren (Cole Munz, AGPL-3.0-only), commit ccedc99259ae5142.
+function checkpointForRekey(db: WritableDB): void {
+  const [checkpoint] = db.pragma('wal_checkpoint(TRUNCATE)');
+  if (checkpoint?.busy !== 0) {
+    throw new Error('passphrase-lock: database still has active readers');
+  }
+}
+
+function rekeyDatabase(db: WritableDB, key: string): void {
+  checkpointForRekey(db);
+  db.pragma(`rekey = "x'${key}'"`);
+  checkpointForRekey(db);
+}
+
+// After an interrupted rekey the database may be under either key. This runs
+// before the other workers open it. Keep changes outside the recovery probe.
+export function finishInterruptedRekey(
+  filePath: string,
+  key: string,
+  previousKey: string
+): void {
+  requireExistingDatabase(filePath);
+  if (
+    !PASSPHRASE_LOCK_KEY.test(key) ||
+    !PASSPHRASE_LOCK_KEY.test(previousKey)
+  ) {
+    throw new Error('passphrase-lock: invalid recovery key');
+  }
+
+  const probe = new SQL(filePath) as WritableDB;
+  isProbingPassphraseLockKey = true;
+  try {
+    keyDatabase(probe, key);
+    probe.prepare('SELECT count(*) FROM sqlite_master').get();
+    return;
+  } catch (error) {
+    if (error?.code !== 'SQLITE_NOTADB') {
+      throw error;
+    }
+  } finally {
+    isProbingPassphraseLockKey = false;
+    probe.close();
+  }
+
+  const db = openAndSetUpSQLCipher(filePath, {
+    key: previousKey,
+    requireExisting: true,
+  });
+  try {
+    rekeyDatabase(db, key);
+  } finally {
+    db.close();
+  }
+}
+
 let logger = sqlLogger;
 let databaseFilePath: string | undefined;
 let indexedDBPath: string | undefined;
 
 setSqliteLogger((code, message) => {
+  if (isProbingPassphraseLockKey && code === 'SQLITE_NOTADB') {
+    return;
+  }
   if (code === 'SQLITE_SCHEMA') {
     // Ignore query recompilation due to schema changes
     return;
@@ -1108,11 +1191,13 @@ setSqliteLogger((code, message) => {
 export function initialize({
   configDir,
   key,
+  passphraseLock,
   isPrimary,
 }: {
   appVersion: string;
   configDir: string;
   key: string;
+  passphraseLock?: Readonly<{ previousKey?: string }>;
   isPrimary: boolean;
 }): WritableDB {
   if (!isString(configDir)) {
@@ -1125,15 +1210,24 @@ export function initialize({
   indexedDBPath = join(configDir, 'IndexedDB');
 
   const dbDir = join(configDir, 'sql');
-  mkdirSync(dbDir, { recursive: true });
-
   databaseFilePath = join(dbDir, 'db.sqlite');
 
   let db: WritableDB | undefined;
 
   try {
+    if (passphraseLock) {
+      const { previousKey } = passphraseLock;
+      if (isPrimary && previousKey !== undefined) {
+        finishInterruptedRekey(databaseFilePath, key, previousKey);
+      } else {
+        requireExistingDatabase(databaseFilePath);
+      }
+    } else {
+      mkdirSync(dbDir, { recursive: true });
+    }
     db = openAndSetUpSQLCipher(databaseFilePath, {
       key,
+      requireExisting: passphraseLock !== undefined,
     });
 
     // For profiling use:

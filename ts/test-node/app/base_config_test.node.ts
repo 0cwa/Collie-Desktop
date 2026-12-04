@@ -10,7 +10,7 @@ import { v4 as generateGuid } from 'uuid';
 import { assert } from 'chai';
 
 import type { ConfigType } from '../../../app/base_config.node.ts';
-import { start } from '../../../app/base_config.node.ts';
+import { ConfigDurabilityError, start } from '../../../app/base_config.node.ts';
 
 const { pathExists, readJsonSync } = fsExtra;
 
@@ -159,6 +159,60 @@ describe('base_config', () => {
 
       config.set('foo', undefined);
       assert.deepStrictEqual(readJsonSync(targetPath), { bar: { baz: 2 } });
+    });
+
+    it('saves several paths in one update', () => {
+      writeFileSync(
+        targetPath,
+        JSON.stringify({
+          encryptedKey: 'synthetic keychain value',
+          key: 'synthetic legacy key',
+        })
+      );
+      const config = start({
+        name: 'test',
+        targetPath,
+        throwOnFilesystemErrors: true,
+      });
+
+      config.setMany({
+        passphraseLock: { version: 1 },
+        encryptedKey: undefined,
+        key: undefined,
+      });
+
+      assert.deepStrictEqual(readJsonSync(targetPath), {
+        passphraseLock: { version: 1 },
+      });
+      assert.deepStrictEqual(config.get('passphraseLock'), { version: 1 });
+      assert.isUndefined(config.get('key'));
+    });
+
+    it('distinguishes a replaced file from an unverified directory sync', function (this: Mocha.Context) {
+      if (process.platform !== 'linux' || process.getuid?.() === 0) {
+        this.skip();
+      }
+      writeFileSync(targetPath, JSON.stringify({ key: 'synthetic old key' }));
+      const config = start({
+        name: 'test',
+        targetPath,
+        throwOnFilesystemErrors: true,
+      });
+      // Updating a named file and renaming it only need write and search
+      // access. Syncing the directory requires opening it for reading.
+      chmodSync(targetDir, 0o300);
+      try {
+        assert.throws(() => {
+          config.setMany({ key: undefined, passphraseLock: { version: 1 } });
+        }, ConfigDurabilityError);
+        assert.isUndefined(config.get('key'));
+        assert.deepEqual(config.get('passphraseLock'), { version: 1 });
+        assert.deepEqual(readJsonSync(targetPath), {
+          passphraseLock: { version: 1 },
+        });
+      } finally {
+        chmodSync(targetDir, 0o700);
+      }
     });
 
     describe('throwOnFilesystemErrors: true', () => {

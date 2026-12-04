@@ -9,6 +9,7 @@ import type {
   DesktopCapturerSource,
   ResolvedHost,
 } from 'electron';
+import type { PassphraseLockApiType } from './passphraseLock/types.std.ts';
 import type { assert } from 'chai';
 import type { MochaOptions } from 'mocha';
 import type { TestElectronArgs } from './types/TestElectronArgs.std.ts';
@@ -44,6 +45,7 @@ import type { MIMEType } from './types/MIME.std.ts';
 import type { ConversationImagePreview } from './util/conversationImagePreview.std.ts';
 
 export type IPCType = {
+  passphraseLock: PassphraseLockApiType;
   addSetupMenuItems: () => void;
   clearAllWindowsNotifications: () => Promise<void>;
   closeAbout: () => void;

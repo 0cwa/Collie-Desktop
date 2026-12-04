@@ -33,6 +33,7 @@ import {
 import type { Unsubscribe } from '../../services/expiring/createExpiringEntityCleanupService.std.ts';
 import { LocalTranslationChannel } from '../../util/localTranslation.std.ts';
 import { invalidateLocalTranslationAgePolicy } from '../../services/localTranslation.dom.ts';
+import { passphraseLockApi } from '../../passphraseLock/settings.sandbox.ts';
 import { CREATE_CONVERSATION_PREVIEW } from '../../util/conversationImagePreview.std.ts';
 
 const log = createLogger('phase0-sandbox');
@@ -74,6 +75,7 @@ function addIpcListener(
 }
 
 const IPC: IPCType = {
+  passphraseLock: passphraseLockApi,
   localTranslation: {
     status: conversationId =>
       ipc.invoke(LocalTranslationChannel.Status, conversationId),

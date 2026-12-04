@@ -33,6 +33,7 @@ export type InitializeOptions = Readonly<{
   configDir: string;
   key: string;
   logger: LoggerType;
+  passphraseLock?: Readonly<{ previousKey?: string }>;
 }>;
 
 export type WorkerRequest = Readonly<
@@ -173,6 +174,7 @@ export class MainSQL {
     configDir,
     key,
     logger,
+    passphraseLock,
   }: InitializeOptions): Promise<void> {
     if (this.#isReady || this.#onReady) {
       throw new Error('Already initialized');
@@ -187,7 +189,7 @@ export class MainSQL {
 
       await this.#send(primary, {
         type: 'init',
-        options: { appVersion, configDir, key },
+        options: { appVersion, configDir, key, passphraseLock },
         isPrimary: true,
       });
 
@@ -195,7 +197,12 @@ export class MainSQL {
         rest.map(worker =>
           this.#send(worker, {
             type: 'init',
-            options: { appVersion, configDir, key },
+            options: {
+              appVersion,
+              configDir,
+              key,
+              passphraseLock: passphraseLock && {},
+            },
             isPrimary: false,
           })
         )

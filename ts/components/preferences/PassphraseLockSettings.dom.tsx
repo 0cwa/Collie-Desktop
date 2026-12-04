@@ -1,0 +1,378 @@
+// Copyright 2026 Signal Messenger, LLC
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// Adapted from Wren (Cole Munz, AGPL-3.0-only), commit ccedc99259ae5142.
+
+import { useId, useEffect, useState } from 'react';
+import type { JSX } from 'react';
+
+import type { LocalizerType } from '../../types/Util.std.ts';
+import type {
+  PassphraseLockErrorType,
+  PassphraseLockResultType,
+  PassphraseLockStatusType,
+} from '../../passphraseLock/types.std.ts';
+import {
+  MAX_PASSPHRASE_BYTES,
+  MAX_PASSPHRASE_GRAPHEMES,
+} from '../../passphraseLock/types.std.ts';
+import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
+import { AxoPasswordField } from '../../axo/fields/AxoPasswordField.dom.tsx';
+import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
+import { tw } from '../../axo/tw.dom.tsx';
+
+type ModeType = 'enable' | 'change' | 'disable';
+
+type PropsType = Readonly<{
+  i18n: LocalizerType;
+}>;
+
+const EMPTY_STATUS: PassphraseLockStatusType = {
+  available: false,
+  enabled: false,
+  pending: false,
+};
+
+const ERROR_MESSAGES: Record<
+  PassphraseLockErrorType,
+  (i18n: LocalizerType) => string
+> = {
+  'wrong-passphrase': i18n =>
+    i18n('icu:Preferences__passphrase-lock__wrong-passphrase'),
+  'too-short': i18n => i18n('icu:Preferences__passphrase-lock__too-short'),
+  busy: i18n => i18n('icu:Preferences__passphrase-lock__busy'),
+  unsupported: i18n => i18n('icu:Preferences__passphrase-lock__unsupported'),
+  'recovery-pending': i18n =>
+    i18n('icu:Preferences__passphrase-lock__recovery-pending'),
+  'durability-uncertain': i18n =>
+    i18n('icu:Preferences__passphrase-lock__durability-uncertain'),
+  failed: i18n => i18n('icu:Preferences__passphrase-lock__failed'),
+};
+
+export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
+  const [status, setStatus] = useState<PassphraseLockStatusType>();
+  const [mode, setMode] = useState<ModeType>();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [understood, setUnderstood] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
+  const currentId = useId();
+  const nextId = useId();
+  const confirmationId = useId();
+  const understoodId = useId();
+
+  useEffect(() => {
+    let active = true;
+    const loadStatus = async () => {
+      try {
+        const nextStatus = await window.IPC.passphraseLock.getStatus();
+        if (active) {
+          setStatus(nextStatus);
+        }
+      } catch {
+        if (active) {
+          setStatus(EMPTY_STATUS);
+        }
+      }
+    };
+    void loadStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const close = () => {
+    setMode(undefined);
+    setCurrent('');
+    setNext('');
+    setConfirmation('');
+    setUnderstood(false);
+    setError(undefined);
+  };
+
+  const open = (nextMode: ModeType) => {
+    setError(undefined);
+    setMode(nextMode);
+  };
+
+  const showError = (result: PassphraseLockResultType) => {
+    if (result.ok) {
+      return;
+    }
+    if (result.status) {
+      setStatus(result.status);
+    }
+    setError(ERROR_MESSAGES[result.error](i18n));
+  };
+
+  const submit = async () => {
+    if (mode == null || pending) {
+      return;
+    }
+    if (mode !== 'enable' && current.length === 0) {
+      return;
+    }
+    if (mode !== 'disable' && next !== confirmation) {
+      setError(i18n('icu:Preferences__passphrase-lock__mismatch'));
+      return;
+    }
+    if (mode === 'enable' && !understood) {
+      return;
+    }
+
+    setPending(true);
+    setError(undefined);
+    try {
+      let result: PassphraseLockResultType;
+      if (mode === 'enable') {
+        result = await window.IPC.passphraseLock.enable(next);
+      } else if (mode === 'change') {
+        result = await window.IPC.passphraseLock.change(current, next);
+      } else {
+        result = await window.IPC.passphraseLock.disable(current);
+      }
+      if (result.ok) {
+        setStatus(result.status);
+        close();
+      } else {
+        showError(result);
+      }
+    } catch {
+      setError(i18n('icu:Preferences__passphrase-lock__failed'));
+    }
+    setPending(false);
+  };
+
+  let title = i18n('icu:Preferences__passphrase-lock__disable-title');
+  if (mode === 'enable') {
+    title = i18n('icu:Preferences__passphrase-lock__enable-title');
+  } else if (mode === 'change') {
+    title = i18n('icu:Preferences__passphrase-lock__change-title');
+  }
+
+  const renderPassword = (
+    id: string,
+    label: string,
+    value: string,
+    onValueChange: (value: string) => void,
+    autoComplete: 'current-password' | 'new-password'
+  ) => (
+    <div className={tw('flex flex-col gap-1')}>
+      <label htmlFor={id} className={tw('type-body-small')}>
+        {label}
+      </label>
+      <AxoPasswordField.Root
+        id={id}
+        value={value}
+        onValueChange={onValueChange}
+        maxBytes={MAX_PASSPHRASE_BYTES}
+        maxGraphemes={MAX_PASSPHRASE_GRAPHEMES}
+        disabled={pending}
+      >
+        <AxoPasswordField.Input
+          autoComplete={autoComplete}
+          placeholder={label}
+        />
+        <AxoPasswordField.Reveal />
+      </AxoPasswordField.Root>
+    </div>
+  );
+
+  const description = status?.enabled
+    ? i18n('icu:Preferences__passphrase-lock__description-on')
+    : i18n('icu:Preferences__passphrase-lock__description-off');
+
+  let rowDescription = i18n('icu:Preferences__passphrase-lock__loading');
+  if (status != null) {
+    if (status.pending) {
+      rowDescription = i18n('icu:Preferences__passphrase-lock__restart-needed');
+    } else if (!status.available) {
+      rowDescription = status.enabled
+        ? i18n('icu:Preferences__passphrase-lock__wallet-needed')
+        : i18n('icu:Preferences__passphrase-lock__unavailable');
+    } else {
+      rowDescription = description;
+    }
+  }
+
+  let actions: JSX.Element | null = null;
+  if (status?.pending) {
+    actions = (
+      <AxoItem.Action
+        variant="subtle-secondary"
+        onClick={() => window.SignalContext.restartApp()}
+      >
+        {i18n('icu:Preferences__passphrase-lock__restart-button')}
+      </AxoItem.Action>
+    );
+  } else if (status?.enabled) {
+    actions = (
+      <>
+        <AxoItem.Action
+          variant="subtle-secondary"
+          onClick={() => open('change')}
+        >
+          {i18n('icu:Preferences__passphrase-lock__change-button')}
+        </AxoItem.Action>
+        {status.available && (
+          <AxoItem.Action
+            variant="subtle-secondary"
+            onClick={() => open('disable')}
+          >
+            {i18n('icu:Preferences__passphrase-lock__disable-button')}
+          </AxoItem.Action>
+        )}
+      </>
+    );
+  } else if (status?.available) {
+    actions = (
+      <AxoItem.Action variant="subtle-secondary" onClick={() => open('enable')}>
+        {i18n('icu:Preferences__passphrase-lock__enable-button')}
+      </AxoItem.Action>
+    );
+  }
+
+  let submitLabel = i18n('icu:Preferences__passphrase-lock__disable-button');
+  if (mode === 'enable') {
+    submitLabel = i18n('icu:Preferences__passphrase-lock__enable-button');
+  } else if (mode === 'change') {
+    submitLabel = i18n('icu:Preferences__passphrase-lock__save-button');
+  }
+
+  return (
+    <>
+      <AxoItem.Root
+        disabled={status == null || (!status.available && !status.enabled)}
+      >
+        <AxoItem.Content>
+          <AxoItem.Label>
+            {i18n('icu:Preferences__passphrase-lock__label')}
+          </AxoItem.Label>
+          <AxoItem.Description>{rowDescription}</AxoItem.Description>
+          <AxoItem.Accessory>{actions}</AxoItem.Accessory>
+        </AxoItem.Content>
+      </AxoItem.Root>
+
+      {mode != null && (
+        <AxoDialog.Root
+          open
+          onOpenChange={openState => {
+            if (!openState && !pending) {
+              close();
+            }
+          }}
+        >
+          <AxoDialog.Content size="sm" escape="cancel-is-noop">
+            <AxoDialog.Header>
+              <AxoDialog.Title>{title}</AxoDialog.Title>
+              <AxoDialog.Close />
+            </AxoDialog.Header>
+            <AxoDialog.Body padding="md">
+              <div className={tw('flex flex-col gap-4')}>
+                {mode === 'enable' && (
+                  <>
+                    <AxoDialog.Description>
+                      {i18n(
+                        'icu:Preferences__passphrase-lock__enable-disclaimer'
+                      )}
+                    </AxoDialog.Description>
+                    <label
+                      htmlFor={understoodId}
+                      className={tw('flex items-start gap-2')}
+                    >
+                      <input
+                        id={understoodId}
+                        type="checkbox"
+                        checked={understood}
+                        disabled={pending}
+                        onChange={event =>
+                          setUnderstood(event.currentTarget.checked)
+                        }
+                      />
+                      <span>
+                        {i18n('icu:Preferences__passphrase-lock__understand')}
+                      </span>
+                    </label>
+                  </>
+                )}
+                {mode === 'change' && (
+                  <AxoDialog.Description>
+                    {i18n(
+                      'icu:Preferences__passphrase-lock__change-description'
+                    )}
+                  </AxoDialog.Description>
+                )}
+                {mode === 'disable' && (
+                  <AxoDialog.Description>
+                    {i18n(
+                      'icu:Preferences__passphrase-lock__disable-description'
+                    )}
+                  </AxoDialog.Description>
+                )}
+                {mode !== 'enable' &&
+                  renderPassword(
+                    currentId,
+                    i18n('icu:Preferences__passphrase-lock__current-label'),
+                    current,
+                    setCurrent,
+                    'current-password'
+                  )}
+                {mode !== 'disable' && (
+                  <>
+                    {renderPassword(
+                      nextId,
+                      i18n('icu:Preferences__passphrase-lock__new-label'),
+                      next,
+                      setNext,
+                      'new-password'
+                    )}
+                    {renderPassword(
+                      confirmationId,
+                      i18n('icu:Preferences__passphrase-lock__confirm-label'),
+                      confirmation,
+                      setConfirmation,
+                      'new-password'
+                    )}
+                  </>
+                )}
+                {error != null && (
+                  <div
+                    role="alert"
+                    className={tw('type-body-small text-destructive')}
+                  >
+                    {error}
+                  </div>
+                )}
+              </div>
+            </AxoDialog.Body>
+            <AxoDialog.Footer>
+              <AxoDialog.Actions>
+                <AxoDialog.Action
+                  variant="subtle-secondary"
+                  disabled={pending}
+                  onClick={close}
+                >
+                  {i18n('icu:cancel')}
+                </AxoDialog.Action>
+                <AxoDialog.Action
+                  variant="strong-primary"
+                  pending={pending}
+                  disabled={
+                    (mode === 'enable' && (!next || !understood)) ||
+                    (mode === 'change' && (!current || !next)) ||
+                    (mode === 'disable' && !current)
+                  }
+                  onClick={submit}
+                >
+                  {submitLabel}
+                </AxoDialog.Action>
+              </AxoDialog.Actions>
+            </AxoDialog.Footer>
+          </AxoDialog.Content>
+        </AxoDialog.Root>
+      )}
+    </>
+  );
+}
