@@ -64,3 +64,6 @@ bundles/**
 
 # Sticker Creator has its own prettier config
 sticker-creator/**
+
+# Keep the cross-platform criteria fixtures byte-identical to their shared oracle.
+/ts/test-node/fixtures/criteria/*.json
