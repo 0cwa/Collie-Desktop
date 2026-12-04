@@ -151,6 +151,8 @@ import { getFreeDiskSpace } from '../ts/util/getFreeDiskSpace.node.ts';
 import { trackHeapSize } from '../ts/util/oomNotifier.node.ts';
 import { sendDummyKeystroke } from './WindowsNotifications.main.ts';
 import { maybeMigrateSafeStorageBackend } from '../ts/util/linuxPasswordStoreMigration.main.ts';
+import { PassphraseLockController } from '../ts/passphraseLock/controller.main.ts';
+import type { UnlockedKeyType } from '../ts/passphraseLock/controller.main.ts';
 import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
 
 const { chmod, realpath, writeFile } = fsExtra;
@@ -707,6 +709,19 @@ async function safeLoadURL(window: BrowserWindow, url: string): Promise<void> {
     }
   }
 }
+
+const passphraseLock = new PassphraseLockController({
+  config: userConfig.userConfig,
+  log,
+  rootDir,
+  windowIcon,
+  getI18n: () => getResolvedMessagesLocale().i18n,
+  getTheme: () => getResolvedThemeSetting({ ephemeralOnly: true }),
+  isKeychainAvailable: isPassphraseKeychainAvailable,
+  getSqlKey: getSQLKey,
+  getKeychainConfig: getPassphraseKeychainConfig,
+  withMainWindowIpcSender,
+});
 
 async function createWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
@@ -1810,6 +1825,31 @@ function checkIsEncryptionAvailable(
   return true;
 }
 
+function isPassphraseKeychainAvailable(): boolean {
+  return (
+    OS.isLinux() &&
+    safeStorage.getSelectedStorageBackend() === 'kwallet6' &&
+    checkIsEncryptionAvailable(true, 'kwallet6')
+  );
+}
+
+function getPassphraseKeychainConfig(
+  key: string
+): Readonly<Record<string, unknown>> | undefined {
+  if (!isPassphraseKeychainAvailable()) {
+    return undefined;
+  }
+  const encrypted = safeStorage.encryptString(key);
+  if (safeStorage.decryptString(encrypted) !== key) {
+    throw new Error('passphrase-lock: keychain verification failed');
+  }
+  return {
+    key: undefined,
+    encryptedKey: encrypted.toString('hex'),
+    safeStorageBackend: 'kwallet6',
+  };
+}
+
 function getSQLKey(): string {
   let update = false;
   const isLinux = OS.isLinux();
@@ -1954,13 +1994,14 @@ function handleSafeStorageDecryptionError(): 'continue' | 'quit' {
 }
 
 async function initializeSQL(
-  userDataPath: string
+  userDataPath: string,
+  unlocked?: UnlockedKeyType
 ): Promise<{ ok: true; error: undefined } | { ok: false; error: Error }> {
   sqlInitTimeStart = Date.now();
 
   let key: string;
   try {
-    key = getSQLKey();
+    key = unlocked?.key ?? getSQLKey();
   } catch (error) {
     try {
       // Initialize with *some* key to setup paths
@@ -1992,6 +2033,7 @@ async function initializeSQL(
       appVersion: app.getVersion(),
       configDir: userDataPath,
       key,
+      passphraseLock: unlocked && { previousKey: unlocked.previousKey },
       logger: log,
     });
   } catch (error: unknown) {
@@ -2327,7 +2369,15 @@ app.on('ready', async () => {
 
   resolveTranslationsLocale();
 
-  sqlInitPromise = initializeSQL(userDataPath);
+  await passphraseLock.unlockAtStartup(async unlocked => {
+    sqlInitPromise = initializeSQL(userDataPath, unlocked);
+    const { error } = await sqlInitPromise;
+    if (error) {
+      throw error;
+    }
+  });
+  sqlInitPromise ??= initializeSQL(userDataPath);
+  passphraseLock.installSettingsHandlers();
   registerLocalTranslation(sql, getMainWindow);
 
   // First run: configure Signal to minimize to tray. Additionally, on Windows
