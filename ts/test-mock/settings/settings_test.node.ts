@@ -3,10 +3,15 @@
 
 import { expect } from 'playwright/test';
 import { format as formatPhoneNumber } from '../../types/PhoneNumber.std.ts';
+import { strictAssert } from '../../util/assert.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
-import { selectAxoOption } from '../helpers.node.ts';
+import {
+  selectAxoOption,
+  sendComposerMessage,
+  waitForEnabledComposer,
+} from '../helpers.node.ts';
 
 describe('settings', function (this: Mocha.Suite) {
   this.timeout(durations.MINUTE);
@@ -295,6 +300,108 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(theme).toContainText('Light');
     await expect(window.locator('body')).not.toContainClass('dark-theme');
   });
+
+  it('scales message text independently from the composer and zoom', async () => {
+    const [contact] = bootstrap.contacts;
+    strictAssert(contact, 'Expected a mock contact');
+    const incoming = 'A received message';
+    const outgoing = 'A sent message';
+    const longStart = 'A long received message.';
+    const longEnd = 'This is the end of the long message.';
+    const longBody = `${longStart} ${'A line of text. '.repeat(80)}${longEnd}`;
+    let window = await app.getWindow();
+
+    const openConversation = async () => {
+      await window.getByTestId('NavTabsItem--Chats').click();
+      await window.locator('#LeftPane').getByTestId(contact.device.aci).click();
+    };
+    const openAppearance = async () => {
+      await window.getByTestId('NavTabsItem--Settings').click();
+      await window.getByRole('button', { name: 'Appearance' }).click();
+    };
+    const getMessage = (text: string) =>
+      window.locator('.module-message__text').filter({ hasText: text });
+    const messageSize = () =>
+      window.getByRole('combobox', { name: 'Message text size', exact: true });
+    const zoomLevel = () =>
+      window.getByRole('combobox', { name: 'Zoom level' });
+
+    await contact.sendText(bootstrap.desktop, incoming, {
+      timestamp: bootstrap.getTimestamp(),
+    });
+    await openConversation();
+    await sendComposerMessage(window, outgoing);
+    await expect(getMessage(incoming)).toHaveCSS('font-size', '14px');
+    await expect(getMessage(outgoing)).toHaveCSS('line-height', '20px');
+
+    await openAppearance();
+    await expect(messageSize()).toHaveText('14 px');
+    const getDeviceScale = () =>
+      window.evaluate(() => globalThis.devicePixelRatio);
+    const initialScale = await getDeviceScale();
+    await selectAxoOption(window, zoomLevel(), { name: '125%', exact: true });
+    await expect(zoomLevel()).toHaveText('125%');
+    await expect.poll(getDeviceScale).toBeCloseTo(initialScale * 1.25);
+    await zoomLevel().focus();
+    await window.keyboard.press('Shift+Tab');
+    await expect(messageSize()).toBeFocused();
+    await window.keyboard.press('Enter');
+    const listbox = window.getByRole('listbox');
+    await expect(listbox.getByRole('option', { name: '14 px' })).toBeFocused();
+    await window.keyboard.press('End');
+    await expect(listbox.getByRole('option', { name: '28 px' })).toBeFocused();
+    await window.keyboard.press('Enter');
+    await expect(messageSize()).toHaveText('28 px');
+    await expect(zoomLevel()).toHaveText('125%');
+    await expect.poll(getDeviceScale).toBeCloseTo(initialScale * 1.25);
+
+    await window.getByRole('button', { name: 'Chats', exact: true }).click();
+    const composerSize = window.getByRole('combobox', {
+      name: 'Message composer text size',
+    });
+    await expect(composerSize).toHaveText('14 px');
+    await selectAxoOption(window, composerSize, { name: '16 px', exact: true });
+
+    await openConversation();
+    await expect(getMessage(incoming)).toHaveCSS('font-size', '28px');
+    await expect(getMessage(outgoing)).toHaveCSS('font-size', '28px');
+    await expect(getMessage(outgoing)).toHaveCSS('line-height', '40px');
+    await expect(await waitForEnabledComposer(window)).toHaveCSS(
+      'font-size',
+      '16px'
+    );
+
+    await contact.sendText(bootstrap.desktop, longBody, {
+      timestamp: bootstrap.getTimestamp(),
+    });
+    const longMessage = getMessage(longStart);
+    const readMore = longMessage.getByRole('button', { name: 'Read more' });
+    await expect(longMessage).not.toContainText(longEnd);
+    await readMore.press('Enter');
+    await expect(longMessage).toContainText(longEnd);
+    await expect(longMessage).toHaveCSS('font-size', '28px');
+
+    await app.close();
+    app = await bootstrap.startApp();
+    window = await app.getWindow();
+    await openAppearance();
+    await expect(messageSize()).toHaveText('28 px');
+    await openConversation();
+    await expect(getMessage(longStart)).toHaveCSS('font-size', '28px');
+    await expect(await waitForEnabledComposer(window)).toHaveCSS(
+      'font-size',
+      '16px'
+    );
+
+    await openAppearance();
+    await selectAxoOption(window, messageSize(), {
+      name: '14 px',
+      exact: true,
+    });
+    await openConversation();
+    await expect(getMessage(longStart)).toHaveCSS('font-size', '14px');
+  });
+
   it('validates, saves, and resets a custom appearance color', async () => {
     const openAppearance = async (target: App) => {
       const window = await target.getWindow();
