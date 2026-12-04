@@ -17,13 +17,15 @@ import { drop } from '../util/drop.std.ts';
 import type { ConversationModel } from '../models/conversations.preload.ts';
 import type { MessageModel } from '../models/messages.dom.ts';
 import { maybeNotify } from './maybeNotify.preload.ts';
+import { receivePublishedGroupHubDirectory } from '../services/publishedGroupHubs.preload.ts';
 
 const log = createLogger('saveAndNotify');
 
 export async function saveAndNotify(
   message: MessageModel,
   conversation: ConversationModel,
-  confirm: () => void
+  confirm: () => void,
+  firstLiveReceiptCounter?: number
 ): Promise<void> {
   const { resolve, promise } = explodePromise<void>();
   try {
@@ -46,6 +48,22 @@ export async function saveAndNotify(
     if (result === ModifyTargetMessageResult.Deleted) {
       confirm();
       return;
+    }
+
+    if (firstLiveReceiptCounter !== undefined) {
+      drop(
+        (async () => {
+          try {
+            await receivePublishedGroupHubDirectory(
+              message.attributes,
+              conversation,
+              firstLiveReceiptCounter
+            );
+          } catch (error) {
+            log.error('Could not apply published Group Hub message', error);
+          }
+        })()
+      );
     }
 
     drop(conversation.onNewMessage(message));

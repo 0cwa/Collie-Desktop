@@ -584,6 +584,11 @@ export type PreJoinConversationType = ReadonlyDeep<{
   revision: number | null;
   remoteAvatarUrl: string | null;
   localAvatar: ContactAvatarType | null;
+  publishedHubSource?: {
+    ownerAci: AciString;
+    conversationId: string;
+    messageId: string;
+  };
 }>;
 
 type ComposerGroupCreationState = ReadonlyDeep<{
