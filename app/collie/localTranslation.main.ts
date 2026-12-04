@@ -5,22 +5,22 @@
 import { ipcMain } from 'electron';
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron';
 
-import type { MainSQL } from '../ts/sql/main.main.ts';
-import { DAY } from '../ts/util/durations/constants.std.ts';
-import { isValidUuid } from '../ts/util/isValidUuid.std.ts';
+import type { MainSQL } from '../../ts/sql/main.main.ts';
+import { DAY } from '../../ts/util/durations/constants.std.ts';
+import { isValidUuid } from '../../ts/util/isValidUuid.std.ts';
 import {
   getLocalTranslationMessage,
   LocalTranslationChannel,
-} from '../ts/util/localTranslation.std.ts';
-import type { LocalTranslationReply } from '../ts/util/localTranslation.std.ts';
+} from '../../ts/util/localTranslation.std.ts';
+import type { LocalTranslationReply } from '../../ts/util/localTranslation.std.ts';
 import {
   getMessageAgeCutoff,
   isMessageAgeLimitDays,
   isMessagePastAgeLimit,
-} from '../ts/util/messageAgeLimit.std.ts';
-import { getInstalledLocalTranslationFiles } from './localTranslationProvider.main.ts';
-import { runLocalTranslation } from './localTranslationWorker.node.ts';
-import { userConfig } from './user_config.main.ts';
+} from '../../ts/util/messageAgeLimit.std.ts';
+import { getInstalledLocalTranslationFiles } from '../localTranslationProvider.main.ts';
+import { runLocalTranslation } from '../localTranslationWorker.node.ts';
+import { userConfig } from '../user_config.main.ts';
 
 const SYNTHETIC_PROBE = 'Buenos días.';
 

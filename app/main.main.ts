@@ -91,7 +91,10 @@ import {
 } from './SystemTrayService.main.ts';
 import { SystemTraySettingCache } from './SystemTraySettingCache.node.ts';
 import { OptionalResourceService } from './OptionalResourceService.main.ts';
-import { registerLocalTranslation } from './registerLocalTranslation.main.ts';
+import {
+  registerCollieEarlyIpc,
+  registerCollieReadyIpc,
+} from './collie/index.main.ts';
 import { EmojiService } from './EmojiService.main.ts';
 import { AssetService } from './AssetService.main.ts';
 import * as DevelopmentService from './DevelopmentService.main.ts';
@@ -155,7 +158,6 @@ import { maybeMigrateSafeStorageBackend } from '../ts/util/linuxPasswordStoreMig
 import { PassphraseLockController } from '../ts/passphraseLock/controller.main.ts';
 import type { UnlockedKeyType } from '../ts/passphraseLock/controller.main.ts';
 import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
-import { registerDebugLogExport } from './registerDebugLogExport.main.ts';
 
 const { chmod, realpath } = fsExtra;
 const { get, pick, isNumber, isBoolean, some, debounce, noop } = lodash;
@@ -2372,8 +2374,7 @@ app.on('ready', async () => {
     }
   });
   sqlInitPromise ??= initializeSQL(userDataPath);
-  passphraseLock.installSettingsHandlers();
-  registerLocalTranslation(sql, getMainWindow);
+  registerCollieReadyIpc(passphraseLock, sql, getMainWindow);
 
   // First run: configure Signal to minimize to tray. Additionally, on Windows
   // enable auto-start with start-in-tray so that starting from a Desktop icon
@@ -3042,7 +3043,7 @@ ipc.on('show-debug-log', () => {
   void showDebugLogWindow();
 });
 
-registerDebugLogExport(
+registerCollieEarlyIpc(
   () => debugLogWindow,
   debugLogDocumentUrl,
   async userAgent =>

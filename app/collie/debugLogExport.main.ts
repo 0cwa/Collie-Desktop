@@ -7,10 +7,10 @@ import { dialog, ipcMain, shell } from 'electron';
 import { extname } from 'node:path';
 import writeFileAtomic from 'write-file-atomic';
 
-import { COLLIE_SUPPORT_URL } from '../ts/types/support.std.ts';
-import { strictAssert } from '../ts/util/assert.std.ts';
-import OS from '../ts/util/os/osMain.node.ts';
-import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
+import { COLLIE_SUPPORT_URL } from '../../ts/types/support.std.ts';
+import { strictAssert } from '../../ts/util/assert.std.ts';
+import OS from '../../ts/util/os/osMain.node.ts';
+import { createMainWindowIpcHandler } from '../mainWindowIpcSender.std.ts';
 
 type ExportState = {
   logText?: Promise<string>;
