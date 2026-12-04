@@ -8,6 +8,7 @@ import {
   inferChunkSize,
 } from '@signalapp/libsignal-client/dist/incremental_mac.js';
 import { ipcMain, protocol } from 'electron';
+import type { AccountStorage } from './accountStorage.std.ts';
 import type { MainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
 import { LRUCache } from 'lru-cache';
 import { randomBytes } from 'node:crypto';
@@ -282,20 +283,22 @@ const dispositionSchema = z.enum([
 type DeleteOrphanedAttachmentsOptionsType = Readonly<{
   orphanedAttachments: Set<string>;
   orphanedDownloads: Set<string>;
-  sql: MainSQL;
+  sql: Pick<MainSQL, 'sqlRead'>;
   userDataPath: string;
 }>;
 
 type CleanupOrphanedAttachmentsOptionsType = Readonly<{
-  sql: MainSQL;
+  sql: Pick<MainSQL, 'sqlRead' | 'sqlWrite'>;
   userDataPath: string;
   _block?: boolean;
+  trackDetachedWork: (work: Promise<void>) => void;
 }>;
 
 async function cleanupOrphanedAttachments({
   sql,
   userDataPath,
   _block = false,
+  trackDetachedWork,
 }: CleanupOrphanedAttachmentsOptionsType): Promise<void> {
   await deleteAllBadges({
     userDataPath,
@@ -398,7 +401,7 @@ async function cleanupOrphanedAttachments({
   if (_block) {
     await deletePromise;
   } else {
-    drop(deletePromise);
+    trackDetachedWork(deletePromise);
   }
 }
 
@@ -547,11 +550,11 @@ let avatarDataDir: string | undefined;
 
 export function initialize({
   configDir,
-  sql,
+  storage: accountStorage,
   withMainWindowIpcSender,
 }: {
   configDir: string;
-  sql: MainSQL;
+  storage: AccountStorage;
   withMainWindowIpcSender: MainWindowIpcHandler;
 }): void {
   if (initialized) {
@@ -568,62 +571,72 @@ export function initialize({
 
   ipcMain.handle(
     ERASE_TEMP_KEY,
-    withMainWindowIpcSender(() => {
-      strictAssert(tempDir != null, 'not initialized');
-      rmSync(tempDir);
-    })
+    withMainWindowIpcSender(() =>
+      accountStorage.erase(({ configDir: root }) => rmSync(getTempPath(root)))
+    )
   );
   ipcMain.handle(
     ERASE_ATTACHMENTS_KEY,
-    withMainWindowIpcSender(() => {
-      strictAssert(attachmentsDir != null, 'not initialized');
-      rmSync(attachmentsDir, { recursive: true, force: true });
-    })
+    withMainWindowIpcSender(() =>
+      accountStorage.erase(({ configDir: root }) =>
+        rmSync(getAttachmentsPath(root), { recursive: true, force: true })
+      )
+    )
   );
   ipcMain.handle(
     ERASE_STICKERS_KEY,
-    withMainWindowIpcSender(() => {
-      strictAssert(stickersDir != null, 'not initialized');
-      rmSync(stickersDir, { recursive: true, force: true });
-    })
+    withMainWindowIpcSender(() =>
+      accountStorage.erase(({ configDir: root }) =>
+        rmSync(getStickersPath(root), { recursive: true, force: true })
+      )
+    )
   );
   ipcMain.handle(
     ERASE_DRAFTS_KEY,
-    withMainWindowIpcSender(() => {
-      strictAssert(draftDir != null, 'not initialized');
-      rmSync(draftDir, { recursive: true, force: true });
-    })
+    withMainWindowIpcSender(() =>
+      accountStorage.erase(({ configDir: root }) =>
+        rmSync(getDraftPath(root), { recursive: true, force: true })
+      )
+    )
   );
   ipcMain.handle(
     ERASE_DOWNLOADS_KEY,
-    withMainWindowIpcSender(() => {
-      strictAssert(downloadsDir != null, 'not initialized');
-      rmSync(downloadsDir, { recursive: true, force: true });
-    })
+    withMainWindowIpcSender(() =>
+      accountStorage.erase(({ configDir: root }) =>
+        rmSync(getDownloadsPath(root), { recursive: true, force: true })
+      )
+    )
   );
 
   ipcMain.handle(
     CLEANUP_ORPHANED_ATTACHMENTS_KEY,
-    withMainWindowIpcSender(async ({ _block }: { _block: boolean }) => {
-      const start = Date.now();
-      await cleanupOrphanedAttachments({
-        sql,
-        userDataPath: configDir,
-        _block,
-      });
-      const duration = Date.now() - start;
-      log.info(`cleanupOrphanedAttachments: took ${duration}ms`);
-    })
+    withMainWindowIpcSender(({ _block }: { _block: boolean }) =>
+      accountStorage.run(
+        async ({ sql, configDir: root }, trackDetachedWork) => {
+          const start = Date.now();
+          await cleanupOrphanedAttachments({
+            sql,
+            userDataPath: root,
+            _block,
+            trackDetachedWork,
+          });
+          const duration = Date.now() - start;
+          log.info(`cleanupOrphanedAttachments: took ${duration}ms`);
+        }
+      )
+    )
   );
 
   ipcMain.handle(
     CLEANUP_DOWNLOADS_KEY,
-    withMainWindowIpcSender(async () => {
-      const start = Date.now();
-      await deleteStaleDownloads(configDir);
-      const duration = Date.now() - start;
-      log.info(`cleanupDownloads: took ${duration}ms`);
-    })
+    withMainWindowIpcSender(() =>
+      accountStorage.run(async ({ configDir: root }) => {
+        const start = Date.now();
+        await deleteStaleDownloads(root);
+        const duration = Date.now() - start;
+        log.info(`cleanupDownloads: took ${duration}ms`);
+      })
+    )
   );
 
   protocol.handle('attachment', handleAttachmentRequest);

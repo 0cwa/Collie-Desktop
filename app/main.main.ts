@@ -78,6 +78,7 @@ import * as userConfig from './user_config.main.ts';
 //   data directory has been set.
 import * as attachments from './attachments.node.ts';
 import * as attachmentChannel from './attachment_channel.main.ts';
+import { AccountStorage } from './accountStorage.std.ts';
 import { initializeConversationImagePreview } from './conversationImagePreview.main.ts';
 import * as bounce from '../ts/services/bounce.main.ts';
 import * as updater from '../ts/updater/index.main.ts';
@@ -318,6 +319,9 @@ let sqlInitTimeStart = 0;
 let sqlInitTimeEnd = 0;
 
 const sql = new MainSQL();
+let accountStorage: AccountStorage | undefined;
+let accountStorageShutdown: Promise<void> | undefined;
+let hasClosedAccountStorage = false;
 const heicConverter = getHeicConverter();
 
 async function getSpellCheckSetting(): Promise<boolean> {
@@ -1025,7 +1029,7 @@ async function createWindow() {
     await requestShutdown();
     windowState.markReadyForShutdown();
 
-    await sql.close();
+    await closeAccountStorage();
     app.quit();
   });
 
@@ -2071,6 +2075,7 @@ function onUnknownSqlError(error: Error) {
 const onDatabaseInitializationError = async (error: Error) => {
   // Prevent window from re-opening
   ready = false;
+  await accountStorage?.revokeAndDrain();
 
   if (mainWindow) {
     mainWindow.close();
@@ -2583,13 +2588,14 @@ app.on('ready', async () => {
 
   // Initialize IPC channels before creating the window
 
+  accountStorage = new AccountStorage({ sql, configDir: userDataPath });
   attachmentChannel.initialize({
-    sql,
+    storage: accountStorage,
     configDir: userDataPath,
     withMainWindowIpcSender,
   });
   initializeConversationImagePreview(rootDir, () => mainWindow?.webContents);
-  sqlChannels.initialize(sql, withMainWindowIpcSender);
+  sqlChannels.initialize(accountStorage, withMainWindowIpcSender);
   PowerChannel.initialize({
     send(event) {
       if (!mainWindow) {
@@ -2816,6 +2822,20 @@ async function requestShutdown() {
   }
 }
 
+function closeAccountStorage(): Promise<void> {
+  accountStorageShutdown ??= (async () => {
+    try {
+      await accountStorage?.revokeAndDrain();
+      await sql.close();
+    } catch (error) {
+      log.error('closeAccountStorage:', Errors.toLogFormat(error));
+    } finally {
+      hasClosedAccountStorage = true;
+    }
+  })();
+  return accountStorageShutdown;
+}
+
 function getWindowDebugInfo() {
   const windows = BrowserWindow.getAllWindows();
 
@@ -2851,6 +2871,16 @@ app.on('will-quit', e => {
     hasEventBeenPrevented: e.defaultPrevented,
     ...getWindowDebugInfo(),
   });
+
+  if (accountStorage && !hasClosedAccountStorage) {
+    e.preventDefault();
+    drop(
+      (async () => {
+        await closeAccountStorage();
+        app.quit();
+      })()
+    );
+  }
 });
 
 app.on('quit', e => {
