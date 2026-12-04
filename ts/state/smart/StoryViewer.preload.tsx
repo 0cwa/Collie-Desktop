@@ -38,6 +38,11 @@ import { useIsWindowActive } from '../../hooks/useIsWindowActive.dom.ts';
 import type { DraftBodyRanges } from '../../types/BodyRange.std.ts';
 import type { StoryViewType } from '../../types/Stories.std.ts';
 import type { Emoji } from '../../axo/emoji.std.ts';
+import {
+  Environment,
+  getEnvironment,
+  isMockEnvironment,
+} from '../../environment.std.ts';
 import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
 
 export const SmartStoryViewer = memo(function SmartStoryViewer() {
@@ -134,6 +139,12 @@ export const SmartStoryViewer = memo(function SmartStoryViewer() {
     id: conversationId,
   });
 
+  const environment = getEnvironment();
+  const repostPreviewEnabled =
+    environment === Environment.Development ||
+    environment === Environment.Test ||
+    (isMockEnvironment() && Boolean(window.SignalCI));
+
   return (
     <StoryViewer
       currentIndex={selectedStoryData.currentIndex}
@@ -166,6 +177,7 @@ export const SmartStoryViewer = memo(function SmartStoryViewer() {
       preferredReactionEmoji={preferredReactionEmoji}
       queueStoryDownload={queueStoryDownload}
       replyState={replyState}
+      repostPreviewEnabled={repostPreviewEnabled}
       retryMessageSend={retryMessageSend}
       saveAttachment={internalUser ? saveAttachment : asyncShouldNeverBeCalled}
       setHasAllStoriesUnmuted={setHasAllStoriesUnmuted}
