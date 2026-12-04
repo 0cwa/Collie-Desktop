@@ -55,12 +55,33 @@ import {
   getGroupRuleDraft,
 } from './ChatFolderRuleControls.dom.tsx';
 
+import { isEqual } from 'lodash';
+import {
+  RuleBuilder,
+  isReadyCriteria,
+  type RuleBuilderChoices,
+} from '../../criteria/RuleBuilder.dom.tsx';
+import {
+  type CollieCriteriaSpec,
+  type CriteriaItem,
+} from '../../../util/criteria/CollieCriteria.std.ts';
+import {
+  compileLegacyChatCriteria,
+  passesLegacyChatVisibility,
+  toChatCriteriaItem,
+  withFolderExceptions,
+} from '../../../util/criteria/ChatFolderCriteria.std.ts';
+import { isInboxChat } from '../../../types/SmartChatFolders.std.ts';
+
 export type PreferencesEditChatFolderPageProps = Readonly<{
   i18n: LocalizerType;
   previousLocation: Location | null;
   existingChatFolderId: ChatFolderId | null;
   initChatFolderParams: ChatFolderParams;
   initGroupSizeRule: GroupSizeRule | null;
+  initCriteria?: CollieCriteriaSpec | null;
+  criteriaChoices?: RuleBuilderChoices;
+  toCriteriaItem?: (chat: ConversationType) => CriteriaItem;
   inboxConversations: ReadonlyArray<ConversationType>;
   changeLocation: (location: Location) => void;
   conversations: ReadonlyArray<ConversationType>;
@@ -72,12 +93,14 @@ export type PreferencesEditChatFolderPageProps = Readonly<{
   onCreateChatFolder: (
     chatFolderParams: ChatFolderParams,
     showToastOnSuccess: boolean,
-    groupSizeRule: GroupSizeRule | null
+    groupSizeRule: GroupSizeRule | null,
+    criteria?: CollieCriteriaSpec | null
   ) => void;
   onUpdateChatFolder: (
     chatFolderId: ChatFolderId,
     chatFolderParams: ChatFolderParams,
-    groupSizeRule: GroupSizeRule | null
+    groupSizeRule: GroupSizeRule | null,
+    criteria?: CollieCriteriaSpec | null
   ) => void;
 }>;
 
@@ -108,6 +131,7 @@ export function PreferencesEditChatFolderPage(
     )
   );
   const groupSizeRule = getGroupRule(groupRuleDraft);
+  const [criteria, setCriteria] = useState(props.initCriteria ?? null);
 
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const [showInclusionsDialog, setShowInclusionsDialog] = useState(false);
@@ -130,12 +154,18 @@ export function PreferencesEditChatFolderPage(
           ),
     [normalizedChatFolderParams, groupSizeRule, props.inboxConversations]
   );
+  const draftCriteria =
+    criteria == null
+      ? null
+      : withFolderExceptions(criteria, normalizedChatFolderParams);
   const hasAutomaticRules =
+    criteria != null ||
     normalizedChatFolderParams.includeAllIndividualChats ||
     normalizedChatFolderParams.includeAllGroupChats;
 
   const isChanged = useMemo(() => {
     return (
+      !isEqual(criteria, props.initCriteria ?? null) ||
       groupSizeRule === undefined ||
       (groupSizeRule?.minMembers ?? null) !==
         (props.initGroupSizeRule?.minMembers ?? null) ||
@@ -144,6 +174,8 @@ export function PreferencesEditChatFolderPage(
       !isSameChatFolderParams(initChatFolderParams, normalizedChatFolderParams)
     );
   }, [
+    criteria,
+    props.initCriteria,
     groupSizeRule,
     props.initGroupSizeRule,
     initChatFolderParams,
@@ -159,9 +191,10 @@ export function PreferencesEditChatFolderPage(
   const isValid = useMemo(() => {
     return (
       groupSizeRule !== undefined &&
+      (draftCriteria == null || isReadyCriteria(draftCriteria)) &&
       validateChatFolderParams(normalizedChatFolderParams)
     );
-  }, [normalizedChatFolderParams, groupSizeRule]);
+  }, [normalizedChatFolderParams, groupSizeRule, draftCriteria]);
 
   const handleNameChange = useCallback((newName: string) => {
     setChatFolderParams(prevParams => {
@@ -236,15 +269,22 @@ export function PreferencesEditChatFolderPage(
       onUpdateChatFolder(
         existingChatFolderId,
         normalizedChatFolderParams,
-        groupSizeRule
+        groupSizeRule,
+        criteria
       );
     } else {
-      onCreateChatFolder(normalizedChatFolderParams, false, groupSizeRule);
+      onCreateChatFolder(
+        normalizedChatFolderParams,
+        false,
+        groupSizeRule,
+        criteria
+      );
     }
 
     didSaveOrDiscardChangesRef.current = true;
   }, [
     existingChatFolderId,
+    criteria,
     isChanged,
     isValid,
     groupSizeRule,
@@ -353,14 +393,66 @@ export function PreferencesEditChatFolderPage(
               </Input>
             </div>
           </SettingsRow>
-          <ChatFolderRuleControls
-            i18n={i18n}
-            direct={chatFolderParams.includeAllIndividualChats}
-            group={groupRuleDraft}
-            counts={counts}
-            onDirectChange={handleDirectChange}
-            onGroupChange={setGroupRuleDraft}
-          />
+          <div className="Preferences__padding">
+            <AxoButton.Root
+              variant="subtle-secondary"
+              size="sm"
+              onClick={() =>
+                setCriteria(
+                  criteria == null
+                    ? compileLegacyChatCriteria(
+                        {
+                          ...normalizedChatFolderParams,
+                          includedConversationIds: [],
+                          excludedConversationIds: [],
+                        },
+                        groupSizeRule ?? null
+                      ).spec
+                    : null
+                )
+              }
+            >
+              {i18n(
+                criteria == null
+                  ? 'icu:CollieCriteria__AdvancedRules'
+                  : 'icu:CollieCriteria__SimpleRules'
+              )}
+            </AxoButton.Root>
+          </div>
+          {draftCriteria == null ? (
+            <ChatFolderRuleControls
+              i18n={i18n}
+              direct={chatFolderParams.includeAllIndividualChats}
+              group={groupRuleDraft}
+              counts={counts}
+              onDirectChange={handleDirectChange}
+              onGroupChange={setGroupRuleDraft}
+            />
+          ) : (
+            <RuleBuilder
+              i18n={i18n}
+              spec={draftCriteria}
+              choices={props.criteriaChoices}
+              preview={props.inboxConversations
+                .filter(isInboxChat)
+                .map(chat => ({
+                  item:
+                    props.toCriteriaItem?.(chat) ?? toChatCriteriaItem(chat),
+                  label: chat.title,
+                  visible: passesLegacyChatVisibility(
+                    normalizedChatFolderParams,
+                    chat
+                  ),
+                }))}
+              onChange={spec =>
+                setCriteria({
+                  ...spec,
+                  alwaysIncludeIds: [],
+                  alwaysExcludeIds: [],
+                })
+              }
+            />
+          )}
           <SettingsRow title={i18n('icu:SmartChatTabs__Exceptions')}>
             <button
               type="button"
