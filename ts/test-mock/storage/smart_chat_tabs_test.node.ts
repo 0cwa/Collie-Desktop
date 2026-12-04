@@ -382,41 +382,34 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await row('Book club').click();
       const header = page.locator('.module-ConversationHeader');
       await expect(header).toContainText('Book club');
-      const bookConversationId = await page.evaluate(() => {
-        const location = (globalThis as unknown as Window).reduxStore.getState()
-          .nav.selectedLocation;
-        return location.tab === 'Chats'
-          ? location.details.conversationId
-          : null;
-      });
+      const selectedConversation = () =>
+        page.evaluate(() =>
+          (
+            globalThis as unknown as {
+              SignalDebug: {
+                getSelectedConversation():
+                  | {
+                      id: string;
+                      revision?: number;
+                      membersV2?: ReadonlyArray<unknown>;
+                    }
+                  | undefined;
+              };
+            }
+          ).SignalDebug.getSelectedConversation()
+        );
+      const bookConversationId = (await selectedConversation())?.id;
       strictAssert(bookConversationId != null, 'Expected open Book club');
       const extra = contacts[6];
       strictAssert(extra != null, 'Expected extra full member');
       await addFullMember(bootstrap, book, actor, extra);
-      await expect
-        .poll(() =>
-          page.evaluate(
-            id =>
-              (globalThis as unknown as Window).reduxStore.getState()
-                .conversations.conversationLookup[id]?.membersV2?.length,
-            bookConversationId
-          )
-        )
-        .toBe(7);
+      await expect.poll(selectedConversation).toMatchObject({
+        id: bookConversationId,
+        revision: 1,
+      });
+      expect((await selectedConversation())?.membersV2).toHaveLength(7);
       await expect(row('Book club')).toBeVisible();
       await expect(header).toContainText('Book club');
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const location = (
-              globalThis as unknown as Window
-            ).reduxStore.getState().nav.selectedLocation;
-            return location.tab === 'Chats'
-              ? location.details.conversationId
-              : null;
-          })
-        )
-        .toBe(bookConversationId);
       await tab('Loose ends').click();
       await expect(row('Book club')).toBeVisible();
       await expect(header).toContainText('Book club');
