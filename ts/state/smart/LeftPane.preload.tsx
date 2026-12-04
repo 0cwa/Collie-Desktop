@@ -123,6 +123,7 @@ import { SmartLeftPaneConversationListItemContextMenu } from './LeftPaneConversa
 import type { RenderConversationListItemContextMenuProps } from '../../components/conversationList/BaseConversationListItem.dom.tsx';
 import {
   getHasAnyCurrentCustomChatFolders,
+  getIsUncategorizedTabSelected,
   getSelectedChatFolder,
 } from '../selectors/chatFolders.std.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
@@ -239,6 +240,7 @@ const getModeSpecificProps: StateSelector<ModeSpecificProps> = createSelector(
           startSearchCounter: getStartSearchCounter(state),
           filterByUnread: getFilterByUnread(state),
           selectedChatFolder: getSelectedChatFolder(state),
+          isUncategorizedTab: getIsUncategorizedTabSelected(state),
           ...getLeftPaneLists(state),
         };
       case ComposerStep.StartDirectConversation:

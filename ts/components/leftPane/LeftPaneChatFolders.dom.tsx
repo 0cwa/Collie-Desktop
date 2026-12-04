@@ -33,6 +33,8 @@ import type {
 } from '../../util/countMutedStats.std.ts';
 import type { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
 import { UserText } from '../UserText.dom.tsx';
+import type { CatchAllTabConfig } from '../../types/SmartChatFolders.std.ts';
+import type { CurrentChatFolder } from '../../types/CurrentChatFolders.std.ts';
 import { CurrentChatFolders } from '../../types/CurrentChatFolders.std.ts';
 import type { UnreadCountBadgeType } from '../../types/StorageKeys.std.ts';
 import classNames from 'classnames';
@@ -41,6 +43,9 @@ export type LeftPaneChatFoldersProps = Readonly<{
   i18n: LocalizerType;
   navSidebarWidthBreakpoint: WidthBreakpoint | null;
   currentChatFolders: CurrentChatFolders;
+  visibleFolders?: ReadonlyArray<CurrentChatFolder>;
+  catchAll?: CatchAllTabConfig;
+  onOpenFolderSettings?: () => void;
   allChatFoldersUnreadStats: AllChatFoldersUnreadStats;
   unreadCountBadgeType: UnreadCountBadgeType;
   allChatFoldersMutedStats: AllChatFoldersMutedStats;
@@ -65,12 +70,30 @@ function getBadgeValue(
   return total > 0 ? total : null;
 }
 
+function isUncategorizedTab(
+  chatFolder: ChatFolder,
+  catchAll: CatchAllTabConfig | undefined
+): boolean {
+  return (
+    chatFolder.folderType === ChatFolderType.ALL &&
+    catchAll?.mode === 'uncategorized'
+  );
+}
+
 function getChatFolderLabel(
   i18n: LocalizerType,
   chatFolder: ChatFolder,
-  preferShort: boolean
+  preferShort: boolean,
+  catchAll: CatchAllTabConfig | undefined
 ): ReactNode {
   if (chatFolder.folderType === ChatFolderType.ALL) {
+    if (catchAll?.mode === 'uncategorized') {
+      return (
+        <UserText
+          text={catchAll.customName.trim() || i18n('icu:SmartChatTabs__Other')}
+        />
+      );
+    }
     if (preferShort) {
       return i18n('icu:LeftPaneChatFolders__ItemLabel--All--Short');
     }
@@ -96,8 +119,11 @@ export function LeftPaneChatFolders(
   const { i18n, currentChatFolders, onSelectedChatFolderIdChange } = props;
 
   const sortedChatFolders = useMemo(() => {
-    return CurrentChatFolders.toSortedArray(currentChatFolders);
-  }, [currentChatFolders]);
+    return (
+      props.visibleFolders ??
+      CurrentChatFolders.toSortedArray(currentChatFolders)
+    );
+  }, [currentChatFolders, props.visibleFolders]);
 
   const handleValueChange = useCallback(
     (newValue: string | null) => {
@@ -115,7 +141,7 @@ export function LeftPaneChatFolders(
     });
   }, []);
 
-  if (!currentChatFolders.hasAnyCurrentCustomChatFolders) {
+  if (sortedChatFolders.length <= 1) {
     return null;
   }
 
@@ -126,12 +152,40 @@ export function LeftPaneChatFolders(
           value={props.selectedChatFolder?.id ?? null}
           onValueChange={handleValueChange}
         >
-          <AxoSelect.Trigger
-            variant="elevated"
-            width="full"
-            placeholder=""
-            chevron="on-hover"
-          />
+          {props.selectedChatFolder?.folderType === ChatFolderType.ALL ? (
+            <ChatFolderSegmentedControlItemContextMenu
+              i18n={i18n}
+              chatFolder={props.selectedChatFolder}
+              unreadStats={
+                props.allChatFoldersUnreadStats.get(
+                  props.selectedChatFolder.id
+                ) ?? null
+              }
+              mutedStats={
+                props.allChatFoldersMutedStats.get(
+                  props.selectedChatFolder.id
+                ) ?? null
+              }
+              onChatFolderMarkRead={props.onChatFolderMarkRead}
+              onChatFolderUpdateMute={props.onChatFolderUpdateMute}
+              onChatFolderOpenSettings={props.onChatFolderOpenSettings}
+              onOpenFolderSettings={props.onOpenFolderSettings}
+            >
+              <AxoSelect.Trigger
+                variant="elevated"
+                width="full"
+                placeholder=""
+                chevron="on-hover"
+              />
+            </ChatFolderSegmentedControlItemContextMenu>
+          ) : (
+            <AxoSelect.Trigger
+              variant="elevated"
+              width="full"
+              placeholder=""
+              chevron="on-hover"
+            />
+          )}
           <AxoSelect.Content position="dropdown">
             {sortedChatFolders.map(chatFolder => {
               const unreadStats =
@@ -141,8 +195,13 @@ export function LeftPaneChatFolders(
                   key={chatFolder.id}
                   i18n={i18n}
                   chatFolder={chatFolder}
+                  catchAll={props.catchAll}
                   unreadStats={unreadStats}
-                  unreadCountBadgeType={props.unreadCountBadgeType}
+                  unreadCountBadgeType={
+                    isUncategorizedTab(chatFolder, props.catchAll)
+                      ? 'unread-chats'
+                      : props.unreadCountBadgeType
+                  }
                 />
               );
             })}
@@ -176,8 +235,14 @@ export function LeftPaneChatFolders(
               key={chatFolder.id}
               i18n={i18n}
               chatFolder={chatFolder}
+              catchAll={props.catchAll}
+              onOpenFolderSettings={props.onOpenFolderSettings}
               unreadStats={unreadStats}
-              unreadCountBadgeType={props.unreadCountBadgeType}
+              unreadCountBadgeType={
+                isUncategorizedTab(chatFolder, props.catchAll)
+                  ? 'unread-chats'
+                  : props.unreadCountBadgeType
+              }
               mutedStats={mutedStats}
               onChatFolderMarkRead={props.onChatFolderMarkRead}
               onChatFolderUpdateMute={props.onChatFolderUpdateMute}
@@ -195,6 +260,7 @@ const UNREAD_BADGE_MAX_COUNT = 999;
 function ChatFolderSelectItem(props: {
   i18n: LocalizerType;
   chatFolder: ChatFolder;
+  catchAll?: CatchAllTabConfig;
   unreadStats: UnreadStats | null;
   unreadCountBadgeType: UnreadCountBadgeType;
 }): JSX.Element {
@@ -211,7 +277,7 @@ function ChatFolderSelectItem(props: {
       symbol={getChatFolderIconName(props.chatFolder)}
     >
       <AxoSelect.ItemText>
-        {getChatFolderLabel(i18n, props.chatFolder, true)}
+        {getChatFolderLabel(i18n, props.chatFolder, true, props.catchAll)}
       </AxoSelect.ItemText>
       {badgeValue != null && (
         <AxoSelect.ItemBadge
@@ -219,7 +285,9 @@ function ChatFolderSelectItem(props: {
           value={badgeValue}
           max={UNREAD_BADGE_MAX_COUNT}
           label={i18n(
-            'icu:LeftPaneChatFolders__ItemUnreadBadge__AccessibleLabel',
+            isUncategorizedTab(props.chatFolder, props.catchAll)
+              ? 'icu:SmartChatTabs__UnreadChatCount'
+              : 'icu:LeftPaneChatFolders__ItemUnreadBadge__AccessibleLabel',
             { count: badgeValue }
           )}
         />
@@ -231,6 +299,7 @@ function ChatFolderSelectItem(props: {
 function ChatFolderSegmentedControlItem(props: {
   i18n: LocalizerType;
   chatFolder: ChatFolder;
+  catchAll?: CatchAllTabConfig;
   unreadStats: UnreadStats | null;
   unreadCountBadgeType: UnreadCountBadgeType;
   mutedStats: MutedStats | null;
@@ -240,6 +309,7 @@ function ChatFolderSegmentedControlItem(props: {
     muteExpiresAt: MuteExpiration
   ) => void;
   onChatFolderOpenSettings: (chatFolderId: ChatFolderId) => void;
+  onOpenFolderSettings?: () => void;
 }): JSX.Element {
   const { i18n, unreadStats, unreadCountBadgeType } = props;
 
@@ -256,10 +326,11 @@ function ChatFolderSegmentedControlItem(props: {
       onChatFolderMarkRead={props.onChatFolderMarkRead}
       onChatFolderUpdateMute={props.onChatFolderUpdateMute}
       onChatFolderOpenSettings={props.onChatFolderOpenSettings}
+      onOpenFolderSettings={props.onOpenFolderSettings}
     >
       <ExperimentalAxoSegmentedControl.Item value={props.chatFolder.id}>
         <ExperimentalAxoSegmentedControl.ItemText maxWidth="12ch">
-          {getChatFolderLabel(i18n, props.chatFolder, false)}
+          {getChatFolderLabel(i18n, props.chatFolder, false, props.catchAll)}
         </ExperimentalAxoSegmentedControl.ItemText>
         {badgeValue != null && (
           <ExperimentalAxoSegmentedControl.ItemBadge
@@ -267,7 +338,9 @@ function ChatFolderSegmentedControlItem(props: {
             value={badgeValue}
             max={UNREAD_BADGE_MAX_COUNT}
             label={i18n(
-              'icu:LeftPaneChatFolders__ItemUnreadBadge__AccessibleLabel',
+              isUncategorizedTab(props.chatFolder, props.catchAll)
+                ? 'icu:SmartChatTabs__UnreadChatCount'
+                : 'icu:LeftPaneChatFolders__ItemUnreadBadge__AccessibleLabel',
               { count: badgeValue }
             )}
           />
@@ -288,6 +361,7 @@ function ChatFolderSegmentedControlItemContextMenu(props: {
     muteExpiresAt: MuteExpiration
   ) => void;
   onChatFolderOpenSettings: (chatFolderId: ChatFolderId) => void;
+  onOpenFolderSettings?: () => void;
   children: ReactNode;
 }) {
   const {
@@ -367,6 +441,24 @@ function ChatFolderSegmentedControlItemContextMenu(props: {
           >
             {i18n('icu:LeftPaneChatFolders__Item__ContextMenu__UnmuteAll')}
           </AxoContextMenu.Item>
+        )}
+        {props.chatFolder.folderType === ChatFolderType.ALL && (
+          <>
+            <AxoContextMenu.Item
+              symbol="pencil"
+              onSelect={handleChatFolderOpenSettings}
+            >
+              {i18n('icu:SmartChatTabs__EditCatchAll')}
+            </AxoContextMenu.Item>
+            {props.onOpenFolderSettings != null && (
+              <AxoContextMenu.Item
+                symbol="folder-settings"
+                onSelect={props.onOpenFolderSettings}
+              >
+                {i18n('icu:SmartChatTabs__FolderSettings')}
+              </AxoContextMenu.Item>
+            )}
+          </>
         )}
         {props.chatFolder.folderType === ChatFolderType.CUSTOM && (
           <AxoContextMenu.Item

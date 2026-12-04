@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Simplify } from 'type-fest';
 import * as grapheme from '../util/grapheme.std.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
+import { isConversationMuted } from '../util/isConversationMuted.std.ts';
 import { isConversationUnread } from '../util/isConversationUnread.std.ts';
 
 export const CHAT_FOLDER_NAME_MAX_CHAR_LENGTH = 32;
@@ -147,34 +148,53 @@ function isSameConversationIds(
   return new Set(a).symmetricDifference(new Set(b)).size === 0;
 }
 
-type ConversationPropsForChatFolder = Pick<
+export type GroupSizeRule = Readonly<{
+  minMembers: number | null;
+  maxMembers: number | null;
+}>;
+
+export type ConversationPropsForChatFolder = Pick<
   ConversationType,
-  'type' | 'id' | 'unreadCount' | 'markedUnread' | 'muteExpiresAt'
+  'type' | 'id' | 'unreadCount' | 'markedUnread' | 'muteExpiresAt' | 'membersV2'
 >;
 
 export type ChatFolderConversationFilterOptions = Readonly<{
   ignoreShowOnlyUnread?: boolean;
   ignoreShowMutedChats?: boolean;
+  groupSizeRule?: GroupSizeRule | null;
+  useActiveMuteStatus?: boolean;
 }>;
 
 function _isConversationIncludedInChatFolder(
-  chatFolder: ChatFolder,
-  conversation: ConversationPropsForChatFolder
+  chatFolder: ChatFolderParams,
+  conversation: ConversationPropsForChatFolder,
+  rule: GroupSizeRule | null | undefined
 ): boolean {
+  if (chatFolder.includedConversationIds.includes(conversation.id)) {
+    return true;
+  }
   if (chatFolder.includeAllIndividualChats && conversation.type === 'direct') {
     return true; // is individual chat
   }
-  if (chatFolder.includeAllGroupChats && conversation.type === 'group') {
-    return true; // is group chat
-  }
-  if (chatFolder.includedConversationIds.includes(conversation.id)) {
-    return true; // is included by id
+  if (conversation.type === 'group') {
+    if (rule == null) {
+      return chatFolder.includeAllGroupChats;
+    }
+    // membersV2 contains full members, including self when present. The
+    // display count can instead be an estimate from a group invite link.
+    const count = conversation.membersV2?.length;
+    return (
+      count != null &&
+      count > 0 &&
+      (rule.minMembers == null || count >= rule.minMembers) &&
+      (rule.maxMembers == null || count <= rule.maxMembers)
+    );
   }
   return false;
 }
 
 function _isConversationExcludedFromChatFolder(
-  chatFolder: ChatFolder,
+  chatFolder: ChatFolderParams,
   conversation: ConversationPropsForChatFolder,
   options: ChatFolderConversationFilterOptions
 ): boolean {
@@ -183,8 +203,11 @@ function _isConversationExcludedFromChatFolder(
       return true; // not unread, only showing unread
     }
   }
-  if (!options.ignoreShowMutedChats) {
-    if (!chatFolder.showMutedChats && (conversation.muteExpiresAt ?? 0) > 0) {
+  if (!options.ignoreShowMutedChats && !chatFolder.showMutedChats) {
+    const muted = options.useActiveMuteStatus
+      ? isConversationMuted(conversation)
+      : (conversation.muteExpiresAt ?? 0) > 0;
+    if (muted) {
       return true; // muted, not showing muted chats
     }
   }
@@ -195,7 +218,7 @@ function _isConversationExcludedFromChatFolder(
 }
 
 export function isConversationInChatFolder(
-  chatFolder: ChatFolder,
+  chatFolder: ChatFolderParams,
   conversation: ConversationPropsForChatFolder,
   options: ChatFolderConversationFilterOptions = {}
 ): boolean {
@@ -204,7 +227,11 @@ export function isConversationInChatFolder(
   }
 
   return (
-    _isConversationIncludedInChatFolder(chatFolder, conversation) &&
-    !_isConversationExcludedFromChatFolder(chatFolder, conversation, options)
+    !_isConversationExcludedFromChatFolder(chatFolder, conversation, options) &&
+    _isConversationIncludedInChatFolder(
+      chatFolder,
+      conversation,
+      options.groupSizeRule
+    )
   );
 }

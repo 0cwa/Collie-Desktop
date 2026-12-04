@@ -81,7 +81,9 @@ import {
   type ChatFolder,
   isConversationInChatFolder,
 } from '../../types/ChatFolder.std.ts';
+import type { ChatFolderMatcher } from '../../types/SmartChatFolders.std.ts';
 import {
+  getChatFolderMatcher,
   getSelectedChatFolder,
   getCurrentChatFolders,
   getStableSelectedConversationIdInChatFolder,
@@ -412,7 +414,8 @@ type LeftPaneLists = Readonly<{
 function _shouldIncludeInChatFolder(
   conversation: ConversationType,
   selectedChatFolder: ChatFolder | null,
-  stableSelectedConversationIdInChatFolder: string | null
+  stableSelectedConversationIdInChatFolder: string | null,
+  match: ChatFolderMatcher
 ): boolean {
   if (selectedChatFolder == null) {
     return true;
@@ -427,7 +430,7 @@ function _shouldIncludeInChatFolder(
     return true;
   }
 
-  if (isConversationInChatFolder(selectedChatFolder, conversation)) {
+  if (match(selectedChatFolder, conversation)) {
     return true;
   }
 
@@ -445,6 +448,7 @@ type GetLeftPaneListsProps = Readonly<{
   selectedChatFolder: ChatFolder | null;
   stableSelectedConversationIdInChatFolder: string | null;
   showReadReceipts?: (conversationId: string) => boolean;
+  matchChatFolder?: ChatFolderMatcher;
 }>;
 
 export const _getLeftPaneLists = ({
@@ -455,6 +459,7 @@ export const _getLeftPaneLists = ({
   selectedChatFolder,
   stableSelectedConversationIdInChatFolder,
   showReadReceipts,
+  matchChatFolder = isConversationInChatFolder,
 }: GetLeftPaneListsProps): LeftPaneLists => {
   const conversations: Array<ConversationType> = [];
   const archivedConversations: Array<ConversationType> = [];
@@ -488,7 +493,8 @@ export const _getLeftPaneLists = ({
     const matchesChatFolder = _shouldIncludeInChatFolder(
       conversation,
       selectedChatFolder,
-      stableSelectedConversationIdInChatFolder
+      stableSelectedConversationIdInChatFolder,
+      matchChatFolder
     );
 
     if (isPinned && matchesChatFolder) {
@@ -536,6 +542,7 @@ export const getLeftPaneLists = createSelector(
   getSelectedChatFolder,
   getStableSelectedConversationIdInChatFolder,
   getChatReadReceiptPolicySelector,
+  getChatFolderMatcher,
   (
     conversationLookup,
     conversationComparator,
@@ -543,7 +550,8 @@ export const getLeftPaneLists = createSelector(
     pinnedConversationIds,
     selectedChatFolder,
     stableSelectedConversationIdInChatFolder,
-    getChatReadReceiptPolicy
+    getChatReadReceiptPolicy,
+    matchChatFolder
   ) => {
     return _getLeftPaneLists({
       conversationLookup,
@@ -552,6 +560,7 @@ export const getLeftPaneLists = createSelector(
       pinnedConversationIds,
       selectedChatFolder,
       stableSelectedConversationIdInChatFolder,
+      matchChatFolder,
       showReadReceipts: conversationId =>
         getChatReadReceiptPolicy(conversationId).show,
     });
@@ -825,14 +834,16 @@ export const getAllChatFoldersUnreadStats: StateSelector<AllChatFoldersUnreadSta
     getCurrentChatFolders,
     getAllConversations,
     getActiveProfile,
-    (currentChatFolders, allConversations, activeProfile) => {
+    getChatFolderMatcher,
+    (currentChatFolders, allConversations, activeProfile, matchChatFolder) => {
       return countAllChatFoldersUnreadStats(
         currentChatFolders,
         allConversations,
         {
           activeProfile,
           includeMuted: 'force-include',
-        }
+        },
+        matchChatFolder
       );
     }
   );
@@ -841,10 +852,12 @@ export const getAllChatFoldersMutedStats: StateSelector<AllChatFoldersMutedStats
   createSelector(
     getCurrentChatFolders,
     getAllConversations,
-    (currentChatFolders, allConversations) => {
+    getChatFolderMatcher,
+    (currentChatFolders, allConversations, matchChatFolder) => {
       return countAllChatFoldersMutedStats(
         currentChatFolders,
-        allConversations
+        allConversations,
+        matchChatFolder
       );
     }
   );

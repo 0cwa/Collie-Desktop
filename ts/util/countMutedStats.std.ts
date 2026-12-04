@@ -1,6 +1,7 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { ChatFolderMatcher } from '../types/SmartChatFolders.std.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import {
   isConversationInChatFolder,
@@ -26,12 +27,24 @@ function createMutedStats(): MutableMutedStats {
 }
 
 export type ConversationPropsForMutedStats = Readonly<
-  Pick<ConversationType, 'id' | 'type' | 'activeAt' | 'muteExpiresAt'>
+  Pick<
+    ConversationType,
+    | 'id'
+    | 'type'
+    | 'activeAt'
+    | 'muteExpiresAt'
+    | 'isPinned'
+    | 'isArchived'
+    | 'membersV2'
+    | 'unreadCount'
+    | 'markedUnread'
+  >
 >;
 
 export function countAllChatFoldersMutedStats(
   currentChatFolders: CurrentChatFolders,
-  conversations: ReadonlyArray<ConversationPropsForMutedStats>
+  conversations: ReadonlyArray<ConversationPropsForMutedStats>,
+  match: ChatFolderMatcher = isConversationInChatFolder
 ): AllChatFoldersMutedStats {
   const results = new Map<ChatFolderId, MutableMutedStats>();
   const sortedChatFolders =
@@ -42,7 +55,7 @@ export function countAllChatFoldersMutedStats(
 
     // check which chatFolders should count this conversation
     for (const chatFolder of sortedChatFolders) {
-      if (isConversationInChatFolder(chatFolder, conversation)) {
+      if (match(chatFolder, conversation)) {
         let mutedStats = results.get(chatFolder.id);
         if (mutedStats == null) {
           mutedStats = createMutedStats();
