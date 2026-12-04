@@ -11,9 +11,13 @@ import type {
   BlockedNumber,
   BlockedServiceId,
   ComposerTextSizeType,
+  MessageTextSize,
   UnreadCountBadgeType,
 } from '../../types/StorageKeys.std.ts';
-import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
+import {
+  MESSAGE_TEXT_SIZES,
+  STORAGE_KEY_DEFAULTS,
+} from '../../types/StorageKeys.std.ts';
 import { getPreferredReactionEmoji as getPreferredReactionEmojiFromStoredValue } from '../../reactions/preferredReactionEmoji.std.ts';
 import type { NotifyWhileMuted } from '../../util/notifyWhileMuted.std.ts';
 import { DEFAULT_NOTIFY_IF_MUTED } from '../../util/notifyWhileMuted.std.ts';
@@ -249,6 +253,14 @@ export const getComposerTextSize = createSelector(
       : STORAGE_KEY_DEFAULTS.composerTextSize;
   }
 );
+
+export const getMessageTextSize = (state: StateType): MessageTextSize => {
+  const storedSize = getItems(state).messageTextSize;
+  return (
+    MESSAGE_TEXT_SIZES.find(size => size === storedSize) ??
+    STORAGE_KEY_DEFAULTS.messageTextSize
+  );
+};
 
 export const getNavTabsCollapsed = createSelector(
   getItems,

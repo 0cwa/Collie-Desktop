@@ -28,6 +28,7 @@ import {
   getIsSvrPinPending,
   getBackupMediaDownloadProgress,
   getItems,
+  getMessageTextSize,
   getNavTabsCollapsed,
   getPreferredLeftPaneWidth,
 } from '../selectors/items.dom.ts';
@@ -312,6 +313,7 @@ export function SmartPreferences(): JSX.Element | null {
   const i18n = useSelector(getIntl);
   const dialogType = useSelector(getUpdateDialogType);
   const items = useSelector(getItems);
+  const messageTextSize = useSelector(getMessageTextSize);
   const backupMediaDownloadProgress = useSelector(
     getBackupMediaDownloadProgress
   );
@@ -1323,6 +1325,7 @@ export function SmartPreferences(): JSX.Element | null {
         hasSvrPin={hasSvrPin}
         hasTextFormatting={hasTextFormatting}
         composerTextSize={composerTextSize}
+        messageTextSize={messageTextSize}
         hasTypingIndicators={hasTypingIndicators}
         hasUnreadReminders={hasUnreadReminders}
         i18n={i18n}
@@ -1415,6 +1418,9 @@ export function SmartPreferences(): JSX.Element | null {
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
         onComposerTextSizeChange={onComposerTextSizeChange}
+        onMessageTextSizeChange={size => {
+          void putItem('messageTextSize', size);
+        }}
         onThemeChange={onThemeChange}
         appearancePalette={appearancePalette}
         onAppearancePaletteChange={onAppearancePaletteChange}
