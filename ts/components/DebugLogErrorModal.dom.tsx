@@ -28,7 +28,7 @@ export function DebugLogErrorModal(props: PropsType): JSX.Element {
         variant="strong-primary"
         onClick={props.onSubmitDebugLog}
       >
-        {i18n('icu:DebugLogErrorModal__SubmitDebugLog')}
+        {i18n('icu:debugLogOpen')}
       </AxoConfirmDialog.Action>
     </AxoConfirmDialog.Root>
   );

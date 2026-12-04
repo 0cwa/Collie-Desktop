@@ -21,6 +21,8 @@
   }
 
   &__scroll_area {
+    flex: 1;
+    min-height: 0;
     overflow-x: hidden;
     overflow-y: scroll;
     max-height: 100%;
@@ -57,28 +59,9 @@
   &__footer {
     align-items: center;
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     justify-content: flex-end;
     margin-top: 16px;
-
-    .module-Button {
-      margin-inline-start: 8px;
-    }
-  }
-
-  &__link {
-    border-radius: 4px;
-    height: 36px;
-    padding-block: 0;
-    padding-inline: 10px;
-    width: 100%;
-
-    @include mixins.light-theme {
-      border: solid 1px variables.$color-gray-25;
-    }
-    @include mixins.dark-theme {
-      background-color: variables.$color-gray-90;
-      border: solid 1px variables.$color-gray-45;
-      color: variables.$color-gray-02;
-    }
   }
 }

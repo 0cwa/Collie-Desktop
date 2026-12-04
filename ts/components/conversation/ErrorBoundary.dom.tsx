@@ -53,7 +53,7 @@ export class ErrorBoundary extends PureComponent<Props, State> {
           <div className="module-error-boundary-notification__icon" />
         </div>
         <div className="module-error-boundary-notification__message">
-          {i18n('icu:ErrorBoundaryNotification__text')}
+          {i18n('icu:ErrorBoundaryNotification__openDebugLog')}
         </div>
       </div>
     );

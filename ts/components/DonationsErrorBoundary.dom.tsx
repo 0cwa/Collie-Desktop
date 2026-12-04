@@ -59,7 +59,7 @@ export function DonationsErrorBoundary(
     if (window.reduxActions) {
       window.reduxActions.globalModals.showDebugLogErrorModal({
         description: window.SignalContext.i18n(
-          'icu:DonationsErrorBoundary__DonationUnexpectedError'
+          'icu:DonationsErrorBoundary__LocalDiagnostics'
         ),
       });
     }

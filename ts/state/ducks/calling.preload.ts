@@ -2976,7 +2976,6 @@ type SubmitCallQualitySurveyOptionsType = ReadonlyDeep<{
   userSatisfied: boolean;
   callQualityIssues: ReadonlyArray<CallQualitySurvey.Issue>;
   additionalIssuesDescription: string;
-  shareDebugLog: boolean;
   callSummary: CallSummary;
   callType: CallQualitySurvey.CallType;
 }>;
@@ -3011,7 +3010,6 @@ function submitCallQualitySurvey(
       userSatisfied,
       callQualityIssues,
       additionalIssuesDescription,
-      shareDebugLog,
       callSummary,
       callType,
     } = options;
@@ -3019,12 +3017,6 @@ function submitCallQualitySurvey(
     dispatch({ type: CQS_SUBMISSION_STARTED });
 
     try {
-      let debugLogUrl: string | undefined;
-
-      if (shareDebugLog) {
-        debugLogUrl = await window.IPC.shareDebugLog();
-      }
-
       const { qualityStats } = callSummary;
       const { audioStats, videoStats } = qualityStats;
 
@@ -3039,7 +3031,7 @@ function submitCallQualitySurvey(
           callQualityIssues.includes(CallQualitySurvey.Issue.OTHER)
             ? additionalIssuesDescription
             : null,
-        debugLogUrl: debugLogUrl ?? null,
+        debugLogUrl: null,
         startTimestamp: callSummary.startTime,
         endTimestamp: callSummary.endTime,
         callType,

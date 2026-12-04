@@ -18,9 +18,8 @@ export function Default(): JSX.Element {
       i18n={i18n}
       open={open}
       onOpenChange={setOpen}
-      onSubmit={action('onSubmit')}
+      onContactSupport={action('onContactSupport')}
       onViewDebugLog={action('onViewDebugLog')}
-      isSubmitting={false}
     />
   );
 }
