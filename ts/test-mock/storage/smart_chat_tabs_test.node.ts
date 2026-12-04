@@ -378,11 +378,48 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await tab('Unread').click();
       await expect(row('Direct message')).toHaveCount(0);
 
-      await tab('Loose ends').click();
+      await tab('Small').click();
+      await row('Book club').click();
+      const header = page.locator('.module-ConversationHeader');
+      await expect(header).toContainText('Book club');
+      const bookConversationId = await page.evaluate(() => {
+        const location = (globalThis as unknown as Window).reduxStore.getState()
+          .nav.selectedLocation;
+        return location.tab === 'Chats'
+          ? location.details.conversationId
+          : null;
+      });
+      strictAssert(bookConversationId != null, 'Expected open Book club');
       const extra = contacts[6];
       strictAssert(extra != null, 'Expected extra full member');
       await addFullMember(bootstrap, book, actor, extra);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            id =>
+              (globalThis as unknown as Window).reduxStore.getState()
+                .conversations.conversationLookup[id]?.membersV2?.length,
+            bookConversationId
+          )
+        )
+        .toBe(7);
       await expect(row('Book club')).toBeVisible();
+      await expect(header).toContainText('Book club');
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const location = (
+              globalThis as unknown as Window
+            ).reduxStore.getState().nav.selectedLocation;
+            return location.tab === 'Chats'
+              ? location.details.conversationId
+              : null;
+          })
+        )
+        .toBe(bookConversationId);
+      await tab('Loose ends').click();
+      await expect(row('Book club')).toBeVisible();
+      await expect(header).toContainText('Book club');
       await bootstrap.screenshotWindow(page, this.test?.fullTitle());
 
       await openSettings(page);
