@@ -30,6 +30,11 @@ import {
 } from '../../test-helpers/getDefaultConversation.std.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 
+import {
+  compileLegacyChatCriteria,
+  restoreLegacyChatCriteria,
+} from '../../util/criteria/ChatFolderCriteria.std.ts';
+
 function folder(
   id: string,
   params: Partial<CurrentChatFolder>
@@ -218,5 +223,104 @@ describe('smart chat tabs', () => {
       ...preferences,
       rules: {},
     });
+  });
+
+  it('losslessly round-trips legacy filters and keeps explicit includes behind visibility', () => {
+    const filters = {
+      showOnlyUnread: true,
+      showMutedChats: false,
+      includeAllIndividualChats: true,
+      includeAllGroupChats: false,
+      includedConversationIds: ['muted', 'read', 'excluded'],
+      excludedConversationIds: ['excluded'],
+    };
+    const bounds = { minMembers: 3, maxMembers: 6 };
+    assert.deepEqual(
+      restoreLegacyChatCriteria(compileLegacyChatCriteria(filters, bounds)),
+      { filters, groupSizeRule: bounds }
+    );
+    const legacy = { ...small, ...filters };
+    const current = CurrentChatFolders.fromArray([all, legacy]);
+    const prefs = setGroupSizeRule(undefined, legacy.id, bounds);
+    const view = createChatFolderView(current, prefs, []);
+    const note = getDefaultConversation({
+      id: 'myself',
+      activeAt: 1,
+      isMe: true,
+      unreadCount: 1,
+    });
+    const read = getDefaultConversation({
+      id: 'read',
+      activeAt: 1,
+      unreadCount: 0,
+    });
+    const muted = group('muted', 12, {
+      muteExpiresAt: MuteExpiration.ALWAYS,
+      unreadCount: 1,
+    });
+    const excluded = group('excluded', 4, { unreadCount: 1 });
+    assert.isTrue(view.match(legacy, note));
+    assert.isFalse(view.match(legacy, read));
+    assert.isFalse(view.match(legacy, muted));
+    assert.isFalse(view.match(legacy, excluded));
+    assert.isTrue(view.matchMembership(legacy, muted));
+  });
+
+  it('fails cyclic folder references closed and matches a valid folder reference', () => {
+    const a = folder('a', {});
+    const b = folder('b', {});
+    const foldersWithReferences = CurrentChatFolders.fromArray([all, a, b]);
+    const base = compileLegacyChatCriteria(a, null).spec;
+    const chat = getDefaultConversation({ id: 'reference', activeAt: 1 });
+    const build = (id: ChatFolderId, op: 'has_any' | 'has_none') =>
+      ({
+        ...base,
+        matchGroups: [
+          {
+            id: 'ref',
+            conditions: [{ field: 'chat.inFolder', op, value: [id] }],
+          },
+        ],
+      }) as const;
+    const aRef = setGroupSizeRule(
+      undefined,
+      a.id,
+      null,
+      build(b.id, 'has_none')
+    );
+    const cycle = setGroupSizeRule(aRef, b.id, null, build(a.id, 'has_any'));
+    assert.isFalse(
+      createChatFolderView(foldersWithReferences, cycle, [chat]).match(a, chat)
+    );
+    assert.isTrue(
+      createChatFolderView(foldersWithReferences, aRef, [chat]).match(a, chat)
+    );
+  });
+
+  it('keeps unread-only advanced tabs from taking chats out of Other', () => {
+    const ordinary = folder('ordinary', {});
+    const chat = getDefaultConversation({
+      id: 'unread',
+      activeAt: 1,
+      unreadCount: 1,
+    });
+    const spec = compileLegacyChatCriteria(ordinary, null).spec;
+    const configured = setGroupSizeRule(preferences, ordinary.id, null, {
+      ...spec,
+      matchGroups: [
+        {
+          id: 'unread',
+          conditions: [{ field: 'chat.isUnread', op: 'is_true' }],
+        },
+      ],
+    });
+    const view = createChatFolderView(
+      CurrentChatFolders.fromArray([all, ordinary]),
+      configured,
+      [chat]
+    );
+    assert.isTrue(view.match(ordinary, chat));
+    assert.isTrue(view.match(all, chat));
+    assert.isTrue(view.match(all, { ...chat, unreadCount: 0 }));
   });
 });

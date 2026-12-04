@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
-import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import { getOwn } from '../util/getOwn.std.ts';
 import {
   ChatFolderType,
@@ -10,13 +9,26 @@ import {
   type ChatFolder,
   type ChatFolderId,
   type ChatFolderParams,
-  type ConversationPropsForChatFolder,
   type GroupSizeRule,
 } from './ChatFolder.std.ts';
 import {
   CurrentChatFolders,
   type CurrentChatFolder,
 } from './CurrentChatFolders.std.ts';
+import {
+  compileLegacyChatCriteria,
+  isUnreadOnlyCriteria,
+  passesLegacyChatVisibility,
+  toChatCriteriaItem,
+  withFolderExceptions,
+  type CriteriaChat,
+} from '../util/criteria/ChatFolderCriteria.std.ts';
+import {
+  matchesCriteria,
+  isValidCriteriaSpec,
+  type CollieCriteriaSpec,
+  type CriteriaItem,
+} from '../util/criteria/CollieCriteria.std.ts';
 
 export type CatchAllTabConfig = Readonly<{
   mode: 'all' | 'uncategorized';
@@ -25,7 +37,15 @@ export type CatchAllTabConfig = Readonly<{
 }>;
 
 export type SmartChatFolders = Readonly<{
-  rules?: Readonly<Record<string, Readonly<{ groupSizeRule: GroupSizeRule }>>>;
+  rules?: Readonly<
+    Record<
+      string,
+      Readonly<{
+        groupSizeRule?: GroupSizeRule;
+        criteria?: CollieCriteriaSpec;
+      }>
+    >
+  >;
   catchAll?: CatchAllTabConfig;
   hasUsedUncategorized?: boolean;
 }>;
@@ -60,8 +80,7 @@ export function parseGroupSizeRule(
     : { minMembers, maxMembers };
 }
 
-type InboxChat = ConversationPropsForChatFolder &
-  Pick<ConversationType, 'isArchived' | 'activeAt' | 'isPinned'>;
+type InboxChat = CriteriaChat;
 
 export type ChatFolderMatcher = (
   folder: ChatFolder,
@@ -85,14 +104,40 @@ export function getGroupSizeRule(
   return getOwn(preferences.rules, id)?.groupSizeRule ?? null;
 }
 
+export function getFolderCriteria(
+  preferences: SmartChatFolders | undefined,
+  id: ChatFolderId
+): CollieCriteriaSpec | null {
+  const criteria = getOwn(preferences?.rules ?? {}, id)?.criteria;
+  return criteria?.domain === 'chat' && isValidCriteriaSpec(criteria)
+    ? criteria
+    : null;
+}
+
 export function setGroupSizeRule(
   preferences: SmartChatFolders | undefined,
   id: ChatFolderId,
-  rule: GroupSizeRule | null
+  rule: GroupSizeRule | null,
+  criteria?: CollieCriteriaSpec | null
 ): SmartChatFolders | undefined {
   const rules = { ...preferences?.rules };
-  if (rule != null) {
-    rules[id] = { ...rules[id], groupSizeRule: rule };
+  const entry = rules[id];
+  const nextCriteria =
+    criteria === undefined ? entry?.criteria : (criteria ?? undefined);
+  if (rule != null || nextCriteria != null) {
+    rules[id] = {
+      ...entry,
+      groupSizeRule: rule ?? undefined,
+      // Standard exceptions still belong to the stock folder record.
+      criteria:
+        nextCriteria == null
+          ? undefined
+          : {
+              ...nextCriteria,
+              alwaysIncludeIds: [],
+              alwaysExcludeIds: [],
+            },
+    };
   } else if (Object.hasOwn(rules, id)) {
     delete rules[id];
   } else {
@@ -126,36 +171,151 @@ export function createChatFolderView(
   conversations: ReadonlyArray<InboxChat>
 ): Readonly<{
   match: ChatFolderMatcher;
+  matchMembership: ChatFolderMatcher;
+  criteriaItem: (
+    chat: InboxChat,
+    folderId: ChatFolderId | null
+  ) => CriteriaItem;
   visibleFolders: ReadonlyArray<CurrentChatFolder>;
   uncategorizedCount: number;
 }> {
   const currentFolders = CurrentChatFolders.toSortedArray(folders);
   const catchAll = preferences?.catchAll ?? DEFAULT_CATCH_ALL_TAB;
-  const matchCustom: ChatFolderMatcher = (folder, conversation) => {
-    const groupSizeRule = getGroupSizeRule(preferences, folder.id);
-    const usesSmartRules =
-      folder.folderType === ChatFolderType.CUSTOM &&
-      (groupSizeRule != null || catchAll.mode === 'uncategorized');
-    if (usesSmartRules && !isInboxChat(conversation)) {
-      return false;
-    }
-    return isConversationInChatFolder(folder, conversation, {
-      groupSizeRule,
-      useActiveMuteStatus: usesSmartRules,
+  const customFolders = currentFolders.filter(
+    folder => folder.folderType === ChatFolderType.CUSTOM
+  );
+  const advanced = new Map(
+    customFolders.map(folder => [
+      folder.id,
+      getFolderCriteria(preferences, folder.id),
+    ])
+  );
+  const compiled = new Map(
+    customFolders.map(folder => [
+      folder.id,
+      withFolderExceptions(
+        advanced.get(folder.id) ??
+          compileLegacyChatCriteria(
+            folder,
+            getGroupSizeRule(preferences, folder.id)
+          ).spec,
+        folder
+      ),
+    ])
+  );
+  const usesSmartRules = (folder: ChatFolder): boolean =>
+    folder.folderType === ChatFolderType.CUSTOM &&
+    (advanced.get(folder.id) != null ||
+      getGroupSizeRule(preferences, folder.id) != null ||
+      catchAll.mode === 'uncategorized');
+
+  function criteriaItem(
+    conversation: InboxChat,
+    path: ReadonlySet<ChatFolderId>,
+    onUnavailable?: () => void
+  ): CriteriaItem {
+    return toChatCriteriaItem(conversation, ids => {
+      const requested =
+        ids ??
+        customFolders
+          .filter(folder => !path.has(folder.id))
+          .map(folder => folder.id);
+      const membership: Array<string> = [];
+      for (const id of requested) {
+        const folder = CurrentChatFolders.get(folders, id as ChatFolderId);
+        if (
+          folder?.folderType !== ChatFolderType.CUSTOM ||
+          path.has(folder.id)
+        ) {
+          onUnavailable?.();
+          return undefined;
+        }
+        let unavailable = false;
+        const included = evaluateMembership(folder, conversation, path, () => {
+          unavailable = true;
+        });
+        if (unavailable) {
+          onUnavailable?.();
+          return undefined;
+        }
+        if (
+          included &&
+          isInboxChat(conversation) &&
+          passesLegacyChatVisibility(folder, conversation)
+        ) {
+          membership.push(id);
+        }
+      }
+      return membership;
     });
+  }
+
+  function evaluateMembership(
+    folder: ChatFolder,
+    conversation: InboxChat,
+    path: ReadonlySet<ChatFolderId>,
+    onUnavailable?: () => void
+  ): boolean {
+    const spec = compiled.get(folder.id);
+    return (
+      spec == null ||
+      matchesCriteria(
+        criteriaItem(
+          conversation,
+          new Set([...path, folder.id]),
+          onUnavailable
+        ),
+        spec
+      )
+    );
+  }
+
+  const matchMembership: ChatFolderMatcher = (folder, conversation) => {
+    let unavailable = false;
+    const matched = evaluateMembership(folder, conversation, new Set(), () => {
+      unavailable = true;
+    });
+    return matched && !unavailable;
   };
+
+  const matchCustom: ChatFolderMatcher = (folder, conversation) => {
+    if (!usesSmartRules(folder)) {
+      return isConversationInChatFolder(folder, conversation);
+    }
+    return (
+      isInboxChat(conversation) &&
+      matchMembership(folder, conversation) &&
+      passesLegacyChatVisibility(folder, conversation)
+    );
+  };
+
+  function createPreviewItem(
+    conversation: InboxChat,
+    folderId: ChatFolderId | null
+  ): CriteriaItem {
+    return criteriaItem(
+      conversation,
+      new Set(folderId == null ? [] : [folderId])
+    );
+  }
+
   if (catchAll.mode === 'all') {
     return {
       match: matchCustom,
+      matchMembership,
+      criteriaItem: createPreviewItem,
       visibleFolders: currentFolders,
       uncategorizedCount: 0,
     };
   }
 
-  const categories = currentFolders.filter(
-    folder =>
-      folder.folderType === ChatFolderType.CUSTOM && !folder.showOnlyUnread
-  );
+  const categories = customFolders.filter(folder => {
+    const criteria = advanced.get(folder.id);
+    return (
+      !folder.showOnlyUnread &&
+      (criteria == null || !isUnreadOnlyCriteria(criteria))
+    );
+  });
   const isUncategorized = (conversation: InboxChat): boolean =>
     isInboxChat(conversation) &&
     !categories.some(folder => matchCustom(folder, conversation));
@@ -165,6 +325,8 @@ export function createChatFolderView(
       folder.folderType === ChatFolderType.ALL
         ? isUncategorized(conversation)
         : matchCustom(folder, conversation),
+    matchMembership,
+    criteriaItem: createPreviewItem,
     visibleFolders:
       catchAll.hideWhenEmpty && uncategorizedCount === 0
         ? currentFolders.filter(
@@ -180,15 +342,14 @@ export function countChatFolderMatches(
   rule: GroupSizeRule | null,
   conversations: ReadonlyArray<InboxChat>
 ): { direct: number; groups: number } {
+  const { spec, visibility } = compileLegacyChatCriteria(params, rule);
   let direct = 0;
   let groups = 0;
   for (const conversation of conversations) {
     if (
       isInboxChat(conversation) &&
-      isConversationInChatFolder(params, conversation, {
-        groupSizeRule: rule,
-        useActiveMuteStatus: true,
-      })
+      matchesCriteria(toChatCriteriaItem(conversation), spec) &&
+      passesLegacyChatVisibility(visibility, conversation)
     ) {
       if (conversation.type === 'direct') {
         direct += 1;

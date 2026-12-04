@@ -178,6 +178,7 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
         )
         .addGroup(book, { whitelisted: true })
         .addGroup(family, { whitelisted: true })
+        .pinGroup(family)
         .addGroup(work, { whitelisted: true })
         .addGroup(night, {
           whitelisted: true,
@@ -466,6 +467,92 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await expect
         .poll(() => readOverlay(restarted))
         .toMatchObject({ catchAll: { customName: 'Loose ends' } });
+      const smallSettings = (window: Page) =>
+        window.getByTestId(`ChatFolder--${smallId}`);
+      const legacySettings = (await readOverlay(restarted))?.rules?.[smallId]
+        ?.groupSizeRule;
+      await openSettings(restarted);
+      await smallSettings(restarted).press('Enter');
+      await restarted
+        .getByRole('button', { name: 'Use advanced rules' })
+        .click();
+      await restarted
+        .getByRole('button', { name: 'Or match another set' })
+        .click();
+      await restarted
+        .getByLabel('Sort by', { exact: true })
+        .selectOption('alphabetical');
+      await restarted
+        .getByRole('checkbox', { name: 'Pinned chats first' })
+        .uncheck();
+      await restarted
+        .getByLabel('Choose an item to see why')
+        .selectOption({ label: 'Direct message — matches' });
+      const why = restarted.getByText('A set matched', { exact: true });
+      await expect(why).toBeVisible();
+      await why.scrollIntoViewIfNeeded();
+      await expect(
+        restarted.getByText('Chat type is Direct chat — True', { exact: true })
+      ).toBeVisible();
+      await bootstrap.screenshotWindow(restarted, this.test?.fullTitle());
+      await restarted
+        .getByRole('button', { name: 'Save', exact: true })
+        .click();
+      await expect(smallSettings(restarted)).toContainText('Direct chat');
+      await restarted.getByRole('tab', { name: 'Chats' }).click();
+      await expect(
+        restarted.locator('#LeftPane').getByText('Loose ends', { exact: true })
+      ).toHaveCount(0);
+
+      await app.close();
+      app = await bootstrap.startApp();
+      const advancedRestart = await app.getWindow();
+      const advancedInbox = advancedRestart.locator('#LeftPane');
+      await advancedInbox.getByText('Small', { exact: true }).click();
+      await expect(
+        advancedInbox.getByText('Direct message', { exact: true })
+      ).toBeVisible();
+      const resultingNames = advancedInbox.locator(
+        '.module-conversation-list__item--contact-or-conversation__content__header__name'
+      );
+      await expect(resultingNames).toHaveText([
+        'Book club',
+        'Direct message',
+        'Family',
+      ]);
+      const local = (await readOverlay(advancedRestart))?.rules?.[smallId];
+      expect(local?.groupSizeRule).toEqual(legacySettings);
+      expect(local?.criteria?.sort).toMatchObject({
+        primary: 'alphabetical',
+        pinnedFirst: false,
+      });
+      const stockAfterAdvanced = await phone.expectStorageState(
+        'after local advanced criteria save'
+      );
+      expect(
+        stockAfterAdvanced.findRecord(smallRecord)?.record.chatFolder
+      ).toEqual(updatedSmall);
+
+      await openSettings(advancedRestart);
+      await smallSettings(advancedRestart).press('Enter');
+      await advancedRestart
+        .getByRole('button', { name: 'Use simple rules' })
+        .click();
+      await expect(advancedRestart.getByLabel('Group chats')).toHaveValue(
+        'small'
+      );
+      await advancedRestart
+        .getByRole('button', { name: 'Save', exact: true })
+        .click();
+      await advancedRestart.getByRole('tab', { name: 'Chats' }).click();
+      await advancedInbox.getByText('Loose ends', { exact: true }).click();
+      await expect(
+        advancedInbox.getByText('Direct message', { exact: true })
+      ).toBeVisible();
+      const restored = (await readOverlay(advancedRestart))?.rules?.[smallId];
+      expect(restored?.groupSizeRule).toEqual(legacySettings);
+      expect(restored?.criteria).toBeUndefined();
+
       const beforeTombstone = await phone.expectStorageState(
         'before remote smart tab deletion'
       );
@@ -481,14 +568,16 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
       await app.waitForManifestVersion(deleted.version);
       await expect
-        .poll(async () => (await readOverlay(restarted))?.rules?.[smallId])
+        .poll(
+          async () => (await readOverlay(advancedRestart))?.rules?.[smallId]
+        )
         .toBeUndefined();
-      expect((await readOverlay(restarted))?.catchAll?.customName).toBe(
+      expect((await readOverlay(advancedRestart))?.catchAll?.customName).toBe(
         'Loose ends'
       );
       await app.unlink();
       await app.waitForUnlink();
-      await expect.poll(() => readOverlay(restarted)).toBeUndefined();
+      await expect.poll(() => readOverlay(advancedRestart)).toBeUndefined();
     } finally {
       try {
         if (app) {

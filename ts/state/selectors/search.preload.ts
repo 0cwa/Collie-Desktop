@@ -30,6 +30,7 @@ import {
 } from './conversations.dom.ts';
 import {
   getChatFolderMatcher,
+  getSelectedChatFolderSort,
   getSelectedChatFolder,
   getStableSelectedConversationIdInChatFolder,
 } from './chatFolders.std.ts';
@@ -40,6 +41,8 @@ import { createLogger } from '../../logging/log.std.ts';
 import { getOwn } from '../../util/getOwn.std.ts';
 import type { MessageAttributesType } from '../../model-types.std.ts';
 import { getSelectedConversationId } from './nav.std.ts';
+import type { SortSpec } from '../../util/criteria/CollieCriteria.std.ts';
+import { sortChatsByCriteria } from '../../util/criteria/ChatFolderCriteria.std.ts';
 import type { ChatFolderMatcher } from '../../types/SmartChatFolders.std.ts';
 import type { CurrentChatFolder } from '../../types/CurrentChatFolders.std.ts';
 import { isConversationUnread } from '../../util/countUnreadStats.std.ts';
@@ -156,6 +159,7 @@ export const getSearchResults = createSelector(
     getSelectedChatFolder,
     getStableSelectedConversationIdInChatFolder,
     getChatFolderMatcher,
+    getSelectedChatFolderSort,
     getRegionCode,
   ],
   (
@@ -167,6 +171,7 @@ export const getSearchResults = createSelector(
     selectedChatFolder: CurrentChatFolder | null,
     stableSelectedConversationIdInChatFolder: string | null,
     match: ChatFolderMatcher,
+    folderSort: SortSpec | undefined,
     regionCode: string | undefined
   ): Pick<
     LeftPaneSearchPropsType,
@@ -192,12 +197,10 @@ export const getSearchResults = createSelector(
           match
         )
       );
-      const sorted = filterAndSortConversations(
-        filtered,
-        '',
-        regionCode,
-        false
-      );
+      const sorted =
+        folderSort == null
+          ? filterAndSortConversations(filtered, '', regionCode, false)
+          : sortChatsByCriteria(filtered, folderSort);
 
       return {
         conversationResults: {

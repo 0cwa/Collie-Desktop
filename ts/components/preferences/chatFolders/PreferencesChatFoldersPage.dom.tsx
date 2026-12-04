@@ -43,10 +43,13 @@ import {
 } from './PreferencesChatFolderItems.dom.tsx';
 import {
   getGroupSizeRule,
+  getFolderCriteria,
   type CatchAllTabConfig,
   type SmartChatFolders,
 } from '../../../types/SmartChatFolders.std.ts';
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
+
+import { summarizeCriteria } from '../../criteria/RuleBuilder.dom.tsx';
 
 function moveChatFolders(
   chatFolders: ReadonlyArray<CurrentChatFolder>,
@@ -154,6 +157,14 @@ export function PreferencesChatFoldersPage(
     return CurrentChatFolders.toSortedArray(currentChatFolders);
   }, [currentChatFolders]);
 
+  const folderChoices = useMemo(
+    () =>
+      sortedChatFolders
+        .filter(folder => folder.folderType === ChatFolderType.CUSTOM)
+        .map(folder => ({ id: folder.id, label: folder.name })),
+    [sortedChatFolders]
+  );
+
   const [chatFoldersReordered, setChatFoldersReordered] =
     useState(sortedChatFolders);
 
@@ -248,6 +259,7 @@ export function PreferencesChatFoldersPage(
       return !sortedChatFolders.some(chatFolder => {
         return (
           getGroupSizeRule(props.preferences, chatFolder.id) == null &&
+          getFolderCriteria(props.preferences, chatFolder.id) == null &&
           matchesChatFolderPreset(chatFolder, config.preset)
         );
       });
@@ -299,6 +311,12 @@ export function PreferencesChatFoldersPage(
                 )}
                 data-testid="ChatFoldersList"
                 items={chatFoldersReordered}
+                dependencies={[
+                  props.preferences,
+                  props.catchAll,
+                  props.uncategorizedCount,
+                  sortedChatFolders,
+                ]}
                 dragAndDropHooks={dragAndDropHooks}
               >
                 {chatFolder => {
@@ -307,6 +325,7 @@ export function PreferencesChatFoldersPage(
                       i18n={i18n}
                       chatFolder={chatFolder}
                       preferences={props.preferences}
+                      folderChoices={folderChoices}
                       catchAll={props.catchAll}
                       uncategorizedCount={props.uncategorizedCount}
                       onMove={delta => moveBy(chatFolder.id, delta)}
@@ -433,6 +452,7 @@ function ChatFolderListItem(props: {
   i18n: LocalizerType;
   chatFolder: ChatFolder;
   preferences: SmartChatFolders | undefined;
+  folderChoices: ReadonlyArray<{ id: string; label: string }>;
   catchAll: CatchAllTabConfig;
   uncategorizedCount: number;
   onMove: (delta: number) => void;
@@ -473,27 +493,36 @@ function ChatFolderListItem(props: {
   } else if (isAll) {
     parts.push(i18n('icu:SmartChatTabs__AllChatsSummary'));
   } else {
-    const rule = getGroupSizeRule(props.preferences, chatFolder.id);
-    if (chatFolder.includeAllIndividualChats) {
-      parts.push(i18n('icu:SmartChatTabs__DirectMessages'));
-    }
-    if (rule?.minMembers != null && rule.maxMembers != null) {
+    const criteria = getFolderCriteria(props.preferences, chatFolder.id);
+    if (criteria != null) {
       parts.push(
-        i18n('icu:SmartChatTabs__RangeGroupSummary', {
-          min: rule.minMembers,
-          max: rule.maxMembers,
+        summarizeCriteria(i18n, criteria, {
+          'chat.inFolder': props.folderChoices,
         })
       );
-    } else if (rule?.minMembers != null) {
-      parts.push(
-        i18n('icu:SmartChatTabs__LargeGroupSummary', { min: rule.minMembers })
-      );
-    } else if (rule?.maxMembers != null) {
-      parts.push(
-        i18n('icu:SmartChatTabs__SmallGroupSummary', { max: rule.maxMembers })
-      );
-    } else if (chatFolder.includeAllGroupChats) {
-      parts.push(i18n('icu:SmartChatTabs__AllGroupSummary'));
+    } else {
+      const rule = getGroupSizeRule(props.preferences, chatFolder.id);
+      if (chatFolder.includeAllIndividualChats) {
+        parts.push(i18n('icu:SmartChatTabs__DirectMessages'));
+      }
+      if (rule?.minMembers != null && rule.maxMembers != null) {
+        parts.push(
+          i18n('icu:SmartChatTabs__RangeGroupSummary', {
+            min: rule.minMembers,
+            max: rule.maxMembers,
+          })
+        );
+      } else if (rule?.minMembers != null) {
+        parts.push(
+          i18n('icu:SmartChatTabs__LargeGroupSummary', { min: rule.minMembers })
+        );
+      } else if (rule?.maxMembers != null) {
+        parts.push(
+          i18n('icu:SmartChatTabs__SmallGroupSummary', { max: rule.maxMembers })
+        );
+      } else if (chatFolder.includeAllGroupChats) {
+        parts.push(i18n('icu:SmartChatTabs__AllGroupSummary'));
+      }
     }
     if (chatFolder.includedConversationIds.length > 0) {
       parts.push(

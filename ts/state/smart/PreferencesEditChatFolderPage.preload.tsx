@@ -19,13 +19,17 @@ import { getPreferredBadgeSelector } from '../selectors/badges.preload.ts';
 import { useChatFolderActions } from '../ducks/chatFolders.preload.ts';
 import {
   getCatchAllTabConfig,
+  getChatFolderView,
   getCurrentChatFolders,
   getSmartChatFolders,
 } from '../selectors/chatFolders.std.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab, SettingsPage, type Location } from '../../types/Nav.std.ts';
 import { CurrentChatFolders } from '../../types/CurrentChatFolders.std.ts';
-import { getGroupSizeRule } from '../../types/SmartChatFolders.std.ts';
+import {
+  getFolderCriteria,
+  getGroupSizeRule,
+} from '../../types/SmartChatFolders.std.ts';
 import { PreferencesCatchAllTabPage } from '../../components/preferences/chatFolders/PreferencesCatchAllTabPage.dom.tsx';
 
 export type SmartPreferencesEditChatFolderPageProps = Readonly<{
@@ -48,6 +52,7 @@ export function SmartPreferencesEditChatFolderPage(
   const preferredBadgeSelector = useSelector(getPreferredBadgeSelector);
   const currentChatFolders = useSelector(getCurrentChatFolders);
   const preferences = useSelector(getSmartChatFolders);
+  const view = useSelector(getChatFolderView);
   const catchAll = useSelector(getCatchAllTabConfig);
   const {
     createChatFolder,
@@ -103,6 +108,21 @@ export function SmartPreferencesEditChatFolderPage(
           ? null
           : getGroupSizeRule(preferences, currentFolder.id)
       }
+      initCriteria={
+        currentFolder == null
+          ? null
+          : getFolderCriteria(preferences, currentFolder.id)
+      }
+      criteriaChoices={{
+        'chat.inFolder': CurrentChatFolders.toSortedArray(currentChatFolders)
+          .filter(
+            folder =>
+              folder.folderType === ChatFolderType.CUSTOM &&
+              folder.id !== existingChatFolderId
+          )
+          .map(folder => ({ id: folder.id, label: folder.name })),
+      }}
+      toCriteriaItem={chat => view.criteriaItem(chat, existingChatFolderId)}
       inboxConversations={inboxConversations}
       changeLocation={changeLocation}
       conversations={conversations}
