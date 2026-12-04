@@ -1,0 +1,31 @@
+{
+  "status": "provisional; field allocation and canonicalization are not finalized",
+  "attribution": [
+    {
+      "reposted": true,
+      "usingCollie": true,
+      "expected": "Reposted using Collie"
+    },
+    {
+      "reposted": true,
+      "usingCollie": false,
+      "expected": "Reposted"
+    },
+    {
+      "reposted": false,
+      "usingCollie": true,
+      "expected": "Using Collie"
+    },
+    {
+      "reposted": false,
+      "usingCollie": false,
+      "expected": ""
+    }
+  ],
+  "identity": {
+    "nonceHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "digestHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "expiryMs": "1700000000000",
+    "postIdHex": "d5856aefd22dbbfb93fee2fa18391163f7b529accbb198c68c7a073a59b43b37"
+  }
+}
