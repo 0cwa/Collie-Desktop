@@ -11,6 +11,7 @@ import { ChatFolderType } from '../../types/ChatFolder.std.ts';
 import {
   createChatFolderView,
   DEFAULT_CATCH_ALL_TAB,
+  getFolderCriteria,
   type SmartChatFolders,
 } from '../../types/SmartChatFolders.std.ts';
 
@@ -93,7 +94,16 @@ export const getStableSelectedConversationIdInChatFolder: StateSelector<
   getSelectedChatFolder,
   getIsUncategorizedTabSelected,
   (state, selected, isUncategorized) =>
-    !isUncategorized && state.selectedChatFolderId === selected?.id
+    !isUncategorized &&
+    (state.selectedChatFolderId == null ||
+      state.selectedChatFolderId === selected?.id)
       ? state.stableSelectedConversationIdInChatFolder
       : null
+);
+
+export const getSelectedChatFolderSort = createSelector(
+  getSmartChatFolders,
+  getSelectedChatFolder,
+  (preferences, folder) =>
+    folder == null ? undefined : getFolderCriteria(preferences, folder.id)?.sort
 );

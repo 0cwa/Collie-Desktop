@@ -43,6 +43,8 @@ import {
   type CatchAllTabConfig,
 } from '../../types/SmartChatFolders.std.ts';
 
+import type { CollieCriteriaSpec } from '../../util/criteria/CollieCriteria.std.ts';
+
 export type ChatFoldersState = ReadonlyDeep<{
   currentChatFolders: CurrentChatFolders;
   selectedChatFolderId: ChatFolderId | null;
@@ -118,7 +120,8 @@ const refetchChatFolders = throttle(_refetchChatFolders, 100);
 function createChatFolder(
   chatFolderParams: ChatFolderParams,
   showToastOnSuccess: boolean,
-  groupSizeRule: GroupSizeRule | null = null
+  groupSizeRule: GroupSizeRule | null = null,
+  criteria?: CollieCriteriaSpec | null
 ): AsyncStateThunk<ShowToastActionType> {
   return async (dispatch, getState) => {
     const currentChatFolders = getCurrentChatFolders(getState());
@@ -136,8 +139,8 @@ function createChatFolder(
     };
 
     await DataWriter.createChatFolder(chatFolder);
-    if (groupSizeRule != null) {
-      await updateLocalRule(chatFolder.id, groupSizeRule);
+    if (groupSizeRule != null || criteria != null) {
+      await updateLocalRule(chatFolder.id, groupSizeRule, criteria);
     }
     runStorageServiceUploadJob({ reason: 'createChatFolder' });
     void dispatch(_refetchChatFolders());
@@ -164,7 +167,8 @@ function createAllChatsChatFolder(): AsyncStateThunk<ChatFolderRecordReplaceAll>
 function updateChatFolder(
   chatFolderId: ChatFolderId,
   chatFolderParams: ChatFolderParams,
-  groupSizeRule?: GroupSizeRule | null
+  groupSizeRule?: GroupSizeRule | null,
+  criteria?: CollieCriteriaSpec | null
 ): AsyncStateThunk {
   return async dispatch => {
     const prevChatFolder = await DataReader.getChatFolder(chatFolderId);
@@ -184,8 +188,8 @@ function updateChatFolder(
         storageNeedsSync: true,
       });
     }
-    if (groupSizeRule !== undefined) {
-      await updateLocalRule(chatFolderId, groupSizeRule);
+    if (groupSizeRule !== undefined || criteria !== undefined) {
+      await updateLocalRule(chatFolderId, groupSizeRule ?? null, criteria);
     }
     if (needsSync) {
       runStorageServiceUploadJob({ reason: 'updateChatFolder' });
@@ -196,17 +200,19 @@ function updateChatFolder(
 
 async function updateLocalRule(
   id: ChatFolderId,
-  rule: GroupSizeRule | null
+  rule: GroupSizeRule | null,
+  criteria?: CollieCriteriaSpec | null
 ): Promise<void> {
   await itemStorage.updateChatFolderRules(async current => {
     const folder = await DataReader.getChatFolder(id);
+    const currentFolder =
+      folder?.folderType === ChatFolderType.CUSTOM &&
+      folder.deletedAtTimestampMs === 0;
     return setGroupSizeRule(
       current,
       id,
-      folder?.folderType === ChatFolderType.CUSTOM &&
-        folder.deletedAtTimestampMs === 0
-        ? rule
-        : null
+      currentFolder ? rule : null,
+      currentFolder ? criteria : null
     );
   });
 }

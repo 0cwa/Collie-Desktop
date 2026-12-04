@@ -13,7 +13,7 @@ import type { RenderConversationListItemContextMenuProps } from '../../component
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import {
   getCurrentChatFolders,
-  getSmartChatFolders,
+  getChatFolderView,
   getSelectedChatFolder,
 } from '../selectors/chatFolders.std.ts';
 import { useChatFolderActions } from '../ducks/chatFolders.preload.ts';
@@ -31,7 +31,7 @@ export const SmartLeftPaneConversationListItemContextMenu: FC<RenderConversation
     const isActivelySearching = useSelector(getIsActivelySearching);
     const selectedChatFolder = useSelector(getSelectedChatFolder);
     const currentChatFolders = useSelector(getCurrentChatFolders);
-    const preferences = useSelector(getSmartChatFolders);
+    const view = useSelector(getChatFolderView);
 
     const {
       onMarkUnread,
@@ -95,7 +95,7 @@ export const SmartLeftPaneConversationListItemContextMenu: FC<RenderConversation
         conversation={conversation}
         selectedChatFolder={selectedChatFolder}
         currentChatFolders={currentChatFolders}
-        preferences={preferences}
+        matchMembership={view.matchMembership}
         isActivelySearching={isActivelySearching}
         onMarkUnread={onMarkUnread}
         onMarkRead={markConversationRead}
