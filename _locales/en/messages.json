@@ -9280,6 +9280,18 @@
     "messageformat": "Zoom level",
     "description": "Label for changing the zoom level"
   },
+  "icu:Preferences--messageTextSize": {
+    "messageformat": "Message text size",
+    "description": "Label for the size of sent and received message text"
+  },
+  "icu:Preferences--messageTextSizeDescription": {
+    "messageformat": "Adjust the size of text in sent and received messages.",
+    "description": "Explains the message text size setting in Appearance"
+  },
+  "icu:Preferences--messageTextSizeOption": {
+    "messageformat": "{size, number} px",
+    "description": "A message text size in CSS pixels. The size variable is a number."
+  },
   "icu:Preferences__link-previews--title": {
     "messageformat": "Generate link previews",
     "description": "Title for the generate link previews setting"

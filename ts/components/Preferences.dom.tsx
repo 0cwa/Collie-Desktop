@@ -59,12 +59,14 @@ import type { ValidationResultType as BackupValidationResultType } from '../serv
 import type {
   AutoDownloadAttachmentType,
   ComposerTextSizeType,
+  MessageTextSize,
   UnreadCountBadgeType,
   NotificationSettingType,
   SentMediaQualitySettingType,
   ZoomFactorType,
   StorageAccessType,
 } from '../types/StorageKeys.std.ts';
+import { MESSAGE_TEXT_SIZES } from '../types/StorageKeys.std.ts';
 import type {
   NotifyWhileMuted,
   NotifyWhileMutedKey,
@@ -199,6 +201,7 @@ export type PropsDataType = {
   hasSvrPin: boolean;
   hasTextFormatting: boolean;
   composerTextSize: ComposerTextSizeType;
+  messageTextSize: MessageTextSize;
   hasTypingIndicators: boolean;
   hasUnreadReminders: boolean;
   hasKeepMutedChatsArchived: boolean;
@@ -414,6 +417,7 @@ type PropsFunctionType = {
   onSpellCheckChange: CheckboxChangeHandlerType;
   onTextFormattingChange: CheckboxChangeHandlerType;
   onComposerTextSizeChange: SelectChangeHandlerType<ComposerTextSizeType>;
+  onMessageTextSizeChange: SelectChangeHandlerType<MessageTextSize>;
   onThemeChange: SelectChangeHandlerType<ThemeType>;
   onToggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   onTypingIndicatorsChange: CheckboxChangeHandlerType;
@@ -569,6 +573,7 @@ export function Preferences({
   hasSvrPin,
   hasTextFormatting,
   composerTextSize,
+  messageTextSize,
   hasTypingIndicators,
   hasUnreadReminders,
   hasKeepMutedChatsArchived,
@@ -648,6 +653,7 @@ export function Preferences({
   onSpellCheckChange,
   onTextFormattingChange,
   onComposerTextSizeChange,
+  onMessageTextSizeChange,
   onThemeChange,
   onToggleNavTabsCollapse,
   onTypingIndicatorsChange,
@@ -1406,6 +1412,24 @@ export function Preferences({
                 }
               />
             }
+          />
+          <AxoSelectItem.Root
+            label={i18n('icu:Preferences--messageTextSize')}
+            description={i18n('icu:Preferences--messageTextSizeDescription')}
+            value={String(messageTextSize)}
+            placeholder=""
+            onValueChange={value => {
+              const size = MESSAGE_TEXT_SIZES.find(
+                option => String(option) === value
+              );
+              if (size !== undefined) {
+                onMessageTextSizeChange(size);
+              }
+            }}
+            options={MESSAGE_TEXT_SIZES.map(size => ({
+              label: i18n('icu:Preferences--messageTextSizeOption', { size }),
+              value: String(size),
+            }))}
           />
           <AxoSelectItem.Root
             symbol="zoom-in"

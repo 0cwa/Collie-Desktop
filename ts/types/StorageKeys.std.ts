@@ -80,6 +80,9 @@ export type BlockedNumber = {
 
 export type ComposerTextSizeType = 14 | 16 | 22 | 28;
 
+export const MESSAGE_TEXT_SIZES = [14, 16, 22, 28] as const;
+export type MessageTextSize = (typeof MESSAGE_TEXT_SIZES)[number];
+
 export type StorageAccessType = {
   allowIncomingDirectCalls: boolean;
   allowIncomingGroupCalls: boolean;
@@ -203,6 +206,7 @@ export type StorageAccessType = {
   preferContactAvatars: boolean;
   textFormatting: boolean;
   composerTextSize: ComposerTextSizeType;
+  messageTextSize: MessageTextSize;
   typingIndicators: boolean;
   sealedSenderIndicators: boolean;
   storageFetchComplete: boolean;
@@ -430,6 +434,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'auto-download-update',
   'autoConvertEmoji',
   'composerTextSize',
+  'messageTextSize',
   'badge-count-muted-conversations',
   'call-ringtone-notification',
   'existingOnboardingStoryMessageIds',
@@ -730,6 +735,7 @@ export const STORAGE_KEY_DEFAULTS = {
   audioMessage: false,
   audioOnlyCallPip: true,
   composerTextSize: 14,
+  messageTextSize: 14,
   notifyForCallsIfMuted: undefined,
   notifyForMentionsIfMuted: undefined,
   notifyForRepliesIfMuted: undefined,
