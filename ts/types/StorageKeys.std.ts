@@ -174,6 +174,26 @@ export type StorageAccessType = {
     ownerAci: AciString;
     byGroupId: Readonly<Record<string, ReadonlyArray<string>>>;
   }>;
+  publishedGroupHubs: Readonly<{
+    ownerAci: AciString;
+    following: Readonly<
+      Record<
+        string,
+        Readonly<{
+          publisherAci: AciString;
+          publisherDevice: number;
+          receivedAfter: number;
+          reference?: Readonly<{
+            messageId: string;
+            revision: number;
+            digest: string;
+          }>;
+        }>
+      >
+    >;
+    lastPublishedRevision: Readonly<Record<string, number>>;
+    requestedResends?: Readonly<Record<string, ReadonlyArray<number>>>;
+  }>;
   groupAdmission: GroupAdmissionDocument;
   preferContactAvatars: boolean;
   textFormatting: boolean;
@@ -647,6 +667,7 @@ const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
   'backupKeyViewed',
   'payments',
   'groupHubs',
+  'publishedGroupHubs',
   'groupAdmission',
   'conversationCallPermissions',
   'call-system-notification',

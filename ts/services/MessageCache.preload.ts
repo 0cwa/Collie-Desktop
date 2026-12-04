@@ -11,6 +11,7 @@ import { upgradeMessageSchema } from '../util/migrations.preload.ts';
 import { isNotNil } from '../util/isNotNil.std.ts';
 import { isStory } from '../messages/helpers.std.ts';
 import { getStoryDataFromMessageAttributes } from './storyLoader.preload.ts';
+import { notifyPublishedGroupHubSourceChanged } from './publishedGroupHubSources.std.ts';
 import { postSaveUpdates } from '../util/cleanup.preload.ts';
 
 import type { MessageAttributesType } from '../model-types.std.ts';
@@ -298,6 +299,7 @@ export class MessageCache {
       attributes.conversationId,
       attributes
     );
+    notifyPublishedGroupHubSourceChanged(attributes.id);
   }
 
   readonly #throttledReduxUpdaters = new LRUCache<

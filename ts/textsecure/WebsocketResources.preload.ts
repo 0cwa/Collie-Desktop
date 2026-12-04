@@ -40,6 +40,8 @@ import type { EventHandler } from './EventTarget.std.ts';
 import EventTarget from './EventTarget.std.ts';
 
 import * as durations from '../util/durations/index.std.ts';
+import { incrementMessageCounter } from '../util/incrementMessageCounter.dom.ts';
+import { ReceivedTimestampMs } from '@signalapp/types';
 import { drop } from '../util/drop.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import { createLogger } from '../logging/log.std.ts';
@@ -66,17 +68,25 @@ export class IncomingWebSocketRequest {
   public readonly requestType: ServerRequestType;
   public readonly body: Uint8Array<ArrayBuffer> | undefined;
   public readonly timestamp: number | undefined;
+  public readonly receipt:
+    | Readonly<{
+        counter: number;
+        date: ReceivedTimestampMs;
+      }>
+    | undefined;
   readonly #ack: Pick<ChatServerMessageAck, 'send'> | undefined;
 
   constructor(
     requestType: ServerRequestType,
     body: Uint8Array<ArrayBuffer> | undefined,
     timestamp: number | undefined,
-    ack: Pick<ChatServerMessageAck, 'send'> | undefined
+    ack: Pick<ChatServerMessageAck, 'send'> | undefined,
+    receipt?: Readonly<{ counter: number; date: ReceivedTimestampMs }>
   ) {
     this.requestType = requestType;
     this.body = body;
     this.timestamp = timestamp;
+    this.receipt = receipt;
     this.#ack = ack;
   }
 
@@ -205,7 +215,11 @@ export function connectAuthenticated({
         ServerRequestType.ApiMessage,
         envelope,
         timestamp,
-        ack
+        ack,
+        {
+          counter: incrementMessageCounter(),
+          date: ReceivedTimestampMs.now(),
+        }
       );
       handler(request);
     },

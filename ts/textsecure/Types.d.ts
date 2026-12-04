@@ -95,6 +95,7 @@ export type ProcessedEnvelope = Readonly<{
   id: string;
   receivedAtCounter: number;
   receivedAtDate: ReceivedTimestampMs;
+  firstLiveReceiptCounter?: number;
   messageAgeSec: number;
 
   // Mostly from Proto.Envelope except for null/undefined

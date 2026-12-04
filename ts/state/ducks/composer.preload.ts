@@ -24,6 +24,11 @@ import { getExistingAttachmentDataForReuse } from '../../util/attachments/dedupl
 import { migrateDataToFileSystem } from '../../util/attachments/migrateDataToFilesystem.std.ts';
 import { isViewOnceEligible } from '../../util/viewOnceEligibility.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
+import {
+  getPublishedGroupHubPreview,
+  reservePublishedGroupHubRevision,
+  type PublishedGroupHubPreview,
+} from '../../services/publishedGroupHubs.preload.ts';
 import type { BoundActionCreatorsMapObject } from '../../hooks/useBoundActions.std.ts';
 import { TranscodingTargetQuality } from '../../types/transcoding.std.ts';
 import type { DraftBodyRanges } from '../../types/BodyRange.std.ts';
@@ -340,6 +345,7 @@ export const actions = {
   setComposerFocus,
   setMediaQualitySetting,
   stageGroupHubDirectory,
+  publishGroupHubDirectory,
   stagedDraftLoaded,
   replyPrivately,
   setQuoteByMessageId,
@@ -1445,6 +1451,66 @@ function stageGroupHubDirectory({
       drop(dispatch(showConversation({ conversationId: target.id })));
     }
     return true;
+  };
+}
+
+function publishGroupHubDirectory({
+  ownerAci,
+  conversationId,
+  selection,
+  preview,
+}: Readonly<{
+  ownerAci: AciString;
+  conversationId: string;
+  selection: ReadonlyArray<DirectorySelection>;
+  preview: PublishedGroupHubPreview;
+}>): AsyncStateThunk<
+  UpdateComposerDisabledActionType | ShowToastActionType,
+  boolean
+> {
+  return async dispatch => {
+    const conversation = window.ConversationController.get(conversationId);
+    if (!conversation) {
+      return false;
+    }
+    const isCurrentPreview = (lockedRevision = false) =>
+      getPublishedGroupHubPreview(
+        ownerAci,
+        conversation,
+        selection,
+        preview.revision,
+        lockedRevision
+      )?.body === preview.body;
+    if (!isCurrentPreview()) {
+      return false;
+    }
+    let sent = false;
+    await withPreSendChecks(
+      conversationId,
+      { message: preview.body },
+      dispatch,
+      async () => {
+        if (!isCurrentPreview()) {
+          return;
+        }
+        const reserved = await reservePublishedGroupHubRevision(
+          ownerAci,
+          conversation,
+          preview.revision
+        );
+        if (!reserved || !isCurrentPreview(true)) {
+          return;
+        }
+        // This is an ordinary group message. A directory publication does not
+        // take over the user's draft, quote, attachments, or link preview.
+        const message = await conversation.enqueueMessageForSend(
+          { body: preview.body, attachments: [] },
+          { dontClearDraft: true }
+        );
+        sent = message != null;
+      }
+    );
+    return sent;
   };
 }
 

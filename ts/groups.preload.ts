@@ -302,7 +302,8 @@ export function generateGroupInviteLinkPassword(): Uint8Array<ArrayBuffer> {
 
 export async function getPreJoinGroupInfo(
   inviteLinkPasswordBase64: string,
-  masterKeyBase64: string
+  masterKeyBase64: string,
+  authorizeInviteRequest?: () => Promise<void>
 ): Promise<Proto.GroupJoinInfo> {
   const data = deriveGroupFields(Bytes.fromBase64(masterKeyBase64));
 
@@ -314,7 +315,12 @@ export async function getPreJoinGroupInfo(
     logId: `getPreJoinInfo/groupv2(${data.id})`,
     publicParams: Bytes.toBase64(data.publicParams),
     secretParams: Bytes.toBase64(data.secretParams),
-    request: options => getGroupFromLink(inviteLinkPasswordBase64, options),
+    request: options =>
+      getGroupFromLink(
+        inviteLinkPasswordBase64,
+        options,
+        authorizeInviteRequest
+      ),
   });
 }
 
@@ -1551,6 +1557,7 @@ export function buildTerminateChange(
 async function uploadGroupChange({
   actions,
   beforeRequest,
+  authorizeInviteRequest,
   groupId,
   groupPublicParamsBase64,
   groupSecretParamsBase64,
@@ -1558,6 +1565,7 @@ async function uploadGroupChange({
 }: {
   actions: Proto.GroupChange.Actions.Params;
   beforeRequest?: () => void;
+  authorizeInviteRequest?: () => Promise<void>;
   groupId: string;
   groupPublicParamsBase64: string;
   groupSecretParamsBase64: string;
@@ -1573,11 +1581,18 @@ async function uploadGroupChange({
     publicParams: groupPublicParamsBase64,
     secretParams: groupSecretParamsBase64,
     request: options =>
-      modifyGroup(actions, options, inviteLinkPassword, beforeRequest),
+      modifyGroup(
+        actions,
+        options,
+        inviteLinkPassword,
+        beforeRequest,
+        authorizeInviteRequest
+      ),
   });
 }
 
 export async function modifyGroupV2({
+  authorizeInviteRequest,
   conversation,
   usingCredentialsFrom,
   createGroupChange,
@@ -1589,6 +1604,7 @@ export async function modifyGroupV2({
   selfRemoval,
   syncMessageOnly = false,
 }: {
+  authorizeInviteRequest?: () => Promise<void>;
   conversation: ConversationModel;
   usingCredentialsFrom: ReadonlyArray<ConversationModel>;
   createGroupChange: (
@@ -1764,6 +1780,7 @@ export async function modifyGroupV2({
         const groupChangeResponse = await uploadGroupChange({
           actions,
           beforeRequest,
+          authorizeInviteRequest,
           groupId,
           groupPublicParamsBase64: publicParams,
           groupSecretParamsBase64: secretParams,
@@ -1866,6 +1883,8 @@ export async function modifyGroupV2({
           `modifyGroupV2/${logId}: Conflict while updating. Trying again...`
         );
 
+        // oxlint-disable-next-line no-await-in-loop
+        await authorizeInviteRequest?.();
         // oxlint-disable-next-line no-await-in-loop
         await conversation.fetchLatestGroupV2Data({ force: true });
       } else if (error.code === 400 && !refreshedCredentials) {
@@ -2851,11 +2870,13 @@ function getBasicMigrationBubble(): GroupChangeMessageType {
 
 export async function joinGroupV2ViaLinkAndMigrate({
   approvalRequired,
+  authorizeInviteRequest,
   conversation,
   inviteLinkPassword,
   revision,
 }: {
   approvalRequired: boolean;
+  authorizeInviteRequest?: () => Promise<void>;
   conversation: ConversationModel;
   inviteLinkPassword: string;
   revision: number;
@@ -2934,6 +2955,7 @@ export async function joinGroupV2ViaLinkAndMigrate({
   await conversation.joinGroupV2ViaLink({
     inviteLinkPassword,
     approvalRequired,
+    authorizeInviteRequest,
   });
 }
 

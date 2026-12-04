@@ -408,6 +408,9 @@ export default class MessageReceiver
       return;
     }
 
+    const receivedAtCounter =
+      request.receipt?.counter ?? incrementMessageCounter();
+    const receivedAtDate = request.receipt?.date ?? ReceivedTimestampMs.now();
     const job = async () => {
       try {
         if (!request.body) {
@@ -431,8 +434,9 @@ export default class MessageReceiver
           // Make non-private envelope IDs dashless so they don't get redacted
           //   from logs
           id: getGuid().replace(/-/g, '.'),
-          receivedAtCounter: incrementMessageCounter(),
-          receivedAtDate: ReceivedTimestampMs.now(),
+          receivedAtCounter,
+          receivedAtDate,
+          firstLiveReceiptCounter: request.receipt?.counter,
           // Calculate the message age (time on server).
           messageAgeSec: this.#calculateMessageAge(
             request.timestamp,
@@ -2613,6 +2617,7 @@ export default class MessageReceiver
         message,
         receivedAtCounter: envelope.receivedAtCounter,
         receivedAtDate: envelope.receivedAtDate,
+        firstLiveReceiptCounter: envelope.firstLiveReceiptCounter,
       },
       this.#removeFromCache.bind(this, envelope)
     );
@@ -2643,30 +2648,41 @@ export default class MessageReceiver
         conversation.id,
         timestamp
       );
-      if (item && item.wasOpened) {
+      if (!item) {
+        return envelope;
+      }
+
+      // Opening the conversation can change timeline placement. Authorization
+      // based on arrival still uses the first known receipt.
+      const firstLiveReceiptCounter =
+        envelope.firstLiveReceiptCounter == null
+          ? undefined
+          : Math.min(envelope.firstLiveReceiptCounter, item.receivedAtCounter);
+      if (item.wasOpened) {
         log.info(
           `maybeUpdateTimestamp/${logId}: found retry placeholder, but conversation was opened. No updates made.`
         );
-      } else if (item) {
-        log.info(
-          `maybeUpdateTimestamp/${logId}: found retry placeholder. Updating receivedAtCounter/receivedAtDate`
-        );
-
-        return {
-          ...envelope,
-          receivedAtCounter: item.receivedAtCounter,
-          receivedAtDate: item.receivedAt,
-        };
+        return { ...envelope, firstLiveReceiptCounter };
       }
+
+      log.info(
+        `maybeUpdateTimestamp/${logId}: found retry placeholder. Updating receivedAtCounter/receivedAtDate`
+      );
+
+      return {
+        ...envelope,
+        firstLiveReceiptCounter,
+        receivedAtCounter: item.receivedAtCounter,
+        receivedAtDate: item.receivedAt,
+      };
     } catch (error) {
       log.error(
         `maybeUpdateTimestamp/${timestamp}: Failed to process message: ${Errors.toLogFormat(
           error
         )}`
       );
+      return { ...envelope, firstLiveReceiptCounter: undefined };
     }
-
-    return envelope;
   }
 
   async #innerHandleContentMessage(

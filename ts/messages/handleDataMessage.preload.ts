@@ -102,12 +102,12 @@ export async function handleDataMessage(
   message: MessageModel,
   initialMessage: ProcessedDataMessage,
   confirm: () => void,
-  options: { data?: SentEventData } = {},
+  options: { data?: SentEventData; firstLiveReceiptCounter?: number } = {},
   dependencies: {
     saveAndNotify: typeof saveAndNotify;
   }
 ): Promise<void> {
-  const { data } = options;
+  const { data, firstLiveReceiptCounter } = options;
 
   // This function is called from the background script in a few scenarios:
   //   1. on an incoming message
@@ -853,7 +853,14 @@ export async function handleDataMessage(
       }
 
       log.info(`${idLog}: Batching save`);
-      drop(dependencies.saveAndNotify(message, conversation, confirm));
+      drop(
+        dependencies.saveAndNotify(
+          message,
+          conversation,
+          confirm,
+          firstLiveReceiptCounter
+        )
+      );
     } catch (error) {
       const errorForLog = Errors.toLogFormat(error);
       log.error(`${idLog}: error:`, errorForLog);
