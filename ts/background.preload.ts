@@ -3025,7 +3025,7 @@ async function startApp(): Promise<void> {
         message,
         data.message,
         event.confirm,
-        {},
+        { firstLiveReceiptCounter: data.firstLiveReceiptCounter },
         { saveAndNotify }
       )
     );

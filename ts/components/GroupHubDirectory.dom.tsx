@@ -13,24 +13,32 @@ import {
 } from '../util/groupHubDirectory.std.ts';
 import { Checkbox } from './Checkbox.dom.tsx';
 
+type Submit = (
+  selection: ReadonlyArray<DirectorySelection>,
+  preview: string
+) => Promise<boolean>;
+
 type Props = Readonly<{
   i18n: LocalizerType;
   generalName: string;
   groups: ReadonlyMap<string, DirectoryGroup>;
-  stageDraft: (
-    selection: ReadonlyArray<DirectorySelection>,
-    preview: string
-  ) => Promise<boolean>;
+  submit: Submit;
   onClose: () => void;
-}>;
+}> &
+  Readonly<
+    | { mode: 'share' }
+    | {
+        mode: 'publish';
+        formatPreview: (
+          selection: ReadonlyArray<DirectorySelection>,
+          priorPreview: string | undefined
+        ) => string | undefined;
+      }
+  >;
 
-export function GroupHubDirectory({
-  i18n,
-  generalName,
-  groups,
-  stageDraft,
-  onClose,
-}: Props): JSX.Element {
+export function GroupHubDirectory(props: Props): JSX.Element {
+  const { i18n, generalName, groups, submit, onClose } = props;
+  const isPublishing = props.mode === 'publish';
   const [choices, setChoices] = useState<ReadonlyMap<string, boolean>>(
     new Map()
   );
@@ -48,11 +56,14 @@ export function GroupHubDirectory({
         ]
       : []
   );
-  const currentText = formatGroupHubDirectory(
-    i18n('icu:GroupHubDirectory__Heading', { groupName: generalName }),
-    groups,
-    selection
-  );
+  const currentText =
+    props.mode === 'publish'
+      ? props.formatPreview(selection, preview)
+      : formatGroupHubDirectory(
+          i18n('icu:GroupHubDirectory__Heading', { groupName: generalName }),
+          groups,
+          selection
+        );
   const isStale = preview !== undefined && preview !== currentText;
 
   function updateChoice(
@@ -77,7 +88,7 @@ export function GroupHubDirectory({
 
     setIsStaging(true);
     setStageFailed(false);
-    const staged = await stageDraft(selection, preview).catch(() => false);
+    const staged = await submit(selection, preview).catch(() => false);
     setIsStaging(false);
     if (staged) {
       onClose();
@@ -85,6 +96,10 @@ export function GroupHubDirectory({
       setStageFailed(true);
     }
   }
+
+  const submitFailure = isPublishing
+    ? 'icu:PublishedGroupHub__PublishFailed'
+    : 'icu:GroupHubDirectory__StageFailed';
 
   return (
     <AxoDialog.Root
@@ -98,15 +113,24 @@ export function GroupHubDirectory({
       <AxoDialog.Content size="sm" escape="cancel-is-noop">
         <AxoDialog.Header>
           <AxoDialog.Title>
-            {i18n('icu:GroupHubDirectory__Title')}
+            {i18n(
+              isPublishing
+                ? 'icu:PublishedGroupHub__Publish'
+                : 'icu:GroupHubDirectory__Title'
+            )}
           </AxoDialog.Title>
           <AxoDialog.Close />
         </AxoDialog.Header>
         <AxoDialog.Body>
           <AxoDialog.Description>
-            {i18n('icu:GroupHubDirectory__Audience', {
-              groupName: generalName,
-            })}
+            {i18n(
+              isPublishing
+                ? 'icu:PublishedGroupHub__Audience'
+                : 'icu:GroupHubDirectory__Audience',
+              {
+                groupName: generalName,
+              }
+            )}
           </AxoDialog.Description>
           {preview === undefined ? (
             <div className={tw('max-h-60 overflow-y-auto')}>
@@ -150,11 +174,12 @@ export function GroupHubDirectory({
           )}
           {(isStale || stageFailed) && (
             <p role="status">
-              {i18n(
-                isStale
-                  ? 'icu:GroupHubDirectory__Stale'
-                  : 'icu:GroupHubDirectory__StageFailed'
-              )}
+              {i18n(isStale ? 'icu:GroupHubDirectory__Stale' : submitFailure)}
+            </p>
+          )}
+          {isPublishing && !preview && selection.length > 0 && !currentText && (
+            <p role="status">
+              {i18n('icu:PublishedGroupHub__PreviewUnavailable')}
             </p>
           )}
         </AxoDialog.Body>
@@ -196,7 +221,11 @@ export function GroupHubDirectory({
                 disabled={isStaging || isStale}
                 onClick={() => drop(stage())}
               >
-                {i18n('icu:GroupHubDirectory__UseDraft')}
+                {i18n(
+                  isPublishing
+                    ? 'icu:PublishedGroupHub__Publish'
+                    : 'icu:GroupHubDirectory__UseDraft'
+                )}
               </AxoDialog.Action>
             )}
           </AxoDialog.Actions>

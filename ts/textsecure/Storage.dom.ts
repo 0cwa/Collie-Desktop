@@ -51,6 +51,7 @@ export class Storage implements StorageInterface {
   #sql: FetchOptionsType | undefined;
   #ready = false;
   readonly #callPermissionWrites = new PQueue({ concurrency: 1 });
+  readonly #publishedGroupHubWrites = new PQueue({ concurrency: 1 });
   readonly #callPermissionGenerations: Record<LocalCallPermissionKey, number> =
     {
       allowIncomingDirectCalls: 0,
@@ -166,6 +167,34 @@ export class Storage implements StorageInterface {
     });
     this.#items.groupAdmission = value;
     window.reduxActions?.items.putItemExternal('groupAdmission', value);
+  }
+
+  public async updatePublishedGroupHubs(
+    update: (
+      current: Access['publishedGroupHubs'] | undefined
+    ) => Access['publishedGroupHubs'] | undefined
+  ): Promise<boolean> {
+    const changed = await this.#publishedGroupHubWrites.add(async () => {
+      const value = update(this.#items.publishedGroupHubs);
+      if (value === undefined) {
+        return false;
+      }
+
+      await this.#getDataWriter().createOrUpdateItem({
+        id: 'publishedGroupHubs',
+        value,
+      });
+      this.#items.publishedGroupHubs = value;
+      window.reduxActions?.items.putItemExternal('publishedGroupHubs', value);
+      return true;
+    });
+    return changed ?? false;
+  }
+
+  public async withPublishedGroupHubWritesPaused(
+    clearStorage: () => Promise<void>
+  ): Promise<void> {
+    await this.#publishedGroupHubWrites.add(clearStorage);
   }
 
   public getCallPermissionGeneration(key: LocalCallPermissionKey): number {
@@ -291,12 +320,25 @@ export class Storage implements StorageInterface {
 
     this.#ready = true;
 
+    const publishedGroupHubs = this.#items.publishedGroupHubs;
+    if (publishedGroupHubs === undefined) {
+      window.reduxActions?.items.removeItemExternal('publishedGroupHubs');
+    } else {
+      window.reduxActions?.items.putItemExternal(
+        'publishedGroupHubs',
+        publishedGroupHubs
+      );
+    }
+
     this.blocked.load();
     this.#callListeners();
   }
 
   public reset(): void {
     this.#ready = false;
+    if (this.#items.publishedGroupHubs !== undefined) {
+      window.reduxActions?.items.removeItemExternal('publishedGroupHubs');
+    }
     this.#items = Object.create(null);
     this.blocked.reset();
   }

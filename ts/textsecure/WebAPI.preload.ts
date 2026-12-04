@@ -261,6 +261,7 @@ type ResponseType =
 
 type PromiseAjaxOptionsType<Type extends ResponseType, OutputShape> = {
   beforeRequest?: () => void;
+  beforeStorageRequest?: () => Promise<void>;
   socketManager?: SocketManager;
   basicAuth?: string;
   certificateAuthority?: string;
@@ -519,6 +520,9 @@ async function _promiseAjax<Type extends ResponseType, OutputShape>(
   let response: Response;
 
   try {
+    if (options.beforeStorageRequest) {
+      await options.beforeStorageRequest();
+    }
     options.beforeRequest?.();
   } catch (error) {
     if (fetchOptions.body instanceof Readable) {
@@ -893,6 +897,7 @@ type AjaxChatOptionsType = {
 type AjaxStorageOptionsType = {
   host: 'storageService';
   call: keyof typeof STORAGE_CALLS;
+  beforeStorageRequest?: () => Promise<void>;
   basicAuth?: string;
   disableSessionResumption?: true;
 } & ({ username: string; password: string } | object);
@@ -1918,6 +1923,8 @@ async function _ajax<Type extends AjaxResponseType, OutputShape>(
 
   const outerParams: PromiseAjaxOptionsType<Type, OutputShape> = {
     beforeRequest: param.beforeRequest,
+    beforeStorageRequest:
+      param.host === 'storageService' ? param.beforeStorageRequest : undefined,
     socketManager: useWebSocketForEndpoint ? socketManager : undefined,
     basicAuth: 'basicAuth' in param ? param.basicAuth : undefined,
     certificateAuthority,
@@ -1932,6 +1939,10 @@ async function _ajax<Type extends AjaxResponseType, OutputShape>(
     path: path + param.urlParameters,
     proxyUrl,
     responseType: param.responseType ?? ('raw' as Type),
+    redirect:
+      param.host === 'storageService' && param.beforeStorageRequest
+        ? 'error'
+        : undefined,
     timeout: param.timeout,
     type: param.httpType,
     user: 'username' in param ? param.username : username,
@@ -5184,7 +5195,8 @@ export async function getGroup(
 
 export async function getGroupFromLink(
   inviteLinkPassword: string | undefined,
-  auth: GroupCredentialsType
+  auth: GroupCredentialsType,
+  beforeStorageRequest?: () => Promise<void>
 ): Promise<Proto.GroupJoinInfo> {
   const basicAuth = generateGroupAuth(
     auth.groupPublicParamsHex,
@@ -5195,6 +5207,7 @@ export async function getGroupFromLink(
     : undefined;
 
   const response = await _ajax({
+    beforeStorageRequest,
     basicAuth,
     call: 'groupsViaLink',
     contentType: 'application/x-protobuf',
@@ -5213,7 +5226,8 @@ export async function modifyGroup(
   changes: Proto.GroupChange.Actions.Params,
   options: GroupCredentialsType,
   inviteLinkBase64?: string,
-  beforeRequest?: () => void
+  beforeRequest?: () => void,
+  beforeStorageRequest?: () => Promise<void>
 ): Promise<Proto.GroupChangeResponse.Params> {
   const basicAuth = generateGroupAuth(
     options.groupPublicParamsHex,
@@ -5226,6 +5240,7 @@ export async function modifyGroup(
 
   const response = await _ajax({
     beforeRequest,
+    beforeStorageRequest,
     basicAuth,
     call: 'groups',
     contentType: 'application/x-protobuf',

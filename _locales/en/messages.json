@@ -12853,6 +12853,98 @@
     "messageformat": "Couldn’t open the draft. Check that you can send to this group and its composer is empty, then review the directory again.",
     "description": "Shown when staging the directory is rejected, including when a draft already exists"
   },
+  "icu:PublishedGroupHub__LocalTab": {
+    "messageformat": "On this device",
+    "description": "Group Hub tab for the user's private list of rooms"
+  },
+  "icu:PublishedGroupHub__Title": {
+    "messageformat": "Published directory",
+    "description": "Group Hub tab and sidebar label for rooms shared in a group chat"
+  },
+  "icu:PublishedGroupHub__About": {
+    "messageformat": "Follow a group admin’s directory on this device. Updates come from new messages in this chat. Signal checks each invite when you open it.",
+    "description": "Describes how a published directory reaches a follower"
+  },
+  "icu:PublishedGroupHub__Following": {
+    "messageformat": "Following {organizer} · Sending device {device}",
+    "description": "Shows the group administrator and authenticated sending device that can update the directory"
+  },
+  "icu:PublishedGroupHub__Follow": {
+    "messageformat": "Follow an organizer",
+    "description": "Opens the organizer and device selector"
+  },
+  "icu:PublishedGroupHub__ChangeOrganizer": {
+    "messageformat": "Change organizer",
+    "description": "Lets the user follow a different administrator or sending device"
+  },
+  "icu:PublishedGroupHub__StopFollowing": {
+    "messageformat": "Stop following",
+    "description": "Removes the local directory and stops applying future directory messages"
+  },
+  "icu:PublishedGroupHub__StopFollowingFailed": {
+    "messageformat": "Couldn’t stop following this organizer. Try again.",
+    "description": "Shown when removing a published directory subscription could not be saved"
+  },
+  "icu:PublishedGroupHub__FollowDescription": {
+    "messageformat": "Choose a group admin and a sending device from recent verified messages. New directory posts from that device update this hub while they’re a group admin.",
+    "description": "Consent explanation for receiving-time published directory updates"
+  },
+  "icu:PublishedGroupHub__NoOrganizers": {
+    "messageformat": "Ask a group admin to send a message from the device they use to publish directories.",
+    "description": "Shown when there is no recent verified sender device to follow"
+  },
+  "icu:PublishedGroupHub__OrganizerDevice": {
+    "messageformat": "{organizer} · Sending device {device}",
+    "description": "Choice showing an administrator name and authenticated sender device number"
+  },
+  "icu:PublishedGroupHub__FollowAction": {
+    "messageformat": "Follow",
+    "description": "Consents to a directory on this device from the chosen organizer"
+  },
+  "icu:PublishedGroupHub__FollowFailed": {
+    "messageformat": "Couldn’t follow this organizer. Choose a device from a current group admin.",
+    "description": "Shown when following fails or the sender can no longer publish"
+  },
+  "icu:PublishedGroupHub__NoCurrentPublication": {
+    "messageformat": "There’s no current directory from this organizer. If you missed the post, ask them to publish again.",
+    "description": "Empty state for a follower when there is no live authorized publication"
+  },
+  "icu:PublishedGroupHub__Publish": {
+    "messageformat": "Publish directory",
+    "description": "Opens the publication editor or sends the reviewed ordinary directory message"
+  },
+  "icu:PublishedGroupHub__Audience": {
+    "messageformat": "Everyone in {groupName} receives this message. People who follow your directory on Collie can see the rooms in their hub. Include an invite only if you authorize sharing it with this group. Recipients can forward links.",
+    "description": "Explains the audience and room administrator’s consent before publishing"
+  },
+  "icu:PublishedGroupHub__PublishFailed": {
+    "messageformat": "Couldn’t publish the directory. Review the current rooms and invite links, then try again.",
+    "description": "Shown when the publication fails or the authorization changes before sending"
+  },
+  "icu:PublishedGroupHub__PreviewUnavailable": {
+    "messageformat": "Choose fewer rooms, use distinct room names, or remove unavailable invite links.",
+    "description": "Explains why the current selection cannot be published"
+  },
+  "icu:PublishedGroupHub__RoomUnavailable": {
+    "messageformat": "This room is unavailable from the current directory.",
+    "description": "Shown for an unusable directory entry or after a publication is replaced"
+  },
+  "icu:PublishedGroupHub__Open": {
+    "messageformat": "Open chat",
+    "description": "Action for a room where the user is already a member"
+  },
+  "icu:PublishedGroupHub__ViewRequest": {
+    "messageformat": "View request",
+    "description": "Opens the room conversation where the user has a pending join request"
+  },
+  "icu:PublishedGroupHub__OpenInvite": {
+    "messageformat": "Open invite",
+    "description": "Opens the native group invite confirmation to see whether Join or Request to Join is available"
+  },
+  "icu:PublishedGroupHub__NameOnly": {
+    "messageformat": "Ask a room admin for an invite.",
+    "description": "Shown when the organizer published a room name without an invite"
+  },
   "icu:conversationsArchived": {
     "messageformat": "{count, plural, one {# conversation archived} other {# conversations archived}}",
     "description": "Shown after archiving multiple conversations"

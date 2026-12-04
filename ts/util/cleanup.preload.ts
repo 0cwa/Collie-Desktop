@@ -13,6 +13,7 @@ import type { MessageModel } from '../models/messages.dom.ts';
 
 import * as Errors from '../types/errors.std.ts';
 import { createLogger } from '../logging/log.std.ts';
+import { notifyPublishedGroupHubSourceChanged } from '../services/publishedGroupHubSources.std.ts';
 
 import { MessageSender } from '../textsecure/SendMessage.preload.ts';
 import { DataReader, DataWriter } from '../sql/Client.dom.ts';
@@ -166,6 +167,7 @@ function cleanupMessageFromMemory(message: MessageAttributesType): void {
   parentConversation?.debouncedUpdateLastMessage();
 
   window.MessageCache.unregister(id);
+  notifyPublishedGroupHubSourceChanged(id);
 }
 
 async function cleanupStoryReplies(
