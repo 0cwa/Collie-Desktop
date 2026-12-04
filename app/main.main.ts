@@ -2320,10 +2320,10 @@ app.on('ready', async () => {
   if (OS.isMacOS()) {
     systemPreferences.subscribeNotification(
       'AppleColorPreferencesChangedNotification',
-      sendSystemChatAccent
+      sendSystemAccent
     );
   } else {
-    systemPreferences.on('accent-color-changed', sendSystemChatAccent);
+    systemPreferences.on('accent-color-changed', sendSystemAccent);
   }
 
   dns.setFallback(await getDNSFallback());
@@ -3118,12 +3118,12 @@ function removeDarkOverlay() {
   }
 }
 
-function sendSystemChatAccent(): void {
-  if (mainWindow != null && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(
-      'system-chat-accent-changed',
-      systemPreferences.getAccentColor()
-    );
+function sendSystemAccent(): void {
+  const accent = systemPreferences.getAccentColor();
+  for (const window of activeWindows) {
+    if (!window.isDestroyed()) {
+      window.webContents.send('system-accent-changed', accent);
+    }
   }
 }
 
@@ -3177,7 +3177,7 @@ ipc.on('get-config', async event => {
     genericServerPublicParams: config.get<string>('genericServerPublicParams'),
     backupServerPublicParams: config.get<string>('backupServerPublicParams'),
     theme,
-    systemChatAccent: systemPreferences.getAccentColor() || undefined,
+    systemAccent: systemPreferences.getAccentColor() || undefined,
     appStartInitialSpellcheckSetting,
 
     // paths

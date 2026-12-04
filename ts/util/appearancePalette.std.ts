@@ -3,6 +3,7 @@
 
 export const APPEARANCE_PALETTES = [
   'collie',
+  'system',
   'blue',
   'teal',
   'plum',
@@ -24,6 +25,21 @@ export function parseCustomAppearanceColor(
     return undefined;
   }
   return `#${hex.toLowerCase()}`;
+}
+
+export function getSystemAppearanceColor(
+  accent: unknown
+): CustomAppearanceColor | undefined {
+  // Electron sends RRGGBBAA, or an empty string when no accent is available.
+  if (
+    typeof accent !== 'string' ||
+    accent.length !== 8 ||
+    !/^[0-9a-f]{8}$/i.test(accent) ||
+    accent.endsWith('00')
+  ) {
+    return undefined;
+  }
+  return parseCustomAppearanceColor(accent.slice(0, 6));
 }
 
 export function getAppearancePalette(value: unknown): AppearancePalette {

@@ -1,10 +1,25 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { getAppearancePalette } from '../util/appearancePalette.std.ts';
+import {
+  getAppearancePalette,
+  getSystemAppearanceColor,
+} from '../util/appearancePalette.std.ts';
+
+let stopFollowingSystemAccent: (() => void) | undefined;
 
 export function applyAppearancePalette(value: unknown): void {
-  const palette = getAppearancePalette(value);
+  let palette = getAppearancePalette(value);
+  if (palette === 'system') {
+    const { systemAccent } = window.SignalContext;
+    stopFollowingSystemAccent ??= systemAccent.subscribe(() => {
+      applyAppearancePalette('system');
+    });
+    palette = getSystemAppearanceColor(systemAccent.getValue()) ?? 'collie';
+  } else {
+    stopFollowingSystemAccent?.();
+    stopFollowingSystemAccent = undefined;
+  }
   const root = document.documentElement;
   if (palette.startsWith('#')) {
     root.style.setProperty('--appearance-seed', palette);
