@@ -129,8 +129,8 @@ export class AccountStorageIpc {
   }
 
   handle<Args extends Array<unknown>, Result>(
-    work: (storage: AccountStorage, ...args: Args) => Result
-  ): (event: IpcMainInvokeEvent, ...args: Args) => Promise<Awaited<Result>> {
+    work: (storage: AccountStorage, ...args: Args) => Promise<Result>
+  ): (event: IpcMainInvokeEvent, ...args: Args) => Promise<Result> {
     return async (event, ...args) => {
       const binding = this.#binding;
       const document = binding?.document;
