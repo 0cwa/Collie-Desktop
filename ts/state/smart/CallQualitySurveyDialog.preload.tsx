@@ -44,7 +44,6 @@ export const SmartCallQualitySurveyDialog = memo(
           userSatisfied: form.userSatisfied,
           callQualityIssues: Array.from(form.callQualityIssues),
           additionalIssuesDescription: form.additionalIssuesDescription,
-          shareDebugLog: form.shareDebugLog,
           callSummary,
           callType,
         });
@@ -62,7 +61,7 @@ export const SmartCallQualitySurveyDialog = memo(
         open
         onOpenChange={handleOpenChange}
         onSubmit={handleSubmit}
-        onViewDebugLog={() => window.IPC.showDebugLog({ mode: 'close' })}
+        onViewDebugLog={() => window.IPC.showDebugLog()}
         onViewDiagnosticInfo={handleViewDiagnosticInfo}
         isSubmitting={isSubmitting}
       />

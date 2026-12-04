@@ -21,7 +21,7 @@ export function CrashReportDialog(props: Readonly<PropsType>): JSX.Element {
             {i18n('icu:CrashReportDialog__title')}
           </AxoAlertDialog.Title>
           <AxoAlertDialog.Description>
-            {i18n('icu:CrashReportDialog__body')}
+            {i18n('icu:CrashReportDialog__localBody')}
           </AxoAlertDialog.Description>
         </AxoAlertDialog.Body>
         <AxoAlertDialog.Footer>
@@ -30,7 +30,7 @@ export function CrashReportDialog(props: Readonly<PropsType>): JSX.Element {
             variant="subtle-secondary"
             onClick={props.onErase}
           >
-            {i18n('icu:CrashReportDialog__erase')}
+            {i18n('icu:CrashReportDialog__discard')}
           </AxoAlertDialog.Action>
           <AxoAlertDialog.Action
             autoFocus
@@ -38,7 +38,7 @@ export function CrashReportDialog(props: Readonly<PropsType>): JSX.Element {
             variant="strong-primary"
             onClick={props.onSend}
           >
-            {i18n('icu:CrashReportDialog__submit')}
+            {i18n('icu:CrashReportDialog__openLog')}
           </AxoAlertDialog.Action>
         </AxoAlertDialog.Footer>
       </AxoAlertDialog.Content>

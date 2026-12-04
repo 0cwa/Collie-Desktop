@@ -348,7 +348,7 @@ export function GlobalModalContainer({
     return renderErrorModal(errorModalProps);
   }
 
-  // Errors where we want them to submit a debug log
+  // Errors where the user can open a debug log
   if (debugLogErrorModalProps) {
     return renderDebugLogErrorModal(debugLogErrorModalProps);
   }

@@ -44,7 +44,7 @@ import { setup as setupCrashReports } from './crashReports.main.ts';
 import { setup as setupSpellChecker } from './spell_check.main.ts';
 import { getDNSFallback } from './dns-fallback.main.ts';
 import { redactAll, addSensitivePath } from './privacy.main.ts';
-import { createSupportUrl } from '../ts/util/createSupportUrl.std.ts';
+import { COLLIE_SUPPORT_URL } from '../ts/types/support.std.ts';
 import { missingCaseError } from '../ts/util/missingCaseError.std.ts';
 import { strictAssert } from '../ts/util/assert.std.ts';
 import { drop } from '../ts/util/drop.std.ts';
@@ -54,7 +54,6 @@ import * as Errors from '../ts/types/errors.std.ts';
 import { resolveCanonicalLocales } from '../ts/util/resolveCanonicalLocales.std.ts';
 import { createLogger } from '../ts/logging/log.std.ts';
 import * as debugLog from '../ts/logging/debuglogs.node.ts';
-import * as uploadDebugLog from '../ts/logging/uploadDebugLog.node.ts';
 import { explodePromise } from '../ts/util/explodePromise.std.ts';
 
 import './startup_config.main.ts';
@@ -156,8 +155,9 @@ import { maybeMigrateSafeStorageBackend } from '../ts/util/linuxPasswordStoreMig
 import { PassphraseLockController } from '../ts/passphraseLock/controller.main.ts';
 import type { UnlockedKeyType } from '../ts/passphraseLock/controller.main.ts';
 import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
+import { registerDebugLogExport } from './registerDebugLogExport.main.ts';
 
-const { chmod, realpath, writeFile } = fsExtra;
+const { chmod, realpath } = fsExtra;
 const { get, pick, isNumber, isBoolean, some, debounce, noop } = lodash;
 
 const log = createLogger('app/main');
@@ -1356,7 +1356,7 @@ const TEN_MINUTES = 10 * 60 * 1000;
 setTimeout(readyForUpdates, TEN_MINUTES);
 
 function openContactUs() {
-  drop(shell.openExternal(createSupportUrl({ locale: app.getLocale() })));
+  drop(shell.openExternal(COLLIE_SUPPORT_URL));
 }
 
 function openJoinTheBeta() {
@@ -1543,27 +1543,13 @@ async function openArtCreator() {
 }
 
 let debugLogWindow: BrowserWindow | undefined;
-let debugLogCurrentMode: 'submit' | 'close' | undefined;
-type DebugLogWindowOptions = {
-  mode?: 'submit' | 'close';
-};
+const debugLogDocumentUrl = pathToFileURL(join(rootDir, 'debug_log.html')).href;
 
-async function showDebugLogWindow(options: DebugLogWindowOptions = {}) {
-  const newMode = options.mode ?? 'submit';
-
+async function showDebugLogWindow() {
   if (debugLogWindow) {
-    if (debugLogCurrentMode !== newMode) {
-      debugLogCurrentMode = newMode;
-      const url = pathToFileURL(join(rootDir, 'debug_log.html'));
-      url.searchParams.set('mode', newMode);
-      await safeLoadURL(debugLogWindow, url.href);
-    }
-
     doShowDebugLogWindow();
     return;
   }
-
-  debugLogCurrentMode = newMode;
 
   function doShowDebugLogWindow() {
     if (debugLogWindow) {
@@ -1607,7 +1593,6 @@ async function showDebugLogWindow(options: DebugLogWindowOptions = {}) {
 
   debugLogWindow.on('closed', () => {
     debugLogWindow = undefined;
-    debugLogCurrentMode = undefined;
   });
 
   debugLogWindow.once('ready-to-show', () => {
@@ -1619,12 +1604,7 @@ async function showDebugLogWindow(options: DebugLogWindowOptions = {}) {
     }
   });
 
-  const url = pathToFileURL(join(rootDir, 'debug_log.html'));
-  if (options.mode) {
-    url.searchParams.set('mode', options.mode);
-  }
-
-  await safeLoadURL(debugLogWindow, url.href);
+  await safeLoadURL(debugLogWindow, debugLogDocumentUrl);
 }
 
 let callDiagnosticWindow: BrowserWindow | undefined;
@@ -3058,28 +3038,24 @@ ipc.on('update-tray-icon', (_event: Electron.Event, unreadCount: number) => {
 
 // Debug Log-related IPC calls
 
-ipc.on(
-  'show-debug-log',
-  (_event: Electron.Event, options?: DebugLogWindowOptions) => {
-    void showDebugLogWindow(options);
-  }
-);
-ipc.on(
-  'show-debug-log-save-dialog',
-  async (_event: Electron.Event, logText: string) => {
-    // Workaround KDE portal file dialog default path issue
-    const defaultPath = OS.isLinuxUsingKDE()
-      ? '~/debuglog.txt'
-      : 'debuglog.txt';
+ipc.on('show-debug-log', () => {
+  void showDebugLogWindow();
+});
 
-    const { filePath } = await dialog.showSaveDialog({
-      defaultPath,
-      showsTagField: false,
-    });
-    if (filePath) {
-      await writeFile(filePath, logText);
-    }
-  }
+registerDebugLogExport(
+  () => debugLogWindow,
+  debugLogDocumentUrl,
+  async userAgent =>
+    debugLog.getLog(
+      await mainProcessLogging.fetchLogExportData(getMainWindow()),
+      process.versions.node,
+      app.getVersion(),
+      os.version(),
+      userAgent,
+      process.arch,
+      app.runningUnderARM64Translation,
+      OS.getLinuxName()
+    )
 );
 
 // Call Diagnostic Window-related IPC calls
@@ -3095,12 +3071,6 @@ ipc.handle('get-call-diagnostic-data', () => {
 ipc.on('close-call-diagnostic', () => {
   storedCallDiagnosticData = undefined;
   callDiagnosticWindow?.close();
-});
-
-ipc.on('close-debug-log', () => {
-  if (debugLogCurrentMode === 'close') {
-    debugLogWindow?.close();
-  }
 });
 
 ipc.on('update-call-diagnostic-data', (_event, diagnosticData: string) => {
@@ -3244,30 +3214,6 @@ ipc.on('country-display-names', event => {
 ipc.on('OS.getClassName', event => {
   // oxlint-disable-next-line no-param-reassign
   event.returnValue = OS.getClassName();
-});
-
-ipc.handle(
-  'DebugLogs.getLogs',
-  async (_event, data: unknown, userAgent: string) => {
-    return debugLog.getLog(
-      data,
-      process.versions.node,
-      app.getVersion(),
-      os.version(),
-      userAgent,
-      process.arch,
-      app.runningUnderARM64Translation,
-      OS.getLinuxName()
-    );
-  }
-);
-
-ipc.handle('DebugLogs.upload', async (_event, content: string) => {
-  return uploadDebugLog.upload({
-    content,
-    appVersion: app.getVersion(),
-    logger: log,
-  });
 });
 
 ipc.handle('get-free-disk-space', () => {

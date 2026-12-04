@@ -93,7 +93,7 @@ function isReduxInitialized() {
 }
 
 function showToast() {
-  log.info('Showing toast asking user to submit logs');
+  log.info('Showing toast with the option to open the debug log');
   window.reduxActions.toast.showToast({
     toastType: ToastType.MessageLoop,
   });

@@ -1367,37 +1367,85 @@
     "messageformat": "Join anyway",
     "description": "Used on a warning dialog to make it clear that it might be risky to join the call."
   },
-  "icu:debugLogExplanation": {
-    "messageformat": "When you click Submit, your log will be posted online for 30 days at a unique, unpublished URL. You may Save it locally first.",
-    "description": "Description of what will happen with your debug log"
+  "icu:debugLogLocalExplanation": {
+    "messageformat": "Save a copy of your debug log. You can share it with Collie support if you choose.",
+    "description": "Explanation of local debug log export"
   },
-  "icu:debugLogExplanation--close": {
-    "messageformat": "This log will be posted publicly online for contributors to view. You may download it before submitting.",
-    "description": "Explanation text shown in the debug log window when opened in close mode - the user can't submit, just view"
+  "icu:debugLogPreviewFooter": {
+    "messageformat": "This is a preview. The saved file contains the full log.",
+    "description": "Shown below a shortened debug log preview"
   },
-  "icu:debugLogError": {
-    "messageformat": "Something went wrong with the upload! Please email support@signal.org and attach your log as a text file.",
-    "description": "Error message a recommendations if debug log upload fails"
+  "icu:debugLogSaveLocal": {
+    "messageformat": "Save debug log",
+    "description": "Opens the system save dialog for the debug log"
   },
-  "icu:debugLogSuccess": {
-    "messageformat": "Debug log submitted",
-    "description": "Title of the success page for submitting a debug log"
+  "icu:debugLogRevealSavedFile": {
+    "messageformat": "Reveal saved file",
+    "description": "Opens the folder containing the saved debug log"
   },
-  "icu:debugLogSuccessNextSteps": {
-    "messageformat": "Debug log uploaded. When you contact support, copy the URL below and attach it along with a description of the problem you saw and steps to reproduce it.",
-    "description": "Explanation of next steps to take when submitting debug log"
+  "icu:debugLogOpen": {
+    "messageformat": "Open debug log",
+    "description": "Opens the debug log window without sharing logs"
   },
-  "icu:debugLogLogIsIncomplete": {
-    "messageformat": "... to see the full log, click Save",
-    "description": "Shown as the text for the copy button on the debug log screen"
+  "icu:debugLogContactSupportTitle": {
+    "messageformat": "Contact support",
+    "description": "Title of the local diagnostics help dialog"
   },
-  "icu:debugLogCopy": {
-    "messageformat": "Copy Link",
-    "description": "Shown as the text for the copy button on the debug log screen"
+  "icu:debugLogCollieSupport": {
+    "messageformat": "Open Collie support",
+    "description": "Opens the Collie support site in the browser"
   },
-  "icu:debugLogSave": {
-    "messageformat": "Save",
-    "description": "Shown as the text for the download button on the debug log screen"
+  "icu:debugLogLoadFailed": {
+    "messageformat": "Couldn’t load the debug log. Reopen this window to try again.",
+    "description": "Error when preparing the debug log fails"
+  },
+  "icu:debugLogSaveFailed": {
+    "messageformat": "Couldn’t save the debug log. Choose a writable .txt file and try again.",
+    "description": "Error when saving the local debug log fails"
+  },
+  "icu:debugLogRevealFailed": {
+    "messageformat": "Couldn’t reveal the saved debug log.",
+    "description": "Error when opening the folder containing the saved log fails"
+  },
+  "icu:debugLogSupportFailed": {
+    "messageformat": "Couldn’t open Collie support.",
+    "description": "Error when opening the Collie support site fails"
+  },
+  "icu:debugLogOperationFailed": {
+    "messageformat": "Couldn’t prepare the debug log.",
+    "description": "Error when a crash report could not be added to the debug log"
+  },
+  "icu:KeyTransparencyErrorDialog__Unavailable": {
+    "messageformat": "Automatic Key Verification is currently unavailable for your device.",
+    "description": "Title of the automatic key verification error dialog"
+  },
+  "icu:CallQualitySurvey__ConfirmSubmission__FeedbackAndDiagnosticInfo": {
+    "messageformat": "Submitting will share your feedback along with <diagnosticInfoLink>diagnostic information about your call</diagnosticInfoLink>.",
+    "description": "Call feedback description with a link to view the diagnostic information"
+  },
+  "icu:CrashReportDialog__localBody": {
+    "messageformat": "The app restarted after a crash. You can open the debug log to review and save a copy.",
+    "description": "Explanation of the local debug log option after a crash"
+  },
+  "icu:CrashReportDialog__openLog": {
+    "messageformat": "Open debug log",
+    "description": "Opens the debug log with crash details"
+  },
+  "icu:CrashReportDialog__discard": {
+    "messageformat": "Discard report",
+    "description": "Discards crash details and continues starting the app"
+  },
+  "icu:ErrorBoundaryNotification__openDebugLog": {
+    "messageformat": "Couldn’t display this message. Open the debug log for details.",
+    "description": "Shown when a message fails to render"
+  },
+  "icu:TransportError--openLog": {
+    "messageformat": "The experimental WebSocket transport is reporting errors. You can open a debug log for details.",
+    "description": "Shown when the experimental transport has repeated errors"
+  },
+  "icu:DonationsErrorBoundary__LocalDiagnostics": {
+    "messageformat": "Try again or save a debug log to share with Collie support.",
+    "description": "Shown on an unexpected donation error"
   },
   "icu:debugLogLinkCopied": {
     "messageformat": "Link Copied to Your Clipboard",
@@ -1482,26 +1530,6 @@
     "messageformat": "Learn more",
     "description": "Text of 'Learn more' button of SafetyNumberNotReady modal"
   },
-  "icu:KeyTransparencyErrorDialog__Title-v2": {
-    "messageformat": "Automatic Key Verification is currently unavailable for your device. Submit a report to help us improve?",
-    "description": "Key Transparency Error Dialog > Title"
-  },
-  "icu:KeyTransparencyErrorDialog__Description-v2": {
-    "messageformat": "Including your debug logs help us diagnose and fix the issue, and do not contain identifying information. Sharing is optional.",
-    "description": "Key Transparency Error Dialog > Description"
-  },
-  "icu:KeyTransparencyErrorDialog__ShareDebugLog__Label-v2": {
-    "messageformat": "Include debug log",
-    "description": "Key Transparency Error Dialog > Share debug log > Label"
-  },
-  "icu:KeyTransparencyErrorDialog__ShareDebugLog__ViewButton": {
-    "messageformat": "View",
-    "description": "Key Transparency Error Dialog > Share debug log > View Button"
-  },
-  "icu:KeyTransparencyErrorDialog__Submit": {
-    "messageformat": "Submit",
-    "description": "Primary button text in the dialog shown when an unexpected key transparency error occurs. Clicking it will open a support page"
-  },
   "icu:KeyTransparencyErrorDialog__Cancel": {
     "messageformat": "No thanks",
     "description": "Cancel button text in the dialog shown when an unexpected key transparency error occurs. Clicking it will close the dialog"
@@ -1583,10 +1611,6 @@
   "icu:decryptionErrorToast": {
     "messageformat": "Desktop ran into a decryption error from {name}, device {deviceId}",
     "description": "An error popup when we haven't added an in-timeline error for decryption error, only for beta/internal users."
-  },
-  "icu:Toast__ActionLabel--SubmitLog": {
-    "messageformat": "Submit log",
-    "description": "Label for the submit log button in decryption errors or other important error types"
   },
   "icu:Toast--SQLError": {
     "messageformat": "Database error: please share your logs.",
@@ -1690,10 +1714,6 @@
   "icu:clockSkewDetected": {
     "messageformat": "Your device date is inaccurate. Adjust your clock and try again. Your device date and time is:",
     "description": "Warning notification that the system clock is out of date. The user's device date and time is shown directly below, for example: Jul 31, 2026, 12:42:19 PM PDT"
-  },
-  "icu:submitDebugLog": {
-    "messageformat": "Debug log",
-    "description": "Menu item and header text for debug log modal (sentence case)"
   },
   "icu:debugLog": {
     "messageformat": "Debug Log",
@@ -3928,10 +3948,6 @@
     "messageformat": "An error has occurred",
     "description": "Toast for general errors"
   },
-  "icu:Toast--error--action": {
-    "messageformat": "Submit log",
-    "description": "Label for the error toast button"
-  },
   "icu:Toast--failed-to-fetch-username": {
     "messageformat": "Failed to fetch username. Check your connection and try again.",
     "description": "Shown if request to Signal servers to find username fails"
@@ -6072,11 +6088,7 @@
   },
   "icu:DebugLogErrorModal__UnexpectedError": {
     "messageformat": "An unexpected error occurred",
-    "description": "Title of the dialog shown when an unexpected user interface or coding bug occurs. The dialog's description text requests the user to submit debug logs."
-  },
-  "icu:DebugLogErrorModal__SubmitDebugLog": {
-    "messageformat": "Submit debug log",
-    "description": "Primary button text in the dialog shown when an unexpected user interface or coding bug occurs. Clicking the button will open the Debug Log submission dialog."
+    "description": "Title of the dialog shown when an unexpected user interface or coding bug occurs. The dialog can open the debug log."
   },
   "icu:DebugLogErrorModal__SubmitDebugLog__Cancel": {
     "messageformat": "No thanks",
@@ -8423,10 +8435,6 @@
     "messageformat": "You have removed this person, messaging them again will add them back to your list.",
     "description": "A message displayed when contact was removed and will be added back on an outgoing message"
   },
-  "icu:ErrorBoundaryNotification__text": {
-    "messageformat": "Couldn't display this message. Click to submit a debug log.",
-    "description": "An error notification displayed when message fails to render due to an internal error"
-  },
   "icu:GroupDescription__read-more": {
     "messageformat": "read more",
     "description": "Button text when the group description is too long"
@@ -9204,29 +9212,9 @@
     "messageformat": "Retry",
     "description": "Retry button on dialog shown when backup was created, but was unable to be uploaded"
   },
-  "icu:Preferences--LinkedDevices--ContactSupportDialog--title": {
-    "messageformat": "Include a debug log?",
-    "description": "Title of dialog shown wneh the user chose to contact support"
-  },
-  "icu:Preferences--LinkedDevices--ContactSupportDialog--description": {
-    "messageformat": "Including your debug log helps us diagnose and fix the issue, and does not contain identifying information. This is optional.",
-    "description": "Description text on dialog shown wneh the user chose to contact support"
-  },
-  "icu:Preferences--LinkedDevices--ContactSupportDialog--include-log-checkbox": {
-    "messageformat": "Include debug log",
-    "description": "Checkbox for user to choose whether to include debug log on dialog shown wneh the user chose to contact support"
-  },
-  "icu:Preferences--LinkedDevices--ContactSupportDialog--view": {
-    "messageformat": "View",
-    "description": "View debug log button on dialog shown wneh the user chose to contact support"
-  },
   "icu:Preferences--LinkedDevices--ContactSupportDialog--no-thanks": {
     "messageformat": "No thanks",
     "description": "No thanks button on dialog shown wneh the user chose to contact support"
-  },
-  "icu:Preferences--LinkedDevices--ContactSupportDialog--contact-support": {
-    "messageformat": "Contact support",
-    "description": "Contact support button on dialog shown wneh the user chose to contact support"
   },
   "icu:Preferences--signal-login": {
     "messageformat": "Signal Login",
@@ -11278,18 +11266,6 @@
     "messageformat": "Application crashed",
     "description": "A title of the dialog displayed when starting an application after a recent crash"
   },
-  "icu:CrashReportDialog__body": {
-    "messageformat": "Signal restarted after a crash. You can submit a crash report to help Signal investigate the issue.",
-    "description": "The body of the dialog displayed when starting an application after a recent crash"
-  },
-  "icu:CrashReportDialog__submit": {
-    "messageformat": "Send",
-    "description": "A button label for submission of the crash reporter data after a recent crash"
-  },
-  "icu:CrashReportDialog__erase": {
-    "messageformat": "Don't Send",
-    "description": "A button label for erasure of the crash reporter data after a recent crash and continuing to start the app"
-  },
   "icu:CustomizingPreferredReactions__title": {
     "messageformat": "Customize reactions",
     "description": "Shown in the header of the modal for customizing the preferred reactions. Also shown in the tooltip for the button that opens this modal."
@@ -12690,10 +12666,6 @@
     "messageformat": "{count, plural, one {# other is} other {# others are}} typing.",
     "description": "Group chat multiple person typing indicator when space isn't available to show every avatar, this is the count of avatars hidden."
   },
-  "icu:TransportError": {
-    "messageformat": "Experimental WebSocket Transport is seeing too many errors. Please submit a debug log",
-    "description": "A toast that is shown to alpha/beta version users when an experimental transport is seeing too many errors"
-  },
   "icu:WhoCanFindMeReadOnlyToast": {
     "messageformat": "To change this setting, set “Who can see my number” to “Nobody”.",
     "description": "A toast displayed when user clicks disabled option in settings window"
@@ -13154,10 +13126,6 @@
     "messageformat": "Your donation might not have been processed. Click on “Donate to Signal” and then “Donation Receipts” to check your receipts and confirm.",
     "description": "An explanation for the 'error occurred' dialog"
   },
-  "icu:DonationsErrorBoundary__DonationUnexpectedError": {
-    "messageformat": "Try again or submit a debug log to Support for help completing your donation. Debug logs helps us diagnose and fix the issue, and do not contain identifying information.",
-    "description": "Description of the dialog shown when an unexpected user interface or coding bug occurs while using a donations-related part of the app."
-  },
   "icu:Donations__Processing": {
     "messageformat": "Processing donation...",
     "description": "Explainer text for donation progress dialog"
@@ -13313,18 +13281,6 @@
   "icu:CallQualitySurvey__ConfirmSubmission__PageTitle": {
     "messageformat": "Help us improve",
     "description": "Call Quality Survey Dialog > Help us improve > Page Title"
-  },
-  "icu:CallQualitySurvey__ConfirmSubmission__PageDescriptionWithDiagnosticLink": {
-    "messageformat": "Submitting will share your feedback along with <diagnosticInfoLink>diagnostic information about your call</diagnosticInfoLink>. You can optionally share a debug log to help us improve call quality.",
-    "description": "Call Quality Survey Dialog > Help us improve > Page Description with link to view diagnostic info"
-  },
-  "icu:CallQualitySurvey__ConfirmSubmission__ShareDebugLog__Label": {
-    "messageformat": "Share debug log",
-    "description": "Call Quality Survey Dialog > Help us improve > Share debug log > Label"
-  },
-  "icu:CallQualitySurvey__ConfirmSubmission__ShareDebugLog__ViewButton": {
-    "messageformat": "View",
-    "description": "Call Quality Survey Dialog > Help us improve > Share debug log > View Button"
   },
   "icu:CallQualitySurvey__ConfirmSubmission__PrivacyNote": {
     "messageformat": "Information shared with us contains low level app information and does not include the contents of your calls.",
@@ -13990,7 +13946,7 @@
     "description": "Label for the setting that controls whether Signal saves debug logs to files"
   },
   "icu:Preferences--save-debug-logs-to-disk-description": {
-    "messageformat": "Turning this off stops Signal from saving new entries to debug log files after you restart. Existing log files remain available to view or upload while this is off.",
+    "messageformat": "Turning this off stops saving new entries to debug log files after you restart. Existing log files remain available to view or save while this is off.",
     "description": "Explains when the debug log storage setting takes effect and what happens to existing log files"
   },
   "icu:Preferences__composer-text-size--title": {

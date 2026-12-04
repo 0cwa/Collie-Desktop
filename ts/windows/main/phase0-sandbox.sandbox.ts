@@ -125,15 +125,6 @@ const IPC: IPCType = {
       title: dialogTitle,
       buttonLabel,
     }),
-  shareDebugLog: async () => {
-    const logData = await ipc.invoke('fetch-log');
-    const logs: string = await ipc.invoke(
-      'DebugLogs.getLogs',
-      logData,
-      window.navigator.userAgent
-    );
-    return ipc.invoke('DebugLogs.upload', logs);
-  },
   crashReports: {
     getCount: () => ipc.invoke('crash-reports:get-count'),
     writeToLog: () => ipc.invoke('crash-reports:write-to-log'),
@@ -179,9 +170,9 @@ const IPC: IPCType = {
   setBadgeCount: badgeCount => ipc.send('set-badge-count', badgeCount),
   setMenuBarVisibility: visibility =>
     ipc.send('set-menu-bar-visibility', visibility),
-  showDebugLog: (options?: { mode?: 'submit' | 'close' }) => {
-    log.info('showDebugLog', options);
-    ipc.send('show-debug-log', options);
+  showDebugLog: () => {
+    log.info('showDebugLog');
+    ipc.send('show-debug-log');
   },
   showCallDiagnostic: () => {
     log.info('showCallDiagnostic');
@@ -189,9 +180,6 @@ const IPC: IPCType = {
   },
   closeCallDiagnostic: () => {
     ipc.send('close-call-diagnostic');
-  },
-  closeDebugLog: () => {
-    ipc.send('close-debug-log');
   },
   updateCallDiagnosticData: (data: string) => {
     ipc.send('update-call-diagnostic-data', data);
@@ -551,7 +539,10 @@ type NetworkStatistics = {
   unauthorizedIpVersionMismatches?: string;
 };
 
-ipc.on('additional-log-data-request', async event => {
+ipc.on('additional-log-data-request', async (event, requestId: string) => {
+  if (!window.ConversationController) {
+    return;
+  }
   const ourConversation = window.ConversationController.getOurConversation();
   const ourCapabilities = ourConversation
     ? ourConversation.get('capabilities')
@@ -626,7 +617,7 @@ ipc.on('additional-log-data-request', async event => {
       backupTierLogCode = 'unknown';
   }
 
-  event.sender.send('additional-log-data-response', {
+  event.sender.send('additional-log-data-response', requestId, {
     backupTierLogCode,
     capabilities: ourCapabilities || {},
     remoteConfig: mapValues(remoteConfig, ({ value, enabled }) => {
