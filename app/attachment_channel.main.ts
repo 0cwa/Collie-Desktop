@@ -8,8 +8,7 @@ import {
   inferChunkSize,
 } from '@signalapp/libsignal-client/dist/incremental_mac.js';
 import { ipcMain, protocol } from 'electron';
-import type { AccountStorage } from './accountStorage.std.ts';
-import type { MainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
+import type { AccountStorageIpc } from './accountStorageIpc.std.ts';
 import { LRUCache } from 'lru-cache';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
@@ -550,12 +549,10 @@ let avatarDataDir: string | undefined;
 
 export function initialize({
   configDir,
-  storage: accountStorage,
-  withMainWindowIpcSender,
+  storageIpc,
 }: {
   configDir: string;
-  storage: AccountStorage;
-  withMainWindowIpcSender: MainWindowIpcHandler;
+  storageIpc: AccountStorageIpc;
 }): void {
   if (initialized) {
     throw new Error('initialize: Already initialized!');
@@ -571,13 +568,13 @@ export function initialize({
 
   ipcMain.handle(
     ERASE_TEMP_KEY,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(accountStorage =>
       accountStorage.erase(({ configDir: root }) => rmSync(getTempPath(root)))
     )
   );
   ipcMain.handle(
     ERASE_ATTACHMENTS_KEY,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(accountStorage =>
       accountStorage.erase(({ configDir: root }) =>
         rmSync(getAttachmentsPath(root), { recursive: true, force: true })
       )
@@ -585,7 +582,7 @@ export function initialize({
   );
   ipcMain.handle(
     ERASE_STICKERS_KEY,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(accountStorage =>
       accountStorage.erase(({ configDir: root }) =>
         rmSync(getStickersPath(root), { recursive: true, force: true })
       )
@@ -593,7 +590,7 @@ export function initialize({
   );
   ipcMain.handle(
     ERASE_DRAFTS_KEY,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(accountStorage =>
       accountStorage.erase(({ configDir: root }) =>
         rmSync(getDraftPath(root), { recursive: true, force: true })
       )
@@ -601,7 +598,7 @@ export function initialize({
   );
   ipcMain.handle(
     ERASE_DOWNLOADS_KEY,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(accountStorage =>
       accountStorage.erase(({ configDir: root }) =>
         rmSync(getDownloadsPath(root), { recursive: true, force: true })
       )
@@ -610,7 +607,7 @@ export function initialize({
 
   ipcMain.handle(
     CLEANUP_ORPHANED_ATTACHMENTS_KEY,
-    withMainWindowIpcSender(({ _block }: { _block: boolean }) =>
+    storageIpc.handle((accountStorage, { _block }: { _block: boolean }) =>
       accountStorage.run(
         async ({ sql, configDir: root }, trackDetachedWork) => {
           const start = Date.now();
@@ -629,7 +626,7 @@ export function initialize({
 
   ipcMain.handle(
     CLEANUP_DOWNLOADS_KEY,
-    withMainWindowIpcSender(() =>
+    storageIpc.handle(accountStorage =>
       accountStorage.run(async ({ configDir: root }) => {
         const start = Date.now();
         await deleteStaleDownloads(root);

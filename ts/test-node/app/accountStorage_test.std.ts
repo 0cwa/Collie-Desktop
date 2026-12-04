@@ -11,6 +11,7 @@ function setup() {
   const actions: Array<string> = [];
   const storage = new AccountStorage({
     configDir: 'synthetic-account',
+    eraseConfig: () => undefined,
     sql: {
       sqlRead: async () => {
         throw new Error('Unexpected SQL read');
