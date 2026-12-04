@@ -8,22 +8,27 @@ import { action } from '@storybook/addon-actions';
 import type { Meta } from '@storybook/react';
 import type { PropsType } from './DebugLogWindow.dom.tsx';
 import { DebugLogWindow } from './DebugLogWindow.dom.tsx';
-import { sleep } from '../util/sleep.std.ts';
 
 const { i18n } = window.SignalContext;
 
 const createProps = (): PropsType => ({
   closeWindow: action('closeWindow'),
-  downloadLog: action('downloadLog'),
   i18n,
   fetchLogs: () => {
     action('fetchLogs')();
     return Promise.resolve('Sample logs');
   },
-  uploadLogs: async (logs: string) => {
-    action('uploadLogs')(logs);
-    await sleep(5000);
-    return 'https://picsum.photos/1800/900';
+  saveLog: () => {
+    action('saveLog')();
+    return Promise.resolve(true);
+  },
+  revealSavedFile: () => {
+    action('revealSavedFile')();
+    return Promise.resolve();
+  },
+  openSupport: () => {
+    action('openSupport')();
+    return Promise.resolve();
   },
 });
 

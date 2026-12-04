@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { CircularBuffer } from 'cirbuf';
-import type { BrowserWindow } from 'electron';
+import { randomUUID } from 'node:crypto';
+import type { BrowserWindow, IpcMainEvent } from 'electron';
 import { app, ipcMain as ipc } from 'electron';
 import readFirstLine from 'firstline';
 import lodash from 'lodash';
@@ -28,6 +29,7 @@ import { setPinoDestination, log, setOnLogCallback } from './log.std.ts';
 import type { FetchLogIpcData, LogEntryType } from './shared.std.ts';
 import { LogLevel, isLogEntry } from './shared.std.ts';
 import { isProduction } from '../util/version.std.ts';
+import { SECOND } from '../util/durations/index.std.ts';
 
 const { filter, flatten, map, pick, sortBy } = lodash;
 
@@ -78,32 +80,6 @@ export async function initialize(
   } else {
     setPinoDestination(undefined, redactAll);
   }
-
-  ipc.removeHandler('fetch-log');
-  ipc.handle('fetch-log', async () => {
-    const mainWindow = getMainWindow();
-    if (!mainWindow) {
-      log.info('Logs were requested, but the main window is missing');
-      return;
-    }
-
-    let data: FetchLogIpcData;
-    try {
-      const [logEntries, rest] = await Promise.all([
-        fetchLogs(logPath),
-        fetchAdditionalLogData(mainWindow),
-      ]);
-      data = {
-        logEntries,
-        ...rest,
-      };
-    } catch (error) {
-      log.error(`Problem loading log data: ${Errors.toLogFormat(error)}`);
-      return;
-    }
-
-    return data;
-  });
 
   ipc.removeHandler('delete-all-logs');
   ipc.handle('delete-all-logs', async () => {
@@ -326,12 +302,67 @@ export function fetchLogs(logPath: string): Promise<Array<LogEntryType>> {
   });
 }
 
-const fetchAdditionalLogData = (
-  mainWindow: BrowserWindow
-): Promise<Omit<FetchLogIpcData, 'logEntries'>> =>
-  new Promise(resolve => {
-    mainWindow.webContents.send('additional-log-data-request');
-    ipc.once('additional-log-data-response', (_event, data) => {
+type AdditionalLogData = Omit<FetchLogIpcData, 'logEntries'>;
+
+const EMPTY_ADDITIONAL_LOG_DATA: AdditionalLogData = {
+  backupTierLogCode: 'unknown',
+  capabilities: {},
+  remoteConfig: {},
+  statistics: {},
+  user: {},
+};
+
+function fetchAdditionalLogData(
+  mainWindow: BrowserWindow | undefined
+): Promise<AdditionalLogData> {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return Promise.resolve(EMPTY_ADDITIONAL_LOG_DATA);
+  }
+  const contents = mainWindow.webContents;
+  const frame = contents.mainFrame;
+  const requestId = randomUUID();
+
+  return new Promise(resolve => {
+    function finish(data: AdditionalLogData): void {
+      clearTimeout(timer);
+      ipc.removeListener('additional-log-data-response', onResponse);
       resolve(data);
-    });
+    }
+
+    function onResponse(
+      event: IpcMainEvent,
+      responseId: unknown,
+      data: AdditionalLogData
+    ): void {
+      if (
+        event.sender === contents &&
+        event.senderFrame === frame &&
+        responseId === requestId
+      ) {
+        finish(data);
+      }
+    }
+
+    // The main renderer may not be ready during first-run or crash recovery.
+    const timer = setTimeout(
+      () => finish(EMPTY_ADDITIONAL_LOG_DATA),
+      3 * SECOND
+    );
+    ipc.on('additional-log-data-response', onResponse);
+    try {
+      contents.send('additional-log-data-request', requestId);
+    } catch {
+      finish(EMPTY_ADDITIONAL_LOG_DATA);
+    }
   });
+}
+
+export async function fetchLogExportData(
+  mainWindow: BrowserWindow | undefined
+): Promise<FetchLogIpcData> {
+  const [logEntries, additionalData] = await Promise.all([
+    fetchLogs(join(app.getPath('userData'), 'logs')),
+    fetchAdditionalLogData(mainWindow),
+  ]);
+  return { ...additionalData, logEntries };
+}

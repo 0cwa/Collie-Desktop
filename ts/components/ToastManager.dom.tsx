@@ -396,7 +396,9 @@ function renderToast({
   }
 
   if (toastType === ToastType.DebugLogError) {
-    return <Toast onClose={hideToast}>{i18n('icu:debugLogError')}</Toast>;
+    return (
+      <Toast onClose={hideToast}>{i18n('icu:debugLogOperationFailed')}</Toast>
+    );
   }
 
   if (toastType === ToastType.DeleteForEveryoneFailed) {
@@ -529,7 +531,7 @@ function renderToast({
         autoDismissDisabled
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast--error--action'),
+          label: i18n('icu:debugLogOpen'),
           onClick: () => window.IPC.showDebugLog(),
         }}
       >
@@ -544,7 +546,7 @@ function renderToast({
         autoDismissDisabled
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast--error--action'),
+          label: i18n('icu:debugLogOpen'),
           onClick: () => window.IPC.showDebugLog(),
         }}
       >
@@ -586,7 +588,7 @@ function renderToast({
       <Toast
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast__ActionLabel--SubmitLog'),
+          label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
         }}
       >
@@ -600,7 +602,7 @@ function renderToast({
       <Toast
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast__ActionLabel--SubmitLog'),
+          label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
         }}
       >
@@ -684,7 +686,7 @@ function renderToast({
         onClose={hideToast}
         style={{ maxWidth: '500px' }}
         toastAction={{
-          label: i18n('icu:Toast__ActionLabel--SubmitLog'),
+          label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
         }}
       >
@@ -760,7 +762,7 @@ function renderToast({
       <Toast
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast__ActionLabel--SubmitLog'),
+          label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
         }}
       >
@@ -829,7 +831,7 @@ function renderToast({
         autoDismissDisabled
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast__ActionLabel--SubmitLog'),
+          label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
         }}
         // oxlint-disable-next-line better-tailwindcss/no-restricted-classes
@@ -837,7 +839,7 @@ function renderToast({
       >
         <h2>
           [INTERNAL]: {toast.parameters.count} error(s) from main process,
-          please submit log.
+          please open the debug log.
         </h2>
 
         {toast.parameters.count > toast.parameters.logLines.length ? (
@@ -868,8 +870,8 @@ function renderToast({
           },
         }}
       >
-        [INTERNAL] Detected high memory usage. Please save heap snapshot
-        locally, and submit log.
+        [INTERNAL] Detected high memory usage. Please save heap snapshot locally
+        and open the debug log.
       </Toast>
     );
   }
@@ -1035,7 +1037,7 @@ function renderToast({
       <Toast
         onClose={hideToast}
         toastAction={{
-          label: i18n('icu:Toast__ActionLabel--SubmitLog'),
+          label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
         }}
         autoDismissDisabled
@@ -1121,7 +1123,9 @@ function renderToast({
   }
 
   if (toastType === ToastType.TransportError) {
-    return <Toast onClose={hideToast}>{i18n('icu:TransportError')}</Toast>;
+    return (
+      <Toast onClose={hideToast}>{i18n('icu:TransportError--openLog')}</Toast>
+    );
   }
 
   if (toastType === ToastType.UnableToLoadAttachment) {

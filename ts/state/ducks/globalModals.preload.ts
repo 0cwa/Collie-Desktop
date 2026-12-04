@@ -794,7 +794,6 @@ function showCallQualitySurvey(
 
 export function hideCallQualitySurvey(): SyncStateThunk<HideCallQualitySurveyActionType> {
   return dispatch => {
-    window.IPC.closeDebugLog();
     window.IPC.closeCallDiagnostic();
     dispatch({ type: HIDE_CALL_QUALITY_SURVEY });
   };

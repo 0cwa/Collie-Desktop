@@ -9,7 +9,6 @@ import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
 import { CallQualitySurvey } from '../types/CallQualitySurvey.std.ts';
 import { tw } from '../axo/tw.dom.tsx';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
-import { AxoCheckbox } from '../axo/AxoCheckbox.dom.tsx';
 import { strictAssert } from '../util/assert.std.ts';
 import { I18n } from './I18n.dom.tsx';
 
@@ -63,9 +62,7 @@ export function CallQualitySurveyDialog(
   const [additionalIssuesDescription, setAdditionalIssuesDescription] =
     useState('');
   const [userHasSeenOtherForm, setUserHasSeenOtherForm] = useState(false);
-  const debugLogCheckboxId = useId();
   const otherTextareaErrorId = useId();
-  const [shareDebugLog, setShareDebugLog] = useState(true);
 
   // Validation for the issues page
   const hasOtherIssue = callQualityIssues.has(Issue.OTHER);
@@ -88,17 +85,10 @@ export function CallQualitySurveyDialog(
       callQualityIssues,
       // TODO: Only include if `callQualityIssues.has(Issue.OTHER)`
       additionalIssuesDescription,
-      shareDebugLog,
     };
 
     onSubmit(form);
-  }, [
-    onSubmit,
-    userSatisfied,
-    callQualityIssues,
-    additionalIssuesDescription,
-    shareDebugLog,
-  ]);
+  }, [onSubmit, userSatisfied, callQualityIssues, additionalIssuesDescription]);
 
   const renderDiagnosticInfoLink = useCallback(
     (parts: Array<string | JSX.Element>) => (
@@ -307,36 +297,18 @@ export function CallQualitySurveyDialog(
                 <p className={tw('mb-3 text-primary')}>
                   <I18n
                     i18n={i18n}
-                    id="icu:CallQualitySurvey__ConfirmSubmission__PageDescriptionWithDiagnosticLink"
+                    id="icu:CallQualitySurvey__ConfirmSubmission__FeedbackAndDiagnosticInfo"
                     components={diagnosticInfoLinkComponents}
                   />
                 </p>
               </AxoDialog.Description>
-              <div className={tw('my-1.5 flex items-center gap-3')}>
-                <AxoCheckbox.Root
-                  variant="square"
-                  id={debugLogCheckboxId}
-                  checked={shareDebugLog}
-                  onCheckedChange={setShareDebugLog}
-                />
-                <label
-                  htmlFor={debugLogCheckboxId}
-                  className={tw('grow truncate text-primary')}
-                >
-                  {i18n(
-                    'icu:CallQualitySurvey__ConfirmSubmission__ShareDebugLog__Label'
-                  )}
-                </label>
-                <AxoButton.Root
-                  variant="subtle-primary"
-                  size="sm"
-                  onClick={onViewDebugLog}
-                >
-                  {i18n(
-                    'icu:CallQualitySurvey__ConfirmSubmission__ShareDebugLog__ViewButton'
-                  )}
-                </AxoButton.Root>
-              </div>
+              <AxoButton.Root
+                variant="subtle-primary"
+                size="sm"
+                onClick={onViewDebugLog}
+              >
+                {i18n('icu:debugLogOpen')}
+              </AxoButton.Root>
               <p className={tw('mt-3 type-body-small text-secondary')}>
                 {i18n('icu:CallQualitySurvey__ConfirmSubmission__PrivacyNote')}
               </p>

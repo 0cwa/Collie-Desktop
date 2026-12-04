@@ -33,7 +33,7 @@ export function Donations(): JSX.Element {
     <DebugLogErrorModal
       {...createProps({
         description:
-          'Try again or submit a debug log to Support for help completing your donation. Debug logs helps us diagnose and fix the issue, and do not contain identifying information.',
+          'Try again or save a debug log to share with Collie support.',
       })}
     />
   );

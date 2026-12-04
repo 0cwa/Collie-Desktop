@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { ReactNode } from 'react';
 import type { ThunkActionDispatch } from 'redux-thunk';
@@ -28,7 +28,6 @@ import { missingCaseError } from '../../../util/missingCaseError.std.ts';
 import { fromBase64 } from '../../../Bytes.std.ts';
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
 import { createLogger } from '../../../logging/log.std.ts';
-import { AxoCheckbox } from '../../../axo/AxoCheckbox.dom.tsx';
 import { openLinkInWebBrowser } from '../../../util/openLinkInWebBrowser.dom.ts';
 import { LINKED_DEVICES_URL } from '../../../types/support.std.ts';
 import { QrScanner } from '../../QrScanner.dom.tsx';
@@ -65,7 +64,7 @@ const DEVICE_NAME_MAX_GRAPHEMES = 50;
 
 export type Props = Readonly<{
   cancelLinking: ActionCreator<typeof doCancelLinking>;
-  contactSupport: (options: { shareDebugLog: boolean }) => Promise<void>;
+  contactSupport: () => void;
   devices: ReadonlyArray<LinkedDevice> | undefined;
   goToQRCodeScanning: ActionCreator<typeof doGoToQRCodeScanning>;
   i18n: LocalizerType;
@@ -601,7 +600,7 @@ function GenericErrorDialog({
   i18n,
   viewDebugLog,
 }: {
-  contactSupport: (options: { shareDebugLog: boolean }) => Promise<void>;
+  contactSupport: () => void;
   goToQRCodeScanning: ActionCreator<typeof doGoToQRCodeScanning>;
   i18n: LocalizerType;
   viewDebugLog: () => void;
@@ -772,7 +771,7 @@ function FailedToMakeBackupErrorDialog({
   viewDebugLog,
   workflow,
 }: {
-  contactSupport: (options: { shareDebugLog: boolean }) => Promise<void>;
+  contactSupport: () => void;
   i18n: LocalizerType;
   resolveTransferMessagesError: ThunkActionDispatch<
     typeof doResolveTransferMessagesError
@@ -936,15 +935,11 @@ export function ContactSupportDialog({
   viewDebugLog,
 }: {
   i18n: LocalizerType;
-  contactSupport: (options: { shareDebugLog: boolean }) => Promise<void>;
+  contactSupport: () => void;
   open: boolean;
   setClosed: () => void;
   viewDebugLog: () => void;
 }): ReactNode {
-  const debugLogCheckboxId = useId();
-  const [shareDebugLog, setShareDebugLog] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
-
   return (
     <AxoDialog.Root
       open={open}
@@ -957,42 +952,21 @@ export function ContactSupportDialog({
       <AxoDialog.Content size="md" escape="cancel-is-noop">
         <AxoDialog.Header>
           <AxoDialog.Title>
-            {i18n(
-              'icu:Preferences--LinkedDevices--ContactSupportDialog--title'
-            )}
+            {i18n('icu:debugLogContactSupportTitle')}
           </AxoDialog.Title>
         </AxoDialog.Header>
         <AxoDialog.Body>
           <AxoDialog.Description>
-            {i18n(
-              'icu:Preferences--LinkedDevices--ContactSupportDialog--description'
-            )}
+            {i18n('icu:debugLogLocalExplanation')}
           </AxoDialog.Description>
-          <div className={tw('mt-5 mb-7 flex items-center')}>
-            <div className={tw('me-2')}>
-              <AxoCheckbox.Root
-                checked={shareDebugLog}
-                id={debugLogCheckboxId}
-                onCheckedChange={checked => setShareDebugLog(checked)}
-                variant="round"
-              />
-            </div>
-            <label htmlFor={debugLogCheckboxId} className={tw('grow')}>
-              {i18n(
-                'icu:Preferences--LinkedDevices--ContactSupportDialog--include-log-checkbox'
-              )}
-            </label>
-            <div>
-              <AxoButton.Root
-                variant="subtle-secondary"
-                size="md"
-                onClick={() => viewDebugLog()}
-              >
-                {i18n(
-                  'icu:Preferences--LinkedDevices--ContactSupportDialog--view'
-                )}
-              </AxoButton.Root>
-            </div>
+          <div className={tw('mt-5')}>
+            <AxoButton.Root
+              variant="subtle-secondary"
+              size="md"
+              onClick={viewDebugLog}
+            >
+              {i18n('icu:debugLogOpen')}
+            </AxoButton.Root>
           </div>
         </AxoDialog.Body>
         <AxoDialog.Footer>
@@ -1005,19 +979,9 @@ export function ContactSupportDialog({
                 'icu:Preferences--LinkedDevices--ContactSupportDialog--no-thanks'
               )}
             </AxoDialog.Action>
-            <AxoDialog.Action
-              variant="strong-primary"
-              pending={isSharing}
-              onClick={async () => {
-                setIsSharing(true);
-                await contactSupport({ shareDebugLog });
-                setIsSharing(false);
-              }}
-            >
+            <AxoDialog.Action variant="strong-primary" onClick={contactSupport}>
               <AxoSymbol.InlineGlyph symbol="open" label={null} />{' '}
-              {i18n(
-                'icu:Preferences--LinkedDevices--ContactSupportDialog--contact-support'
-              )}
+              {i18n('icu:debugLogCollieSupport')}
             </AxoDialog.Action>
           </AxoDialog.Actions>
         </AxoDialog.Footer>

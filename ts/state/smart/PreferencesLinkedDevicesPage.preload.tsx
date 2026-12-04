@@ -10,11 +10,10 @@ import { getIntl, getTheme } from '../selectors/user.std.ts';
 import { PreferencesLinkedDevicesPage } from '../../components/preferences/linkedDevices/PreferencesLinkedDevicesPage.dom.tsx';
 import { getDevices, getWorkflow } from '../selectors/linkedDevices.std.ts';
 import { getPreferredCameraId } from '../selectors/items.dom.ts';
-import { uploadDebugLogs } from '../../util/uploadDebugLogs.dom.ts';
-import { createSupportUrl } from '../../util/createSupportUrl.std.ts';
+import { COLLIE_SUPPORT_URL } from '../../types/support.std.ts';
 import { openLinkInWebBrowser } from '../../util/openLinkInWebBrowser.dom.ts';
 
-const viewDebugLog = () => window.IPC.showDebugLog({ mode: 'close' });
+const viewDebugLog = () => window.IPC.showDebugLog();
 
 export function SmartPreferencesLinkedDevicesPage(): ReactNode {
   const {
@@ -35,22 +34,9 @@ export function SmartPreferencesLinkedDevicesPage(): ReactNode {
   const devices = useSelector(getDevices);
   const preferredCameraId = useSelector(getPreferredCameraId);
 
-  const contactSupport = useCallback(
-    async ({ shareDebugLog }: { shareDebugLog: boolean }) => {
-      let debugLogUrl: string | null = null;
-      if (shareDebugLog) {
-        debugLogUrl = await uploadDebugLogs();
-      }
-
-      const supportURL = createSupportUrl({
-        locale: window.SignalContext.getI18nLocale(),
-        query: debugLogUrl ? { debugLog: debugLogUrl } : undefined,
-      });
-
-      openLinkInWebBrowser(supportURL);
-    },
-    []
-  );
+  const contactSupport = useCallback(() => {
+    openLinkInWebBrowser(COLLIE_SUPPORT_URL);
+  }, []);
 
   return (
     <PreferencesLinkedDevicesPage

@@ -123,7 +123,7 @@ export type IPCType = {
   setSaveDebugLogsToDisk: (value: boolean) => Promise<void>;
   setMessageAgeLimitDays: (days: number | undefined) => Promise<void>;
   setMenuBarVisibility: (value: boolean) => void;
-  showDebugLog: (options?: { mode?: 'submit' | 'close' }) => void;
+  showDebugLog: () => void;
   showCallDiagnostic: () => void;
   showSaveDialog: (defaultPath: string) => Promise<{
     canceled: boolean;
@@ -138,9 +138,7 @@ export type IPCType = {
     canceled: boolean;
     dirPath?: string;
   }>;
-  shareDebugLog: () => Promise<string>;
   closeCallDiagnostic: () => void;
-  closeDebugLog: () => void;
   updateCallDiagnosticData: (data: string) => void;
   showPermissionsPopup: (
     forCalling: boolean,
@@ -207,10 +205,10 @@ type AboutWindowPropsType = {
 };
 
 type DebugLogWindowPropsType = {
-  downloadLog: (text: string) => unknown;
   fetchLogs: () => Promise<string>;
-  uploadLogs: (text: string) => Promise<string>;
-  mode: 'submit' | 'close';
+  saveLog: () => Promise<boolean>;
+  revealSavedFile: () => Promise<void>;
+  openSupport: () => Promise<void>;
 };
 
 type CallDiagnosticWindowPropsType = {
