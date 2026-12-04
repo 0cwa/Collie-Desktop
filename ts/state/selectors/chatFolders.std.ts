@@ -94,7 +94,9 @@ export const getStableSelectedConversationIdInChatFolder: StateSelector<
   getSelectedChatFolder,
   getIsUncategorizedTabSelected,
   (state, selected, isUncategorized) =>
-    !isUncategorized && state.selectedChatFolderId === selected?.id
+    !isUncategorized &&
+    (state.selectedChatFolderId == null ||
+      state.selectedChatFolderId === selected?.id)
       ? state.stableSelectedConversationIdInChatFolder
       : null
 );
