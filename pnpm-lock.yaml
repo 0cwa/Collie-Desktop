@@ -1005,8 +1005,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0(prettier@3.8.3)
       '@indutny/protopiler':
-        specifier: 4.0.0
-        version: 4.0.0
+        specifier: 4.0.2
+        version: 4.0.2
       '@signalapp/libsignal-client':
         specifier: 0.108.8
         version: 0.108.8
