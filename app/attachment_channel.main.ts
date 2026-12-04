@@ -7,17 +7,22 @@ import {
   ValidatingPassThrough,
   inferChunkSize,
 } from '@signalapp/libsignal-client/dist/incremental_mac.js';
-import { ipcMain, protocol } from 'electron';
+import { ipcMain, type Session } from 'electron';
+import type { AccountStorage } from './accountStorage.std.ts';
 import type { AccountStorageIpc } from './accountStorageIpc.std.ts';
 import { LRUCache } from 'lru-cache';
 import { randomBytes } from 'node:crypto';
-import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createReadStream, rmSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import { PassThrough, type Writable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
+import {
+  addAbortSignal,
+  PassThrough,
+  Readable,
+  type Writable,
+} from 'node:stream';
+import { finished, pipeline } from 'node:stream/promises';
 import z from 'zod';
-import GrowingFile from 'growing-file';
 import lodash from 'lodash';
 import { pathExists } from 'fs-extra';
 import pMap from 'p-map';
@@ -42,7 +47,6 @@ import {
   isVideoTypePlayable,
 } from '../ts/util/GoogleChrome.std.ts';
 import { strictAssert } from '../ts/util/assert.std.ts';
-import { drop } from '../ts/util/drop.std.ts';
 import { SECOND } from '../ts/util/durations/index.std.ts';
 import { isPathInside } from '../ts/util/isPathInside.node.ts';
 import { missingCaseError } from '../ts/util/missingCaseError.std.ts';
@@ -93,6 +97,11 @@ const INTERACTIVITY_DELAY = 50;
 const GET_ATTACHMENT_CHUNK_TIMEOUT = 10 * SECOND;
 const GROWING_FILE_TIMEOUT = GET_ATTACHMENT_CHUNK_TIMEOUT * 1.5;
 
+type MediaLifetime = Readonly<{
+  signal: AbortSignal;
+  track: (work: Promise<void>) => void;
+}>;
+
 type RangeFinderContextType = Readonly<
   (
     | {
@@ -112,6 +121,7 @@ type RangeFinderContextType = Readonly<
         type: 'plaintext';
       }
   ) & {
+    lifetime: MediaLifetime;
     path: string;
   }
 >;
@@ -121,15 +131,41 @@ type DigestLRUEntryType = Readonly<{
   digest: Uint8Array<ArrayBuffer>;
 }>;
 
-const digestLRU = new LRUCache<string, DigestLRUEntryType>({
-  // The size of each entry is roughly 8kb per digest + 32 bytes per key. We
-  // mostly need this cache for range requests, so keep it low.
-  max: 100,
-});
+// A download may not exist yet, or may grow after reaching its current end.
+// Close each file stream before polling again, and interrupt both reads and waits
+// when the owning storage or decrypt stream closes.
+async function* readGrowingDownload(
+  path: string,
+  signal: AbortSignal
+): AsyncGenerator<Buffer<ArrayBuffer>> {
+  let offset = 0;
+  let lastData = performance.now();
+  do {
+    signal.throwIfAborted();
+    try {
+      const file = createReadStream(path, { start: offset, signal });
+      // oxlint-disable-next-line no-await-in-loop
+      for await (const chunk of file) {
+        strictAssert(Buffer.isBuffer(chunk), 'Expected binary file data');
+        offset += chunk.length;
+        lastData = performance.now();
+        yield chunk as Buffer<ArrayBuffer>;
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        throw error;
+      }
+    }
+    // oxlint-disable-next-line no-await-in-loop
+    await delay(100, undefined, { signal });
+  } while (performance.now() - lastData < GROWING_FILE_TIMEOUT);
+}
 
 async function safeDecryptToSink(
   ctx: RangeFinderContextType,
-  sink: Writable
+  sink: Writable,
+  digestLRU: LRUCache<string, DigestLRUEntryType>,
+  signal: AbortSignal
 ): Promise<void> {
   strictAssert(
     ctx.type === 'ciphertext' || ctx.type === 'incremental',
@@ -138,18 +174,10 @@ async function safeDecryptToSink(
 
   try {
     if (ctx.type === 'incremental') {
-      const ciphertextStream = new PassThrough();
-      const file = GrowingFile.open(ctx.path, {
-        timeout: GROWING_FILE_TIMEOUT,
-      });
-      file.on('error', (error: Error) => {
-        log.warn(
-          'safeDecryptToSink/incremental: growing-file emitted an error:',
-          Errors.toLogFormat(error)
-        );
-      });
-      file.pipe(ciphertextStream);
-
+      const ciphertextStream = Readable.from(
+        readGrowingDownload(ctx.path, signal),
+        { objectMode: false, signal }
+      );
       const options: DecryptAttachmentToSinkOptionsType = {
         ciphertextStream,
         idForLogging: 'attachment_channel/incremental',
@@ -161,19 +189,7 @@ async function safeDecryptToSink(
         integrityCheck: ctx.integrityCheck,
       };
 
-      const controller = new AbortController();
-
-      await Promise.race([
-        // Just use a non-existing event name to wait for an 'error'. We want
-        // to handle errors on `sink` while generating digest in case the whole
-        // request gets canceled early.
-        once(sink, 'non-error-event', { signal: controller.signal }),
-        decryptAttachmentV2ToSink(options, sink),
-      ]);
-
-      // Stop handling errors on sink
-      controller.abort();
-
+      await decryptAttachmentV2ToSink(options, sink);
       return;
     }
 
@@ -194,16 +210,8 @@ async function safeDecryptToSink(
       // Important to do this so the pipeline() returns in the decrypt call below
       digester.resume();
 
-      const controller = new AbortController();
-
-      await Promise.race([
-        // Same as above usage of the once() pattern
-        once(sink, 'non-error-event', { signal: controller.signal }),
-        decryptAttachmentV2ToSink(options, digester),
-      ]);
-
-      // Stop handling errors on sink
-      controller.abort();
+      addAbortSignal(signal, digester);
+      await decryptAttachmentV2ToSink(options, digester);
 
       entry = {
         key,
@@ -231,6 +239,7 @@ async function safeDecryptToSink(
       return;
     }
 
+    sink.destroy(error);
     log.error(
       'handleAttachmentRequest: decryption error',
       Errors.toLogFormat(error)
@@ -238,37 +247,55 @@ async function safeDecryptToSink(
   }
 }
 
-const storage = new DefaultStorage<RangeFinderContextType>(
-  ctx => {
-    if (ctx.type === 'plaintext') {
-      return createReadStream(ctx.path);
-    }
+function createRangeFinder(): RangeFinder<RangeFinderContextType> {
+  const digestLRU = new LRUCache<string, DigestLRUEntryType>({
+    // The size of each entry is roughly 8kb per digest + 32 bytes per key. We
+    // mostly need this cache for range requests, so keep it low.
+    max: 100,
+  });
 
-    if (ctx.type === 'ciphertext' || ctx.type === 'incremental') {
-      const plaintext = new PassThrough();
-      drop(safeDecryptToSink(ctx, plaintext));
-      return plaintext;
-    }
-
-    throw missingCaseError(ctx);
-  },
-  {
-    maxSize: 10,
-    ttl: SECOND,
-    cacheKey: ctx => {
-      if (ctx.type === 'ciphertext' || ctx.type === 'incremental') {
-        return `${ctx.type}:${ctx.path}:${ctx.size}:${ctx.keysBase64}`;
-      }
+  const storage = new DefaultStorage<RangeFinderContextType>(
+    ctx => {
       if (ctx.type === 'plaintext') {
-        return `${ctx.type}:${ctx.path}`;
+        const source = createReadStream(ctx.path, {
+          signal: ctx.lifetime.signal,
+        });
+        ctx.lifetime.track(finished(source, { cleanup: true }));
+        return source;
       }
+
+      if (ctx.type === 'ciphertext' || ctx.type === 'incremental') {
+        const plaintext = new PassThrough({ signal: ctx.lifetime.signal });
+        const closed = new AbortController();
+        plaintext.once('close', () => closed.abort());
+        const signal = AbortSignal.any([ctx.lifetime.signal, closed.signal]);
+        ctx.lifetime.track(finished(plaintext, { cleanup: true }));
+        ctx.lifetime.track(
+          safeDecryptToSink(ctx, plaintext, digestLRU, signal)
+        );
+        return plaintext;
+      }
+
       throw missingCaseError(ctx);
     },
-  }
-);
-const rangeFinder = new RangeFinder<RangeFinderContextType>(storage, {
-  noActiveReuse: true,
-});
+    {
+      maxSize: 10,
+      ttl: SECOND,
+      cacheKey: ctx => {
+        if (ctx.type === 'ciphertext' || ctx.type === 'incremental') {
+          return `${ctx.type}:${ctx.path}:${ctx.size}:${ctx.keysBase64}`;
+        }
+        if (ctx.type === 'plaintext') {
+          return `${ctx.type}:${ctx.path}`;
+        }
+        throw missingCaseError(ctx);
+      },
+    }
+  );
+  return new RangeFinder<RangeFinderContextType>(storage, {
+    noActiveReuse: true,
+  });
+}
 
 const dispositionSchema = z.enum([
   'attachment',
@@ -540,31 +567,39 @@ function deleteOrphanedAttachments({
   return runSafe();
 }
 
-let attachmentsDir: string | undefined;
-let stickersDir: string | undefined;
-let tempDir: string | undefined;
-let draftDir: string | undefined;
-let downloadsDir: string | undefined;
-let avatarDataDir: string | undefined;
+type AttachmentHandler = (req: Request) => Promise<Response>;
+const sessionReaders = new WeakMap<Session, AttachmentHandler>();
+export function bindAttachmentProtocol(
+  session: Session,
+  owner: AccountStorage
+): void {
+  if (sessionReaders.has(session)) {
+    throw new Error('Attachment protocol already bound for session');
+  }
+  const rangeFinder = createRangeFinder();
+  const read: AttachmentHandler = req =>
+    owner.run(({ configDir }, track, signal) =>
+      handleAttachmentRequest(req, configDir, rangeFinder, { signal, track })
+    );
+  session.protocol.handle('attachment', read);
+  sessionReaders.set(session, read);
+}
+
+export function getAttachmentReader(session: Session): AttachmentHandler {
+  const read = sessionReaders.get(session);
+  strictAssert(read, 'Attachment protocol unavailable for session');
+  return read;
+}
 
 export function initialize({
-  configDir,
   storageIpc,
 }: {
-  configDir: string;
   storageIpc: AccountStorageIpc;
 }): void {
   if (initialized) {
     throw new Error('initialize: Already initialized!');
   }
   initialized = true;
-
-  attachmentsDir = getAttachmentsPath(configDir);
-  stickersDir = getStickersPath(configDir);
-  tempDir = getTempPath(configDir);
-  draftDir = getDraftPath(configDir);
-  downloadsDir = getDownloadsPath(configDir);
-  avatarDataDir = getAvatarsPath(configDir);
 
   ipcMain.handle(
     ERASE_TEMP_KEY,
@@ -635,11 +670,14 @@ export function initialize({
       })
     )
   );
-
-  protocol.handle('attachment', handleAttachmentRequest);
 }
 
-export async function handleAttachmentRequest(req: Request): Promise<Response> {
+async function handleAttachmentRequest(
+  req: Request,
+  configDir: string,
+  rangeFinder: RangeFinder<RangeFinderContextType>,
+  lifetime: MediaLifetime
+): Promise<Response> {
   const url = new URL(req.url);
   if (url.host !== 'v1' && url.host !== 'v2') {
     return new Response('Unknown host', { status: 404 });
@@ -652,32 +690,25 @@ export async function handleAttachmentRequest(req: Request): Promise<Response> {
     disposition = parseLoose(dispositionSchema, dispositionParam);
   }
 
-  strictAssert(attachmentsDir != null, 'not initialized');
-  strictAssert(tempDir != null, 'not initialized');
-  strictAssert(downloadsDir != null, 'not initialized');
-  strictAssert(draftDir != null, 'not initialized');
-  strictAssert(stickersDir != null, 'not initialized');
-  strictAssert(avatarDataDir != null, 'not initialized');
-
   let parentDir: string;
   switch (disposition) {
     case 'attachment':
-      parentDir = attachmentsDir;
+      parentDir = getAttachmentsPath(configDir);
       break;
     case 'download':
-      parentDir = downloadsDir;
+      parentDir = getDownloadsPath(configDir);
       break;
     case 'temporary':
-      parentDir = tempDir;
+      parentDir = getTempPath(configDir);
       break;
     case 'draft':
-      parentDir = draftDir;
+      parentDir = getDraftPath(configDir);
       break;
     case 'sticker':
-      parentDir = stickersDir;
+      parentDir = getStickersPath(configDir);
       break;
     case 'avatarData':
-      parentDir = avatarDataDir;
+      parentDir = getAvatarsPath(configDir);
       break;
     default:
       throw missingCaseError(disposition);
@@ -727,6 +758,7 @@ export async function handleAttachmentRequest(req: Request): Promise<Response> {
   // Legacy plaintext attachments
   if (url.host === 'v1') {
     context = {
+      lifetime,
       type: 'plaintext',
       path,
     };
@@ -746,6 +778,7 @@ export async function handleAttachmentRequest(req: Request): Promise<Response> {
 
     if (disposition !== 'download') {
       context = {
+        lifetime,
         type: 'ciphertext',
         keysBase64,
         path,
@@ -791,6 +824,7 @@ export async function handleAttachmentRequest(req: Request): Promise<Response> {
       }
 
       context = {
+        lifetime,
         type: 'incremental',
         chunkSize,
         integrityCheck,
@@ -802,8 +836,11 @@ export async function handleAttachmentRequest(req: Request): Promise<Response> {
     }
   }
 
+  lifetime.signal.throwIfAborted();
+  req.signal.throwIfAborted();
   try {
     return handleRangeRequest({
+      rangeFinder,
       request: req,
       size: maybeSize,
       context,
@@ -815,12 +852,14 @@ export async function handleAttachmentRequest(req: Request): Promise<Response> {
 }
 
 type HandleRangeRequestOptionsType = Readonly<{
+  rangeFinder: RangeFinder<RangeFinderContextType>;
   request: Request;
   size: number | undefined;
   context: RangeFinderContextType;
 }>;
 
 function handleRangeRequest({
+  rangeFinder,
   request,
   size,
   context,
@@ -846,29 +885,30 @@ function handleRangeRequest({
     headers['content-length'] = size.toString();
   }
 
-  const create200Response = (): Response => {
-    const plaintext = rangeFinder.get(0, context);
-    return new Response(toWebStream(plaintext), {
-      status: 200,
-      headers,
-    });
+  const createResponse = (start: number, status: number): Response => {
+    const stream = rangeFinder.get(start, context);
+    const signal = AbortSignal.any([request.signal, context.lifetime.signal]);
+    context.lifetime.track(finished(stream, { cleanup: true }));
+    const response = new Response(toWebStream(stream), { status, headers });
+    addAbortSignal(signal, stream);
+    return response;
   };
 
   const range = request.headers.get('range');
   if (range == null) {
-    return create200Response();
+    return createResponse(0, 200);
   }
 
   // Chromium only sends open-ended ranges: "start-"
   const match = range.match(/^bytes=(\d+)-$/);
   if (match == null || match[1] == null) {
     log.error(`invalid range header: ${range}`);
-    return create200Response();
+    return createResponse(0, 200);
   }
   const startParam = safeParseInteger(match[1]);
   if (startParam == null) {
     log.error(`invalid range header: ${range}`);
-    return create200Response();
+    return createResponse(0, 200);
   }
 
   const start = Math.min(startParam, size || Infinity);
@@ -879,9 +919,5 @@ function handleRangeRequest({
     headers['content-length'] = (size - start).toString();
   }
 
-  const stream = rangeFinder.get(start, context);
-  return new Response(toWebStream(stream), {
-    status: 206,
-    headers,
-  });
+  return createResponse(start, 206);
 }

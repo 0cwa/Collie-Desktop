@@ -14,7 +14,7 @@ import { strictAssert } from '../ts/util/assert.std.ts';
 import { drop } from '../ts/util/drop.std.ts';
 import type { LoggerType } from '../ts/types/Logging.std.ts';
 import { createLogger } from '../ts/logging/log.std.ts';
-import { handleAttachmentRequest } from './attachment_channel.main.ts';
+import { getAttachmentReader } from './attachment_channel.main.ts';
 
 const log = createLogger('spell_check');
 
@@ -66,6 +66,7 @@ export const setup = (
   logger: LoggerType
 ): void => {
   const { session } = browserWindow.webContents;
+  const handleAttachmentRequest = getAttachmentReader(session);
 
   session.on('spellcheck-dictionary-download-begin', (_event, lang) => {
     logger.info('spellcheck: dictionary download begin:', lang);
