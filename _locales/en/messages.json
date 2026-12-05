@@ -907,9 +907,6 @@
   "icu:CollieCriteria__SelectValue": {
     "messageformat": "Choose a value"
   },
-  "icu:CollieCriteria__SortAnchor": {
-    "messageformat": "Sort reference point"
-  },
   "icu:SmartChatTabs__Other": {
     "messageformat": "Other"
   },

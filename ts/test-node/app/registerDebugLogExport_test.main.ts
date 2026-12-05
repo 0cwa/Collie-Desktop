@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createSandbox } from 'sinon';
 
-import { registerDebugLogExport } from '../../../app/registerDebugLogExport.main.ts';
+import { registerDebugLogExport } from '../../../app/collie/debugLogExport.main.ts';
 import { getLog } from '../../logging/debuglogs.node.ts';
 import { fetchLogExportData } from '../../logging/main_process_logging.main.ts';
 import { COLLIE_SUPPORT_URL } from '../../types/support.std.ts';

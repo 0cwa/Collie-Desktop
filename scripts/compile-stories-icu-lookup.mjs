@@ -4,6 +4,7 @@
 import { readFile, writeFile, readdir, readlink } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import pMap from 'p-map';
+import { loadEnglishMessages } from './utils/load-english-messages.mjs';
 
 const source = process.argv[2];
 if (!source) {
@@ -15,11 +16,8 @@ const dirEntries = await readdir(join(source, 'components'), {
   recursive: true,
 });
 
-const enMessages = JSON.parse(
-  await readFile(
-    join(import.meta.dirname, '..', '_locales', 'en', 'messages.json'),
-    'utf8'
-  )
+const enMessages = loadEnglishMessages(
+  join(import.meta.dirname, '..', '_locales', 'en')
 );
 
 /** @type {Record<string, Array<[string, string]>>} */

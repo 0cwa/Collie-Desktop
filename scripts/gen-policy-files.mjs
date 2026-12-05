@@ -6,6 +6,7 @@ import path from 'node:path';
 import { glob } from 'tinyglobby';
 import lodash from 'lodash';
 import { assert } from './utils/assert.mjs';
+import { loadEnglishMessages } from './utils/load-english-messages.mjs';
 
 const { escape } = lodash;
 const ROOT_DIR = path.join(import.meta.dirname, '..');
@@ -15,9 +16,7 @@ const dirEntries = await glob('_locales/*', {
   onlyDirectories: true,
 });
 
-const english = JSON.parse(
-  await fs.readFile(path.join(ROOT_DIR, '_locales/en/messages.json'), 'utf8')
-);
+const english = loadEnglishMessages(path.join(ROOT_DIR, '_locales/en'));
 const templateDir = path.join(ROOT_DIR, 'build/policy-templates');
 const templates = [
   {

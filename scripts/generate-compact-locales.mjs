@@ -4,6 +4,7 @@
 import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import pMap from 'p-map';
+import { loadEnglishMessages } from './utils/load-english-messages.mjs';
 
 /**
  * @param {unknown} value
@@ -31,7 +32,10 @@ async function compact({ sourceDir, targetDir, locale, keys }) {
 
   await mkdir(dirname(targetPath), { recursive: true });
 
-  const json = JSON.parse(await readFile(sourcePath, 'utf8'));
+  const json =
+    locale === 'en'
+      ? loadEnglishMessages(join(sourceDir, 'en'))
+      : JSON.parse(await readFile(sourcePath, 'utf8'));
 
   /** @type {Array<string | null>} */
   const result = [];
@@ -68,7 +72,10 @@ const allKeys = await pMap(
   locales,
   async locale => {
     const sourcePath = join(sourceDir, locale.name, 'messages.json');
-    const json = JSON.parse(await readFile(sourcePath, 'utf8'));
+    const json =
+      locale.name === 'en'
+        ? loadEnglishMessages(join(sourceDir, 'en'))
+        : JSON.parse(await readFile(sourcePath, 'utf8'));
     return Object.entries(json)
       .filter(([, value]) => isLocaleMessageType(value))
       .map(([key]) => key);

@@ -3,6 +3,8 @@
 // @ts-check
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { loadEnglishMessages } from './utils/load-english-messages.mjs';
 import pMap from 'p-map';
 import { API_BASE, PROJECT_ID, authenticate } from './utils/smartling.mjs';
 
@@ -77,7 +79,13 @@ await pMap(FILES, async ({ path: filePath, name: fileName }) => {
     `Content-Disposition: form-data; name="file"; filename="${fileName}"`,
     'Content-Type: text/plain',
     '',
-    await readFile(filePath, 'utf8'),
+    filePath === '_locales/en/messages.json'
+      ? JSON.stringify(
+          loadEnglishMessages(path.resolve('_locales/en')),
+          null,
+          2
+        )
+      : await readFile(filePath, 'utf8'),
     `--${boundaryString}--`,
     '',
   ];

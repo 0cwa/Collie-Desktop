@@ -84,7 +84,7 @@
     "dev:styles": "pnpm run '/^dev:styles:(sass|tailwind)$/'",
     "dev:styles:sass": "pnpm run build:styles:sass --watch",
     "dev:styles:tailwind": "pnpm run build:styles:tailwind --watch",
-    "dev:icu-types": "chokidar ./_locales/en/messages.json --initial --command \"pnpm run build:icu-types\"",
+    "dev:icu-types": "chokidar ./_locales/en/messages.json \"./_locales/en/collie/*.json\" --initial --command \"pnpm run build:icu-types\"",
     "dev:protobuf": "chokidar ./protos/**/*.proto --command \"pnpm run build:protobuf\"",
     "build:storybook": "pnpm run build:protobuf && pnpm run build:emoji-data && cross-env SIGNAL_ENV=storybook storybook build",
     "test:storybook:serve": "http-server storybook-static --port 6006 --silent",

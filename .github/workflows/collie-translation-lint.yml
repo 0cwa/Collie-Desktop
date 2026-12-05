@@ -47,6 +47,7 @@ jobs:
             /package.json
             /build/intl-linter/
             /_locales/en/messages.json
+            /_locales/en/collie/
 
       - name: Read translations as data from the selected commit
         if: github.event_name == 'workflow_dispatch'
@@ -63,12 +64,13 @@ jobs:
           for path in build/intl-linter .nvmrc; do
             test "$(git rev-parse --verify "HEAD:$path")" = "$(git rev-parse --verify "${SOURCE_SHA}:$path")"
           done
-          messages=_locales/en/messages.json
-          mode=$(git ls-tree --format='%(objectmode)' "$SOURCE_SHA" -- "$messages")
-          test "$mode" = 100644
-          test -f "$messages" && test ! -L "$messages"
-          git cat-file blob "${SOURCE_SHA}:$messages" > "$messages"
+          bash build/intl-linter/extract-translations.sh "$SOURCE_SHA"
           echo "Checking translation data from $SOURCE_SHA"
+
+      - name: Verify checked-out translation shards
+        if: github.event_name != 'workflow_dispatch'
+        shell: bash
+        run: bash build/intl-linter/verify-shards.sh
 
       - name: Set up Node
         if: inputs.runner != 'local'
@@ -95,3 +97,8 @@ jobs:
       - name: Run translation linter fixtures
         working-directory: build/intl-linter
         run: ./node_modules/.bin/tsx linter.node.ts --test
+
+      - name: Run translation shard fixtures
+        run: |
+          bash build/intl-linter/extract-translations-test.sh
+          bash build/intl-linter/lint-shards-test.sh
