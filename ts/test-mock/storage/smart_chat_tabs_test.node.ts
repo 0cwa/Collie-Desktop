@@ -378,11 +378,41 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await tab('Unread').click();
       await expect(row('Direct message')).toHaveCount(0);
 
-      await tab('Loose ends').click();
+      await tab('Small').click();
+      await row('Book club').click();
+      const header = page.locator('.module-ConversationHeader');
+      await expect(header).toContainText('Book club');
+      const selectedConversation = () =>
+        page.evaluate(() =>
+          (
+            globalThis as unknown as {
+              SignalDebug: {
+                getSelectedConversation():
+                  | {
+                      id: string;
+                      revision?: number;
+                      membersV2?: ReadonlyArray<unknown>;
+                    }
+                  | undefined;
+              };
+            }
+          ).SignalDebug.getSelectedConversation()
+        );
+      const bookConversationId = (await selectedConversation())?.id;
+      strictAssert(bookConversationId != null, 'Expected open Book club');
       const extra = contacts[6];
       strictAssert(extra != null, 'Expected extra full member');
       await addFullMember(bootstrap, book, actor, extra);
+      await expect.poll(selectedConversation).toMatchObject({
+        id: bookConversationId,
+        revision: 1,
+      });
+      expect((await selectedConversation())?.membersV2).toHaveLength(7);
       await expect(row('Book club')).toBeVisible();
+      await expect(header).toContainText('Book club');
+      await tab('Loose ends').click();
+      await expect(row('Book club')).toBeVisible();
+      await expect(header).toContainText('Book club');
       await bootstrap.screenshotWindow(page, this.test?.fullTitle());
 
       await openSettings(page);
@@ -419,6 +449,8 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
         .getByRole('button', { name: 'Archive', exact: true })
         .press('Enter');
       await expect(tab('Loose ends')).toHaveCount(0);
+      await expect(row('Book club')).toHaveCount(0);
+      await tab('Small').click();
       await expect(row('Book club')).toBeVisible();
       await openSettings(page);
       await expect(allRow).toContainText('Hidden (0)');
