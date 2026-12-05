@@ -19,12 +19,14 @@ type Storage = Readonly<{
 
 type StorageWork<Result> = (
   storage: Storage,
-  trackDetachedWork: (work: Promise<void>) => void
+  trackDetachedWork: (work: Promise<void>) => void,
+  mediaLifetime: AbortSignal
 ) => Result;
 
 export class AccountStorage {
   readonly #storage: Storage;
   readonly #pending = new Set<Promise<unknown>>();
+  #mediaLifetime = new AbortController();
   #revoked = false;
   #databaseRemoval: Promise<void> | undefined;
   #databaseRemoved = false;
@@ -57,12 +59,15 @@ export class AccountStorage {
   }
 
   async drainAcceptedWork(): Promise<void> {
+    this.#mediaLifetime.abort();
+    this.#mediaLifetime = new AbortController();
     this.#storage.sql.resumeWriteAccess();
     await this.#drain();
     await Promise.allSettled([this.#databaseRemoval]);
   }
 
   async #removeDatabase(): Promise<void> {
+    this.#mediaLifetime.abort();
     this.#storage.sql.resumeWriteAccess();
     await this.#drain();
     await this.#storage.sql.removeDB();
@@ -91,7 +96,11 @@ export class AccountStorage {
   ): Promise<Awaited<Result>> {
     this.#checkAccess(allowAfterDatabaseRemoval);
     const task = Promise.resolve(
-      work(this.#storage, detached => this.#track(detached))
+      work(
+        this.#storage,
+        detached => this.#track(detached),
+        this.#mediaLifetime.signal
+      )
     );
     this.#track(task);
     try {

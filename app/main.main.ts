@@ -2587,10 +2587,11 @@ app.on('ready', async () => {
       ephemeralConfig.remove();
     },
   });
-  attachmentChannel.initialize({
-    storageIpc: accountStorageIpc,
-    configDir: userDataPath,
-  });
+  attachmentChannel.initialize({ storageIpc: accountStorageIpc });
+  attachmentChannel.bindAttachmentProtocol(
+    session.defaultSession,
+    accountStorage
+  );
   initializeConversationImagePreview(rootDir, () => mainWindow?.webContents);
   sqlChannels.initialize(accountStorageIpc);
   PowerChannel.initialize({
