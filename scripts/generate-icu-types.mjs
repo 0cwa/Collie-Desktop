@@ -7,9 +7,14 @@ import path from 'node:path';
 import ts from 'typescript';
 import prettier from 'prettier';
 import { getICUMessageParams } from './utils/getICUMessageParams.mjs';
-import globalMessages from '../_locales/en/messages.json' with { type: 'json' };
+import { loadEnglishMessages } from './utils/load-english-messages.mjs';
+
 import { unreachable } from './utils/assert.mjs';
 import { DELETED_REGEXP } from './utils/intlMessages.mjs';
+
+const globalMessages = loadEnglishMessages(
+  path.join(import.meta.dirname, '..', '_locales', 'en')
+);
 
 /** @import { ICUMessageParamType } from './utils/getICUMessageParams.mjs' */
 
@@ -47,9 +52,7 @@ function translateParamType(param, stringType, componentType) {
   }
 }
 
-const messageKeys = /** @type {Array<keyof typeof globalMessages>} */ (
-  Object.keys(globalMessages)
-).sort((a, b) => {
+const messageKeys = Object.keys(globalMessages).sort((a, b) => {
   return a.localeCompare(b);
 });
 
