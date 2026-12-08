@@ -20,6 +20,7 @@ import {
   getMessageInTimelineByTimestamp,
 } from '../helpers.node.ts';
 import { strictAssert } from '../../util/assert.std.ts';
+import { SettingsPage } from '../../types/Nav.std.ts';
 import { MINUTE, SECOND } from '../../util/durations/index.std.ts';
 import { sleep } from '../../util/sleep.std.ts';
 
@@ -48,10 +49,17 @@ function getStarredPanel(page: Page) {
 }
 
 async function openGlobalStars(page: Page): Promise<void> {
-  await page.getByTestId('NavTabsItem--Settings').click();
-  await page
-    .getByRole('button', { name: 'Starred messages', exact: true })
-    .click();
+  // Wait for the main UI and Redux store to finish mounting (especially after restart).
+  await page.getByTestId('NavTabsItem--Settings').waitFor();
+  // Starred messages left the Settings list; open its kept route directly
+  // until the chat-list entry point lands.
+  await page.evaluate(settingsPage => {
+    const { SignalCI } = globalThis.window;
+    if (!SignalCI) {
+      throw new Error('Expected the synthetic app to expose SignalCI');
+    }
+    SignalCI.openSettingsLocation({ page: settingsPage });
+  }, SettingsPage.StarredMessages as const);
 }
 
 async function chooseMessageAction(
