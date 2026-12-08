@@ -1,7 +1,8 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useState, type JSX } from 'react';
+import { useId, useState, type JSX } from 'react';
+import { AxoCheckbox } from '../axo/AxoCheckbox.dom.tsx';
 import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
 import type { LocalizerType } from '../types/I18N.std.ts';
@@ -11,7 +12,6 @@ import {
   type DirectoryGroup,
   type DirectorySelection,
 } from '../util/groupHubDirectory.std.ts';
-import { Checkbox } from './Checkbox.dom.tsx';
 
 type Submit = (
   selection: ReadonlyArray<DirectorySelection>,
@@ -39,6 +39,7 @@ type Props = Readonly<{
 export function GroupHubDirectory(props: Props): JSX.Element {
   const { i18n, generalName, groups, submit, onClose } = props;
   const isPublishing = props.mode === 'publish';
+  const rowIdPrefix = useId();
   const [choices, setChoices] = useState<ReadonlyMap<string, boolean>>(
     new Map()
   );
@@ -110,7 +111,7 @@ export function GroupHubDirectory(props: Props): JSX.Element {
         }
       }}
     >
-      <AxoDialog.Content size="sm" escape="cancel-is-noop">
+      <AxoDialog.Content size="md" escape="cancel-is-noop">
         <AxoDialog.Header>
           <AxoDialog.Title>
             {i18n(
@@ -121,64 +122,110 @@ export function GroupHubDirectory(props: Props): JSX.Element {
           </AxoDialog.Title>
           <AxoDialog.Close />
         </AxoDialog.Header>
-        <AxoDialog.Body>
+        <div className={tw('shrink-0 px-4 pb-2')}>
           <AxoDialog.Description>
-            {i18n(
-              isPublishing
-                ? 'icu:PublishedGroupHub__Audience'
-                : 'icu:GroupHubDirectory__Audience',
-              {
-                groupName: generalName,
-              }
-            )}
+            <p className={tw('type-body-small text-secondary')}>
+              {i18n(
+                isPublishing
+                  ? 'icu:PublishedGroupHub__Audience'
+                  : 'icu:GroupHubDirectory__Audience',
+                {
+                  groupName: generalName,
+                }
+              )}
+            </p>
           </AxoDialog.Description>
+        </div>
+        <AxoDialog.Body padding="sm" scrollbarWidth="thin" maxHeight={400}>
           {preview === undefined ? (
-            <div className={tw('max-h-60 overflow-y-auto')}>
-              {Array.from(groups, ([id, group]) => (
-                <div key={id}>
-                  <Checkbox
-                    name={`group-name-${id}`}
-                    label={group.name}
-                    checked={choices.has(id)}
-                    onChange={checked =>
-                      updateChoice(id, checked ? false : undefined)
-                    }
-                  />
-                  {choices.has(id) && group.enabledInviteLink && (
-                    <div className={tw('ps-6')}>
-                      <Checkbox
-                        name={`invite-link-${id}`}
-                        label={i18n(
-                          'icu:GroupHubDirectory__IncludeInviteLink',
-                          {
-                            groupName: group.name,
-                          }
-                        )}
-                        checked={choices.get(id) === true}
-                        onChange={checked => updateChoice(id, checked)}
+            <div className={tw('flex flex-col gap-0.5')}>
+              {Array.from(groups, ([id, group]) => {
+                const isSelected = choices.has(id);
+                const groupCheckboxId = `${rowIdPrefix}-group-${id}`;
+                const groupLabelId = `${groupCheckboxId}-label`;
+                const linkCheckboxId = `${rowIdPrefix}-link-${id}`;
+                const linkLabelId = `${linkCheckboxId}-label`;
+                return (
+                  <div key={id} className={tw('flex flex-col')}>
+                    <label
+                      htmlFor={groupCheckboxId}
+                      className={tw(
+                        'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors',
+                        'hover:bg-primary',
+                        isSelected && 'bg-primary'
+                      )}
+                    >
+                      <AxoCheckbox.Root
+                        id={groupCheckboxId}
+                        labelledby={groupLabelId}
+                        variant="round"
+                        checked={isSelected}
+                        onCheckedChange={checked =>
+                          updateChoice(id, checked ? false : undefined)
+                        }
                       />
-                    </div>
-                  )}
-                </div>
-              ))}
+                      <span
+                        id={groupLabelId}
+                        className={tw(
+                          'min-w-0 flex-1 type-body-medium font-medium wrap-anywhere text-primary'
+                        )}
+                      >
+                        {group.name}
+                      </span>
+                    </label>
+                    {isSelected && group.enabledInviteLink && (
+                      <label
+                        htmlFor={linkCheckboxId}
+                        className={tw(
+                          'ms-8 flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-primary'
+                        )}
+                      >
+                        <AxoCheckbox.Root
+                          id={linkCheckboxId}
+                          labelledby={linkLabelId}
+                          variant="square"
+                          checked={choices.get(id) === true}
+                          onCheckedChange={checked => updateChoice(id, checked)}
+                        />
+                        <span
+                          id={linkLabelId}
+                          className={tw(
+                            'min-w-0 flex-1 type-body-small wrap-anywhere text-secondary'
+                          )}
+                        >
+                          {i18n('icu:GroupHubDirectory__IncludeInviteLink', {
+                            groupName: group.name,
+                          })}
+                        </span>
+                      </label>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <p
               data-testid="GroupHubDirectory__Preview"
               className={tw(
-                'max-h-60 overflow-y-auto rounded-lg border border-secondary bg-control p-3 break-all whitespace-pre-wrap'
+                'rounded-xl border border-secondary bg-control p-3 type-body-small break-all whitespace-pre-wrap text-primary'
               )}
             >
               {preview}
             </p>
           )}
           {(isStale || stageFailed) && (
-            <p role="status">
+            <p
+              role="alert"
+              className={tw('mt-3 px-2 type-body-small text-destructive')}
+            >
               {i18n(isStale ? 'icu:GroupHubDirectory__Stale' : submitFailure)}
             </p>
           )}
           {isPublishing && !preview && selection.length > 0 && !currentText && (
-            <p role="status">
+            <p
+              role="status"
+              className={tw('mt-3 px-2 type-body-small text-secondary')}
+            >
               {i18n('icu:PublishedGroupHub__PreviewUnavailable')}
             </p>
           )}
@@ -218,6 +265,7 @@ export function GroupHubDirectory(props: Props): JSX.Element {
             ) : (
               <AxoDialog.Action
                 variant="strong-primary"
+                pending={isStaging}
                 disabled={isStaging || isStale}
                 onClick={() => drop(stage())}
               >
