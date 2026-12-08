@@ -4,9 +4,10 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
 <!doctype html>
-<html>
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline';"
@@ -14,84 +15,597 @@
     <style>
       :root {
         color-scheme: light;
-        font-family: system-ui, sans-serif;
-        color: #242424;
-        background: #fafafa;
+        font-family:
+          'Inter',
+          system-ui,
+          -apple-system,
+          sans-serif;
+        --bg: #fff8f0;
+        --card-bg: #fffbf7;
+        --card-border: #d9c5b2;
+        --text: #24130d;
+        --text-muted: #5a4033;
+        --accent: #96390c;
+        --accent-hover: #7c2e09;
+        --accent-fg: #ffffff;
+        --emblem-bg: #f2982b;
+        --emblem-fg: #24130d;
+        --input-bg: #fff4e5;
+        --input-border: #b49d89;
+        --secondary-bg: #f3e4d3;
+        --secondary-hover: #e9d5bf;
+        --secondary-fg: #24130d;
+        --error-text: #b3261e;
+        --error-bg: rgba(179, 38, 30, 0.09);
+        --error-border: rgba(179, 38, 30, 0.32);
+        --focus-ring: var(--accent);
+        color: var(--text);
+        background: var(--bg);
       }
+
       :root[data-theme='dark'] {
         color-scheme: dark;
-        color: #f0f0f0;
-        background: #191919;
+        --bg: #24130d;
+        --card-bg: #2c1911;
+        --card-border: #705849;
+        --text: #fff3df;
+        --text-muted: #d8c3b2;
+        --accent: #f2982b;
+        --accent-hover: #f7aa4a;
+        --accent-fg: #24130d;
+        --emblem-bg: #6f270f;
+        --emblem-fg: #fff3df;
+        --input-bg: #342017;
+        --input-border: #8a6f5e;
+        --secondary-bg: #3d241a;
+        --secondary-hover: #48291c;
+        --secondary-fg: #fff3df;
+        --error-text: #ff8a80;
+        --error-bg: rgba(255, 138, 128, 0.14);
+        --error-border: rgba(255, 138, 128, 0.42);
       }
+
+      :root[data-palette='blue'] {
+        --bg: #f6f8ff;
+        --card-bg: #ffffff;
+        --card-border: #c9d5ee;
+        --text: #151b28;
+        --text-muted: #4b5568;
+        --accent: #3d6fd8;
+        --accent-hover: #2f5cc0;
+        --accent-fg: #ffffff;
+        --emblem-bg: #d9e5ff;
+        --emblem-fg: #1d3f8f;
+        --input-bg: #f0f4fc;
+        --input-border: #b6c4e2;
+        --secondary-bg: #e7eefb;
+        --secondary-hover: #dae4f7;
+        --secondary-fg: #151b28;
+      }
+
+      :root[data-theme='dark'][data-palette='blue'] {
+        --bg: #141923;
+        --card-bg: #1c2230;
+        --card-border: #3a465f;
+        --text: #eef2fc;
+        --text-muted: #b7c2d9;
+        --accent: #7da6ff;
+        --accent-hover: #9abaff;
+        --accent-fg: #0e182d;
+        --emblem-bg: #263a66;
+        --emblem-fg: #eef2fc;
+        --input-bg: #232b3b;
+        --input-border: #4a5875;
+        --secondary-bg: #283245;
+        --secondary-hover: #323f56;
+        --secondary-fg: #eef2fc;
+      }
+
+      :root[data-palette='teal'] {
+        --bg: #f3fbfa;
+        --card-bg: #ffffff;
+        --card-border: #b9ddd8;
+        --text: #112220;
+        --text-muted: #3f5c58;
+        --accent: #00897b;
+        --accent-hover: #007065;
+        --accent-fg: #ffffff;
+        --emblem-bg: #cdeee9;
+        --emblem-fg: #00544b;
+        --input-bg: #eaf6f4;
+        --input-border: #9bcac3;
+        --secondary-bg: #dff2ef;
+        --secondary-hover: #cfeae6;
+        --secondary-fg: #112220;
+      }
+
+      :root[data-theme='dark'][data-palette='teal'] {
+        --bg: #101e1d;
+        --card-bg: #172927;
+        --card-border: #335551;
+        --text: #e6f5f3;
+        --text-muted: #aecac6;
+        --accent: #4dd0c1;
+        --accent-hover: #6ee0d3;
+        --accent-fg: #07201d;
+        --emblem-bg: #1a4742;
+        --emblem-fg: #e6f5f3;
+        --input-bg: #1d3330;
+        --input-border: #446d68;
+        --secondary-bg: #223b38;
+        --secondary-hover: #2c4a46;
+        --secondary-fg: #e6f5f3;
+      }
+
+      :root[data-palette='plum'] {
+        --bg: #fcf9f2;
+        --card-bg: #ffffff;
+        --card-border: #e1d3b5;
+        --text: #221c10;
+        --text-muted: #5d513b;
+        --accent: #9a6e04;
+        --accent-hover: #7f5a03;
+        --accent-fg: #ffffff;
+        --emblem-bg: #f6e3b4;
+        --emblem-fg: #4a3500;
+        --input-bg: #f7f1e3;
+        --input-border: #cbb992;
+        --secondary-bg: #f0e7d1;
+        --secondary-hover: #e5d8b8;
+        --secondary-fg: #221c10;
+      }
+
+      :root[data-theme='dark'][data-palette='plum'] {
+        --bg: #1f1b12;
+        --card-bg: #282317;
+        --card-border: #5a4e35;
+        --text: #f7f0df;
+        --text-muted: #cfc2a6;
+        --accent: #e5b74a;
+        --accent-hover: #efc86a;
+        --accent-fg: #221a06;
+        --emblem-bg: #4d3e18;
+        --emblem-fg: #f7f0df;
+        --input-bg: #322b1c;
+        --input-border: #6f6041;
+        --secondary-bg: #393120;
+        --secondary-hover: #463c27;
+        --secondary-fg: #f7f0df;
+      }
+
+      :root[data-palette='slate'] {
+        --bg: #f6f8fa;
+        --card-bg: #ffffff;
+        --card-border: #cbd4dd;
+        --text: #161d24;
+        --text-muted: #4c5966;
+        --accent: #4c5d6d;
+        --accent-hover: #3d4c59;
+        --accent-fg: #ffffff;
+        --emblem-bg: #dce4ec;
+        --emblem-fg: #24303b;
+        --input-bg: #eef2f5;
+        --input-border: #b4c0cc;
+        --secondary-bg: #e4eaf0;
+        --secondary-hover: #d7dfe8;
+        --secondary-fg: #161d24;
+      }
+
+      :root[data-theme='dark'][data-palette='slate'] {
+        --bg: #161b20;
+        --card-bg: #1e242b;
+        --card-border: #3d4854;
+        --text: #ecf1f6;
+        --text-muted: #b6c2ce;
+        --accent: #9bb0c4;
+        --accent-hover: #b2c5d6;
+        --accent-fg: #12181e;
+        --emblem-bg: #2d3843;
+        --emblem-fg: #ecf1f6;
+        --input-bg: #252d36;
+        --input-border: #4e5c6b;
+        --secondary-bg: #2a333d;
+        --secondary-hover: #35404d;
+        --secondary-fg: #ecf1f6;
+      }
+
+      :root[data-palette='custom'] {
+        --bg: color-mix(in srgb, var(--appearance-seed, #96390c) 6%, #ffffff);
+        --card-bg: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 3%,
+          #ffffff
+        );
+        --card-border: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 26%,
+          #d4d4d4
+        );
+        --accent: var(--appearance-seed, #96390c);
+        --accent-hover: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 85%,
+          #000000
+        );
+        --emblem-bg: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 20%,
+          #ffffff
+        );
+        --emblem-fg: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 85%,
+          #000000
+        );
+        --input-bg: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 8%,
+          #ffffff
+        );
+        --input-border: color-mix(
+          in srgb,
+          var(--appearance-seed, #96390c) 35%,
+          #a3a3a3
+        );
+      }
+
+      :root[data-theme='dark'][data-palette='custom'] {
+        --bg: color-mix(in srgb, var(--appearance-seed, #f2982b) 12%, #141414);
+        --card-bg: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 16%,
+          #1c1c1c
+        );
+        --card-border: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 35%,
+          #444444
+        );
+        --accent: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 75%,
+          #ffffff
+        );
+        --accent-hover: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 62%,
+          #ffffff
+        );
+        --accent-fg: #141414;
+        --emblem-bg: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 36%,
+          #181818
+        );
+        --emblem-fg: #ffffff;
+        --input-bg: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 14%,
+          #222222
+        );
+        --input-border: color-mix(
+          in srgb,
+          var(--appearance-seed, #f2982b) 42%,
+          #555555
+        );
+      }
+
+      :root[data-theme='dark'][data-pure-black='true'] {
+        --bg: #000000;
+        --card-bg: #121212;
+        --card-border: rgba(255, 255, 255, 0.2);
+        --input-bg: #0a0a0a;
+        --input-border: rgba(255, 255, 255, 0.26);
+        --secondary-bg: #1f1f1f;
+        --secondary-hover: #2c2c2c;
+        --secondary-fg: #f5f5f5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none;
+      }
+
       body {
         margin: 0;
         min-height: 100vh;
         display: grid;
         place-items: center;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--text);
       }
+
       main {
-        width: min(320px, calc(100vw - 48px));
+        width: min(380px, 100%);
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
       }
+
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .emblem {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: var(--emblem-bg);
+        color: var(--emblem-fg);
+      }
+
       h1 {
-        font-size: 1.35rem;
-        margin: 0 0 12px;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        color: var(--text);
       }
-      p {
+
+      #prompt {
+        font-size: 0.9rem;
         line-height: 1.45;
         margin: 0 0 18px;
+        color: var(--text-muted);
       }
-      input,
-      button {
-        box-sizing: border-box;
-        width: 100%;
-        min-height: 42px;
-        border-radius: 8px;
-        font: inherit;
+
+      .field-label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0 0 6px;
+        color: var(--text);
       }
-      input {
-        padding: 8px 11px;
-        color: inherit;
-        background: transparent;
-        border: 1px solid #888;
+
+      .field-shell {
+        display: flex;
+        align-items: stretch;
+        border-radius: 10px;
+        border: 1px solid var(--input-border);
+        background: var(--input-bg);
+        overflow: hidden;
       }
-      button {
-        margin-top: 12px;
+
+      .field-shell:focus-within {
+        border-color: var(--focus-ring);
+        box-shadow: 0 0 0 2px
+          color-mix(in srgb, var(--focus-ring) 30%, transparent);
+      }
+
+      #passphrase {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 12px;
         border: 0;
-        color: white;
-        background: #3b45fd;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        outline: none;
+      }
+
+      #passphrase::placeholder {
+        color: var(--text-muted);
+        opacity: 0.8;
+      }
+
+      #toggle-visibility {
+        flex-shrink: 0;
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-inline-start: 1px solid var(--card-border);
+        background: transparent;
+        color: var(--text-muted);
+        display: grid;
+        place-items: center;
         cursor: pointer;
       }
+
+      #toggle-visibility:hover:not(:disabled) {
+        color: var(--text);
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+      }
+
+      .btn {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 0;
+        padding: 10px 16px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 120ms ease;
+      }
+
+      .btn-primary {
+        margin-top: 14px;
+        color: var(--accent-fg);
+        background: var(--accent);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        color: var(--secondary-fg);
+        background: var(--secondary-bg);
+        border: 1px solid var(--card-border);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--secondary-hover);
+      }
+
       button:disabled {
-        opacity: 0.65;
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #submit[data-busy='true'] {
         cursor: wait;
       }
+
       #status {
-        min-height: 1.4em;
-        margin-top: 12px;
-        color: #c33;
+        margin: 14px 0 0;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: var(--error-text);
       }
+
+      #status:empty {
+        display: none;
+      }
+
+      #status:not(:empty) {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--error-bg);
+        border: 1px solid var(--error-border);
+      }
+
+      #recovery-actions {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      #recovery-actions[hidden] {
+        display: none;
+      }
+
+      #recovery-actions .btn {
+        flex: 1 1 120px;
+        margin-top: 0;
+      }
+
       :focus-visible {
-        outline: 2px solid #3b45fd;
+        outline: 2px solid var(--focus-ring);
         outline-offset: 2px;
+      }
+
+      #passphrase:focus-visible {
+        outline: none;
+      }
+
+      @media (max-width: 380px) {
+        body {
+          padding: 12px;
+        }
+
+        main {
+          padding: 18px;
+        }
       }
     </style>
   </head>
   <body>
     <main id="root" hidden>
-      <h1 id="title"></h1>
+      <div class="brand-header">
+        <div class="emblem" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="11" width="16" height="10" rx="2.5" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            <circle
+              cx="12"
+              cy="16"
+              r="1.25"
+              fill="currentColor"
+              stroke="none"
+            />
+          </svg>
+        </div>
+        <h1 id="title"></h1>
+      </div>
       <p id="prompt"></p>
       <form id="form" autocomplete="off">
-        <input
-          id="passphrase"
-          type="password"
-          autocomplete="current-password"
-          required
-        />
-        <button id="submit" type="submit">
+        <label
+          id="passphrase-label"
+          class="field-label"
+          for="passphrase"
+        ></label>
+        <div class="field-shell">
+          <input
+            id="passphrase"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <button id="toggle-visibility" type="button" aria-pressed="false">
+            <svg
+              id="icon-show"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg
+              id="icon-hide"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              hidden
+            >
+              <path d="M10.58 10.58a2 2 0 1 0 2.83 2.83" />
+              <path
+                d="M9.88 5.09A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"
+              />
+              <path
+                d="M6.61 6.61A18.5 18.5 0 0 0 2 12s3.5 7 10 7a10.74 10.74 0 0 0 5.39-1.61"
+              />
+              <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+          </button>
+        </div>
+        <button id="submit" class="btn btn-primary" type="submit">
           <span id="submit-label"></span>
         </button>
       </form>
       <p id="status" role="status" aria-live="polite"></p>
+      <div id="recovery-actions" hidden>
+        <button id="retry" class="btn btn-secondary" type="button"></button>
+        <button id="quit" class="btn btn-secondary" type="button"></button>
+      </div>
     </main>
     <script type="module" src="bundles/dom/passphraseLock.js"></script>
   </body>

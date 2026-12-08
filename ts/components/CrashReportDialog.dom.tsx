@@ -34,7 +34,7 @@ export function CrashReportDialog(props: Readonly<PropsType>): JSX.Element {
           </AxoAlertDialog.Action>
           <AxoAlertDialog.Action
             autoFocus
-            disabled={props.isPending}
+            pending={props.isPending}
             variant="strong-primary"
             onClick={props.onSend}
           >

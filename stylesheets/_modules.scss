@@ -1812,28 +1812,24 @@ $timer-icons:
 // Module: Error Boundary
 
 .module-error-boundary-notification {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  cursor: pointer;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--axo-color-border-secondary);
+  background-color: var(--axo-color-surface-card);
+  color: var(--axo-color-label-primary);
 
   &:focus-visible {
-    outline: none;
-  }
-
-  &:focus-visible &__message {
-    opacity: 1;
+    @include mixins.axo-focus-ring;
   }
 
   &__message {
-    opacity: 0.8;
-  }
-
-  & {
-    @include mixins.light-theme {
-      color: variables.$color-gray-60;
-    }
-    @include mixins.dark-theme {
-      color: variables.$color-gray-05;
-    }
+    @include mixins.font-body-2;
+    color: var(--axo-color-label-secondary);
+    max-width: 320px;
   }
 
   &__icon-container {
@@ -1842,26 +1838,6 @@ $timer-icons:
     flex-direction: row;
     align-items: center;
     margin-bottom: 8px;
-  }
-
-  &__icon {
-    height: 20px;
-    width: 20px;
-    display: inline-block;
-    opacity: 0.6;
-
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v2/error-solid-24.svg',
-        variables.$color-gray-60
-      );
-    }
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v2/error-solid-24.svg',
-        variables.$color-gray-05
-      );
-    }
   }
 }
 
@@ -3148,6 +3124,11 @@ button.module-image__border-overlay:focus-visible {
     position: absolute;
     inset-inline-end: 16px;
     bottom: 112px;
+
+    @media (max-width: 600px) {
+      bottom: 232px;
+    }
+
     transition: bottom 0.3s variables.$ease-out-local-preview;
   }
   &__direct-call-speaking-indicator--self-view-expanded {
@@ -3622,6 +3603,10 @@ button.module-image__border-overlay:focus-visible {
 
     inset-inline-end: 16px;
     bottom: 16px;
+
+    @media (max-width: 600px) {
+      bottom: 140px;
+    }
 
     transition: all 0.3s variables.$ease-out-local-preview;
 

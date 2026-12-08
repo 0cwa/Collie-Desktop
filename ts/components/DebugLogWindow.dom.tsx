@@ -4,7 +4,9 @@
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import type { LocalizerType } from '../types/Util.std.ts';
-import { Button, ButtonVariant } from './Button.dom.tsx';
+import { AxoButton } from '../axo/AxoButton.dom.tsx';
+import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
+import { tw } from '../axo/tw.dom.tsx';
 import { Spinner } from './Spinner.dom.tsx';
 import { useEscapeHandling } from '../hooks/useEscapeHandling.dom.ts';
 
@@ -18,6 +20,7 @@ export type PropsType = {
   i18n: LocalizerType;
   fetchLogs: () => Promise<string>;
   saveLog: () => Promise<boolean>;
+  getSavedPath?: () => Promise<string | undefined>;
   revealSavedFile: () => Promise<void>;
   openSupport: () => Promise<void>;
 };
@@ -27,6 +30,7 @@ export function DebugLogWindow({
   i18n,
   fetchLogs,
   saveLog,
+  getSavedPath,
   revealSavedFile,
   openSupport,
 }: PropsType): JSX.Element {
@@ -34,6 +38,8 @@ export function DebugLogWindow({
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [savedPath, setSavedPath] = useState<string>();
+  const [copiedPath, setCopiedPath] = useState(false);
   const [actionError, setActionError] = useState<ActionError>();
 
   useEscapeHandling(closeWindow);
@@ -66,12 +72,23 @@ export function DebugLogWindow({
     };
   }, [fetchLogs, i18n]);
 
+  useEffect(() => {
+    if (!copiedPath) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setCopiedPath(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copiedPath]);
+
   async function handleSave(): Promise<void> {
     setSaving(true);
     setActionError(undefined);
+    setCopiedPath(false);
     try {
       if (await saveLog()) {
         setSaved(true);
+        const path = await getSavedPath?.().catch(() => undefined);
+        setSavedPath(path);
       }
     } catch {
       setActionError('icu:debugLogSaveFailed');
@@ -79,15 +96,31 @@ export function DebugLogWindow({
     setSaving(false);
   }
 
+  async function handleCopyPath(): Promise<void> {
+    if (!savedPath) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(savedPath);
+      setCopiedPath(true);
+    } catch {
+      setCopiedPath(false);
+    }
+  }
+
   return (
     <div className="DebugLogWindow">
-      <div>
+      <div className="DebugLogWindow__header">
         <h1 className="DebugLogWindow__title">{i18n('icu:debugLog')}</h1>
         <p className="DebugLogWindow__subtitle">
           {i18n('icu:debugLogLocalExplanation')}
         </p>
       </div>
-      {loadFailed && <p role="alert">{i18n('icu:debugLogLoadFailed')}</p>}
+      {loadFailed && (
+        <p className="DebugLogWindow__error" role="alert">
+          {i18n('icu:debugLogLoadFailed')}
+        </p>
+      )}
       {preview === undefined && !loadFailed && (
         <div className="DebugLogWindow__container" role="status">
           <Spinner svgSize="normal" ariaLabel={i18n('icu:loading')} />
@@ -98,43 +131,99 @@ export function DebugLogWindow({
           <pre className="DebugLogWindow__scroll_area__text">{preview}</pre>
         </div>
       )}
-      {actionError && <p role="alert">{i18n(actionError)}</p>}
+      {saved && (
+        <div className="DebugLogWindow__saved_banner" role="status">
+          <div className={tw('flex min-w-0 flex-1 items-start gap-2')}>
+            <span
+              aria-hidden
+              className={tw('mt-0.5 shrink-0 text-affirmative')}
+            >
+              <AxoSymbol.Icon symbol="check" size={16} label={null} />
+            </span>
+            <span
+              className={tw(
+                'min-w-0 flex-1 type-body-small break-all text-primary'
+              )}
+            >
+              {savedPath
+                ? i18n('icu:debugLogSavedBanner', { path: savedPath })
+                : i18n('icu:debugLogRevealSavedFile')}
+            </span>
+          </div>
+          <div className={tw('flex shrink-0 flex-wrap items-center gap-2')}>
+            {savedPath && (
+              <AxoButton.Root
+                variant="subtle-secondary"
+                size="sm"
+                symbol={copiedPath ? 'check' : 'copy'}
+                disabled={saving}
+                onClick={handleCopyPath}
+              >
+                {copiedPath
+                  ? i18n('icu:debugLogPathCopied')
+                  : i18n('icu:debugLogCopyPath')}
+              </AxoButton.Root>
+            )}
+            <AxoButton.Root
+              variant="subtle-secondary"
+              size="sm"
+              symbol="folder"
+              disabled={saving}
+              onClick={async () => {
+                setActionError(undefined);
+                try {
+                  await revealSavedFile();
+                } catch {
+                  setActionError('icu:debugLogRevealFailed');
+                }
+              }}
+            >
+              {i18n('icu:debugLogRevealSavedFile')}
+            </AxoButton.Root>
+          </div>
+        </div>
+      )}
+      {actionError && (
+        <p className="DebugLogWindow__error" role="alert">
+          {i18n(actionError)}
+        </p>
+      )}
       <div className="DebugLogWindow__footer">
-        <Button onClick={closeWindow} variant={ButtonVariant.Secondary}>
-          {i18n('icu:close')}
-        </Button>
-        <Button
-          onClick={async () => {
-            setActionError(undefined);
-            try {
-              await openSupport();
-            } catch {
-              setActionError('icu:debugLogSupportFailed');
-            }
-          }}
-          variant={ButtonVariant.Secondary}
-        >
-          {i18n('icu:debugLogCollieSupport')}
-        </Button>
-        {saved && (
-          <Button
-            disabled={saving}
+        <div className="DebugLogWindow__footer__external">
+          <AxoButton.Root
+            variant="implied-secondary"
+            size="md"
+            arrow="external-link"
             onClick={async () => {
               setActionError(undefined);
               try {
-                await revealSavedFile();
+                await openSupport();
               } catch {
-                setActionError('icu:debugLogRevealFailed');
+                setActionError('icu:debugLogSupportFailed');
               }
             }}
-            variant={ButtonVariant.Secondary}
           >
-            {i18n('icu:debugLogRevealSavedFile')}
-          </Button>
-        )}
-        <Button disabled={preview === undefined || saving} onClick={handleSave}>
-          {i18n('icu:debugLogSaveLocal')}
-        </Button>
+            {i18n('icu:debugLogCollieSupport')}
+          </AxoButton.Root>
+        </div>
+        <div className="DebugLogWindow__footer__actions">
+          <AxoButton.Root
+            variant="subtle-secondary"
+            size="md"
+            onClick={closeWindow}
+          >
+            {i18n('icu:close')}
+          </AxoButton.Root>
+          <AxoButton.Root
+            variant="strong-primary"
+            size="md"
+            disabled={preview === undefined}
+            pending={saving}
+            onClick={handleSave}
+          >
+            {i18n('icu:debugLogSaveLocal')}
+          </AxoButton.Root>
+        </div>
       </div>
     </div>
   );

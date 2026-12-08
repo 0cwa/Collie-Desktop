@@ -49,8 +49,8 @@
   width: 100%;
   align-items: center;
 
-  // Roughly size of composer + a bit of padding
-  bottom: 40px;
+  // Clear the composer row cleanly on narrow screens
+  bottom: 64px;
 }
 
 .ToastManager--full-screen-call {

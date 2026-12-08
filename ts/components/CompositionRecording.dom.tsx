@@ -1,6 +1,7 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState, type JSX } from 'react';
+import classNames from 'classnames';
 import { useEscapeHandling } from '../hooks/useEscapeHandling.dom.ts';
 import type {
   HideToastAction,
@@ -12,6 +13,7 @@ import type { LocalizerType } from '../types/Util.std.ts';
 import type { AnyToast } from '../types/Toast.std.ts';
 import { ToastType } from '../types/Toast.std.ts';
 import { DurationInSeconds, SECOND } from '../util/durations/index.std.ts';
+import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
 import { durationToPlaybackText } from '../util/durationToPlaybackText.std.ts';
 import { RecordingComposer } from './RecordingComposer.dom.tsx';
@@ -132,16 +134,51 @@ export function CompositionRecording({
       onResume={onResume}
       isPaused={isPaused}
     >
-      <div className="CompositionRecording__microphone" />
-      <div className="CompositionRecording__timer">
+      <span className={tw('sr-only')} role="status" aria-live="polite">
+        {isPaused
+          ? i18n('icu:RecordingComposer__paused')
+          : i18n('icu:RecordingComposer__recording')}
+      </span>
+      {isPaused ? (
+        <span
+          aria-hidden
+          className={tw(
+            'flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary'
+          )}
+        >
+          <AxoSymbol.Icon symbol="pause" size={12} label={null} />
+        </span>
+      ) : (
+        <div aria-hidden className="CompositionRecording__microphone" />
+      )}
+      <div
+        className={classNames(
+          'CompositionRecording__timer',
+          tw(
+            'shrink-0 font-medium tabular-nums',
+            isPaused ? 'text-secondary' : 'text-primary'
+          )
+        )}
+      >
         {durationToPlaybackText(duration)}
       </div>
+      {isPaused && (
+        <span
+          aria-hidden
+          className={tw(
+            'hidden shrink-0 rounded-full bg-secondary px-2 py-0.5 type-caption font-medium text-secondary sm:inline-flex'
+          )}
+        >
+          {i18n('icu:RecordingComposer__paused')}
+        </span>
+      )}
       <div
         className={tw(
-          'shrink-0 grow overflow-hidden',
+          'min-w-0 shrink grow overflow-hidden',
           'flex flex-row-reverse items-center gap-0.5',
           'bg-surface-message-incoming',
-          'h-full basis-0 rounded-sm'
+          'h-full basis-0 rounded-sm',
+          isPaused ? 'opacity-60' : null
         )}
       >
         {peaks.toReversed().map(({ value, index }) => {

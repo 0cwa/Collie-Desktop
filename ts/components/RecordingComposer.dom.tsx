@@ -3,7 +3,8 @@
 
 import type { ReactNode, JSX } from 'react';
 import type { LocalizerType } from '../types/I18N.std.ts';
-import { AxoButton } from '../axo/AxoButton.dom.tsx';
+import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
+import { tw } from '../axo/tw.dom.tsx';
 
 type Props = {
   i18n: LocalizerType;
@@ -26,24 +27,47 @@ export function RecordingComposer({
 }: Props): JSX.Element {
   return (
     <div className="RecordingComposer">
+      <div
+        className={tw(
+          'flex shrink-0 items-center [&_button]:min-h-10 [&_button]:min-w-10 [&_button]:justify-center'
+        )}
+      >
+        <AxoIconButton.Root
+          variant="subtle-destructive"
+          size="lg"
+          symbol="trash"
+          label={i18n('icu:RecordingComposer__discard')}
+          onClick={onCancel}
+        />
+      </div>
       <div className="RecordingComposer__content">{children}</div>
-      <AxoButton.Root variant="implied-secondary" size="md" onClick={onCancel}>
-        {i18n('icu:RecordingComposer__cancel')}
-      </AxoButton.Root>
-      {onPause && onResume && (
-        <AxoButton.Root
-          variant="implied-secondary"
-          size="md"
-          onClick={isPaused ? onResume : onPause}
-        >
-          {isPaused
-            ? i18n('icu:RecordingComposer__resume')
-            : i18n('icu:RecordingComposer__pause')}
-        </AxoButton.Root>
-      )}
-      <AxoButton.Root variant="strong-primary" size="md" onClick={onSend}>
-        {i18n('icu:RecordingComposer__send')}
-      </AxoButton.Root>
+      <div
+        className={tw(
+          'flex shrink-0 items-center gap-2 [&_button]:min-h-10 [&_button]:min-w-10 [&_button]:justify-center'
+        )}
+      >
+        {onPause && onResume && (
+          <AxoIconButton.Root
+            variant={isPaused ? 'subtle-primary' : 'subtle-secondary'}
+            size="lg"
+            symbol={isPaused ? 'mic' : 'pause'}
+            label={
+              isPaused
+                ? i18n('icu:RecordingComposer__resumeLabel')
+                : i18n('icu:RecordingComposer__pauseLabel')
+            }
+            pressed={Boolean(isPaused)}
+            onClick={isPaused ? onResume : onPause}
+          />
+        )}
+        <AxoIconButton.Root
+          variant="strong-primary"
+          size="lg"
+          symbol="send-fill"
+          label={i18n('icu:RecordingComposer__sendLabel')}
+          onClick={onSend}
+        />
+      </div>
     </div>
   );
 }

@@ -18,9 +18,10 @@
     width: 20px;
     @include mixins.color-svg(
       '../images/icons/v3/mic/mic-fill.svg',
-      variables.$color-accent-red
+      var(--axo-color-label-destructive)
     );
-    & {
+
+    @media (prefers-reduced-motion: no-preference) {
       animation: pulse 2s infinite;
     }
   }
@@ -28,5 +29,6 @@
   &__timer {
     min-width: 40px;
     text-align: end;
+    font-variant-numeric: tabular-nums;
   }
 }

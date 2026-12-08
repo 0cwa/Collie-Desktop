@@ -207,6 +207,7 @@ type AboutWindowPropsType = {
 type DebugLogWindowPropsType = {
   fetchLogs: () => Promise<string>;
   saveLog: () => Promise<boolean>;
+  getSavedPath?: () => Promise<string | undefined>;
   revealSavedFile: () => Promise<void>;
   openSupport: () => Promise<void>;
 };

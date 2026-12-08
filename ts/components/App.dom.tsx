@@ -112,11 +112,11 @@ export function App({
 
   return (
     <div className="App">
-      {contents}
       <div
         className="App__background-call"
         id={CALLING_BACKGROUND_BAR_OUTLET_ID}
       />
+      {contents}
       {renderGlobalModalContainer()}
       {renderCallManager()}
       {renderLightbox()}

@@ -927,7 +927,7 @@ export const CompositionArea = memo(function CompositionArea({
     recordingState === RecordingState.Recording ||
     recordingState === RecordingState.Paused;
   const actionSlotClassName = tw(
-    'flex size-8 shrink-0 items-center justify-center'
+    'flex min-h-9 min-w-9 shrink-0 items-center justify-center sm:min-h-8 sm:min-w-8'
   );
 
   const composerAddMenuButton =
@@ -975,20 +975,24 @@ export const CompositionArea = memo(function CompositionArea({
       </div>
     );
 
+  const compactSendButtonFragment = !draftEditMessage ? (
+    <div className="CompositionArea__button-cell">
+      <div className={actionSlotClassName}>
+        <AxoIconButton.Root
+          symbol="send-fill"
+          variant="strong-primary"
+          size="md"
+          label={i18n('icu:sendMessageToContact')}
+          onClick={handleForceSend}
+        />
+      </div>
+    </div>
+  ) : null;
+
   const sendButtonFragment = !draftEditMessage ? (
     <>
       <div className="CompositionArea__placeholder" />
-      <div className="CompositionArea__button-cell">
-        <div className={actionSlotClassName}>
-          <AxoIconButton.Root
-            symbol="send-fill"
-            variant="strong-primary"
-            size="md"
-            label={i18n('icu:sendMessageToContact')}
-            onClick={handleForceSend}
-          />
-        </div>
-      </div>
+      {compactSendButtonFragment}
     </>
   ) : null;
 
@@ -1474,6 +1478,7 @@ export const CompositionArea = memo(function CompositionArea({
             {!dirty ? micButtonFragment : null}
             {editMessageFragment}
             {composerAddMenuButton}
+            {dirty ? compactSendButtonFragment : null}
           </>
         )}
       </div>

@@ -330,6 +330,27 @@ export function UsernameEditor({
   // oxlint-disable-next-line react/refs
   tryClose.current = onTryClose;
 
+  const [generatedAnnouncement, setGeneratedAnnouncement] =
+    useState<string>('');
+
+  const handleNicknameChange = useCallback(
+    (value: string) => {
+      setGeneratedAnnouncement('');
+      onChange(value);
+    },
+    [onChange]
+  );
+
+  const handleGenerateNickname = useCallback(() => {
+    const generated = generateUsernameNickname(minNickname, maxNickname);
+    onChange(generated);
+    setGeneratedAnnouncement(
+      i18n('icu:EditUsernameModalBody__generatedAnnouncement', {
+        nickname: generated,
+      })
+    );
+  }, [i18n, maxNickname, minNickname, onChange]);
+
   let title = i18n('icu:ProfileEditor--username--title');
   if (nickname && discriminator) {
     title = `${nickname}.${discriminator}`;
@@ -347,10 +368,37 @@ export function UsernameEditor({
         >
           <AxoSymbol.Icon symbol="at" size={36} label={null} />
         </div>
-        <div className={tw('type-body-large font-medium text-primary')}>
+        <div
+          className={tw(
+            'max-w-full text-center type-body-large font-medium break-all text-primary'
+          )}
+        >
           {title}
         </div>
       </div>
+
+      <div
+        className={tw('mb-2 flex flex-wrap items-center justify-between gap-2')}
+      >
+        <label
+          htmlFor={nicknameInputId}
+          className={tw('type-body-small font-medium text-secondary')}
+        >
+          {i18n('icu:EditUsernameModalBody__username-label')}
+        </label>
+        <AxoButton.Root
+          variant="subtle-secondary"
+          size="sm"
+          symbol="redo"
+          disabled={isConfirming}
+          onClick={handleGenerateNickname}
+        >
+          {i18n('icu:EditUsernameModalBody__generate-nickname')}
+        </AxoButton.Root>
+      </div>
+      <span className={tw('sr-only')} role="status" aria-live="polite">
+        {generatedAnnouncement}
+      </span>
 
       <AxoFieldList.Root
         footerDescription={
@@ -371,13 +419,10 @@ export function UsernameEditor({
       >
         <AxoFieldList.Item>
           <AxoFieldGroup.Root readOnly={isConfirming}>
-            <label htmlFor={nicknameInputId} className={tw('sr-only')}>
-              {i18n('icu:EditUsernameModalBody__username-label')}
-            </label>
             <AxoTextField.Root
               id={nicknameInputId}
               value={nickname ?? ''}
-              onValueChange={onChange}
+              onValueChange={handleNicknameChange}
               maxBytes={maxNickname}
               maxGraphemes={maxNickname}
             >
@@ -420,19 +465,6 @@ export function UsernameEditor({
           </AxoFieldGroup.Root>
         </AxoFieldList.Item>
       </AxoFieldList.Root>
-
-      <div className={tw('mt-4')}>
-        <AxoButton.Root
-          variant="strong-secondary"
-          size="lg"
-          disabled={isConfirming}
-          onClick={() =>
-            onChange(generateUsernameNickname(minNickname, maxNickname))
-          }
-        >
-          {i18n('icu:EditUsernameModalBody__generate-nickname')}
-        </AxoButton.Root>
-      </div>
 
       <div
         className={tw(

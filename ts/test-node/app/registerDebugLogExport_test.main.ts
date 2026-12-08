@@ -26,6 +26,7 @@ import { COLLIE_SUPPORT_URL } from '../../types/support.std.ts';
 const channels = [
   'debug-log:preview',
   'debug-log:save',
+  'debug-log:saved-path',
   'debug-log:reveal',
   'debug-log:open-support',
 ] as const;
@@ -143,7 +144,12 @@ describe('Debug log export IPC', () => {
       invoke(other, 'debug-log:reveal', arbitrary),
       'IPC sender required'
     );
+    await assert.isRejected(
+      invoke(other, 'debug-log:saved-path'),
+      'IPC sender required'
+    );
 
+    assert.strictEqual(await invoke(owner, 'debug-log:saved-path'), undefined);
     assert.strictEqual(await invoke(owner, 'debug-log:preview'), preparedText);
     assert.include(preparedText, 'synthetic diagnostic entry');
     assert.notInclude(preparedText, '+12025550123');
@@ -157,6 +163,7 @@ describe('Debug log export IPC', () => {
     assert.isTrue(reveal.notCalled);
 
     assert.isTrue(await invoke(owner, 'debug-log:save', arbitrary));
+    assert.strictEqual(await invoke(owner, 'debug-log:saved-path'), first);
     assert.strictEqual(await readFile(first, 'utf8'), preparedText);
     assert.strictEqual(chooser.secondCall.args[0], owner);
 

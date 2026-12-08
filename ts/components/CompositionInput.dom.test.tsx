@@ -49,6 +49,7 @@ describe('CompositionInput text size', () => {
   test.each([
     { composerTextSize: undefined, expected: '14px' },
     { composerTextSize: 22, expected: '22px' },
+    { composerTextSize: 28, expected: '28px' },
   ])(
     'renders at $expected and accepts keyboard input',
     async ({ composerTextSize, expected }) => {
