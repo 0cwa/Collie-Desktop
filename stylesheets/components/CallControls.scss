@@ -9,18 +9,20 @@
   bottom: 0;
   display: flex;
   flex-grow: 1;
-  flex-shrink: 0;
-  flex-basis: variables.$CallControls__initial-width;
+  flex-shrink: 1;
+  flex-basis: min(variables.$CallControls__initial-width, calc(100vw - 32px));
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
-  max-width: variables.$CallControls__max-width;
-  height: variables.$CallControls__height;
+  gap: 8px;
+  max-width: min(variables.$CallControls__max-width, calc(100vw - 32px));
+  min-height: variables.$CallControls__height;
   background-color: variables.$color-gray-78;
   box-shadow: 0px 4px 14px 0px variables.$color-black-alpha-40;
   border-radius: 18px;
   margin-block-end: 16px;
   margin-inline: 16px;
-  padding-block: 22px;
+  padding-block: 16px;
   padding-inline: 24px;
   text-align: center;
 }
@@ -29,11 +31,12 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   text-align: start;
 }
 
 .CallControls__CallTitle {
-  display: flex;
+  display: block;
   max-height: 40px;
   margin-block-end: 2px;
   color: variables.$color-gray-15;
@@ -41,6 +44,8 @@
   font-weight: bold;
   line-height: 20px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .CallControls__Status {
@@ -116,6 +121,40 @@
 
 .CallControls__OuterSpacer {
   flex-basis: calc(variables.$calling-local-preview-normal-width + 16px);
+}
+
+@media (max-width: 600px) {
+  .CallControls {
+    flex-wrap: wrap;
+    flex-basis: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    margin-inline: 12px;
+    padding-block: 12px;
+    padding-inline: 14px;
+    gap: 10px 8px;
+  }
+
+  .CallControls__OuterSpacer {
+    display: none;
+  }
+
+  .CallControls__InfoDisplay {
+    flex: 1 1 100%;
+  }
+
+  .CallControls__ButtonContainer {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .CallControls__JoinLeaveButtonContainer {
+    flex: 0 0 auto;
+  }
+
+  .CallControls__JoinLeaveButton {
+    min-height: 40px;
+  }
 }
 
 .CallControls__ReactionPickerContainer {

@@ -6,22 +6,31 @@
 
 .RecordingComposer {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
-  padding-block: 10px;
-  padding-inline: 18px;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  min-width: 0;
+
+  @media (min-width: 601px) {
+    gap: 12px;
+    padding-block: 10px;
+    padding-inline: 16px;
+  }
 
   &__content {
     display: flex;
     align-items: center;
     gap: 8px;
     flex: 1;
-    border-radius: 16px;
-    height: 34px;
+    min-width: 0;
+    border-radius: 20px;
+    height: 40px;
     padding-block: 6px;
     padding-inline: 12px;
     overflow: hidden;
-
+    border: 1px solid var(--axo-color-border-primary);
     background: var(--axo-color-surface-message-incoming);
   }
 }

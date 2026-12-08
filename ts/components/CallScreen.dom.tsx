@@ -1081,7 +1081,7 @@ export function CallScreen({
       ref={callScreenRef}
       role="group"
       tabIndex={-1}
-      aria-label={i18n('icu:CallingPip__RegionLabel', {
+      aria-label={i18n('icu:CallScreen__RegionLabel', {
         conversationTitle: activeCall.conversation.title,
       })}
     >
@@ -1129,7 +1129,7 @@ export function CallScreen({
               ? () => minimizeCallForNavigation(callConversationId)
               : undefined
           }
-          togglePip={togglePip}
+          togglePip={canShowBackgroundCallControls ? undefined : togglePip}
           toggleSettings={toggleSettings}
         />
       </div>

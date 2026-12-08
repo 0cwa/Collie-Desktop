@@ -62,9 +62,14 @@
       align-items: center;
       background-color: var(--axo-color-fill-secondary);
       display: flex;
-      height: 28px;
+      height: 36px;
       justify-content: center;
-      width: 28px;
+      width: 36px;
+    }
+
+    @media (max-width: 600px) {
+      height: 40px;
+      width: 40px;
     }
 
     &:focus-visible {
@@ -125,7 +130,13 @@
     opacity: 0;
     transition: opacity 200ms ease-out;
 
-    #{$comp-area}:hover & {
+    #{$comp-area}:hover &,
+    #{$comp-area}:focus-within & {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    @media (hover: none), (pointer: coarse) {
       opacity: 1;
       pointer-events: all;
     }
@@ -136,39 +147,24 @@
       width: 48px;
       height: 24px;
       border: none;
+      border-radius: 12px 12px 0 0;
 
-      @include mixins.light-theme() {
-        @include mixins.color-svg(
-          '../images/icons/v3/chevron/chevron-shallow-up.svg',
-          variables.$color-gray-45,
-          false
-        );
-      }
+      @include mixins.color-svg(
+        '../images/icons/v3/chevron/chevron-shallow-up.svg',
+        var(--axo-color-label-secondary),
+        false
+      );
 
-      @include mixins.dark-theme() {
-        @include mixins.color-svg(
-          '../images/icons/v3/chevron/chevron-shallow-up.svg',
-          variables.$color-gray-45,
-          false
-        );
+      &:focus-visible {
+        @include mixins.axo-focus-ring;
       }
 
       &--large-active {
-        @include mixins.light-theme() {
-          @include mixins.color-svg(
-            '../images/icons/v3/chevron/chevron-shallow-down.svg',
-            variables.$color-gray-45,
-            false
-          );
-        }
-
-        @include mixins.dark-theme() {
-          @include mixins.color-svg(
-            '../images/icons/v3/chevron/chevron-shallow-down.svg',
-            variables.$color-gray-45,
-            false
-          );
-        }
+        @include mixins.color-svg(
+          '../images/icons/v3/chevron/chevron-shallow-down.svg',
+          var(--axo-color-label-secondary),
+          false
+        );
       }
     }
   }
@@ -186,39 +182,21 @@
     padding-inline: 16px;
 
     &:not(.module-composition-area--pending) {
-      @include mixins.light-theme {
-        border-top: 1px solid variables.$color-gray-05;
-      }
-      @include mixins.dark-theme {
-        border-top: 1px solid variables.$color-gray-75;
-      }
+      border-top: 1px solid var(--axo-color-border-primary);
     }
 
     &__title {
       @include mixins.font-body-2-bold;
       margin-block: 0 2px;
       margin-inline: 0;
-
-      @include mixins.light-theme {
-        color: variables.$color-gray-60;
-      }
-      @include mixins.dark-theme {
-        color: variables.$color-gray-05;
-      }
+      color: var(--axo-color-label-primary);
     }
 
     &__body {
       @include mixins.font-body-2;
       text-align: center;
-
       margin: 0;
-
-      @include mixins.light-theme {
-        color: variables.$color-gray-60;
-      }
-      @include mixins.dark-theme {
-        color: variables.$color-gray-05;
-      }
+      color: var(--axo-color-label-secondary);
     }
   }
 }
