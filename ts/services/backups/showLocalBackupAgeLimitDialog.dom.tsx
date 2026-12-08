@@ -21,6 +21,7 @@ function LocalBackupAgeLimitDialog({
   const { i18n } = window.SignalContext;
   const [input, setInput] = useState(String(deviceLimitDays));
   const inputId = useId();
+  const formId = useId();
   const days = /^[0-9]+$/u.test(input) ? Number(input) : NaN;
   const isValid = isMessageAgeLimitDays(days) && days <= deviceLimitDays;
 
@@ -47,18 +48,45 @@ function LocalBackupAgeLimitDialog({
               }),
             })}
           </AxoDialog.Description>
-          <label htmlFor={inputId} className={tw('mt-3 block')}>
-            {i18n('icu:MessageAgeLimit__field-days')}
-          </label>
-          <AxoTextField.Root
-            id={inputId}
-            value={input}
-            onValueChange={setInput}
-            maxGraphemes={9}
-            maxBytes={9}
+          <form
+            id={formId}
+            className={tw('mt-4 flex flex-col gap-1.5')}
+            onSubmit={event => {
+              event.preventDefault();
+              if (isValid) {
+                finish(days);
+              }
+            }}
           >
-            <AxoTextField.Input inputMode="numeric" placeholder="" />
-          </AxoTextField.Root>
+            <label
+              htmlFor={inputId}
+              className={tw('type-body-small font-medium text-secondary')}
+            >
+              {i18n('icu:MessageAgeLimit__field-days')}
+            </label>
+            <AxoTextField.Root
+              id={inputId}
+              value={input}
+              onValueChange={setInput}
+              maxGraphemes={9}
+              maxBytes={9}
+            >
+              <AxoTextField.Input
+                inputMode="numeric"
+                placeholder=""
+                autoFocus
+              />
+              {!isValid && (
+                <AxoTextField.ValidationError>
+                  <span role="alert">
+                    {i18n('icu:LocalBackupImport__age-limit-invalid', {
+                      max: deviceLimitDays,
+                    })}
+                  </span>
+                </AxoTextField.ValidationError>
+              )}
+            </AxoTextField.Root>
+          </form>
         </AxoDialog.Body>
         <AxoDialog.Footer>
           <AxoDialog.Actions>
@@ -70,12 +98,9 @@ function LocalBackupAgeLimitDialog({
             </AxoDialog.Action>
             <AxoDialog.Action
               variant="strong-primary"
+              type="submit"
+              form={formId}
               disabled={!isValid}
-              onClick={() => {
-                if (isValid) {
-                  finish(days);
-                }
-              }}
             >
               {i18n('icu:LocalBackupImport__age-limit-continue')}
             </AxoDialog.Action>

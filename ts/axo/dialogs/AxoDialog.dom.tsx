@@ -1143,9 +1143,19 @@ export namespace AxoDialog {
      */
     disabled?: boolean | null;
     /**
-     * Event handler called when the button is clicked.
+     * Event handler called when the button is clicked. Optional for a
+     * `submit` action, whose form handles submission.
      */
-    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+    onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+    /**
+     * `submit` submits the form named by `form`, so Enter in its fields
+     * triggers this action.
+     */
+    type?: 'button' | 'submit';
+    /**
+     * `id` of the `<form>` this action submits.
+     */
+    form?: string;
     /**
      * When `true`, takes initial focus when rendered.
      */
@@ -1169,6 +1179,8 @@ export namespace AxoDialog {
         disabled={props.disabled}
         size="md"
         width="grow"
+        type={props.type}
+        form={props.form}
         onClick={props.onClick}
         autoFocus={props.autoFocus}
       >

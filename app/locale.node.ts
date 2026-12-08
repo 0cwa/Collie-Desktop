@@ -7,6 +7,7 @@ import lodash from 'lodash';
 import * as LocaleMatcher from '@formatjs/intl-localematcher';
 import { setupI18n } from '../ts/util/setupI18nMain.std.ts';
 import { shouldNeverBeCalled } from '../ts/util/shouldNeverBeCalled.std.ts';
+import { mergeCollieLocaleShards } from './collie/localeShards.node.ts';
 
 import type { LoggerType } from '../ts/types/Logging.std.ts';
 import type {
@@ -14,7 +15,6 @@ import type {
   LocaleMessagesType,
 } from '../ts/types/I18N.std.ts';
 import type { LocalizerType } from '../ts/types/Util.std.ts';
-import { mergeCollieEnglishShards } from './collie/localeShards.node.ts';
 
 const { merge } = lodash;
 
@@ -31,7 +31,7 @@ function getLocaleMessages(
   ) as LocaleMessagesType;
 
   return locale === 'en'
-    ? mergeCollieEnglishShards(rootDir, messages)
+    ? mergeCollieLocaleShards(rootDir, messages)
     : messages;
 }
 

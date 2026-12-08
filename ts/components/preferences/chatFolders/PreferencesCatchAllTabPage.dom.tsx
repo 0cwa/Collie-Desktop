@@ -23,7 +23,7 @@ import { CHAT_FOLDER_NAME_MAX_CHAR_LENGTH } from '../../../types/ChatFolder.std.
 import type { LocalizerType } from '../../../types/I18N.std.ts';
 import type { CatchAllTabConfig } from '../../../types/SmartChatFolders.std.ts';
 import { drop } from '../../../util/drop.std.ts';
-import { CollieSettingTitle } from '../../collie/CollieSettingTitle.dom.tsx';
+import { CollieSettingTitle } from '../../CollieSettingTitle.dom.tsx';
 import { PreferencesContent } from '../../Preferences.dom.tsx';
 import { SaveChangesFolderDialog } from './PreferencesEditChatFoldersPage.dom.tsx';
 

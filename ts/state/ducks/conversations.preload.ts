@@ -1225,6 +1225,7 @@ export const actions = {
   markAttachmentAsCorrupted,
   markMessageRead,
   markConversationRead,
+  markConversationsRead,
   markChatFolderRead,
   markOpenConversationRead,
   messageChanged,
@@ -1605,6 +1606,15 @@ function markChatFolderRead(
   };
 }
 
+function markConversationsRead(
+  conversationIds: ReadonlyArray<string>
+): AsyncStateThunk {
+  return async dispatch => {
+    for (const conversationId of new Set(conversationIds)) {
+      void dispatch(markConversationRead(conversationId));
+    }
+  };
+}
 function markConversationRead(conversationId: string): AsyncStateThunk {
   return async dispatch => {
     const model = window.ConversationController.get(conversationId);

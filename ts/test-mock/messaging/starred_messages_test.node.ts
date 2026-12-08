@@ -48,9 +48,23 @@ function getStarredPanel(page: Page) {
 }
 
 async function openGlobalStars(page: Page): Promise<void> {
-  await page.getByTestId('NavTabsItem--Settings').click();
+  await page.getByTestId('NavTabsItem--Chats').click();
   await page
-    .getByRole('button', { name: 'Starred messages', exact: true })
+    .getByRole('button', { name: 'More actions', exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole('menuitem', { name: 'Starred messages', exact: true })
+    .click();
+}
+
+async function openChatStars(page: Page): Promise<void> {
+  await page
+    .locator('.Inbox__conversation-stack')
+    .getByRole('button', { name: 'More Info' })
+    .click();
+  await page
+    .getByRole('menuitem', { name: 'Starred messages', exact: true })
     .click();
 }
 
@@ -132,18 +146,21 @@ describe('private starred messages', function (this: Mocha.Suite) {
     await sleep(SECOND);
     await assertNoMessageDeliveries(bootstrap.server, async () => {
       await chooseMessageAction(page, timestamp, 'Star message');
-      await chooseMessageAction(
-        page,
-        timestamp,
-        'View starred messages in this chat'
-      );
+      await expect(
+        getMessageInTimelineByTimestamp(page, timestamp).getByTestId(
+          'MessageMetadata__starred'
+        )
+      ).toBeVisible();
+      await openChatStars(page);
       await expect(
         getStarredPanel(page).getByText(BODY, { exact: true })
       ).toBeVisible();
+      await page.getByRole('button', { name: 'Go back', exact: true }).click();
       await openGlobalStars(page);
       await expect(
         getStarredPanel(page).getByText(BODY, { exact: true })
       ).toBeVisible();
+      await page.keyboard.press('Escape');
     });
 
     await app.close();
@@ -154,19 +171,25 @@ describe('private starred messages', function (this: Mocha.Suite) {
     await expect(
       getStarredPanel(page).getByText(BODY, { exact: true })
     ).toBeVisible();
-    await getStarredPanel(page)
-      .getByRole('button', { name: 'Jump to message' })
-      .click();
+    await getStarredPanel(page).getByText(BODY, { exact: true }).click();
     await expect(
       getMessageInTimelineByTimestamp(page, timestamp)
     ).toBeVisible();
 
     await assertNoMessageDeliveries(bootstrap.server, async () => {
-      await chooseMessageAction(page, timestamp, 'Unstar message');
       await openGlobalStars(page);
+      await getStarredPanel(page)
+        .getByRole('button', { name: 'Unstar message', exact: true })
+        .click();
       await expect(
         getStarredPanel(page).getByText('No starred messages', { exact: true })
       ).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(
+        getMessageInTimelineByTimestamp(page, timestamp).getByTestId(
+          'MessageMetadata__starred'
+        )
+      ).toHaveCount(0);
     });
 
     await openChat(page, friend);
@@ -196,6 +219,7 @@ describe('private starred messages', function (this: Mocha.Suite) {
     await expect(
       getStarredPanel(page).getByText(BODY, { exact: true })
     ).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await app.close();
     app = undefined;

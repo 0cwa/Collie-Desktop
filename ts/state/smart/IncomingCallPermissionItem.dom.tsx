@@ -4,6 +4,7 @@
 import { useState, type JSX } from 'react';
 import { useSelector } from 'react-redux';
 import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
+import { CollieSettingTitle } from '../../components/CollieSettingTitle.dom.tsx';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
 import {
@@ -28,24 +29,34 @@ export function SmartIncomingCallPermissionItem({
     return null;
   }
 
+  const deviceCallingAllowed = isDeviceCallingAllowed(
+    items.deviceCallingPermission
+  );
+  let description: string;
+  if (!deviceCallingAllowed) {
+    description = i18n('icu:IncomingCallPermission__disabled-device');
+  } else if (target.kind === 'group') {
+    description = i18n('icu:IncomingCallPermission__group-description');
+  } else {
+    description = i18n('icu:IncomingCallPermission__direct-description');
+  }
+
   return (
     <AxoSelectItem.Root
-      symbol="phone"
-      label={i18n('icu:IncomingCallPermission__title')}
-      description={
-        target.kind === 'group'
-          ? i18n('icu:IncomingCallPermission__group-description')
-          : undefined
+      symbol={deviceCallingAllowed ? 'phone' : 'phone-slash'}
+      label={
+        <CollieSettingTitle>
+          {i18n('icu:IncomingCallPermission__title')}
+        </CollieSettingTitle>
       }
+      description={description}
       placeholder=""
       value={getIncomingCallOverride(
         items.conversationCallPermissions,
         ownerAci,
         target
       )}
-      disabled={
-        saving || !isDeviceCallingAllowed(items.deviceCallingPermission)
-      }
+      disabled={saving || !deviceCallingAllowed}
       options={[
         {
           value: 'inherit',

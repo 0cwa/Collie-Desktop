@@ -13,7 +13,7 @@ import type { GroupSizeRule } from '../../../types/ChatFolder.std.ts';
 import type { LocalizerType } from '../../../types/I18N.std.ts';
 import { parseGroupSizeRule } from '../../../types/SmartChatFolders.std.ts';
 import { missingCaseError } from '../../../util/missingCaseError.std.ts';
-import { CollieSettingTitle } from '../../collie/CollieSettingTitle.dom.tsx';
+import { CollieSettingTitle } from '../../CollieSettingTitle.dom.tsx';
 import { I18n } from '../../I18n.dom.tsx';
 
 export type GroupRuleDraft = Readonly<{

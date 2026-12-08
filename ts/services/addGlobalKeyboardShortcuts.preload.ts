@@ -9,7 +9,10 @@ import { matchOrQueryFocusable } from '../util/focusableSelectors.std.ts';
 import { getQuotedMessageSelector } from '../state/selectors/composer.preload.ts';
 import { removeLinkPreview } from './LinkPreview.preload.ts';
 import { ForwardMessagesModalType } from '../components/ForwardMessagesModal.dom.tsx';
-import { getSelectedConversationId as getSelectedConversationIdSelector } from '../state/selectors/nav.std.ts';
+import {
+  getActivePanel,
+  getSelectedConversationId as getSelectedConversationIdSelector,
+} from '../state/selectors/nav.std.ts';
 import { strictAssert } from '../util/assert.std.ts';
 import type { ConversationModel } from '../models/conversations.preload.ts';
 import { isShowingAnyModal } from '../state/selectors/globalModals.std.ts';
@@ -291,11 +294,22 @@ function onEscape(event: KeyboardEvent): void {
     return;
   }
 
+  const selectionBar = document.querySelector(
+    '[data-testid="ChatListSelectionBar"]'
+  );
+  if (selectionBar) {
+    return;
+  }
+
   // Send Escape to active conversation so it can close panels
-  if (hasSelectedConversation()) {
+  if (
+    hasSelectedConversation() &&
+    getActivePanel(window.reduxStore.getState()) != null
+  ) {
     window.reduxActions.nav.popPanelForConversation();
     event.preventDefault();
     event.stopPropagation();
+    event.stopImmediatePropagation();
     return;
   }
 }

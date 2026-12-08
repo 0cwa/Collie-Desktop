@@ -14,6 +14,8 @@ import { cleanId } from '../_util.std.ts';
 import type { LocalizerType, ThemeType } from '../../types/Util.std.ts';
 import type { ConversationType } from '../../state/ducks/conversations.preload.ts';
 import { Spinner } from '../Spinner.dom.tsx';
+import { AxoCheckbox } from '../../axo/AxoCheckbox.dom.tsx';
+import { tw } from '../../axo/tw.dom.tsx';
 import { Time } from '../Time.dom.tsx';
 import { formatDateTimeShort } from '../../util/formatTimestamp.dom.ts';
 import * as durations from '../../util/durations/index.std.ts';
@@ -119,9 +121,32 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
     const isAvatarNoteToSelf = isBoolean(isNoteToSelf) ? isNoteToSelf : isMe;
 
     const isCheckbox = isBoolean(checked);
+    // Chat list selection mode puts the checkbox in a leading column, like
+    // mobile, instead of the contact picker's trailing checkbox.
+    const isBulkSelect = isCheckbox && onBulkSelect != null;
 
     let actionNode: ReactNode;
-    if (shouldShowSpinner) {
+    let leadingNode: ReactNode;
+    if (isBulkSelect) {
+      leadingNode = (
+        <span className={tw('flex w-8 shrink-0 items-center')}>
+          <span id={`${htmlId}-label`} className={tw('sr-only')}>
+            {i18n(
+              checked ? 'icu:deselectConversation' : 'icu:selectConversation',
+              { name: title }
+            )}
+          </span>
+          <AxoCheckbox.Root
+            id={htmlId}
+            labelledby={`${htmlId}-label`}
+            variant="round"
+            checked={checked}
+            disabled={disabled}
+            onCheckedChange={onBulkSelect}
+          />
+        </span>
+      );
+    } else if (shouldShowSpinner) {
       actionNode = (
         <Spinner size="20px" svgSize="small" direction="on-progress-dialog" />
       );
@@ -132,19 +157,13 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
           name: title,
         });
       } else if (checked) {
-        ariaLabel = i18n(
-          onBulkSelect ? 'icu:deselectConversation' : 'icu:deselectContact',
-          {
-            name: title,
-          }
-        );
+        ariaLabel = i18n('icu:deselectContact', {
+          name: title,
+        });
       } else {
-        ariaLabel = i18n(
-          onBulkSelect ? 'icu:selectConversation' : 'icu:selectContact',
-          {
-            name: title,
-          }
-        );
+        ariaLabel = i18n('icu:selectContact', {
+          name: title,
+        });
       }
       actionNode = (
         <div className="module-conversation-list__item--contact-or-conversation__checkbox--container">
@@ -154,15 +173,9 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
             className="module-conversation-list__item--contact-or-conversation__checkbox"
             disabled={disabled}
             id={htmlId}
-            tabIndex={0}
-            onChange={onBulkSelect ?? onClick}
+            onChange={onClick}
             onKeyDown={event => {
-              if (
-                onClick &&
-                !onBulkSelect &&
-                !disabled &&
-                event.key === 'Enter'
-              ) {
+              if (onClick && !disabled && event.key === 'Enter') {
                 onClick();
               }
             }}
@@ -195,6 +208,7 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
 
     const contents = (
       <>
+        {leadingNode}
         <div className="module-conversation-list__item--contact-or-conversation__avatar-container">
           <Avatar
             avatarPlaceholderGradient={avatarPlaceholderGradient}
@@ -259,7 +273,7 @@ export const BaseConversationListItem: FunctionComponent<PropsType> = memo(
       'module-conversation-list__item--contact-or-conversation',
       {
         'module-conversation-list__item--contact-or-conversation--is-selected':
-          isSelected,
+          isBulkSelect ? checked : isSelected,
       }
     );
 
