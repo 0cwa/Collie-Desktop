@@ -16,6 +16,7 @@ import {
   MAX_PASSPHRASE_BYTES,
   MAX_PASSPHRASE_GRAPHEMES,
 } from '../../passphraseLock/types.std.ts';
+import { AxoCheckbox } from '../../axo/AxoCheckbox.dom.tsx';
 import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoPasswordField } from '../../axo/fields/AxoPasswordField.dom.tsx';
 import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
@@ -62,6 +63,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
   const nextId = useId();
   const confirmationId = useId();
   const understoodId = useId();
+  const formId = useId();
 
   useEffect(() => {
     let active = true;
@@ -107,18 +109,25 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
     setError(ERROR_MESSAGES[result.error](i18n));
   };
 
+  let canSubmit = false;
+  if (mode === 'enable') {
+    canSubmit = next.length > 0 && confirmation.length > 0 && understood;
+  } else if (mode === 'change') {
+    canSubmit =
+      current.length > 0 && next.length > 0 && confirmation.length > 0;
+  } else if (mode === 'disable') {
+    canSubmit = current.length > 0;
+  }
+
   const submit = async () => {
     if (mode == null || pending) {
       return;
     }
-    if (mode !== 'enable' && current.length === 0) {
+    if (!canSubmit) {
       return;
     }
     if (mode !== 'disable' && next !== confirmation) {
       setError(i18n('icu:Preferences__passphrase-lock__mismatch'));
-      return;
-    }
-    if (mode === 'enable' && !understood) {
       return;
     }
 
@@ -157,7 +166,8 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
     label: string,
     value: string,
     onValueChange: (value: string) => void,
-    autoComplete: 'current-password' | 'new-password'
+    autoComplete: 'current-password' | 'new-password',
+    autoFocus = false
   ) => (
     <div className={tw('flex flex-col gap-1')}>
       <label htmlFor={id} className={tw('type-body-small')}>
@@ -173,6 +183,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
       >
         <AxoPasswordField.Input
           autoComplete={autoComplete}
+          autoFocus={autoFocus}
           placeholder={label}
         />
         <AxoPasswordField.Reveal />
@@ -218,7 +229,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
         </AxoItem.Action>
         {status.available && (
           <AxoItem.Action
-            variant="subtle-secondary"
+            variant="subtle-destructive"
             onClick={() => open('disable')}
           >
             {i18n('icu:Preferences__passphrase-lock__disable-button')}
@@ -264,13 +275,23 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
             }
           }}
         >
-          <AxoDialog.Content size="sm" escape="cancel-is-noop">
+          <AxoDialog.Content
+            size="sm"
+            escape={pending ? 'cancel-is-destructive' : 'cancel-is-noop'}
+          >
             <AxoDialog.Header>
               <AxoDialog.Title>{title}</AxoDialog.Title>
-              <AxoDialog.Close />
+              {!pending && <AxoDialog.Close />}
             </AxoDialog.Header>
             <AxoDialog.Body padding="md">
-              <div className={tw('flex flex-col gap-4')}>
+              <form
+                id={formId}
+                className={tw('flex flex-col gap-4')}
+                onSubmit={event => {
+                  event.preventDefault();
+                  void submit();
+                }}
+              >
                 {mode === 'enable' && (
                   <>
                     <AxoDialog.Description>
@@ -278,23 +299,23 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                         'icu:Preferences__passphrase-lock__enable-disclaimer'
                       )}
                     </AxoDialog.Description>
-                    <label
-                      htmlFor={understoodId}
-                      className={tw('flex items-start gap-2')}
-                    >
-                      <input
-                        id={understoodId}
-                        type="checkbox"
-                        checked={understood}
-                        disabled={pending}
-                        onChange={event =>
-                          setUnderstood(event.currentTarget.checked)
-                        }
-                      />
-                      <span>
+                    <div className={tw('flex items-start gap-3')}>
+                      <div className={tw('flex h-5 shrink-0 items-center')}>
+                        <AxoCheckbox.Root
+                          id={understoodId}
+                          variant="square"
+                          checked={understood}
+                          disabled={pending}
+                          onCheckedChange={setUnderstood}
+                        />
+                      </div>
+                      <label
+                        htmlFor={understoodId}
+                        className={tw('type-body-medium text-primary')}
+                      >
                         {i18n('icu:Preferences__passphrase-lock__understand')}
-                      </span>
-                    </label>
+                      </label>
+                    </div>
                   </>
                 )}
                 {mode === 'change' && (
@@ -317,7 +338,8 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                     i18n('icu:Preferences__passphrase-lock__current-label'),
                     current,
                     setCurrent,
-                    'current-password'
+                    'current-password',
+                    true
                   )}
                 {mode !== 'disable' && (
                   <>
@@ -326,7 +348,8 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                       i18n('icu:Preferences__passphrase-lock__new-label'),
                       next,
                       setNext,
-                      'new-password'
+                      'new-password',
+                      mode === 'enable'
                     )}
                     {renderPassword(
                       confirmationId,
@@ -345,7 +368,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                     {error}
                   </div>
                 )}
-              </div>
+              </form>
             </AxoDialog.Body>
             <AxoDialog.Footer>
               <AxoDialog.Actions>
@@ -357,14 +380,13 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                   {i18n('icu:cancel')}
                 </AxoDialog.Action>
                 <AxoDialog.Action
-                  variant="strong-primary"
-                  pending={pending}
-                  disabled={
-                    (mode === 'enable' && (!next || !understood)) ||
-                    (mode === 'change' && (!current || !next)) ||
-                    (mode === 'disable' && !current)
+                  variant={
+                    mode === 'disable' ? 'strong-destructive' : 'strong-primary'
                   }
-                  onClick={submit}
+                  type="submit"
+                  form={formId}
+                  pending={pending}
+                  disabled={!canSubmit}
                 >
                   {submitLabel}
                 </AxoDialog.Action>

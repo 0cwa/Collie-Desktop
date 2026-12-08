@@ -18,6 +18,7 @@ import { MessageModel } from './models/messages.dom.ts';
 import { itemStorage } from './textsecure/Storage.dom.ts';
 import { BackupLevel } from './services/backups/types.std.ts';
 import { fromHex } from './Bytes.std.ts';
+import { NavTab, type SettingsLocation } from './types/Nav.std.ts';
 import { RegistrationStage } from './types/StandaloneRegistration.std.ts';
 import { PhoneNumberDiscoverability } from './util/phoneNumberDiscoverability.std.ts';
 import {
@@ -78,6 +79,7 @@ export type CIType = {
     }
   ) => unknown;
   openSignalRoute: (url: string) => Promise<void>;
+  openSettingsLocation: (details: SettingsLocation) => void;
   migrateAllMessages: () => Promise<void>;
   configureLocalBackup: (backupsBaseDir: string) => Promise<void>;
   exportLocalBackup: (backupsBaseDir: string) => Promise<string>;
@@ -630,6 +632,12 @@ export function getCI({
     solveChallenge,
     waitForEvent,
     openSignalRoute,
+    openSettingsLocation: (details: SettingsLocation) => {
+      window.reduxActions.nav.changeLocation({
+        tab: NavTab.Settings,
+        details,
+      });
+    },
     migrateAllMessages,
     configureLocalBackup,
     exportLocalBackup,

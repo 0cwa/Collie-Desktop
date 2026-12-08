@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useEffect, useState, type JSX } from 'react';
-import classNames from 'classnames';
 
 import type {
   BackupMediaDownloadStatusType,
@@ -10,12 +9,6 @@ import type {
   BackupStatusType,
 } from '../types/backups.node.ts';
 import type { LocalizerType } from '../types/I18N.std.ts';
-import {
-  SettingsControl as Control,
-  FlowingSettingsControl as FlowingControl,
-  LightIconLabel,
-  SettingsRow,
-} from './PreferencesUtil.dom.tsx';
 import type { SettingsLocation } from '../types/Nav.std.ts';
 import { SettingsPage } from '../types/Nav.std.ts';
 import { I18n } from './I18n.dom.tsx';
@@ -25,7 +18,6 @@ import type {
   PromptOSAuthReasonType,
   PromptOSAuthResultType,
 } from '../util/os/promptOSAuthMain.main.ts';
-import { AxoButton } from '../axo/AxoButton.dom.tsx';
 import { BackupLevel } from '../services/backups/types.std.ts';
 import type { LocalBackupMediaSelection } from '../services/backups/types.std.ts';
 import {
@@ -36,6 +28,10 @@ import type { LocalBackupExportMetadata } from '../types/LocalExport.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { toLogFormat } from '../types/errors.std.ts';
 import { AxoAlertDialog } from '../axo/dialogs/AxoAlertDialog.dom.tsx';
+import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
+import { AxoList } from '../axo/items/AxoList.dom.tsx';
+import { tw } from '../axo/tw.dom.tsx';
+import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 
 export const SIGNAL_BACKUPS_LEARN_MORE_URL =
   'https://support.signal.org/hc/articles/360007059752-Backup-and-Restore-Messages';
@@ -182,7 +178,12 @@ export function PreferencesBackups({
   }
 
   const learnMoreLink = (parts: Array<string | JSX.Element>) => (
-    <a href={SIGNAL_BACKUPS_LEARN_MORE_URL} rel="noreferrer" target="_blank">
+    <a
+      className={tw('text-accent')}
+      href={SIGNAL_BACKUPS_LEARN_MORE_URL}
+      rel="noreferrer"
+      target="_blank"
+    >
       {parts}
     </a>
   );
@@ -192,159 +193,133 @@ export function PreferencesBackups({
 
   function renderRemoteBackups() {
     return (
-      <>
-        {backupTier == null ? (
-          <SettingsRow className="Preferences--BackupsRow">
-            <Control
-              iconClassName="Preferences__BackupsIcon"
-              left={
-                <label>
-                  {i18n('icu:Preferences--signal-backups')}{' '}
-                  <div className="Preferences--backup-details__value">
-                    <I18n
-                      id="icu:Preferences--signal-backups-off-description"
-                      i18n={i18n}
-                      components={{
-                        learnMoreLink,
-                      }}
-                    />
-                  </div>
-                </label>
-              }
-              right={null}
-            />
-          </SettingsRow>
-        ) : (
-          <SettingsRow className="Preferences--BackupsRow">
-            <FlowingControl>
-              <div className="Preferences__two-thirds-flow">
-                <LightIconLabel iconClassName="Preferences__BackupsIcon">
-                  <label>
-                    {i18n('icu:Preferences--signal-backups')}
-                    <div className="Preferences__description">
-                      {backupTier === BackupLevel.Paid
-                        ? renderPaidBackupsSummary({
-                            subscriptionStatus: backupSubscriptionStatus,
-                            i18n,
-                            locale,
-                          })
-                        : null}
-                      {backupTier === BackupLevel.Free
-                        ? renderFreeBackupsSummary({
-                            i18n,
-                            backupFreeMediaDays,
-                          })
-                        : null}
-                    </div>
-                  </label>
-                </LightIconLabel>
-              </div>
-              <div
-                className={classNames(
-                  'Preferences__flow-button',
-                  'Preferences__one-third-flow',
-                  'Preferences__one-third-flow--align-right'
-                )}
-              >
-                <AxoButton.Root
-                  variant="strong-secondary"
-                  size="lg"
+      <PreferencesList>
+        <AxoItem.Root>
+          <AxoItem.Leading>
+            <AxoItem.Icon symbol="backup" />
+          </AxoItem.Leading>
+          <AxoItem.Content>
+            <AxoItem.Label>
+              {i18n('icu:Preferences--signal-backups')}
+            </AxoItem.Label>
+            <AxoItem.Description>
+              {backupTier == null ? (
+                <I18n
+                  id="icu:Preferences--signal-backups-off-description"
+                  i18n={i18n}
+                  components={{
+                    learnMoreLink,
+                  }}
+                />
+              ) : (
+                <>
+                  {backupTier === BackupLevel.Paid
+                    ? renderPaidBackupsSummary({
+                        subscriptionStatus: backupSubscriptionStatus,
+                        i18n,
+                        locale,
+                      })
+                    : null}
+                  {backupTier === BackupLevel.Free
+                    ? renderFreeBackupsSummary({
+                        i18n,
+                        backupFreeMediaDays,
+                      })
+                    : null}
+                </>
+              )}
+            </AxoItem.Description>
+            {backupTier != null && (
+              <AxoItem.Accessory>
+                <AxoItem.Action
+                  variant="subtle-secondary"
                   onClick={() =>
                     setSettingsLocation({ page: SettingsPage.BackupsDetails })
                   }
                 >
                   {i18n('icu:Preferences__button--manage')}
-                </AxoButton.Root>
-              </div>
-            </FlowingControl>
-          </SettingsRow>
-        )}
-      </>
+                </AxoItem.Action>
+              </AxoItem.Accessory>
+            )}
+          </AxoItem.Content>
+        </AxoItem.Root>
+      </PreferencesList>
     );
   }
 
   function renderLocalBackups() {
     return (
-      <SettingsRow
-        className="Preferences--BackupsRow"
-        title={i18n('icu:Preferences__backup-other-ways')}
-      >
-        <FlowingControl>
-          <div className="Preferences__two-thirds-flow">
-            <LightIconLabel iconClassName="Preferences__LocalBackupsIcon">
-              <label>
-                {i18n('icu:Preferences__local-backups')}{' '}
-                <div className="Preferences__description">
-                  {i18n('icu:Preferences--local-backups-off-description')}
-                </div>
-              </label>
-            </LightIconLabel>
-          </div>
-          <div
-            className={classNames(
-              'Preferences__flow-button',
-              'Preferences__one-third-flow',
-              'Preferences__one-third-flow--align-right'
-            )}
-          >
-            <AxoButton.Root
-              variant="strong-secondary"
-              size="lg"
-              disabled={isAuthPending}
-              onClick={async () => {
-                if (isLocalBackupsSetup) {
-                  setSettingsLocation({
-                    page: SettingsPage.LocalBackups,
-                  });
-                } else {
-                  try {
-                    setIsAuthPending(true);
-                    const result = await promptOSAuth('enable-backups');
-                    if (result === 'success' || result === 'unsupported') {
-                      setSettingsLocation({
-                        page: SettingsPage.LocalBackupsSetupFolder,
-                      });
-                    }
+      <PreferencesList label={i18n('icu:Preferences__backup-other-ways')}>
+        <AxoItem.Root>
+          <AxoItem.Leading>
+            <AxoItem.Icon symbol="device-laptop" />
+          </AxoItem.Leading>
+          <AxoItem.Content>
+            <AxoItem.Label>
+              {i18n('icu:Preferences__local-backups')}
+            </AxoItem.Label>
+            <AxoItem.Description>
+              {i18n('icu:Preferences--local-backups-off-description')}
+            </AxoItem.Description>
+            <AxoItem.Accessory>
+              <AxoItem.Action
+                variant="subtle-secondary"
+                pending={isAuthPending}
+                onClick={async () => {
+                  if (isLocalBackupsSetup) {
+                    setSettingsLocation({
+                      page: SettingsPage.LocalBackups,
+                    });
+                  } else {
+                    try {
+                      setIsAuthPending(true);
+                      const result = await promptOSAuth('enable-backups');
+                      if (result === 'success' || result === 'unsupported') {
+                        setSettingsLocation({
+                          page: SettingsPage.LocalBackupsSetupFolder,
+                        });
+                      }
 
-                    if (result === 'error') {
+                      if (result === 'error') {
+                        logger.error(
+                          'Error returned when requesting OS auth for enabling backups'
+                        );
+                        setAuthError(true);
+                      }
+                      // We don't show an error when result is unauthorized
+                    } catch (e) {
                       logger.error(
-                        'Error returned when requesting OS auth for enabling backups'
+                        'Error thrown when requesting OS auth for enabling backups',
+                        toLogFormat(e)
                       );
                       setAuthError(true);
+                      // oxlint-disable-next-line react/todo
+                    } finally {
+                      setIsAuthPending(false);
                     }
-                    // We don't show an error when result is unauthorized
-                  } catch (e) {
-                    logger.error(
-                      'Error thrown when requesting OS auth for enabling backups',
-                      toLogFormat(e)
-                    );
-                    setAuthError(true);
-                    // oxlint-disable-next-line react/todo
-                  } finally {
-                    setIsAuthPending(false);
                   }
-                }
-              }}
-            >
-              {isLocalBackupsSetup
-                ? i18n('icu:Preferences__button--manage')
-                : i18n('icu:Preferences__button--set-up')}
-            </AxoButton.Root>
-          </div>
-        </FlowingControl>
-      </SettingsRow>
+                }}
+              >
+                {isLocalBackupsSetup
+                  ? i18n('icu:Preferences__button--manage')
+                  : i18n('icu:Preferences__button--set-up')}
+              </AxoItem.Action>
+            </AxoItem.Accessory>
+          </AxoItem.Content>
+        </AxoItem.Root>
+      </PreferencesList>
     );
   }
 
   return (
     <>
-      <div className="Preferences__padding">
-        <div className="Preferences__description Preferences__description--medium">
+      <AxoList.Group>
+        <p className={tw('px-4 type-body-small text-secondary')}>
           {i18n('icu:Preferences--backup-section-description')}
-        </div>
-      </div>
-      {renderRemoteBackups()}
-      {renderLocalBackups()}
+        </p>
+        {renderRemoteBackups()}
+        {renderLocalBackups()}
+      </AxoList.Group>
       {authError ? (
         <AxoAlertDialog.Root
           open

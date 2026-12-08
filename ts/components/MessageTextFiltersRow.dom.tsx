@@ -47,6 +47,8 @@ export function MessageTextFiltersRow({
       <AxoClickableItem.Root
         symbol="filter"
         label={
+          // The global row lives in Settings > Collie; per-chat rows sit in
+          // upstream Conversation Details and keep the Collie italics.
           italicTitle ? <CollieSettingTitle>{title}</CollieSettingTitle> : title
         }
         description={

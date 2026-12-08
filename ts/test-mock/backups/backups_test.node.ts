@@ -856,7 +856,7 @@ describe('backups', function (this: Mocha.Suite) {
     await window.getByRole('tab', { name: 'Settings' }).click();
     await window.getByRole('button', { name: 'Backups', exact: true }).click();
     await window
-      .getByRole('group', { name: 'Other ways to back up' })
+      .getByRole('region', { name: 'Other ways to back up' })
       .getByRole('button', { name: 'Manage', exact: true })
       .click();
     await window.getByRole('button', { name: 'Back up now' }).click();

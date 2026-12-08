@@ -19,10 +19,7 @@
     @include mixins.button-focus-outline;
 
     &:hover {
-      background-color: light-dark(
-        variables.$color-gray-02,
-        variables.$color-gray-90
-      );
+      background-color: var(--axo-color-fill-primary);
     }
 
     margin-inline-start: -5px;
@@ -32,10 +29,7 @@
 
     display: flex;
     align-items: center;
-    color: light-dark(
-      rgba(variables.$color-black, 0.55),
-      rgba(variables.$color-white, 0.55)
-    );
+    color: var(--axo-color-label-secondary);
 
     &:focus-visible {
       @include mixins.axo-focus-ring;
@@ -46,10 +40,9 @@
       width: 16px;
       margin-bottom: 1px;
 
-      @include mixins.color-svg-themed(
+      @include mixins.color-svg(
         '../images/icons/v3/chevron/chevron-right.svg',
-        rgba(variables.$color-black, 0.55),
-        rgba(variables.$color-white, 0.55)
+        var(--axo-color-label-secondary)
       );
     }
   }

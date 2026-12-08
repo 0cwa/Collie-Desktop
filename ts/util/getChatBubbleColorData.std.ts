@@ -4,7 +4,10 @@
 import { AxoColor } from '../axo/AxoColor.std.ts';
 import { AxoTokens } from '../axo/AxoTokens.std.ts';
 import type { BubbleColorRenderData } from '../types/ChatStyle.std.ts';
-import { SYSTEM_CHAT_COLOR_BACKGROUND } from './systemChatColor.std.ts';
+import {
+  AUTO_CHAT_COLOR_BACKGROUND,
+  SYSTEM_CHAT_COLOR_BACKGROUND,
+} from './systemChatColor.std.ts';
 
 type SolidData = Readonly<{
   kind: 'solid';
@@ -35,6 +38,10 @@ export function getChatBubbleColorData(
 ): SolidData | GradientData | null {
   if (bubbleColor.bubbleColorPreset != null) {
     const preset = bubbleColor.bubbleColorPreset;
+
+    if (preset === 'auto') {
+      return toSolidData(AUTO_CHAT_COLOR_BACKGROUND);
+    }
 
     if (preset === 'system') {
       return toSolidData(SYSTEM_CHAT_COLOR_BACKGROUND);
