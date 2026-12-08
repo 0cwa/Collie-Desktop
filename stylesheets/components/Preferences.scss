@@ -477,10 +477,8 @@
 
 .Preferences--backups-summary {
   &__container {
-    background-color: light-dark(
-      variables.$color-gray-02,
-      variables.$color-gray-80
-    );
+    background-color: var(--axo-color-surface-card);
+    border: 1px solid var(--axo-color-border-primary);
     border-radius: 12px;
     padding-block: 20px;
     padding-inline: 16px;
@@ -674,10 +672,10 @@
   padding-inline-start: calc(var(--inline-padding) + 0.5ch);
   padding-inline-end: calc(var(--inline-padding) - 0.5ch);
   margin-block: 28px 20px;
-  background: variables.$color-gray-02;
+  background: var(--axo-color-surface-tertiary);
   border-radius: 12px;
-  border-width: 0;
-  color: variables.$color-gray-90;
+  border: 1px solid var(--axo-color-border-primary);
+  color: var(--axo-color-label-primary);
   font-family: 'MonoSpecial', variables.$monospace;
   font-size: 16px;
   font-weight: 400;
@@ -701,7 +699,7 @@
   width: 64px;
   height: 64px;
   border-radius: 64px;
-  background: variables.$color-ultramarine-pale;
+  background: var(--axo-color-fill-accent-tint);
   align-items: center;
   justify-content: center;
 
@@ -748,7 +746,7 @@
     max-width: 600px;
   }
   .Preferences--internal--subresult {
-    background-color: variables.$color-white-alpha-06;
+    background-color: var(--axo-color-fill-primary);
     font-size: 0.8em;
   }
 }
