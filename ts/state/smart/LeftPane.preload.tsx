@@ -118,7 +118,11 @@ import {
 import OS from '../../util/os/osPreload.dom.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { SmartLeftPaneChatFolders } from './LeftPaneChatFolders.preload.tsx';
-import { SmartGroupHubs } from './GroupHubs.preload.tsx';
+import {
+  SmartGroupHubsView,
+  useGroupHubSummary,
+  type SmartGroupHubsViewProps,
+} from './GroupHubs.preload.tsx';
 import { SmartLeftPaneConversationListItemContextMenu } from './LeftPaneConversationListItemContextMenu.preload.tsx';
 import type { RenderConversationListItemContextMenuProps } from '../../components/conversationList/BaseConversationListItem.dom.tsx';
 import {
@@ -128,12 +132,22 @@ import {
 } from '../selectors/chatFolders.std.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
 import { SmartNotificationProfilesMenu } from './NotificationProfilesMenu.preload.tsx';
+import {
+  SmartStarredMessagesDialog,
+  type SmartStarredMessagesDialogProps,
+} from './StarredMessagesDialog.preload.tsx';
 import { getActiveProfile } from '../selectors/notificationProfiles.dom.ts';
 import type { StateSelector } from '../types.std.ts';
 import {
   DialogClockSkew,
   type PropsType as DialogClockSkewPropsType,
 } from '../../components/DialogClockSkew.dom.tsx';
+
+function renderStarredMessagesDialog(
+  props: SmartStarredMessagesDialogProps
+): JSX.Element | null {
+  return <SmartStarredMessagesDialog {...props} />;
+}
 
 function renderMessageSearchResult(id: string): JSX.Element {
   return <SmartMessageSearchResult id={id} />;
@@ -173,12 +187,10 @@ function renderExpiredBuildDialog(
   return <DialogExpiredBuild {...props} />;
 }
 function renderLeftPaneChatFolders(): JSX.Element {
-  return (
-    <>
-      <SmartLeftPaneChatFolders />
-      <SmartGroupHubs />
-    </>
-  );
+  return <SmartLeftPaneChatFolders />;
+}
+function renderGroupHubsView(props: SmartGroupHubsViewProps): JSX.Element {
+  return <SmartGroupHubsView {...props} />;
 }
 function renderUnsupportedOSDialog(
   props: Readonly<SmartUnsupportedOSDialogPropsType>
@@ -378,6 +390,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
     showFindByUsername,
     showInbox,
     moveConversationsToInbox,
+    markConversationsRead,
     markConversationsUnread,
     startComposing,
     startSettingGroupMetadata,
@@ -450,12 +463,16 @@ export const SmartLeftPane = memo(function SmartLeftPane({
 
   const targetedMessageId = targetedMessage?.id;
   const isNotificationProfileActive = Boolean(useSelector(getActiveProfile));
+  const { canOpenGroupHubs, configuredHubsCount, canAddHub } =
+    useGroupHubSummary();
 
   return (
     <LeftPane
       backupMediaDownloadProgress={backupMediaDownloadProgress}
       blockConversation={blockConversation}
       archiveConversations={archiveConversations}
+      canAddHub={canAddHub}
+      canOpenGroupHubs={canOpenGroupHubs}
       cancelBackupMediaDownload={cancelBackupMediaDownload}
       challengeStatus={challengeStatus}
       changeLocation={changeLocation}
@@ -467,6 +484,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       composeDeleteAvatarFromDisk={composeDeleteAvatarFromDisk}
       composeReplaceAvatar={composeReplaceAvatar}
       composeSaveAvatarToDisk={composeSaveAvatarToDisk}
+      configuredHubsCount={configuredHubsCount}
       crashReportCount={crashReportCount}
       createGroup={createGroup}
       dismissBackupMediaDownloadBanner={dismissBackupMediaDownloadBanner}
@@ -503,6 +521,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       renderCrashReportDialog={renderCrashReportDialog}
       renderClockSkewDialog={renderClockSkewDialog}
       renderExpiredBuildDialog={renderExpiredBuildDialog}
+      renderGroupHubsView={renderGroupHubsView}
       renderLeftPaneChatFolders={renderLeftPaneChatFolders}
       renderMessageSearchResult={renderMessageSearchResult}
       renderConversationListItemContextMenu={
@@ -510,6 +529,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       }
       renderNetworkStatus={renderNetworkStatus}
       renderNotificationProfilesMenu={renderNotificationProfilesMenu}
+      renderStarredMessagesDialog={renderStarredMessagesDialog}
       renderRelinkDialog={renderRelinkDialog}
       renderToastManager={renderToastManager}
       renderUnsupportedOSDialog={renderUnsupportedOSDialog}
@@ -536,6 +556,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       showFindByUsername={showFindByUsername}
       showInbox={showInbox}
       moveConversationsToInbox={moveConversationsToInbox}
+      markConversationsRead={markConversationsRead}
       markConversationsUnread={markConversationsUnread}
       showUserNotFoundModal={showUserNotFoundModal}
       startComposing={startComposing}

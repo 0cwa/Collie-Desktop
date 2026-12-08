@@ -301,6 +301,7 @@ export type PropsData = {
   isTapToViewError?: boolean;
 
   isPinned: boolean;
+  isStarred?: boolean;
 
   readStatus?: ReadStatus;
 
@@ -826,6 +827,7 @@ export class Message extends PureComponent<Props, State> {
       giftBadge,
       i18n,
       isPinned,
+      isStarred,
       isTapToView,
       isTapToViewError,
       isTapToViewExpired,
@@ -840,6 +842,7 @@ export class Message extends PureComponent<Props, State> {
       !expirationLength &&
       !expirationTimestamp &&
       !isPinned &&
+      !isStarred &&
       (!status || SENT_STATUSES.has(status)) &&
       shouldHideMetadata
     ) {
@@ -1072,6 +1075,7 @@ export class Message extends PureComponent<Props, State> {
       id,
       isEditedMessage,
       isPinned,
+      isStarred,
       isSMS,
       isSticker,
       quote,
@@ -1099,6 +1103,7 @@ export class Message extends PureComponent<Props, State> {
         id={id}
         isEditedMessage={isEditedMessage}
         isPinned={isPinned}
+        isStarred={isStarred}
         isSMS={isSMS}
         isInline={isInline}
         isOutlineOnlyBubble={
@@ -1161,6 +1166,7 @@ export class Message extends PureComponent<Props, State> {
       i18n,
       id,
       isPinned,
+      isStarred,
       isSticker,
       isVoiceMessagePlayed,
       kickOffAttachmentDownload,
@@ -1338,6 +1344,7 @@ export class Message extends PureComponent<Props, State> {
       expirationLength ||
       expirationTimestamp ||
       isPinned ||
+      isStarred ||
       !shouldHideMetadata;
 
     // Note: this has to be interactive for the case where text comes along with the
@@ -1432,6 +1439,7 @@ export class Message extends PureComponent<Props, State> {
                   id={id}
                   isEditedMessage={false}
                   isPinned={isPinned}
+                  isStarred={isStarred}
                   isSMS={false}
                   isInline={false}
                   isOutlineOnlyBubble={false}
@@ -2841,6 +2849,7 @@ export class Message extends PureComponent<Props, State> {
       i18n,
       id,
       isPinned,
+      isStarred,
       isTapToViewError,
       isTapToViewExpired,
       pushPanelForConversation,
@@ -2910,6 +2919,7 @@ export class Message extends PureComponent<Props, State> {
                   id={id}
                   isEditedMessage={false}
                   isPinned={isPinned}
+                  isStarred={isStarred}
                   isSMS={false}
                   isInline={false}
                   isOutlineOnlyBubble={false}

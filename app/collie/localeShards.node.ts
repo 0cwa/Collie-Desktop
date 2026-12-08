@@ -7,11 +7,10 @@ import { join } from 'node:path';
 import type { LocaleMessagesType } from '../../ts/types/I18N.std.ts';
 
 /**
- * Merges Collie-owned English locale shards (`_locales/en/collie/*.json`) into
- * unpackaged English messages so dev and mock-linked runs match packaged
- * compact locale builds.
+ * Merges `_locales/en/collie/*.json` shards into unpackaged English messages so
+ * dev and test-mock runs match packaged compact-locale builds.
  */
-export function mergeCollieEnglishShards(
+export function mergeCollieLocaleShards(
   rootDir: string,
   baseMessages: LocaleMessagesType
 ): LocaleMessagesType {
@@ -19,21 +18,17 @@ export function mergeCollieEnglishShards(
   if (!existsSync(shardDir)) {
     return baseMessages;
   }
+
+  const merged: LocaleMessagesType = { ...baseMessages };
   const shards = readdirSync(shardDir)
     .filter(name => name.endsWith('.json'))
     .sort();
-  if (shards.length === 0) {
-    return baseMessages;
-  }
-  const merged: LocaleMessagesType = { ...baseMessages };
   for (const name of shards) {
-    const filePath = join(shardDir, name);
-    const parsed = JSON.parse(
-      readFileSync(filePath, 'utf-8')
-    ) as LocaleMessagesType;
-    for (const [key, value] of Object.entries(parsed)) {
+    const file = join(shardDir, name);
+    const shard = JSON.parse(readFileSync(file, 'utf-8')) as LocaleMessagesType;
+    for (const [key, value] of Object.entries(shard)) {
       if (Object.hasOwn(merged, key)) {
-        throw new Error(`Duplicate locale key ${key} in ${filePath}`);
+        throw new Error(`Duplicate locale key ${key} in ${file}`);
       }
       merged[key] = value;
     }

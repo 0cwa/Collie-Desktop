@@ -50,7 +50,7 @@ import {
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
 
 import { summarizeCriteria } from '../../criteria/RuleBuilder.dom.tsx';
-import { CollieSettingTitle } from '../../collie/CollieSettingTitle.dom.tsx';
+import { CollieSettingTitle } from '../../CollieSettingTitle.dom.tsx';
 
 function moveChatFolders(
   chatFolders: ReadonlyArray<CurrentChatFolder>,
@@ -568,7 +568,13 @@ function ChatFolderListItem(props: {
           <ItemAvatar kind="Folder" />
           <ItemBody>
             <ItemTitle>
-              <UserText text={name} />
+              {isOther ? (
+                <CollieSettingTitle>
+                  <UserText text={name} />
+                </CollieSettingTitle>
+              ) : (
+                <UserText text={name} />
+              )}
             </ItemTitle>
             <ItemDescription>
               {parts.length > 0

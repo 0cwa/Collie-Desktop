@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ChatFolderMatcher } from '../../types/SmartChatFolders.std.ts';
 import type { FC, ReactNode, JSX } from 'react';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useContext, useMemo, useState } from 'react';
 import { MuteExpiration } from '@signalapp/types';
 
 import { AxoContextMenu } from '../../axo/menus/AxoContextMenu.dom.tsx';
+import { ChatListSelectionContext } from './useChatListSelection.std.ts';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import type { ConversationType } from '../../state/ducks/conversations.preload.ts';
 import { isConversationUnread } from '../../util/isConversationUnread.std.ts';
@@ -141,6 +142,12 @@ export const LeftPaneConversationListItemContextMenu: FC<LeftPaneConversationLis
       onUnarchive(conversationId);
     }, [onUnarchive, conversationId]);
 
+    const startChatListSelection = useContext(ChatListSelectionContext);
+
+    const handleSelectConversation = useCallback(() => {
+      startChatListSelection?.(conversationId);
+    }, [startChatListSelection, conversationId]);
+
     const handleDelete = useCallback(() => {
       onDelete(conversationId);
     }, [onDelete, conversationId]);
@@ -253,6 +260,14 @@ export const LeftPaneConversationListItemContextMenu: FC<LeftPaneConversationLis
                 onSelect={handleUnarchive}
               >
                 {i18n('icu:moveConversationToInbox')}
+              </AxoContextMenu.Item>
+            )}
+            {!props.isActivelySearching && startChatListSelection != null && (
+              <AxoContextMenu.Item
+                symbol="check-circle"
+                onSelect={handleSelectConversation}
+              >
+                {i18n('icu:selectConversations')}
               </AxoContextMenu.Item>
             )}
             <AxoContextMenu.Item

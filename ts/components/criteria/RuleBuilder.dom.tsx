@@ -14,7 +14,7 @@ import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
 import { AxoSelect } from '../../axo/menus/AxoSelect.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import type { LocalizerType } from '../../types/I18N.std.ts';
-import { CollieSettingTitle } from '../collie/CollieSettingTitle.dom.tsx';
+import { CollieSettingTitle } from '../CollieSettingTitle.dom.tsx';
 import { UserText } from '../UserText.dom.tsx';
 import {
   FIELDS,
