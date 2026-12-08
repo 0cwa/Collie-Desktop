@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC, ReactNode, Ref } from 'react';
 import { memo } from 'react';
+import { css } from '../_internal/css.dom.tsx';
 import { tw } from '../tw.dom.tsx';
 import { AriaLabelled } from '../aria/AriaLabelled.dom.tsx';
 
@@ -119,11 +120,14 @@ export namespace AxoList {
     return (
       <div
         ref={props.ref}
-        className={tw(
-          'min-w-fit',
-          'curved-2xl bg-surface-card p-1 shadow-elevation-0',
-          'forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]',
-          'forced-colors:border forced-colors:border-[ButtonBorder]'
+        className={css(
+          'axo-list-body',
+          tw(
+            'min-w-fit',
+            'curved-2xl bg-surface-card p-1 shadow-elevation-0',
+            'forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]',
+            'forced-colors:border forced-colors:border-[ButtonBorder]'
+          )
         )}
       >
         {props.children}

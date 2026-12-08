@@ -173,52 +173,55 @@ export function ChatColorPicker({
           <AxoList.Body>
             <div className="ChatColorPicker__bubbles">
               <div role="listbox" className={tw('contents')}>
-                {(conversationId == null
-                  ? ConversationColors
-                  : [...ConversationColors, 'system' as const]
-                ).map((color, i) => {
-                  const isSystem = color === 'system';
-                  const label = isSystem
-                    ? i18n('icu:ChatColorPicker__system')
-                    : color;
-                  const isSelected =
-                    selectedBubbleColor.bubbleColorPreset != null &&
-                    color === selectedBubbleColor.bubbleColorPreset;
-                  return (
-                    <button
-                      type="button"
-                      role="option"
-                      aria-label={label}
-                      aria-selected={isSelected}
-                      className={classNames('ChatColorPicker__bubble', {
-                        'ChatColorPicker__bubble--selected': isSelected,
-                      })}
-                      key={color}
-                      onClick={() =>
-                        onSelectColor({ bubbleColorPreset: color })
-                      }
-                      ref={i === 0 ? focusRef : undefined}
-                      style={
-                        {
-                          '--chat-color-picker-bg':
-                            getBubbleColorRenderDataBackground({
-                              bubbleColorPreset: color,
-                            }),
-                        } as CSSProperties
-                      }
-                    >
-                      {isSystem && (
-                        <span
-                          className={tw(
-                            'truncate type-caption text-primary-oncolor'
-                          )}
-                        >
-                          {label}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+                {(['auto', ...ConversationColors, 'system'] as const).map(
+                  (color, i) => {
+                    const isAuto = color === 'auto';
+                    const isSystem = color === 'system';
+                    let label: string = color;
+                    if (isAuto) {
+                      label = i18n('icu:ChatColorPicker__auto');
+                    } else if (isSystem) {
+                      label = i18n('icu:ChatColorPicker__system');
+                    }
+                    const isSelected =
+                      selectedBubbleColor.bubbleColorPreset != null &&
+                      color === selectedBubbleColor.bubbleColorPreset;
+                    return (
+                      <button
+                        type="button"
+                        role="option"
+                        aria-label={label}
+                        aria-selected={isSelected}
+                        className={classNames('ChatColorPicker__bubble', {
+                          'ChatColorPicker__bubble--selected': isSelected,
+                        })}
+                        key={color}
+                        onClick={() =>
+                          onSelectColor({ bubbleColorPreset: color })
+                        }
+                        ref={i === 0 ? focusRef : undefined}
+                        style={
+                          {
+                            '--chat-color-picker-bg':
+                              getBubbleColorRenderDataBackground({
+                                bubbleColorPreset: color,
+                              }),
+                          } as CSSProperties
+                        }
+                      >
+                        {(isAuto || isSystem) && (
+                          <span
+                            className={tw(
+                              'truncate type-caption text-primary-oncolor'
+                            )}
+                          >
+                            {label}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  }
+                )}
                 {customChatColors.map(customChatColor => {
                   const isSelected =
                     selectedBubbleColor.customChatColorId ===

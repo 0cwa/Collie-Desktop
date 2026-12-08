@@ -17,6 +17,7 @@ import { AxoDialog } from '../../../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoDropdownMenu } from '../../../axo/menus/AxoDropdownMenu.dom.tsx';
 import { AxoList } from '../../../axo/items/AxoList.dom.tsx';
 import { AxoPanel } from '../../../axo/AxoPanel.dom.tsx';
+import { SettingsPaneBack } from '../SettingsPane.dom.tsx';
 import { AxoSymbol } from '../../../axo/AxoSymbol.dom.tsx';
 import { AxoTextField } from '../../../axo/fields/AxoTextField.dom.tsx';
 import {
@@ -398,6 +399,7 @@ export function PreferencesLinkedDevicesPage({
     <>
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences--LinkedDevices--title')}
           </AxoPanel.Label>

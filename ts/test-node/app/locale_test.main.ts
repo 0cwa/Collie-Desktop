@@ -61,6 +61,30 @@ describe('locale', async () => {
       await testCase(['sr-RO', 'sr'], 'sr');
       await testCase(['sr-RS', 'sr'], 'sr');
     });
+
+    it('merges Collie English locale shards in unpackaged runs', () => {
+      const logger = {
+        fatal: stub().throwsArg(0),
+        error: stub().throwsArg(0),
+        warn: stub().throwsArg(0),
+        info: stub(),
+        debug: stub(),
+        trace: stub(),
+        child: () => logger,
+      };
+      for (const preferredSystemLocales of [['en'], ['fr']]) {
+        const loaded = load({
+          rootDir,
+          hourCyclePreference: HourCyclePreference.UnknownPreference,
+          isPackaged: false,
+          localeDirectionTestingOverride: null,
+          localeOverride: null,
+          logger,
+          preferredSystemLocales,
+        });
+        assert.strictEqual(loaded.i18n('icu:CollieSettings__title'), 'Collie');
+      }
+    });
   });
 
   describe('Intl.LocaleMatcher', () => {

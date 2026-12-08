@@ -20,7 +20,7 @@
 
   .axo-dialog-host-layout {
     @apply relative flex;
-    @apply size-[stretch] min-h-fit min-w-fit;
+    @apply size-[stretch] min-h-fit min-w-0;
     @apply items-center-safe justify-center-safe;
   }
 
@@ -42,8 +42,8 @@
    */
 
   .axo-dialog-content {
-    @apply relative z-10 m-1;
-    @apply max-h-full min-h-fit overflow-hidden;
+    @apply relative z-10 m-1 flex flex-col;
+    @apply max-h-[calc(100dvh-16px)] min-h-0 overflow-hidden;
     @apply type-body-medium text-secondary;
     @apply curved-30 bg-material-dialog shadow-elevation-3 backdrop-blur-thick;
     @apply focus-visible:axo-focus-ring;

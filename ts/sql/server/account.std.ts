@@ -3,7 +3,7 @@
 
 import type { Account } from '../../types/Account.std.ts';
 import type { ChatStyle } from '../../types/ChatStyle.std.ts';
-import { isBubbleColorPreset } from '../../types/ChatStyle.std.ts';
+import { isConversationBubbleColorPreset } from '../../types/ChatStyle.std.ts';
 import type { ReadableDB, WritableDB } from '../Interface.std.ts';
 import { sql } from '../util.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
@@ -24,7 +24,7 @@ function rowToDefaultBubbleColor(
   }
   if (
     row.defaultBubbleColorPreset != null &&
-    isBubbleColorPreset(row.defaultBubbleColorPreset)
+    isConversationBubbleColorPreset(row.defaultBubbleColorPreset)
   ) {
     return { bubbleColorPreset: row.defaultBubbleColorPreset };
   }
@@ -50,10 +50,6 @@ export function updateAccountDefaultBubbleColor(
   bubbleColor: ChatStyle['bubbleColor'] | null
 ): void {
   const preset = bubbleColor?.bubbleColorPreset ?? null;
-  strictAssert(
-    preset !== 'system',
-    'System bubble color requires a conversation'
-  );
   const customChatColorId = bubbleColor?.customChatColorId ?? null;
 
   // Deleted colors intentionally fail the foreign key constraint.

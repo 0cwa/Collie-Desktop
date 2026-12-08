@@ -2,16 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState, type JSX } from 'react';
-import lodash from 'lodash';
 import type { LocalizerType } from '../types/Util.std.ts';
 import type { AnyToast } from '../types/Toast.std.ts';
 import { ToastType } from '../types/Toast.std.ts';
-import { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
-import { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';
+import {
+  PhoneNumberSharingMode,
+  parsePhoneNumberSharingMode,
+} from '../types/PhoneNumberSharingMode.std.ts';
+import {
+  PhoneNumberDiscoverability,
+  parsePhoneNumberDiscoverability,
+} from '../util/phoneNumberDiscoverability.std.ts';
 import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
-import { SettingsRadio, SettingsRow } from './PreferencesUtil.dom.tsx';
-
-const { noop } = lodash;
+import { AxoList } from '../axo/items/AxoList.dom.tsx';
+import { AxoRadioGroupList } from '../axo/items/AxoRadioGroupList.dom.tsx';
+import { tw } from '../axo/tw.dom.tsx';
 
 export function PreferencesPhoneNumber({
   i18n,
@@ -49,76 +54,80 @@ export function PreferencesPhoneNumber({
     );
   }
 
+  const discoverabilityReadOnly =
+    whoCanSeeMe === PhoneNumberSharingMode.Everybody;
+
   return (
     <>
-      <SettingsRow
-        title={i18n('icu:Preferences__pnp__sharing--title')}
-        className="Preferences__settings-row--pnp-sharing"
-      >
-        <SettingsRadio
-          onChange={value => {
-            if (value === PhoneNumberSharingMode.Everybody) {
+      <AxoList.Group>
+        <AxoRadioGroupList.Root
+          title={i18n('icu:Preferences__pnp__sharing--title')}
+          help={sharingDescription}
+          value={whoCanSeeMe}
+          onValueChange={value => {
+            const next = parsePhoneNumberSharingMode(value);
+            if (next === PhoneNumberSharingMode.Everybody) {
               setConfirmPnpEveryone('sharing');
             } else {
-              onWhoCanSeeMeChange(value);
+              onWhoCanSeeMeChange(next);
             }
           }}
-          options={[
-            {
-              text: i18n('icu:Preferences__pnp__sharing__everyone'),
-              value: PhoneNumberSharingMode.Everybody,
-            },
-            {
-              text: i18n('icu:Preferences__pnp__sharing__nobody'),
-              value: PhoneNumberSharingMode.Nobody,
-            },
-          ]}
-          value={whoCanSeeMe}
-        />
-        <div className="Preferences__padding">
-          <div className="Preferences__description">{sharingDescription}</div>
-        </div>
-      </SettingsRow>
+        >
+          <AxoRadioGroupList.Item value={PhoneNumberSharingMode.Everybody}>
+            <AxoRadioGroupList.Label>
+              {i18n('icu:Preferences__pnp__sharing__everyone')}
+            </AxoRadioGroupList.Label>
+          </AxoRadioGroupList.Item>
+          <AxoRadioGroupList.Item value={PhoneNumberSharingMode.Nobody}>
+            <AxoRadioGroupList.Label>
+              {i18n('icu:Preferences__pnp__sharing__nobody')}
+            </AxoRadioGroupList.Label>
+          </AxoRadioGroupList.Item>
+        </AxoRadioGroupList.Root>
 
-      <SettingsRow title={i18n('icu:Preferences__pnp__discoverability--title')}>
-        <SettingsRadio
-          onChange={value => {
-            if (value === PhoneNumberDiscoverability.NotDiscoverable) {
-              setConfirmPnpNoDiscoverable(true);
-            } else {
-              setConfirmPnpEveryone('discoverability');
-            }
-          }}
-          options={[
-            {
-              text: i18n('icu:Preferences__pnp__discoverability__everyone'),
-              value: PhoneNumberDiscoverability.Discoverable,
-            },
-            {
-              text: i18n('icu:Preferences__pnp__discoverability__nobody'),
-              value: PhoneNumberDiscoverability.NotDiscoverable,
-              readOnly: whoCanSeeMe === PhoneNumberSharingMode.Everybody,
-              onClick:
-                whoCanSeeMe === PhoneNumberSharingMode.Everybody
-                  ? () =>
-                      showToast({ toastType: ToastType.WhoCanFindMeReadOnly })
-                  : noop,
-            },
-          ]}
-          value={whoCanFindMe}
-        />
-        <div className="Preferences__padding">
-          <div className="Preferences__description">
-            {whoCanFindMe === PhoneNumberDiscoverability.Discoverable
+        <AxoRadioGroupList.Root
+          title={i18n('icu:Preferences__pnp__discoverability--title')}
+          help={
+            whoCanFindMe === PhoneNumberDiscoverability.Discoverable
               ? i18n(
                   'icu:Preferences__pnp__discoverability--description--everyone'
                 )
               : i18n(
                   'icu:Preferences__pnp__discoverability--description--nobody'
-                )}
-          </div>
-        </div>
-      </SettingsRow>
+                )
+          }
+          value={whoCanFindMe}
+          onValueChange={value => {
+            const next = parsePhoneNumberDiscoverability(value);
+            if (next === PhoneNumberDiscoverability.NotDiscoverable) {
+              if (discoverabilityReadOnly) {
+                showToast({ toastType: ToastType.WhoCanFindMeReadOnly });
+              } else {
+                setConfirmPnpNoDiscoverable(true);
+              }
+            } else {
+              setConfirmPnpEveryone('discoverability');
+            }
+          }}
+        >
+          <AxoRadioGroupList.Item
+            value={PhoneNumberDiscoverability.Discoverable}
+          >
+            <AxoRadioGroupList.Label>
+              {i18n('icu:Preferences__pnp__discoverability__everyone')}
+            </AxoRadioGroupList.Label>
+          </AxoRadioGroupList.Item>
+          <AxoRadioGroupList.Item
+            value={PhoneNumberDiscoverability.NotDiscoverable}
+          >
+            <AxoRadioGroupList.Label>
+              <span className={tw(discoverabilityReadOnly && 'opacity-40')}>
+                {i18n('icu:Preferences__pnp__discoverability__nobody')}
+              </span>
+            </AxoRadioGroupList.Label>
+          </AxoRadioGroupList.Item>
+        </AxoRadioGroupList.Root>
+      </AxoList.Group>
       <AxoConfirmDialog.Root
         open={confirmPnpEveryone != null}
         onOpenChange={open => {

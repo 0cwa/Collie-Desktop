@@ -6,7 +6,7 @@ import { assert } from 'chai';
 import { getSystemChatAccent } from '../../util/systemChatColor.std.ts';
 
 describe('getSystemChatAccent', () => {
-  it('uses Ultramarine for unavailable, malformed and transparent colors', () => {
+  it('returns undefined for unavailable, malformed and transparent colors so CSS falls back to the active palette', () => {
     for (const value of [
       undefined,
       '',
@@ -14,7 +14,7 @@ describe('getSystemChatAccent', () => {
       'not-an-accent',
       '12345600',
     ]) {
-      assert.equal(getSystemChatAccent(value), '#6448e5');
+      assert.isUndefined(getSystemChatAccent(value));
     }
   });
 
@@ -24,7 +24,8 @@ describe('getSystemChatAccent', () => {
 
   it('darkens high luminance accents with the outgoing text contrast in mind', () => {
     const gray = getSystemChatAccent('ffffffff');
-    const match = gray.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+    assert.isDefined(gray);
+    const match = gray?.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
     assert.isNotNull(match);
     assert.equal(match?.[1], match?.[2]);
     assert.equal(match?.[2], match?.[3]);

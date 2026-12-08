@@ -1,15 +1,22 @@
-// Copyright 2026 Signal Messenger, LLC
+// Copyright 2026 Collie Desktop contributors
 // SPDX-License-Identifier: AGPL-3.0-only
+// oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
-import type { JSX, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { tw } from '../axo/tw.dom.tsx';
 
 /**
- * Italicizes the visible title of a Collie-added setting displayed outside
- * the dedicated Collie settings screen, matching mobile's asCollieSettingTitle().
+ * Marks a Collie-added setting title displayed outside the Collie settings
+ * screen, matching mobile's `asCollieSettingTitle()`. Only the visible title is
+ * italic; descriptions, values, and footnotes keep their normal style. Settings
+ * inside the Collie settings screen use plain titles.
  */
 export function CollieSettingTitle({
   children,
-}: Readonly<{ children: ReactNode }>): JSX.Element {
-  return <span className={tw('italic')}>{children}</span>;
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return (
+    <span className={tw('italic')} data-collie-setting-title="">
+      {children}
+    </span>
+  );
 }
