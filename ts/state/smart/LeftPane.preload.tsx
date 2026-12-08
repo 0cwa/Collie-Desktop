@@ -128,12 +128,22 @@ import {
 } from '../selectors/chatFolders.std.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
 import { SmartNotificationProfilesMenu } from './NotificationProfilesMenu.preload.tsx';
+import {
+  SmartStarredMessagesDialog,
+  type SmartStarredMessagesDialogProps,
+} from './StarredMessagesDialog.preload.tsx';
 import { getActiveProfile } from '../selectors/notificationProfiles.dom.ts';
 import type { StateSelector } from '../types.std.ts';
 import {
   DialogClockSkew,
   type PropsType as DialogClockSkewPropsType,
 } from '../../components/DialogClockSkew.dom.tsx';
+
+function renderStarredMessagesDialog(
+  props: SmartStarredMessagesDialogProps
+): JSX.Element | null {
+  return <SmartStarredMessagesDialog {...props} />;
+}
 
 function renderMessageSearchResult(id: string): JSX.Element {
   return <SmartMessageSearchResult id={id} />;
@@ -510,6 +520,7 @@ export const SmartLeftPane = memo(function SmartLeftPane({
       }
       renderNetworkStatus={renderNetworkStatus}
       renderNotificationProfilesMenu={renderNotificationProfilesMenu}
+      renderStarredMessagesDialog={renderStarredMessagesDialog}
       renderRelinkDialog={renderRelinkDialog}
       renderToastManager={renderToastManager}
       renderUnsupportedOSDialog={renderUnsupportedOSDialog}

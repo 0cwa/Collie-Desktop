@@ -33,6 +33,7 @@ type PropsType = {
   id: string;
   isEditedMessage?: boolean;
   isPinned: boolean;
+  isStarred?: boolean;
   isSMS?: boolean;
   isInline?: boolean;
   isOutlineOnlyBubble?: boolean;
@@ -87,6 +88,7 @@ export const MessageMetadata = forwardRef<HTMLDivElement, Readonly<PropsType>>(
       id,
       isEditedMessage,
       isPinned,
+      isStarred,
       isSMS,
       isOutlineOnlyBubble,
       isInline,
@@ -268,6 +270,14 @@ export const MessageMetadata = forwardRef<HTMLDivElement, Readonly<PropsType>>(
             <AxoSymbol.InlineGlyph
               symbol="pin-fill"
               label={i18n('icu:MessageMetadata__pinned')}
+            />
+          </span>
+        )}
+        {isStarred && (
+          <span className={tw('me-1')} data-testid="MessageMetadata__starred">
+            <AxoSymbol.InlineGlyph
+              symbol="star-fill"
+              label={i18n('icu:MessageMetadata__starred')}
             />
           </span>
         )}
