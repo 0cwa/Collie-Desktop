@@ -7,6 +7,7 @@ import lodash from 'lodash';
 import * as LocaleMatcher from '@formatjs/intl-localematcher';
 import { setupI18n } from '../ts/util/setupI18nMain.std.ts';
 import { shouldNeverBeCalled } from '../ts/util/shouldNeverBeCalled.std.ts';
+import { mergeCollieLocaleShards } from './collie/localeShards.node.ts';
 
 import type { LoggerType } from '../ts/types/Logging.std.ts';
 import type {
@@ -25,8 +26,13 @@ function getLocaleMessages(
   locale: string
 ): LocaleMessagesType {
   const targetFile = join(rootDir, '_locales', locale, 'messages.json');
+  const messages = JSON.parse(
+    readFileSync(targetFile, 'utf-8')
+  ) as LocaleMessagesType;
 
-  return JSON.parse(readFileSync(targetFile, 'utf-8'));
+  return locale === 'en'
+    ? mergeCollieLocaleShards(rootDir, messages)
+    : messages;
 }
 
 function getCompactLocaleKeys(rootDir: string): CompactLocaleKeysType {
