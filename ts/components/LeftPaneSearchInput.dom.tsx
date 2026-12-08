@@ -11,6 +11,7 @@ import { Avatar, AvatarSize } from './Avatar.dom.tsx';
 import { SearchInput } from './SearchInput.dom.tsx';
 import { usePreviousDeprecated } from '../hooks/usePrevious.std.ts';
 import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
+import { SearchMessageFilters } from './collie/SearchMessageFilters.dom.tsx';
 
 type BasePropsType = {
   clearConversationSearch: () => void;
@@ -231,69 +232,14 @@ export function LeftPaneSearchInput({
       {messageFiltersEnabled &&
         searchTerm.trim() &&
         updateMessageSearchFilters && (
-          <div className="LeftPaneSearchInput__messageFilters">
-            <label>
-              {i18n('icu:searchDateFrom')}{' '}
-              <input
-                aria-label={i18n('icu:searchDateFrom')}
-                type="date"
-                max={dateThrough || undefined}
-                value={dateFrom ?? ''}
-                onChange={event =>
-                  updateMessageSearchFilters({
-                    dateFrom: event.currentTarget.value,
-                  })
-                }
-              />
-            </label>
-            <label>
-              {i18n('icu:searchDateThrough')}{' '}
-              <input
-                aria-label={i18n('icu:searchDateThrough')}
-                type="date"
-                min={dateFrom || undefined}
-                value={dateThrough ?? ''}
-                onChange={event =>
-                  updateMessageSearchFilters({
-                    dateThrough: event.currentTarget.value,
-                  })
-                }
-              />
-            </label>
-            <label>
-              {i18n('icu:searchAuthor')}{' '}
-              <select
-                aria-label={i18n('icu:searchAuthor')}
-                value={authorConversationId ?? ''}
-                onChange={event =>
-                  updateMessageSearchFilters({
-                    authorConversationId: event.currentTarget.value,
-                  })
-                }
-              >
-                <option value="">{i18n('icu:searchAnyAuthor')}</option>
-                {authorOptions.map(author => (
-                  <option key={author.id} value={author.id}>
-                    {author.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {(dateFrom || dateThrough || authorConversationId) && (
-              <button
-                type="button"
-                onClick={() =>
-                  updateMessageSearchFilters({
-                    dateFrom: '',
-                    dateThrough: '',
-                    authorConversationId: '',
-                  })
-                }
-              >
-                {i18n('icu:searchClearFilters')}
-              </button>
-            )}
-          </div>
+          <SearchMessageFilters
+            i18n={i18n}
+            dateFrom={dateFrom}
+            dateThrough={dateThrough}
+            authorConversationId={authorConversationId}
+            authorOptions={authorOptions}
+            onUpdateFilters={updateMessageSearchFilters}
+          />
         )}
     </>
   );

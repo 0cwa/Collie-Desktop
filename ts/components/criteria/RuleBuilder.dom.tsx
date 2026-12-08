@@ -4,9 +4,17 @@
 
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
+import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
+import { ExperimentalAxoSegmentedControl } from '../../axo/AxoSegmentedControl.dom.tsx';
+import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
+import { AxoTextField } from '../../axo/fields/AxoTextField.dom.tsx';
+import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
+import { AxoList } from '../../axo/items/AxoList.dom.tsx';
+import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
+import { AxoSelect } from '../../axo/menus/AxoSelect.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import type { LocalizerType } from '../../types/I18N.std.ts';
-import { SettingsRow } from '../PreferencesUtil.dom.tsx';
+import { CollieSettingTitle } from '../CollieSettingTitle.dom.tsx';
 import { UserText } from '../UserText.dom.tsx';
 import {
   FIELDS,
@@ -37,10 +45,11 @@ type Choice = Readonly<{ id: string; label: string }>;
 export type RuleBuilderChoices = Partial<
   Record<CriteriaField, ReadonlyArray<Choice>>
 >;
-type Preview = Readonly<{
+export type RulePreviewEntry = Readonly<{
   item: CriteriaItem;
   label: string;
   visible?: boolean;
+  avatar?: ReactNode;
 }>;
 
 const fieldValues = {
@@ -60,6 +69,9 @@ const emptyArea: Area = {
   radiusMeters: NaN,
   approximateMode: 'intersects',
 };
+
+const INITIAL_PREVIEW_LIMIT = 6;
+const MAX_CHIP_CHOICES = 4;
 
 function getChoices(
   field: CriteriaField,
@@ -222,35 +234,72 @@ function initialCondition(
   };
 }
 
-const inputClass = tw(
-  'min-w-0 rounded-md border border-secondary bg-primary p-1.5 text-primary focus-visible:axo-focus-ring'
-);
+function formatNumberDraft(value: number): string {
+  return Number.isFinite(value) ? String(value) : '';
+}
 
 function NumberControl(
   props: Readonly<{
+    i18n: LocalizerType;
     label: string;
     value: number;
     onChange: (value: number) => void;
     inline?: boolean;
   }>
 ): JSX.Element {
-  const input = (
-    <input
-      className={tw(inputClass, 'w-24')}
-      type="number"
-      step="any"
-      aria-label={props.label}
-      value={Number.isFinite(props.value) ? props.value : ''}
-      onChange={event => props.onChange(event.currentTarget.valueAsNumber)}
-    />
+  const id = useId();
+  const canonical = formatNumberDraft(props.value);
+  const [draft, setDraft] = useState({ canonical, text: canonical });
+  if (draft.canonical !== canonical) {
+    setDraft({ canonical, text: canonical });
+  }
+
+  function handleChange(text: string): void {
+    const trimmed = text.trim();
+    const parsed = trimmed === '' ? NaN : Number(trimmed);
+    setDraft({
+      text,
+      canonical: formatNumberDraft(parsed),
+    });
+    props.onChange(parsed);
+  }
+
+  const field = (
+    <div className={tw('w-28 min-w-0')}>
+      <AxoTextField.Root
+        id={id}
+        value={draft.text}
+        onValueChange={handleChange}
+        maxGraphemes={20}
+        maxBytes={40}
+      >
+        <AxoTextField.Input
+          placeholder={props.i18n('icu:CollieCriteria__NumberPlaceholder')}
+          inputMode="decimal"
+          tabularNums
+        />
+      </AxoTextField.Root>
+    </div>
   );
-  return props.inline ? (
-    input
-  ) : (
-    <label className={tw('grid gap-1')}>
-      {props.label}
-      {input}
-    </label>
+
+  if (props.inline) {
+    return (
+      <div className={tw('inline-flex items-center')}>
+        <label htmlFor={id} className={tw('sr-only')}>
+          {props.label}
+        </label>
+        {field}
+      </div>
+    );
+  }
+
+  return (
+    <div className={tw('flex flex-col gap-1')}>
+      <label htmlFor={id} className={tw('type-body-small text-secondary')}>
+        {props.label}
+      </label>
+      {field}
+    </div>
   );
 }
 
@@ -266,11 +315,13 @@ function PointControls({
   return (
     <div className={tw('flex flex-wrap gap-2')}>
       <NumberControl
+        i18n={i18n}
         label={i18n('icu:CollieCriteria__Lat')}
         value={point.lat}
         onChange={lat => onChange({ ...point, lat })}
       />
       <NumberControl
+        i18n={i18n}
         label={i18n('icu:CollieCriteria__Lng')}
         value={point.lng}
         onChange={lng => onChange({ ...point, lng })}
@@ -287,41 +338,122 @@ function AreaControls(
   }>
 ): JSX.Element {
   const { i18n, area, onChange } = props;
+  const modeLabelId = useId();
   return (
-    <div className={tw('flex flex-wrap gap-2')}>
+    <div className={tw('flex flex-wrap items-end gap-2')}>
       <PointControls
         i18n={i18n}
         point={area}
         onChange={point => onChange({ ...area, ...point })}
       />
       <NumberControl
+        i18n={i18n}
         label={i18n('icu:CollieCriteria__Radius')}
         value={area.radiusMeters}
         onChange={radiusMeters => onChange({ ...area, radiusMeters })}
       />
-      <label className={tw('grid gap-1')}>
-        {i18n('icu:CollieCriteria__PrecisionMode')}
-        <select
-          className={inputClass}
+      <div className={tw('flex flex-col gap-1')}>
+        <span id={modeLabelId} className={tw('type-body-small text-secondary')}>
+          {i18n('icu:CollieCriteria__PrecisionMode')}
+        </span>
+        <AxoSelect.Root
+          labelledby={modeLabelId}
           value={area.approximateMode}
-          onChange={event =>
+          onValueChange={value =>
             onChange({
               ...area,
               approximateMode:
-                event.currentTarget.value === 'intersects'
-                  ? 'intersects'
-                  : 'fully_inside',
+                value === 'intersects' ? 'intersects' : 'fully_inside',
             })
           }
         >
-          <option value="intersects">
-            {i18n('icu:CollieCriteria__Intersects')}
-          </option>
-          <option value="fully_inside">
-            {i18n('icu:CollieCriteria__FullyInside')}
-          </option>
-        </select>
+          <AxoSelect.Trigger placeholder={null} />
+          <AxoSelect.Content position="dropdown">
+            <AxoSelect.Item value="intersects">
+              <AxoSelect.ItemText>
+                {i18n('icu:CollieCriteria__Intersects')}
+              </AxoSelect.ItemText>
+            </AxoSelect.Item>
+            <AxoSelect.Item value="fully_inside">
+              <AxoSelect.ItemText>
+                {i18n('icu:CollieCriteria__FullyInside')}
+              </AxoSelect.ItemText>
+            </AxoSelect.Item>
+          </AxoSelect.Content>
+        </AxoSelect.Root>
+      </div>
+    </div>
+  );
+}
+
+function TextValueControl({
+  value,
+  label,
+  placeholder,
+  onChange,
+}: Readonly<{
+  value: string;
+  label: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+}>): JSX.Element {
+  const id = useId();
+  return (
+    <div className={tw('min-w-0 flex-1')}>
+      <label htmlFor={id} className={tw('sr-only')}>
+        {label}
       </label>
+      <AxoTextField.Root
+        id={id}
+        value={value}
+        onValueChange={onChange}
+        maxGraphemes={120}
+        maxBytes={480}
+      >
+        <AxoTextField.Input placeholder={placeholder} />
+      </AxoTextField.Root>
+    </div>
+  );
+}
+
+function ListValueControl({
+  values,
+  i18n,
+  onChange,
+}: Readonly<{
+  values: ReadonlyArray<string>;
+  i18n: LocalizerType;
+  onChange: (values: ReadonlyArray<string>) => void;
+}>): JSX.Element {
+  const id = useId();
+  const canonical = values.join(', ');
+  const [draft, setDraft] = useState({ canonical, text: canonical });
+  if (draft.canonical !== canonical) {
+    setDraft({ canonical, text: canonical });
+  }
+  return (
+    <div className={tw('min-w-0 flex-1')}>
+      <label htmlFor={id} className={tw('sr-only')}>
+        {i18n('icu:CollieCriteria__Values')}
+      </label>
+      <AxoTextField.Root
+        id={id}
+        value={draft.text}
+        onValueChange={text => {
+          const nextValues = text
+            .split(',')
+            .map(entry => entry.trim())
+            .filter(Boolean);
+          setDraft({ text, canonical: nextValues.join(', ') });
+          onChange(nextValues);
+        }}
+        maxGraphemes={240}
+        maxBytes={960}
+      >
+        <AxoTextField.Input
+          placeholder={i18n('icu:CollieCriteria__ListPlaceholder')}
+        />
+      </AxoTextField.Root>
     </div>
   );
 }
@@ -340,6 +472,7 @@ function ConditionValueControl({
   const { value, op, field } = condition;
   const options = getChoices(field, i18n, choices);
   const label = i18n('icu:CollieCriteria__Value');
+
   if (op === 'within_area' || op === 'outside_area') {
     const area =
       value != null && typeof value === 'object' && 'lat' in value
@@ -347,6 +480,7 @@ function ConditionValueControl({
         : emptyArea;
     return <AreaControls i18n={i18n} area={area} onChange={onChange} />;
   }
+
   if (op === 'between') {
     const bounds =
       value != null && typeof value === 'object' && 'min' in value
@@ -355,11 +489,13 @@ function ConditionValueControl({
     return (
       <div className={tw('flex flex-wrap gap-2')}>
         <NumberControl
+          i18n={i18n}
           label={i18n('icu:CollieCriteria__Min')}
           value={bounds.min}
           onChange={min => onChange({ ...bounds, min })}
         />
         <NumberControl
+          i18n={i18n}
           label={i18n('icu:CollieCriteria__Max')}
           value={bounds.max}
           onChange={max => onChange({ ...bounds, max })}
@@ -367,100 +503,111 @@ function ConditionValueControl({
       </div>
     );
   }
+
   if (typeof value === 'number') {
     return (
-      <NumberControl inline label={label} value={value} onChange={onChange} />
+      <NumberControl
+        i18n={i18n}
+        inline
+        label={label}
+        value={value}
+        onChange={onChange}
+      />
     );
   }
+
   if (value === undefined) {
     return null;
   }
+
   if (typeof value === 'string' && options != null) {
+    if (options.length > 0 && options.length <= MAX_CHIP_CHOICES) {
+      return (
+        <div
+          role="group"
+          aria-label={label}
+          className={tw('flex flex-wrap gap-1.5')}
+        >
+          {options.map(choice => {
+            const active = choice.id === value;
+            return (
+              <AxoButton.Root
+                key={choice.id}
+                variant={active ? 'subtle-primary' : 'subtle-secondary'}
+                size="sm"
+                pressed={active}
+                onClick={() => onChange(choice.id)}
+              >
+                {choice.label}
+              </AxoButton.Root>
+            );
+          })}
+        </div>
+      );
+    }
+
+    const hasCurrent = options.some(option => option.id === value);
     return (
-      <select
-        className={inputClass}
-        aria-label={label}
-        value={value}
-        onChange={event => onChange(event.currentTarget.value)}
+      <AxoSelect.Root
+        label={label}
+        value={hasCurrent ? value : null}
+        onValueChange={onChange}
       >
-        {!options.some(option => option.id === value) && (
-          <option value={value}>
-            {i18n('icu:CollieCriteria__SelectValue')}
-          </option>
-        )}
-        {options.map(choice => (
-          <option key={choice.id} value={choice.id}>
-            {choice.label}
-          </option>
-        ))}
-      </select>
+        <AxoSelect.Trigger
+          placeholder={i18n('icu:CollieCriteria__SelectValue')}
+        />
+        <AxoSelect.Content position="dropdown">
+          {options.map(choice => (
+            <AxoSelect.Item key={choice.id} value={choice.id}>
+              <AxoSelect.ItemText>{choice.label}</AxoSelect.ItemText>
+            </AxoSelect.Item>
+          ))}
+        </AxoSelect.Content>
+      </AxoSelect.Root>
     );
   }
+
   if (Array.isArray(value) && options != null) {
     return (
-      <select
-        className={inputClass}
-        multiple
+      <div
+        role="group"
         aria-label={label}
-        value={value}
-        onChange={event =>
-          onChange(
-            Array.from(
-              event.currentTarget.selectedOptions,
-              option => option.value
-            )
-          )
-        }
+        className={tw('flex flex-wrap gap-1.5')}
       >
-        {options.map(choice => (
-          <option key={choice.id} value={choice.id}>
-            {choice.label}
-          </option>
-        ))}
-      </select>
+        {options.map(choice => {
+          const selected = value.includes(choice.id);
+          return (
+            <AxoButton.Root
+              key={choice.id}
+              variant={selected ? 'subtle-primary' : 'subtle-secondary'}
+              size="sm"
+              pressed={selected}
+              onClick={() =>
+                onChange(
+                  selected
+                    ? value.filter(entry => entry !== choice.id)
+                    : [...value, choice.id]
+                )
+              }
+            >
+              {choice.label}
+            </AxoButton.Root>
+          );
+        })}
+      </div>
     );
   }
+
   if (Array.isArray(value)) {
     return <ListValueControl values={value} i18n={i18n} onChange={onChange} />;
   }
-  return (
-    <input
-      className={inputClass}
-      aria-label={label}
-      value={typeof value === 'string' ? value : ''}
-      onChange={event => onChange(event.currentTarget.value)}
-    />
-  );
-}
 
-function ListValueControl({
-  values,
-  i18n,
-  onChange,
-}: Readonly<{
-  values: ReadonlyArray<string>;
-  i18n: LocalizerType;
-  onChange: (values: ReadonlyArray<string>) => void;
-}>): JSX.Element {
-  const canonical = values.join(', ');
-  const [draft, setDraft] = useState({ canonical, text: canonical });
-  if (draft.canonical !== canonical) {
-    setDraft({ canonical, text: canonical });
-  }
   return (
-    <input
-      className={inputClass}
-      aria-label={i18n('icu:CollieCriteria__Values')}
-      value={draft.text}
-      onChange={event => {
-        const { value: text } = event.currentTarget;
-        const nextValues = text
-          .split(',')
-          .map(value => value.trim())
-          .filter(Boolean);
-        setDraft({ text, canonical: nextValues.join(', ') });
-        onChange(nextValues);
-      }}
+    <TextValueControl
+      value={typeof value === 'string' ? value : ''}
+      label={label}
+      placeholder={i18n('icu:CollieCriteria__TextPlaceholder')}
+      onChange={onChange}
     />
   );
 }
@@ -482,75 +629,112 @@ function ConditionEditor({
 }>): JSX.Element {
   const validOps: ReadonlyArray<Condition['op']> =
     OPERATORS[FIELDS[condition.field]];
+
   return (
-    <div className={tw('flex flex-wrap items-end gap-2')}>
-      <select
-        className={inputClass}
-        aria-label={i18n('icu:CollieCriteria__Field')}
-        value={condition.field}
-        onChange={event => {
-          const field = event.currentTarget.value as CriteriaField;
-          onChange(
-            initialCondition(field, OPERATORS[FIELDS[field]][0], choices, i18n)
-          );
-        }}
-      >
-        {availableFields.map(field => (
-          <option value={field} key={field}>
-            {i18n(fields[field])}
-          </option>
-        ))}
-      </select>
-      <select
-        className={inputClass}
-        aria-label={i18n('icu:CollieCriteria__Operator')}
-        value={condition.op}
-        onChange={event =>
-          onChange(
-            initialCondition(
-              condition.field,
-              event.currentTarget.value as Condition['op'],
-              choices,
-              i18n
+    <div
+      className={tw(
+        'flex min-w-0 flex-col gap-2 not-first:border-t not-first:border-primary not-first:pt-2.5'
+      )}
+    >
+      <div className={tw('flex flex-wrap items-center gap-2')}>
+        <AxoSelect.Root
+          label={i18n('icu:CollieCriteria__Field')}
+          value={condition.field}
+          onValueChange={nextField => {
+            const field = nextField as CriteriaField;
+            onChange(
+              initialCondition(
+                field,
+                OPERATORS[FIELDS[field]][0],
+                choices,
+                i18n
+              )
+            );
+          }}
+        >
+          <AxoSelect.Trigger placeholder={i18n('icu:CollieCriteria__Field')} />
+          <AxoSelect.Content position="dropdown">
+            {availableFields.map(field => (
+              <AxoSelect.Item key={field} value={field}>
+                <AxoSelect.ItemText>{i18n(fields[field])}</AxoSelect.ItemText>
+              </AxoSelect.Item>
+            ))}
+          </AxoSelect.Content>
+        </AxoSelect.Root>
+
+        <AxoSelect.Root
+          label={i18n('icu:CollieCriteria__Operator')}
+          value={condition.op}
+          onValueChange={nextOp =>
+            onChange(
+              initialCondition(
+                condition.field,
+                nextOp as Condition['op'],
+                choices,
+                i18n
+              )
             )
-          )
-        }
-      >
-        {validOps.map(op => (
-          <option value={op} key={op}>
-            {i18n(operators[op])}
-          </option>
-        ))}
-      </select>
-      <ConditionValueControl
-        key={`${condition.field}:${condition.op}`}
-        condition={condition}
-        choices={choices}
-        i18n={i18n}
-        onChange={value => onChange({ ...condition, value })}
-      />
-      {condition.field === 'story.tags' && (
-        <select
-          className={inputClass}
-          aria-label={i18n('icu:CollieCriteria__TagScope')}
-          value={condition.scope ?? 'original_only'}
-          onChange={event =>
-            onChange({
-              ...condition,
-              scope: event.currentTarget.value as Condition['scope'],
-            })
           }
         >
-          {TAG_SCOPES.map(scope => (
-            <option key={scope} value={scope}>
-              {i18n(scopes[scope])}
-            </option>
-          ))}
-        </select>
+          <AxoSelect.Trigger
+            placeholder={i18n('icu:CollieCriteria__Operator')}
+          />
+          <AxoSelect.Content position="dropdown">
+            {validOps.map(op => (
+              <AxoSelect.Item key={op} value={op}>
+                <AxoSelect.ItemText>{i18n(operators[op])}</AxoSelect.ItemText>
+              </AxoSelect.Item>
+            ))}
+          </AxoSelect.Content>
+        </AxoSelect.Root>
+
+        <div className={tw('ms-auto shrink-0')}>
+          <AxoIconButton.Root
+            variant="implied-secondary"
+            size="sm"
+            symbol="x"
+            label={i18n('icu:CollieCriteria__RemoveCondition')}
+            onClick={onRemove}
+          />
+        </div>
+      </div>
+
+      {condition.value !== undefined && (
+        <div className={tw('flex min-w-0 flex-wrap items-center gap-2')}>
+          <ConditionValueControl
+            key={`${condition.field}:${condition.op}`}
+            condition={condition}
+            choices={choices}
+            i18n={i18n}
+            onChange={value => onChange({ ...condition, value })}
+          />
+          {condition.field === 'story.tags' && (
+            <AxoSelect.Root
+              label={i18n('icu:CollieCriteria__TagScope')}
+              value={condition.scope ?? 'original_only'}
+              onValueChange={scope =>
+                onChange({
+                  ...condition,
+                  scope: scope as Condition['scope'],
+                })
+              }
+            >
+              <AxoSelect.Trigger
+                placeholder={i18n('icu:CollieCriteria__TagScope')}
+              />
+              <AxoSelect.Content position="dropdown">
+                {TAG_SCOPES.map(scope => (
+                  <AxoSelect.Item key={scope} value={scope}>
+                    <AxoSelect.ItemText>
+                      {i18n(scopes[scope])}
+                    </AxoSelect.ItemText>
+                  </AxoSelect.Item>
+                ))}
+              </AxoSelect.Content>
+            </AxoSelect.Root>
+          )}
+        </div>
       )}
-      <AxoButton.Root variant="subtle-secondary" size="sm" onClick={onRemove}>
-        {i18n('icu:CollieCriteria__RemoveCondition')}
-      </AxoButton.Root>
     </div>
   );
 }
@@ -564,10 +748,12 @@ function RulePreview({
   i18n: LocalizerType;
   spec: CollieCriteriaSpec;
   choices: RuleBuilderChoices;
-  preview: ReadonlyArray<Preview>;
+  preview: ReadonlyArray<RulePreviewEntry>;
 }>): JSX.Element {
   const [selectedId, setSelectedId] = useState('');
-  const evaluated = preview
+  const [showAll, setShowAll] = useState(false);
+
+  const sorted = preview
     .map(entry => ({
       ...entry,
       matched: entry.visible !== false && matchesCriteria(entry.item, spec),
@@ -575,99 +761,293 @@ function RulePreview({
     .toSorted((left, right) =>
       compareCriteriaItems(left.item, right.item, spec.sort)
     );
+
+  // Present matched items first while preserving sort order within each group.
+  const evaluated = [
+    ...sorted.filter(entry => entry.matched),
+    ...sorted.filter(entry => !entry.matched),
+  ];
+
+  const matchedCount = evaluated.filter(entry => entry.matched).length;
+  const visibleEntries = showAll
+    ? evaluated
+    : evaluated.slice(0, INITIAL_PREVIEW_LIMIT);
   const selected = evaluated.find(entry => entry.item.id === selectedId);
-  let explanation: ReactNode;
+
+  let explanation: ReactNode = null;
   if (selected != null) {
     const reason = explainCriteria(selected.item, spec);
+    const renderGroups = (
+      conditionResults: ReadonlyArray<ReadonlyArray<boolean>>
+    ) => (
+      <div className={tw('flex flex-col gap-2')}>
+        {spec.matchGroups.map((group, groupIndex) => (
+          <div key={group.id} className={tw('flex flex-col gap-1')}>
+            {spec.matchGroups.length > 1 && (
+              <span
+                className={tw('type-body-small font-semibold text-primary')}
+              >
+                {i18n('icu:CollieCriteria__SetNumber', {
+                  index: groupIndex + 1,
+                })}
+              </span>
+            )}
+            <div className={tw('flex flex-col gap-1')}>
+              {group.conditions.map((condition, conditionIndex) => {
+                const passed = Boolean(
+                  conditionResults[groupIndex]?.[conditionIndex]
+                );
+                return (
+                  <div
+                    // Explanation rows follow the order of the reevaluated clauses.
+                    // oxlint-disable-next-line react/no-array-index-key
+                    key={conditionIndex}
+                    className={tw(
+                      'flex items-baseline justify-between gap-3 type-body-small'
+                    )}
+                  >
+                    <span className={tw('min-w-0 text-secondary')}>
+                      {describeCondition(i18n, condition, choices)}
+                    </span>
+                    <span
+                      className={tw(
+                        'shrink-0 font-medium',
+                        passed ? 'text-accent' : 'text-secondary'
+                      )}
+                    >
+                      {i18n(
+                        passed
+                          ? 'icu:CollieCriteria__Yes'
+                          : 'icu:CollieCriteria__No'
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+
     switch (reason.decision) {
       case 'include_id':
-        explanation = i18n('icu:CollieCriteria__IncludeId');
+        explanation = (
+          <p className={tw('type-body-small font-medium text-accent')}>
+            {i18n('icu:CollieCriteria__IncludeId')}
+          </p>
+        );
         break;
       case 'exclude_id':
-        explanation = i18n('icu:CollieCriteria__ExcludeId');
+        explanation = (
+          <p className={tw('type-body-small font-medium text-secondary')}>
+            {i18n('icu:CollieCriteria__ExcludeId')}
+          </p>
+        );
         break;
       case 'except': {
         const condition = spec.except[reason.exceptIndex];
         explanation =
-          condition == null
-            ? null
-            : describeCondition(i18n, condition, choices);
+          condition == null ? null : (
+            <p className={tw('type-body-small text-primary')}>
+              {i18n('icu:CollieCriteria__ExceptReason', {
+                index: reason.exceptIndex + 1,
+                clause: describeCondition(i18n, condition, choices),
+              })}
+            </p>
+          );
         break;
       }
       case 'group':
       case 'no_group':
         explanation = (
-          <>
-            <p>
+          <div className={tw('flex flex-col gap-2')}>
+            <p
+              className={tw(
+                'type-body-small font-medium',
+                reason.decision === 'group' ? 'text-accent' : 'text-secondary'
+              )}
+            >
               {i18n(
                 reason.decision === 'group'
                   ? 'icu:CollieCriteria__MatchedGroup'
                   : 'icu:CollieCriteria__MissingGroup'
               )}
             </p>
-            {spec.matchGroups.map((group, groupIndex) => (
-              <ul key={group.id} className={tw('mb-2 list-disc ps-4')}>
-                {group.conditions.map((condition, conditionIndex) => (
-                  <li
-                    // Explanation rows follow the order of the reevaluated clauses.
-                    // oxlint-disable-next-line react/no-array-index-key
-                    key={conditionIndex}
-                  >
-                    {describeCondition(i18n, condition, choices)}
-                    {' — '}
-                    {i18n(
-                      reason.conditionResults[groupIndex]?.[conditionIndex]
-                        ? 'icu:CollieCriteria__Yes'
-                        : 'icu:CollieCriteria__No'
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </>
+            {renderGroups(reason.conditionResults)}
+          </div>
         );
         break;
       default:
         break;
     }
   }
+
   return (
-    <SettingsRow title={i18n('icu:CollieCriteria__Preview')}>
-      <div className="Preferences__padding">
-        <p role="status">
+    <section
+      className={tw(
+        'flex min-w-0 flex-col gap-3 border-b border-secondary px-6 py-4'
+      )}
+    >
+      <div className={tw('flex flex-wrap items-center justify-between gap-2')}>
+        <h3 className={tw('type-body-medium font-semibold text-primary')}>
+          <CollieSettingTitle>
+            {i18n('icu:CollieCriteria__MatchedChats')}
+          </CollieSettingTitle>
+        </h3>
+        <span
+          role="status"
+          className={tw(
+            'rounded-full px-2.5 py-0.5 type-body-small font-medium tabular-nums',
+            matchedCount > 0
+              ? 'bg-accent-tint text-accent'
+              : 'bg-primary text-secondary'
+          )}
+        >
           {i18n('icu:CollieCriteria__Matches', {
-            count: evaluated.filter(entry => entry.matched).length,
+            count: matchedCount,
             total: evaluated.length,
           })}
-        </p>
-        <select
-          className={inputClass}
-          aria-label={i18n('icu:CollieCriteria__PreviewItem')}
-          value={selected?.item.id ?? ''}
-          onChange={event => setSelectedId(event.currentTarget.value)}
-        >
-          <option value="">{i18n('icu:CollieCriteria__PreviewItem')}</option>
-          {evaluated.map(entry => (
-            <option value={entry.item.id} key={entry.item.id}>
-              {i18n(
-                entry.matched
-                  ? 'icu:CollieCriteria__MatchedPreview'
-                  : 'icu:CollieCriteria__SkippedPreview',
-                { name: entry.label }
-              )}
-            </option>
-          ))}
-        </select>
-        {selected != null && (
-          <div className={tw('mt-2 text-secondary')} aria-live="polite">
-            {explanation}
-            {selected.visible === false && (
-              <p>{i18n('icu:CollieCriteria__HiddenByFilter')}</p>
-            )}
-          </div>
-        )}
+        </span>
       </div>
-    </SettingsRow>
+
+      {evaluated.length === 0 ? (
+        <p className={tw('type-body-small text-secondary')}>
+          {i18n('icu:CollieCriteria__NoMatchesYet')}
+        </p>
+      ) : (
+        <div
+          className={tw(
+            'overflow-hidden rounded-2xl border border-secondary bg-surface-card'
+          )}
+        >
+          <div
+            role="list"
+            aria-label={i18n('icu:CollieCriteria__MatchedChats')}
+            className={tw('max-h-72 overflow-y-auto')}
+          >
+            {visibleEntries.map(entry => {
+              const isSelected = selected?.item.id === entry.item.id;
+              return (
+                <div
+                  key={entry.item.id}
+                  role="listitem"
+                  className={tw('not-first:border-t not-first:border-primary')}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      setSelectedId(current =>
+                        current === entry.item.id ? '' : entry.item.id
+                      )
+                    }
+                    className={tw(
+                      'flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-start transition-colors focus-visible:axo-focus-ring',
+                      isSelected ? 'bg-accent-tint' : 'hover:bg-primary'
+                    )}
+                  >
+                    <span className={tw('shrink-0')}>
+                      {entry.avatar ?? (
+                        <span
+                          className={tw(
+                            'flex size-7 items-center justify-center rounded-full bg-primary text-secondary'
+                          )}
+                        >
+                          <AxoSymbol.Icon
+                            size={14}
+                            symbol="message"
+                            label={null}
+                          />
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={tw(
+                        'min-w-0 flex-1 truncate type-body-medium text-primary'
+                      )}
+                    >
+                      <UserText text={entry.label} />
+                    </span>
+                    <span
+                      className={tw(
+                        'shrink-0 rounded-full px-2 py-0.5 type-body-small font-medium',
+                        entry.matched
+                          ? 'bg-accent-tint text-accent'
+                          : 'bg-primary text-secondary'
+                      )}
+                    >
+                      {i18n(
+                        entry.matched
+                          ? 'icu:CollieCriteria__Match'
+                          : 'icu:CollieCriteria__Skipped'
+                      )}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {evaluated.length > INITIAL_PREVIEW_LIMIT && (
+            <div
+              className={tw(
+                'flex justify-center border-t border-primary px-3 py-1.5'
+              )}
+            >
+              <AxoButton.Root
+                variant="implied-primary"
+                size="sm"
+                onClick={() => setShowAll(current => !current)}
+              >
+                {showAll
+                  ? i18n('icu:CollieCriteria__ShowFewerItems')
+                  : i18n('icu:CollieCriteria__ShowAllItems', {
+                      count: evaluated.length,
+                    })}
+              </AxoButton.Root>
+            </div>
+          )}
+        </div>
+      )}
+
+      {selected != null && (
+        <div
+          aria-live="polite"
+          className={tw(
+            'flex min-w-0 flex-col gap-2.5 rounded-2xl border border-secondary bg-surface-card p-3.5'
+          )}
+        >
+          <div className={tw('flex items-center justify-between gap-2')}>
+            <h4 className={tw('type-body-medium font-semibold text-primary')}>
+              {i18n('icu:CollieCriteria__WhyTitle')}
+            </h4>
+            <AxoButton.Root
+              variant="implied-primary"
+              size="sm"
+              onClick={() => setSelectedId('')}
+            >
+              {i18n('icu:CollieCriteria__CloseInspector')}
+            </AxoButton.Root>
+          </div>
+          <div className={tw('flex items-center gap-2')}>
+            <span
+              className={tw(
+                'min-w-0 truncate type-body-small font-medium text-primary'
+              )}
+            >
+              <UserText text={selected.label} />
+            </span>
+          </div>
+          {explanation}
+          {selected.visible === false && (
+            <p className={tw('type-body-small text-secondary')}>
+              {i18n('icu:CollieCriteria__HiddenByFilter')}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -676,15 +1056,16 @@ export function RuleBuilder({
   spec,
   choices = {},
   preview,
+  headerAction,
   onChange,
 }: Readonly<{
   i18n: LocalizerType;
   spec: CollieCriteriaSpec;
   choices?: RuleBuilderChoices;
-  preview: ReadonlyArray<Preview>;
+  preview: ReadonlyArray<RulePreviewEntry>;
+  headerAction?: ReactNode;
   onChange: (spec: CollieCriteriaSpec) => void;
 }>): JSX.Element {
-  const modeId = useId();
   const availableFields = (Object.keys(FIELDS) as Array<CriteriaField>).filter(
     field => field.startsWith(`${spec.domain}.`)
   );
@@ -696,6 +1077,9 @@ export function RuleBuilder({
     spec.matchGroups.length <= 1 ||
     spec.matchGroups.every(group => group.conditions.length === 1);
   const any = canChangeMode && spec.matchGroups.length > 1;
+  const totalConditions = spec.matchGroups.flatMap(
+    group => group.conditions
+  ).length;
 
   function setGroup(index: number, conditions: ReadonlyArray<Condition>): void {
     const group = spec.matchGroups[index];
@@ -712,7 +1096,7 @@ export function RuleBuilder({
     onConditions: (next: ReadonlyArray<Condition>) => void
   ): JSX.Element {
     return (
-      <div className={tw('grid justify-items-start gap-2')}>
+      <div className={tw('flex min-w-0 flex-col gap-2')}>
         {conditions.map((condition, index) => (
           <ConditionEditor
             // Conditions have no persisted identity. Keep focus on the same form position while editing.
@@ -726,13 +1110,16 @@ export function RuleBuilder({
             onRemove={() => onConditions(conditions.toSpliced(index, 1))}
           />
         ))}
-        <AxoButton.Root
-          variant="subtle-secondary"
-          size="sm"
-          onClick={() => onConditions([...conditions, makeCondition()])}
-        >
-          {i18n('icu:CollieCriteria__AddCondition')}
-        </AxoButton.Root>
+        <div className={tw('pt-0.5')}>
+          <AxoButton.Root
+            variant="implied-primary"
+            size="sm"
+            symbol="plus"
+            onClick={() => onConditions([...conditions, makeCondition()])}
+          >
+            {i18n('icu:CollieCriteria__AddCondition')}
+          </AxoButton.Root>
+        </div>
       </div>
     );
   }
@@ -765,76 +1152,118 @@ export function RuleBuilder({
     }
   }
 
+  const ready = isReadyCriteria(spec);
+
   return (
     <>
-      <SettingsRow title={i18n('icu:CollieCriteria__BuilderTitle')}>
-        <div className={tw('grid justify-items-start gap-3 px-6 pb-3')}>
-          {canChangeMode &&
-            spec.matchGroups.flatMap(group => group.conditions).length > 1 && (
-              <div className={tw('flex flex-wrap items-center gap-2')}>
-                <label htmlFor={modeId}>
-                  {i18n('icu:CollieCriteria__MatchMode')}
-                </label>
-                <select
-                  className={inputClass}
-                  id={modeId}
-                  value={any ? 'any' : 'all'}
-                  onChange={event =>
-                    changeMatchMode(
-                      event.currentTarget.value === 'all' ? 'all' : 'any'
-                    )
-                  }
-                >
-                  <option value="all">
-                    {i18n('icu:CollieCriteria__MatchAll')}
-                  </option>
-                  <option value="any">
-                    {i18n('icu:CollieCriteria__MatchAny')}
-                  </option>
-                </select>
-              </div>
-            )}
-          {spec.matchGroups.map((group, index) => (
-            <div
-              key={group.id}
-              className={tw('grid justify-items-start gap-2')}
+      <section
+        className={tw(
+          'flex min-w-0 flex-col gap-3 border-b border-secondary px-6 py-4'
+        )}
+      >
+        <div
+          className={tw('flex flex-wrap items-center justify-between gap-2')}
+        >
+          <h2 className={tw('type-body-medium font-semibold text-primary')}>
+            <CollieSettingTitle>
+              {i18n('icu:CollieCriteria__BuilderTitle')}
+            </CollieSettingTitle>
+          </h2>
+          {headerAction}
+        </div>
+
+        {ready ? (
+          <p className={tw('type-body-small text-secondary')}>
+            <UserText text={summarizeCriteria(i18n, spec, choices)} />
+          </p>
+        ) : (
+          <p
+            role="status"
+            className={tw('type-body-small font-medium text-destructive')}
+          >
+            {i18n('icu:CollieCriteria__ReadyError')}
+          </p>
+        )}
+
+        {canChangeMode && totalConditions > 1 && (
+          <div className={tw('flex flex-wrap items-center gap-2')}>
+            <ExperimentalAxoSegmentedControl.Root
+              label={i18n('icu:CollieCriteria__MatchMode')}
+              variant="track"
+              width="fit"
+              itemWidth="fit"
+              value={any ? 'any' : 'all'}
+              onValueChange={next => {
+                if (next === 'all' || next === 'any') {
+                  changeMatchMode(next);
+                }
+              }}
             >
-              {index > 0 && (
+              <ExperimentalAxoSegmentedControl.Item value="all">
+                <ExperimentalAxoSegmentedControl.ItemText>
+                  {i18n('icu:CollieCriteria__MatchAllShort')}
+                </ExperimentalAxoSegmentedControl.ItemText>
+              </ExperimentalAxoSegmentedControl.Item>
+              <ExperimentalAxoSegmentedControl.Item value="any">
+                <ExperimentalAxoSegmentedControl.ItemText>
+                  {i18n('icu:CollieCriteria__MatchAnyShort')}
+                </ExperimentalAxoSegmentedControl.ItemText>
+              </ExperimentalAxoSegmentedControl.Item>
+            </ExperimentalAxoSegmentedControl.Root>
+          </div>
+        )}
+
+        {spec.matchGroups.map((group, index) => (
+          <div key={group.id} className={tw('flex min-w-0 flex-col gap-2.5')}>
+            {index > 0 && (
+              <div className={tw('flex items-center gap-2')}>
+                <span className={tw('flex-1 border-t border-secondary')} />
                 <span
                   className={tw(
-                    'w-fit rounded-full border border-secondary px-2 py-0.5 text-secondary'
+                    'rounded-full border border-secondary px-2.5 py-0.5 type-body-small font-medium text-secondary'
                   )}
                 >
                   {i18n('icu:CollieCriteria__Or')}
                 </span>
+                <span className={tw('flex-1 border-t border-secondary')} />
+              </div>
+            )}
+            <div
+              className={tw(
+                'flex min-w-0 flex-col gap-2.5 rounded-2xl border border-secondary bg-surface-card p-3.5'
               )}
-              <fieldset
-                className={tw(
-                  'grid min-w-0 gap-2 rounded-lg border border-secondary p-3'
-                )}
-              >
-                <legend>{i18n('icu:CollieCriteria__MatchAll')}</legend>
-                {showConditions(group.conditions, conditions =>
-                  setGroup(index, conditions)
-                )}
-                <AxoButton.Root
-                  variant="subtle-secondary"
+            >
+              <div className={tw('flex items-center justify-between gap-2')}>
+                <span
+                  className={tw('type-body-medium font-medium text-primary')}
+                >
+                  {i18n('icu:CollieCriteria__MatchAll')}
+                </span>
+                <AxoIconButton.Root
+                  variant="implied-secondary"
                   size="sm"
+                  symbol="trash"
+                  label={i18n('icu:CollieCriteria__RemoveGroup')}
                   onClick={() =>
                     onChange({
                       ...spec,
                       matchGroups: spec.matchGroups.toSpliced(index, 1),
                     })
                   }
-                >
-                  {i18n('icu:CollieCriteria__RemoveGroup')}
-                </AxoButton.Root>
-              </fieldset>
+                />
+              </div>
+              {showConditions(group.conditions, conditions =>
+                setGroup(index, conditions)
+              )}
             </div>
-          ))}
+          </div>
+        ))}
+
+        <div className={tw('flex flex-wrap items-center gap-2')}>
           <AxoButton.Root
             variant="subtle-secondary"
             size="sm"
+            symbol="plus"
             onClick={addGroup}
           >
             {i18n(
@@ -843,44 +1272,52 @@ export function RuleBuilder({
                 : 'icu:CollieCriteria__AddGroup'
             )}
           </AxoButton.Root>
-          {spec.except.length === 0 ? (
+          {spec.except.length === 0 && (
             <AxoButton.Root
-              variant="subtle-secondary"
+              variant="implied-primary"
               size="sm"
+              symbol="plus"
               onClick={() => onChange({ ...spec, except: [makeCondition()] })}
             >
               {i18n('icu:CollieCriteria__AddException')}
             </AxoButton.Root>
-          ) : (
-            <fieldset
-              className={tw('min-w-0 rounded-lg border border-secondary p-3')}
-            >
-              <legend>{i18n('icu:CollieCriteria__Except')}</legend>
-              {showConditions(spec.except, except =>
-                onChange({ ...spec, except })
-              )}
-            </fieldset>
-          )}
-          {isReadyCriteria(spec) ? (
-            <p className="Preferences__description">
-              <UserText text={summarizeCriteria(i18n, spec, choices)} />
-            </p>
-          ) : (
-            <p role="status" className="Preferences__description">
-              {i18n('icu:CollieCriteria__ReadyError')}
-            </p>
           )}
         </div>
-      </SettingsRow>
-      <SettingsRow title={i18n('icu:CollieCriteria__SortBy')}>
-        <div className={tw('flex flex-wrap items-center gap-2 px-6 pb-3')}>
-          <select
-            className={inputClass}
-            aria-label={i18n('icu:CollieCriteria__SortBy')}
+
+        {spec.except.length > 0 && (
+          <div
+            className={tw(
+              'flex min-w-0 flex-col gap-2.5 rounded-2xl border border-secondary bg-surface-card p-3.5'
+            )}
+          >
+            <span className={tw('type-body-medium font-medium text-primary')}>
+              {i18n('icu:CollieCriteria__Except')}
+            </span>
+            {showConditions(spec.except, except =>
+              onChange({ ...spec, except })
+            )}
+          </div>
+        )}
+      </section>
+
+      <section
+        className={tw(
+          'flex min-w-0 flex-col gap-3 border-b border-secondary px-6 py-4'
+        )}
+      >
+        <h3 className={tw('type-body-medium font-semibold text-primary')}>
+          <CollieSettingTitle>
+            {i18n('icu:CollieCriteria__SortBy')}
+          </CollieSettingTitle>
+        </h3>
+
+        <div className={tw('flex flex-wrap items-center gap-2')}>
+          <AxoSelect.Root
+            label={i18n('icu:CollieCriteria__SortBy')}
             value={spec.sort.primary}
-            onChange={event => {
-              const primary = event.currentTarget
-                .value as CollieCriteriaSpec['sort']['primary'];
+            onValueChange={nextPrimary => {
+              const primary =
+                nextPrimary as CollieCriteriaSpec['sort']['primary'];
               const direction =
                 primary === 'alphabetical' ||
                 primary === 'soonestExpiring' ||
@@ -890,69 +1327,93 @@ export function RuleBuilder({
               onChange({ ...spec, sort: { ...spec.sort, primary, direction } });
             }}
           >
-            {SORT_FIELDS[spec.domain].map(primary => (
-              <option value={primary} key={primary}>
-                {i18n(sorts[primary])}
-              </option>
-            ))}
-          </select>
+            <AxoSelect.Trigger
+              placeholder={i18n('icu:CollieCriteria__SortBy')}
+            />
+            <AxoSelect.Content position="dropdown">
+              {SORT_FIELDS[spec.domain].map(primary => (
+                <AxoSelect.Item key={primary} value={primary}>
+                  <AxoSelect.ItemText>
+                    {i18n(sorts[primary])}
+                  </AxoSelect.ItemText>
+                </AxoSelect.Item>
+              ))}
+            </AxoSelect.Content>
+          </AxoSelect.Root>
+
           {spec.sort.primary !== 'default' &&
             spec.sort.primary !== 'unreadFirst' && (
-              <select
-                className={inputClass}
-                aria-label={i18n('icu:CollieCriteria__Direction')}
+              <AxoSelect.Root
+                label={i18n('icu:CollieCriteria__Direction')}
                 value={spec.sort.direction}
-                onChange={event =>
+                onValueChange={direction =>
                   onChange({
                     ...spec,
                     sort: {
                       ...spec.sort,
-                      direction:
-                        event.currentTarget.value === 'asc' ? 'asc' : 'desc',
+                      direction: direction === 'asc' ? 'asc' : 'desc',
                     },
                   })
                 }
               >
-                <option value="asc">
-                  {i18n('icu:CollieCriteria__Ascending')}
-                </option>
-                <option value="desc">
-                  {i18n('icu:CollieCriteria__Descending')}
-                </option>
-              </select>
+                <AxoSelect.Trigger
+                  placeholder={i18n('icu:CollieCriteria__Direction')}
+                />
+                <AxoSelect.Content position="dropdown">
+                  <AxoSelect.Item value="asc">
+                    <AxoSelect.ItemText>
+                      {i18n('icu:CollieCriteria__Ascending')}
+                    </AxoSelect.ItemText>
+                  </AxoSelect.Item>
+                  <AxoSelect.Item value="desc">
+                    <AxoSelect.ItemText>
+                      {i18n('icu:CollieCriteria__Descending')}
+                    </AxoSelect.ItemText>
+                  </AxoSelect.Item>
+                </AxoSelect.Content>
+              </AxoSelect.Root>
             )}
-          {spec.domain === 'chat' && (
-            <label className={tw('flex items-center gap-1')}>
-              <input
-                type="checkbox"
-                checked={spec.sort.pinnedFirst}
-                onChange={event =>
-                  onChange({
-                    ...spec,
-                    sort: {
-                      ...spec.sort,
-                      pinnedFirst: event.currentTarget.checked,
-                    },
-                  })
-                }
-              />
-              {i18n('icu:CollieCriteria__PinnedFirst')}
-            </label>
-          )}
-          {spec.sort.primary === 'nearestToArea' && (
-            <fieldset className={tw('min-w-0')}>
-              <legend>{i18n('icu:CollieCriteria__SortAnchor')}</legend>
-              <PointControls
-                i18n={i18n}
-                point={spec.sort.anchor ?? emptyAnchor}
-                onChange={anchor =>
-                  onChange({ ...spec, sort: { ...spec.sort, anchor } })
-                }
-              />
-            </fieldset>
-          )}
         </div>
-      </SettingsRow>
+
+        {spec.domain === 'chat' && (
+          <AxoList.Root>
+            <AxoList.Body>
+              <AxoItem.Group>
+                <AxoSwitchItem.Root
+                  label={i18n('icu:CollieCriteria__PinnedFirst')}
+                  checked={spec.sort.pinnedFirst}
+                  onCheckedChange={pinnedFirst =>
+                    onChange({
+                      ...spec,
+                      sort: { ...spec.sort, pinnedFirst },
+                    })
+                  }
+                />
+              </AxoItem.Group>
+            </AxoList.Body>
+          </AxoList.Root>
+        )}
+
+        {spec.sort.primary === 'nearestToArea' && (
+          <div
+            className={tw(
+              'flex min-w-0 flex-col gap-2 rounded-2xl border border-secondary bg-surface-card p-3.5'
+            )}
+          >
+            <span className={tw('type-body-small font-medium text-primary')}>
+              {i18n('icu:CollieCriteria__SortAnchor')}
+            </span>
+            <PointControls
+              i18n={i18n}
+              point={spec.sort.anchor ?? emptyAnchor}
+              onChange={anchor =>
+                onChange({ ...spec, sort: { ...spec.sort, anchor } })
+              }
+            />
+          </div>
+        )}
+      </section>
+
       <RulePreview
         i18n={i18n}
         spec={spec}

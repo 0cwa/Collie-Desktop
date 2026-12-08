@@ -17,6 +17,7 @@ import {
   getChatFolderRecordPredicate,
   type App,
 } from './fixtures.node.ts';
+import { selectAxoOption } from '../helpers.node.ts';
 import type { SmartChatFolders } from '../../types/SmartChatFolders.std.ts';
 
 const unknownField = Uint8Array.of(0xa0, 0x06, 0x2a);
@@ -259,8 +260,9 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
         .getByRole('textbox')
         .fill('Small');
       await page
-        .getByLabel('Group chats')
-        .selectOption({ label: 'Small groups' });
+        .getByRole('radiogroup', { name: 'Group chats' })
+        .getByRole('radio', { name: 'Small groups' })
+        .click();
       await expect(
         page.locator('p[role=status]').filter({ hasText: 'Matches' })
       ).toContainText('Matches 3 chats (0 direct, 3 groups)');
@@ -511,20 +513,23 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await restarted
         .getByRole('button', { name: 'Or match another set' })
         .click();
+      await selectAxoOption(
+        restarted,
+        restarted.getByRole('combobox', { name: 'Sort by', exact: true }),
+        { name: 'Chat name', exact: true }
+      );
       await restarted
-        .getByLabel('Sort by', { exact: true })
-        .selectOption('alphabetical');
-      await restarted
-        .getByRole('checkbox', { name: 'Pinned chats first' })
+        .getByRole('switch', { name: 'Pinned chats first' })
         .uncheck();
       await restarted
-        .getByLabel('Choose an item to see why')
-        .selectOption({ label: 'Direct message — matches' });
+        .getByRole('list', { name: 'Matched chats' })
+        .getByRole('button', { name: /Direct message/ })
+        .click();
       const why = restarted.getByText('A set matched', { exact: true });
       await expect(why).toBeVisible();
       await why.scrollIntoViewIfNeeded();
       await expect(
-        restarted.getByText('Chat type is Direct chat — True', { exact: true })
+        restarted.getByText('Chat type is Direct chat', { exact: true })
       ).toBeVisible();
       await bootstrap.screenshotWindow(restarted, this.test?.fullTitle());
       await restarted
@@ -570,9 +575,11 @@ describe('smart chat tabs', function (this: Mocha.Suite) {
       await advancedRestart
         .getByRole('button', { name: 'Use simple rules' })
         .click();
-      await expect(advancedRestart.getByLabel('Group chats')).toHaveValue(
-        'small'
-      );
+      await expect(
+        advancedRestart
+          .getByRole('radiogroup', { name: 'Group chats' })
+          .getByRole('radio', { name: 'Small groups' })
+      ).toBeChecked();
       await advancedRestart
         .getByRole('button', { name: 'Save', exact: true })
         .click();
