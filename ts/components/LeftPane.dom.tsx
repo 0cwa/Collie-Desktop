@@ -73,8 +73,15 @@ import { ProfileAvatar } from './PreferencesNotificationProfiles.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
 import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { strictAssert } from '../util/assert.std.ts';
+import { isConversationUnread } from '../util/isConversationUnread.std.ts';
 import { createKeybindingsHandler, tinykeys } from 'tinykeys';
 import { useHasAnyOverlay } from '../hooks/useKeyboardShortcuts.dom.tsx';
+import type { SmartGroupHubsViewProps } from '../state/smart/GroupHubs.preload.tsx';
+import { ChatListSelectionBar } from './leftPane/ChatListSelectionBar.dom.tsx';
+import {
+  ChatListSelectionContext,
+  useChatListSelection,
+} from './leftPane/useChatListSelection.std.ts';
 
 export type PropsType = {
   backupMediaDownloadProgress: {
@@ -199,9 +206,14 @@ export type PropsType = {
   }) => void;
   archiveConversations: (conversationIds: ReadonlyArray<string>) => void;
   moveConversationsToInbox: (conversationIds: ReadonlyArray<string>) => void;
+  markConversationsRead?: (conversationIds: ReadonlyArray<string>) => void;
   markConversationsUnread: (conversationIds: ReadonlyArray<string>) => void;
+  canOpenGroupHubs?: boolean;
+  configuredHubsCount?: number;
+  canAddHub?: boolean;
 
   // Render Props
+  renderGroupHubsView?: (props: SmartGroupHubsViewProps) => JSX.Element;
   renderMessageSearchResult: (id: string) => JSX.Element;
   renderConversationListItemContextMenu: (
     props: RenderConversationListItemContextMenuProps
@@ -332,74 +344,104 @@ export function LeftPane({
   updateMessageSearchFilters,
   archiveConversations,
   moveConversationsToInbox,
+  markConversationsRead,
   markConversationsUnread,
+  canOpenGroupHubs = false,
+  configuredHubsCount = 0,
+  canAddHub = false,
+  renderGroupHubsView,
 }: PropsType): JSX.Element {
-  const [bulkSelectionEnabled, setBulkSelectionEnabled] = useState(false);
-  const [bulkSelectedIds, setBulkSelectedIds] = useState<Set<string>>(
-    () => new Set()
-  );
-  const wasBulkSelectionEnabled = useRef(false);
-  const bulkSelectionToggleRef = useRef<HTMLButtonElement>(null);
+  const selection = useChatListSelection();
+  const [showGroupHubs, setShowGroupHubs] = useState(false);
+  const [isAddingGroupHub, setIsAddingGroupHub] = useState(false);
   const canBulkSelect =
     modeSpecificProps.mode === LeftPaneMode.Inbox ||
     (modeSpecificProps.mode === LeftPaneMode.Archive &&
       !('conversationResults' in modeSpecificProps));
   const bulkActionIsArchive = modeSpecificProps.mode === LeftPaneMode.Inbox;
-  const visibleConversationIds = new Set<string>();
-  if (modeSpecificProps.mode === LeftPaneMode.Inbox) {
-    for (const conversation of [
-      ...modeSpecificProps.pinnedConversations,
-      ...modeSpecificProps.conversations,
-    ]) {
-      visibleConversationIds.add(conversation.id);
+  const visibleConversations = useMemo(() => {
+    if (modeSpecificProps.mode === LeftPaneMode.Inbox) {
+      return [
+        ...modeSpecificProps.pinnedConversations,
+        ...modeSpecificProps.conversations,
+      ];
     }
-  } else if (modeSpecificProps.mode === LeftPaneMode.Archive) {
-    for (const conversation of modeSpecificProps.archivedConversations) {
-      visibleConversationIds.add(conversation.id);
+    if (modeSpecificProps.mode === LeftPaneMode.Archive) {
+      return modeSpecificProps.archivedConversations;
     }
-  }
-  const hiddenBulkSelectionCount = Array.from(bulkSelectedIds).filter(
+    return [];
+  }, [modeSpecificProps]);
+  const visibleConversationIds = useMemo(
+    () => new Set(visibleConversations.map(conversation => conversation.id)),
+    [visibleConversations]
+  );
+  const hiddenBulkSelectionCount = Array.from(selection.selectedIds).filter(
     id => !visibleConversationIds.has(id)
   ).length;
-  let bulkSelectionLabel: string | undefined;
-  if (bulkSelectionEnabled) {
-    const selected = i18n('icu:bulkConversationSelectionCount', {
-      count: bulkSelectedIds.size,
-    });
-    bulkSelectionLabel =
-      hiddenBulkSelectionCount === 0
-        ? selected
-        : i18n('icu:bulkConversationSelectionWithHiddenCount', {
-            selected,
-            hidden: i18n('icu:bulkConversationHiddenCount', {
-              count: hiddenBulkSelectionCount,
-            }),
-          });
-  }
+  const allVisibleSelected =
+    visibleConversations.length > 0 &&
+    visibleConversations.every(conversation =>
+      selection.selectedIds.has(conversation.id)
+    );
+  const hasSelectedUnread = visibleConversations.some(
+    conversation =>
+      selection.selectedIds.has(conversation.id) &&
+      isConversationUnread(conversation)
+  );
   // Changing views invalidates IDs from the previous Inbox/Archived list.
+  const { stop: stopSelection } = selection;
+  const previousModeForSelectionRef = useRef(modeSpecificProps.mode);
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect
-    setBulkSelectionEnabled(false);
-    setBulkSelectedIds(new Set());
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [modeSpecificProps.mode]);
-  useEffect(() => {
-    if (wasBulkSelectionEnabled.current && !bulkSelectionEnabled) {
-      bulkSelectionToggleRef.current?.focus();
+    if (previousModeForSelectionRef.current !== modeSpecificProps.mode) {
+      previousModeForSelectionRef.current = modeSpecificProps.mode;
+      stopSelection();
+      setShowGroupHubs(false);
+      setIsAddingGroupHub(false);
     }
-    wasBulkSelectionEnabled.current = bulkSelectionEnabled;
-  }, [bulkSelectionEnabled]);
+  }, [modeSpecificProps.mode, stopSelection]);
 
-  const toggleBulkSelection = useCallback((conversationId: string) => {
-    setBulkSelectedIds(previous => {
-      const next = new Set(previous);
-      if (next.has(conversationId)) {
-        next.delete(conversationId);
-      } else {
-        next.add(conversationId);
+  const handleToggleAllVisible = useCallback(() => {
+    const next = new Set(selection.selectedIds);
+    if (allVisibleSelected) {
+      for (const conversation of visibleConversations) {
+        next.delete(conversation.id);
       }
-      return next;
-    });
+    } else {
+      for (const conversation of visibleConversations) {
+        next.add(conversation.id);
+      }
+    }
+    selection.setSelected(next);
+  }, [allVisibleSelected, selection, visibleConversations]);
+
+  const handleBulkArchive = useCallback(() => {
+    const ids = [...selection.selectedIds];
+    if (bulkActionIsArchive) {
+      archiveConversations(ids);
+    } else {
+      moveConversationsToInbox(ids);
+    }
+    selection.stop();
+  }, [
+    archiveConversations,
+    bulkActionIsArchive,
+    moveConversationsToInbox,
+    selection,
+  ]);
+
+  const handleBulkMarkRead = useCallback(() => {
+    markConversationsRead?.([...selection.selectedIds]);
+    selection.stop();
+  }, [markConversationsRead, selection]);
+
+  const handleBulkMarkUnread = useCallback(() => {
+    markConversationsUnread([...selection.selectedIds]);
+    selection.stop();
+  }, [markConversationsUnread, selection]);
+
+  const handleCloseGroupHubs = useCallback(() => {
+    setShowGroupHubs(false);
+    setIsAddingGroupHub(false);
   }, []);
   const previousModeSpecificProps = usePreviousDeprecated(
     modeSpecificProps,
@@ -560,11 +602,17 @@ export function LeftPane({
       return;
     }
 
-    if (bulkSelectionEnabled) {
+    if (showGroupHubs) {
       event.preventDefault();
       event.stopPropagation();
-      setBulkSelectionEnabled(false);
-      setBulkSelectedIds(new Set());
+      handleCloseGroupHubs();
+      return;
+    }
+
+    if (selection.isSelecting) {
+      event.preventDefault();
+      event.stopPropagation();
+      selection.stop();
       return;
     }
 
@@ -942,10 +990,53 @@ export function LeftPane({
 
   const hasDialogs = dialogs.length ? !hideHeader : false;
 
+  const isShowingGroupHubs =
+    showGroupHubs &&
+    modeSpecificProps.mode === LeftPaneMode.Inbox &&
+    renderGroupHubsView != null;
+
+  if (isShowingGroupHubs) {
+    return (
+      <NavSidebar
+        title={i18n('icu:GroupHubs__Title')}
+        onBack={handleCloseGroupHubs}
+        i18n={i18n}
+        otherTabsUnreadCount={otherTabsUnreadCount}
+        hasFailedStorySends={hasFailedStorySends}
+        hasPendingUpdate={hasPendingUpdate}
+        navTabsCollapsed={navTabsCollapsed}
+        onToggleNavTabsCollapse={toggleNavTabsCollapse}
+        preferredLeftPaneWidth={preferredWidthFromStorage}
+        requiresFullWidth
+        savePreferredLeftPaneWidth={savePreferredLeftPaneWidth}
+        renderToastManager={renderToastManager}
+        actions={
+          canAddHub ? (
+            <AxoIconButton.Root
+              variant="implied-secondary"
+              size="sm"
+              symbol="plus"
+              label={i18n('icu:GroupHubs__Add')}
+              onClick={() => setIsAddingGroupHub(true)}
+            />
+          ) : undefined
+        }
+      >
+        <div className={tw('flex min-h-0 flex-1 flex-col')}>
+          {renderGroupHubsView({
+            isAdding: isAddingGroupHub,
+            onStartAdding: () => setIsAddingGroupHub(true),
+            onStopAdding: () => setIsAddingGroupHub(false),
+          })}
+        </div>
+      </NavSidebar>
+    );
+  }
+
   return (
     <NavSidebar
       title={i18n('icu:LeftPane--chats')}
-      hideHeader={hideHeader}
+      hideHeader={hideHeader || selection.isSelecting}
       i18n={i18n}
       otherTabsUnreadCount={otherTabsUnreadCount}
       hasFailedStorySends={hasFailedStorySends}
@@ -953,7 +1044,7 @@ export function LeftPane({
       navTabsCollapsed={navTabsCollapsed}
       onToggleNavTabsCollapse={toggleNavTabsCollapse}
       preferredLeftPaneWidth={preferredWidthFromStorage}
-      requiresFullWidth={helper.requiresFullWidth()}
+      requiresFullWidth={helper.requiresFullWidth() || selection.isSelecting}
       savePreferredLeftPaneWidth={savePreferredLeftPaneWidth}
       renderToastManager={renderToastManager}
       actions={
@@ -973,6 +1064,15 @@ export function LeftPane({
               </AxoDropdownMenu.Content>
             </AxoDropdownMenu.Root>
           )}
+          {configuredHubsCount > 0 && renderGroupHubsView != null && (
+            <AxoIconButton.Root
+              variant="implied-secondary"
+              size="sm"
+              symbol="group"
+              label={i18n('icu:GroupHubs__Title')}
+              onClick={() => setShowGroupHubs(true)}
+            />
+          )}
           <AxoIconButton.Root
             variant="implied-secondary"
             size="sm"
@@ -990,6 +1090,22 @@ export function LeftPane({
               />
             </AxoDropdownMenu.Trigger>
             <AxoDropdownMenu.Content>
+              {canBulkSelect && (
+                <AxoDropdownMenu.Item
+                  symbol="check-circle"
+                  onSelect={() => selection.start()}
+                >
+                  {i18n('icu:selectConversations')}
+                </AxoDropdownMenu.Item>
+              )}
+              {canOpenGroupHubs && renderGroupHubsView != null && (
+                <AxoDropdownMenu.Item
+                  symbol="group"
+                  onSelect={() => setShowGroupHubs(true)}
+                >
+                  {i18n('icu:GroupHubs__Title')}
+                </AxoDropdownMenu.Item>
+              )}
               <AxoDropdownMenu.Item
                 symbol="archive"
                 onSelect={showArchivedConversations}
@@ -1044,14 +1160,31 @@ export function LeftPane({
             'module-left-pane--mode-compose'
         )}
       >
-        <div className="module-left-pane__header">
-          {helper.getHeaderContents({
-            i18n,
-            showInbox,
-            startComposing,
-            showChooseGroupMembers,
-          })}
-        </div>
+        {selection.isSelecting ? (
+          <ChatListSelectionBar
+            i18n={i18n}
+            selectedCount={selection.selectedIds.size}
+            hiddenCount={hiddenBulkSelectionCount}
+            visibleCount={visibleConversations.length}
+            allVisibleSelected={allVisibleSelected}
+            isArchive={!bulkActionIsArchive}
+            hasUnread={hasSelectedUnread}
+            onClose={selection.stop}
+            onToggleAll={handleToggleAllVisible}
+            onArchive={handleBulkArchive}
+            onMarkRead={handleBulkMarkRead}
+            onMarkUnread={handleBulkMarkUnread}
+          />
+        ) : (
+          <div className="module-left-pane__header">
+            {helper.getHeaderContents({
+              i18n,
+              showInbox,
+              startComposing,
+              showChooseGroupMembers,
+            })}
+          </div>
+        )}
         {(widthBreakpoint === WidthBreakpoint.Wide ||
           modeSpecificProps.mode !== LeftPaneMode.Inbox) && (
           <NavSidebarSearchHeader>
@@ -1097,61 +1230,6 @@ export function LeftPane({
           />
         ) : null}
         {preRowsNode && <Fragment key={0}>{preRowsNode}</Fragment>}
-        {canBulkSelect && (
-          <div className={tw('flex shrink-0 flex-wrap items-center gap-2 p-2')}>
-            <button
-              ref={bulkSelectionToggleRef}
-              data-testid="bulk-selection-toggle"
-              type="button"
-              onClick={() => {
-                setBulkSelectionEnabled(enabled => !enabled);
-                if (bulkSelectionEnabled) {
-                  setBulkSelectedIds(new Set());
-                }
-              }}
-            >
-              {i18n(
-                bulkSelectionEnabled ? 'icu:cancel' : 'icu:selectConversations'
-              )}
-            </button>
-            {bulkSelectionEnabled && (
-              <>
-                <span aria-live="polite">{bulkSelectionLabel}</span>
-                <button
-                  type="button"
-                  disabled={bulkSelectedIds.size === 0}
-                  onClick={() => {
-                    const ids = [...bulkSelectedIds];
-                    if (bulkActionIsArchive) {
-                      archiveConversations(ids);
-                    } else {
-                      moveConversationsToInbox(ids);
-                    }
-                    setBulkSelectionEnabled(false);
-                    setBulkSelectedIds(new Set());
-                  }}
-                >
-                  {i18n(
-                    bulkActionIsArchive
-                      ? 'icu:archiveConversation'
-                      : 'icu:moveConversationToInbox'
-                  )}
-                </button>
-                <button
-                  type="button"
-                  disabled={bulkSelectedIds.size === 0}
-                  onClick={() => {
-                    markConversationsUnread([...bulkSelectedIds]);
-                    setBulkSelectionEnabled(false);
-                    setBulkSelectedIds(new Set());
-                  }}
-                >
-                  {i18n('icu:markUnread')}
-                </button>
-              </>
-            )}
-          </div>
-        )}
         <div className="module-left-pane__list--measure" ref={measureRef}>
           {isEmpty &&
             helper.getEmptyViewNode({
@@ -1170,73 +1248,77 @@ export function LeftPane({
                 role="presentation"
                 tabIndex={-1}
               >
-                <ConversationList
-                  key={modeSpecificProps.mode}
-                  dimensions={
-                    measureSize?.hidden === false ? measureSize : undefined
-                  }
-                  getPreferredBadge={getPreferredBadge}
-                  getRow={getRow}
-                  i18n={i18n}
-                  hasDialogPadding={hasDialogs}
-                  onClickArchiveButton={showArchivedConversations}
-                  onClickContactCheckbox={(
-                    conversationId: string,
-                    disabledReason: undefined | ContactCheckboxDisabledReason
-                  ) => {
-                    switch (disabledReason) {
-                      case undefined:
-                        toggleConversationInChooseMembers(conversationId);
-                        break;
-                      case ContactCheckboxDisabledReason.AlreadyAdded:
-                      case ContactCheckboxDisabledReason.MaximumContactsSelected:
-                        // These are no-ops.
-                        break;
-                      default:
-                        throw missingCaseError(disabledReason);
+                <ChatListSelectionContext.Provider
+                  value={canBulkSelect ? selection.start : null}
+                >
+                  <ConversationList
+                    key={modeSpecificProps.mode}
+                    dimensions={
+                      measureSize?.hidden === false ? measureSize : undefined
                     }
-                  }}
-                  onClickClearFilterButton={() => {
-                    updateFilterByUnread(false);
-                  }}
-                  resetShouldRecomputeRowHeights={
-                    resetShouldRecomputeRowHeights
-                  }
-                  showUserNotFoundModal={showUserNotFoundModal}
-                  setIsFetchingUUID={setIsFetchingUUID}
-                  lookupConversationWithoutServiceId={
-                    lookupConversationWithoutServiceId
-                  }
-                  showConversation={showConversation}
-                  blockConversation={blockConversation}
-                  onPreloadConversation={preloadConversation}
-                  onSelectConversation={onSelectConversation}
-                  onOutgoingAudioCallInConversation={
-                    onOutgoingAudioCallInConversation
-                  }
-                  onOutgoingVideoCallInConversation={
-                    onOutgoingVideoCallInConversation
-                  }
-                  removeConversation={removeConversation}
-                  renderMessageSearchResult={renderMessageSearchResult}
-                  renderConversationListItemContextMenu={
-                    renderConversationListItemContextMenu
-                  }
-                  rowCount={helper.getRowCount()}
-                  scrollToRowIndex={rowIndexToScrollTo}
-                  scrollable={isScrollable}
-                  shouldRecomputeRowHeights={shouldRecomputeRowHeights}
-                  showChooseGroupMembers={showChooseGroupMembers}
-                  showFindByUsername={showFindByUsername}
-                  showFindByPhoneNumber={showFindByPhoneNumber}
-                  theme={theme}
-                  bulkSelectedIds={
-                    bulkSelectionEnabled ? bulkSelectedIds : undefined
-                  }
-                  onToggleBulkSelection={
-                    bulkSelectionEnabled ? toggleBulkSelection : undefined
-                  }
-                />
+                    getPreferredBadge={getPreferredBadge}
+                    getRow={getRow}
+                    i18n={i18n}
+                    hasDialogPadding={hasDialogs}
+                    onClickArchiveButton={showArchivedConversations}
+                    onClickContactCheckbox={(
+                      conversationId: string,
+                      disabledReason: undefined | ContactCheckboxDisabledReason
+                    ) => {
+                      switch (disabledReason) {
+                        case undefined:
+                          toggleConversationInChooseMembers(conversationId);
+                          break;
+                        case ContactCheckboxDisabledReason.AlreadyAdded:
+                        case ContactCheckboxDisabledReason.MaximumContactsSelected:
+                          // These are no-ops.
+                          break;
+                        default:
+                          throw missingCaseError(disabledReason);
+                      }
+                    }}
+                    onClickClearFilterButton={() => {
+                      updateFilterByUnread(false);
+                    }}
+                    resetShouldRecomputeRowHeights={
+                      resetShouldRecomputeRowHeights
+                    }
+                    showUserNotFoundModal={showUserNotFoundModal}
+                    setIsFetchingUUID={setIsFetchingUUID}
+                    lookupConversationWithoutServiceId={
+                      lookupConversationWithoutServiceId
+                    }
+                    showConversation={showConversation}
+                    blockConversation={blockConversation}
+                    onPreloadConversation={preloadConversation}
+                    onSelectConversation={onSelectConversation}
+                    onOutgoingAudioCallInConversation={
+                      onOutgoingAudioCallInConversation
+                    }
+                    onOutgoingVideoCallInConversation={
+                      onOutgoingVideoCallInConversation
+                    }
+                    removeConversation={removeConversation}
+                    renderMessageSearchResult={renderMessageSearchResult}
+                    renderConversationListItemContextMenu={
+                      renderConversationListItemContextMenu
+                    }
+                    rowCount={helper.getRowCount()}
+                    scrollToRowIndex={rowIndexToScrollTo}
+                    scrollable={isScrollable}
+                    shouldRecomputeRowHeights={shouldRecomputeRowHeights}
+                    showChooseGroupMembers={showChooseGroupMembers}
+                    showFindByUsername={showFindByUsername}
+                    showFindByPhoneNumber={showFindByPhoneNumber}
+                    theme={theme}
+                    bulkSelectedIds={
+                      selection.isSelecting ? selection.selectedIds : undefined
+                    }
+                    onToggleBulkSelection={
+                      selection.isSelecting ? selection.toggle : undefined
+                    }
+                  />
+                </ChatListSelectionContext.Provider>
               </div>
             </div>
           )}
