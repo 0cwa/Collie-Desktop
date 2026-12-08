@@ -58,6 +58,7 @@ import { drop } from '../util/drop.std.ts';
 import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
 import { AxoFieldList } from '../axo/items/AxoFieldList.dom.tsx';
 import { AxoPanel } from '../axo/AxoPanel.dom.tsx';
+import { SettingsPaneBack } from './preferences/SettingsPane.dom.tsx';
 
 type ProfileEditorData = {
   firstName: string;
@@ -898,7 +899,11 @@ export function ProfileEditor({
 
       <AxoPanel.Root>
         <AxoPanel.Header>
-          {showBackButton && <AxoPanel.Back onClick={handleBack} />}
+          {showBackButton ? (
+            <AxoPanel.Back onClick={handleBack} />
+          ) : (
+            <SettingsPaneBack />
+          )}
           <AxoPanel.Label>{TITLES_BY_EDIT_STATE[editState]}</AxoPanel.Label>
         </AxoPanel.Header>
         <AxoPanel.Content>{content}</AxoPanel.Content>

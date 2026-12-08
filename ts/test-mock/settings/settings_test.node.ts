@@ -69,13 +69,178 @@ describe('settings', function (this: Mocha.Suite) {
     await window
       .getByRole('listitem', { name: 'Sent media quality' })
       .waitFor();
+
+    await window.getByRole('button', { name: 'Collie', exact: true }).click();
+    await window
+      .getByRole('listitem', { name: 'Save debug logs to disk' })
+      .waitFor();
+  });
+
+  it('orders Settings like mobile, puts Collie controls in Collie, and italicizes external Collie titles', async () => {
+    const window = await app.getWindow();
+    await window.locator('.NavTabs__ItemIcon--Settings').click();
+    await window.getByRole('heading', { name: 'Settings' }).waitFor();
+
+    const navLabels = await window
+      .locator('.Preferences__scroll-area > button')
+      .allInnerTexts();
+    expect(navLabels.map(label => label.trim())).toEqual([
+      'Account',
+      'Appearance',
+      'General',
+      'Notifications',
+      'Chats',
+      'Calls',
+      'Privacy',
+      'Backups',
+      'Data usage',
+      'Collie',
+      'Donate to Signal',
+      'Internal',
+    ]);
+    await expect(
+      window.getByRole('button', { name: 'Starred messages', exact: true })
+    ).toHaveCount(0);
+
+    // Collie nav item is bold and Collie screen titles stay upright.
+    const collieNavLabel = window
+      .locator('.Preferences__scroll-area > button', { hasText: 'Collie' })
+      .getByText('Collie', { exact: true });
+    await expect(collieNavLabel).toHaveCSS('font-weight', '600');
+
+    await window.getByRole('button', { name: 'Collie', exact: true }).click();
+    await expect(
+      window.getByRole('heading', { name: 'Collie', exact: true })
+    ).toBeVisible();
+    for (const heading of ['Chats', 'Privacy', 'Calls', 'Hardening']) {
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(
+        window.getByRole('heading', { name: heading, exact: true })
+      ).toBeVisible();
+    }
+    await expect(window.locator('[data-collie-setting-title]')).toHaveCount(0);
+
+    // External Collie settings have italicized titles and upright descriptions.
+    await window
+      .getByRole('button', { name: 'Appearance', exact: true })
+      .click();
+    for (const title of ['Color palette', 'Pure black', 'Message text size']) {
+      const titleEl = window
+        .locator('[data-collie-setting-title]')
+        .filter({ hasText: title });
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(titleEl).toHaveCSS('font-style', 'italic');
+    }
+    await expect(
+      window.getByText('Adjust the size of text in sent and received messages.')
+    ).toHaveCSS('font-style', 'normal');
+
+    await window
+      .getByRole('button', { name: 'Notifications', exact: true })
+      .click();
+    await expect(
+      window
+        .locator('[data-collie-setting-title]')
+        .filter({ hasText: 'Reaction notification sounds' })
+    ).toHaveCSS('font-style', 'italic');
+
+    await window.getByRole('button', { name: 'Chats', exact: true }).click();
+    await expect(
+      window
+        .locator('[data-collie-setting-title]')
+        .filter({ hasText: 'Message composer text size' })
+    ).toHaveCSS('font-style', 'italic');
+
+    await window
+      .getByRole('button', { name: 'Data usage', exact: true })
+      .click();
+    const ageLimitTitle = window
+      .locator('[data-collie-setting-title]')
+      .filter({ hasText: 'Maximum message age' });
+    await expect(ageLimitTitle).toHaveCSS('font-style', 'italic');
+
+    // Modernized MessageAgeLimitSettings dialog validates inline and submits on Enter.
+    await window
+      .getByRole('button', { name: 'Maximum message age', exact: true })
+      .click();
+    const ageDialog = window.getByRole('dialog', {
+      name: 'Maximum message age',
+    });
+    const daysInput = ageDialog.getByLabel('Age in days');
+    await expect(daysInput).toBeFocused();
+    await daysInput.fill('0');
+    await expect(ageDialog.getByRole('alert')).toBeVisible();
+    await expect(
+      ageDialog.getByRole('button', { name: 'Save', exact: true })
+    ).toHaveAttribute('aria-disabled', 'true');
+    await daysInput.fill('30');
+    await daysInput.press('Enter');
+    await expect(ageDialog).toBeHidden();
+    await expect(
+      window.getByRole('listitem', { name: /Maximum message age/ })
+    ).toContainText('30 days');
+  });
+
+  it('collapses Settings to single-pane drill-down at phone width without overflow', async () => {
+    const window = await app.getWindow();
+    await window.setViewportSize({ width: 390, height: 844 });
+    await window.locator('.NavTabs__ItemIcon--Settings').click();
+    await window.getByRole('heading', { name: 'Settings' }).waitFor();
+
+    // Opens on the Settings list; the detail pane is hidden until a section is picked.
+    await expect(window.locator('.Preferences')).toHaveClass(
+      /Preferences--single-pane-list/
+    );
+    const listOverflow = await window.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth > globalThis.innerWidth
+    );
+    expect(listOverflow).toBe(false);
+
+    await window.getByRole('button', { name: 'Collie', exact: true }).click();
+    await expect(window.locator('.Preferences')).toHaveClass(
+      /Preferences--single-pane-detail/
+    );
+    await expect(
+      window.getByRole('heading', { name: 'Collie', exact: true })
+    ).toBeVisible();
+    const detailOverflow = await window.evaluate(() => {
+      const doc = globalThis.document;
+      if (doc.documentElement.scrollWidth > globalThis.innerWidth) {
+        return true;
+      }
+      const main = doc.querySelector('.Preferences main');
+      if (!main) {
+        return true;
+      }
+      const mainRight = main.getBoundingClientRect().right;
+      const cardsAndControls = main.querySelectorAll(
+        '.axo-item-group, [role="switch"]'
+      );
+      return Array.from(cardsAndControls).some(
+        el => el.getBoundingClientRect().right > mainRight + 1
+      );
+    });
+    expect(detailOverflow).toBe(false);
+
+    // Back returns to the Settings list.
+    await window.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(window.locator('.Preferences')).toHaveClass(
+      /Preferences--single-pane-list/
+    );
+
+    // Widening back to desktop restores split-pane mode.
+    await window.setViewportSize({ width: 1200, height: 800 });
+    await expect(window.locator('.Preferences')).not.toHaveClass(
+      /Preferences--single-pane/
+    );
   });
 
   it('keeps the automatic audio-only PiP choice after restarting', async () => {
     const openCalls = async () => {
       const page = await app.getWindow();
       await page.locator('.NavTabs__ItemIcon--Settings').click();
-      await page.getByRole('button', { name: 'Calls', exact: true }).click();
+      await page.getByRole('button', { name: 'Collie', exact: true }).click();
       return page.getByRole('switch', {
         name: 'Picture-in-picture for audio-only calls',
       });
@@ -95,7 +260,7 @@ describe('settings', function (this: Mocha.Suite) {
     const openCalls = async () => {
       const page = await app.getWindow();
       await page.locator('.NavTabs__ItemIcon--Settings').click();
-      await page.getByRole('button', { name: 'Calls', exact: true }).click();
+      await page.getByRole('button', { name: 'Collie', exact: true }).click();
       return page;
     };
 
@@ -114,6 +279,7 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(group).toBeChecked();
     await group.click();
     await expect(group).not.toBeChecked();
+    await page.getByRole('button', { name: 'Calls', exact: true }).click();
     await expect(
       page.getByRole('switch', { name: 'Enable incoming calls', exact: true })
     ).toBeChecked();
@@ -136,7 +302,7 @@ describe('settings', function (this: Mocha.Suite) {
   it('blocks call-link creation while device calling is off after restart', async () => {
     const page = await app.getWindow();
     await page.locator('.NavTabs__ItemIcon--Settings').click();
-    await page.getByRole('button', { name: 'Calls', exact: true }).click();
+    await page.getByRole('button', { name: 'Collie', exact: true }).click();
     const disable = page.getByRole('switch', {
       name: 'Disable all calling on this device',
     });
@@ -409,11 +575,14 @@ describe('settings', function (this: Mocha.Suite) {
       await window.getByRole('button', { name: 'Appearance' }).click();
       return window;
     };
-    const customOption = { name: 'Custom', exact: true } as const;
 
     let window = await openAppearance(app);
-    let picker = window.getByRole('combobox', { name: 'Color palette' });
-    await selectAxoOption(window, picker, customOption);
+    let paletteGroup = window.getByRole('radiogroup', {
+      name: 'Color palette',
+    });
+    await paletteGroup
+      .getByRole('radio', { name: 'Custom', exact: true })
+      .click();
     const dialog = window.getByRole('dialog', {
       name: 'Custom appearance color',
     });
@@ -428,15 +597,21 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(swatch).toHaveValue('#a1b2c3');
     await hex.press('Escape');
     await expect(dialog).toBeHidden();
-    await expect(picker).toContainText('Collie');
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
 
-    await selectAxoOption(window, picker, customOption);
+    await paletteGroup
+      .getByRole('radio', { name: 'Custom', exact: true })
+      .click();
     await swatch.fill('#123456');
     await expect(hex).toHaveValue('#123456');
     await hex.fill('A1B2C3');
-    await save.focus();
-    await save.press('Enter');
-    await expect(picker).toContainText('Custom');
+    await hex.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Custom', exact: true })
+    ).toBeChecked();
     await expect(window.locator('html')).toHaveAttribute(
       'style',
       /--appearance-seed: #a1b2c3/
@@ -445,15 +620,23 @@ describe('settings', function (this: Mocha.Suite) {
     await app.close();
     app = await bootstrap.startApp();
     window = await openAppearance(app);
-    picker = window.getByRole('combobox', { name: 'Color palette' });
-    await expect(picker).toContainText('Custom');
-    await window.getByRole('button', { name: 'Edit custom color' }).click();
+    paletteGroup = window.getByRole('radiogroup', { name: 'Color palette' });
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Custom', exact: true })
+    ).toBeChecked();
+    await paletteGroup
+      .getByRole('radio', { name: 'Custom', exact: true })
+      .click();
     await expect(
       window.getByRole('textbox', { name: 'Hex color' })
     ).toHaveValue('#a1b2c3');
     await window.getByRole('button', { name: 'Cancel' }).click();
-    await selectAxoOption(window, picker, { name: 'Collie', exact: true });
-    await expect(picker).toContainText('Collie');
+    await paletteGroup
+      .getByRole('radio', { name: 'Collie', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
     await expect(window.locator('html')).not.toHaveAttribute(
       'style',
       /--appearance-seed/
@@ -465,27 +648,32 @@ describe('settings', function (this: Mocha.Suite) {
       const window = await target.getWindow();
       await window.locator('.NavTabs__ItemIcon--Settings').click();
       await window.getByRole('button', { name: 'Appearance' }).click();
-      return window.getByRole('combobox', { name: 'Color palette' });
+      return window.getByRole('radiogroup', { name: 'Color palette' });
     };
 
-    let palette = await openAppearance(app);
-    await selectAxoOption(await app.getWindow(), palette, {
-      name: 'System accent',
-      exact: true,
-    });
-    await expect(palette).toContainText('System accent');
+    let paletteGroup = await openAppearance(app);
+    await paletteGroup
+      .getByRole('radio', { name: 'System accent', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'System accent', exact: true })
+    ).toBeChecked();
 
     await app.close();
     app = await bootstrap.startApp();
-    palette = await openAppearance(app);
-    await expect(palette).toContainText('System accent');
-    await selectAxoOption(await app.getWindow(), palette, {
-      name: 'Collie',
-      exact: true,
-    });
-    await expect(palette).toContainText('Collie');
-    await expect((await app.getWindow()).locator('html')).not.toHaveAttribute(
-      'data-appearance-palette'
+    paletteGroup = await openAppearance(app);
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'System accent', exact: true })
+    ).toBeChecked();
+    await paletteGroup
+      .getByRole('radio', { name: 'Collie', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
+    await expect((await app.getWindow()).locator('html')).toHaveAttribute(
+      'data-appearance-palette',
+      'collie'
     );
   });
 
@@ -498,14 +686,21 @@ describe('settings', function (this: Mocha.Suite) {
     };
 
     let window = await openAppearance(app);
-    let palette = window.getByRole('combobox', { name: 'Color palette' });
+    let paletteGroup = window.getByRole('radiogroup', {
+      name: 'Color palette',
+    });
     const theme = window.getByRole('combobox', { name: 'Theme' });
     const pureBlack = window.getByRole('switch', { name: 'Pure black' });
     const body = window.locator('body');
-    await expect(palette).toContainText('Collie');
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
 
     await selectAxoOption(window, theme, { name: 'Light', exact: true });
-    await selectAxoOption(window, palette, { name: 'Teal', exact: true });
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 248, 240)');
+    await paletteGroup
+      .getByRole('radio', { name: 'Teal', exact: true })
+      .click();
     await expect(body).toHaveCSS('background-color', 'rgb(238, 253, 248)');
 
     await selectAxoOption(window, theme, { name: 'Dark', exact: true });
@@ -513,19 +708,25 @@ describe('settings', function (this: Mocha.Suite) {
     await pureBlack.check();
     await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
-    await selectAxoOption(window, palette, { name: 'Plum', exact: true });
-    await expect(palette).toContainText('Plum');
+    await paletteGroup
+      .getByRole('radio', { name: 'Plum', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Plum', exact: true })
+    ).toBeChecked();
     await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)');
     await expect(window.locator('.NavTabs')).toHaveCSS(
       'background-color',
-      'rgb(31, 27, 16)'
+      'rgb(0, 0, 0)'
     );
 
     await app.close();
     app = await bootstrap.startApp();
     window = await openAppearance(app);
-    palette = window.getByRole('combobox', { name: 'Color palette' });
-    await expect(palette).toContainText('Plum');
+    paletteGroup = window.getByRole('radiogroup', { name: 'Color palette' });
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Plum', exact: true })
+    ).toBeChecked();
     await expect(window.locator('body')).toHaveCSS(
       'background-color',
       'rgb(0, 0, 0)'
@@ -536,10 +737,12 @@ describe('settings', function (this: Mocha.Suite) {
       'rgb(22, 19, 9)'
     );
 
-    await selectAxoOption(window, palette, { name: 'Collie', exact: true });
+    await paletteGroup
+      .getByRole('radio', { name: 'Collie', exact: true })
+      .click();
     await expect(window.locator('body')).toHaveCSS(
       'background-color',
-      'rgb(25, 25, 25)'
+      'rgb(36, 19, 13)'
     );
   });
 

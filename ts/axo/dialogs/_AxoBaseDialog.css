@@ -20,7 +20,7 @@
 
   .axo-dialog-host-layout {
     @apply relative flex;
-    @apply size-[stretch] min-h-fit min-w-fit;
+    @apply size-[stretch] min-h-fit min-w-0;
     @apply items-center-safe justify-center-safe;
   }
 

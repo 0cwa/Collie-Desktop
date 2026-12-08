@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import lodash from 'lodash';
-import { memo, useCallback, useState, useEffect } from 'react';
+import { memo, useCallback, useState, useEffect, type JSX } from 'react';
 import { useSelector } from 'react-redux';
 import { ConversationDetails } from '../../components/conversation/conversation-details/ConversationDetails.dom.tsx';
 import {
@@ -57,7 +57,13 @@ import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { getCanAddLabel } from '../../types/GroupMemberLabels.std.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
-import { isJoinedGroupV2 } from '../../util/groupHubs.dom.ts';
+import {
+  getGroupHubsForAci,
+  isJoinedGroupV2,
+} from '../../util/groupHubs.dom.ts';
+import { isAciString } from '../../util/isAciString.std.ts';
+import { isDeviceCallingAllowed } from '../../util/callPermissions.std.ts';
+import { subscribeToStarredMessages } from '../../services/starredMessagesEvents.std.ts';
 
 const { sortBy } = lodash;
 
@@ -244,6 +250,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
   }, [changeLocation]);
 
   const [hasMedia, setHasMedia] = useState(false);
+  const [starredMessagesCount, setStarredMessagesCount] = useState(0);
 
   useEffect(() => {
     let isCanceled = false;
@@ -263,19 +270,75 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
     };
   }, [conversationId]);
 
+  useEffect(() => {
+    let isCanceled = false;
+
+    const refreshStarredCount = async () => {
+      const rows = await DataReader.getStarredMessages(conversationId);
+      if (isCanceled) {
+        return;
+      }
+      setStarredMessagesCount(rows.length);
+    };
+
+    drop(refreshStarredCount());
+    const unsubscribe = subscribeToStarredMessages(() => {
+      drop(refreshStarredCount());
+    });
+
+    return () => {
+      isCanceled = true;
+      unsubscribe();
+    };
+  }, [conversationId]);
+
+  const isReserved = isReservedConversation(conversation);
+  const isDeviceCallingDisabled = !isDeviceCallingAllowed(
+    items.deviceCallingPermission
+  );
+  const canConfigureCollieOverrides =
+    !isReserved &&
+    !conversation.isBlocked &&
+    !conversation.terminated &&
+    !conversation.left;
+
+  const canOpenGroupHub = ourAci != null && isJoinedGroupV2(conversation);
+  const groupHubRoomCount =
+    canOpenGroupHub && conversation.groupId
+      ? (getGroupHubsForAci(items.groupHubs, ourAci)[
+          conversation.groupId
+        ]?.filter(id => id !== conversation.groupId).length ?? 0)
+      : 0;
+
+  let incomingCallPermission: JSX.Element | undefined;
+  if (canConfigureCollieOverrides && !conversation.isMe) {
+    if (
+      conversation.type === 'group' &&
+      conversation.groupVersion === 2 &&
+      conversation.groupId
+    ) {
+      incomingCallPermission = (
+        <SmartIncomingCallPermissionItem
+          target={{ kind: 'group', id: conversation.groupId }}
+        />
+      );
+    } else if (
+      conversation.type === 'direct' &&
+      isAciString(conversation.serviceId)
+    ) {
+      incomingCallPermission = (
+        <SmartIncomingCallPermissionItem
+          target={{ kind: 'contact', id: conversation.serviceId }}
+        />
+      );
+    }
+  }
+
   return (
     <ConversationDetails
-      incomingCallPermission={
-        conversation.type === 'group' &&
-        conversation.groupVersion === 2 &&
-        conversation.groupId ? (
-          <SmartIncomingCallPermissionItem
-            target={{ kind: 'group', id: conversation.groupId }}
-          />
-        ) : undefined
-      }
+      incomingCallPermission={incomingCallPermission}
       chatPrivacySettings={
-        conversation.isMe ? undefined : (
+        canConfigureCollieOverrides && !conversation.isMe ? (
           <>
             <SmartChatPrivacySettings
               key={`${conversationId}:receipts`}
@@ -288,10 +351,12 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
               signal="typingIndicators"
             />
           </>
-        )
+        ) : undefined
       }
       messageTextFiltersRow={
-        <SmartMessageTextFiltersRow conversationId={conversationId} />
+        canConfigureCollieOverrides ? (
+          <SmartMessageTextFiltersRow conversationId={conversationId} />
+        ) : undefined
       }
       acceptConversation={id => acceptConversation(id, 'unblock')}
       addMembersToGroup={addMembersToGroup}
@@ -308,14 +373,17 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
       getPreferredBadge={getPreferredBadge}
       getProfilesForConversation={getProfilesForConversation}
       groupsInCommon={groupsInCommon}
-      canOpenGroupHub={ourAci != null && isJoinedGroupV2(conversation)}
+      canOpenGroupHub={canOpenGroupHub}
+      groupHubRoomCount={groupHubRoomCount}
+      starredMessagesCount={starredMessagesCount}
       hasActiveCall={hasActiveCall}
+      isDeviceCallingDisabled={isDeviceCallingDisabled}
       hasGroupLink={hasGroupLink}
       i18n={i18n}
       isAdmin={isAdmin}
       isEditMemberLabelEnabled={isEditMemberLabelEnabled}
       isGroup={isGroup}
-      isReservedConversation={isReservedConversation(conversation)}
+      isReservedConversation={isReserved}
       isSignalConversation={isSignalConversation(conversation)}
       isTerminateGroupEnabled={isTerminateGroupEnabled}
       leaveGroup={leaveGroup}

@@ -29,6 +29,7 @@ import { isFeaturedEnabledSelector } from '../../util/isFeatureEnabled.dom.ts';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab, SettingsPage } from '../../types/Nav.std.ts';
 import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
+import { isDeviceCallingAllowed } from '../../util/callPermissions.std.ts';
 
 export const SmartContactModal = memo(function SmartContactModal() {
   const i18n = useSelector(getIntl);
@@ -71,6 +72,9 @@ export const SmartContactModal = memo(function SmartContactModal() {
   const contact = conversationSelector(contactId);
   const hasStories = hasStoriesSelector(contactId);
   const hasActiveCall = activeCallState != null;
+  const isDeviceCallingDisabled = !isDeviceCallingAllowed(
+    items.deviceCallingPermission
+  );
   const badges = badgesSelector(contact.badges);
 
   const areWeAdmin = conversation?.areWeAdmin ?? false;
@@ -145,6 +149,7 @@ export const SmartContactModal = memo(function SmartContactModal() {
       contactNameColor={contactNameColor}
       conversation={conversation}
       hasActiveCall={hasActiveCall}
+      isDeviceCallingDisabled={isDeviceCallingDisabled}
       hasStories={hasStories}
       hideContactModal={hideContactModal}
       i18n={i18n}

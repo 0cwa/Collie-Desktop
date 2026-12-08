@@ -30,6 +30,19 @@
     @apply focus-visible:outline-none;
   }
 
+  /* Hairline dividers between sibling settings/list rows inside AxoList.Body */
+  .axo-list-body :where(.axo-item-group) > .axo-item-root + .axo-item-root {
+    @apply relative;
+  }
+
+  .axo-list-body
+    :where(.axo-item-group)
+    > .axo-item-root
+    + .axo-item-root::before {
+    @apply pointer-events-none absolute inset-x-3 top-0 border-t border-t-primary content-[''];
+    @apply forced-colors:border-t-[GrayText];
+  }
+
   :where(.axo-item-root) .axo-item-root-inner {
     /* Forward Grid */
     @apply col-span-full grid grid-cols-subgrid;
