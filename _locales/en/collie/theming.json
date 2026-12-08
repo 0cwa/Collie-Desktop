@@ -1,0 +1,14 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Auto",
+    "description": "Chat color preset that automatically matches the active appearance palette."
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Preset colors",
+    "description": "Label for quick preset color swatches in the custom appearance color dialog."
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Preview",
+    "description": "Label for the live palette preview in the custom appearance color dialog."
+  }
+}
