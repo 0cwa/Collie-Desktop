@@ -575,11 +575,14 @@ describe('settings', function (this: Mocha.Suite) {
       await window.getByRole('button', { name: 'Appearance' }).click();
       return window;
     };
-    const customOption = { name: 'Custom', exact: true } as const;
 
     let window = await openAppearance(app);
-    let picker = window.getByRole('combobox', { name: 'Color palette' });
-    await selectAxoOption(window, picker, customOption);
+    let paletteGroup = window.getByRole('radiogroup', {
+      name: 'Color palette',
+    });
+    await paletteGroup
+      .getByRole('radio', { name: 'Custom', exact: true })
+      .click();
     const dialog = window.getByRole('dialog', {
       name: 'Custom appearance color',
     });
@@ -594,15 +597,21 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(swatch).toHaveValue('#a1b2c3');
     await hex.press('Escape');
     await expect(dialog).toBeHidden();
-    await expect(picker).toContainText('Collie');
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
 
-    await selectAxoOption(window, picker, customOption);
+    await paletteGroup
+      .getByRole('radio', { name: 'Custom', exact: true })
+      .click();
     await swatch.fill('#123456');
     await expect(hex).toHaveValue('#123456');
     await hex.fill('A1B2C3');
-    await save.focus();
-    await save.press('Enter');
-    await expect(picker).toContainText('Custom');
+    await hex.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Custom', exact: true })
+    ).toBeChecked();
     await expect(window.locator('html')).toHaveAttribute(
       'style',
       /--appearance-seed: #a1b2c3/
@@ -611,15 +620,23 @@ describe('settings', function (this: Mocha.Suite) {
     await app.close();
     app = await bootstrap.startApp();
     window = await openAppearance(app);
-    picker = window.getByRole('combobox', { name: 'Color palette' });
-    await expect(picker).toContainText('Custom');
-    await window.getByRole('button', { name: 'Edit custom color' }).click();
+    paletteGroup = window.getByRole('radiogroup', { name: 'Color palette' });
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Custom', exact: true })
+    ).toBeChecked();
+    await paletteGroup
+      .getByRole('radio', { name: 'Custom', exact: true })
+      .click();
     await expect(
       window.getByRole('textbox', { name: 'Hex color' })
     ).toHaveValue('#a1b2c3');
     await window.getByRole('button', { name: 'Cancel' }).click();
-    await selectAxoOption(window, picker, { name: 'Collie', exact: true });
-    await expect(picker).toContainText('Collie');
+    await paletteGroup
+      .getByRole('radio', { name: 'Collie', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
     await expect(window.locator('html')).not.toHaveAttribute(
       'style',
       /--appearance-seed/
@@ -631,27 +648,32 @@ describe('settings', function (this: Mocha.Suite) {
       const window = await target.getWindow();
       await window.locator('.NavTabs__ItemIcon--Settings').click();
       await window.getByRole('button', { name: 'Appearance' }).click();
-      return window.getByRole('combobox', { name: 'Color palette' });
+      return window.getByRole('radiogroup', { name: 'Color palette' });
     };
 
-    let palette = await openAppearance(app);
-    await selectAxoOption(await app.getWindow(), palette, {
-      name: 'System accent',
-      exact: true,
-    });
-    await expect(palette).toContainText('System accent');
+    let paletteGroup = await openAppearance(app);
+    await paletteGroup
+      .getByRole('radio', { name: 'System accent', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'System accent', exact: true })
+    ).toBeChecked();
 
     await app.close();
     app = await bootstrap.startApp();
-    palette = await openAppearance(app);
-    await expect(palette).toContainText('System accent');
-    await selectAxoOption(await app.getWindow(), palette, {
-      name: 'Collie',
-      exact: true,
-    });
-    await expect(palette).toContainText('Collie');
-    await expect((await app.getWindow()).locator('html')).not.toHaveAttribute(
-      'data-appearance-palette'
+    paletteGroup = await openAppearance(app);
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'System accent', exact: true })
+    ).toBeChecked();
+    await paletteGroup
+      .getByRole('radio', { name: 'Collie', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
+    await expect((await app.getWindow()).locator('html')).toHaveAttribute(
+      'data-appearance-palette',
+      'collie'
     );
   });
 
@@ -664,14 +686,21 @@ describe('settings', function (this: Mocha.Suite) {
     };
 
     let window = await openAppearance(app);
-    let palette = window.getByRole('combobox', { name: 'Color palette' });
+    let paletteGroup = window.getByRole('radiogroup', {
+      name: 'Color palette',
+    });
     const theme = window.getByRole('combobox', { name: 'Theme' });
     const pureBlack = window.getByRole('switch', { name: 'Pure black' });
     const body = window.locator('body');
-    await expect(palette).toContainText('Collie');
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Collie', exact: true })
+    ).toBeChecked();
 
     await selectAxoOption(window, theme, { name: 'Light', exact: true });
-    await selectAxoOption(window, palette, { name: 'Teal', exact: true });
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 248, 240)');
+    await paletteGroup
+      .getByRole('radio', { name: 'Teal', exact: true })
+      .click();
     await expect(body).toHaveCSS('background-color', 'rgb(238, 253, 248)');
 
     await selectAxoOption(window, theme, { name: 'Dark', exact: true });
@@ -679,19 +708,25 @@ describe('settings', function (this: Mocha.Suite) {
     await pureBlack.check();
     await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
-    await selectAxoOption(window, palette, { name: 'Plum', exact: true });
-    await expect(palette).toContainText('Plum');
+    await paletteGroup
+      .getByRole('radio', { name: 'Plum', exact: true })
+      .click();
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Plum', exact: true })
+    ).toBeChecked();
     await expect(body).toHaveCSS('background-color', 'rgb(0, 0, 0)');
     await expect(window.locator('.NavTabs')).toHaveCSS(
       'background-color',
-      'rgb(31, 27, 16)'
+      'rgb(0, 0, 0)'
     );
 
     await app.close();
     app = await bootstrap.startApp();
     window = await openAppearance(app);
-    palette = window.getByRole('combobox', { name: 'Color palette' });
-    await expect(palette).toContainText('Plum');
+    paletteGroup = window.getByRole('radiogroup', { name: 'Color palette' });
+    await expect(
+      paletteGroup.getByRole('radio', { name: 'Plum', exact: true })
+    ).toBeChecked();
     await expect(window.locator('body')).toHaveCSS(
       'background-color',
       'rgb(0, 0, 0)'
@@ -702,10 +737,12 @@ describe('settings', function (this: Mocha.Suite) {
       'rgb(22, 19, 9)'
     );
 
-    await selectAxoOption(window, palette, { name: 'Collie', exact: true });
+    await paletteGroup
+      .getByRole('radio', { name: 'Collie', exact: true })
+      .click();
     await expect(window.locator('body')).toHaveCSS(
       'background-color',
-      'rgb(25, 25, 25)'
+      'rgb(36, 19, 13)'
     );
   });
 

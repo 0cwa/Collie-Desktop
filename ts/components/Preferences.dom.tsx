@@ -15,12 +15,10 @@ import type { MutableRefObject, ReactNode, JSX, CSSProperties } from 'react';
 import type { RowType } from '@signalapp/sqlcipher';
 import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
 import {
-  APPEARANCE_PALETTES,
   type AppearancePalette,
-  type PresetAppearancePalette,
-  getAppearancePalette,
   parseCustomAppearanceColor,
 } from '../util/appearancePalette.std.ts';
+import { AppearancePalettePicker } from './AppearancePalettePicker.dom.tsx';
 import { CustomAppearanceColorDialog } from './CustomAppearanceColorDialog.dom.tsx';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
 import { WidthBreakpoint } from './_util.std.ts';
@@ -459,16 +457,6 @@ type PropsFunctionType = {
   // Localization
   i18n: LocalizerType;
 };
-
-const appearancePaletteLabels = {
-  collie: 'icu:appearancePaletteCollie',
-  system: 'icu:appearancePaletteSystemAccent',
-  blue: 'icu:appearancePaletteBlue',
-  teal: 'icu:appearancePaletteTeal',
-  plum: 'icu:appearancePalettePlum',
-  slate: 'icu:appearancePaletteSlate',
-  custom: 'icu:Preferences--customAppearanceColorOption',
-} as const satisfies Record<PresetAppearancePalette | 'custom', string>;
 
 export type PropsType = PropsDataType & PropsFunctionType;
 
@@ -1353,47 +1341,12 @@ export function Preferences({
               },
             ]}
           />
-          <AxoSelectItem.Root
-            symbol="palette"
-            label={
-              <CollieSettingTitle>
-                {i18n('icu:Preferences--appearancePalette')}
-              </CollieSettingTitle>
-            }
-            description={
-              appearancePalette === 'system'
-                ? i18n('icu:appearancePaletteSystemAccentDescription')
-                : undefined
-            }
-            disabled={appearancePalette === undefined}
-            value={
-              customAppearanceColor ? 'custom' : (appearancePalette ?? 'collie')
-            }
-            placeholder=""
-            onValueChange={value => {
-              if (value === 'custom') {
-                setCustomAppearanceColorOpen(true);
-              } else {
-                onAppearancePaletteChange(getAppearancePalette(value));
-              }
-            }}
-            options={[...APPEARANCE_PALETTES, 'custom' as const].map(value => ({
-              value,
-              label: i18n(appearancePaletteLabels[value]),
-            }))}
+          <AppearancePalettePicker
+            i18n={i18n}
+            appearancePalette={appearancePalette}
+            onSelectPalette={onAppearancePaletteChange}
+            onOpenCustomColor={() => setCustomAppearanceColorOpen(true)}
           />
-          {customAppearanceColor != null && (
-            <AxoClickableItem.Root
-              label={
-                <CollieSettingTitle>
-                  {i18n('icu:Preferences--editCustomAppearanceColor')}
-                </CollieSettingTitle>
-              }
-              description={customAppearanceColor}
-              arrow="next"
-              onClick={() => setCustomAppearanceColorOpen(true)}
-            />
-          )}
           {customAppearanceColorOpen && (
             <CustomAppearanceColorDialog
               i18n={i18n}

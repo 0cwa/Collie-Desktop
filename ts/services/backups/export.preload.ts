@@ -4024,6 +4024,8 @@ export class BackupExportStream {
         );
         bubbleColor = { autoBubbleColor: {} };
       }
+    } else if (color.bubbleColorPreset === 'auto') {
+      bubbleColor = { autoBubbleColor: {} };
     } else {
       const { BubbleColorPreset } = Backups.ChatStyle;
 
@@ -4098,7 +4100,7 @@ export class BackupExportStream {
           preset = BubbleColorPreset.GRADIENT_TANGERINE;
           break;
         default:
-          throw missingCaseError(color);
+          throw missingCaseError(color.bubbleColorPreset);
       }
 
       bubbleColor = { bubbleColorPreset: preset };
