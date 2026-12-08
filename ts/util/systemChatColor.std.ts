@@ -3,9 +3,21 @@
 
 export const SYSTEM_CHAT_COLOR_PROPERTY = '--system-chat-bubble-color';
 
-const ULTRAMARINE = '#6448e5';
+export const COLLIE_AUTO_BUBBLE_FALLBACK = '#6f270f';
 
-export const SYSTEM_CHAT_COLOR_BACKGROUND = `var(${SYSTEM_CHAT_COLOR_PROPERTY}, ${ULTRAMARINE})`;
+/**
+ * Automatic outgoing bubble color: follows the active Collie appearance
+ * palette (`--axo-color-surface-message-outgoing`), defaulting to Collie
+ * Redwood (`#6f270f`).
+ */
+export const AUTO_CHAT_COLOR_BACKGROUND = `var(--axo-color-surface-message-outgoing, ${COLLIE_AUTO_BUBBLE_FALLBACK})`;
+
+/**
+ * System outgoing bubble color: follows the OS accent color when available,
+ * falling back to the active appearance palette accent (`AUTO_CHAT_COLOR_BACKGROUND`)
+ * when Electron reports no OS accent (e.g. Linux desktops).
+ */
+export const SYSTEM_CHAT_COLOR_BACKGROUND = `var(${SYSTEM_CHAT_COLOR_PROPERTY}, ${AUTO_CHAT_COLOR_BACKGROUND})`;
 
 function srgbToLinear(value: number): number {
   const channel = value / 255;
@@ -37,14 +49,14 @@ function hasOutgoingTextContrast(
   return (textLuminance + 0.05) / (backgroundLuminance + 0.05) >= 4.5;
 }
 
-export function getSystemChatAccent(accent: unknown): string {
+export function getSystemChatAccent(accent: unknown): string | undefined {
   // Electron returns RRGGBBAA, or an empty string on Linux without an accent.
   if (
     typeof accent !== 'string' ||
     !/^[0-9a-f]{8}$/i.test(accent) ||
     accent.slice(6) === '00'
   ) {
-    return ULTRAMARINE;
+    return undefined;
   }
 
   const red = parseInt(accent.slice(0, 2), 16);

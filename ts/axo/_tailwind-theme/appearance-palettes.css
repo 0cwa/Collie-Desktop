@@ -3,134 +3,280 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/**
+ * Collie appearance palettes
+ * ----------------------------------------------------------------------------
+ * Each palette defines Material color roles matching collieim-android:
+ * Collie uses `SignalTheme.kt`, and named presets use the schemes generated
+ * from `tooling/user-theming/palettes.json`. Custom and System derive their
+ * tonal roles from `--appearance-seed` with OKLCH formulas so contrast holds
+ * across every seed hue.
+ *
+ * Role selectors apply to both `:root` and descendant preview swatches
+ * (`[data-appearance-palette]`). Only `:root` maps roles onto Axo tokens.
+ */
+
 @layer theme {
-  /* Color roles from the Stable Collie Android palettes (PR #350). */
-  :root[data-appearance-palette='blue'] {
+  :root[data-appearance-palette='collie'],
+  [data-appearance-palette='collie'],
+  :root[data-system-accent='none'][data-appearance-palette='system'],
+  :root[data-system-accent='none'] [data-appearance-palette='system'] {
+    --appearance-base: light-dark(#fff8f0, #24130d);
+    --appearance-lowest: light-dark(#fffbf7, #1d100b);
+    --appearance-low: light-dark(#fff4e5, #2c1911);
+    --appearance-container: light-dark(#fff0de, #342017);
+    --appearance-high: light-dark(#fce9d0, #3d241a);
+    --appearance-highest: light-dark(#f8e2c0, #48291c);
+    --appearance-text: light-dark(#24130d, #fff3df);
+    --appearance-muted-text: light-dark(#5a4033, #d8c3b2);
+    --appearance-accent: light-dark(#96390c, #f2982b);
+    --appearance-accent-fill: #96390c;
+    --appearance-accent-container: light-dark(#f2982b, #6f270f);
+    --appearance-secondary-container: light-dark(#b7c597, #2f4f3a);
+    --appearance-tertiary: light-dark(#891e07, #ee9024);
+    --appearance-outline: light-dark(#687e59, #a9917f);
+    --appearance-outline-variant: light-dark(#b49d89, #705849);
+    --appearance-selection: light-dark(#b7c597, #2f4f3a);
+    --appearance-selection-text: light-dark(#203a29, #e2ebcf);
+    /* Mobile's automatic chat color (`ChatColorsPalette.Bubbles.autoDefault`). */
+    --appearance-bubble: #6f270f;
+  }
+
+  :root[data-appearance-palette='blue'],
+  [data-appearance-palette='blue'] {
     --appearance-base: light-dark(#faf8ff, #121318);
-    --appearance-raised: light-dark(#f4f3fa, #1a1b21);
-    --appearance-panel: light-dark(#eeedf4, #1e1f25);
-    --appearance-top: light-dark(#e8e7ef, #282a2f);
-    --appearance-card: light-dark(#ffffff, #33343a);
+    --appearance-lowest: light-dark(#ffffff, #0d0e13);
+    --appearance-low: light-dark(#f4f3fa, #1a1b21);
+    --appearance-container: light-dark(#eeedf4, #1e1f25);
+    --appearance-high: light-dark(#e8e7ef, #282a2f);
+    --appearance-highest: light-dark(#e2e2e9, #33343a);
     --appearance-text: light-dark(#1a1b21, #e2e2e9);
     --appearance-muted-text: light-dark(#44464f, #c5c6d0);
     --appearance-accent: light-dark(#485d92, #b1c5ff);
     --appearance-accent-fill: #485d92;
+    --appearance-accent-container: light-dark(#dae2ff, #2f4578);
+    --appearance-secondary-container: light-dark(#dce2f9, #404659);
+    --appearance-tertiary: light-dark(#735572, #e0bbdd);
+    --appearance-outline: light-dark(#757780, #8f9099);
+    --appearance-outline-variant: light-dark(#c5c6d0, #44464f);
     --appearance-selection: light-dark(#dce2f9, #404659);
     --appearance-selection-text: light-dark(#151b2c, #dce2f9);
+    --appearance-bubble: light-dark(#485d92, #2f4578);
   }
 
-  :root[data-appearance-palette='teal'] {
+  :root[data-appearance-palette='teal'],
+  [data-appearance-palette='teal'] {
     --appearance-base: light-dark(#eefdf8, #091613);
-    --appearance-raised: light-dark(#e8f7f2, #111e1c);
-    --appearance-panel: light-dark(#e2f1ed, #152220);
-    --appearance-top: light-dark(#ddebe7, #202c2a);
-    --appearance-card: light-dark(#ffffff, #2a3735);
+    --appearance-lowest: light-dark(#ffffff, #05100e);
+    --appearance-low: light-dark(#e8f7f2, #111e1c);
+    --appearance-container: light-dark(#e2f1ed, #152220);
+    --appearance-high: light-dark(#ddebe7, #202c2a);
+    --appearance-highest: light-dark(#d7e6e1, #2a3735);
     --appearance-text: light-dark(#111e1c, #d7e6e1);
     --appearance-muted-text: light-dark(#394a47, #b8cac6);
     --appearance-accent: light-dark(#006b5f, #00dec9);
     --appearance-accent-fill: #006b5f;
+    --appearance-accent-container: light-dark(#00fee5, #005048);
+    --appearance-secondary-container: light-dark(#bcebee, #1e4d51);
+    --appearance-tertiary: light-dark(#216678, #91d0e4);
+    --appearance-outline: light-dark(#697b77, #829490);
+    --appearance-outline-variant: light-dark(#b8cac6, #394a47);
     --appearance-selection: light-dark(#bcebee, #1e4d51);
     --appearance-selection-text: light-dark(#002022, #bcebee);
+    --appearance-bubble: light-dark(#006b5f, #005048);
   }
 
-  :root[data-appearance-palette='plum'] {
+  :root[data-appearance-palette='plum'],
+  [data-appearance-palette='plum'] {
     --appearance-base: light-dark(#fff9ee, #161309);
-    --appearance-raised: light-dark(#fbf3e0, #1f1b10);
-    --appearance-panel: light-dark(#f5eddb, #231f14);
-    --appearance-top: light-dark(#f0e8d5, #2d2a1e);
-    --appearance-card: light-dark(#ffffff, #383528);
+    --appearance-lowest: light-dark(#ffffff, #110e05);
+    --appearance-low: light-dark(#fbf3e0, #1f1b10);
+    --appearance-container: light-dark(#f5eddb, #231f14);
+    --appearance-high: light-dark(#f0e8d5, #2d2a1e);
+    --appearance-highest: light-dark(#eae2cf, #383528);
     --appearance-text: light-dark(#1f1b10, #eae2cf);
     --appearance-muted-text: light-dark(#4c4732, #cfc6ab);
     --appearance-accent: light-dark(#7b4d88, #eab4f7);
     --appearance-accent-fill: #7b4d88;
+    --appearance-accent-container: light-dark(#fad7ff, #61356e);
+    --appearance-secondary-container: light-dark(#d9e9b6, #3f4b26);
+    --appearance-tertiary: light-dark(#695f1e, #d5c87b);
+    --appearance-outline: light-dark(#7e775f, #989078);
+    --appearance-outline-variant: light-dark(#cfc6ab, #4c4732);
     --appearance-selection: light-dark(#d9e9b6, #3f4b26);
     --appearance-selection-text: light-dark(#141f01, #d9e9b6);
+    --appearance-bubble: light-dark(#7b4d88, #61356e);
   }
 
-  :root[data-appearance-palette='slate'] {
+  :root[data-appearance-palette='slate'],
+  [data-appearance-palette='slate'] {
     --appearance-base: light-dark(#fbf9fa, #131314);
-    --appearance-raised: light-dark(#f5f3f4, #1b1c1d);
-    --appearance-panel: light-dark(#efedee, #1f2021);
-    --appearance-top: light-dark(#eae7e9, #292a2b);
-    --appearance-card: light-dark(#ffffff, #343536);
+    --appearance-lowest: light-dark(#ffffff, #0d0e0f);
+    --appearance-low: light-dark(#f5f3f4, #1b1c1d);
+    --appearance-container: light-dark(#efedee, #1f2021);
+    --appearance-high: light-dark(#eae7e9, #292a2b);
+    --appearance-highest: light-dark(#e4e2e3, #343536);
     --appearance-text: light-dark(#1b1c1d, #e4e2e3);
     --appearance-muted-text: light-dark(#464748, #c8c6c7);
     --appearance-accent: light-dark(#55606a, #bdc8d4);
     --appearance-accent-fill: #55606a;
+    --appearance-accent-container: light-dark(#d9e4f0, #3d4852);
+    --appearance-secondary-container: light-dark(#dee3ea, #42474d);
+    --appearance-tertiary: light-dark(#50606f, #b8c8d9);
+    --appearance-outline: light-dark(#777778, #919091);
+    --appearance-outline-variant: light-dark(#c8c6c7, #464748);
     --appearance-selection: light-dark(#dee3ea, #42474d);
     --appearance-selection-text: light-dark(#161c22, #dee3ea);
+    --appearance-bubble: light-dark(#55606a, #3d4852);
   }
 
-  /* Bound the seed's contribution so chrome remains readable at RGB extremes. */
-  :root[data-appearance-palette='custom'] {
+  /*
+   * Custom colors and an available system accent derive tonal roles from the
+   * seed's OKLCH hue and chroma, like Material tonal palettes: fixed lightness
+   * bands keep text and surfaces legible for any seed while carrying rich
+   * surface and accent chroma.
+   */
+  :root[data-appearance-palette='system']:not([data-system-accent='none']),
+  :root:not([data-system-accent='none']) [data-appearance-palette='system'] {
+    --appearance-seed: var(--appearance-system-seed);
+  }
+
+  :root[data-appearance-palette='custom'],
+  [data-appearance-palette='custom'],
+  :root[data-appearance-palette='system']:not([data-system-accent='none']),
+  :root:not([data-system-accent='none']) [data-appearance-palette='system'] {
     --appearance-base: light-dark(
-      color-mix(in srgb, #fafafa 94%, var(--appearance-seed)),
-      color-mix(in srgb, #141414 94%, var(--appearance-seed))
+      oklch(from var(--appearance-seed) 0.985 min(c * 0.14, 0.018) h),
+      oklch(from var(--appearance-seed) 0.18 min(c * 0.16, 0.02) h)
     );
-    --appearance-raised: light-dark(
-      color-mix(in srgb, #f4f4f4 94%, var(--appearance-seed)),
-      color-mix(in srgb, #1a1a1a 94%, var(--appearance-seed))
+    --appearance-lowest: light-dark(
+      oklch(from var(--appearance-seed) 1 0 h),
+      oklch(from var(--appearance-seed) 0.145 min(c * 0.12, 0.015) h)
     );
-    --appearance-panel: light-dark(
-      color-mix(in srgb, #efefef 94%, var(--appearance-seed)),
-      color-mix(in srgb, #202020 94%, var(--appearance-seed))
+    --appearance-low: light-dark(
+      oklch(from var(--appearance-seed) 0.965 min(c * 0.16, 0.02) h),
+      oklch(from var(--appearance-seed) 0.215 min(c * 0.18, 0.022) h)
     );
-    --appearance-top: light-dark(
-      color-mix(in srgb, #e6e6e6 94%, var(--appearance-seed)),
-      color-mix(in srgb, #292929 94%, var(--appearance-seed))
+    --appearance-container: light-dark(
+      oklch(from var(--appearance-seed) 0.946 min(c * 0.18, 0.024) h),
+      oklch(from var(--appearance-seed) 0.24 min(c * 0.18, 0.024) h)
     );
-    --appearance-card: light-dark(
-      color-mix(in srgb, white 94%, var(--appearance-seed)),
-      color-mix(in srgb, #333333 94%, var(--appearance-seed))
+    --appearance-high: light-dark(
+      oklch(from var(--appearance-seed) 0.924 min(c * 0.2, 0.028) h),
+      oklch(from var(--appearance-seed) 0.275 min(c * 0.2, 0.028) h)
+    );
+    --appearance-highest: light-dark(
+      oklch(from var(--appearance-seed) 0.9 min(c * 0.22, 0.032) h),
+      oklch(from var(--appearance-seed) 0.315 min(c * 0.22, 0.032) h)
     );
     --appearance-text: light-dark(
-      color-mix(in srgb, black 88%, var(--appearance-seed)),
-      color-mix(in srgb, white 91%, var(--appearance-seed))
+      oklch(from var(--appearance-seed) 0.21 min(c * 0.14, 0.022) h),
+      oklch(from var(--appearance-seed) 0.93 min(c * 0.12, 0.018) h)
     );
     --appearance-muted-text: light-dark(
-      color-mix(in srgb, #242424 85%, var(--appearance-seed)),
-      color-mix(in srgb, white 76%, var(--appearance-seed))
+      oklch(from var(--appearance-seed) 0.42 min(c * 0.26, 0.038) h),
+      oklch(from var(--appearance-seed) 0.83 min(c * 0.22, 0.032) h)
     );
     --appearance-accent: light-dark(
-      color-mix(in srgb, black 69%, var(--appearance-seed)),
-      color-mix(in srgb, white 78%, var(--appearance-seed))
+      oklch(
+        from var(--appearance-seed) 0.47 min(0.18, max(c, min(c * 4, 0.1))) h
+      ),
+      oklch(
+        from var(--appearance-seed) 0.82 min(0.14, max(c, min(c * 4, 0.09))) h
+      )
     );
-    --appearance-selection: light-dark(
-      color-mix(in srgb, white 78%, var(--appearance-seed)),
-      color-mix(in srgb, #303030 80%, var(--appearance-seed))
+    --appearance-accent-fill: oklch(
+      from var(--appearance-seed) 0.46 min(0.18, max(c, min(c * 4, 0.1))) h
     );
-    --appearance-selection-text: light-dark(
-      color-mix(in srgb, black 75%, var(--appearance-seed)),
-      color-mix(in srgb, white 84%, var(--appearance-seed))
+    --appearance-accent-container: light-dark(
+      oklch(
+        from var(--appearance-seed) 0.89
+          min(0.08, max(c * 0.65, min(c * 3, 0.055))) h
+      ),
+      oklch(
+        from var(--appearance-seed) 0.36
+          min(0.14, max(c * 0.85, min(c * 3, 0.08))) h
+      )
     );
-    --appearance-accent-fill: color-mix(
-      in srgb,
-      #282828 74%,
-      var(--appearance-seed)
+    --appearance-secondary-container: light-dark(
+      oklch(from var(--appearance-seed) 0.89 min(c * 0.36, 0.05) h),
+      oklch(from var(--appearance-seed) 0.34 min(c * 0.36, 0.05) h)
+    );
+    --appearance-tertiary: light-dark(
+      oklch(from var(--appearance-seed) 0.47 min(c * 0.65, 0.1) calc(h + 60)),
+      oklch(from var(--appearance-seed) 0.82 min(c * 0.55, 0.09) calc(h + 60))
+    );
+    --appearance-outline: light-dark(
+      oklch(from var(--appearance-seed) 0.56 min(c * 0.18, 0.026) h),
+      oklch(from var(--appearance-seed) 0.64 min(c * 0.18, 0.026) h)
+    );
+    --appearance-outline-variant: light-dark(
+      oklch(from var(--appearance-seed) 0.8 min(c * 0.18, 0.026) h),
+      oklch(from var(--appearance-seed) 0.42 min(c * 0.24, 0.034) h)
+    );
+    --appearance-selection: var(--appearance-secondary-container);
+    --appearance-selection-text: var(--appearance-text);
+    --appearance-bubble: light-dark(
+      oklch(
+        from var(--appearance-seed) 0.44 min(0.18, max(c, min(c * 4, 0.1))) h
+      ),
+      oklch(
+        from var(--appearance-seed) 0.39
+          min(0.15, max(c * 0.9, min(c * 4, 0.085))) h
+      )
     );
   }
 
   :root[data-appearance-palette] {
+    accent-color: var(--appearance-accent-fill);
+    --axo-color-brand-primary: var(--appearance-accent-fill);
+
     --axo-color-surface-primary: var(--appearance-base);
-    --axo-color-surface-secondary: var(--appearance-raised);
-    --axo-color-surface-tertiary: var(--appearance-panel);
-    --axo-color-surface-quaternary: var(--appearance-top);
-    --axo-color-surface-card: var(--appearance-card);
+    --axo-color-surface-secondary: var(--appearance-low);
+    --axo-color-surface-tertiary: var(--appearance-container);
+    --axo-color-surface-quaternary: var(--appearance-high);
+    --axo-color-surface-card: light-dark(
+      var(--appearance-lowest),
+      var(--appearance-high)
+    );
+    --axo-color-surface-message-incoming: var(--appearance-highest);
+    --axo-color-surface-message-outgoing: var(--appearance-bubble);
 
     --appearance-material-opacity: 90%;
+    --axo-color-material-primary: color-mix(
+      in srgb,
+      var(--appearance-base) var(--appearance-material-opacity),
+      transparent
+    );
+    --axo-color-material-secondary: color-mix(
+      in srgb,
+      var(--appearance-low) var(--appearance-material-opacity),
+      transparent
+    );
     --axo-color-material-tertiary: color-mix(
       in srgb,
-      var(--appearance-panel) var(--appearance-material-opacity),
+      var(--appearance-container) var(--appearance-material-opacity),
       transparent
     );
     --axo-color-material-tertiary-pressed: color-mix(
       in srgb,
-      var(--appearance-top) var(--appearance-material-opacity),
+      var(--appearance-high) var(--appearance-material-opacity),
+      transparent
+    );
+    --axo-color-material-quaternary: color-mix(
+      in srgb,
+      var(--appearance-high) var(--appearance-material-opacity),
+      transparent
+    );
+    --axo-color-material-quaternary-pressed: color-mix(
+      in srgb,
+      var(--appearance-highest) var(--appearance-material-opacity),
       transparent
     );
     --axo-color-material-dialog: color-mix(
       in srgb,
-      var(--appearance-top) var(--appearance-material-opacity),
+      light-dark(var(--appearance-lowest), var(--appearance-high))
+        var(--appearance-material-opacity),
       transparent
     );
     --axo-color-legacy-conversation-header-bg: var(--appearance-base);
@@ -161,8 +307,8 @@
       var(--appearance-accent-fill) 45%,
       white
     );
-    --appearance-tint-opacity: 6%;
-    --appearance-tint-pressed-opacity: 9%;
+    --appearance-tint-opacity: light-dark(8%, 14%);
+    --appearance-tint-pressed-opacity: light-dark(12%, 18%);
     --axo-color-fill-accent-tint: color-mix(
       in srgb,
       var(--appearance-accent) var(--appearance-tint-opacity),
@@ -174,6 +320,18 @@
       transparent
     );
 
+    /* Hairlines and outlines take the palette’s outline variant. */
+    --axo-color-border-primary: color-mix(
+      in srgb,
+      var(--appearance-outline-variant) 42%,
+      transparent
+    );
+    --axo-color-border-secondary: color-mix(
+      in srgb,
+      var(--appearance-outline-variant) 75%,
+      transparent
+    );
+    --axo-color-border-tertiary: var(--appearance-outline);
     --axo-color-border-selected: var(--appearance-accent);
     --axo-color-border-focused-outer: var(--appearance-accent);
   }
@@ -205,8 +363,67 @@
         var(--axo-color-label-accent) 40%,
         transparent
       );
+      --axo-color-border-primary: var(--appearance-outline);
+      --axo-color-border-secondary: var(--appearance-outline);
       --axo-color-border-selected: var(--axo-color-label-accent);
       --axo-color-border-focused-outer: var(--axo-color-label-accent);
     }
+  }
+
+  /*
+   * Pure black, matching mobile’s `ThemeOverlay.Collie.PureBlack`: primary
+   * canvas and chrome (navigation rail, sidebars, headers) become true #000000,
+   * while elevated cards, menus, and dialogs keep an OLED-friendly palette step
+   * with crisp outline borders and visible row dividers.
+   */
+  body.dark-theme.pure-black {
+    --axo-color-surface-primary: #000000;
+    --axo-color-surface-secondary: #000000;
+    --axo-color-surface-tertiary: color-mix(
+      in srgb,
+      var(--appearance-container, #1e1e1e) 75%,
+      #000000
+    );
+    --axo-color-surface-quaternary: color-mix(
+      in srgb,
+      var(--appearance-high, #282828) 82%,
+      #000000
+    );
+    --axo-color-surface-card: color-mix(
+      in srgb,
+      var(--appearance-low, #181818) 72%,
+      #000000
+    );
+    --axo-color-material-primary: #000000;
+    --axo-color-material-secondary: #000000;
+    --axo-color-material-tertiary: color-mix(
+      in srgb,
+      var(--appearance-container, #1e1e1e) 86%,
+      #000000
+    );
+    --axo-color-material-quaternary: color-mix(
+      in srgb,
+      var(--appearance-high, #282828) 88%,
+      #000000
+    );
+    --axo-color-material-dialog: color-mix(
+      in srgb,
+      var(--appearance-container, #1a1a1a) 92%,
+      #000000
+    );
+    --axo-color-legacy-conversation-header-bg: #000000;
+    --axo-color-border-primary: color-mix(
+      in srgb,
+      var(--appearance-outline-variant, #ffffff) 82%,
+      transparent
+    );
+    --axo-color-border-secondary: var(
+      --appearance-outline-variant,
+      --alpha(#ffffff / 28%)
+    );
+    --axo-color-border-tertiary: var(
+      --appearance-outline,
+      --alpha(#ffffff / 42%)
+    );
   }
 }

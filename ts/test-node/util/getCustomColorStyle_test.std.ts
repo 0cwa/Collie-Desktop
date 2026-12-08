@@ -107,24 +107,43 @@ describe('resolveBubbleColorRenderData', () => {
   });
 });
 
-describe('System chat color background', () => {
-  it('uses the live System color variable before the account default', () => {
+describe('Automatic and System chat color backgrounds', () => {
+  it('uses the active appearance palette outgoing bubble variable for Auto', () => {
+    assert.equal(
+      getBubbleColorBackground(
+        { bubbleColorPreset: 'auto' },
+        { bubbleColorPreset: 'crimson' },
+        []
+      ),
+      'var(--axo-color-surface-message-outgoing, #6f270f)'
+    );
+  });
+
+  it('uses the live System color variable with active palette fallback before the account default', () => {
     assert.equal(
       getBubbleColorBackground(
         { bubbleColorPreset: 'system' },
         { bubbleColorPreset: 'crimson' },
         []
       ),
-      'var(--system-chat-bubble-color, #6448e5)'
+      'var(--system-chat-bubble-color, var(--axo-color-surface-message-outgoing, #6f270f))'
     );
   });
 });
 
-describe('System chat color in quoted messages', () => {
-  it('resolves System as a solid color using the live variable', () => {
+describe('Automatic and System chat color in quoted messages', () => {
+  it('resolves Auto as a solid color using the active appearance palette variable', () => {
+    assert.deepEqual(getChatBubbleColorData({ bubbleColorPreset: 'auto' }), {
+      kind: 'solid',
+      value: 'var(--axo-color-surface-message-outgoing, #6f270f)',
+    });
+  });
+
+  it('resolves System as a solid color using the live variable with palette fallback', () => {
     assert.deepEqual(getChatBubbleColorData({ bubbleColorPreset: 'system' }), {
       kind: 'solid',
-      value: 'var(--system-chat-bubble-color, #6448e5)',
+      value:
+        'var(--system-chat-bubble-color, var(--axo-color-surface-message-outgoing, #6f270f))',
     });
   });
 });
