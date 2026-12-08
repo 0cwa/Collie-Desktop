@@ -1,0 +1,42 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Starred",
+    "description": "Accessible label for the star badge shown on starred messages in the timeline"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Star messages in any chat to keep them easy to find on this device.",
+    "description": "Helper text shown below the empty title when there are no starred messages"
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Star messages in this chat to keep them easy to find on this device.",
+    "description": "Helper text shown below the empty title when a chat has no starred messages"
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "in {conversation}",
+    "description": "Context label indicating which group chat a starred message came from in the global list"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Photo",
+    "description": "Fallback attachment label for a starred photo message"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video",
+    "description": "Fallback attachment label for a starred video message"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Audio",
+    "description": "Fallback attachment label for a starred audio message"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Sticker",
+    "description": "Fallback attachment label for a starred sticker message"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Attachment",
+    "description": "Fallback attachment label for a starred file attachment without a filename"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} more",
+    "description": "Suffix indicating additional attachments on a starred message"
+  }
+}
