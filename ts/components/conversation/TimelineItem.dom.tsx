@@ -267,6 +267,7 @@ export type PropsType = PropsLocalType &
     | 'shouldCollapseBelow'
     | 'shouldHideMetadata'
     | 'translationResult'
+    | 'onHideTranslation'
   >;
 
 export const TimelineItem = memo(function TimelineItem({
@@ -341,6 +342,7 @@ export const TimelineItem = memo(function TimelineItem({
         canStarMessage={reducedProps.canStarMessage}
         onToggleStarred={reducedProps.onToggleStarred}
         translationResult={reducedProps.translationResult}
+        onHideTranslation={reducedProps.onHideTranslation}
       />
     );
     if (textFilterKey != null) {

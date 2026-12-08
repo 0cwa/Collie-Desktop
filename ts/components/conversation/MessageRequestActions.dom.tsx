@@ -104,6 +104,20 @@ export function MessageRequestActions({
       message = (
         <I18n i18n={i18n} id="icu:MessageRequests--message-group-blocked" />
       );
+    } else if (groupAdmissionReviewId === false) {
+      message = (
+        <I18n
+          i18n={i18n}
+          id="icu:MessageRequests--message-group-admission-checking"
+        />
+      );
+    } else if (typeof groupAdmissionReviewId === 'string') {
+      message = (
+        <I18n
+          i18n={i18n}
+          id="icu:MessageRequests--message-group-admission-review"
+        />
+      );
     } else {
       message = <I18n i18n={i18n} id="icu:MessageRequests--message-group" />;
     }
@@ -160,7 +174,9 @@ export function MessageRequestActions({
       </AxoConfirmDialog.Root>
       <div
         data-testid="message-request-actions"
-        className={tw('px-4 pt-2 pb-3')}
+        className={tw(
+          '@container border-t border-primary bg-surface-primary px-4 pt-3 pb-4'
+        )}
       >
         <div className={tw('mb-2 text-center type-body-medium text-safety')}>
           <AxoSymbol.InlineGlyph symbol="error-triangle" label={null} />
@@ -170,91 +186,122 @@ export function MessageRequestActions({
         <p className={tw('mb-3 text-center type-body-medium text-secondary')}>
           {message}
         </p>
-        <AxoButton.Group>
-          {groupAdmissionReviewId && leaveGroup ? (
-            <AxoButton.Root
-              onClick={() => setLeavingReviewId(groupAdmissionReviewId)}
-              size="md"
-              variant="subtle-destructive"
+        <div
+          className={tw(
+            'mx-auto flex max-w-2xl flex-col gap-3',
+            '@min-[520px]:flex-row-reverse @min-[520px]:flex-wrap @min-[520px]:items-center @min-[520px]:justify-center @min-[520px]:gap-x-6 @min-[520px]:gap-y-2'
+          )}
+        >
+          {(!isBlocked &&
+            groupAdmissionReviewId === false &&
+            refreshGroupAdmission) ||
+          isBlocked ||
+          (!isBlocked && groupAdmissionReviewId !== false) ? (
+            <div
+              className={tw(
+                'flex flex-col gap-2 @min-[520px]:w-auto @min-[520px]:flex-row'
+              )}
             >
-              {i18n('icu:ConversationDetailsActions--leave-group')}
-            </AxoButton.Root>
+              {!isBlocked &&
+              groupAdmissionReviewId === false &&
+              refreshGroupAdmission ? (
+                <AxoButton.Root
+                  onClick={() => refreshGroupAdmission(conversationId)}
+                  size="md"
+                  width="grow"
+                  variant="strong-primary"
+                >
+                  {i18n('icu:GroupAdmission--refresh-membership')}
+                </AxoButton.Root>
+              ) : null}
+              {isBlocked && (
+                <AxoButton.Root
+                  onClick={() => {
+                    setMrState(MessageRequestState.unblocking);
+                  }}
+                  size="md"
+                  width="grow"
+                  variant="strong-secondary"
+                >
+                  {i18n('icu:MessageRequests--unblock')}
+                </AxoButton.Root>
+              )}
+              {!isBlocked && groupAdmissionReviewId !== false ? (
+                <AxoButton.Root
+                  onClick={() => {
+                    if (
+                      conversationType === 'direct' &&
+                      sharedGroupNames.length > 1
+                    ) {
+                      acceptConversation(conversationId);
+                    } else {
+                      setDisplayedReviewId(groupAdmissionReviewId);
+                      setMrState(MessageRequestState.accepting);
+                    }
+                  }}
+                  size="md"
+                  width="grow"
+                  variant="strong-primary"
+                >
+                  {i18n('icu:MessageRequests--accept')}
+                </AxoButton.Root>
+              ) : null}
+            </div>
           ) : null}
-          {!isBlocked &&
-          groupAdmissionReviewId === false &&
-          refreshGroupAdmission ? (
-            <AxoButton.Root
-              onClick={() => refreshGroupAdmission(conversationId)}
-              size="md"
-              variant="subtle-secondary"
-            >
-              {i18n('icu:GroupAdmission--refresh-membership')}
-            </AxoButton.Root>
-          ) : null}
-          {!isBlocked && (
-            <AxoButton.Root
-              onClick={() => {
-                setMrState(MessageRequestState.blocking);
-              }}
-              size="md"
-              variant="subtle-destructive"
-            >
-              {i18n('icu:MessageRequests--block')}
-            </AxoButton.Root>
-          )}
-          {(isReported || isBlocked) && (
-            <AxoButton.Root
-              onClick={() => {
-                setMrState(MessageRequestState.deleting);
-              }}
-              size="md"
-              variant="subtle-destructive"
-            >
-              {i18n('icu:MessageRequests--delete')}
-            </AxoButton.Root>
-          )}
-          {!isReported && (
-            <AxoButton.Root
-              onClick={() => {
-                setMrState(MessageRequestState.reportingAndMaybeBlocking);
-              }}
-              size="md"
-              variant="subtle-destructive"
-            >
-              {i18n('icu:MessageRequests--reportAndMaybeBlock')}
-            </AxoButton.Root>
-          )}
-          {isBlocked && (
-            <AxoButton.Root
-              onClick={() => {
-                setMrState(MessageRequestState.unblocking);
-              }}
-              size="md"
-              variant="subtle-secondary"
-            >
-              {i18n('icu:MessageRequests--unblock')}
-            </AxoButton.Root>
-          )}
-          {!isBlocked && groupAdmissionReviewId !== false ? (
-            <AxoButton.Root
-              onClick={() => {
-                if (
-                  conversationType === 'direct' &&
-                  sharedGroupNames.length > 1
-                ) {
-                  acceptConversation(conversationId);
-                } else {
-                  setDisplayedReviewId(groupAdmissionReviewId);
-                  setMrState(MessageRequestState.accepting);
-                }
-              }}
-              size="md"
-              variant="subtle-secondary"
-            >
-              {i18n('icu:MessageRequests--accept')}
-            </AxoButton.Root>
-          ) : null}
-        </AxoButton.Group>
+          <div
+            className={tw(
+              'grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2',
+              '@min-[520px]:flex @min-[520px]:flex-wrap @min-[520px]:items-center @min-[520px]:justify-center'
+            )}
+          >
+            {groupAdmissionReviewId && leaveGroup ? (
+              <AxoButton.Root
+                onClick={() => setLeavingReviewId(groupAdmissionReviewId)}
+                size="md"
+                width="grow"
+                variant="subtle-destructive"
+              >
+                {i18n('icu:ConversationDetailsActions--leave-group')}
+              </AxoButton.Root>
+            ) : null}
+            {!isBlocked && (
+              <AxoButton.Root
+                onClick={() => {
+                  setMrState(MessageRequestState.blocking);
+                }}
+                size="md"
+                width="grow"
+                variant="subtle-destructive"
+              >
+                {i18n('icu:MessageRequests--block')}
+              </AxoButton.Root>
+            )}
+            {(isReported || isBlocked) && (
+              <AxoButton.Root
+                onClick={() => {
+                  setMrState(MessageRequestState.deleting);
+                }}
+                size="md"
+                width="grow"
+                variant="subtle-destructive"
+              >
+                {i18n('icu:MessageRequests--delete')}
+              </AxoButton.Root>
+            )}
+            {!isReported && (
+              <AxoButton.Root
+                onClick={() => {
+                  setMrState(MessageRequestState.reportingAndMaybeBlocking);
+                }}
+                size="md"
+                width="grow"
+                variant="subtle-destructive"
+              >
+                {i18n('icu:MessageRequests--reportAndMaybeBlock')}
+              </AxoButton.Root>
+            )}
+          </div>
+        </div>
       </div>
     </>
   );

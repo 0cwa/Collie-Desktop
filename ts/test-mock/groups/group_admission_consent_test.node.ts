@@ -133,10 +133,20 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
     await expect(
       page.getByRole('menuitem', { name: 'Block', exact: true })
     ).toBeVisible();
-    await expect(
-      page.getByRole('menuitem', { name: 'Accept', exact: true })
-    ).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    const headerAccept = page.getByRole('menuitem', {
+      name: 'Accept',
+      exact: true,
+    });
+    await expect(headerAccept).toBeVisible();
+    await headerAccept.click();
+    const headerAcceptDialog = page.getByRole('alertdialog', {
+      name: 'Accept request?',
+    });
+    await expect(headerAcceptDialog).toBeVisible();
+    await headerAcceptDialog
+      .getByRole('button', { name: 'Cancel', exact: true })
+      .click();
+    await expect(headerAcceptDialog).toBeHidden();
     await acceptConversation(page);
     await waitForEnabledComposer(page);
     await expect
@@ -412,6 +422,11 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
       )
       .toBe(second.revision);
     await expect.poll(() => getAdmission(group.id)).toEqual({ kind: 'held' });
+    await page.getByRole('button', { name: 'More Info', exact: true }).click();
+    await expect(
+      page.getByRole('menuitem', { name: 'Accept', exact: true })
+    ).toHaveCount(0);
+    await page.keyboard.press('Escape');
     await getRequestActions()
       .getByRole('button', { name: 'Review membership' })
       .click();

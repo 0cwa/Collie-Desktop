@@ -70,6 +70,7 @@ export type PropsActions = {
   isStarred: boolean;
   onToggleStarred: () => void;
   onTranslate?: () => void;
+  onHideTranslation?: () => void;
   onPinnedMessageRemove: (messageId: string) => void;
   pushPanelForConversation: PushPanelForConversationActionType;
   toggleDeleteMessagesModal: (props: DeleteMessagesPropsType) => void;

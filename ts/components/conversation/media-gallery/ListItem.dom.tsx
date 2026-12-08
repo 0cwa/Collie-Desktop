@@ -140,10 +140,12 @@ export function ListItem({
       )}
     >
       <div className={tw('shrink-0')}>{thumbnail}</div>
-      <div className={tw('grow overflow-hidden text-start')}>
-        <h3 className={tw('truncate')}>
-          <UserText text={title} />
-        </h3>
+      <div className={tw('min-w-0 grow overflow-hidden text-start')}>
+        {title ? (
+          <h3 className={tw('truncate')}>
+            <UserText text={title} />
+          </h3>
+        ) : null}
         <div className={tw('type-body-small leading-4 text-secondary')}>
           {subtitle}
         </div>

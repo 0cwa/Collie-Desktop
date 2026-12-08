@@ -13,6 +13,7 @@ import {
 import { getCannotLeaveBecauseYouAreLastAdmin } from '../../components/conversation/conversation-details/ConversationDetails.dom.tsx';
 import { useMinimalConversation } from '../../hooks/useMinimalConversation.std.ts';
 import { CallMode } from '../../types/CallDisposition.std.ts';
+import type { AcceptMessageRequestIntent } from '../../types/MessageRequestResponseEvent.std.ts';
 import { PanelType } from '../../types/Panels.std.ts';
 import { StoryViewModeType } from '../../types/Stories.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
@@ -201,9 +202,12 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
   const isMissingMandatoryProfileSharing =
     getIsMissingRequiredProfileSharing(conversation);
 
-  const onConversationAccept = useCallback(() => {
-    void acceptConversation(conversation.id);
-  }, [acceptConversation, conversation.id]);
+  const onConversationAccept = useCallback(
+    (intent?: AcceptMessageRequestIntent) => {
+      void acceptConversation(conversation.id, intent);
+    },
+    [acceptConversation, conversation.id]
+  );
 
   const onConversationArchive = useCallback(() => {
     onArchive(conversation.id);
@@ -274,6 +278,12 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       return !signal.aborted;
     },
     [conversation.id, scrollToMessage]
+  );
+
+  const getJumpToDateActivity = useCallback(
+    (start: number, end: number) =>
+      DataReader.getJumpToDateActivity(conversation.id, start, end),
+    [conversation.id]
   );
 
   const onConversationUnpin = useCallback(() => {
@@ -367,6 +377,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       onConversationUnarchive={onConversationUnarchive}
       onConversationUnpin={onConversationUnpin}
       onJumpToDate={onJumpToDate}
+      getJumpToDateActivity={getJumpToDateActivity}
       onOutgoingAudioCall={onOutgoingAudioCall}
       onOutgoingVideoCall={onOutgoingVideoCall}
       onSearchInConversation={onSearchInConversation}

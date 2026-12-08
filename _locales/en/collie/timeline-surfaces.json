@@ -1,0 +1,42 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Choose a date to jump to messages from that day.",
+    "description": "Screen reader description for the Jump to date calendar dialog"
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Translating Spanish messages on this device",
+    "description": "Compact bar below the chat header while local Spanish-to-English translation is turned on for this chat"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Turn off",
+    "description": "Button in the local translation bar that turns translation off for this chat"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Hide translation",
+    "description": "Button below a translated message that hides its translation"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Retry",
+    "description": "Button below a message whose local translation failed, which tries again"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Dismiss",
+    "description": "Button below a message whose local translation failed, which removes the error"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Translation ready",
+    "description": "Screen reader announcement when a local translation finishes"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "View photo",
+    "description": "Label over a downloaded photo whose preview could not be shown; selecting the photo opens it"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Your group invitation settings hold this group until its members are checked. Review membership to see who is in it before you join.",
+    "description": "Shown on a held group invitation when its member list has not been checked yet"
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Your group invitation settings held this group for review. Accept to join and share your name and photo with its members.",
+    "description": "Shown on a held group invitation whose member list is ready to review"
+  }
+}
