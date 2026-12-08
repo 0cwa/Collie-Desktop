@@ -27,6 +27,11 @@
       --axo-shadow-color-highlight: light-dark(transparent, --alpha(#fff / 32%));
     }
   }
+
+  body.dark-theme.pure-black {
+    --axo-shadow-color-outline:   var(--appearance-outline-variant, --alpha(#fff / 22%));
+    --axo-shadow-color-highlight: var(--appearance-outline-variant, --alpha(#fff / 26%));
+  }
 }
 
 /**
