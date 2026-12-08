@@ -585,8 +585,6 @@ export function SmartPreferences(): JSX.Element | null {
   };
   const onPureBlackChange = (value: boolean) => {
     setPureBlack(value);
-    // Defined in the Axo Tailwind theme.
-    // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
     document.body.classList.toggle('pure-black', value);
     drop(window.Events.setPureBlack(value));
   };

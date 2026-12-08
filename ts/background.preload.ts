@@ -357,12 +357,7 @@ async function startApp(): Promise<void> {
     appearancePalette.getValue(),
   ]);
   applyAppearancePalette(paletteValue);
-  // Defined in the Axo Tailwind theme.
-  document.body.classList.toggle(
-    // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
-    'pure-black',
-    pureBlackValue === true
-  );
+  document.body.classList.toggle('pure-black', pureBlackValue === true);
   if (window.initialTheme === ThemeType.light) {
     // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
     document.body.classList.add('light-theme');
