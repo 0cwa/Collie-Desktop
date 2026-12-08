@@ -2,17 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
-import type { JSX, ReactNode } from 'react';
-
+import type { ReactNode } from 'react';
 import { tw } from '../axo/tw.dom.tsx';
 
 /**
- * Italicizes the visible title of a Collie-added setting shown outside the
- * Collie settings screen, matching mobile's `asCollieSettingTitle()`. Keep
- * descriptions, values and controls in normal style.
+ * Marks a Collie-added setting title displayed outside the Collie settings
+ * screen, matching mobile's `asCollieSettingTitle()`. Only the visible title is
+ * italic; descriptions, values, and footnotes keep their normal style. Settings
+ * inside the Collie settings screen use plain titles.
  */
 export function CollieSettingTitle({
   children,
-}: Readonly<{ children: ReactNode }>): JSX.Element {
-  return <span className={tw('italic')}>{children}</span>;
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return (
+    <span className={tw('italic')} data-collie-setting-title="">
+      {children}
+    </span>
+  );
 }

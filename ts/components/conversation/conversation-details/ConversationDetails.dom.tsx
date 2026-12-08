@@ -63,6 +63,8 @@ import { AxoTextItem } from '../../../axo/items/AxoTextItem.dom.tsx';
 import { AxoContainer } from '../../../axo/AxoContainer.dom.tsx';
 import { AriaClickable } from '../../../axo/AriaClickable.dom.tsx';
 import { AxoDropdownMenu } from '../../../axo/menus/AxoDropdownMenu.dom.tsx';
+import { AxoTooltip } from '../../../axo/AxoTooltip.dom.tsx';
+import { CollieSettingTitle } from '../../CollieSettingTitle.dom.tsx';
 
 enum ModalState {
   AddingGroupMembers,
@@ -81,6 +83,9 @@ export type StateProps = {
   callHistoryGroup?: CallHistoryGroup | null;
   canEditGroupInfo: boolean;
   canOpenGroupHub?: boolean;
+  groupHubRoomCount?: number;
+  starredMessagesCount?: number;
+  isDeviceCallingDisabled?: boolean;
   canAddLabel: boolean;
   canAddNewMembers: boolean;
   bubbleColorBackground: string;
@@ -192,7 +197,10 @@ export function ConversationDetails({
   getProfilesForConversation,
   groupsInCommon,
   canOpenGroupHub,
+  groupHubRoomCount,
+  starredMessagesCount,
   hasActiveCall,
+  isDeviceCallingDisabled,
   i18n,
   messageTextFiltersRow,
   chatPrivacySettings,
@@ -441,30 +449,60 @@ export function ConversationDetails({
           )}
           {!conversation.isMe && !isReservedConversation && (
             <>
-              {!conversation.terminated && (
-                <InAnotherCallTooltip i18n={i18n} inAnotherCall={hasActiveCall}>
-                  <AxoStackedButton.Root
-                    symbol="videocamera"
-                    label={i18n('icu:video')}
-                    discouraged={hasActiveCall}
-                    onClick={() =>
-                      onOutgoingVideoCallInConversation(conversation.id)
-                    }
-                  />
-                </InAnotherCallTooltip>
-              )}
-              {!isGroup && (
-                <InAnotherCallTooltip i18n={i18n} inAnotherCall={hasActiveCall}>
-                  <AxoStackedButton.Root
-                    symbol="phone"
-                    label={i18n('icu:audio')}
-                    discouraged={hasActiveCall}
-                    onClick={() =>
-                      onOutgoingAudioCallInConversation(conversation.id)
-                    }
-                  />
-                </InAnotherCallTooltip>
-              )}
+              {!conversation.terminated &&
+                (isDeviceCallingDisabled ? (
+                  <AxoTooltip.Root
+                    label={i18n('icu:DeviceCallingDisabled__tooltip')}
+                    delay="none"
+                  >
+                    <AxoStackedButton.Root
+                      symbol="videocamera"
+                      label={i18n('icu:video')}
+                      disabled
+                    />
+                  </AxoTooltip.Root>
+                ) : (
+                  <InAnotherCallTooltip
+                    i18n={i18n}
+                    inAnotherCall={hasActiveCall}
+                  >
+                    <AxoStackedButton.Root
+                      symbol="videocamera"
+                      label={i18n('icu:video')}
+                      discouraged={hasActiveCall}
+                      onClick={() =>
+                        onOutgoingVideoCallInConversation(conversation.id)
+                      }
+                    />
+                  </InAnotherCallTooltip>
+                ))}
+              {!isGroup &&
+                (isDeviceCallingDisabled ? (
+                  <AxoTooltip.Root
+                    label={i18n('icu:DeviceCallingDisabled__tooltip')}
+                    delay="none"
+                  >
+                    <AxoStackedButton.Root
+                      symbol="phone"
+                      label={i18n('icu:audio')}
+                      disabled
+                    />
+                  </AxoTooltip.Root>
+                ) : (
+                  <InAnotherCallTooltip
+                    i18n={i18n}
+                    inAnotherCall={hasActiveCall}
+                  >
+                    <AxoStackedButton.Root
+                      symbol="phone"
+                      label={i18n('icu:audio')}
+                      discouraged={hasActiveCall}
+                      onClick={() =>
+                        onOutgoingAudioCallInConversation(conversation.id)
+                      }
+                    />
+                  </InAnotherCallTooltip>
+                ))}
             </>
           )}
 
@@ -493,19 +531,6 @@ export function ConversationDetails({
       </div>
 
       <AxoList.Group>
-        {canOpenGroupHub && (
-          <List>
-            <AxoClickableItem.Root
-              symbol="group"
-              label={i18n('icu:GroupHubs__PanelTitle')}
-              description={i18n('icu:GroupHubs__OnlyOnThisDevice')}
-              arrow="next"
-              onClick={() =>
-                pushPanelForConversation({ type: PanelType.GroupHub, args: {} })
-              }
-            />
-          </List>
-        )}
         {isSignalConversation && (
           <>
             <List>
@@ -592,8 +617,6 @@ export function ConversationDetails({
                 </AxoItem.Content>
               </AxoItem.Root>
             )}
-            {messageTextFiltersRow}
-            {chatPrivacySettings}
             {canHaveNicknameAndNote(conversation) && (
               <AxoClickableItem.Root
                 symbol="pencil"
@@ -666,7 +689,6 @@ export function ConversationDetails({
                   : null
               }
             />
-            {incomingCallPermission}
             {hasMedia && (
               <AxoClickableItem.Root
                 symbol="album"
@@ -683,6 +705,63 @@ export function ConversationDetails({
                 symbol="shield-check"
                 label={i18n('icu:ConversationDetails__viewSafetyNumber')}
                 onClick={() => toggleSafetyNumberModal(conversation.id)}
+              />
+            )}
+          </List>
+        )}
+
+        {!isReservedConversation && (
+          <List
+            label={i18n('icu:ConversationDetails__CollieSectionTitle')}
+            footer={i18n('icu:ConversationDetails__CollieSectionFooter')}
+          >
+            <AxoClickableItem.Root
+              symbol="star"
+              label={
+                <CollieSettingTitle>
+                  {i18n('icu:StarredMessagesPanel__Title')}
+                </CollieSettingTitle>
+              }
+              value={
+                starredMessagesCount && starredMessagesCount > 0
+                  ? starredMessagesCount
+                  : undefined
+              }
+              arrow="next"
+              onClick={() =>
+                pushPanelForConversation({ type: PanelType.StarredMessages })
+              }
+            />
+            {messageTextFiltersRow}
+            {chatPrivacySettings}
+            {incomingCallPermission}
+            {canOpenGroupHub && (
+              <AxoClickableItem.Root
+                symbol="group"
+                label={
+                  <CollieSettingTitle>
+                    {i18n('icu:GroupHubs__PanelTitle')}
+                  </CollieSettingTitle>
+                }
+                description={
+                  groupHubRoomCount && groupHubRoomCount > 0
+                    ? i18n('icu:GroupHubs__ConfiguredSubtitle', {
+                        count: groupHubRoomCount,
+                      })
+                    : i18n('icu:GroupHubs__UnconfiguredSubtitle')
+                }
+                value={
+                  groupHubRoomCount && groupHubRoomCount > 0
+                    ? groupHubRoomCount
+                    : undefined
+                }
+                arrow="next"
+                onClick={() =>
+                  pushPanelForConversation({
+                    type: PanelType.GroupHub,
+                    args: {},
+                  })
+                }
               />
             )}
           </List>
@@ -817,6 +896,7 @@ export function ConversationDetails({
 
 type ListProps = Readonly<{
   label?: string;
+  footer?: ReactNode;
   children: ReactNode;
 }>;
 
@@ -831,6 +911,11 @@ function List(props: ListProps): ReactNode {
       <AxoList.Body>
         <AxoItem.Group>{props.children}</AxoItem.Group>
       </AxoList.Body>
+      {props.footer != null && (
+        <AxoList.Footer>
+          <AxoList.FooterDescription>{props.footer}</AxoList.FooterDescription>
+        </AxoList.Footer>
+      )}
     </AxoList.Root>
   );
 }

@@ -1,0 +1,54 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie",
+    "description": "Section heading for per-chat Collie controls inside Conversation Details"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "These settings apply only to this chat on this device.",
+    "description": "Concise section footer explaining the local scope of per-chat Collie overrides"
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Calling is disabled on this device in Call settings.",
+    "description": "Explanation shown when per-chat incoming call permission is disabled because device-wide calling is turned off"
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Override whether calls from this contact ring on this device.",
+    "description": "Explains the scope of the 1:1 direct call permission selector"
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Calling is disabled on this device",
+    "description": "Tooltip shown on disabled call buttons when calling is turned off globally on this device"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filter} other {# filters}}",
+    "description": "Active rule count summary shown on the text filters row"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Off",
+    "description": "Summary shown on the text filters row when no filters are configured"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "One phrase per line",
+    "description": "Placeholder text inside the message text filters textarea"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# linked room on this device} other {# linked rooms on this device}}",
+    "description": "Subtitle on the Group Hub entry in Conversation Details when rooms are linked"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organize related groups on this device",
+    "description": "Subtitle on the Group Hub entry in Conversation Details when no hub is set up yet"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Primary device ({deviceId, number})",
+    "description": "Human-readable label for verified source device ID 1 in Message Detail"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Linked device ({deviceId, number})",
+    "description": "Human-readable label for linked verified source device IDs (> 1) in Message Detail"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Copy sending device ID",
+    "description": "Accessible label for the copy button next to Sending device ID in Message Detail"
+  }
+}

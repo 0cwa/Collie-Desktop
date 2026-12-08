@@ -274,7 +274,7 @@ import {
   deleteChatFolderById,
 } from './server/chatFolders.std.ts';
 import type { ChatStyle } from '../types/ChatStyle.std.ts';
-import { isBubbleColorPreset } from '../types/ChatStyle.std.ts';
+import { isConversationBubbleColorPreset } from '../types/ChatStyle.std.ts';
 import {
   getAllCustomChatColors,
   createCustomChatColor,
@@ -945,8 +945,7 @@ function rowToConversation(row: ConversationRow): ConversationType {
   const parsedJson = JSON.parse(row.json);
   const bubbleColorPreset =
     row.bubbleColorPreset != null &&
-    (row.bubbleColorPreset === 'system' ||
-      isBubbleColorPreset(row.bubbleColorPreset))
+    isConversationBubbleColorPreset(row.bubbleColorPreset)
       ? row.bubbleColorPreset
       : undefined;
   const customChatColorId =

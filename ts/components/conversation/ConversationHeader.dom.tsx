@@ -151,6 +151,7 @@ export type PropsDataType = {
   hasPanelShowing?: boolean;
   hasStories?: HasStories;
   hasActiveCall?: boolean;
+  isDeviceCallingDisabled?: boolean;
   isMissingMandatoryProfileSharing?: boolean;
   isSelectMode: boolean;
   isReservedConversation?: boolean;
@@ -200,6 +201,7 @@ export type PropsActionsType = {
   onSelectModeEnter: () => void;
   onShowMembers: () => void;
   onViewAllMedia: () => void;
+  onViewStarredMessages?: () => void;
   onViewConversationDetails: () => void;
   onViewUserStories: () => void;
 
@@ -223,6 +225,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   conversationName,
   translationConsent,
   hasActiveCall,
+  isDeviceCallingDisabled,
   hasPanelShowing,
   hasStories,
   i18n,
@@ -253,6 +256,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   onSelectModeEnter,
   onShowMembers,
   onViewAllMedia,
+  onViewStarredMessages,
   onViewConversationDetails,
   onViewUserStories,
   outgoingCallButtonStyle,
@@ -404,6 +408,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                   <OutgoingCallButtons
                     conversation={conversation}
                     hasActiveCall={hasActiveCall}
+                    isDeviceCallingDisabled={isDeviceCallingDisabled}
                     i18n={i18n}
                     onOutgoingAudioCall={onOutgoingAudioCall}
                     onOutgoingVideoCall={onOutgoingVideoCall}
@@ -500,6 +505,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                   }}
                   onShowMembers={onShowMembers}
                   onViewAllMedia={onViewAllMedia}
+                  onViewStarredMessages={onViewStarredMessages}
                   onViewConversationDetails={onViewConversationDetails}
                 />
               </AxoDropdownMenu.Root>
@@ -719,6 +725,7 @@ function HeaderDropdownMenuContent({
   onSetupCustomDisappearingTimeout,
   onShowMembers,
   onViewAllMedia,
+  onViewStarredMessages,
   onViewConversationDetails,
 }: {
   conversation: MinimalConversation;
@@ -747,6 +754,7 @@ function HeaderDropdownMenuContent({
   onSetupCustomDisappearingTimeout: () => void;
   onShowMembers: () => void;
   onViewAllMedia: () => void;
+  onViewStarredMessages?: () => void;
   onViewConversationDetails: () => void;
 }) {
   const muteMenu = getConversationMuteMenu(conversation.muteExpiresAt, i18n);
@@ -965,6 +973,16 @@ function HeaderDropdownMenuContent({
           <AxoDropdownMenu.Item symbol="album" onSelect={onViewAllMedia}>
             {i18n('icu:allMediaMenuItem')}
           </AxoDropdownMenu.Item>
+          {onViewStarredMessages && (
+            <AxoDropdownMenu.Item
+              symbol="star"
+              onSelect={onViewStarredMessages}
+            >
+              <CollieSettingTitle>
+                {i18n('icu:StarredMessagesPanel__Title')}
+              </CollieSettingTitle>
+            </AxoDropdownMenu.Item>
+          )}
           <AxoDropdownMenu.Separator />
           <AxoDropdownMenu.Item symbol="calendar" onSelect={onJumpToDate}>
             {i18n('icu:JumpToDate__action')}
@@ -1062,6 +1080,7 @@ function HeaderDropdownMenuContent({
 function OutgoingCallButtons({
   conversation,
   hasActiveCall,
+  isDeviceCallingDisabled,
   i18n,
   onOutgoingAudioCall,
   onOutgoingVideoCall,
@@ -1071,19 +1090,25 @@ function OutgoingCallButtons({
   | 'i18n'
   | 'conversation'
   | 'hasActiveCall'
+  | 'isDeviceCallingDisabled'
   | 'onOutgoingAudioCall'
   | 'onOutgoingVideoCall'
   | 'outgoingCallButtonStyle'
 >): JSX.Element | null {
+  const disabledByDeviceCalling = Boolean(isDeviceCallingDisabled);
   const disabled =
-    conversation.type === 'group' &&
-    ((conversation.announcementsOnly && !conversation.areWeAdmin) ||
-      conversation.terminated);
+    disabledByDeviceCalling ||
+    (conversation.type === 'group' &&
+      ((conversation.announcementsOnly && !conversation.areWeAdmin) ||
+        conversation.terminated));
   const inAnotherCall = !disabled && hasActiveCall;
 
-  const callButtonTooltip = inAnotherCall
-    ? { label: getTooltipContent(i18n) }
-    : true;
+  let callButtonTooltip: true | { label: string } = true;
+  if (disabledByDeviceCalling) {
+    callButtonTooltip = { label: i18n('icu:DeviceCallingDisabled__tooltip') };
+  } else if (inAnotherCall) {
+    callButtonTooltip = { label: getTooltipContent(i18n) };
+  }
 
   const videoElement = (
     <div
@@ -1094,6 +1119,7 @@ function OutgoingCallButtons({
       <AxoIconButton.Root
         symbol="videocamera"
         size="md"
+        disabled={disabledByDeviceCalling}
         onClick={onOutgoingVideoCall}
         label={i18n('icu:makeOutgoingVideoCall')}
         tooltip={callButtonTooltip}
@@ -1104,6 +1130,9 @@ function OutgoingCallButtons({
 
   const onStartOutgoingAudioCallShortcut = useEffectEvent(
     (event: KeyboardEvent) => {
+      if (disabledByDeviceCalling) {
+        return;
+      }
       event.stopPropagation();
       event.preventDefault();
       onOutgoingAudioCall();
@@ -1112,6 +1141,9 @@ function OutgoingCallButtons({
 
   const onStartOutgoingVideoCallShortcut = useEffectEvent(
     (event: KeyboardEvent) => {
+      if (disabledByDeviceCalling) {
+        return;
+      }
       event.stopPropagation();
       event.preventDefault();
       onOutgoingVideoCall();
@@ -1143,12 +1175,15 @@ function OutgoingCallButtons({
       const audioElement = (
         <div
           className={
-            inAnotherCall ? tw('opacity-50 dark:opacity-40') : undefined
+            inAnotherCall || disabled
+              ? tw('opacity-50 dark:opacity-40')
+              : undefined
           }
         >
           <AxoIconButton.Root
             symbol="phone"
             size="md"
+            disabled={disabledByDeviceCalling}
             onClick={onOutgoingAudioCall}
             label={i18n('icu:makeOutgoingCall')}
             tooltip={callButtonTooltip}
@@ -1169,12 +1204,13 @@ function OutgoingCallButtons({
           <div
             className={tw(
               '@min-[500px]:hidden',
-              inAnotherCall && 'opacity-50 dark:opacity-40'
+              (inAnotherCall || disabled) && 'opacity-50 dark:opacity-40'
             )}
           >
             <AxoIconButton.Root
               symbol="videocamera-fill"
               size="md"
+              disabled={disabledByDeviceCalling}
               label={i18n('icu:joinOngoingCall')}
               onClick={onOutgoingVideoCall}
               variant="strong-affirmative"
@@ -1186,6 +1222,7 @@ function OutgoingCallButtons({
               <AxoButton.Root
                 size="md"
                 symbol="videocamera-fill"
+                disabled={disabledByDeviceCalling}
                 discouraged={inAnotherCall}
                 onClick={onOutgoingVideoCall}
                 variant="strong-affirmative"

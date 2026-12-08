@@ -9,7 +9,7 @@ import type { LocalizerType } from '../../../types/I18N.std.ts';
 import type { ThemeType } from '../../../types/Util.std.ts';
 import { Input } from '../../Input.dom.tsx';
 import type { ChatFolderSelection } from '../PreferencesSelectChatsDialog.dom.tsx';
-import { SettingsControl, SettingsRow } from '../../PreferencesUtil.dom.tsx';
+import { SettingsRow } from '../../PreferencesUtil.dom.tsx';
 import { PreferencesSelectChatsDialog } from '../PreferencesSelectChatsDialog.dom.tsx';
 import { Avatar, AvatarSize } from '../../Avatar.dom.tsx';
 import { PreferencesContent } from '../../Preferences.dom.tsx';
@@ -33,7 +33,6 @@ import type { Location } from '../../../types/Nav.std.ts';
 import { useNavBlocker } from '../../../hooks/useNavBlocker.std.ts';
 import { DeleteChatFolderDialog } from './DeleteChatFolderDialog.dom.tsx';
 import { UserText } from '../../UserText.dom.tsx';
-import { AxoSwitch } from '../../../axo/AxoSwitch.dom.tsx';
 import { FunEmojiPickerButton } from '../../fun/FunButton.dom.tsx';
 import { FunEmojiPicker } from '../../fun/FunEmojiPicker.dom.tsx';
 import type { FunEmojiSelection } from '../../fun/panels/FunPanelEmojis.dom.tsx';
@@ -46,6 +45,10 @@ import {
   ItemTitle,
 } from './PreferencesChatFolderItems.dom.tsx';
 import { AxoButton } from '../../../axo/AxoButton.dom.tsx';
+import { AxoItem } from '../../../axo/items/AxoItem.dom.tsx';
+import { AxoList } from '../../../axo/items/AxoList.dom.tsx';
+import { AxoSwitchItem } from '../../../axo/items/AxoSwitchItem.dom.tsx';
+import { tw } from '../../../axo/tw.dom.tsx';
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
 import { AxoConfirmDialog } from '../../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { countChatFolderMatches } from '../../../types/SmartChatFolders.std.ts';
@@ -393,14 +396,19 @@ export function PreferencesEditChatFolderPage(
               </Input>
             </div>
           </SettingsRow>
-          <div className="Preferences__padding">
-            <AxoButton.Root
-              variant="subtle-secondary"
-              size="sm"
-              onClick={() =>
-                setCriteria(
-                  criteria == null
-                    ? compileLegacyChatCriteria(
+          {draftCriteria == null ? (
+            <ChatFolderRuleControls
+              i18n={i18n}
+              direct={chatFolderParams.includeAllIndividualChats}
+              group={groupRuleDraft}
+              counts={counts}
+              headerAction={
+                <AxoButton.Root
+                  variant="subtle-secondary"
+                  size="sm"
+                  onClick={() =>
+                    setCriteria(
+                      compileLegacyChatCriteria(
                         {
                           ...normalizedChatFolderParams,
                           includedConversationIds: [],
@@ -408,23 +416,12 @@ export function PreferencesEditChatFolderPage(
                         },
                         groupSizeRule ?? null
                       ).spec
-                    : null
-                )
+                    )
+                  }
+                >
+                  {i18n('icu:CollieCriteria__AdvancedRules')}
+                </AxoButton.Root>
               }
-            >
-              {i18n(
-                criteria == null
-                  ? 'icu:CollieCriteria__AdvancedRules'
-                  : 'icu:CollieCriteria__SimpleRules'
-              )}
-            </AxoButton.Root>
-          </div>
-          {draftCriteria == null ? (
-            <ChatFolderRuleControls
-              i18n={i18n}
-              direct={chatFolderParams.includeAllIndividualChats}
-              group={groupRuleDraft}
-              counts={counts}
               onDirectChange={handleDirectChange}
               onGroupChange={setGroupRuleDraft}
             />
@@ -433,6 +430,15 @@ export function PreferencesEditChatFolderPage(
               i18n={i18n}
               spec={draftCriteria}
               choices={props.criteriaChoices}
+              headerAction={
+                <AxoButton.Root
+                  variant="subtle-secondary"
+                  size="sm"
+                  onClick={() => setCriteria(null)}
+                >
+                  {i18n('icu:CollieCriteria__SimpleRules')}
+                </AxoButton.Root>
+              }
               preview={props.inboxConversations
                 .filter(isInboxChat)
                 .map(chat => ({
@@ -442,6 +448,15 @@ export function PreferencesEditChatFolderPage(
                   visible: passesLegacyChatVisibility(
                     normalizedChatFolderParams,
                     chat
+                  ),
+                  avatar: (
+                    <Avatar
+                      i18n={i18n}
+                      conversationType={chat.type}
+                      size={AvatarSize.TWENTY_EIGHT}
+                      badge={undefined}
+                      {...chat}
+                    />
                   ),
                 }))}
               onChange={spec =>
@@ -543,39 +558,36 @@ export function PreferencesEditChatFolderPage(
               </p>
             </div>
           </SettingsRow>
-          <SettingsRow title={i18n('icu:SmartChatTabs__Filters')}>
-            <SettingsControl
-              left={i18n(
-                'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Label'
-              )}
-              description={i18n(
-                'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Description'
-              )}
-              right={
-                <AxoSwitch.Root
-                  label={i18n(
-                    'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Label'
-                  )}
-                  checked={chatFolderParams.showOnlyUnread}
-                  onCheckedChange={handleShowOnlyUnreadChange}
-                />
-              }
-            />
-            <SettingsControl
-              left={i18n(
-                'icu:Preferences__EditChatFolderPage__IncludeMutedChatsCheckbox__Label'
-              )}
-              right={
-                <AxoSwitch.Root
-                  label={i18n(
-                    'icu:Preferences__EditChatFolderPage__IncludeMutedChatsCheckbox__Label'
-                  )}
-                  checked={chatFolderParams.showMutedChats}
-                  onCheckedChange={handleShowMutedChatsChange}
-                />
-              }
-            />
-          </SettingsRow>
+          <div className={tw('border-b border-secondary px-6 py-4')}>
+            <AxoList.Root>
+              <AxoList.Header>
+                <AxoList.Label>
+                  {i18n('icu:SmartChatTabs__Filters')}
+                </AxoList.Label>
+              </AxoList.Header>
+              <AxoList.Body>
+                <AxoItem.Group>
+                  <AxoSwitchItem.Root
+                    label={i18n(
+                      'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Label'
+                    )}
+                    description={i18n(
+                      'icu:Preferences__EditChatFolderPage__OnlyShowUnreadChatsCheckbox__Description'
+                    )}
+                    checked={chatFolderParams.showOnlyUnread}
+                    onCheckedChange={handleShowOnlyUnreadChange}
+                  />
+                  <AxoSwitchItem.Root
+                    label={i18n(
+                      'icu:Preferences__EditChatFolderPage__IncludeMutedChatsCheckbox__Label'
+                    )}
+                    checked={chatFolderParams.showMutedChats}
+                    onCheckedChange={handleShowMutedChatsChange}
+                  />
+                </AxoItem.Group>
+              </AxoList.Body>
+            </AxoList.Root>
+          </div>
           {props.existingChatFolderId != null && (
             <SettingsRow>
               <div className="Preferences__padding">

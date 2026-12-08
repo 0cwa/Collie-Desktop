@@ -35,7 +35,6 @@ export type PropsType = Readonly<{
   fromOrAddedByTrustedContact?: boolean;
   isEditMemberLabelEnabled: boolean;
   isSignalConnection: boolean;
-  incomingCallPermission?: ReactNode;
   onClose: () => void;
   onOpenNotePreviewModal: () => void;
   pendingAvatarDownload?: boolean;
@@ -59,7 +58,6 @@ export function AboutContactModal({
   fromOrAddedByTrustedContact,
   isEditMemberLabelEnabled,
   isSignalConnection,
-  incomingCallPermission,
   pendingAvatarDownload,
   sharedGroupNames,
   showEditMemberLabelScreen,
@@ -228,8 +226,6 @@ export function AboutContactModal({
                       arrow="next"
                     />
                   )}
-
-                  {incomingCallPermission}
 
                   {!isMe && isInSystemContacts(contact) && (
                     <AxoTextItem.Root

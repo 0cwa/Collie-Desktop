@@ -389,9 +389,6 @@ export function TimelineMessage(props: Props): JSX.Element {
           onUnpinMessage={canPinMessage && isPinned ? handleUnpinMessage : null}
           onStarMessage={canStarMessage && !isStarred ? onToggleStarred : null}
           onUnstarMessage={canStarMessage && isStarred ? onToggleStarred : null}
-          onViewStarredMessages={() =>
-            pushPanelForConversation({ type: PanelType.StarredMessages })
-          }
           onMoreInfo={() =>
             pushPanelForConversation({
               type: PanelType.MessageDetails,
