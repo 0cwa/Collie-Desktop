@@ -25,15 +25,11 @@
     @include mixins.color-bubble($bubble-size);
 
     &--selected {
-      border-color: variables.$color-gray-75;
-
-      @include mixins.dark-theme {
-        border-color: variables.$color-white;
-      }
+      border-color: var(--axo-color-label-primary);
     }
 
     &:focus {
-      border-color: variables.$color-ultramarine;
+      border-color: var(--axo-color-border-focused-outer);
     }
 
     &:focus-visible {
@@ -48,20 +44,20 @@
         width: 24px;
         @include mixins.color-svg(
           '../images/icons/v3/more/more.svg',
-          variables.$color-gray-05
+          var(--axo-color-label-primary-oncolor)
         );
       }
     }
 
     &--custom {
-      background-color: variables.$color-gray-05;
+      background-color: var(--axo-color-fill-secondary);
     }
   }
 
   &__add-icon {
     @include mixins.color-svg(
       '../images/icons/v3/plus/plus.svg',
-      variables.$color-gray-90
+      var(--axo-color-label-primary)
     );
     & {
       display: block;

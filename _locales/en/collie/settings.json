@@ -1,0 +1,34 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie",
+    "description": "Title of the Collie settings screen and its entry in the Settings list"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Chats",
+    "description": "Section header for Collie chat settings in Settings > Collie"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privacy",
+    "description": "Section header for Collie privacy settings in Settings > Collie"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Calls",
+    "description": "Section header for Collie call settings in Settings > Collie"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Hardening",
+    "description": "Section header for Collie local security settings in Settings > Collie"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Turn on link previews in Chats to use this.",
+    "description": "Explains why Web link preview images is unavailable in Settings > Collie while link previews are off"
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Enter a whole number of days greater than 0.",
+    "description": "Inline error when the message age limit field holds an invalid number of days"
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Enter a whole number of days from 1 to {max, number}.",
+    "description": "Inline error in the backup import dialog when the entered history limit is not between 1 and the device limit"
+  }
+}

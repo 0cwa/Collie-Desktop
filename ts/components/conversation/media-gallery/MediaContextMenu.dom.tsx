@@ -93,7 +93,7 @@ export function MediaContextMenu(props: PropsType): JSX.Element {
 
               {removeAttachmentFromDevice && (
                 <AxoContextMenu.Item
-                  symbol="trash"
+                  symbol="file-slash"
                   onSelect={() => setConfirmation('device')}
                 >
                   {i18n('icu:MediaGallery__ContextMenu__RemoveFromDevice')}
@@ -102,6 +102,7 @@ export function MediaContextMenu(props: PropsType): JSX.Element {
               {removeAttachment && (
                 <AxoContextMenu.Item
                   symbol="trash"
+                  variant="destructive"
                   onSelect={() => setConfirmation('delete')}
                 >
                   {i18n('icu:MediaGallery__ContextMenu__Delete')}

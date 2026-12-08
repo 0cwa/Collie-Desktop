@@ -5,6 +5,9 @@
 import type { ReadonlyMessageAttributesType } from '../model-types.std.ts';
 
 export const LOCAL_TRANSLATION_REQUEST_BYTES = 4096;
+// The local model only translates Spanish into English.
+export const LOCAL_TRANSLATION_SOURCE_LANGUAGE = 'es';
+export const LOCAL_TRANSLATION_TARGET_LANGUAGE = 'en';
 export const LocalTranslationChannel = {
   AgeLimitChanged: 'local-translation:age-limit-changed',
   Status: 'local-translation:status',
@@ -20,7 +23,7 @@ export type LocalTranslationReply = Readonly<{
 
 export type LocalTranslationResult =
   | Readonly<{ type: 'pending' | 'unavailable' }>
-  | Readonly<{ type: 'translated'; text: string }>;
+  | Readonly<{ type: 'translated'; text: string; language?: string }>;
 
 export function getLocalTranslationMessage(
   message: ReadonlyMessageAttributesType | undefined

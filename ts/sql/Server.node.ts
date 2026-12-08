@@ -274,7 +274,7 @@ import {
   deleteChatFolderById,
 } from './server/chatFolders.std.ts';
 import type { ChatStyle } from '../types/ChatStyle.std.ts';
-import { isBubbleColorPreset } from '../types/ChatStyle.std.ts';
+import { isConversationBubbleColorPreset } from '../types/ChatStyle.std.ts';
 import {
   getAllCustomChatColors,
   createCustomChatColor,
@@ -343,6 +343,7 @@ import { createMessagesOnInsertTrigger } from './migrations/1500-search-polls.st
 import { isValidPlaintextHash } from '../types/Crypto.std.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
 import { WalCheckpoints } from './WalCheckpoints.std.ts';
+import { JUMP_TO_DATE_ACTIVITY_BUCKET_MS } from '../util/jumpToDateActivity.std.ts';
 import {
   getExternalDraftFilesForConversation,
   getExternalAvatarFilesForConversation,
@@ -522,6 +523,7 @@ export const DataReader: ServerReadableInterface = {
   getAllMessageIds,
   getMessagesBySentAt,
   getFirstMessageIdForConversationInSentAtRange,
+  getJumpToDateActivity,
   getExpiredMessages,
   getMessagesAtOrBeforeAgeCutoff,
   getOldestMessageAgeTimestamp,
@@ -943,8 +945,7 @@ function rowToConversation(row: ConversationRow): ConversationType {
   const parsedJson = JSON.parse(row.json);
   const bubbleColorPreset =
     row.bubbleColorPreset != null &&
-    (row.bubbleColorPreset === 'system' ||
-      isBubbleColorPreset(row.bubbleColorPreset))
+    isConversationBubbleColorPreset(row.bubbleColorPreset)
       ? row.bubbleColorPreset
       : undefined;
   const customChatColorId =
@@ -6619,6 +6620,74 @@ function getMessagesBySentAt(
 
     return hydrateMessages(db, rows);
   })();
+}
+
+// Collie: Jump to Date calendar cues. Returns the oldest jumpable timestamp
+// and the 15-minute buckets in [start, end) that contain messages, so the
+// renderer can map them to local calendar days in any time zone.
+function getJumpToDateActivity(
+  db: ReadableDB,
+  conversationId: string,
+  start: number,
+  end: number
+): { oldestTimestamp: number | undefined; activeBuckets: Array<number> } {
+  const bucketMs = JUMP_TO_DATE_ACTIVITY_BUCKET_MS;
+  const oldestTimestamp =
+    db
+      .prepare(
+        `
+        SELECT min(displayTimestamp) FROM (
+          SELECT min(sent_at) AS displayTimestamp
+          FROM messages INDEXED BY messages_receipt
+          WHERE conversationId = $conversationId
+            AND isAddressableMessage IS 1
+            AND storyId IS NULL
+            AND sent_at IS NOT NULL
+
+          UNION ALL
+
+          SELECT min(timestamp) AS displayTimestamp
+          FROM messages INDEXED BY messages_receipt
+          WHERE conversationId = $conversationId
+            AND isAddressableMessage IS 1
+            AND storyId IS NULL
+            AND sent_at IS NULL
+        );
+        `,
+        { pluck: true }
+      )
+      .get<number | null>({ conversationId }) ?? undefined;
+
+  const activeBuckets = db
+    .prepare(
+      `
+      SELECT DISTINCT CAST(displayTimestamp AS INTEGER) / CAST($bucketMs AS INTEGER) FROM (
+        SELECT sent_at AS displayTimestamp
+        FROM messages INDEXED BY messages_receipt
+        WHERE conversationId = $conversationId
+          AND isAddressableMessage IS 1
+          AND storyId IS NULL
+          AND sent_at >= $start
+          AND sent_at < $end
+
+        UNION ALL
+
+        SELECT timestamp AS displayTimestamp
+        FROM messages INDEXED BY messages_receipt
+        WHERE conversationId = $conversationId
+          AND isAddressableMessage IS 1
+          AND storyId IS NULL
+          AND sent_at IS NULL
+          AND timestamp >= $start
+          AND timestamp < $end
+      );
+      `,
+      { pluck: true }
+    )
+    .all<number>({ conversationId, start, end, bucketMs })
+    .map(bucket => bucket * bucketMs);
+
+  return { oldestTimestamp, activeBuckets };
 }
 
 function getFirstMessageIdForConversationInSentAtRange(

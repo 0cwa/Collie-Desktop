@@ -365,6 +365,7 @@ const PanelContainer = forwardRef<HTMLDivElement, PanelPropsType>(
           className={classNames(
             'ConversationPanel__body',
             panel.type !== PanelType.PinnedMessages &&
+              panel.type !== PanelType.StarredMessages &&
               panel.type !== PanelType.AllMedia &&
               panel.type !== PanelType.GroupMemberLabelEditor &&
               'ConversationPanel__body--padding'
@@ -456,7 +457,9 @@ function PanelElement({
   }
 
   if (panel.type === PanelType.StarredMessages) {
-    return <SmartStarredMessagesPanel conversationId={conversationId} />;
+    return (
+      <SmartStarredMessagesPanel conversationId={conversationId} hideHeader />
+    );
   }
 
   if (panel.type === PanelType.StickerManager) {

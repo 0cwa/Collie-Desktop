@@ -82,18 +82,20 @@ export function LinkPreviewItem({
     );
   }
 
+  const resolvedTitle = preview.title?.trim() || preview.domain || preview.url;
+
   const subtitle = (
     <>
-      <a
-        className={tw('type-body-medium text-secondary underline')}
-        href={preview.url}
-        rel="noreferrer"
-        target="_blank"
+      <span
+        className={tw(
+          'block truncate type-body-medium text-secondary underline'
+        )}
       >
         {preview.url}
-      </a>
-      <br />
-      {authorTitle} · {preview.domain}
+      </span>
+      <span className={tw('block truncate')}>
+        {authorTitle} · {preview.domain}
+      </span>
     </>
   );
 
@@ -102,7 +104,7 @@ export function LinkPreviewItem({
       i18n={i18n}
       mediaItem={mediaItem}
       thumbnail={imageOrPlaceholder}
-      title={preview.title ?? ''}
+      title={resolvedTitle}
       subtitle={subtitle}
       readyLabel={i18n('icu:LinkPreviewItem__alt')}
       onClick={onClick}

@@ -1,0 +1,37 @@
+// Copyright 2026 Collie Desktop contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { LocaleMessagesType } from '../../ts/types/I18N.std.ts';
+
+/**
+ * Merges `_locales/en/collie/*.json` shards into unpackaged English messages so
+ * dev and test-mock runs match packaged compact-locale builds.
+ */
+export function mergeCollieLocaleShards(
+  rootDir: string,
+  baseMessages: LocaleMessagesType
+): LocaleMessagesType {
+  const shardDir = join(rootDir, '_locales', 'en', 'collie');
+  if (!existsSync(shardDir)) {
+    return baseMessages;
+  }
+
+  const merged: LocaleMessagesType = { ...baseMessages };
+  const shards = readdirSync(shardDir)
+    .filter(name => name.endsWith('.json'))
+    .sort();
+  for (const name of shards) {
+    const file = join(shardDir, name);
+    const shard = JSON.parse(readFileSync(file, 'utf-8')) as LocaleMessagesType;
+    for (const [key, value] of Object.entries(shard)) {
+      if (Object.hasOwn(merged, key)) {
+        throw new Error(`Duplicate locale key ${key} in ${file}`);
+      }
+      merged[key] = value;
+    }
+  }
+  return merged;
+}

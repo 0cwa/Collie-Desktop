@@ -6,18 +6,14 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useId,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import lodash from 'lodash';
-import classNames from 'classnames';
 
 import type { LocalizerType } from '../types/I18N.std.ts';
-import {
-  FlowingSettingsControl as FlowingControl,
-  SettingsRow,
-} from './PreferencesUtil.dom.tsx';
 import { SIGNAL_BACKUPS_LEARN_MORE_URL } from './PreferencesBackups.dom.tsx';
 import { I18n } from './I18n.dom.tsx';
 import type { SettingsLocation } from '../types/Nav.std.ts';
@@ -31,6 +27,8 @@ import type {
 import { AxoButton } from '../axo/AxoButton.dom.tsx';
 import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoCheckbox } from '../axo/AxoCheckbox.dom.tsx';
+import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
+import { AxoList } from '../axo/items/AxoList.dom.tsx';
 import { SECOND } from '../util/durations/constants.std.ts';
 import { formatBackupKeyForDisplay } from '../util/formatBackupKeyForDisplay.std.ts';
 import { formatTimestamp } from '../util/formatTimestamp.dom.ts';
@@ -42,6 +40,7 @@ import { AxoAlertDialog } from '../axo/dialogs/AxoAlertDialog.dom.tsx';
 import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
 import { LocalBackupsConfirmKeyDialog } from './LocalBackupsConfirmKeyDialog.dom.tsx';
 import { LocalBackupsSetupIcon } from './LocalBackupsSetupIcon.dom.tsx';
+import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import {
   LOCAL_BACKUP_MEDIA_CATEGORIES,
   type LocalBackupMediaSelection,
@@ -162,7 +161,12 @@ export function PreferencesLocalBackups({
   }
 
   const learnMoreLink = (parts: Array<string | JSX.Element>) => (
-    <a href={SIGNAL_BACKUPS_LEARN_MORE_URL} rel="noreferrer" target="_blank">
+    <a
+      className={tw('text-accent')}
+      href={SIGNAL_BACKUPS_LEARN_MORE_URL}
+      rel="noreferrer"
+      target="_blank"
+    >
       {parts}
     </a>
   );
@@ -188,133 +192,12 @@ export function PreferencesLocalBackups({
   }
   return (
     <>
-      <div className="Preferences__padding">
-        <div className="Preferences__description Preferences__description--medium">
+      <AxoList.Group>
+        <p className={tw('px-4 type-body-small text-secondary')}>
           {i18n('icu:Preferences__local-backups-section__description')}
-        </div>
-      </div>
-      <SettingsRow className="Preferences--BackupsRow">
-        <FlowingControl>
-          <div className="Preferences__two-thirds-flow">
-            <label>
-              {i18n('icu:Preferences__local-backups-last-backup')}
-              <div className="Preferences__description">{lastBackupText}</div>
-            </label>
-          </div>
-          <div
-            className={classNames(
-              'Preferences__flow-button',
-              'Preferences__one-third-flow',
-              'Preferences__one-third-flow--align-right'
-            )}
-          >
-            <AxoButton.Root
-              variant="strong-secondary"
-              size="lg"
-              onClick={() => {
-                if (
-                  !previouslyViewedBackupKeyHash ||
-                  previouslyViewedBackupKeyHash !== backupKeyHash
-                ) {
-                  setIsShowingBackupKeyChangedModal(true);
-                } else {
-                  setIsSelectingMedia(true);
-                }
-              }}
-            >
-              {i18n('icu:Preferences__local-backups-backup-now')}
-            </AxoButton.Root>
-          </div>
-        </FlowingControl>
-        <FlowingControl>
-          <div className="Preferences__two-thirds-flow">
-            <label>
-              {i18n('icu:Preferences__local-backups-folder')}
-              <div className="Preferences__description">
-                {localBackupFolder}
-              </div>
-            </label>
-          </div>
-          <div
-            className={classNames(
-              'Preferences__flow-button',
-              'Preferences__one-third-flow',
-              'Preferences__one-third-flow--align-right'
-            )}
-          >
-            <AxoButton.Root
-              variant="strong-secondary"
-              size="lg"
-              onClick={() =>
-                localBackupFolder
-                  ? openFileInFolder(localBackupFolder)
-                  : undefined
-              }
-            >
-              {showInFolderText}
-            </AxoButton.Root>
-          </div>
-        </FlowingControl>
-        <FlowingControl>
-          <div className="Preferences__two-thirds-flow">
-            <label>
-              {i18n('icu:Preferences__recovery-key')}
-              <div className="Preferences__description">
-                {i18n('icu:Preferences__recovery-key-description')}
-              </div>
-            </label>
-          </div>
-          <div
-            className={classNames(
-              'Preferences__flow-button',
-              'Preferences__one-third-flow',
-              'Preferences__one-third-flow--align-right'
-            )}
-          >
-            <AxoButton.Root
-              variant="strong-secondary"
-              size="lg"
-              onClick={() => {
-                if (
-                  !previouslyViewedBackupKeyHash ||
-                  previouslyViewedBackupKeyHash !== backupKeyHash
-                ) {
-                  setIsShowingBackupKeyChangedModal(true);
-                } else {
-                  openKeyReference();
-                }
-              }}
-            >
-              {i18n('icu:Preferences__view-key')}
-            </AxoButton.Root>
-          </div>
-        </FlowingControl>
-        <FlowingControl>
-          <div className="Preferences__two-thirds-flow">
-            <label>{i18n('icu:Preferences__local-backups-turn-off')}</label>
-          </div>
-          <div
-            className={classNames(
-              'Preferences__flow-button',
-              'Preferences__one-third-flow',
-              'Preferences__one-third-flow--align-right'
-            )}
-          >
-            <AxoButton.Root
-              variant="subtle-destructive"
-              size="lg"
-              onClick={() => {
-                setIsDisablePending(true);
-              }}
-            >
-              {i18n('icu:Preferences__local-backups-turn-off-action')}
-            </AxoButton.Root>
-          </div>
-        </FlowingControl>
-      </SettingsRow>
-      <SettingsRow className="Preferences--BackupsRow">
-        <div className="Preferences__padding">
-          <div className="Preferences__description Preferences__description--medium">
+        </p>
+        <PreferencesList
+          footerDescription={
             <I18n
               id="icu:Preferences--local-backups-restore-info"
               i18n={i18n}
@@ -322,9 +205,104 @@ export function PreferencesLocalBackups({
                 learnMoreLink,
               }}
             />
-          </div>
-        </div>
-      </SettingsRow>
+          }
+        >
+          <AxoItem.Root>
+            <AxoItem.Content>
+              <AxoItem.Label>
+                {i18n('icu:Preferences__local-backups-last-backup')}
+              </AxoItem.Label>
+              <AxoItem.Description>{lastBackupText}</AxoItem.Description>
+              <AxoItem.Accessory>
+                <AxoItem.Action
+                  variant="subtle-secondary"
+                  onClick={() => {
+                    if (
+                      !previouslyViewedBackupKeyHash ||
+                      previouslyViewedBackupKeyHash !== backupKeyHash
+                    ) {
+                      setIsShowingBackupKeyChangedModal(true);
+                    } else {
+                      setIsSelectingMedia(true);
+                    }
+                  }}
+                >
+                  {i18n('icu:Preferences__local-backups-backup-now')}
+                </AxoItem.Action>
+              </AxoItem.Accessory>
+            </AxoItem.Content>
+          </AxoItem.Root>
+
+          <AxoItem.Root>
+            <AxoItem.Content>
+              <AxoItem.Label>
+                {i18n('icu:Preferences__local-backups-folder')}
+              </AxoItem.Label>
+              <AxoItem.Description>
+                <span className={tw('break-all')}>{localBackupFolder}</span>
+              </AxoItem.Description>
+              <AxoItem.Accessory>
+                <AxoItem.Action
+                  variant="subtle-secondary"
+                  onClick={() =>
+                    localBackupFolder
+                      ? openFileInFolder(localBackupFolder)
+                      : undefined
+                  }
+                >
+                  {showInFolderText}
+                </AxoItem.Action>
+              </AxoItem.Accessory>
+            </AxoItem.Content>
+          </AxoItem.Root>
+
+          <AxoItem.Root>
+            <AxoItem.Content>
+              <AxoItem.Label>
+                {i18n('icu:Preferences__recovery-key')}
+              </AxoItem.Label>
+              <AxoItem.Description>
+                {i18n('icu:Preferences__recovery-key-description')}
+              </AxoItem.Description>
+              <AxoItem.Accessory>
+                <AxoItem.Action
+                  variant="subtle-secondary"
+                  onClick={() => {
+                    if (
+                      !previouslyViewedBackupKeyHash ||
+                      previouslyViewedBackupKeyHash !== backupKeyHash
+                    ) {
+                      setIsShowingBackupKeyChangedModal(true);
+                    } else {
+                      openKeyReference();
+                    }
+                  }}
+                >
+                  {i18n('icu:Preferences__view-key')}
+                </AxoItem.Action>
+              </AxoItem.Accessory>
+            </AxoItem.Content>
+          </AxoItem.Root>
+
+          <AxoItem.Root>
+            <AxoItem.Content>
+              <AxoItem.Label>
+                {i18n('icu:Preferences__local-backups-turn-off')}
+              </AxoItem.Label>
+              <AxoItem.Accessory>
+                <AxoItem.Action
+                  variant="subtle-destructive"
+                  onClick={() => {
+                    setIsDisablePending(true);
+                  }}
+                >
+                  {i18n('icu:Preferences__local-backups-turn-off-action')}
+                </AxoItem.Action>
+              </AxoItem.Accessory>
+            </AxoItem.Content>
+          </AxoItem.Root>
+        </PreferencesList>
+      </AxoList.Group>
 
       {isSelectingMedia && (
         <LocalBackupMediaDialog
@@ -463,7 +441,7 @@ function LocalBackupKeyReferenceGate({
   return (
     <div className="Preferences__padding">
       {result === 'error' || result === 'unauthorized' ? (
-        <p role="alert">
+        <p role="alert" className={tw('mb-3 type-body-small text-destructive')}>
           {i18n('icu:Preferences__local-backups-auth-error--unauthorized')}
         </p>
       ) : null}
@@ -491,6 +469,7 @@ function LocalBackupMediaDialog({
   onCancel: () => void;
   onConfirm: (mediaSelection: LocalBackupMediaSelection) => void;
 }): JSX.Element {
+  const formId = useId();
   const [selection, setSelection] = useState<LocalBackupMediaSelection>(
     LOCAL_BACKUP_MEDIA_CATEGORIES
   );
@@ -520,7 +499,14 @@ function LocalBackupMediaDialog({
           <AxoDialog.Description>
             {i18n('icu:Preferences__local-backups-select-media-description')}
           </AxoDialog.Description>
-          <div className={tw('mt-3 flex flex-col gap-3')}>
+          <form
+            id={formId}
+            className={tw('mt-3 flex flex-col gap-3')}
+            onSubmit={event => {
+              event.preventDefault();
+              onConfirm(selection);
+            }}
+          >
             {LOCAL_BACKUP_MEDIA_CATEGORIES.map(category => {
               const id = `local-backup-include-${category}`;
               return (
@@ -545,7 +531,7 @@ function LocalBackupMediaDialog({
                 </label>
               );
             })}
-          </div>
+          </form>
         </AxoDialog.Body>
         <AxoDialog.Footer>
           <AxoDialog.Actions>
@@ -554,7 +540,8 @@ function LocalBackupMediaDialog({
             </AxoDialog.Action>
             <AxoDialog.Action
               variant="strong-primary"
-              onClick={() => onConfirm(selection)}
+              type="submit"
+              form={formId}
             >
               {i18n('icu:Preferences__local-backups-backup-now')}
             </AxoDialog.Action>

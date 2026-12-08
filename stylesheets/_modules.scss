@@ -1051,10 +1051,40 @@ $message-padding-horizontal: 12px;
 }
 
 .module-message__translation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-block-start: 8px;
-  padding-block-start: 6px;
+  padding-block-start: 8px;
   border-block-start: 1px solid
-    color-mix(in srgb, currentColor 24%, transparent);
+    color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.module-message__translation-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.module-message__translation-error {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.module-message__translation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.module-message__translation-body {
+  font-size: var(--message-text-size, 14px);
+  line-height: calc(20 / 14 * 1em);
+  overflow-wrap: anywhere;
 }
 
 .module-message__text--body {
@@ -1065,7 +1095,57 @@ $message-padding-horizontal: 12px;
 .module-message__translation-label {
   @include mixins.font-caption;
 
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+
+.module-message__translation-label--error {
+  color: var(--axo-color-label-destructive);
+}
+
+.module-message__removed-attachment {
+  @include mixins.font-caption;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding-block: 6px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  font-style: italic;
+}
+
+.module-message__removed-attachment--incoming {
+  color: var(--axo-color-label-secondary);
+  background-color: color-mix(
+    in srgb,
+    var(--axo-color-label-primary) 7%,
+    transparent
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--axo-color-label-primary) 12%, transparent);
+}
+
+.module-message__removed-attachment--outgoing {
+  color: color-mix(
+    in srgb,
+    var(--axo-color-label-primary-oncolor) 88%,
+    transparent
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--axo-color-label-primary-oncolor) 14%,
+    transparent
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--axo-color-label-primary-oncolor) 20%, transparent);
+}
+
+.module-message__removed-attachment--with-text {
+  margin-block-end: 6px;
 }
 
 .module-message__text--incoming {
@@ -2002,6 +2082,39 @@ button.module-image__border-overlay:focus-visible {
   @include mixins.font-body-1;
 
   text-align: center;
+}
+
+.module-image__preview-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: variables.$z-index-above-base;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  pointer-events: none;
+}
+
+.module-image__preview-fallback__pill {
+  @include mixins.font-caption;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: var(--axo-color-label-primary-oncolor);
+  background-color: rgb(0 0 0 / 72%);
+  border: 1px solid rgb(255 255 255 / 22%);
+}
+
+.module-image__preview-fallback__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .module-image__close-button {
@@ -4814,51 +4927,96 @@ button.module-calling-participants-list__contact {
   }
 }
 
+// Collie: conversation history scrubber. The track never covers the native
+// scrollbar (its width is measured) or the scroll-down buttons (bottom inset),
+// and only the grab handle takes pointer input, like the mobile scrubber.
 .module-timeline__history-scrubber {
   position: absolute;
   z-index: variables.$z-index-scroll-down-button;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 36px;
-  cursor: pointer;
-  touch-action: none;
-  transition: opacity 150ms ease-out;
+  inset-block-start: 8px;
+  inset-block-end: var(--history-scrubber-bottom-inset, 8px);
+  inset-inline-end: var(--history-scrubber-scrollbar-width, 0px);
+  width: 44px;
+  pointer-events: none;
 }
 
-.module-timeline__history-scrubber:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
+.module-timeline__history-scrubber__handle {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 44px;
+  height: 56px;
+  border-radius: 12px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+
+  .module-timeline__history-scrubber--visible &,
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  .module-timeline__history-scrubber--dragging & {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--axo-color-border-focused-outer);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .module-timeline__history-scrubber__thumb {
   position: absolute;
-  inset-inline-end: 4px;
+  inset-block: 7px;
+  inset-inline-end: 6px;
   width: 4px;
-  height: 42px;
   border-radius: 4px;
-  background-color: variables.$color-gray-60;
-  opacity: 0.75;
+  background-color: var(--axo-color-label-secondary);
+  box-shadow: 0 0 0 1px var(--axo-color-surface-primary);
+  transition:
+    width 150ms ease-out,
+    background-color 150ms ease-out;
 
-  @include mixins.dark-theme {
-    background-color: variables.$color-gray-25;
+  .module-timeline__history-scrubber__handle:hover &,
+  .module-timeline__history-scrubber__handle:focus-visible &,
+  .module-timeline__history-scrubber--dragging & {
+    width: 6px;
+    background-color: var(--axo-color-label-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
 .module-timeline__history-scrubber__date {
-  position: absolute;
-  inset-inline-end: 18px;
-  top: calc(var(--scrubber-fraction, 50%) - 16px);
-  border-radius: 16px;
-  padding-block: 6px;
-  padding-inline: 12px;
-  white-space: nowrap;
-  color: variables.$color-gray-90;
-  background-color: variables.$color-gray-05;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+  @include mixins.font-body-2-bold;
 
-  @include mixins.dark-theme {
-    color: variables.$color-gray-05;
-    background-color: variables.$color-gray-75;
+  position: absolute;
+  inset-inline-end: 52px;
+  // Centre the 32px pill on the 56px handle.
+  margin-block-start: 12px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 16px;
+  padding-inline: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--axo-color-label-primary);
+  background-color: var(--axo-color-surface-secondary);
+  border: 1px solid var(--axo-color-border-secondary);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+
+  body.dark-theme.pure-black & {
+    border-color: var(--axo-color-border-tertiary);
   }
 }
 
