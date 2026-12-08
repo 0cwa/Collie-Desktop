@@ -1,5 +1,44 @@
 {
   "icu:CollieCriteria__SortAnchor": {
     "messageformat": "Sort reference point"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Match all"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Match any"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Matched chats"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Why did or didn’t this match?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Close"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Set {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Excluded by exception {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "No items match these rules yet."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Show all ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Show fewer"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Enter value"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Comma-separated values"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
   }
 }

@@ -157,7 +157,7 @@ describe('storage service', function (this: Mocha.Suite) {
     };
     const openSetting = async () => {
       await window.getByTestId('NavTabsItem--Settings').click();
-      await window.getByRole('button', { name: 'Privacy' }).click();
+      await window.getByRole('button', { name: 'Collie', exact: true }).click();
       return window.getByRole('switch', {
         name: 'Discard first messages from unknown senders',
       });

@@ -17,15 +17,27 @@
 
   background: var(--axo-color-surface-primary);
 
+  @media (max-width: 680px) {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+  }
+
   &__body {
     // Used for centering EmptyState in All Media view
     position: relative;
 
     overflow-y: auto;
+    overflow-x: hidden;
     flex-grow: 1;
+    min-width: 0;
 
     &--padding {
       padding-inline: 24px;
+
+      @media (max-width: 680px) {
+        padding-inline: 8px;
+      }
     }
   }
 

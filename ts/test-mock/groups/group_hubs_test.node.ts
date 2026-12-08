@@ -81,25 +81,41 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
     const hubsTitle = { name: 'Group Hubs', exact: true } as const;
     await expect(page.locator('#LeftPane')).toBeVisible();
     await expect(page.getByRole('region', hubsTitle)).toHaveCount(0);
+    // Group Hubs is never mounted permanently above the chat list.
+    await expect(page.getByRole('button', hubsTitle)).toHaveCount(0);
 
     const general = await seedGroup(generalTitle);
+    // Still zero permanent Group Hubs chrome above the chat list.
+    await expect(page.getByRole('region', hubsTitle)).toHaveCount(0);
+
+    // Open Group Hubs from the chat-list overflow menu (matching mobile).
+    await page
+      .locator('#LeftPane')
+      .getByRole('button', { name: 'More actions', exact: true })
+      .click();
+    await page.getByRole('menuitem', hubsTitle).click();
     let hubs = page.getByRole('region', hubsTitle);
+    await expect(hubs).toBeVisible();
     await hubs.getByRole('button', { name: 'Add hub', exact: true }).click();
     const add = page.getByRole('dialog', { name: 'Add hub', exact: true });
-    await expect(
-      add.getByRole('combobox', { name: 'Main group' })
-    ).toBeFocused();
     await expect(
       add.getByText('Join another group to add it as a room here.')
     ).toBeVisible();
     await expect(
-      add.getByRole('button', { name: 'Save', exact: true })
+      add.getByRole('button', { name: 'Next', exact: true })
     ).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(add).toBeHidden();
     await expect(
       hubs.getByRole('button', { name: 'Add hub', exact: true })
     ).toBeFocused();
+
+    // Return to Chats list via Back button.
+    await page
+      .locator('#LeftPane')
+      .getByRole('button', { name: 'Back', exact: true })
+      .click();
+    await expect(hubs).toHaveCount(0);
 
     const subgroup = await seedGroup(subgroupTitle);
     const unselected = await seedGroup(unselectedTitle);
@@ -121,8 +137,10 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
       name: `Edit rooms for ${generalTitle}`,
       exact: true,
     });
-    await expect(editor.getByText('Only on this device')).toBeVisible();
-    await expect(editor.getByRole('checkbox').first()).toBeFocused();
+    await expect(editor.getByText(/Only on this device/u)).toBeVisible();
+    await expect(
+      editor.getByRole('searchbox', { name: 'Find a group', exact: true })
+    ).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(editor).toBeHidden();
     await expect(edit).toBeFocused();
@@ -156,18 +174,15 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
       .click();
     await expect(header).toContainText(unselectedTitle);
 
-    const expand = hubs.getByRole('button', {
-      name: 'Group Hubs',
-      exact: true,
-    });
+    // Once configured, the compact Group Hubs header button opens the panel in 1 tap.
+    await page.getByRole('button', hubsTitle).click();
+    hubs = page.getByRole('region', hubsTitle);
     const openHub = hubs.getByRole('button', {
       name: generalTitle,
       exact: true,
     });
-    await expand.press('Enter');
-    await expect(openHub).toBeHidden();
-    await expand.press('Enter');
     await openHub.press('Enter');
+    await expect(panel).toBeVisible();
     await expect(panel.getByText(unselectedTitle, { exact: true })).toHaveCount(
       0
     );
@@ -183,6 +198,9 @@ describe('groups/private hubs', function (this: Mocha.Suite) {
     await app.close();
     app = await bootstrap.startApp();
     page = await app.getWindow();
+    // Still no permanent top-of-chat-list region on restart.
+    await expect(page.getByRole('region', hubsTitle)).toHaveCount(0);
+    await page.getByRole('button', hubsTitle).click();
     hubs = page.getByRole('region', hubsTitle);
     await hubs.getByRole('button', { name: generalTitle, exact: true }).click();
     panel = page.getByRole('region', { name: generalTitle, exact: true });

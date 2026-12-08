@@ -30,13 +30,13 @@ import { GroupMemberLabel } from './ContactName.dom.tsx';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
 import { strictAssert } from '../../util/assert.std.ts';
 import type { RemoveClientType } from '../../types/Calling.std.ts';
 import type { ContactNameColorType } from '../../types/ContactNameColor.std.ts';
 import type { Emoji } from '../../axo/emoji.std.ts';
 import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { AxoStackedButton } from '../../axo/AxoStackedButton.dom.tsx';
+import { AxoTooltip } from '../../axo/AxoTooltip.dom.tsx';
 
 const ACCESS_ENUM = Proto.AccessControl.AccessRequired;
 
@@ -61,6 +61,7 @@ export type PropsDataType = {
   isRemoveFromCallVisible: boolean;
   theme: ThemeType;
   hasActiveCall: boolean;
+  isDeviceCallingDisabled?: boolean;
   isInFullScreenCall: boolean;
 };
 
@@ -116,6 +117,7 @@ export function ContactModal({
   contactNameColor,
   conversation,
   hasActiveCall,
+  isDeviceCallingDisabled,
   hasStories,
   hideContactModal,
   isInFullScreenCall,
@@ -174,28 +176,54 @@ export function ContactModal({
               }}
             />
 
-            <InAnotherCallTooltip inAnotherCall={hasActiveCall} i18n={i18n}>
-              <AxoStackedButton.Root
-                symbol="videocamera"
-                label={i18n('icu:video')}
-                discouraged={discouraged}
-                onClick={() => {
-                  hideContactModal();
-                  onOutgoingVideoCallInConversation(conversationId);
-                }}
-              />
-            </InAnotherCallTooltip>
-            <InAnotherCallTooltip inAnotherCall={hasActiveCall} i18n={i18n}>
-              <AxoStackedButton.Root
-                symbol="phone"
-                discouraged={discouraged}
-                label={i18n('icu:ContactModal--voice')}
-                onClick={() => {
-                  hideContactModal();
-                  onOutgoingAudioCallInConversation(conversationId);
-                }}
-              />
-            </InAnotherCallTooltip>
+            {isDeviceCallingDisabled ? (
+              <AxoTooltip.Root
+                label={i18n('icu:DeviceCallingDisabled__tooltip')}
+                delay="none"
+              >
+                <AxoStackedButton.Root
+                  symbol="videocamera"
+                  label={i18n('icu:video')}
+                  disabled
+                />
+              </AxoTooltip.Root>
+            ) : (
+              <InAnotherCallTooltip inAnotherCall={hasActiveCall} i18n={i18n}>
+                <AxoStackedButton.Root
+                  symbol="videocamera"
+                  label={i18n('icu:video')}
+                  discouraged={discouraged}
+                  onClick={() => {
+                    hideContactModal();
+                    onOutgoingVideoCallInConversation(conversationId);
+                  }}
+                />
+              </InAnotherCallTooltip>
+            )}
+            {isDeviceCallingDisabled ? (
+              <AxoTooltip.Root
+                label={i18n('icu:DeviceCallingDisabled__tooltip')}
+                delay="none"
+              >
+                <AxoStackedButton.Root
+                  symbol="phone"
+                  label={i18n('icu:ContactModal--voice')}
+                  disabled
+                />
+              </AxoTooltip.Root>
+            ) : (
+              <InAnotherCallTooltip inAnotherCall={hasActiveCall} i18n={i18n}>
+                <AxoStackedButton.Root
+                  symbol="phone"
+                  discouraged={discouraged}
+                  label={i18n('icu:ContactModal--voice')}
+                  onClick={() => {
+                    hideContactModal();
+                    onOutgoingAudioCallInConversation(conversationId);
+                  }}
+                />
+              </InAnotherCallTooltip>
+            )}
           </AxoStackedButton.Row>
         </div>
       );
@@ -204,6 +232,7 @@ export function ContactModal({
       hasActiveCall,
       hideContactModal,
       i18n,
+      isDeviceCallingDisabled,
       isInFullScreenCall,
       onOutgoingAudioCallInConversation,
       onOutgoingVideoCallInConversation,
@@ -525,7 +554,7 @@ export function ContactModal({
 
                   {!contact.isMe &&
                     (contact.isBlocked ? (
-                      <div className="ContactModal__button">
+                      <div className="ContactModal__status-row" role="status">
                         <span className="ContactModal__bubble-icon">
                           <span className="ContactModal__block__bubble-icon" />
                         </span>
@@ -622,14 +651,14 @@ export function ContactModal({
                       }
                       disabled={isMuted}
                     >
-                      <AxoSymbol.Icon
-                        symbol="mic-slash"
-                        size={20}
-                        label={null}
-                      />
-                      <span className={tw('ms-[12px]')}>
-                        {i18n('icu:ContactModal--mute-audio')}
+                      <span className="ContactModal__bubble-icon">
+                        <AxoSymbol.Icon
+                          symbol="mic-slash"
+                          size={20}
+                          label={null}
+                        />
                       </span>
+                      <span>{i18n('icu:ContactModal--mute-audio')}</span>
                     </button>
                   )}
                   {isRemoveFromCallVisible && (
@@ -640,14 +669,14 @@ export function ContactModal({
                         setSubModalState(SubModalState.RemoveFromCall)
                       }
                     >
-                      <AxoSymbol.Icon
-                        symbol="minus-circle"
-                        size={20}
-                        label={null}
-                      />
-                      <span className={tw('ms-[12px]')}>
-                        {i18n('icu:ContactModal--remove-from-call')}
+                      <span className="ContactModal__bubble-icon">
+                        <AxoSymbol.Icon
+                          symbol="minus-circle"
+                          size={20}
+                          label={null}
+                        />
                       </span>
+                      <span>{i18n('icu:ContactModal--remove-from-call')}</span>
                     </button>
                   )}
                 </div>

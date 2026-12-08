@@ -208,7 +208,7 @@ export namespace AxoScrollArea {
         <div
           className={tw(
             'relative z-0',
-            'flex size-full flex-col overflow-hidden',
+            'flex size-full min-h-0 min-w-0 flex-col overflow-hidden',
             'rounded-[2px]',
             // Move the outline from the viewport to the parent
             // so it doesn't get cut off by <Mask>
@@ -231,7 +231,7 @@ export namespace AxoScrollArea {
 
   const baseViewportStyles = tw(
     'relative z-0',
-    'flex size-full flex-col',
+    'flex size-full min-h-0 min-w-0 flex-col',
     'overflow-auto',
     // <Root> handles the focus ring
     'focus-visible:outline-none'
@@ -602,7 +602,7 @@ export namespace AxoScrollArea {
     return (
       <div
         className={tw(
-          'flex size-full flex-col overflow-hidden',
+          'flex size-full min-h-0 min-w-0 flex-col overflow-hidden',
           AXO_MASK_CLASS_NAME
         )}
         style={style}

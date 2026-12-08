@@ -1,0 +1,38 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Exit selection",
+    "description": "Accessible label for closing chat list bulk selection mode"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Select all",
+    "description": "Accessible label for selecting all visible chats in bulk selection mode"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Deselect all",
+    "description": "Accessible label for clearing all visible selected chats in bulk selection mode"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Group related chats under one main group for quick switching.",
+    "description": "Empty state description in the Group Hubs panel when no hubs are configured"
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Join a group chat to create a Group Hub.",
+    "description": "Empty state description in the Group Hubs panel when the user has not joined any groups"
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Choose the main group for this hub. Only on this device.",
+    "description": "Subtitle for step 1 of adding a Group Hub"
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Choose rooms to open from {groupName}. Only on this device.",
+    "description": "Subtitle for choosing rooms in a Group Hub"
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Next",
+    "description": "Primary action advancing from main group selection to room selection in the Group Hub editor"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Unread",
+    "description": "Label when a room in a Group Hub is marked unread without a message count"
+  }
+}
