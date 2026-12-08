@@ -14,6 +14,7 @@ import type {
   LocaleMessagesType,
 } from '../ts/types/I18N.std.ts';
 import type { LocalizerType } from '../ts/types/Util.std.ts';
+import { mergeCollieEnglishShards } from './collie/localeShards.node.ts';
 
 const { merge } = lodash;
 
@@ -25,8 +26,13 @@ function getLocaleMessages(
   locale: string
 ): LocaleMessagesType {
   const targetFile = join(rootDir, '_locales', locale, 'messages.json');
+  const messages = JSON.parse(
+    readFileSync(targetFile, 'utf-8')
+  ) as LocaleMessagesType;
 
-  return JSON.parse(readFileSync(targetFile, 'utf-8'));
+  return locale === 'en'
+    ? mergeCollieEnglishShards(rootDir, messages)
+    : messages;
 }
 
 function getCompactLocaleKeys(rootDir: string): CompactLocaleKeysType {
