@@ -168,7 +168,7 @@ function MediaSection({
 
   if (sortOrder === 'size') {
     return (
-      <div className={tw('grow', 'mx-auto', 'max-w-[660px] min-w-[360px]')}>
+      <div className={tw('mx-auto w-full max-w-[660px] min-w-0 grow')}>
         <div className={tw('flex flex-col')}>
           <AttachmentSection
             mediaItems={reversedMediaItems}
@@ -222,7 +222,7 @@ function MediaSection({
   });
 
   return (
-    <div className={tw('grow', 'mx-auto', 'max-w-[660px] min-w-[360px]')}>
+    <div className={tw('mx-auto w-full max-w-[660px] min-w-0 grow')}>
       <div className={tw('flex flex-col')}>{sections}</div>
     </div>
   );

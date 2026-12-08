@@ -51,6 +51,18 @@ import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.
 import { ConversationHistoryScrubber } from './ConversationHistoryScrubber.dom.tsx';
 import type { ConversationHistoryScrubberMetrics } from './ConversationHistoryScrubber.dom.tsx';
 
+// Collie: keep the history scrubber track above the 36px scroll-down buttons
+// (12px bottom offset, 14px gap between them).
+function getHistoryScrubberBottomInset(
+  hasScrollDownButtons: boolean,
+  hasMentionsButton: boolean
+): number {
+  if (!hasScrollDownButtons) {
+    return 8;
+  }
+  return hasMentionsButton ? 106 : 56;
+}
+
 const { first, isNumber, last, throttle } = lodash;
 
 const AT_BOTTOM_THRESHOLD = 15;
@@ -1374,6 +1386,10 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
                 </div>
               </main>
               <ConversationHistoryScrubber
+                bottomInset={getHistoryScrubberBottomInset(
+                  shouldShowScrollDownButtons,
+                  Boolean(unreadMentionsCount)
+                )}
                 getSentAtForMessage={getSentAtForMessage}
                 i18n={i18n}
                 metrics={historyScrubberMetrics}

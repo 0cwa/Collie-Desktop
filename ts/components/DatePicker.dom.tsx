@@ -116,7 +116,7 @@ export function DatePicker(props: PropsType): JSX.Element {
             className={tw(
               'overflow-auto',
               'max-h-(--radix-popover-content-available-height)',
-              'rounded-[10px] bg-surface-secondary shadow-elevation-1',
+              'rounded-[10px] border border-secondary bg-surface-secondary shadow-elevation-1',
               'legacy-z-index-above-popup',
               'focus-visible:axo-focus-ring'
             )}
@@ -153,7 +153,7 @@ export function DatePicker(props: PropsType): JSX.Element {
                     {date => (
                       <CalendarCell
                         className={tw(
-                          'flex h-8 w-9 items-center justify-center',
+                          'flex size-10 items-center justify-center',
                           'rounded-lg text-center type-body-medium',
                           'text-primary',
                           'data-disabled:text-disabled',
@@ -186,8 +186,7 @@ function ArrowButton(props: ArrowButtonProps) {
     <Button
       slot={props.slot}
       className={tw(
-        'flex items-center justify-center',
-        'p-1',
+        'flex size-10 items-center justify-center',
         'rounded-full text-center type-body-medium',
         'font-medium text-primary',
         'data-disabled:text-disabled',
@@ -198,7 +197,7 @@ function ArrowButton(props: ArrowButtonProps) {
       )}
     >
       <AxoSymbol.Icon
-        size={14}
+        size={20}
         symbol={props.slot === 'previous' ? 'chevron-[start]' : 'chevron-[end]'}
         label={null}
       />

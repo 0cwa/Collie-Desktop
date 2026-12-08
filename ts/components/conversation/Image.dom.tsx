@@ -14,6 +14,7 @@ import {
   isReadyToView,
 } from '../../util/Attachment.std.ts';
 import { SpinnerV2 } from '../SpinnerV2.dom.tsx';
+import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
 import { useUndownloadableMediaHandler } from '../../hooks/useUndownloadableMediaHandler.dom.tsx';
 
 export enum CurveType {
@@ -35,6 +36,7 @@ export type Props = {
   cropHeight?: number;
 
   overlayText?: string;
+  previewFallbackLabel?: string;
 
   noBorder?: boolean;
   noBackground?: boolean;
@@ -82,6 +84,7 @@ export function Image({
   onClickClose,
   onError,
   overlayText,
+  previewFallbackLabel,
   playIconOverlay,
   theme,
   url,
@@ -272,6 +275,22 @@ export function Image({
           style={{ lineHeight: `${height}px` }}
         >
           {overlayText}
+        </div>
+      ) : null}
+      {previewFallbackLabel &&
+      !playIconOverlay &&
+      !overlayText &&
+      !isUndownloadable &&
+      isReadyToView(attachment) ? (
+        <div className="module-image__preview-fallback" aria-hidden="true">
+          <span className="module-image__preview-fallback__pill">
+            <AxoSymbol.Icon symbol="photo" size={18} label={null} />
+            {width - cropWidth > 120 ? (
+              <span className="module-image__preview-fallback__label">
+                {previewFallbackLabel}
+              </span>
+            ) : null}
+          </span>
         </div>
       ) : null}
       {darkOverlay || !noBorder ? (

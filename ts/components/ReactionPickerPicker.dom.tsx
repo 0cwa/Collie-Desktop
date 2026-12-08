@@ -39,6 +39,7 @@ export const ReactionPickerPickerEmojiButton = forwardRef<
       ref={ref}
       type="button"
       aria-label={label ?? emoji}
+      aria-pressed={isSelected}
       className={classNames(
         'module-ReactionPickerPicker__button',
         'module-ReactionPickerPicker__button--emoji',
