@@ -54,6 +54,7 @@ import { createLogger } from '../../logging/log.std.ts';
 import { useStickersActions } from '../ducks/stickers.preload.ts';
 import { drop } from '../../util/drop.std.ts';
 import { setMessageStarred } from '../../services/starredMessages.dom.ts';
+import { subscribeToStarredMessages } from '../../services/starredMessagesEvents.std.ts';
 import { getLocalTranslationMessage } from '../../util/localTranslation.std.ts';
 import { useMessageTranslation } from '../../services/localTranslation.dom.ts';
 import { getSelectedConversationId } from '../selectors/nav.std.ts';
@@ -158,8 +159,18 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
     if (canStarMessage) {
       drop(refreshStarred());
     }
+    const unsubscribe = canStarMessage
+      ? subscribeToStarredMessages(removedIds => {
+          if (removedIds.includes(messageId)) {
+            setStarState({ messageId, starred: false });
+          } else {
+            drop(refreshStarred());
+          }
+        })
+      : undefined;
     return () => {
       active = false;
+      unsubscribe?.();
     };
   }, [canStarMessage, messageId]);
   const previousItem = useTimelineItem(previousMessageId, conversationId);
@@ -211,11 +222,11 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
     }
     return getLocalTranslationMessage(getMessages(state)[messageId]);
   }, shallowEqual);
-  const { result: translationResult, onTranslate } = useMessageTranslation(
-    conversationId,
-    messageId,
-    translationSource
-  );
+  const {
+    result: translationResult,
+    onTranslate,
+    onHide: onHideTranslation,
+  } = useMessageTranslation(conversationId, messageId, translationSource);
   const targetedMessage = useSelector(getTargetedMessage);
   const targetedMessageSource = useSelector(getTargetedMessageSource);
   const isTargeted = Boolean(
@@ -398,6 +409,7 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       onToggleStarred={onToggleStarred}
       translationResult={translationResult}
       onTranslate={onTranslate}
+      onHideTranslation={onHideTranslation}
       id={messageId}
       containerElementRef={containerElementRef}
       containerWidthBreakpoint={containerWidthBreakpoint}

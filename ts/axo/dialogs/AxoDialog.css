@@ -11,19 +11,19 @@
 
   .axo-dialog-content {
     &.axo-dialog-content-sm {
-      @apply w-[320px] min-w-[320px];
+      @apply w-[min(320px,calc(100vw-32px))] min-w-0;
     }
 
     &.axo-dialog-content-md {
-      @apply w-[400px] min-w-[320px];
+      @apply w-[min(400px,calc(100vw-32px))] min-w-0;
     }
 
     &.axo-dialog-content-lg {
-      @apply w-[720px] min-w-[320px];
+      @apply w-[min(720px,calc(100vw-32px))] min-w-0;
     }
 
     &.axo-dialog-content-fit {
-      @apply w-fit max-w-[1320px] min-w-[240px];
+      @apply w-fit max-w-[min(1320px,calc(100vw-32px))] min-w-0;
     }
 
     &.axo-dialog-content-bottom-end {
@@ -44,7 +44,7 @@
   }
 
   .axo-dialog-content-layout {
-    @apply relative z-10;
+    @apply relative z-10 flex max-h-full min-h-0 flex-1 flex-col;
   }
 
   /**
@@ -53,7 +53,7 @@
    */
 
   .axo-dialog-header {
-    @apply grid items-center px-4 pt-4 pb-2;
+    @apply grid shrink-0 items-center px-4 pt-4 pb-2;
     @apply grid-cols-[[back-slot]_1fr_[title-slot]_auto_[close-slot]_1fr];
   }
 
@@ -103,7 +103,7 @@
    */
 
   .axo-dialog-search {
-    @apply flex items-center gap-2 px-4 pb-2;
+    @apply flex shrink-0 items-center gap-2 px-4 pb-2;
   }
 
   /**
@@ -213,7 +213,7 @@
    */
 
   .axo-dialog-footer {
-    @apply flex flex-wrap items-center gap-x-2 gap-y-3;
+    @apply flex shrink-0 flex-wrap items-center gap-x-2 gap-y-3;
     @apply px-4 pt-2.5 pb-4;
   }
 

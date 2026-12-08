@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux';
 import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
 import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
+import { CollieSettingTitle } from '../../components/CollieSettingTitle.dom.tsx';
 import { setChatReadReceiptPolicy } from '../../util/chatReadReceipts.dom.ts';
 import { setChatTypingPolicy } from '../../util/chatTypingIndicators.preload.ts';
 import {
@@ -19,6 +20,7 @@ import type { StateType } from '../reducer.preload.ts';
 
 const labels = {
   readReceipts: {
+    symbol: 'check-circle-on-check-circle',
     title: 'icu:ChatReadReceipts__title',
     send: 'icu:ChatReadReceipts__send',
     show: 'icu:ChatReadReceipts__show',
@@ -26,6 +28,7 @@ const labels = {
     confirmDescription: 'icu:ChatReadReceipts__confirm-description',
   },
   typingIndicators: {
+    symbol: 'typing',
     title: 'icu:ChatTypingIndicators__title',
     send: 'icu:ChatTypingIndicators__send',
     show: 'icu:ChatTypingIndicators__show',
@@ -67,8 +70,8 @@ export function SmartChatPrivacySettings({
   return (
     <>
       <AxoSelectItem.Root
-        label={i18n(strings.title)}
-        description={i18n('icu:ChatPrivacy__description')}
+        symbol={strings.symbol}
+        label={<CollieSettingTitle>{i18n(strings.title)}</CollieSettingTitle>}
         placeholder=""
         value={override?.custom ? 'custom' : 'inherit'}
         options={[

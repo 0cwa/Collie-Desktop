@@ -13675,7 +13675,7 @@
     "description": "Clear date and author filters in message search"
   },
   "icu:LocalTranslation__chat-option": {
-    "messageformat": "Spanish-to-English translation on this device",
+    "messageformat": "Translate Spanish messages",
     "description": "Checkbox in the chat menu to allow translating individual messages in this chat until the app window is closed"
   },
   "icu:LocalTranslation__translate": {
@@ -13691,7 +13691,7 @@
     "description": "Status shown below a message while its local translation is running"
   },
   "icu:LocalTranslation__unavailable": {
-    "messageformat": "Translation unavailable. Try again from the message menu.",
+    "messageformat": "Translation unavailable",
     "description": "Status shown below a message when local translation could not finish"
   },
   "icu:MessageContextMenu__StarMessage": {

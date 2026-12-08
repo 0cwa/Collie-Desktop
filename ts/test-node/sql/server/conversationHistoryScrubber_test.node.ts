@@ -130,4 +130,45 @@ describe('sql/server/conversation history scrubber', () => {
       assert.match(explain(db, query), /messages_conversation_sent_at/);
     }
   });
+
+  it('returns oldest timestamp and active 15-minute buckets for jump to date', () => {
+    const day1 = Date.UTC(2026, 4, 1, 10, 5);
+    const day1Later = Date.UTC(2026, 4, 1, 10, 12);
+    const day3 = Date.UTC(2026, 4, 3, 18, 40);
+    insertData(db, 'messages', [
+      {
+        id: 'j1',
+        conversationId: 'c1',
+        received_at: 1,
+        sent_at: day1,
+        type: 'incoming',
+        body: 'first',
+      },
+      {
+        id: 'j2',
+        conversationId: 'c1',
+        received_at: 2,
+        sent_at: day1Later,
+        type: 'incoming',
+        body: 'same bucket',
+      },
+      {
+        id: 'j3',
+        conversationId: 'c1',
+        received_at: 3,
+        sent_at: day3,
+        type: 'outgoing',
+        body: 'third day',
+      },
+    ]);
+
+    const activity = DataReader.getJumpToDateActivity(
+      db,
+      'c1',
+      Date.UTC(2026, 4, 1, 0, 0),
+      Date.UTC(2026, 5, 1, 0, 0)
+    );
+    assert.equal(activity.oldestTimestamp, day1);
+    assert.equal(activity.activeBuckets.length, 2);
+  });
 });

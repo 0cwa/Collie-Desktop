@@ -12,8 +12,6 @@ async function applyTheme() {
     appearancePalette.getValue(),
   ]);
   applyAppearancePalette(paletteValue);
-  // Defined in the Axo Tailwind theme.
-  // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles
   document.body.classList.toggle('pure-black', pureBlackValue === true);
 
   // oxlint-disable-next-line signal-desktop/enforce-class-name-has-styles

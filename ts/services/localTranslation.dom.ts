@@ -12,9 +12,10 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import type {
-  LocalTranslationReply,
-  LocalTranslationResult,
+import {
+  LOCAL_TRANSLATION_TARGET_LANGUAGE,
+  type LocalTranslationReply,
+  type LocalTranslationResult,
 } from '../util/localTranslation.std.ts';
 import { LongTimeout } from '../util/timeout.std.ts';
 
@@ -158,6 +159,7 @@ export function useMessageTranslation(
 ): Readonly<{
   result: LocalTranslationResult | undefined;
   onTranslate: (() => void) | undefined;
+  onHide: (() => void) | undefined;
 }> {
   const isFocused = useSyncExternalStore(subscribeWindowFocus, isWindowFocused);
   const enabled = useConsent(conversationId) === true;
@@ -262,15 +264,29 @@ export function useMessageTranslation(
         expiresAt: response?.expiresAt,
         result:
           typeof response?.text === 'string'
-            ? { type: 'translated', text: response.text }
+            ? {
+                type: 'translated',
+                text: response.text,
+                language: LOCAL_TRANSLATION_TARGET_LANGUAGE,
+              }
             : { type: 'unavailable' },
       });
     }
   }, [conversationId, messageId, scope]);
 
+  const hide = useCallback(() => {
+    const id = request.current;
+    request.current = undefined;
+    if (id) {
+      void cancelRequest(id);
+    }
+    setLast(undefined);
+  }, []);
+
   const result = last?.scope === scope ? last?.result : undefined;
   return {
     result,
     onTranslate: scope && result?.type !== 'pending' ? translate : undefined,
+    onHide: result ? hide : undefined,
   };
 }

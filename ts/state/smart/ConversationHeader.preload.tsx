@@ -13,6 +13,7 @@ import {
 import { getCannotLeaveBecauseYouAreLastAdmin } from '../../components/conversation/conversation-details/ConversationDetails.dom.tsx';
 import { useMinimalConversation } from '../../hooks/useMinimalConversation.std.ts';
 import { CallMode } from '../../types/CallDisposition.std.ts';
+import type { AcceptMessageRequestIntent } from '../../types/MessageRequestResponseEvent.std.ts';
 import { PanelType } from '../../types/Panels.std.ts';
 import { StoryViewModeType } from '../../types/Stories.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
@@ -46,6 +47,8 @@ import {
 import { getHasPanelOpen } from '../selectors/nav.std.ts';
 import { getHasStoriesSelector } from '../selectors/stories2.dom.ts';
 import { getIntl, getTheme, getUserACI } from '../selectors/user.std.ts';
+import { getItems } from '../selectors/items.dom.ts';
+import { isDeviceCallingAllowed } from '../../util/callPermissions.std.ts';
 import { isConversationEverUnregistered } from '../../util/isConversationEverUnregistered.std.ts';
 import { isDirectConversation } from '../../util/whatTypeOfConversation.dom.ts';
 import type { DurationInSeconds } from '../../util/durations/index.std.ts';
@@ -132,6 +135,10 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
   const theme = useSelector(getTheme);
   const activeCall = useSelector(getActiveCallState);
   const hasActiveCall = Boolean(activeCall);
+  const items = useSelector(getItems);
+  const isDeviceCallingDisabled = !isDeviceCallingAllowed(
+    items.deviceCallingPermission
+  );
 
   const contactSpoofingWarningSelector = useSelector(
     getContactSpoofingWarningSelector
@@ -195,9 +202,12 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
   const isMissingMandatoryProfileSharing =
     getIsMissingRequiredProfileSharing(conversation);
 
-  const onConversationAccept = useCallback(() => {
-    void acceptConversation(conversation.id);
-  }, [acceptConversation, conversation.id]);
+  const onConversationAccept = useCallback(
+    (intent?: AcceptMessageRequestIntent) => {
+      void acceptConversation(conversation.id, intent);
+    },
+    [acceptConversation, conversation.id]
+  );
 
   const onConversationArchive = useCallback(() => {
     onArchive(conversation.id);
@@ -270,6 +280,12 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
     [conversation.id, scrollToMessage]
   );
 
+  const getJumpToDateActivity = useCallback(
+    (start: number, end: number) =>
+      DataReader.getJumpToDateActivity(conversation.id, start, end),
+    [conversation.id]
+  );
+
   const onConversationUnpin = useCallback(() => {
     setPinned(conversation.id, false);
   }, [setPinned, conversation.id]);
@@ -302,6 +318,10 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
     void pushPanelForConversation({ type: PanelType.AllMedia });
   }, [pushPanelForConversation]);
 
+  const onViewStarredMessages = useCallback(() => {
+    void pushPanelForConversation({ type: PanelType.StarredMessages });
+  }, [pushPanelForConversation]);
+
   const onViewUserStories = useCallback(() => {
     viewUserStories({
       conversationId: conversation.id,
@@ -327,6 +347,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       conversationName={conversationName}
       translationConsent={translationConsent}
       hasActiveCall={hasActiveCall}
+      isDeviceCallingDisabled={isDeviceCallingDisabled}
       hasPanelShowing={hasPanelShowing}
       hasStories={hasStories}
       i18n={i18n}
@@ -356,6 +377,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       onConversationUnarchive={onConversationUnarchive}
       onConversationUnpin={onConversationUnpin}
       onJumpToDate={onJumpToDate}
+      getJumpToDateActivity={getJumpToDateActivity}
       onOutgoingAudioCall={onOutgoingAudioCall}
       onOutgoingVideoCall={onOutgoingVideoCall}
       onSearchInConversation={onSearchInConversation}
@@ -363,6 +385,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       onShowMembers={onShowMembers}
       onViewConversationDetails={onViewConversationDetails}
       onViewAllMedia={onViewAllMedia}
+      onViewStarredMessages={onViewStarredMessages}
       onViewUserStories={onViewUserStories}
       outgoingCallButtonStyle={outgoingCallButtonStyle}
       theme={theme}

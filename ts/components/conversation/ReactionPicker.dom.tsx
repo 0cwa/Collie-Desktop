@@ -91,7 +91,7 @@ export const ReactionPicker = forwardRef<HTMLDivElement, Props>(
 
     return (
       <ReactionPickerPicker
-        isSomethingSelected={typeof selected === 'number'}
+        isSomethingSelected={selected != null}
         pickerStyle={ReactionPickerPickerStyle.Picker}
         ref={ref}
         style={style}

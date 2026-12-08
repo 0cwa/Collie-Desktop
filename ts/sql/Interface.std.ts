@@ -1003,6 +1003,11 @@ type ReadableInterface = {
     start: number,
     end: number
   ) => string | undefined;
+  getJumpToDateActivity: (
+    conversationId: string,
+    start: number,
+    end: number
+  ) => { oldestTimestamp: number | undefined; activeBuckets: Array<number> };
   getExpiredMessages: () => Array<MessageType>;
   getMessagesAtOrBeforeAgeCutoff: (cutoff: number) => Array<MessageType>;
   getOldestMessageAgeTimestamp: () => number | undefined;

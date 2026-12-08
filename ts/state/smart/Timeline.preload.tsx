@@ -244,7 +244,6 @@ export const SmartTimeline = memo(function SmartTimeline({
     useState<
       | {
           conversationId: string;
-          items: ReadonlyArray<string>;
           metrics: ConversationHistoryScrubberMetrics | undefined;
         }
       | undefined
@@ -258,11 +257,7 @@ export const SmartTimeline = memo(function SmartTimeline({
           includeStoryReplies: conversationType !== 'group',
         });
         if (isCurrentConversation) {
-          setLoadedHistoryScrubberMetrics({
-            conversationId: id,
-            items,
-            metrics,
-          });
+          setLoadedHistoryScrubberMetrics({ conversationId: id, metrics });
         }
       } catch (error) {
         log.error(
@@ -274,10 +269,13 @@ export const SmartTimeline = memo(function SmartTimeline({
     return () => {
       isCurrentConversation = false;
     };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- refresh scrubber metrics when timeline items change
   }, [conversationType, id, items]);
+  // Keep the last metrics for this conversation while a refresh for the new
+  // timeline window loads, so the scrubber stays mounted (and keeps an active
+  // drag or keyboard focus) instead of disappearing on every items change.
   const historyScrubberMetrics =
-    loadedHistoryScrubberMetrics?.conversationId === id &&
-    loadedHistoryScrubberMetrics.items === items
+    loadedHistoryScrubberMetrics?.conversationId === id
       ? loadedHistoryScrubberMetrics.metrics
       : undefined;
 

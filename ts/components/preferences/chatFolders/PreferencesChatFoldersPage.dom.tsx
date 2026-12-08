@@ -50,6 +50,7 @@ import {
 import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
 
 import { summarizeCriteria } from '../../criteria/RuleBuilder.dom.tsx';
+import { CollieSettingTitle } from '../../CollieSettingTitle.dom.tsx';
 
 function moveChatFolders(
   chatFolders: ReadonlyArray<CurrentChatFolder>,
@@ -567,7 +568,13 @@ function ChatFolderListItem(props: {
           <ItemAvatar kind="Folder" />
           <ItemBody>
             <ItemTitle>
-              <UserText text={name} />
+              {isOther ? (
+                <CollieSettingTitle>
+                  <UserText text={name} />
+                </CollieSettingTitle>
+              ) : (
+                <UserText text={name} />
+              )}
             </ItemTitle>
             <ItemDescription>
               {parts.length > 0
@@ -610,10 +617,14 @@ function ChatFolderListItemContextMenu(props: {
           symbol="pencil"
           onSelect={handleSelectChatFolderEdit}
         >
-          {i18n(
-            chatFolder.folderType === ChatFolderType.ALL
-              ? 'icu:SmartChatTabs__EditCatchAll'
-              : 'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__EditFolder'
+          {chatFolder.folderType === ChatFolderType.ALL ? (
+            <CollieSettingTitle>
+              {i18n('icu:SmartChatTabs__EditCatchAll')}
+            </CollieSettingTitle>
+          ) : (
+            i18n(
+              'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__EditFolder'
+            )
           )}
         </AxoContextMenu.Item>
         {props.canMoveUp && (

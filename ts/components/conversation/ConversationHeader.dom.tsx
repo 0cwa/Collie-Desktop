@@ -62,9 +62,13 @@ import { AxoDragRegion } from '../../axo/AxoDragRegion.dom.tsx';
 import { OfficialChatInlineBadge } from './OfficialChatInlineBadge.dom.tsx';
 import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
 import { AxoButton } from '../../axo/AxoButton.dom.tsx';
+import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
 import { AxoConfirmDialog } from '../../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { getControlOrAltKey } from '../../hooks/useKeyboardShortcuts.dom.tsx';
 import { JumpToDateDialog } from './JumpToDateDialog.dom.tsx';
+import { CollieSettingTitle } from '../CollieSettingTitle.dom.tsx';
+import type { JumpToDateActivity } from '../../util/jumpToDateActivity.std.ts';
+import type { AcceptMessageRequestIntent } from '../../types/MessageRequestResponseEvent.std.ts';
 
 function HeaderInfoTitle({
   name,
@@ -147,6 +151,7 @@ export type PropsDataType = {
   hasPanelShowing?: boolean;
   hasStories?: HasStories;
   hasActiveCall?: boolean;
+  isDeviceCallingDisabled?: boolean;
   isMissingMandatoryProfileSharing?: boolean;
   isSelectMode: boolean;
   isReservedConversation?: boolean;
@@ -165,7 +170,7 @@ export type PropsDataType = {
 };
 
 export type PropsActionsType = {
-  onConversationAccept: () => void;
+  onConversationAccept: (intent?: AcceptMessageRequestIntent) => void;
   onConversationArchive: () => void;
   onConversationBlock: () => void;
   onConversationBlockAndReportSpam: () => void;
@@ -184,6 +189,10 @@ export type PropsActionsType = {
     end: number,
     signal: AbortSignal
   ) => Promise<boolean>;
+  getJumpToDateActivity?: (
+    start: number,
+    end: number
+  ) => Promise<JumpToDateActivity>;
   onConversationReportSpam: () => void;
   onConversationUnarchive: () => void;
   onOutgoingAudioCall: () => void;
@@ -192,6 +201,7 @@ export type PropsActionsType = {
   onSelectModeEnter: () => void;
   onShowMembers: () => void;
   onViewAllMedia: () => void;
+  onViewStarredMessages?: () => void;
   onViewConversationDetails: () => void;
   onViewUserStories: () => void;
 
@@ -215,6 +225,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   conversationName,
   translationConsent,
   hasActiveCall,
+  isDeviceCallingDisabled,
   hasPanelShowing,
   hasStories,
   i18n,
@@ -238,12 +249,14 @@ export const ConversationHeader = memo(function ConversationHeader({
   onConversationUnarchive,
   onConversationUnpin,
   onJumpToDate,
+  getJumpToDateActivity,
   onOutgoingAudioCall,
   onOutgoingVideoCall,
   onSearchInConversation,
   onSelectModeEnter,
   onShowMembers,
   onViewAllMedia,
+  onViewStarredMessages,
   onViewConversationDetails,
   onViewUserStories,
   outgoingCallButtonStyle,
@@ -274,6 +287,9 @@ export const ConversationHeader = memo(function ConversationHeader({
   const [messageRequestState, setMessageRequestState] = useState(
     MessageRequestState.default
   );
+  const [displayedReviewId, setDisplayedReviewId] = useState<
+    string | undefined
+  >();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isJumpToDateOpen, setIsJumpToDateOpen] = useState(false);
   const [jumpToDateConversationId, setJumpToDateConversationId] = useState(
@@ -283,6 +299,8 @@ export const ConversationHeader = memo(function ConversationHeader({
   if (jumpToDateConversationId !== conversation.id) {
     setJumpToDateConversationId(conversation.id);
     setIsJumpToDateOpen(false);
+    setDisplayedReviewId(undefined);
+    setMessageRequestState(MessageRequestState.default);
   }
 
   const isTerminated = Boolean(conversation.terminated);
@@ -390,6 +408,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                   <OutgoingCallButtons
                     conversation={conversation}
                     hasActiveCall={hasActiveCall}
+                    isDeviceCallingDisabled={isDeviceCallingDisabled}
                     i18n={i18n}
                     onOutgoingAudioCall={onOutgoingAudioCall}
                     onOutgoingVideoCall={onOutgoingVideoCall}
@@ -421,7 +440,6 @@ export const ConversationHeader = memo(function ConversationHeader({
                 <AxoDropdownMenu.Trigger disabled={isSelectMode}>
                   <AxoIconButton.Root
                     size="md"
-                    onClick={onSearchInConversation}
                     symbol="more"
                     label={i18n('icu:moreInfo')}
                     variant="implied-secondary"
@@ -441,7 +459,16 @@ export const ConversationHeader = memo(function ConversationHeader({
                     onConversationDisappearingMessagesChange
                   }
                   onChangeMuteExpiration={onConversationMuteExpirationChange}
-                  onConversationAccept={onConversationAccept}
+                  onConversationAccept={() => {
+                    if (
+                      typeof conversation.groupAdmissionReviewId === 'string'
+                    ) {
+                      setDisplayedReviewId(conversation.groupAdmissionReviewId);
+                      setMessageRequestState(MessageRequestState.accepting);
+                    } else {
+                      onConversationAccept();
+                    }
+                  }}
                   onConversationArchive={onConversationArchive}
                   onConversationBlock={() => {
                     setMessageRequestState(MessageRequestState.blocking);
@@ -478,6 +505,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                   }}
                   onShowMembers={onShowMembers}
                   onViewAllMedia={onViewAllMedia}
+                  onViewStarredMessages={onViewStarredMessages}
                   onViewConversationDetails={onViewConversationDetails}
                 />
               </AxoDropdownMenu.Root>
@@ -490,6 +518,7 @@ export const ConversationHeader = memo(function ConversationHeader({
           open={isJumpToDateOpen}
           i18n={i18n}
           onJumpToDate={onJumpToDate}
+          getActivity={getJumpToDateActivity}
           onClose={() => setIsJumpToDateOpen(false)}
         />
 
@@ -503,18 +532,33 @@ export const ConversationHeader = memo(function ConversationHeader({
           isSignalConversation={isSignalConversation ?? false}
           isReported={conversation.isReported ?? false}
           state={messageRequestState}
-          acceptConversation={onConversationAccept}
+          acceptConversation={(_id, intent) =>
+            onConversationAccept(
+              messageRequestState === MessageRequestState.accepting &&
+                displayedReviewId
+                ? { groupAdmissionReviewId: displayedReviewId }
+                : intent
+            )
+          }
           blockAndReportSpam={onConversationBlockAndReportSpam}
           blockConversation={onConversationBlock}
           reportSpam={onConversationReportSpam}
           deleteConversation={onConversationDelete}
-          onChangeState={setMessageRequestState}
+          onChangeState={nextState => {
+            if (nextState === MessageRequestState.default) {
+              setDisplayedReviewId(undefined);
+            }
+            setMessageRequestState(nextState);
+          }}
         />
 
         <ConversationSubheader
           i18n={i18n}
           contactSpoofingWarning={contactSpoofingWarning}
           conversationId={conversation.id}
+          translationConsent={
+            conversation.acceptedMessageRequest ? translationConsent : undefined
+          }
           acknowledgeGroupMemberNameCollisions={
             acknowledgeGroupMemberNameCollisions
           }
@@ -681,6 +725,7 @@ function HeaderDropdownMenuContent({
   onSetupCustomDisappearingTimeout,
   onShowMembers,
   onViewAllMedia,
+  onViewStarredMessages,
   onViewConversationDetails,
 }: {
   conversation: MinimalConversation;
@@ -709,6 +754,7 @@ function HeaderDropdownMenuContent({
   onSetupCustomDisappearingTimeout: () => void;
   onShowMembers: () => void;
   onViewAllMedia: () => void;
+  onViewStarredMessages?: () => void;
   onViewConversationDetails: () => void;
 }) {
   const muteMenu = getConversationMuteMenu(conversation.muteExpiresAt, i18n);
@@ -845,7 +891,7 @@ function HeaderDropdownMenuContent({
             </AxoDropdownMenu.Item>
           )}
           {!conversation.isBlocked &&
-            typeof conversation.groupAdmissionReviewId === 'undefined' && (
+            conversation.groupAdmissionReviewId !== false && (
               <AxoDropdownMenu.Item
                 symbol="message-thread"
                 onSelect={onConversationAccept}
@@ -866,14 +912,6 @@ function HeaderDropdownMenuContent({
       )}
       {conversation.acceptedMessageRequest && (
         <>
-          {translationConsent && (
-            <AxoDropdownMenu.CheckboxItem
-              checked={translationConsent.enabled}
-              onCheckedChange={translationConsent.toggle}
-            >
-              {i18n('icu:LocalTranslation__chat-option')}
-            </AxoDropdownMenu.CheckboxItem>
-          )}
           {disableTimerChanges ? null : (
             <AxoDropdownMenu.Sub>
               <AxoDropdownMenu.SubTrigger symbol="timer">
@@ -935,10 +973,32 @@ function HeaderDropdownMenuContent({
           <AxoDropdownMenu.Item symbol="album" onSelect={onViewAllMedia}>
             {i18n('icu:allMediaMenuItem')}
           </AxoDropdownMenu.Item>
+          {onViewStarredMessages && (
+            <AxoDropdownMenu.Item
+              symbol="star"
+              onSelect={onViewStarredMessages}
+            >
+              <CollieSettingTitle>
+                {i18n('icu:StarredMessagesPanel__Title')}
+              </CollieSettingTitle>
+            </AxoDropdownMenu.Item>
+          )}
           <AxoDropdownMenu.Separator />
           <AxoDropdownMenu.Item symbol="calendar" onSelect={onJumpToDate}>
             {i18n('icu:JumpToDate__action')}
           </AxoDropdownMenu.Item>
+          {translationConsent && (
+            <AxoDropdownMenu.CheckboxItem
+              symbol="globe"
+              checked={translationConsent.enabled}
+              textValue={i18n('icu:LocalTranslation__chat-option')}
+              onCheckedChange={translationConsent.toggle}
+            >
+              <CollieSettingTitle>
+                {i18n('icu:LocalTranslation__chat-option')}
+              </CollieSettingTitle>
+            </AxoDropdownMenu.CheckboxItem>
+          )}
           <AxoDropdownMenu.Separator />
           <AxoDropdownMenu.Item
             symbol="check-circle"
@@ -1020,6 +1080,7 @@ function HeaderDropdownMenuContent({
 function OutgoingCallButtons({
   conversation,
   hasActiveCall,
+  isDeviceCallingDisabled,
   i18n,
   onOutgoingAudioCall,
   onOutgoingVideoCall,
@@ -1029,19 +1090,25 @@ function OutgoingCallButtons({
   | 'i18n'
   | 'conversation'
   | 'hasActiveCall'
+  | 'isDeviceCallingDisabled'
   | 'onOutgoingAudioCall'
   | 'onOutgoingVideoCall'
   | 'outgoingCallButtonStyle'
 >): JSX.Element | null {
+  const disabledByDeviceCalling = Boolean(isDeviceCallingDisabled);
   const disabled =
-    conversation.type === 'group' &&
-    ((conversation.announcementsOnly && !conversation.areWeAdmin) ||
-      conversation.terminated);
+    disabledByDeviceCalling ||
+    (conversation.type === 'group' &&
+      ((conversation.announcementsOnly && !conversation.areWeAdmin) ||
+        conversation.terminated));
   const inAnotherCall = !disabled && hasActiveCall;
 
-  const callButtonTooltip = inAnotherCall
-    ? { label: getTooltipContent(i18n) }
-    : true;
+  let callButtonTooltip: true | { label: string } = true;
+  if (disabledByDeviceCalling) {
+    callButtonTooltip = { label: i18n('icu:DeviceCallingDisabled__tooltip') };
+  } else if (inAnotherCall) {
+    callButtonTooltip = { label: getTooltipContent(i18n) };
+  }
 
   const videoElement = (
     <div
@@ -1052,6 +1119,7 @@ function OutgoingCallButtons({
       <AxoIconButton.Root
         symbol="videocamera"
         size="md"
+        disabled={disabledByDeviceCalling}
         onClick={onOutgoingVideoCall}
         label={i18n('icu:makeOutgoingVideoCall')}
         tooltip={callButtonTooltip}
@@ -1062,6 +1130,9 @@ function OutgoingCallButtons({
 
   const onStartOutgoingAudioCallShortcut = useEffectEvent(
     (event: KeyboardEvent) => {
+      if (disabledByDeviceCalling) {
+        return;
+      }
       event.stopPropagation();
       event.preventDefault();
       onOutgoingAudioCall();
@@ -1070,6 +1141,9 @@ function OutgoingCallButtons({
 
   const onStartOutgoingVideoCallShortcut = useEffectEvent(
     (event: KeyboardEvent) => {
+      if (disabledByDeviceCalling) {
+        return;
+      }
       event.stopPropagation();
       event.preventDefault();
       onOutgoingVideoCall();
@@ -1101,12 +1175,15 @@ function OutgoingCallButtons({
       const audioElement = (
         <div
           className={
-            inAnotherCall ? tw('opacity-50 dark:opacity-40') : undefined
+            inAnotherCall || disabled
+              ? tw('opacity-50 dark:opacity-40')
+              : undefined
           }
         >
           <AxoIconButton.Root
             symbol="phone"
             size="md"
+            disabled={disabledByDeviceCalling}
             onClick={onOutgoingAudioCall}
             label={i18n('icu:makeOutgoingCall')}
             tooltip={callButtonTooltip}
@@ -1127,12 +1204,13 @@ function OutgoingCallButtons({
           <div
             className={tw(
               '@min-[500px]:hidden',
-              inAnotherCall && 'opacity-50 dark:opacity-40'
+              (inAnotherCall || disabled) && 'opacity-50 dark:opacity-40'
             )}
           >
             <AxoIconButton.Root
               symbol="videocamera-fill"
               size="md"
+              disabled={disabledByDeviceCalling}
               label={i18n('icu:joinOngoingCall')}
               onClick={onOutgoingVideoCall}
               variant="strong-affirmative"
@@ -1144,6 +1222,7 @@ function OutgoingCallButtons({
               <AxoButton.Root
                 size="md"
                 symbol="videocamera-fill"
+                disabled={disabledByDeviceCalling}
                 discouraged={inAnotherCall}
                 onClick={onOutgoingVideoCall}
                 variant="strong-affirmative"
@@ -1216,6 +1295,10 @@ function ConversationSubheader(props: {
   i18n: LocalizerType;
 
   conversationId: string;
+  translationConsent?: Readonly<{
+    enabled: boolean;
+    toggle: () => void;
+  }>;
 
   contactSpoofingWarning: ContactSpoofingWarning | null;
   reviewConversationNameCollision: ReviewConversationNameCollission;
@@ -1274,6 +1357,33 @@ function ConversationSubheader(props: {
           )}
         </>
       )}
+      {props.translationConsent?.enabled ? (
+        <div
+          data-testid="local-translation-active-banner"
+          className={tw(
+            'flex min-w-0 items-center justify-between gap-2',
+            'border-b border-primary bg-surface-secondary px-3 py-1.5'
+          )}
+        >
+          <div
+            className={tw(
+              'flex min-w-0 items-center gap-2 type-body-small text-secondary'
+            )}
+          >
+            <AxoSymbol.Icon symbol="globe" size={16} label={null} />
+            <span className={tw('truncate')}>
+              {i18n('icu:LocalTranslation__active-banner')}
+            </span>
+          </div>
+          <AxoButton.Root
+            variant="subtle-secondary"
+            size="sm"
+            onClick={props.translationConsent.toggle}
+          >
+            {i18n('icu:LocalTranslation__turn-off')}
+          </AxoButton.Root>
+        </div>
+      ) : null}
       {props.shouldShowMiniPlayer &&
         props.renderMiniPlayer({ shouldFlow: true })}
       {!props.shouldShowMiniPlayer && props.renderPinnedMessagesBar()}

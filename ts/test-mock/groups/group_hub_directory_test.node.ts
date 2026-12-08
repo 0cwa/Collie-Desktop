@@ -167,9 +167,9 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
       .check();
     await hubEditor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(hubEditor).toBeHidden();
-    await panel
-      .getByRole('button', { name: 'Open main chat', exact: true })
-      .click();
+    const goBack = from.locator('.ConversationPanel__header__back-button');
+    await goBack.click();
+    await goBack.click();
     const input = await waitForEnabledComposer(from);
 
     const dialog = from.getByRole('dialog', {
@@ -177,8 +177,16 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
       exact: true,
     });
     const openDirectory = async () => {
-      await from
-        .getByRole('region', { name: 'Group Hubs', exact: true })
+      const hubsRegion = from.getByRole('region', {
+        name: 'Group Hubs',
+        exact: true,
+      });
+      if ((await hubsRegion.count()) === 0) {
+        await from
+          .getByRole('button', { name: 'Group Hubs', exact: true })
+          .click();
+      }
+      await hubsRegion
         .getByRole('button', { name: GENERAL, exact: true })
         .click();
       await panel
@@ -212,9 +220,7 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
       await expect(
         panel.getByRole('button', { name: 'Share as message', exact: true })
       ).toBeFocused();
-      await panel
-        .getByRole('button', { name: 'Open main chat', exact: true })
-        .click();
+      await from.locator('.ConversationPanel__header__back-button').click();
     };
 
     await openDirectory();
@@ -235,7 +241,7 @@ describe('groups/shared hub directory', function (this: Mocha.Suite) {
     await nameOption.check();
     await previewButton.click();
     await stage.click();
-    await expect(dialog.getByRole('status')).toContainText('composer is empty');
+    await expect(dialog.getByRole('alert')).toContainText('composer is empty');
     await closePreview();
     await expect(input).toHaveText('Existing synthetic draft');
     await input.fill('');

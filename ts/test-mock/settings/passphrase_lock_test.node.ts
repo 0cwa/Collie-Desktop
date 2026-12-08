@@ -35,7 +35,7 @@ function readConfig(userDataPath: string): ConfigType {
 async function openSettings(window: Page) {
   await window.getByTestId('NavTabsItem--Settings').click();
   await window.getByRole('heading', { name: 'Settings' }).waitFor();
-  await window.getByRole('button', { name: 'Privacy' }).click();
+  await window.getByRole('button', { name: 'Collie', exact: true }).click();
   return window
     .getByRole('listitem')
     .filter({ hasText: 'Database passphrase' });
@@ -239,8 +239,14 @@ describe('settings > privacy > database passphrase lock', function (this: Mocha.
     const disableRow = await openSettings(unlockedWindow);
     await disableRow.getByRole('button', { name: 'Turn off' }).click();
     const disableDialog = unlockedWindow.getByRole('dialog');
-    await disableDialog.getByLabel('Current passphrase').fill(NEXT_PHRASE);
-    await disableDialog.getByRole('button', { name: 'Turn off' }).click();
+    const current = disableDialog.getByLabel('Current passphrase');
+    await expect(current).toBeFocused();
+    await expect(
+      disableDialog.getByRole('button', { name: 'Turn off' })
+    ).toHaveAttribute('aria-disabled', 'true');
+    await current.fill(NEXT_PHRASE);
+    // Enter submits the dialog form.
+    await current.press('Enter');
     await disableDialog.waitFor({ state: 'detached' });
 
     const afterDisable = readConfig(userDataPath);
