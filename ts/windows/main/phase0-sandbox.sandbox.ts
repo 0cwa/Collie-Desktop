@@ -40,10 +40,15 @@ const log = createLogger('phase0-sandbox');
 
 const { systemAccent } = window.SignalContext;
 const applySystemChatAccent = () => {
-  document.documentElement?.style.setProperty(
-    SYSTEM_CHAT_COLOR_PROPERTY,
-    getSystemChatAccent(systemAccent.getValue())
-  );
+  const color = getSystemChatAccent(systemAccent.getValue());
+  if (color != null) {
+    document.documentElement?.style.setProperty(
+      SYSTEM_CHAT_COLOR_PROPERTY,
+      color
+    );
+  } else {
+    document.documentElement?.style.removeProperty(SYSTEM_CHAT_COLOR_PROPERTY);
+  }
 };
 applySystemChatAccent();
 document.addEventListener('DOMContentLoaded', applySystemChatAccent, {
