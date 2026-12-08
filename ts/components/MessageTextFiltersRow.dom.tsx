@@ -7,6 +7,7 @@ import { AxoTextField } from '../axo/fields/AxoTextField.dom.tsx';
 import { AxoClickableItem } from '../axo/items/AxoClickableItem.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
 import type { LocalizerType } from '../types/Util.std.ts';
+import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 
 export function MessageTextFiltersRow({
   i18n,
@@ -26,7 +27,17 @@ export function MessageTextFiltersRow({
   return (
     <>
       <AxoClickableItem.Root
-        label={i18n('icu:MessageTextFilters__title')}
+        label={
+          // The global row lives in Settings > Collie; per-chat rows sit in
+          // upstream Conversation Details and keep the Collie italics.
+          isGlobal ? (
+            i18n('icu:MessageTextFilters__title')
+          ) : (
+            <CollieSettingTitle>
+              {i18n('icu:MessageTextFilters__title')}
+            </CollieSettingTitle>
+          )
+        }
         description={
           isGlobal
             ? i18n('icu:MessageTextFilters__all-chats')

@@ -6,6 +6,7 @@ import { memo, useCallback, useRef } from 'react';
 import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
 import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
+import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import type { LocalizerType } from '../types/Util.std.ts';
 import {
   APPEARANCE_PALETTES,
@@ -116,9 +117,9 @@ export const AppearancePalettePicker = memo(function AppearancePalettePicker({
       </AxoItem.Leading>
       <AxoItem.Content>
         <AxoItem.Label>
-          <em className={tw('italic')}>
+          <CollieSettingTitle>
             {i18n('icu:Preferences--appearancePalette')}
-          </em>
+          </CollieSettingTitle>
         </AxoItem.Label>
         <AxoItem.Description>
           <span>{activeSubtitle}</span>

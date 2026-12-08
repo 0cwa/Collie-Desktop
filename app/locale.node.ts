@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { join } from 'node:path';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import lodash from 'lodash';
 import * as LocaleMatcher from '@formatjs/intl-localematcher';
 import { setupI18n } from '../ts/util/setupI18nMain.std.ts';
 import { shouldNeverBeCalled } from '../ts/util/shouldNeverBeCalled.std.ts';
+import { mergeCollieLocaleShards } from './collie/localeShards.node.ts';
 
 import type { LoggerType } from '../ts/types/Logging.std.ts';
 import type {
@@ -24,28 +25,14 @@ function getLocaleMessages(
   rootDir: string,
   locale: string
 ): LocaleMessagesType {
-  const localeDir = join(rootDir, '_locales', locale);
-  const targetFile = join(localeDir, 'messages.json');
-  const messages: LocaleMessagesType = JSON.parse(
+  const targetFile = join(rootDir, '_locales', locale, 'messages.json');
+  const messages = JSON.parse(
     readFileSync(targetFile, 'utf-8')
-  );
+  ) as LocaleMessagesType;
 
-  if (locale === 'en') {
-    const shardDir = join(localeDir, 'collie');
-    if (existsSync(shardDir)) {
-      const shards = readdirSync(shardDir)
-        .filter(name => name.endsWith('.json'))
-        .sort();
-      for (const name of shards) {
-        Object.assign(
-          messages,
-          JSON.parse(readFileSync(join(shardDir, name), 'utf-8'))
-        );
-      }
-    }
-  }
-
-  return messages;
+  return locale === 'en'
+    ? mergeCollieLocaleShards(rootDir, messages)
+    : messages;
 }
 
 function getCompactLocaleKeys(rootDir: string): CompactLocaleKeysType {
