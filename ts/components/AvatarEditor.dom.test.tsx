@@ -71,3 +71,31 @@ test('reports an unreadable avatar and accepts a valid replacement', async () =>
   expect(saved.height).toBe(512);
   saved.close();
 });
+
+test('clears a stale photo error when switching to text mode', async () => {
+  await renderAxo(
+    <AvatarEditor
+      conversationTitle="Synthetic Profile"
+      deleteAvatarFromDisk={vi.fn()}
+      i18n={i18n}
+      isInsideDialog={false}
+      onCancel={vi.fn()}
+      onSave={vi.fn()}
+      replaceAvatar={vi.fn()}
+      saveAvatarToDisk={vi.fn()}
+      userAvatarData={[]}
+    />
+  );
+  const input = document.querySelector('input[type="file"]');
+  if (!input) {
+    throw new Error('Expected the avatar file input');
+  }
+  await page
+    .elementLocator(input)
+    .upload(new File(['unreadable PNG'], 'avatar.png', { type: 'image/png' }));
+  await expect.element(page.getByRole('alert')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Text' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+});
