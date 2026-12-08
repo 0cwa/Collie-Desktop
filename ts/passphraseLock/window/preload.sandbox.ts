@@ -12,6 +12,7 @@ const api: PassphraseLockWindowApiType = {
   getInfo: () => ipcRenderer.invoke(PassphraseLockIpc.windowInfo),
   unlock: passphrase =>
     ipcRenderer.invoke(PassphraseLockIpc.unlock, passphrase),
+  quit: () => ipcRenderer.invoke(PassphraseLockIpc.quit),
 };
 
 contextBridge.exposeInMainWorld('PassphraseLockWindow', api);

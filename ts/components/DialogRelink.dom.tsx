@@ -6,6 +6,7 @@ import { useState, type JSX } from 'react';
 import type { LocalizerType } from '../types/Util.std.ts';
 import type { WidthBreakpoint } from './_util.std.ts';
 
+import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { LeftPaneDialog } from './LeftPaneDialog.dom.tsx';
 import {
   DeleteDataAndRelinkConfirmationDialog,
@@ -32,18 +33,38 @@ export function DialogRelink({
   const [relinkDialogStep, setRelinkDialogStep] = useState<
     'maybe-transfer' | { deleteLocalData: () => void } | null
   >(null);
+  const [confirmReregisterOpen, setConfirmReregisterOpen] = useState(false);
 
   if (weArePrimaryDevice) {
     return (
-      <LeftPaneDialog
-        containerWidthBreakpoint={containerWidthBreakpoint}
-        type="warning"
-        icon="relink"
-        clickLabel={i18n('icu:unregisteredWarning')}
-        onClick={reregister}
-        title={i18n('icu:unregistered')}
-        hasAction
-      />
+      <>
+        <LeftPaneDialog
+          containerWidthBreakpoint={containerWidthBreakpoint}
+          type="warning"
+          icon="warning"
+          clickLabel={i18n('icu:unregisteredWarning')}
+          onClick={() => setConfirmReregisterOpen(true)}
+          title={i18n('icu:unregistered')}
+          hasAction
+        />
+        <AxoConfirmDialog.Root
+          open={confirmReregisterOpen}
+          onOpenChange={setConfirmReregisterOpen}
+          title={i18n('icu:DialogRelink__reregisterConfirmTitle')}
+          description={i18n('icu:DialogRelink__reregisterConfirmBody')}
+        >
+          <AxoConfirmDialog.Cancel />
+          <AxoConfirmDialog.Action
+            variant="strong-primary"
+            onClick={() => {
+              setConfirmReregisterOpen(false);
+              reregister();
+            }}
+          >
+            {i18n('icu:DialogRelink__reregisterConfirmAction')}
+          </AxoConfirmDialog.Action>
+        </AxoConfirmDialog.Root>
+      </>
     );
   }
 

@@ -45,7 +45,12 @@ type OptionsType = Readonly<{
   rootDir: string;
   windowIcon: string;
   getI18n: () => LocalizerType;
+  getLocale?: () => Readonly<{ name: string; direction: 'ltr' | 'rtl' }>;
   getTheme: () => Promise<'light' | 'dark'>;
+  getAppearance?: () => Readonly<{
+    pureBlack: boolean;
+    appearancePalette: string;
+  }>;
   isKeychainAvailable: () => boolean;
   getSqlKey: () => string;
   getKeychainConfig: (
@@ -111,7 +116,15 @@ export class PassphraseLockController {
 
     const { promise, resolve } = explodePromise<void>();
     const theme = await this.#options.getTheme();
-    const window = this.#createLockWindow(theme);
+    const appearance = this.#options.getAppearance?.() ?? {
+      pureBlack: false,
+      appearancePalette: 'collie',
+    };
+    const locale = this.#options.getLocale?.() ?? {
+      name: 'en',
+      direction: 'ltr' as const,
+    };
+    const window = this.#createLockWindow(theme, appearance);
     const url = pathToFileURL(
       join(this.#options.rootDir, 'passphrase_lock.html')
     ).href;
@@ -120,10 +133,11 @@ export class PassphraseLockController {
       () => url
     );
     let status: 'waiting' | 'busy' | 'failed' | 'unlocked' = 'waiting';
+    let hadDatabaseError = false;
 
     window.on('closed', () => {
       if (status !== 'unlocked') {
-        app.exit(status === 'failed' ? 1 : 0);
+        app.exit(hadDatabaseError || status === 'failed' ? 1 : 0);
       }
     });
 
@@ -131,6 +145,10 @@ export class PassphraseLockController {
       PassphraseLockIpc.windowInfo,
       withLockDocument(() => ({
         theme,
+        pureBlack: appearance.pureBlack,
+        appearancePalette: appearance.appearancePalette,
+        locale: locale.name,
+        direction: locale.direction,
         title: i18n('icu:Preferences__passphrase-lock__unlock-title'),
         prompt: i18n('icu:Preferences__passphrase-lock__unlock-prompt'),
         placeholder: i18n(
@@ -141,14 +159,26 @@ export class PassphraseLockController {
         wrong: i18n('icu:Preferences__passphrase-lock__wrong'),
         recoveryError: i18n('icu:Preferences__passphrase-lock__recovery-error'),
         databaseError: i18n('icu:Preferences__passphrase-lock__database-error'),
+        show: i18n('icu:Preferences__passphrase-lock__show'),
+        hide: i18n('icu:Preferences__passphrase-lock__hide'),
+        quit: i18n('icu:Preferences__passphrase-lock__quit'),
+        retry: i18n('icu:Preferences__passphrase-lock__retry'),
       }))
+    );
+    ipcMain.handle(
+      PassphraseLockIpc.quit,
+      withLockDocument(() => {
+        if (!window.isDestroyed()) {
+          window.close();
+        }
+      })
     );
     ipcMain.handle(
       PassphraseLockIpc.unlock,
       withLockDocument(
         async (value: unknown): Promise<PassphraseUnlockResultType> => {
-          if (status !== 'waiting') {
-            return { status: status === 'failed' ? 'database-error' : 'busy' };
+          if (status === 'busy' || status === 'unlocked') {
+            return { status: 'busy' };
           }
           const phrase = parsePhrase(value);
           if (!phrase) {
@@ -178,6 +208,7 @@ export class PassphraseLockController {
               }
               await openDatabase({ key, previousKey });
             } catch (error) {
+              hadDatabaseError = true;
               status = 'failed';
               this.#options.log.error(
                 'passphrase-lock: unable to open the existing database',
@@ -229,6 +260,7 @@ export class PassphraseLockController {
     } finally {
       ipcMain.removeHandler(PassphraseLockIpc.windowInfo);
       ipcMain.removeHandler(PassphraseLockIpc.unlock);
+      ipcMain.removeHandler(PassphraseLockIpc.quit);
     }
   }
 
@@ -391,18 +423,36 @@ export class PassphraseLockController {
     return this.#ok();
   }
 
-  #createLockWindow(theme: 'light' | 'dark'): BrowserWindow {
+  #createLockWindow(
+    theme: 'light' | 'dark',
+    appearance: Readonly<{ pureBlack: boolean; appearancePalette: string }>
+  ): BrowserWindow {
+    let backgroundColor = '#fafafa';
+    if (theme === 'dark') {
+      if (appearance.pureBlack) {
+        backgroundColor = '#000000';
+      } else if (appearance.appearancePalette === 'collie') {
+        backgroundColor = '#24130d';
+      } else {
+        backgroundColor = '#191919';
+      }
+    } else if (appearance.appearancePalette === 'collie') {
+      backgroundColor = '#fff8f0';
+    }
+
     const window = new BrowserWindow({
-      width: 420,
-      height: 360,
-      resizable: false,
+      width: 440,
+      height: 440,
+      minWidth: 340,
+      minHeight: 320,
+      resizable: true,
       maximizable: false,
       fullscreenable: false,
       title: this.#options.getI18n()(
         'icu:Preferences__passphrase-lock__unlock-title'
       ),
       autoHideMenuBar: true,
-      backgroundColor: theme === 'dark' ? '#191919' : '#fafafa',
+      backgroundColor,
       icon: this.#options.windowIcon,
       show: false,
       webPreferences: {

@@ -7,11 +7,19 @@
 .DebugLogWindow {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   height: 100%;
   margin: 0;
   max-width: 100%;
   padding: 16px;
   width: 100%;
+  background-color: var(--axo-color-surface-primary);
+  color: var(--axo-color-label-primary);
+  box-sizing: border-box;
+
+  &__header {
+    flex-shrink: 0;
+  }
 
   &__container {
     align-items: center;
@@ -24,36 +32,61 @@
     flex: 1;
     min-height: 0;
     overflow-x: hidden;
-    overflow-y: scroll;
+    overflow-y: auto;
     max-height: 100%;
-
-    border: 1px solid variables.$color-gray-45;
-
-    @include mixins.dark-theme {
-      background-color: variables.$color-gray-90;
-      color: variables.$color-gray-02;
-    }
+    border-radius: 10px;
+    border: 1px solid var(--axo-color-border-secondary);
+    background-color: var(--axo-color-surface-card);
+    color: var(--axo-color-label-primary);
 
     &__text {
       font-family: variables.$monospace;
       font-size: 12px;
+      line-height: 1.45;
       margin: 0;
-      white-space: pre-line;
+      padding: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 
   &__title {
     @include mixins.font-title-2;
+    margin-block: 0 4px;
+    margin-inline: 0;
+    color: var(--axo-color-label-primary);
   }
 
   &__subtitle {
     @include mixins.font-body-2;
-    @include mixins.light-theme {
-      color: variables.$color-gray-60;
-    }
-    @include mixins.dark-theme {
-      color: variables.$color-gray-25;
-    }
+    margin: 0;
+    color: var(--axo-color-label-secondary);
+  }
+
+  &__saved_banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--axo-color-border-secondary);
+    background-color: var(--axo-color-fill-affirmative-tint);
+    flex-shrink: 0;
+  }
+
+  &__error {
+    @include mixins.font-body-2;
+    margin: 0;
+    padding-block: 10px;
+    padding-inline: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--axo-color-border-secondary);
+    background-color: var(--axo-color-surface-card);
+    color: var(--axo-color-label-destructive);
+    flex-shrink: 0;
   }
 
   &__footer {
@@ -61,7 +94,20 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    justify-content: flex-end;
-    margin-top: 16px;
+    justify-content: space-between;
+    flex-shrink: 0;
+
+    &__external {
+      display: flex;
+      align-items: center;
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-inline-start: auto;
+    }
   }
 }

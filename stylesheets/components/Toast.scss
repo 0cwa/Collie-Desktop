@@ -5,58 +5,87 @@
 @use '../variables';
 
 .Toast {
-  $border-radius-px: 8px;
+  $border-radius-px: 10px;
 
   @include mixins.font-body-2;
 
   align-items: stretch;
   border-radius: $border-radius-px;
+  border: 1px solid var(--axo-color-border-secondary);
   box-shadow:
-    0px 0px 4px rgba(0, 0, 0, 0.05),
-    0px 4px 12px rgba(0, 0, 0, 0.3);
+    0px 0px 4px rgba(0, 0, 0, 0.08),
+    0px 4px 14px rgba(0, 0, 0, 0.28);
   display: flex;
   justify-content: space-between;
   overflow: hidden;
   width: fit-content;
-  max-width: 280px;
-  background-color: variables.$color-gray-75;
-  color: variables.$color-gray-05;
+  max-width: min(360px, calc(100vw - 32px));
+  background-color: var(--axo-color-surface-quaternary);
+  color: var(--axo-color-label-primary);
   z-index: variables.$z-index-toast;
 
   inset-inline-start: 20px;
   text-align: start;
 
-  &:focus-visible {
-    box-shadow: inset 0px 0px 0px 2px variables.$color-ultramarine;
-  }
-
   .ToastManager--narrow-sidebar & {
-    width: max-content;
+    width: fit-content;
+    max-width: calc(100vw - 32px);
   }
 
   .ToastManager--narrow-sidebar.ToastManager--composition-area-visible & {
     min-width: initial;
-    text-align: center;
+    text-align: start;
   }
 
   &__content {
-    padding-block: 13px;
+    flex: 1;
+    min-width: 0;
+    padding-block: 12px;
     padding-inline: 16px;
+    overflow-wrap: anywhere;
+
+    &--dismissible {
+      @include mixins.button-reset;
+      & {
+        flex: 1;
+        min-width: 0;
+        padding-block: 12px;
+        padding-inline: 16px;
+        color: inherit;
+        text-align: inherit;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+
+      &:focus-visible {
+        @include mixins.axo-focus-ring-inset;
+      }
+    }
   }
 
   &__button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    @include mixins.font-body-2-bold;
-    cursor: pointer;
-    padding-block: 13px;
-    padding-inline: 16px;
-    white-space: nowrap;
-    color: variables.$color-ios-blue-tint;
+    @include mixins.button-reset;
+    & {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      @include mixins.font-body-2-bold;
+      cursor: pointer;
+      min-height: 40px;
+      padding-block: 12px;
+      padding-inline: 16px;
+      white-space: nowrap;
+      border-inline-start: 1px solid var(--axo-color-border-primary);
+      color: var(--axo-color-label-accent);
+    }
+
+    &:hover {
+      background-color: var(--axo-color-fill-primary);
+    }
 
     &:focus-visible {
-      @include mixins.axo-focus-ring;
+      @include mixins.axo-focus-ring-inset;
     }
   }
 }

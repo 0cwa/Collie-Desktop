@@ -302,13 +302,15 @@ export function CallQualitySurveyDialog(
                   />
                 </p>
               </AxoDialog.Description>
-              <AxoButton.Root
-                variant="subtle-primary"
-                size="sm"
-                onClick={onViewDebugLog}
-              >
-                {i18n('icu:debugLogOpen')}
-              </AxoButton.Root>
+              <div className={tw('mt-3')}>
+                <AxoButton.Root
+                  variant="subtle-secondary"
+                  size="md"
+                  onClick={onViewDebugLog}
+                >
+                  {i18n('icu:debugLogOpen')}
+                </AxoButton.Root>
+              </div>
               <p className={tw('mt-3 type-body-small text-secondary')}>
                 {i18n('icu:CallQualitySurvey__ConfirmSubmission__PrivacyNote')}
               </p>

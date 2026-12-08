@@ -50,6 +50,10 @@ export type PassphraseLockWindowApiType = Readonly<{
   getInfo: () => Promise<
     Readonly<{
       theme: 'light' | 'dark';
+      pureBlack: boolean;
+      appearancePalette: string;
+      locale: string;
+      direction: 'ltr' | 'rtl';
       title: string;
       prompt: string;
       placeholder: string;
@@ -58,9 +62,14 @@ export type PassphraseLockWindowApiType = Readonly<{
       wrong: string;
       databaseError: string;
       recoveryError: string;
+      show: string;
+      hide: string;
+      quit: string;
+      retry: string;
     }>
   >;
   unlock: (passphrase: string) => Promise<PassphraseUnlockResultType>;
+  quit: () => Promise<void>;
 }>;
 
 export const PassphraseLockIpc = {
@@ -70,6 +79,7 @@ export const PassphraseLockIpc = {
   disable: 'passphrase-lock:disable',
   windowInfo: 'passphrase-lock:window-info',
   unlock: 'passphrase-lock:unlock',
+  quit: 'passphrase-lock:quit',
 } as const;
 
 declare global {

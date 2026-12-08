@@ -1,9 +1,12 @@
 // Copyright 2021 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { ReactNode, MouseEvent, KeyboardEvent } from 'react';
+import type { ReactNode } from 'react';
 import { PureComponent } from 'react';
 
+import { AxoButton } from '../../axo/AxoButton.dom.tsx';
+import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
+import { tw } from '../../axo/tw.dom.tsx';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import * as Errors from '../../types/errors.std.ts';
 import { createLogger } from '../../logging/log.std.ts';
@@ -35,49 +38,43 @@ export class ErrorBoundary extends PureComponent<Props, State> {
 
   public override render(): ReactNode {
     const { error } = this.state;
-    const { i18n, children } = this.props;
+    const { i18n, children, showDebugLog } = this.props;
 
     if (!error) {
       return children;
     }
 
     return (
-      <div
-        className="module-error-boundary-notification"
-        onClick={this.#onClick.bind(this)}
-        onKeyDown={this.#onKeyDown.bind(this)}
-        role="button"
-        tabIndex={0}
-      >
+      <div className="module-error-boundary-notification" role="alert">
         <div className="module-error-boundary-notification__icon-container">
-          <div className="module-error-boundary-notification__icon" />
+          <span aria-hidden className={tw('text-destructive')}>
+            <AxoSymbol.Icon symbol="error-circle" size={20} label={null} />
+          </span>
         </div>
         <div className="module-error-boundary-notification__message">
           {i18n('icu:ErrorBoundaryNotification__openDebugLog')}
+        </div>
+        <div className={tw('mt-3 flex flex-wrap justify-center gap-2')}>
+          <AxoButton.Root
+            variant="subtle-secondary"
+            size="sm"
+            onClick={this.#onRetry}
+          >
+            {i18n('icu:ErrorBoundaryNotification__retry')}
+          </AxoButton.Root>
+          <AxoButton.Root
+            variant="strong-secondary"
+            size="sm"
+            onClick={showDebugLog}
+          >
+            {i18n('icu:debugLogOpen')}
+          </AxoButton.Root>
         </div>
       </div>
     );
   }
 
-  #onClick(event: MouseEvent): void {
-    event.stopPropagation();
-    event.preventDefault();
-
-    this.#onAction();
-  }
-
-  #onKeyDown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' && event.key !== ' ') {
-      return;
-    }
-    event.stopPropagation();
-    event.preventDefault();
-
-    this.#onAction();
-  }
-
-  #onAction(): void {
-    const { showDebugLog } = this.props;
-    showDebugLog();
-  }
+  readonly #onRetry = (): void => {
+    this.setState({ error: undefined });
+  };
 }
