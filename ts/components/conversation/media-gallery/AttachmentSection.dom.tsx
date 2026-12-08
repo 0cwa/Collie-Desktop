@@ -25,15 +25,18 @@ export type Props = {
   }) => JSX.Element;
 };
 
-function getMediaItemKey(mediaItem: GenericMediaItemType): string {
+function getMediaItemKey(
+  mediaItem: GenericMediaItemType,
+  itemIndex: number
+): string {
   const { message } = mediaItem;
   if (mediaItem.type === 'link') {
-    return `link-${message.id}-${mediaItem.preview.url}`;
+    return `link-${message.id}-${mediaItem.preview.url}-${itemIndex}`;
   }
   if (mediaItem.type === 'media' || mediaItem.type === 'document') {
     return `attachment-${message.id}-${mediaItem.index}`;
   }
-  return `attachment-${message.id}-preview`;
+  return `attachment-${message.id}-${itemIndex}-preview`;
 }
 
 type VerifiedMediaItems =
@@ -90,7 +93,7 @@ export function AttachmentSection({
   switch (verified.type) {
     case 'media':
       return (
-        <section className={tw('@container px-5')}>
+        <section className={tw('@container min-w-0 px-3 @min-[420px]:px-5')}>
           {header != null && (
             <h2 className={tw('ps-1 pt-4 pb-2 type-body-medium font-semibold')}>
               {header}
@@ -98,16 +101,14 @@ export function AttachmentSection({
           )}
           <div
             className={tw(
-              'grid gap-1',
-              '@min-[560px]:grid-cols-[repeat(5,minmax(100px,120px))]',
-              '@min-[455px]:grid-cols-[repeat(4,minmax(100px,120px))]',
-              'grid-cols-[repeat(3,minmax(100px,120px))]',
+              'grid min-w-0 gap-1',
+              'grid-cols-[repeat(auto-fill,minmax(96px,1fr))]',
               'pb-1'
             )}
           >
-            {verified.entries.map(mediaItem => {
+            {verified.entries.map((mediaItem, itemIndex) => {
               return (
-                <Fragment key={getMediaItemKey(mediaItem)}>
+                <Fragment key={getMediaItemKey(mediaItem, itemIndex)}>
                   {renderMediaItem({
                     mediaItem,
                     onItemClick,
@@ -122,7 +123,7 @@ export function AttachmentSection({
     case 'audio':
     case 'link':
       return (
-        <section>
+        <section className={tw('min-w-0')}>
           {header != null && (
             <h2
               className={tw('px-6 pt-1.5 pb-2 type-body-medium font-semibold')}
@@ -131,9 +132,9 @@ export function AttachmentSection({
             </h2>
           )}
           <div>
-            {verified.entries.map(mediaItem => {
+            {verified.entries.map((mediaItem, itemIndex) => {
               return (
-                <Fragment key={getMediaItemKey(mediaItem)}>
+                <Fragment key={getMediaItemKey(mediaItem, itemIndex)}>
                   {renderMediaItem({
                     mediaItem,
                     onItemClick,

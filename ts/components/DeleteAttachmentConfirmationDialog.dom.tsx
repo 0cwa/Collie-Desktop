@@ -34,7 +34,7 @@ export function DeleteAttachmentConfirmationDialog(
     >
       <AxoConfirmDialog.Cancel />
       <AxoConfirmDialog.Action
-        variant="strong-destructive"
+        variant={props.deviceOnly ? 'strong-primary' : 'strong-destructive'}
         onClick={props.onDestroyAttachment}
       >
         {props.deviceOnly
