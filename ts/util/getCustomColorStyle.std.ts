@@ -8,7 +8,10 @@ import type {
   ChatStyle,
 } from '../types/ChatStyle.std.ts';
 import { DEFAULT_BUBBLE_COLOR } from '../types/ChatStyle.std.ts';
-import { SYSTEM_CHAT_COLOR_BACKGROUND } from './systemChatColor.std.ts';
+import {
+  AUTO_CHAT_COLOR_BACKGROUND,
+  SYSTEM_CHAT_COLOR_BACKGROUND,
+} from './systemChatColor.std.ts';
 
 export function getCustomColorBackground(
   color: ChatStyle.CustomChatColor['color']
@@ -76,6 +79,10 @@ export function getBubbleColorBackground(
 export function getBubbleColorRenderDataBackground(
   bubbleColor: BubbleColorRenderData
 ): string {
+  if (bubbleColor.bubbleColorPreset === 'auto') {
+    return AUTO_CHAT_COLOR_BACKGROUND;
+  }
+
   if (bubbleColor.bubbleColorPreset === 'system') {
     return SYSTEM_CHAT_COLOR_BACKGROUND;
   }
