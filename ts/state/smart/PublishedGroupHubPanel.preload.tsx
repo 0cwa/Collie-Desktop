@@ -7,9 +7,11 @@ import { AxoButton } from '../../axo/AxoButton.dom.tsx';
 import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
 import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
+import { AxoList } from '../../axo/items/AxoList.dom.tsx';
+import { AxoRadioGroupList } from '../../axo/items/AxoRadioGroupList.dom.tsx';
 import { AxoTextItem } from '../../axo/items/AxoTextItem.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
-import { Checkbox } from '../../components/Checkbox.dom.tsx';
+import { Avatar } from '../../components/Avatar.dom.tsx';
 import { GroupHubDirectory } from '../../components/GroupHubDirectory.dom.tsx';
 import { startJoinViaLink } from '../../groups/joinViaLink.preload.ts';
 import type { ConversationModel } from '../../models/conversations.preload.ts';
@@ -152,7 +154,7 @@ export function PublishedGroupHubPanel({
   const [isChoosingOrganizer, setIsChoosingOrganizer] = useState(false);
   const [organizers, setOrganizers] =
     useState<ReadonlyArray<PublishedGroupHubOrganizer>>();
-  const [selectedMessage, setSelectedMessage] = useState<string>();
+  const [selectedMessage, setSelectedMessage] = useState<string>('');
   const [followError, setFollowError] = useState(false);
   const [stopFollowingError, setStopFollowingError] = useState(false);
   const [isChangingFollow, setIsChangingFollow] = useState(false);
@@ -167,6 +169,9 @@ export function PublishedGroupHubPanel({
     !window.ConversationController.get(follow.publisherAci)?.isBlocked() &&
     canUsePublishedGroupHub(ownerAci, model);
   const directory = canDisplay ? view?.result?.directory : undefined;
+  const joinedGroupsById = new Map(
+    joinedGroups.map(room => [room.id, room] as const)
+  );
   const publicationRooms = new Map(
     Array.from(
       getGroupHubDirectoryOptions(
@@ -191,7 +196,7 @@ export function PublishedGroupHubPanel({
       return;
     }
     setOrganizers(undefined);
-    setSelectedMessage(undefined);
+    setSelectedMessage('');
     setFollowError(false);
     setIsChoosingOrganizer(true);
     try {
@@ -266,8 +271,8 @@ export function PublishedGroupHubPanel({
   }
 
   return (
-    <div className={tw('flex flex-col gap-3 pt-4')}>
-      <p className={tw('type-body-medium text-secondary')}>
+    <div className={tw('flex flex-col gap-4 pt-3')}>
+      <p className={tw('type-body-small text-secondary')}>
         {i18n('icu:PublishedGroupHub__About')}
       </p>
       {sourcePublisher && follow && (
@@ -305,7 +310,7 @@ export function PublishedGroupHubPanel({
           general.areWeAdmin && (
             <AxoButton.Root
               size="md"
-              variant="implied-secondary"
+              variant="subtle-secondary"
               disabled={publicationRooms.size === 0}
               onClick={() => setIsPublishing(true)}
             >
@@ -314,7 +319,7 @@ export function PublishedGroupHubPanel({
           )}
       </div>
       {stopFollowingError && (
-        <p role="status" className={tw('type-body-medium text-secondary')}>
+        <p role="alert" className={tw('type-body-small text-destructive')}>
           {i18n('icu:PublishedGroupHub__StopFollowingFailed')}
         </p>
       )}
@@ -328,51 +333,100 @@ export function PublishedGroupHubPanel({
         </p>
       )}
       {unavailableRoom && (
-        <p role="status" className={tw('type-body-medium text-secondary')}>
+        <p role="alert" className={tw('type-body-small text-destructive')}>
           {i18n('icu:PublishedGroupHub__RoomUnavailable')}
         </p>
       )}
       {directory && (
-        <AxoItem.Group spacing="sm">
-          {directory.rooms.map(row => {
-            const action = getLocalRoomAction(ownerAci, row);
-            if (action.kind === 'name-only' || action.kind === 'unavailable') {
-              return (
-                <AxoTextItem.Root
-                  key={row.title}
-                  symbol="group"
-                  label={row.title}
-                  description={i18n(
-                    action.kind === 'name-only'
-                      ? 'icu:PublishedGroupHub__NameOnly'
-                      : 'icu:PublishedGroupHub__RoomUnavailable'
-                  )}
-                />
-              );
-            }
-            const actionLabel = i18n(
-              (
-                {
-                  open: 'icu:PublishedGroupHub__Open',
-                  pending: 'icu:PublishedGroupHub__ViewRequest',
-                  invite: 'icu:PublishedGroupHub__OpenInvite',
-                } as const
-              )[action.kind]
-            );
-            return (
-              <AxoClickableItem.Root
-                key={row.title}
-                symbol="group"
-                label={
-                  action.kind === 'invite' ? row.title : action.room.getTitle()
+        <AxoList.Root>
+          <AxoList.Body>
+            <AxoItem.Group spacing="sm">
+              {directory.rooms.map(row => {
+                const action = getLocalRoomAction(ownerAci, row);
+                if (
+                  action.kind === 'name-only' ||
+                  action.kind === 'unavailable'
+                ) {
+                  return (
+                    <AxoTextItem.Root
+                      key={row.title}
+                      symbol="group"
+                      label={row.title}
+                      description={i18n(
+                        action.kind === 'name-only'
+                          ? 'icu:PublishedGroupHub__NameOnly'
+                          : 'icu:PublishedGroupHub__RoomUnavailable'
+                      )}
+                    />
+                  );
                 }
-                description={actionLabel}
-                arrow="next"
-                onClick={() => drop(openPublishedRoom(row))}
-              />
-            );
-          })}
-        </AxoItem.Group>
+                const actionLabel = i18n(
+                  (
+                    {
+                      open: 'icu:PublishedGroupHub__Open',
+                      pending: 'icu:PublishedGroupHub__ViewRequest',
+                      invite: 'icu:PublishedGroupHub__OpenInvite',
+                    } as const
+                  )[action.kind]
+                );
+                const joinedRoom =
+                  action.kind === 'open' || action.kind === 'pending'
+                    ? joinedGroupsById.get(action.room.id)
+                    : undefined;
+                if (joinedRoom) {
+                  return (
+                    <AxoItem.Root key={row.title}>
+                      <AxoItem.Leading>
+                        <Avatar
+                          avatarPlaceholderGradient={
+                            joinedRoom.avatarPlaceholderGradient
+                          }
+                          avatarUrl={joinedRoom.avatarUrl}
+                          badge={undefined}
+                          color={joinedRoom.color}
+                          conversationType="group"
+                          hasAvatar={joinedRoom.hasAvatar}
+                          i18n={i18n}
+                          size={36}
+                          title={joinedRoom.title}
+                        />
+                      </AxoItem.Leading>
+                      <AxoItem.Content>
+                        <AxoItem.Label>
+                          <span className={tw('wrap-anywhere')}>
+                            {joinedRoom.title}
+                          </span>
+                        </AxoItem.Label>
+                        <AxoItem.Description>{actionLabel}</AxoItem.Description>
+                        <AxoItem.HiddenTrigger
+                          label={joinedRoom.title}
+                          onClick={() => drop(openPublishedRoom(row))}
+                        />
+                        <AxoItem.Trailing>
+                          <AxoItem.Arrow kind="next" />
+                        </AxoItem.Trailing>
+                      </AxoItem.Content>
+                    </AxoItem.Root>
+                  );
+                }
+                return (
+                  <AxoClickableItem.Root
+                    key={row.title}
+                    symbol="group"
+                    label={
+                      action.kind === 'invite'
+                        ? row.title
+                        : action.room.getTitle()
+                    }
+                    description={actionLabel}
+                    arrow="next"
+                    onClick={() => drop(openPublishedRoom(row))}
+                  />
+                );
+              })}
+            </AxoItem.Group>
+          </AxoList.Body>
+        </AxoList.Root>
       )}
       {isChoosingOrganizer && (
         <AxoDialog.Root
@@ -383,38 +437,54 @@ export function PublishedGroupHubPanel({
             }
           }}
         >
-          <AxoDialog.Content size="sm" escape="cancel-is-noop">
+          <AxoDialog.Content size="md" escape="cancel-is-noop">
             <AxoDialog.Header>
               <AxoDialog.Title>
                 {i18n('icu:PublishedGroupHub__Follow')}
               </AxoDialog.Title>
               <AxoDialog.Close />
             </AxoDialog.Header>
-            <AxoDialog.Body>
+            <div className={tw('shrink-0 px-4 pb-2')}>
               <AxoDialog.Description>
-                {i18n('icu:PublishedGroupHub__FollowDescription')}
+                <p className={tw('type-body-small text-secondary')}>
+                  {i18n('icu:PublishedGroupHub__FollowDescription')}
+                </p>
               </AxoDialog.Description>
+            </div>
+            <AxoDialog.Body padding="sm" scrollbarWidth="thin" maxHeight={360}>
               {organizers?.length === 0 && !followError && (
-                <p>{i18n('icu:PublishedGroupHub__NoOrganizers')}</p>
+                <p className={tw('px-2 py-3 type-body-medium text-secondary')}>
+                  {i18n('icu:PublishedGroupHub__NoOrganizers')}
+                </p>
               )}
-              {organizers?.map(({ publisher, sourceMessageId }) => (
-                <Checkbox
-                  key={sourceMessageId}
-                  name="published-hub-organizer"
-                  isRadio
-                  checked={selectedMessage === sourceMessageId}
+              {organizers && organizers.length > 0 && (
+                <AxoRadioGroupList.Root
+                  value={selectedMessage}
+                  onValueChange={setSelectedMessage}
                   disabled={isChangingFollow}
-                  label={i18n('icu:PublishedGroupHub__OrganizerDevice', {
-                    organizer:
-                      getContact(publisher.aci)?.title ??
-                      i18n('icu:unknownContact'),
-                    device: String(publisher.device),
-                  })}
-                  onChange={() => setSelectedMessage(sourceMessageId)}
-                />
-              ))}
+                >
+                  {organizers.map(({ publisher, sourceMessageId }) => (
+                    <AxoRadioGroupList.Item
+                      key={sourceMessageId}
+                      value={sourceMessageId}
+                    >
+                      <AxoRadioGroupList.Label>
+                        {i18n('icu:PublishedGroupHub__OrganizerDevice', {
+                          organizer:
+                            getContact(publisher.aci)?.title ??
+                            i18n('icu:unknownContact'),
+                          device: String(publisher.device),
+                        })}
+                      </AxoRadioGroupList.Label>
+                    </AxoRadioGroupList.Item>
+                  ))}
+                </AxoRadioGroupList.Root>
+              )}
               {followError && (
-                <p role="status">
+                <p
+                  role="alert"
+                  className={tw('mt-3 px-2 type-body-small text-destructive')}
+                >
                   {i18n('icu:PublishedGroupHub__FollowFailed')}
                 </p>
               )}
@@ -430,6 +500,7 @@ export function PublishedGroupHubPanel({
                 </AxoDialog.Action>
                 <AxoDialog.Action
                   variant="strong-primary"
+                  pending={isChangingFollow}
                   disabled={!selectedMessage || isChangingFollow}
                   onClick={() => drop(followOrganizer())}
                 >

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { join } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import lodash from 'lodash';
 import * as LocaleMatcher from '@formatjs/intl-localematcher';
 import { setupI18n } from '../ts/util/setupI18nMain.std.ts';
@@ -24,9 +24,27 @@ function getLocaleMessages(
   rootDir: string,
   locale: string
 ): LocaleMessagesType {
-  const targetFile = join(rootDir, '_locales', locale, 'messages.json');
+  const localeDir = join(rootDir, '_locales', locale);
+  const messages = JSON.parse(
+    readFileSync(join(localeDir, 'messages.json'), 'utf-8')
+  ) as LocaleMessagesType;
 
-  return JSON.parse(readFileSync(targetFile, 'utf-8'));
+  if (locale === 'en') {
+    const shardDir = join(localeDir, 'collie');
+    if (existsSync(shardDir)) {
+      const shards = readdirSync(shardDir)
+        .filter(name => name.endsWith('.json'))
+        .sort();
+      for (const shard of shards) {
+        const shardMessages = JSON.parse(
+          readFileSync(join(shardDir, shard), 'utf-8')
+        ) as LocaleMessagesType;
+        Object.assign(messages, shardMessages);
+      }
+    }
+  }
+
+  return messages;
 }
 
 function getCompactLocaleKeys(rootDir: string): CompactLocaleKeysType {
