@@ -43,91 +43,99 @@ export function CallingHeader({
   );
 
   return (
-    <div
-      className={tw(
-        'absolute inset-e-6 top-[calc(32px+var(--title-bar-drag-area-height))] flex gap-3'
-      )}
-    >
-      {isGroupCall &&
-        participantCount > 2 &&
-        callViewMode &&
-        changeCallView && (
-          <AxoDropdownMenu.Root>
-            <AxoDropdownMenu.Trigger>
-              <AxoIconButton.Root
-                variant="elevated-secondary"
-                size="lg"
-                symbol={getCallViewModeIcon(callViewMode)}
-                label={i18n('icu:calling__change-layout')}
-              />
-            </AxoDropdownMenu.Trigger>
-            <AxoDropdownMenu.Content align="end">
-              <AxoDropdownMenu.RadioGroup
-                value={
-                  // If it's Presentation we want to still show Speaker as selected
-                  callViewMode === CallViewMode.Presentation
-                    ? CallViewMode.Speaker
-                    : callViewMode
-                }
-                onValueChange={handleViewModeChange}
-              >
-                <AxoDropdownMenu.RadioItem
-                  value={CallViewMode.Paginated}
-                  symbol="grid"
-                >
-                  {i18n('icu:calling__layout--paginated')}
-                </AxoDropdownMenu.RadioItem>
-                <AxoDropdownMenu.RadioItem
-                  value={CallViewMode.Sidebar}
-                  symbol="grid-sidebar"
-                >
-                  {i18n('icu:calling__layout--overflow')}
-                </AxoDropdownMenu.RadioItem>
-                <AxoDropdownMenu.RadioItem
-                  value={CallViewMode.Speaker}
-                  symbol="sidebar"
-                >
-                  {i18n('icu:calling__layout--speaker')}
-                </AxoDropdownMenu.RadioItem>
-              </AxoDropdownMenu.RadioGroup>
-            </AxoDropdownMenu.Content>
-          </AxoDropdownMenu.Root>
-        )}
-      <AxoIconButton.Root
-        variant="elevated-secondary"
-        size="lg"
-        symbol="settings"
-        label={i18n('icu:callingDeviceSelection__settings-v2')}
-        onClick={() => toggleSettings(true)}
-      />
+    <>
       {onBackToApp && (
+        <div
+          className={tw(
+            'absolute inset-s-4 top-[calc(16px+var(--title-bar-drag-area-height))] flex sm:inset-s-6 sm:top-[calc(32px+var(--title-bar-drag-area-height))] [&_button]:min-h-10 [&_button]:min-w-10 [&_button]:justify-center'
+          )}
+        >
+          <AxoIconButton.Root
+            variant="elevated-secondary"
+            size="lg"
+            symbol="chevron-[start]"
+            label={i18n('icu:CallingBackgroundBar__backToApp')}
+            onClick={onBackToApp}
+          />
+        </div>
+      )}
+      <div
+        className={tw(
+          'absolute inset-e-4 top-[calc(16px+var(--title-bar-drag-area-height))] flex gap-2 sm:inset-e-6 sm:top-[calc(32px+var(--title-bar-drag-area-height))] sm:gap-3 [&_button]:min-h-10 [&_button]:min-w-10 [&_button]:justify-center'
+        )}
+      >
+        {isGroupCall &&
+          participantCount > 2 &&
+          callViewMode &&
+          changeCallView && (
+            <AxoDropdownMenu.Root>
+              <AxoDropdownMenu.Trigger>
+                <AxoIconButton.Root
+                  variant="elevated-secondary"
+                  size="lg"
+                  symbol={getCallViewModeIcon(callViewMode)}
+                  label={i18n('icu:calling__change-layout')}
+                />
+              </AxoDropdownMenu.Trigger>
+              <AxoDropdownMenu.Content align="end">
+                <AxoDropdownMenu.RadioGroup
+                  value={
+                    // If it's Presentation we want to still show Speaker as selected
+                    callViewMode === CallViewMode.Presentation
+                      ? CallViewMode.Speaker
+                      : callViewMode
+                  }
+                  onValueChange={handleViewModeChange}
+                >
+                  <AxoDropdownMenu.RadioItem
+                    value={CallViewMode.Paginated}
+                    symbol="grid"
+                  >
+                    {i18n('icu:calling__layout--paginated')}
+                  </AxoDropdownMenu.RadioItem>
+                  <AxoDropdownMenu.RadioItem
+                    value={CallViewMode.Sidebar}
+                    symbol="grid-sidebar"
+                  >
+                    {i18n('icu:calling__layout--overflow')}
+                  </AxoDropdownMenu.RadioItem>
+                  <AxoDropdownMenu.RadioItem
+                    value={CallViewMode.Speaker}
+                    symbol="sidebar"
+                  >
+                    {i18n('icu:calling__layout--speaker')}
+                  </AxoDropdownMenu.RadioItem>
+                </AxoDropdownMenu.RadioGroup>
+              </AxoDropdownMenu.Content>
+            </AxoDropdownMenu.Root>
+          )}
         <AxoIconButton.Root
           variant="elevated-secondary"
           size="lg"
-          symbol="chevron-[start]"
-          label={i18n('icu:CallingBackgroundBar__backToApp')}
-          onClick={onBackToApp}
+          symbol="settings"
+          label={i18n('icu:callingDeviceSelection__settings-v2')}
+          onClick={() => toggleSettings(true)}
         />
-      )}
-      {togglePip && (
-        <AxoIconButton.Root
-          variant="elevated-secondary"
-          size="lg"
-          symbol="pip"
-          label={i18n('icu:calling__pip--on')}
-          onClick={togglePip}
-        />
-      )}
-      {onCancel && (
-        <AxoIconButton.Root
-          variant="elevated-secondary"
-          size="lg"
-          symbol="x"
-          label={i18n('icu:cancel')}
-          onClick={onCancel}
-        />
-      )}
-    </div>
+        {togglePip && (
+          <AxoIconButton.Root
+            variant="elevated-secondary"
+            size="lg"
+            symbol="pip"
+            label={i18n('icu:calling__pip--on')}
+            onClick={togglePip}
+          />
+        )}
+        {onCancel && (
+          <AxoIconButton.Root
+            variant="elevated-secondary"
+            size="lg"
+            symbol="x"
+            label={i18n('icu:cancel')}
+            onClick={onCancel}
+          />
+        )}
+      </div>
+    </>
   );
 }
 
