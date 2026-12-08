@@ -274,6 +274,20 @@ describe('sql/server/customChatColors', () => {
         defaultBubbleColor: { bubbleColorPreset: 'crimson' },
       });
 
+      DataWriter.updateAccountDefaultBubbleColor(db, {
+        bubbleColorPreset: 'system',
+      });
+      assert.deepEqual(DataReader.getAccount(db), {
+        defaultBubbleColor: { bubbleColorPreset: 'system' },
+      });
+
+      DataWriter.updateAccountDefaultBubbleColor(db, {
+        bubbleColorPreset: 'auto',
+      });
+      assert.deepEqual(DataReader.getAccount(db), {
+        defaultBubbleColor: { bubbleColorPreset: 'auto' },
+      });
+
       const red = DataWriter.createCustomChatColor(db, RED);
       DataWriter.updateAccountDefaultBubbleColor(db, {
         customChatColorId: red.id,
