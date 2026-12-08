@@ -10,7 +10,12 @@ import {
   type MutableRefObject,
 } from 'react';
 import { AxoButton } from '../../../axo/AxoButton.dom.tsx';
-import { AxoSwitch } from '../../../axo/AxoSwitch.dom.tsx';
+import { AxoTextField } from '../../../axo/fields/AxoTextField.dom.tsx';
+import { AxoFieldList } from '../../../axo/items/AxoFieldList.dom.tsx';
+import { AxoItem } from '../../../axo/items/AxoItem.dom.tsx';
+import { AxoList } from '../../../axo/items/AxoList.dom.tsx';
+import { AxoRadioGroupList } from '../../../axo/items/AxoRadioGroupList.dom.tsx';
+import { AxoSwitchItem } from '../../../axo/items/AxoSwitchItem.dom.tsx';
 import { tw } from '../../../axo/tw.dom.tsx';
 import { useNavBlocker } from '../../../hooks/useNavBlocker.std.ts';
 import { BeforeNavigateResponse } from '../../../services/BeforeNavigate.std.ts';
@@ -18,9 +23,8 @@ import { CHAT_FOLDER_NAME_MAX_CHAR_LENGTH } from '../../../types/ChatFolder.std.
 import type { LocalizerType } from '../../../types/I18N.std.ts';
 import type { CatchAllTabConfig } from '../../../types/SmartChatFolders.std.ts';
 import { drop } from '../../../util/drop.std.ts';
-import { Input } from '../../Input.dom.tsx';
+import { CollieSettingTitle } from '../../collie/CollieSettingTitle.dom.tsx';
 import { PreferencesContent } from '../../Preferences.dom.tsx';
-import { SettingsControl, SettingsRow } from '../../PreferencesUtil.dom.tsx';
 import { SaveChangesFolderDialog } from './PreferencesEditChatFoldersPage.dom.tsx';
 
 export function PreferencesCatchAllTabPage({
@@ -39,7 +43,6 @@ export function PreferencesCatchAllTabPage({
   const [draft, setDraft] = useState(config);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
-  const radioName = useId();
   const nameId = useId();
   const allowNavigation = useRef(false);
   const customName = draft.customName.trim();
@@ -80,106 +83,109 @@ export function PreferencesCatchAllTabPage({
         />
       }
       contents={
-        <>
-          <SettingsRow>
-            <div
-              className="Preferences__padding"
-              role="radiogroup"
-              aria-label={i18n('icu:SmartChatTabs__EditCatchAll')}
-            >
-              {(
-                [
-                  [
-                    'all',
-                    i18n('icu:SmartChatTabs__AllChats'),
-                    i18n('icu:SmartChatTabs__AllChatsHelp'),
-                  ],
-                  [
-                    'uncategorized',
-                    i18n('icu:SmartChatTabs__UncategorizedOnly'),
-                    i18n('icu:SmartChatTabs__UncategorizedHelp'),
-                  ],
-                ] as const
-              ).map(([mode, label, description]) => (
-                <label
-                  key={mode}
-                  htmlFor={`${radioName}-${mode}`}
-                  aria-labelledby={`${radioName}-${mode}-label`}
-                  className={tw(
-                    'flex cursor-pointer items-start gap-3 rounded-lg border border-secondary p-3 not-first:mt-2'
-                  )}
-                >
-                  <input
-                    id={`${radioName}-${mode}`}
-                    type="radio"
-                    name={radioName}
-                    aria-labelledby={`${radioName}-${mode}-label`}
-                    aria-describedby={`${radioName}-${mode}-description`}
-                    checked={draft.mode === mode}
-                    onChange={() => setDraft(value => ({ ...value, mode }))}
-                  />
-                  <span className={tw('flex min-w-0 flex-col gap-1')}>
-                    <span id={`${radioName}-${mode}-label`}>{label}</span>
-                    <span
-                      id={`${radioName}-${mode}-description`}
-                      className="Preferences__description"
-                    >
-                      {description}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </SettingsRow>
+        <div className={tw('flex min-w-0 flex-col gap-5 px-6 py-4')}>
+          <AxoRadioGroupList.Root
+            title={
+              <CollieSettingTitle>
+                {i18n('icu:SmartChatTabs__EditCatchAll')}
+              </CollieSettingTitle>
+            }
+            value={draft.mode}
+            onValueChange={value => {
+              if (value === 'all' || value === 'uncategorized') {
+                setDraft(previous => ({ ...previous, mode: value }));
+              }
+            }}
+          >
+            <AxoRadioGroupList.Item value="all">
+              <AxoRadioGroupList.Label>
+                {i18n('icu:SmartChatTabs__AllChats')}
+              </AxoRadioGroupList.Label>
+              <AxoRadioGroupList.Description>
+                {i18n('icu:SmartChatTabs__AllChatsHelp')}
+              </AxoRadioGroupList.Description>
+            </AxoRadioGroupList.Item>
+            <AxoRadioGroupList.Item value="uncategorized">
+              <AxoRadioGroupList.Label>
+                {i18n('icu:SmartChatTabs__UncategorizedOnly')}
+              </AxoRadioGroupList.Label>
+              <AxoRadioGroupList.Description>
+                {i18n('icu:SmartChatTabs__UncategorizedHelp')}
+              </AxoRadioGroupList.Description>
+            </AxoRadioGroupList.Item>
+          </AxoRadioGroupList.Root>
+
           {draft.mode === 'uncategorized' && (
-            <SettingsRow>
-              <div className="Preferences__padding">
-                <label htmlFor={nameId}>
-                  {i18n('icu:SmartChatTabs__TabName')}
-                </label>
-                <Input
-                  i18n={i18n}
-                  id={nameId}
-                  value={draft.customName}
-                  onChange={value =>
-                    setDraft(previous => ({ ...previous, customName: value }))
-                  }
-                  placeholder={i18n('icu:SmartChatTabs__Other')}
-                  maxLengthCount={CHAT_FOLDER_NAME_MAX_CHAR_LENGTH}
-                  whenToShowRemainingCount={
-                    CHAT_FOLDER_NAME_MAX_CHAR_LENGTH - 10
-                  }
-                />
-              </div>
-              <SettingsControl
-                left={i18n('icu:SmartChatTabs__HideWhenEmpty')}
-                description={i18n('icu:SmartChatTabs__HideWhenEmptyHelp')}
-                right={
-                  <AxoSwitch.Root
-                    label={i18n('icu:SmartChatTabs__HideWhenEmpty')}
-                    checked={draft.hideWhenEmpty}
-                    onCheckedChange={value =>
+            <>
+              <AxoFieldList.Root
+                title={
+                  <label htmlFor={nameId}>
+                    <CollieSettingTitle>
+                      {i18n('icu:SmartChatTabs__TabName')}
+                    </CollieSettingTitle>
+                  </label>
+                }
+              >
+                <AxoFieldList.Item>
+                  <AxoTextField.Root
+                    id={nameId}
+                    value={draft.customName}
+                    onValueChange={value =>
                       setDraft(previous => ({
                         ...previous,
-                        hideWhenEmpty: value,
+                        customName: value,
                       }))
                     }
-                  />
-                }
-              />
-              <p className="Preferences__description Preferences__padding">
-                {i18n('icu:SmartChatTabs__UnreadOnlyHelp')}
-              </p>
-            </SettingsRow>
+                    maxGraphemes={CHAT_FOLDER_NAME_MAX_CHAR_LENGTH}
+                    maxBytes={CHAT_FOLDER_NAME_MAX_CHAR_LENGTH * 4}
+                  >
+                    <AxoTextField.Input
+                      placeholder={i18n('icu:SmartChatTabs__Other')}
+                    />
+                    <AxoTextField.Count />
+                    <AxoTextField.Clear />
+                  </AxoTextField.Root>
+                </AxoFieldList.Item>
+              </AxoFieldList.Root>
+
+              <AxoList.Root>
+                <AxoList.Body>
+                  <AxoItem.Group>
+                    <AxoSwitchItem.Root
+                      label={
+                        <CollieSettingTitle>
+                          {i18n('icu:SmartChatTabs__HideWhenEmpty')}
+                        </CollieSettingTitle>
+                      }
+                      description={i18n('icu:SmartChatTabs__HideWhenEmptyHelp')}
+                      checked={draft.hideWhenEmpty}
+                      onCheckedChange={value =>
+                        setDraft(previous => ({
+                          ...previous,
+                          hideWhenEmpty: value,
+                        }))
+                      }
+                    />
+                  </AxoItem.Group>
+                </AxoList.Body>
+                <AxoList.Footer>
+                  <AxoList.FooterDescription>
+                    {i18n('icu:SmartChatTabs__UnreadOnlyHelp')}
+                  </AxoList.FooterDescription>
+                </AxoList.Footer>
+              </AxoList.Root>
+            </>
           )}
+
           {saveError && (
             <p
               role="alert"
-              className="Preferences__description Preferences__padding"
+              className={tw('px-1 type-body-small text-destructive')}
             >
               {i18n('icu:SmartChatTabs__SaveError')}
             </p>
           )}
+
           {blocker.state === 'blocked' && (
             <SaveChangesFolderDialog
               i18n={i18n}
@@ -199,7 +205,7 @@ export function PreferencesCatchAllTabPage({
               }
             />
           )}
-        </>
+        </div>
       }
       actions={
         <>
@@ -218,6 +224,7 @@ export function PreferencesCatchAllTabPage({
             size="lg"
             variant="strong-primary"
             disabled={!changed || saving}
+            pending={saving}
             onClick={() => drop(save(onBack))}
           >
             {i18n('icu:Preferences__EditChatFolderPage__SaveButton')}

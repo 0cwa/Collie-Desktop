@@ -37,6 +37,7 @@ import type { CatchAllTabConfig } from '../../types/SmartChatFolders.std.ts';
 import type { CurrentChatFolder } from '../../types/CurrentChatFolders.std.ts';
 import { CurrentChatFolders } from '../../types/CurrentChatFolders.std.ts';
 import type { UnreadCountBadgeType } from '../../types/StorageKeys.std.ts';
+import { CollieSettingTitle } from '../collie/CollieSettingTitle.dom.tsx';
 import classNames from 'classnames';
 
 export type LeftPaneChatFoldersProps = Readonly<{
@@ -448,14 +449,18 @@ function ChatFolderSegmentedControlItemContextMenu(props: {
               symbol="pencil"
               onSelect={handleChatFolderOpenSettings}
             >
-              {i18n('icu:SmartChatTabs__EditCatchAll')}
+              <CollieSettingTitle>
+                {i18n('icu:SmartChatTabs__EditCatchAll')}
+              </CollieSettingTitle>
             </AxoContextMenu.Item>
             {props.onOpenFolderSettings != null && (
               <AxoContextMenu.Item
                 symbol="folder-settings"
                 onSelect={props.onOpenFolderSettings}
               >
-                {i18n('icu:SmartChatTabs__FolderSettings')}
+                <CollieSettingTitle>
+                  {i18n('icu:SmartChatTabs__FolderSettings')}
+                </CollieSettingTitle>
               </AxoContextMenu.Item>
             )}
           </>
