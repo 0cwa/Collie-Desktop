@@ -343,6 +343,14 @@ describe('sql/server/starredMessages', () => {
         conversationId: 'conversation',
         body: null,
         expiresAt: now + 1000,
+        sentAt: now,
+        starredAt: now,
+        type: 'incoming',
+        sourceServiceId: null,
+        attachmentContentType: null,
+        attachmentFileName: null,
+        attachmentCount: 0,
+        hasSticker: 0,
       },
     ]);
     assert.deepEqual(getStarredMessages(db, undefined, now + 1000), []);

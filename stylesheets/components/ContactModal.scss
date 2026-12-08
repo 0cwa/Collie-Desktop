@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 @use '../mixins';
-@use '../variables';
 
 .ContactModal {
   align-items: center;
@@ -23,6 +22,12 @@
 
       margin-top: 12px;
       cursor: pointer;
+      color: var(--axo-color-label-primary);
+      border-radius: 8px;
+    }
+
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
     }
   }
 
@@ -46,18 +51,10 @@
     position: relative;
     inset-block-start: 2px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/chevron/chevron-right-bold.svg',
-        variables.$color-gray-90
-      );
-    }
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/chevron/chevron-right-bold.svg',
-        variables.$color-gray-05
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/chevron/chevron-right-bold.svg',
+      var(--axo-color-label-primary)
+    );
   }
 
   &__member-label {
@@ -79,8 +76,21 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-top: 12px;
+    margin-top: 10px;
     width: 100%;
+    gap: 2px;
+  }
+
+  &__status-row {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding-block: 8px;
+    padding-inline: 8px;
+    margin-inline: -8px;
+    width: calc(100% + 16px);
+    color: var(--axo-color-label-secondary);
+    cursor: default;
   }
 
   &__button {
@@ -88,43 +98,48 @@
     & {
       display: flex;
       align-items: center;
-      padding-block: 6px;
-      width: 100%;
+      min-height: 40px;
+      padding-block: 8px;
+      padding-inline: 8px;
+      margin-inline: -8px;
+      width: calc(100% + 16px);
+      border-radius: 10px;
+      color: var(--axo-color-label-primary);
+      transition: background-color 120ms ease-out;
     }
 
     &:last-child {
       margin-bottom: 0;
     }
 
-    &:hover {
-      background-color: variables.$color-gray-02;
+    &:hover:not([disabled]) {
+      background-color: var(--axo-color-fill-primary);
+    }
 
-      @include mixins.dark-theme {
-        background-color: variables.$color-gray-80;
-      }
+    &:active:not([disabled]) {
+      background-color: var(--axo-color-fill-primary-pressed);
     }
 
     &:focus-visible {
-      @include mixins.light-theme {
-        background-color: variables.$color-gray-02;
-      }
-
-      @include mixins.dark-theme {
-        background-color: variables.$color-gray-80;
-      }
+      @include mixins.axo-focus-ring;
+      background-color: var(--axo-color-fill-primary);
     }
 
     &[disabled] {
       opacity: 0.5;
+      cursor: default;
     }
   }
 
   &__bubble-icon {
     display: flex;
+    flex-shrink: 0;
     justify-content: center;
     align-items: center;
     margin-inline-end: 12px;
     width: 20px;
+    height: 20px;
+    color: var(--axo-color-label-secondary);
   }
 
   &__nickname__bubble-icon {
@@ -132,19 +147,10 @@
     height: 20px;
     width: 20px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/edit/edit.svg',
-        variables.$color-gray-75
-      );
-    }
-
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/edit/edit.svg',
-        variables.$color-gray-15
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/edit/edit.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 
   &__safety-number__bubble-icon {
@@ -152,19 +158,10 @@
     height: 20px;
     width: 20px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/safety_number/safety_number.svg',
-        variables.$color-gray-75
-      );
-    }
-
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/safety_number/safety_number.svg',
-        variables.$color-gray-15
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/safety_number/safety_number.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 
   &__block__bubble-icon {
@@ -172,19 +169,10 @@
     height: 20px;
     width: 20px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/block/block.svg',
-        variables.$color-gray-75
-      );
-    }
-
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/block/block.svg',
-        variables.$color-gray-15
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/block/block.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 
   &__make-admin__bubble-icon {
@@ -192,19 +180,10 @@
     height: 20px;
     width: 20px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/key/key.svg',
-        variables.$color-gray-75
-      );
-    }
-
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/key/key.svg',
-        variables.$color-gray-15
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/key/key.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 
   &__add-to-another-group__bubble-icon {
@@ -212,19 +191,10 @@
     height: 20px;
     width: 20px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/plus/plus-circle.svg',
-        variables.$color-gray-75
-      );
-    }
-
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/plus/plus-circle.svg',
-        variables.$color-gray-15
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/plus/plus-circle.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 
   &__remove-from-group__bubble-icon {
@@ -232,19 +202,10 @@
     height: 20px;
     width: 20px;
 
-    @include mixins.light-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/leave/leave.svg',
-        variables.$color-gray-75
-      );
-    }
-
-    @include mixins.dark-theme {
-      @include mixins.color-svg(
-        '../images/icons/v3/leave/leave.svg',
-        variables.$color-gray-15
-      );
-    }
+    @include mixins.color-svg(
+      '../images/icons/v3/leave/leave.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 
   &__quick-actions {
@@ -257,14 +218,7 @@
     border-style: solid;
     border-bottom: none;
     border-width: 1px;
-
-    @include mixins.light-theme {
-      border-color: variables.$color-gray-15;
-    }
-
-    @include mixins.dark-theme {
-      border-color: variables.$color-gray-75;
-    }
+    border-color: var(--axo-color-border-primary);
 
     & {
       margin-block: 8px 5px;

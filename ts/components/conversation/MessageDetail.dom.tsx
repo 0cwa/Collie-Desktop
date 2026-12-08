@@ -37,6 +37,7 @@ import { AxoTextItem } from '../../axo/items/AxoTextItem.dom.tsx';
 import { AxoContactList } from '../../axo/items/AxoContactList.dom.tsx';
 import { tw } from '../../axo/tw.dom.tsx';
 import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
+import { CollieSettingTitle } from '../CollieSettingTitle.dom.tsx';
 
 const { noop } = lodash;
 
@@ -294,8 +295,34 @@ export function MessageDetail({
 
               {verifiedSourceDevice != null && (
                 <AxoTextItem.Root
-                  label={i18n('icu:MessageDetail__sending-device-id')}
-                  description={String(verifiedSourceDevice)}
+                  label={
+                    <CollieSettingTitle>
+                      {i18n('icu:MessageDetail__sending-device-id')}
+                    </CollieSettingTitle>
+                  }
+                  description={
+                    verifiedSourceDevice === 1
+                      ? i18n('icu:MessageDetail__sending-device-primary', {
+                          deviceId: verifiedSourceDevice,
+                        })
+                      : i18n('icu:MessageDetail__sending-device-linked', {
+                          deviceId: verifiedSourceDevice,
+                        })
+                  }
+                  trailing={
+                    <AxoItem.IconAction
+                      variant="implied-secondary"
+                      symbol="copy"
+                      label={i18n('icu:MessageDetail__copy-device-id')}
+                      onClick={() => {
+                        drop(
+                          window.navigator.clipboard.writeText(
+                            String(verifiedSourceDevice)
+                          )
+                        );
+                      }}
+                    />
+                  }
                 />
               )}
 
