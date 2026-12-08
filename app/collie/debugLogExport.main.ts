@@ -99,6 +99,11 @@ export function registerDebugLogExport(
     }
   });
 
+  ipcMain.handle('debug-log:saved-path', event => {
+    const { savedPath } = getState(getOwner(event));
+    return savedPath;
+  });
+
   ipcMain.handle('debug-log:open-support', async event => {
     getOwner(event);
     await shell.openExternal(COLLIE_SUPPORT_URL);

@@ -954,12 +954,13 @@ export function ContactSupportDialog({
           <AxoDialog.Title>
             {i18n('icu:debugLogContactSupportTitle')}
           </AxoDialog.Title>
+          <AxoDialog.Close />
         </AxoDialog.Header>
         <AxoDialog.Body>
           <AxoDialog.Description>
             {i18n('icu:debugLogLocalExplanation')}
           </AxoDialog.Description>
-          <div className={tw('mt-5')}>
+          <div className={tw('mt-4')}>
             <AxoButton.Root
               variant="subtle-secondary"
               size="md"
@@ -979,8 +980,11 @@ export function ContactSupportDialog({
                 'icu:Preferences--LinkedDevices--ContactSupportDialog--no-thanks'
               )}
             </AxoDialog.Action>
-            <AxoDialog.Action variant="strong-primary" onClick={contactSupport}>
-              <AxoSymbol.InlineGlyph symbol="open" label={null} />{' '}
+            <AxoDialog.Action
+              variant="strong-primary"
+              arrow="external-link"
+              onClick={contactSupport}
+            >
               {i18n('icu:debugLogCollieSupport')}
             </AxoDialog.Action>
           </AxoDialog.Actions>

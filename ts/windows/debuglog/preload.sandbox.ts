@@ -8,6 +8,8 @@ const Signal = {
   DebugLogWindowProps: {
     fetchLogs: (): Promise<string> => ipcRenderer.invoke('debug-log:preview'),
     saveLog: (): Promise<boolean> => ipcRenderer.invoke('debug-log:save'),
+    getSavedPath: (): Promise<string | undefined> =>
+      ipcRenderer.invoke('debug-log:saved-path'),
     revealSavedFile: (): Promise<void> =>
       ipcRenderer.invoke('debug-log:reveal'),
     openSupport: (): Promise<void> =>
