@@ -9,6 +9,14 @@ export type StarredMessagePreloadData = Readonly<{
   conversationId: string;
   body: string | null;
   expiresAt: number | null;
+  sentAt: number | null;
+  starredAt: number;
+  type: string | null;
+  sourceServiceId: string | null;
+  attachmentContentType: string | null;
+  attachmentFileName: string | null;
+  attachmentCount: number;
+  hasSticker: number;
 }>;
 
 function eligibleMessage(now: number) {
@@ -62,7 +70,19 @@ export function getStarredMessages(
   now = Date.now()
 ): ReadonlyArray<StarredMessagePreloadData> {
   const [query, params] = sql`
-    SELECT messages.id, messages.conversationId, messages.body, messages.expiresAt
+    SELECT
+      messages.id,
+      messages.conversationId,
+      messages.body,
+      messages.expiresAt,
+      messages.sent_at AS sentAt,
+      starredMessages.starredAt,
+      messages.type,
+      messages.sourceServiceId,
+      json_extract(messages.json, '$.attachments[0].contentType') AS attachmentContentType,
+      json_extract(messages.json, '$.attachments[0].fileName') AS attachmentFileName,
+      COALESCE(json_array_length(messages.json, '$.attachments'), 0) AS attachmentCount,
+      CASE WHEN json_extract(messages.json, '$.sticker.packId') IS NOT NULL THEN 1 ELSE 0 END AS hasSticker
     FROM starredMessages
     JOIN messages ON messages.id = starredMessages.messageId
     WHERE (${conversationId ?? null} IS NULL OR messages.conversationId IS ${conversationId ?? null})
