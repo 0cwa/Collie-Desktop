@@ -22,17 +22,20 @@ export function KeyTransparencyErrorDialog(
   return (
     <AxoDialog.Root open={open} onOpenChange={onOpenChange}>
       <AxoDialog.Content escape="cancel-is-noop" size="md">
-        <AxoDialog.Body>
+        <AxoDialog.Header>
           <AxoDialog.Title>
             {i18n('icu:KeyTransparencyErrorDialog__Unavailable')}
           </AxoDialog.Title>
+          <AxoDialog.Close />
+        </AxoDialog.Header>
+        <AxoDialog.Body>
           <AxoDialog.Description>
-            {i18n('icu:debugLogLocalExplanation')}
+            {i18n('icu:KeyTransparencyErrorDialog__DescriptionLocal')}
           </AxoDialog.Description>
-          <div className={tw('mt-3')}>
+          <div className={tw('mt-4')}>
             <AxoButton.Root
-              variant="subtle-primary"
-              size="sm"
+              variant="subtle-secondary"
+              size="md"
               onClick={onViewDebugLog}
             >
               {i18n('icu:debugLogOpen')}

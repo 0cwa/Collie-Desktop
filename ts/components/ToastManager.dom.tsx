@@ -569,7 +569,10 @@ function renderToast({
 
   if (toastType === ToastType.FailedToFetchPhoneNumber) {
     return (
-      <Toast onClose={hideToast} style={{ maxWidth: '280px' }}>
+      <Toast
+        onClose={hideToast}
+        style={{ maxWidth: 'min(280px, calc(100vw - 32px))' }}
+      >
         {i18n('icu:Toast--failed-to-fetch-phone-number')}
       </Toast>
     );
@@ -577,7 +580,10 @@ function renderToast({
 
   if (toastType === ToastType.FailedToFetchUsername) {
     return (
-      <Toast onClose={hideToast} style={{ maxWidth: '280px' }}>
+      <Toast
+        onClose={hideToast}
+        style={{ maxWidth: 'min(280px, calc(100vw - 32px))' }}
+      >
         {i18n('icu:Toast--failed-to-fetch-username')}
       </Toast>
     );
@@ -684,7 +690,7 @@ function renderToast({
       <Toast
         autoDismissDisabled
         onClose={hideToast}
-        style={{ maxWidth: '500px' }}
+        style={{ maxWidth: 'min(500px, calc(100vw - 32px))' }}
         toastAction={{
           label: i18n('icu:debugLogOpen'),
           onClick: onShowDebugLog,
@@ -835,7 +841,7 @@ function renderToast({
           onClick: onShowDebugLog,
         }}
         // oxlint-disable-next-line better-tailwindcss/no-restricted-classes
-        className={tw('max-w-[640px]!')}
+        className={tw('max-w-[min(640px,calc(100vw-32px))]!')}
       >
         <h2>
           [INTERNAL]: {toast.parameters.count} error(s) from main process,
@@ -850,7 +856,7 @@ function renderToast({
 
         <pre
           className={tw(
-            'my-2 max-h-48 min-h-24 max-w-[520px] overflow-auto border border-solid p-2'
+            'my-2 max-h-48 min-h-24 max-w-full overflow-auto border border-solid p-2'
           )}
         >
           {toast.parameters.logLines.join('\n')}
@@ -931,7 +937,10 @@ function renderToast({
       <Toast
         autoDismissDisabled
         onClose={hideToast}
-        style={{ width: 'max-content', maxWidth: '650px' }}
+        style={{
+          width: 'fit-content',
+          maxWidth: 'min(650px, calc(100vw - 32px))',
+        }}
       >
         <div>
           <strong>

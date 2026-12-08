@@ -28,16 +28,13 @@
   }
 
   &__at-mention {
-    background-color: variables.$color-gray-20;
+    background-color: var(--axo-color-fill-secondary);
+    color: var(--axo-color-label-primary);
     border-radius: 4px;
     display: inline;
-    padding-inline: 4px;
-    height: 22px;
-    line-height: 22px;
-
-    @include mixins.dark-theme {
-      background-color: variables.$color-gray-60;
-    }
+    padding-block: 1px;
+    padding-inline: 5px;
+    line-height: inherit;
   }
 
   &__input {
@@ -89,8 +86,14 @@
       flex: 1;
       min-width: 0;
 
-      min-height: calc(32px - 2 * $border-size);
-      max-height: calc(72px - 2 * $border-size);
+      min-height: calc(
+        max(32px, var(--composition-input-font-size, 14px) * 1.428571 + 12px) -
+          2 * $border-size
+      );
+      max-height: calc(
+        var(--composition-input-font-size, 14px) * 1.428571 * 3.5 + 12px - 2 *
+          $border-size
+      );
       overflow: auto;
 
       &--large {
@@ -343,22 +346,19 @@
     justify-content: center;
     pointer-events: none;
 
-    color: light-dark(variables.$color-gray-45, variables.$color-gray-25);
+    color: var(--axo-color-label-secondary);
   }
 }
 
 div.CompositionInput__link-preview {
-  background: variables.$color-gray-02;
+  background: var(--axo-color-surface-card);
+  border: 1px solid var(--axo-color-border-primary);
   border-radius: 8px;
   flex-direction: row-reverse;
   justify-content: space-between;
   margin: 6px;
   min-height: 74px;
   overflow: hidden;
-
-  @include mixins.dark-theme {
-    background: variables.$color-gray-80;
-  }
 
   .module-staged-link-preview__icon-container {
     align-items: center;
@@ -385,7 +385,7 @@ div.CompositionInput__link-preview {
   @include mixins.rounded-corners;
   align-items: center;
   backdrop-filter: blur(12px);
-  background: rgba(variables.$color-gray-05, 0.8);
+  background: var(--axo-color-fill-secondary);
   display: flex;
   height: 20px;
   justify-content: center;
@@ -393,20 +393,11 @@ div.CompositionInput__link-preview {
   top: 6px;
   width: 20px;
 
-  @include mixins.dark-theme {
-    background-color: rgba(variables.$color-gray-75, 0.8);
-    -webkit-mask: none;
-  }
-
   &::before {
     @include mixins.color-svg(
       '../images/icons/v3/x/x.svg',
-      variables.$color-black-alpha-50
+      var(--axo-color-label-primary)
     );
-
-    @include mixins.dark-theme {
-      background-color: variables.$color-white-alpha-55;
-    }
 
     & {
       content: '';
@@ -422,13 +413,6 @@ div.CompositionInput__link-preview {
     font-family: variables.$monospace;
   }
   &--spoiler {
-    @include mixins.light-theme {
-      // vs color/$color-gray-90, background/$color-gray-05
-      background-color: variables.$color-gray-25;
-    }
-    @include mixins.dark-theme {
-      // vs color/$color-gray-05, background/$color-gray-95
-      background-color: variables.$color-gray-45;
-    }
+    background-color: var(--axo-color-fill-tertiary);
   }
 }

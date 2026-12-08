@@ -14,12 +14,12 @@
 }
 
 .LeftPaneDialog {
-  $default-background-color: variables.$color-ultramarine;
-  $default-text-color: variables.$color-white;
-  $error-background-color: variables.$color-accent-red;
-  $error-text-color: $default-text-color;
-  $warning-background-color: variables.$color-accent-yellow;
-  $warning-text-color: variables.$color-black;
+  $default-background-color: var(--axo-color-fill-accent);
+  $default-text-color: var(--axo-color-label-primary-oncolor);
+  $error-background-color: var(--axo-color-fill-destructive);
+  $error-text-color: var(--axo-color-label-primary-oncolor);
+  $warning-background-color: var(--axo-color-material-warning);
+  $warning-text-color: var(--axo-color-label-warning);
 
   background: $default-background-color;
   color: $default-text-color;
@@ -51,6 +51,25 @@
     display: flex;
     align-items: center;
     flex-grow: 1;
+    min-width: 0;
+  }
+
+  &__body-button {
+    @include mixins.button-reset;
+    & {
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+      min-width: 0;
+      text-align: start;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
+      border-radius: 6px;
+    }
   }
 
   &--width-narrow &__container {
@@ -208,11 +227,12 @@
 
   &__message {
     width: 100%;
+    min-width: 0;
   }
 
   &__message,
   &__tooltip {
-    max-width: 250px;
+    max-width: min(280px, calc(100vw - 32px));
 
     h3 {
       @include mixins.font-body-1-bold;
@@ -233,7 +253,7 @@
     --LeftPaneDialog__tooltip-background: #{$default-background-color};
     background-color: var(--LeftPaneDialog__tooltip-background);
     color: $default-text-color;
-    min-width: 280px;
+    min-width: 0;
     padding-block: 8px;
     padding-inline: 16px;
     border-radius: 8px;
@@ -270,25 +290,13 @@
       margin-block-end: 6px;
       margin-block-start: 2px;
       border-radius: 10px;
-      color: inherit;
+      color: var(--axo-color-label-primary);
+      background-color: var(--axo-color-surface-card);
+      --LeftPaneDialog__tooltip-background: var(--axo-color-surface-card);
+      border: 1px solid var(--axo-color-border-secondary);
 
-      @include mixins.light-theme {
-        background-color: variables.$color-white;
-        --LeftPaneDialog__tooltip-background: #{variables.$color-white};
-        border: 1px solid variables.$color-gray-20;
-      }
-      @include mixins.dark-theme {
-        background: variables.$color-gray-75;
-        --LeftPaneDialog__tooltip-background: #{variables.$color-gray-75};
-        border: 1px solid variables.$color-gray-60;
-      }
       .LeftPaneDialog__close-button::before {
-        @include mixins.light-theme {
-          background-color: variables.$color-gray-45;
-        }
-        @include mixins.dark-theme {
-          background-color: variables.$color-gray-20;
-        }
+        background-color: var(--axo-color-label-secondary);
       }
     }
 
@@ -296,12 +304,7 @@
       @include mixins.button-reset;
       & {
         @include mixins.font-subtitle-bold;
-        @include mixins.light-theme {
-          color: variables.$color-ultramarine;
-        }
-        @include mixins.dark-theme {
-          color: variables.$color-ultramarine-light;
-        }
+        color: var(--axo-color-label-accent);
       }
     }
 
@@ -309,6 +312,7 @@
     &__tooltip--warning {
       background-color: $warning-background-color;
       color: $warning-text-color;
+      border: 1px solid var(--axo-color-border-secondary);
 
       @include mixins.any-theme {
         --LeftPaneDialog__tooltip-background: #{$warning-background-color};

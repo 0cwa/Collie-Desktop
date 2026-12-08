@@ -156,6 +156,10 @@ import { trackHeapSize } from '../ts/util/oomNotifier.node.ts';
 import { sendDummyKeystroke } from './WindowsNotifications.main.ts';
 import { maybeMigrateSafeStorageBackend } from '../ts/util/linuxPasswordStoreMigration.main.ts';
 import { PassphraseLockController } from '../ts/passphraseLock/controller.main.ts';
+import {
+  getAppearancePalette,
+  getSystemAppearanceColor,
+} from '../ts/util/appearancePalette.std.ts';
 import type { UnlockedKeyType } from '../ts/passphraseLock/controller.main.ts';
 import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
 
@@ -727,7 +731,23 @@ const passphraseLock = new PassphraseLockController({
   rootDir,
   windowIcon,
   getI18n: () => getResolvedMessagesLocale().i18n,
+  getLocale: () => {
+    const locale = getResolvedMessagesLocale();
+    return { name: locale.name, direction: locale.direction };
+  },
   getTheme: () => getResolvedThemeSetting({ ephemeralOnly: true }),
+  getAppearance: () => {
+    const pureBlack = ephemeralConfig.get('pure-black') === true;
+    const rawPalette = getAppearancePalette(
+      ephemeralConfig.get('appearance-palette')
+    );
+    const appearancePalette =
+      rawPalette === 'system'
+        ? (getSystemAppearanceColor(systemPreferences.getAccentColor()) ??
+          'collie')
+        : rawPalette;
+    return { pureBlack, appearancePalette };
+  },
   isKeychainAvailable: isPassphraseKeychainAvailable,
   getSqlKey: getSQLKey,
   getKeychainConfig: getPassphraseKeychainConfig,
@@ -1571,7 +1591,9 @@ async function showDebugLogWindow() {
   const windowOptions: Electron.BrowserWindowConstructorOptions = {
     width: 700,
     height: 500,
-    resizable: false,
+    minWidth: 340,
+    minHeight: 380,
+    resizable: true,
     minimizable: false,
     title: getResolvedMessagesLocale().i18n('icu:debugLog'),
     titleBarStyle: nonMainTitleBarStyle,

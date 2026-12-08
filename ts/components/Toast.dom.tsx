@@ -1,13 +1,7 @@
 // Copyright 2021 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type {
-  KeyboardEvent,
-  MouseEvent,
-  ReactNode,
-  CSSProperties,
-  JSX,
-} from 'react';
+import type { MouseEvent, ReactNode, CSSProperties, JSX } from 'react';
 import { memo, useEffect } from 'react';
 import classNames from 'classnames';
 import { useRestoreFocus } from '../hooks/useRestoreFocus.dom.ts';
@@ -53,48 +47,37 @@ export const Toast = memo(function ToastInner({
 
   return (
     <div
+      role="status"
       aria-live="assertive"
       className={classNames('Toast', className)}
-      onClick={() => {
-        if (!disableCloseOnClick) {
-          onClose();
-        }
-      }}
-      onKeyDown={(ev: KeyboardEvent<HTMLDivElement>) => {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          if (!disableCloseOnClick) {
-            onClose();
-          }
-        }
-      }}
-      role="button"
-      tabIndex={0}
       style={style}
     >
-      <div className="Toast__content">{children}</div>
+      {disableCloseOnClick ? (
+        <div className="Toast__content">{children}</div>
+      ) : (
+        <button
+          type="button"
+          className="Toast__content Toast__content--dismissible"
+          onClick={() => {
+            onClose();
+          }}
+        >
+          {children}
+        </button>
+      )}
       {toastAction && (
-        <div
+        <button
+          type="button"
           className="Toast__button"
-          onClick={(ev: MouseEvent<HTMLDivElement>) => {
+          onClick={(ev: MouseEvent<HTMLButtonElement>) => {
             ev.stopPropagation();
-            ev.preventDefault();
             toastAction.onClick();
             onClose();
           }}
-          onKeyDown={(ev: KeyboardEvent<HTMLDivElement>) => {
-            if (ev.key === 'Enter' || ev.key === ' ') {
-              ev.stopPropagation();
-              ev.preventDefault();
-              toastAction.onClick();
-              onClose();
-            }
-          }}
           ref={focusRef}
-          role="button"
-          tabIndex={0}
         >
           {toastAction.label}
-        </div>
+        </button>
       )}
     </div>
   );

@@ -97,18 +97,7 @@ export function LeftPaneDialog({
 
   let action: ReactNode;
   if (hasAction) {
-    action = (
-      <button
-        title={clickLabel}
-        aria-label={clickLabel}
-        className="LeftPaneDialog__action-text"
-        onClick={onClickWrap}
-        tabIndex={0}
-        type="button"
-      >
-        {clickLabel}
-      </button>
-    );
+    action = <span className="LeftPaneDialog__action-text">{clickLabel}</span>;
   }
 
   let xButton: ReactNode;
@@ -145,45 +134,40 @@ export function LeftPaneDialog({
       {action}
     </>
   );
-  const content = (
+  const bodyContent = (
     <>
-      <div className="LeftPaneDialog__container">
-        {icon ? (
-          <div className="LeftPaneDialog__icon-container">
-            {typeof icon === 'string' ? (
-              <LeftPaneDialogIcon type={icon} />
-            ) : (
-              icon
-            )}
-          </div>
-        ) : null}
-        {containerWidthBreakpoint !== WidthBreakpoint.Narrow && (
-          <div className="LeftPaneDialog__message">{message}</div>
-        )}
-      </div>
-      {xButton}
+      {icon ? (
+        <div className="LeftPaneDialog__icon-container">
+          {typeof icon === 'string' ? <LeftPaneDialogIcon type={icon} /> : icon}
+        </div>
+      ) : null}
+      {containerWidthBreakpoint !== WidthBreakpoint.Narrow && (
+        <div className="LeftPaneDialog__message">{message}</div>
+      )}
     </>
   );
 
   let dialogNode: ReactNode;
   if (onClick) {
     dialogNode = (
-      <div
-        className={className}
-        role="button"
-        onClick={onClickWrap}
-        onKeyDown={onKeyDownWrap}
-        aria-label={clickLabel}
-        title={hoverText}
-        tabIndex={0}
-      >
-        {content}
+      <div className={className} title={hoverText}>
+        <button
+          type="button"
+          className="LeftPaneDialog__container LeftPaneDialog__body-button"
+          onClick={onClickWrap}
+          onKeyDown={onKeyDownWrap}
+          aria-label={clickLabel ?? title}
+        >
+          {bodyContent}
+        </button>
+        {xButton}
       </div>
     );
   } else {
     dialogNode = (
       <div className={className} title={hoverText}>
-        {content}
+        <div className="LeftPaneDialog__container">{bodyContent}</div>
+        {xButton}
       </div>
     );
   }

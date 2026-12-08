@@ -12,10 +12,16 @@
   flex-direction: column;
 
   &:has(> .App__background-call:not(:empty)) > .Inbox {
+    flex: 1;
     min-height: 0;
   }
 
   &__background-call {
     flex-shrink: 0;
+    z-index: variables.$z-index-above-base;
+
+    &:not(:empty) {
+      padding-top: var(--title-bar-drag-area-height, 0px);
+    }
   }
 }
