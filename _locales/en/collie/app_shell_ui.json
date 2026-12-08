@@ -1,0 +1,71 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Active call with {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Unmute microphone"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Continue to registration"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "You’ll be taken to registration to reconnect your account on this standalone desktop."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Re-register this device?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Something went wrong"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Try again"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Generated nickname {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Retry"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automatic Key Verification could not complete on this device. Open your local debug log to review diagnostic details, or contact Collie support for help."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Hide passphrase"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Quit Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Try again"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Show passphrase"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Discard recording"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pause recording"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Recording paused"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Recording voice message"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Resume recording"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Send voice message"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Copy path"
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Path copied"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Saved debug log to {path}"
+  }
+}
