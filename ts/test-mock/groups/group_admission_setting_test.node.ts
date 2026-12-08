@@ -193,7 +193,7 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     await waitForEnabledComposer(page);
 
     const enabled = await openGroupAdmissionSetting(page);
-    await enabled.check();
+    await enabled.click();
     await expect(enabled).toBeChecked();
     await expect(discardSetting()).not.toBeChecked();
     await goToChats();
@@ -246,7 +246,7 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     await waitForEnabledComposer(page);
 
     const turnOff = await openGroupAdmissionSetting(page);
-    await turnOff.uncheck();
+    await turnOff.click();
     await expect(turnOff).not.toBeChecked();
     await expect(discardSetting()).toBeChecked();
     await expect.poll(() => getDecision(trustedGroup.id)).toBeUndefined();

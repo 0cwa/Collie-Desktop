@@ -124,7 +124,15 @@ import { AxoPanel } from '../axo/AxoPanel.dom.tsx';
 import { PinLearnMoreLink } from './standaloneRegistration/util/StepComponents.dom.tsx';
 import { CallingDeviceSelectionItems } from './CallingDeviceSelectionItems.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
-import { PassphraseLockSettings } from './preferences/PassphraseLockSettings.dom.tsx';
+import { CollieSettings } from './preferences/CollieSettings.dom.tsx';
+import {
+  SettingsPaneBack,
+  SettingsPaneBackContext,
+  SettingsPaneBackIcon,
+  isTopLevelSettingsPage,
+  useIsSplitPaneSettings,
+} from './preferences/SettingsPane.dom.tsx';
+import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { PreferencesLanguageDialog } from './preferences/PreferencesLanguageDialog.dom.tsx';
 import { DeleteAccountConfirmDialog } from './preferences/DeleteAccountConfirmDialog.dom.tsx';
 
@@ -789,6 +797,16 @@ export function Preferences({
   const [isSignalPinDisablePending, setIsSignalPinDisablePending] =
     useState(false);
 
+  const isSplitPane = useIsSplitPaneSettings();
+  // Single-pane Settings opens on the list, like the mobile Settings home.
+  const [singlePaneShowsList, setSinglePaneShowsList] = useState(() =>
+    isTopLevelSettingsPage(settingsLocation.page)
+  );
+  const selectPage = (location: SettingsLocation) => {
+    setSinglePaneShowsList(false);
+    setSettingsLocation(location);
+  };
+
   const phoneNumberRevealed = phoneNumberRevealedAt === settingsLocation;
   if (phoneNumberRevealedAt !== undefined && !phoneNumberRevealed) {
     // Forget the reveal before rendering a different settings location.
@@ -1095,15 +1113,6 @@ export function Preferences({
               onCheckedChange={onAutoLaunchChange}
             />
           )}
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences--save-debug-logs-to-disk')}
-            description={i18n(
-              'icu:Preferences--save-debug-logs-to-disk-description'
-            )}
-            disabled={hasSaveDebugLogsToDisk === undefined}
-            checked={hasSaveDebugLogsToDisk ?? true}
-            onCheckedChange={onSaveDebugLogsToDiskChange}
-          />
           {isHideMenuBarSupported && (
             <AxoSwitchItem.Root
               label={i18n('icu:hideMenuBar')}
@@ -1249,6 +1258,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--general')}
           </AxoPanel.Label>
@@ -1345,7 +1355,11 @@ export function Preferences({
           />
           <AxoSelectItem.Root
             symbol="palette"
-            label={i18n('icu:Preferences--appearancePalette')}
+            label={
+              <CollieSettingTitle>
+                {i18n('icu:Preferences--appearancePalette')}
+              </CollieSettingTitle>
+            }
             description={
               appearancePalette === 'system'
                 ? i18n('icu:appearancePaletteSystemAccentDescription')
@@ -1370,7 +1384,11 @@ export function Preferences({
           />
           {customAppearanceColor != null && (
             <AxoClickableItem.Root
-              label={i18n('icu:Preferences--editCustomAppearanceColor')}
+              label={
+                <CollieSettingTitle>
+                  {i18n('icu:Preferences--editCustomAppearanceColor')}
+                </CollieSettingTitle>
+              }
               description={customAppearanceColor}
               arrow="next"
               onClick={() => setCustomAppearanceColorOpen(true)}
@@ -1385,7 +1403,11 @@ export function Preferences({
             />
           )}
           <AxoSwitchItem.Root
-            label={i18n('icu:themePureBlack')}
+            label={
+              <CollieSettingTitle>
+                {i18n('icu:themePureBlack')}
+              </CollieSettingTitle>
+            }
             checked={pureBlack ?? false}
             disabled={pureBlack === undefined}
             onCheckedChange={onPureBlackChange}
@@ -1414,7 +1436,11 @@ export function Preferences({
             }
           />
           <AxoSelectItem.Root
-            label={i18n('icu:Preferences--messageTextSize')}
+            label={
+              <CollieSettingTitle>
+                {i18n('icu:Preferences--messageTextSize')}
+              </CollieSettingTitle>
+            }
             description={i18n('icu:Preferences--messageTextSizeDescription')}
             value={String(messageTextSize)}
             placeholder=""
@@ -1453,6 +1479,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--appearance')}
           </AxoPanel.Label>
@@ -1499,7 +1526,11 @@ export function Preferences({
           label={i18n('icu:Preferences__Chats__TextInputSection__Title')}
         >
           <AxoSelectItem.Root
-            label={i18n('icu:Preferences__composer-text-size--title')}
+            label={
+              <CollieSettingTitle>
+                {i18n('icu:Preferences__composer-text-size--title')}
+              </CollieSettingTitle>
+            }
             description={i18n(
               'icu:Preferences__composer-text-size--description'
             )}
@@ -1532,15 +1563,6 @@ export function Preferences({
             )}
             checked={hasLinkPreviews}
             onCheckedChange={onLinkPreviewsChange}
-          />
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences__web-link-preview-images--title')}
-            description={i18n(
-              'icu:Preferences__web-link-preview-images--description'
-            )}
-            disabled={!hasLinkPreviews}
-            checked={hasWebLinkPreviewImages}
-            onCheckedChange={onWebLinkPreviewImagesChange}
           />
           <AxoSwitchItem.Root
             label={i18n('icu:Preferences__auto-convert-emoji--title')}
@@ -1669,6 +1691,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--chats')}
           </AxoPanel.Label>
@@ -1689,43 +1712,6 @@ export function Preferences({
             label={i18n('icu:callRingtoneNotificationDescription')}
             checked={hasCallRingtoneNotification}
             onCheckedChange={onCallRingtoneNotificationChange}
-          />
-        </PreferencesList>
-        <PreferencesList label={i18n('icu:Preferences__calls--permissions')}>
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences__calls--disable-calling')}
-            description={i18n(
-              'icu:Preferences__calls--disable-calling-description'
-            )}
-            checked={deviceCallingDisabled}
-            disabled={callPermissionSaving}
-            onCheckedChange={onDeviceCallingDisabledChange}
-          />
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences__calls--allow-incoming-direct')}
-            description={i18n(
-              'icu:Preferences__calls--allow-incoming-direct-description'
-            )}
-            checked={allowIncomingDirectCalls}
-            disabled={callPermissionSaving || deviceCallingDisabled}
-            onCheckedChange={onAllowIncomingDirectCallsChange}
-          />
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences__calls--allow-incoming-group')}
-            description={i18n(
-              'icu:Preferences__calls--allow-incoming-group-description'
-            )}
-            checked={allowIncomingGroupCalls}
-            disabled={callPermissionSaving || deviceCallingDisabled}
-            onCheckedChange={onAllowIncomingGroupCallsChange}
-          />
-        </PreferencesList>
-        <PreferencesList label={i18n('icu:Preferences__calls--display')}>
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences__calls--audio-pip')}
-            description={i18n('icu:Preferences__calls--audio-pip-description')}
-            checked={audioOnlyCallPip}
-            onCheckedChange={onAudioOnlyCallPipChange}
           />
         </PreferencesList>
         <PreferencesList label={i18n('icu:Preferences__devices')}>
@@ -1756,6 +1742,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--calls')}
           </AxoPanel.Label>
@@ -1845,7 +1832,11 @@ export function Preferences({
             onCheckedChange={onAudioNotificationsChange}
           />
           <AxoSwitchItem.Root
-            label={i18n('icu:Preferences__reaction-notification-sound')}
+            label={
+              <CollieSettingTitle>
+                {i18n('icu:Preferences__reaction-notification-sound')}
+              </CollieSettingTitle>
+            }
             description={i18n(
               'icu:Preferences__reaction-notification-sound-description'
             )}
@@ -1962,6 +1953,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--notifications')}
           </AxoPanel.Label>
@@ -1994,9 +1986,6 @@ export function Preferences({
     const pageContents = (
       <AxoList.Group>
         <PreferencesList>
-          <PassphraseLockSettings i18n={i18n} />
-        </PreferencesList>
-        <PreferencesList>
           <AxoClickableItem.Root
             label={i18n('icu:Preferences__pnp__row--title')}
             description={i18n('icu:Preferences__pnp__row--body')}
@@ -2026,25 +2015,7 @@ export function Preferences({
             checked={hasTypingIndicators}
             onCheckedChange={onTypingIndicatorsChange}
           />
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences--discard-unknown-direct-messages')}
-            description={i18n(
-              'icu:Preferences--discard-unknown-direct-messages-description'
-            )}
-            checked={discardUnknownDirectMessages}
-            onCheckedChange={onDiscardUnknownDirectMessagesChange}
-          />
-          <AxoSwitchItem.Root
-            label={i18n('icu:Preferences--group-admission')}
-            description={i18n('icu:Preferences--group-admission-description')}
-            checked={groupAdmissionEnabled}
-            disabled={groupAdmissionSaving}
-            onCheckedChange={onGroupAdmissionChange}
-          />
         </PreferencesList>
-        {messageTextFiltersRow != null && (
-          <PreferencesList>{messageTextFiltersRow}</PreferencesList>
-        )}
         {showDisappearingTimerDialog && (
           <DisappearingTimeDialog
             i18n={i18n}
@@ -2243,6 +2214,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--privacy')}
           </AxoPanel.Label>
@@ -2331,6 +2303,7 @@ export function Preferences({
     content = (
       <AxoPanel.Root>
         <AxoPanel.Header>
+          <SettingsPaneBack />
           <AxoPanel.Label>
             {i18n('icu:Preferences__button--data-usage')}
           </AxoPanel.Label>
@@ -2393,14 +2366,6 @@ export function Preferences({
       goBack: () => setSettingsLocation({ page: SettingsPage.Privacy }),
     });
   } else if (settingsLocation.page === SettingsPage.PNP) {
-    const backButton = (
-      <button
-        aria-label={i18n('icu:goBack')}
-        className="Preferences__back-icon"
-        onClick={() => setSettingsLocation({ page: SettingsPage.Privacy })}
-        type="button"
-      />
-    );
     const pageContents = (
       <PreferencesPhoneNumber
         i18n={i18n}
@@ -2412,12 +2377,17 @@ export function Preferences({
       />
     );
     content = (
-      <PreferencesContent
-        backButton={backButton}
-        contents={pageContents}
-        contentsRef={settingsPaneRef}
-        title={i18n('icu:Preferences__pnp--page-title')}
-      />
+      <AxoPanel.Root>
+        <AxoPanel.Header>
+          <AxoPanel.Back
+            onClick={() => setSettingsLocation({ page: SettingsPage.Privacy })}
+          />
+          <AxoPanel.Label>
+            {i18n('icu:Preferences__pnp--page-title')}
+          </AxoPanel.Label>
+        </AxoPanel.Header>
+        <AxoPanel.Content>{pageContents}</AxoPanel.Content>
+      </AxoPanel.Root>
     );
   } else if (isBackupPage(settingsLocation.page)) {
     let pageTitle: string | undefined;
@@ -2478,14 +2448,35 @@ export function Preferences({
         startLocalBackupExport={startLocalBackupExport}
       />
     );
-    content = (
-      <PreferencesContent
-        backButton={backButton}
-        contents={pageContents}
-        contentsRef={settingsPaneRef}
-        title={pageTitle}
-      />
-    );
+    if (
+      settingsLocation.page === SettingsPage.Backups ||
+      settingsLocation.page === SettingsPage.LocalBackups
+    ) {
+      content = (
+        <AxoPanel.Root>
+          <AxoPanel.Header>
+            {backPage ? (
+              <AxoPanel.Back
+                onClick={() => setSettingsLocation({ page: backPage })}
+              />
+            ) : (
+              <SettingsPaneBack />
+            )}
+            <AxoPanel.Label>{pageTitle}</AxoPanel.Label>
+          </AxoPanel.Header>
+          <AxoPanel.Content>{pageContents}</AxoPanel.Content>
+        </AxoPanel.Root>
+      );
+    } else {
+      content = (
+        <PreferencesContent
+          backButton={backButton}
+          contents={pageContents}
+          contentsRef={settingsPaneRef}
+          title={pageTitle}
+        />
+      );
+    }
   } else if (settingsLocation.page === SettingsPage.WhileMuted) {
     const pageContents = (
       <AxoList.Group>
@@ -2660,6 +2651,35 @@ export function Preferences({
         <AxoPanel.Content>{pageContents}</AxoPanel.Content>
       </AxoPanel.Root>
     );
+  } else if (settingsLocation.page === SettingsPage.Collie) {
+    content = (
+      <CollieSettings
+        i18n={i18n}
+        backButton={<SettingsPaneBack />}
+        messageTextFiltersRow={messageTextFiltersRow}
+        hasLinkPreviews={hasLinkPreviews}
+        hasWebLinkPreviewImages={hasWebLinkPreviewImages}
+        onWebLinkPreviewImagesChange={onWebLinkPreviewImagesChange}
+        discardUnknownDirectMessages={discardUnknownDirectMessages}
+        onDiscardUnknownDirectMessagesChange={
+          onDiscardUnknownDirectMessagesChange
+        }
+        groupAdmissionEnabled={groupAdmissionEnabled}
+        groupAdmissionSaving={groupAdmissionSaving}
+        onGroupAdmissionChange={onGroupAdmissionChange}
+        deviceCallingDisabled={deviceCallingDisabled}
+        allowIncomingDirectCalls={allowIncomingDirectCalls}
+        allowIncomingGroupCalls={allowIncomingGroupCalls}
+        callPermissionSaving={callPermissionSaving}
+        audioOnlyCallPip={audioOnlyCallPip}
+        onDeviceCallingDisabledChange={onDeviceCallingDisabledChange}
+        onAllowIncomingDirectCallsChange={onAllowIncomingDirectCallsChange}
+        onAllowIncomingGroupCallsChange={onAllowIncomingGroupCallsChange}
+        onAudioOnlyCallPipChange={onAudioOnlyCallPipChange}
+        hasSaveDebugLogsToDisk={hasSaveDebugLogsToDisk}
+        onSaveDebugLogsToDiskChange={onSaveDebugLogsToDiskChange}
+      />
+    );
   } else if (settingsLocation.page === SettingsPage.Internal) {
     content = (
       <PreferencesContent
@@ -2709,9 +2729,25 @@ export function Preferences({
       />
     );
   }
+  const singlePaneBack =
+    !isSplitPane && isTopLevelSettingsPage(settingsLocation.page)
+      ? { i18n, onBack: () => setSinglePaneShowsList(true) }
+      : null;
+  const showSinglePaneList =
+    !isSplitPane &&
+    singlePaneShowsList &&
+    isTopLevelSettingsPage(settingsLocation.page);
+
   return (
     <>
-      <div className="Preferences">
+      <div
+        className={classNames('Preferences', {
+          'Preferences--single-pane': !isSplitPane,
+          'Preferences--single-pane-list': showSinglePaneList,
+          'Preferences--single-pane-detail':
+            !isSplitPane && !showSinglePaneList,
+        })}
+      >
         <NavSidebar
           title={i18n('icu:Preferences--header')}
           i18n={i18n}
@@ -2793,7 +2829,7 @@ export function Preferences({
                   className="Preferences__profile-chip__button"
                   aria-label={i18n('icu:ProfileEditor__open')}
                   onClick={() => {
-                    setSettingsLocation({
+                    selectPage({
                       page: SettingsPage.Profile,
                       state: ProfileEditorPage.None,
                     });
@@ -2809,7 +2845,7 @@ export function Preferences({
                     className="Preferences__profile-chip__qr-icon-button"
                     aria-label={i18n('icu:ProfileEditor__username-link__open')}
                     onClick={() => {
-                      setSettingsLocation({
+                      selectPage({
                         page: SettingsPage.Profile,
                         state: ProfileEditorPage.UsernameLink,
                       });
@@ -2827,9 +2863,7 @@ export function Preferences({
                     settingsLocation.page === SettingsPage.Account ||
                     settingsLocation.page === SettingsPage.AccountKeys
                   }
-                  onClick={() =>
-                    setSettingsLocation({ page: SettingsPage.Account })
-                  }
+                  onClick={() => selectPage({ page: SettingsPage.Account })}
                 />
               )}
               {weArePrimaryDevice && (
@@ -2838,38 +2872,10 @@ export function Preferences({
                   label={i18n('icu:Preferences__button--linked-devices')}
                   current={settingsLocation.page === SettingsPage.LinkedDevices}
                   onClick={() =>
-                    setSettingsLocation({ page: SettingsPage.LinkedDevices })
+                    selectPage({ page: SettingsPage.LinkedDevices })
                   }
                 />
               )}
-              <PreferencesButton
-                symbol="heart"
-                label={i18n('icu:Preferences__button--donate')}
-                current={isDonationsPage(settingsLocation.page)}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Donations })
-                }
-              />
-              <div className={tw('mx-3.5 my-2 border-be border-primary')} />
-              <PreferencesButton
-                symbol="star"
-                label={i18n('icu:Preferences__button--starred-messages')}
-                current={settingsLocation.page === SettingsPage.StarredMessages}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.StarredMessages })
-                }
-              />
-              <PreferencesButton
-                symbol="settings"
-                label={i18n('icu:Preferences__button--general')}
-                current={
-                  settingsLocation.page === SettingsPage.General ||
-                  settingsLocation.page === SettingsPage.SignalPinAdvanced
-                }
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.General })
-                }
-              />
               <PreferencesButton
                 symbol="appearance"
                 label={i18n('icu:Preferences__button--appearance')}
@@ -2877,37 +2883,48 @@ export function Preferences({
                   settingsLocation.page === SettingsPage.Appearance ||
                   settingsLocation.page === SettingsPage.ChatColor
                 }
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Appearance })
-                }
+                onClick={() => selectPage({ page: SettingsPage.Appearance })}
               />
+              <PreferencesNavDivider />
               <PreferencesButton
-                symbol="message"
-                label={i18n('icu:Preferences__button--chats')}
-                current={settingsLocation.page === SettingsPage.Chats}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Chats })
+                symbol="settings"
+                label={i18n('icu:Preferences__button--general')}
+                current={
+                  settingsLocation.page === SettingsPage.General ||
+                  settingsLocation.page === SettingsPage.SignalPinAdvanced
                 }
-              />
-              <PreferencesButton
-                symbol="phone"
-                label={i18n('icu:Preferences__button--calls')}
-                current={settingsLocation.page === SettingsPage.Calls}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Calls })
-                }
+                onClick={() => selectPage({ page: SettingsPage.General })}
               />
               <PreferencesButton
                 symbol="bell"
                 label={i18n('icu:Preferences__button--notifications')}
                 current={
                   settingsLocation.page === SettingsPage.Notifications ||
-                  settingsLocation.page === SettingsPage.WhileMuted
+                  settingsLocation.page === SettingsPage.WhileMuted ||
+                  settingsLocation.page ===
+                    SettingsPage.NotificationProfilesHome ||
+                  settingsLocation.page ===
+                    SettingsPage.NotificationProfilesCreateFlow
                 }
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Notifications })
-                }
+                onClick={() => selectPage({ page: SettingsPage.Notifications })}
               />
+              <PreferencesButton
+                symbol="message"
+                label={i18n('icu:Preferences__button--chats')}
+                current={
+                  settingsLocation.page === SettingsPage.Chats ||
+                  settingsLocation.page === SettingsPage.ChatFolders ||
+                  settingsLocation.page === SettingsPage.EditChatFolder
+                }
+                onClick={() => selectPage({ page: SettingsPage.Chats })}
+              />
+              <PreferencesButton
+                symbol="phone"
+                label={i18n('icu:Preferences__button--calls')}
+                current={settingsLocation.page === SettingsPage.Calls}
+                onClick={() => selectPage({ page: SettingsPage.Calls })}
+              />
+              <PreferencesNavDivider />
               <PreferencesButton
                 symbol="lock"
                 label={i18n('icu:Preferences__button--privacy')}
@@ -2916,40 +2933,54 @@ export function Preferences({
                   settingsLocation.page === SettingsPage.PNP ||
                   settingsLocation.page === SettingsPage.Blocked
                 }
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Privacy })
-                }
-              />
-              <PreferencesButton
-                symbol="piechart"
-                label={i18n('icu:Preferences__button--data-usage')}
-                current={settingsLocation.page === SettingsPage.DataUsage}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.DataUsage })
-                }
+                onClick={() => selectPage({ page: SettingsPage.Privacy })}
               />
               <PreferencesButton
                 symbol="backup"
                 label={i18n('icu:Preferences__button--backups')}
                 current={isBackupPage(settingsLocation.page)}
-                onClick={() =>
-                  setSettingsLocation({ page: SettingsPage.Backups })
+                onClick={() => selectPage({ page: SettingsPage.Backups })}
+              />
+              <PreferencesButton
+                symbol="piechart"
+                label={i18n('icu:Preferences__button--data-usage')}
+                current={settingsLocation.page === SettingsPage.DataUsage}
+                onClick={() => selectPage({ page: SettingsPage.DataUsage })}
+              />
+              <PreferencesNavDivider />
+              <PreferencesButton
+                symbol="settings"
+                label={
+                  <span className={tw('font-semibold')}>
+                    {i18n('icu:CollieSettings__title')}
+                  </span>
                 }
+                current={settingsLocation.page === SettingsPage.Collie}
+                onClick={() => selectPage({ page: SettingsPage.Collie })}
+              />
+              <PreferencesButton
+                symbol="heart"
+                label={i18n('icu:Preferences__button--donate')}
+                current={isDonationsPage(settingsLocation.page)}
+                onClick={() => selectPage({ page: SettingsPage.Donations })}
               />
               {isInternalUser ? (
-                <PreferencesButton
-                  symbol="bolt"
-                  label={i18n('icu:Preferences__button--internal')}
-                  current={settingsLocation.page === SettingsPage.Internal}
-                  onClick={() =>
-                    setSettingsLocation({ page: SettingsPage.Internal })
-                  }
-                />
+                <>
+                  <PreferencesNavDivider />
+                  <PreferencesButton
+                    symbol="bolt"
+                    label={i18n('icu:Preferences__button--internal')}
+                    current={settingsLocation.page === SettingsPage.Internal}
+                    onClick={() => selectPage({ page: SettingsPage.Internal })}
+                  />
+                </>
               ) : null}
             </div>
           </div>
         </NavSidebar>
-        <Fragment key={settingsLocation.page}>{content}</Fragment>
+        <SettingsPaneBackContext.Provider value={singlePaneBack}>
+          <Fragment key={settingsLocation.page}>{content}</Fragment>
+        </SettingsPaneBackContext.Provider>
       </div>
       <TitlebarDragArea />
     </>
@@ -2972,7 +3003,7 @@ export function PreferencesContent({
   return (
     <div className="Preferences__content">
       <div className="Preferences__title">
-        {backButton}
+        {backButton ?? <SettingsPaneBackIcon />}
         <div className="Preferences__title--header">{title}</div>
       </div>
       <div className="Preferences__page">
@@ -3046,4 +3077,8 @@ function PreferencesButton({
       </span>
     </button>
   );
+}
+
+function PreferencesNavDivider(): ReactNode {
+  return <div className={tw('mx-3.5 my-2 border-be border-primary')} />;
 }
