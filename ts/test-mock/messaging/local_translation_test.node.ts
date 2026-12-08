@@ -30,7 +30,7 @@ async function toggleConsent(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'More Info', exact: true }).click();
   await page
     .getByRole('menuitemcheckbox', {
-      name: 'Spanish-to-English translation on this device',
+      name: 'Translate Spanish messages',
       exact: true,
     })
     .click();
@@ -81,10 +81,14 @@ describe('local message translation', function (this: Mocha.Suite) {
       await page.keyboard.press('Escape');
 
       await toggleConsent(page);
+      await expect(
+        page.getByTestId('local-translation-active-banner')
+      ).toBeVisible();
       await openMessageMenu(page, timestamp);
       await translate.click();
+      await expect(row.getByText(RESULT, { exact: true })).toBeVisible();
       await expect(
-        row.getByRole('status').getByText(RESULT, { exact: true })
+        row.getByRole('button', { name: 'Hide translation', exact: true })
       ).toBeVisible();
       await expect(row.getByText(BODY, { exact: true })).toBeVisible();
 

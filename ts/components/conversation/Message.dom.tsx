@@ -53,6 +53,7 @@ import type {
 } from './ReactionViewer.dom.tsx';
 import { ReactionViewer } from './ReactionViewer.dom.tsx';
 import { LinkPreviewDate } from './LinkPreviewDate.dom.tsx';
+import { MessageTranslation } from './MessageTranslation.dom.tsx';
 import type { RenderingContextType } from '../../types/RenderingContext.d.ts';
 import type { LinkPreviewForUIType } from '../../types/message/LinkPreviews.std.ts';
 import type { MessageStatusType } from '../../types/message/MessageStatus.std.ts';
@@ -412,6 +413,8 @@ export type PropsActions = {
 
   onToggleSelect: (selected: boolean, shift: boolean) => void;
   onReplyToMessage: () => void;
+  onTranslate?: () => void;
+  onHideTranslation?: () => void;
 };
 
 export type Props = PropsData & PropsHousekeeping & PropsActions;
@@ -1158,6 +1161,7 @@ export class Message extends PureComponent<Props, State> {
       _forceTapToPlay,
       attachmentDroppedDueToSize,
       attachments,
+      hasLocallyRemovedAttachment,
       canRetryDeleteForEveryone,
       cancelAttachmentDownload,
       direction,
@@ -1200,7 +1204,9 @@ export class Message extends PureComponent<Props, State> {
 
     // For attachments which aren't full-frame
     const isStickerReply = Boolean(isSticker && quote);
-    const withContentBelow = Boolean(text || attachmentDroppedDueToSize);
+    const withContentBelow = Boolean(
+      text || attachmentDroppedDueToSize || hasLocallyRemovedAttachment
+    );
     const withContentAbove =
       !isStickerReply && (Boolean(quote) || this.#shouldRenderAuthor());
 
@@ -2414,6 +2420,8 @@ export class Message extends PureComponent<Props, State> {
 
       textAttachment,
       translationResult,
+      onTranslate,
+      onHideTranslation,
     } = this.props;
     const { metadataWidth } = this.state;
 
@@ -2490,24 +2498,12 @@ export class Message extends PureComponent<Props, State> {
           />
         )}
         {messageStatusContents == null && text != null && translationResult && (
-          <div className="module-message__translation" role="status">
-            {translationResult.type === 'translated' ? (
-              <>
-                <span className="module-message__translation-label">
-                  {i18n('icu:LocalTranslation__result-label')}
-                </span>
-                <span lang="en" dir="auto">
-                  {translationResult.text}
-                </span>
-              </>
-            ) : (
-              <span className="module-message__translation-label">
-                {translationResult.type === 'pending'
-                  ? i18n('icu:LocalTranslation__pending')
-                  : i18n('icu:LocalTranslation__unavailable')}
-              </span>
-            )}
-          </div>
+          <MessageTranslation
+            i18n={i18n}
+            result={translationResult}
+            onRetry={onTranslate}
+            onHide={onHideTranslation}
+          />
         )}
         {this.#getMetadataPlacement() === MetadataPlacement.InlineWithText && (
           <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
@@ -3057,6 +3053,7 @@ export class Message extends PureComponent<Props, State> {
       hasLocallyRemovedAttachment,
       i18n,
       isTapToView,
+      text,
     } = this.props;
 
     if (deletedForEveryone) {
@@ -3089,13 +3086,15 @@ export class Message extends PureComponent<Props, State> {
         {hasLocallyRemovedAttachment && (
           <div
             className={classNames(
-              'module-message__text',
+              'module-message__removed-attachment',
               direction === 'incoming'
-                ? 'module-message__text--incoming'
-                : 'module-message__text--outgoing'
+                ? 'module-message__removed-attachment--incoming'
+                : 'module-message__removed-attachment--outgoing',
+              Boolean(text) && 'module-message__removed-attachment--with-text'
             )}
           >
-            {i18n('icu:message--attachmentRemovedFromDevice')}
+            <AxoSymbol.InlineGlyph symbol="file-slash" label={null} />
+            <span>{i18n('icu:message--attachmentRemovedFromDevice')}</span>
           </div>
         )}
         {this.#renderPreview()}

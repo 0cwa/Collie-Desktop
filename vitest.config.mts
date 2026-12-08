@@ -150,6 +150,7 @@ export default defineConfig(({ mode }) => ({
             'ts/components/CompositionInput.dom.test.tsx',
             'ts/components/PreferencesLocalBackups.dom.test.tsx',
             'ts/components/PreferencesPhoneNumber.dom.test.tsx',
+            'ts/components/conversation/TimelineSurfaces.dom.test.tsx',
             'ts/components/preferences/PassphraseLockSettings.dom.test.tsx',
           ],
           // Reruns failed tests to record a trace, see `trace` above

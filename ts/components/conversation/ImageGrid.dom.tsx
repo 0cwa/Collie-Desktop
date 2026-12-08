@@ -21,6 +21,7 @@ import {
   getThumbnailUrl,
   getUrl,
   isIncremental,
+  isReadyToView,
   isVideoAttachment,
 } from '../../util/Attachment.std.ts';
 
@@ -153,6 +154,23 @@ export function ImageGrid({
     );
   };
 
+  const getPreviewFallbackLabel = (
+    attachment: AttachmentForUIType,
+    displayUrl: string | undefined
+  ): string | undefined => {
+    if (
+      useConversationImagePreviews &&
+      isConversationPreviewImage(attachment.contentType) &&
+      displayUrl == null &&
+      !attachment.pending &&
+      !attachment.isPermanentlyUndownloadable &&
+      isReadyToView(attachment)
+    ) {
+      return i18n('icu:ImageGrid__viewPhoto');
+    }
+    return undefined;
+  };
+
   const { curveTopLeft, curveTopRight, curveBottomLeft, curveBottomRight } =
     getCurves({
       direction,
@@ -226,6 +244,9 @@ export function ImageGrid({
       attachment,
       isSticker ? stickerSize : undefined
     );
+    const displayUrl = getDisplayUrl(attachment, {
+      allowBackupThumbnail: true,
+    });
 
     return (
       <div
@@ -248,9 +269,10 @@ export function ImageGrid({
           curveBottomRight={curveBottomRight}
           attachment={attachment}
           playIconOverlay={isVideoAttachment(attachment)}
+          previewFallbackLabel={getPreviewFallbackLabel(attachment, displayUrl)}
           height={height}
           width={width}
-          url={getDisplayUrl(attachment, { allowBackupThumbnail: true })}
+          url={displayUrl}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
           cancelDownload={cancelDownload}
@@ -265,6 +287,8 @@ export function ImageGrid({
     const [attachment1, attachment2] = attachments;
     strictAssert(attachment1, 'Missing attachment 1');
     strictAssert(attachment2, 'Missing attachment 2');
+    const displayUrl1 = getDisplayUrl(attachment1, { preferThumbnail: true });
+    const displayUrl2 = getDisplayUrl(attachment2, { preferThumbnail: true });
     return (
       <div className="module-image-grid">
         <Image
@@ -278,10 +302,14 @@ export function ImageGrid({
           curveTopLeft={curveTopLeft}
           curveBottomLeft={curveBottomLeft}
           playIconOverlay={isVideoAttachment(attachment1)}
+          previewFallbackLabel={getPreviewFallbackLabel(
+            attachment1,
+            displayUrl1
+          )}
           height={150}
           width={150}
           cropWidth={GAP}
-          url={getDisplayUrl(attachment1, { preferThumbnail: true })}
+          url={displayUrl1}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
           cancelDownload={cancelDownload}
@@ -297,10 +325,14 @@ export function ImageGrid({
           curveTopRight={curveTopRight}
           curveBottomRight={curveBottomRight}
           playIconOverlay={isVideoAttachment(attachment2)}
+          previewFallbackLabel={getPreviewFallbackLabel(
+            attachment2,
+            displayUrl2
+          )}
           height={150}
           width={150}
           attachment={attachment2}
-          url={getDisplayUrl(attachment2, { preferThumbnail: true })}
+          url={displayUrl2}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(1)}
           cancelDownload={cancelDownload}
@@ -317,6 +349,9 @@ export function ImageGrid({
     strictAssert(attachment1, 'Missing attachment 1');
     strictAssert(attachment2, 'Missing attachment 2');
     strictAssert(attachment3, 'Missing attachment 3');
+    const displayUrl1 = getDisplayUrl(attachment1);
+    const displayUrl2 = getDisplayUrl(attachment2, { preferThumbnail: true });
+    const displayUrl3 = getDisplayUrl(attachment3, { preferThumbnail: true });
     return (
       <div className="module-image-grid">
         <Image
@@ -330,10 +365,14 @@ export function ImageGrid({
           curveBottomLeft={curveBottomLeft}
           attachment={attachment1}
           playIconOverlay={isVideoAttachment(attachment1)}
+          previewFallbackLabel={getPreviewFallbackLabel(
+            attachment1,
+            displayUrl1
+          )}
           height={200}
           width={200}
           cropWidth={GAP}
-          url={getDisplayUrl(attachment1)}
+          url={displayUrl1}
           showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
           showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
           cancelDownload={cancelDownload}
@@ -351,7 +390,11 @@ export function ImageGrid({
             cropHeight={GAP}
             attachment={attachment2}
             playIconOverlay={isVideoAttachment(attachment2)}
-            url={getDisplayUrl(attachment2, { preferThumbnail: true })}
+            previewFallbackLabel={getPreviewFallbackLabel(
+              attachment2,
+              displayUrl2
+            )}
+            url={displayUrl2}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showAttachmentOrNoLongerAvailableToast(1)}
             cancelDownload={cancelDownload}
@@ -369,7 +412,11 @@ export function ImageGrid({
             width={100}
             attachment={attachment3}
             playIconOverlay={isVideoAttachment(attachment3)}
-            url={getDisplayUrl(attachment3, { preferThumbnail: true })}
+            previewFallbackLabel={getPreviewFallbackLabel(
+              attachment3,
+              displayUrl3
+            )}
+            url={displayUrl3}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showAttachmentOrNoLongerAvailableToast(2)}
             cancelDownload={cancelDownload}
@@ -388,6 +435,10 @@ export function ImageGrid({
     strictAssert(attachment2, 'Missing attachment 2');
     strictAssert(attachment3, 'Missing attachment 3');
     strictAssert(attachment4, 'Missing attachment 4');
+    const displayUrl1 = getDisplayUrl(attachment1, { preferThumbnail: true });
+    const displayUrl2 = getDisplayUrl(attachment2, { preferThumbnail: true });
+    const displayUrl3 = getDisplayUrl(attachment3, { preferThumbnail: true });
+    const displayUrl4 = getDisplayUrl(attachment4, { preferThumbnail: true });
     return (
       <div className="module-image-grid">
         <div className="module-image-grid__column">
@@ -401,11 +452,15 @@ export function ImageGrid({
               noBorder={false}
               attachment={attachment1}
               playIconOverlay={isVideoAttachment(attachment1)}
+              previewFallbackLabel={getPreviewFallbackLabel(
+                attachment1,
+                displayUrl1
+              )}
               height={150}
               width={150}
               cropHeight={GAP}
               cropWidth={GAP}
-              url={getDisplayUrl(attachment1, { preferThumbnail: true })}
+              url={displayUrl1}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(0)}
               cancelDownload={cancelDownload}
@@ -418,12 +473,16 @@ export function ImageGrid({
               blurHash={attachment2.blurHash}
               curveTopRight={curveTopRight}
               playIconOverlay={isVideoAttachment(attachment2)}
+              previewFallbackLabel={getPreviewFallbackLabel(
+                attachment2,
+                displayUrl2
+              )}
               noBorder={false}
               height={150}
               width={150}
               cropHeight={GAP}
               attachment={attachment2}
-              url={getDisplayUrl(attachment2, { preferThumbnail: true })}
+              url={displayUrl2}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(1)}
               cancelDownload={cancelDownload}
@@ -440,11 +499,15 @@ export function ImageGrid({
               noBorder={false}
               curveBottomLeft={curveBottomLeft}
               playIconOverlay={isVideoAttachment(attachment3)}
+              previewFallbackLabel={getPreviewFallbackLabel(
+                attachment3,
+                displayUrl3
+              )}
               height={150}
               width={150}
               cropWidth={GAP}
               attachment={attachment3}
-              url={getDisplayUrl(attachment3, { preferThumbnail: true })}
+              url={displayUrl3}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(2)}
               cancelDownload={cancelDownload}
@@ -459,10 +522,14 @@ export function ImageGrid({
               noBorder={false}
               curveBottomRight={curveBottomRight}
               playIconOverlay={isVideoAttachment(attachment4)}
+              previewFallbackLabel={getPreviewFallbackLabel(
+                attachment4,
+                displayUrl4
+              )}
               height={150}
               width={150}
               attachment={attachment4}
-              url={getDisplayUrl(attachment4, { preferThumbnail: true })}
+              url={displayUrl4}
               showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
               showVisualAttachment={showAttachmentOrNoLongerAvailableToast(3)}
               cancelDownload={cancelDownload}
@@ -488,6 +555,11 @@ export function ImageGrid({
   strictAssert(attachment3, 'Missing attachment 3');
   strictAssert(attachment4, 'Missing attachment 4');
   strictAssert(attachment5, 'Missing attachment 4');
+  const displayUrl1 = getDisplayUrl(attachment1, { preferThumbnail: true });
+  const displayUrl2 = getDisplayUrl(attachment2, { preferThumbnail: true });
+  const displayUrl3 = getDisplayUrl(attachment3, { preferThumbnail: true });
+  const displayUrl4 = getDisplayUrl(attachment4, { preferThumbnail: true });
+  const displayUrl5 = getDisplayUrl(attachment5, { preferThumbnail: true });
 
   return (
     <div className="module-image-grid">
@@ -501,10 +573,14 @@ export function ImageGrid({
             curveTopLeft={curveTopLeft}
             attachment={attachment1}
             playIconOverlay={isVideoAttachment(attachment1)}
+            previewFallbackLabel={getPreviewFallbackLabel(
+              attachment1,
+              displayUrl1
+            )}
             height={150}
             width={150}
             cropWidth={GAP}
-            url={getDisplayUrl(attachment1, { preferThumbnail: true })}
+            url={displayUrl1}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -517,10 +593,14 @@ export function ImageGrid({
             blurHash={attachment2.blurHash}
             curveTopRight={curveTopRight}
             playIconOverlay={isVideoAttachment(attachment2)}
+            previewFallbackLabel={getPreviewFallbackLabel(
+              attachment2,
+              displayUrl2
+            )}
             height={150}
             width={150}
             attachment={attachment2}
-            url={getDisplayUrl(attachment2, { preferThumbnail: true })}
+            url={displayUrl2}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -537,11 +617,15 @@ export function ImageGrid({
             noBorder={isSticker}
             curveBottomLeft={curveBottomLeft}
             playIconOverlay={isVideoAttachment(attachment3)}
+            previewFallbackLabel={getPreviewFallbackLabel(
+              attachment3,
+              displayUrl3
+            )}
             height={100}
             width={100}
             cropWidth={GAP}
             attachment={attachment3}
-            url={getDisplayUrl(attachment3, { preferThumbnail: true })}
+            url={displayUrl3}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -555,11 +639,15 @@ export function ImageGrid({
             bottomOverlay={withBottomOverlay}
             noBorder={isSticker}
             playIconOverlay={isVideoAttachment(attachment4)}
+            previewFallbackLabel={getPreviewFallbackLabel(
+              attachment4,
+              displayUrl4
+            )}
             height={100}
             width={100}
             cropWidth={GAP}
             attachment={attachment4}
-            url={getDisplayUrl(attachment4, { preferThumbnail: true })}
+            url={displayUrl4}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={cancelDownload}
@@ -574,12 +662,17 @@ export function ImageGrid({
             noBorder={isSticker}
             curveBottomRight={curveBottomRight}
             playIconOverlay={isVideoAttachment(attachment5)}
+            previewFallbackLabel={
+              moreMessagesOverlay
+                ? undefined
+                : getPreviewFallbackLabel(attachment5, displayUrl5)
+            }
             height={100}
             width={100}
             darkOverlay={moreMessagesOverlay}
             overlayText={moreMessagesOverlayText}
             attachment={attachment5}
-            url={getDisplayUrl(attachment5, { preferThumbnail: true })}
+            url={displayUrl5}
             showMediaNoLongerAvailableToast={showMediaNoLongerAvailableToast}
             showVisualAttachment={showVisualAttachment}
             cancelDownload={undefined}

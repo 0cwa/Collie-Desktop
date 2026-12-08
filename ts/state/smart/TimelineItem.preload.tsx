@@ -222,11 +222,11 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
     }
     return getLocalTranslationMessage(getMessages(state)[messageId]);
   }, shallowEqual);
-  const { result: translationResult, onTranslate } = useMessageTranslation(
-    conversationId,
-    messageId,
-    translationSource
-  );
+  const {
+    result: translationResult,
+    onTranslate,
+    onHide: onHideTranslation,
+  } = useMessageTranslation(conversationId, messageId, translationSource);
   const targetedMessage = useSelector(getTargetedMessage);
   const targetedMessageSource = useSelector(getTargetedMessageSource);
   const isTargeted = Boolean(
@@ -409,6 +409,7 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       onToggleStarred={onToggleStarred}
       translationResult={translationResult}
       onTranslate={onTranslate}
+      onHideTranslation={onHideTranslation}
       id={messageId}
       containerElementRef={containerElementRef}
       containerWidthBreakpoint={containerWidthBreakpoint}
