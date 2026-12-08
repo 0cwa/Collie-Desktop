@@ -186,6 +186,7 @@ export function AvatarEditor({
 
   const handlePhotoSelected = useCallback(
     (newAvatar: Uint8Array<ArrayBuffer>) => {
+      setHasPhotoError(false);
       const avatarData = createAvatarData({
         buffer: newAvatar,
         // This is so that the newly created avatar gets an X
@@ -212,6 +213,7 @@ export function AvatarEditor({
           isGroup={isGroup}
           onAvatarLoaded={handleAvatarLoaded}
           onClear={() => {
+            setHasPhotoError(false);
             setPendingClear(true);
             setAvatarPreview(undefined);
             setProvisionalSelectedAvatar(undefined);
@@ -228,6 +230,7 @@ export function AvatarEditor({
             <button
               className="AvatarEditor__button AvatarEditor__button--text"
               onClick={() => {
+                setHasPhotoError(false);
                 setProvisionalSelectedAvatar(undefined);
                 setEditMode(EditMode.Text);
               }}
@@ -259,6 +262,7 @@ export function AvatarEditor({
               i18n={i18n}
               isSelected={isSameAvatarData(avatarData, selectedAvatar)}
               onClick={avatarBuffer => {
+                setHasPhotoError(false);
                 if (isSameAvatarData(avatarData, selectedAvatar)) {
                   if (avatarData.text) {
                     setEditMode(EditMode.Text);
@@ -271,6 +275,7 @@ export function AvatarEditor({
                 }
               }}
               onDelete={() => {
+                setHasPhotoError(false);
                 updateAvatarDataList(undefined, avatarData);
                 deleteAvatarFromDisk(avatarData, conversationId);
               }}

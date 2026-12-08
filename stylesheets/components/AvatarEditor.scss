@@ -13,58 +13,57 @@
   }
   &__top-buttons {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
   }
 
   &__button {
     @include mixins.button-reset;
     & {
       align-items: center;
-      border-radius: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--axo-color-border-primary);
+      background-color: var(--axo-color-fill-primary);
+      color: var(--axo-color-label-primary);
       display: flex;
       flex-direction: column;
-      font-size: 9px;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
       justify-content: center;
-      line-height: 14px;
-      margin-block: 0;
-      margin-inline: 8px;
-      min-height: 44px;
-      min-width: 60px;
-      padding-block: 0;
-      padding-inline: 8px;
+      line-height: 16px;
+      margin: 0;
+      min-height: 52px;
+      min-width: 72px;
+      padding-block: 6px;
+      padding-inline: 12px;
+      transition: background-color 120ms ease;
     }
 
-    @include mixins.light-theme {
-      background-color: variables.$color-gray-05;
-      color: variables.$color-black;
-    }
-
-    @include mixins.dark-theme {
-      background-color: variables.$color-gray-65;
-      color: variables.$color-gray-05;
+    &:hover {
+      background-color: var(--axo-color-fill-primary-pressed);
     }
 
     &::before {
       content: '';
       display: block;
-      height: 18px;
-      width: 18px;
-    }
-
-    @mixin button-icon($icon) {
-      @include mixins.light-theme {
-        @include mixins.color-svg($icon, variables.$color-black);
-      }
-      @include mixins.dark-theme {
-        @include mixins.color-svg($icon, variables.$color-gray-05);
-      }
+      height: 20px;
+      width: 20px;
     }
 
     &--photo::before {
-      @include button-icon('../images/icons/v3/album/album-tilt.svg');
+      @include mixins.color-svg(
+        '../images/icons/v3/album/album-tilt.svg',
+        var(--axo-color-label-primary)
+      );
     }
 
     &--text::before {
-      @include button-icon('../images/icons/v2/text-24.svg');
+      @include mixins.color-svg(
+        '../images/icons/v2/text-24.svg',
+        var(--axo-color-label-primary)
+      );
     }
 
     &:focus-visible {
@@ -80,17 +79,9 @@
 
   &__divider {
     border: none;
-    border-bottom: 1px solid variables.$color-gray-15;
+    border-bottom: 1px solid var(--axo-color-border-secondary);
     margin-bottom: 24px;
     margin-top: 20px;
-
-    @include mixins.light-theme {
-      border-color: variables.$color-gray-15;
-    }
-
-    @include mixins.dark-theme {
-      border-color: variables.$color-gray-75;
-    }
   }
 
   &__preview {
