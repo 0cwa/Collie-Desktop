@@ -80,6 +80,7 @@ export enum SettingsPage {
   DataUsage = 'DataUsage',
   Backups = 'Backups',
   Internal = 'Internal',
+  Collie = 'Collie',
 
   // Sub pages
   AccountKeys = 'AccountKeys',

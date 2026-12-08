@@ -14,12 +14,14 @@ import { setMessageAgeLimitDays } from '../../services/expiringMessagesDeletion.
 import { drop } from '../../util/drop.std.ts';
 import { isMessageAgeLimitDays } from '../../util/messageAgeLimit.std.ts';
 import { getIntl } from '../selectors/user.std.ts';
+import { CollieSettingTitle } from '../../components/CollieSettingTitle.dom.tsx';
 
 const log = createLogger('MessageAgeLimitSettings');
 
 export function SmartMessageAgeLimitSettings(): JSX.Element {
   const i18n = useSelector(getIntl);
   const inputId = useId();
+  const formId = useId();
   const [limit, setLimit] = useState<{ days: number | undefined }>();
   const [input, setInput] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -63,7 +65,11 @@ export function SmartMessageAgeLimitSettings(): JSX.Element {
   return (
     <>
       <AxoClickableItem.Root
-        label={i18n('icu:Preferences__message-age-limit')}
+        label={
+          <CollieSettingTitle>
+            {i18n('icu:Preferences__message-age-limit')}
+          </CollieSettingTitle>
+        }
         value={
           limit?.days === undefined
             ? i18n('icu:off')
@@ -98,24 +104,50 @@ export function SmartMessageAgeLimitSettings(): JSX.Element {
               <AxoDialog.Description>
                 {i18n('icu:Preferences__message-age-limit-description')}
               </AxoDialog.Description>
-              <label htmlFor={inputId} className={tw('mt-3 block')}>
-                {i18n('icu:MessageAgeLimit__field-days')}
-              </label>
-              <AxoTextField.Root
-                id={inputId}
-                value={input}
-                onValueChange={setInput}
-                maxGraphemes={9}
-                maxBytes={9}
-                disabled={pending}
+              <form
+                id={formId}
+                className={tw('mt-4 flex flex-col gap-1.5')}
+                onSubmit={event => {
+                  event.preventDefault();
+                  drop(saveLimit());
+                }}
               >
-                <AxoTextField.Input inputMode="numeric" placeholder="" />
-              </AxoTextField.Root>
-              {failed && (
-                <div role="alert">
-                  {i18n('icu:Preferences__message-age-limit-save-error')}
-                </div>
-              )}
+                <label
+                  htmlFor={inputId}
+                  className={tw('type-body-small font-medium text-secondary')}
+                >
+                  {i18n('icu:MessageAgeLimit__field-days')}
+                </label>
+                <AxoTextField.Root
+                  id={inputId}
+                  value={input}
+                  onValueChange={setInput}
+                  maxGraphemes={9}
+                  maxBytes={9}
+                  disabled={pending}
+                >
+                  <AxoTextField.Input
+                    inputMode="numeric"
+                    placeholder=""
+                    autoFocus
+                  />
+                  {!canSave && (
+                    <AxoTextField.ValidationError>
+                      <span role="alert">
+                        {i18n('icu:MessageAgeLimit__invalid-days')}
+                      </span>
+                    </AxoTextField.ValidationError>
+                  )}
+                </AxoTextField.Root>
+                {failed && (
+                  <div
+                    role="alert"
+                    className={tw('type-body-small text-destructive')}
+                  >
+                    {i18n('icu:Preferences__message-age-limit-save-error')}
+                  </div>
+                )}
+              </form>
             </AxoDialog.Body>
             <AxoDialog.Footer>
               <AxoDialog.Actions>
@@ -130,9 +162,10 @@ export function SmartMessageAgeLimitSettings(): JSX.Element {
                   variant={
                     input === '' ? 'strong-primary' : 'strong-destructive'
                   }
+                  type="submit"
+                  form={formId}
                   pending={pending}
                   disabled={!canSave}
-                  onClick={() => drop(saveLimit())}
                 >
                   {i18n('icu:save')}
                 </AxoDialog.Action>

@@ -208,6 +208,16 @@ export namespace AxoButton {
      */
     autoFocus?: boolean | null;
     /**
+     * `submit` makes the button submit its form, including on Enter in a
+     * field. Defaults to `button`. Submission is blocked while `pending` or
+     * `disabled`.
+     */
+    type?: 'button' | 'submit';
+    /**
+     * `id` of the `<form>` this button belongs to, when it sits outside it.
+     */
+    form?: string;
+    /**
      * Called when the button is clicked.
      * Not called when `pending` or `disabled`.
      */
@@ -258,6 +268,8 @@ export namespace AxoButton {
       expanded,
       controls,
       autoFocus,
+      type = 'button',
+      form,
       onClick,
       children,
       ...rest
@@ -280,7 +292,9 @@ export namespace AxoButton {
     return (
       <button
         ref={ref}
-        type="button"
+        // oxlint-disable-next-line react/button-has-type
+        type={type}
+        form={form}
         aria-label={pending ? intl.get('AxoButton.Pending') : undefined}
         aria-disabled={(pending || disabled) ?? undefined}
         aria-expanded={expanded ?? undefined}
