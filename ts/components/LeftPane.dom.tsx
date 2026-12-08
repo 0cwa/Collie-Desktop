@@ -71,6 +71,7 @@ import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
 import type { ChatFolder } from '../types/ChatFolder.std.ts';
 import { ProfileAvatar } from './PreferencesNotificationProfiles.dom.tsx';
 import { tw } from '../axo/tw.dom.tsx';
+import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { strictAssert } from '../util/assert.std.ts';
 import { createKeybindingsHandler, tinykeys } from 'tinykeys';
 import { useHasAnyOverlay } from '../hooks/useKeyboardShortcuts.dom.tsx';
@@ -223,6 +224,12 @@ export type PropsType = {
   renderExpiredBuildDialog: (_: DialogExpiredBuildPropsType) => JSX.Element;
   renderLeftPaneChatFolders: () => JSX.Element;
   renderNotificationProfilesMenu: () => JSX.Element;
+  renderStarredMessagesDialog?: (
+    props: Readonly<{
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+    }>
+  ) => JSX.Element | null;
   renderToastManager: (_: Readonly<SmartToastManagerPropsType>) => JSX.Element;
 } & LookupConversationWithoutServiceIdActionsType;
 
@@ -281,6 +288,7 @@ export function LeftPane({
   renderConversationListItemContextMenu,
   renderNetworkStatus,
   renderNotificationProfilesMenu,
+  renderStarredMessagesDialog,
   renderUnsupportedOSDialog,
   renderRelinkDialog,
   renderUpdateDialog,
@@ -925,6 +933,8 @@ export function LeftPane({
     modeSpecificProps.mode === LeftPaneMode.ChooseGroupMembers ||
     modeSpecificProps.mode === LeftPaneMode.SetGroupMetadata;
 
+  const [isStarredMessagesOpen, setIsStarredMessagesOpen] = useState(false);
+
   const showBackupMediaDownloadProgress =
     !hideHeader &&
     backupMediaDownloadProgress.isBackupMediaEnabled &&
@@ -986,6 +996,16 @@ export function LeftPane({
               >
                 {i18n('icu:avatarMenuViewArchive')}
               </AxoDropdownMenu.Item>
+              {renderStarredMessagesDialog && (
+                <AxoDropdownMenu.Item
+                  symbol="star"
+                  onSelect={() => setIsStarredMessagesOpen(true)}
+                >
+                  <CollieSettingTitle>
+                    {i18n('icu:StarredMessagesPanel__Title')}
+                  </CollieSettingTitle>
+                </AxoDropdownMenu.Item>
+              )}
               {!hasAnyCurrentCustomChatFolders && (
                 <AxoDropdownMenu.Item
                   symbol="folder-plus"
@@ -1232,6 +1252,10 @@ export function LeftPane({
             },
           })}
         {crashReportCount > 0 && renderCrashReportDialog()}
+        {renderStarredMessagesDialog?.({
+          open: isStarredMessagesOpen,
+          onOpenChange: setIsStarredMessagesOpen,
+        })}
       </nav>
     </NavSidebar>
   );
