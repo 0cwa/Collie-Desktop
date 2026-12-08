@@ -617,10 +617,14 @@ function ChatFolderListItemContextMenu(props: {
           symbol="pencil"
           onSelect={handleSelectChatFolderEdit}
         >
-          {i18n(
-            chatFolder.folderType === ChatFolderType.ALL
-              ? 'icu:SmartChatTabs__EditCatchAll'
-              : 'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__EditFolder'
+          {chatFolder.folderType === ChatFolderType.ALL ? (
+            <CollieSettingTitle>
+              {i18n('icu:SmartChatTabs__EditCatchAll')}
+            </CollieSettingTitle>
+          ) : (
+            i18n(
+              'icu:Preferences__ChatsPage__ChatFoldersSection__ChatFolderItem__ContextMenu__EditFolder'
+            )
           )}
         </AxoContextMenu.Item>
         {props.canMoveUp && (
