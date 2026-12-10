@@ -41,6 +41,7 @@ void test('applyCollieBranding applies Collie identity and clears upstream updat
   assert.equal(result.build.mac.signInstaller, undefined);
   assert.equal(result.build.mac.identity, '-');
   assert.equal(result.build.mac.hardenedRuntime, false);
+  assert.equal(result.build.mac.icon, 'build/dmg/icon.icns');
   assert.equal(result.build.win.signtoolOptions.certificateSha1, undefined);
   assert.equal(
     result.build.win.signtoolOptions.certificateSubjectName,

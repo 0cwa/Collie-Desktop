@@ -128,12 +128,14 @@ export function applyCollieBranding(pkg, opts = {}) {
   // For unsigned macOS builds, remove upstream Signal's custom signing scripts
   // and configure ad-hoc signing ('-') without hardenedRuntime so
   // electron-builder re-signs the app after @electron/fuses patches Electron
-  // Framework (required for Apple Silicon).
+  // Framework (required for Apple Silicon). Use .icns so packaging works on
+  // Xcode 16 runners without requiring Xcode 26's actool for .icon bundles.
   if (updated.build.mac) {
     delete updated.build.mac.sign;
     delete updated.build.mac.signInstaller;
     updated.build.mac.identity = '-';
     updated.build.mac.hardenedRuntime = false;
+    updated.build.mac.icon = 'build/dmg/icon.icns';
   }
 
   // Strip upstream Signal Windows signing certificate metadata so
