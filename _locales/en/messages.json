@@ -11855,6 +11855,18 @@
     "messageformat": "Play",
     "description": "Aria label for playing a story"
   },
+  "icu:StoryViewer__repost": {
+    "messageformat": "Repost"
+  },
+  "icu:StoryViewer__repost-preview": {
+    "messageformat": "Repost preview"
+  },
+  "icu:StoryViewer__repost-description": {
+    "messageformat": "This preview stays on this device."
+  },
+  "icu:StoryViewer__repost-caution": {
+    "messageformat": "The author asked viewers to avoid reposting this story."
+  },
   "icu:StoryViewer__reply": {
     "messageformat": "Reply",
     "description": "Button label to reply to a story"
