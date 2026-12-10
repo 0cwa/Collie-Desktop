@@ -64,7 +64,7 @@ jobs:
           persist-credentials: false
 
       - name: Run release helper unit tests
-        run: node --test tooling/packaging/prepare-branding.test.mjs
+        run: node --test tooling/packaging/prepare-branding_test.node.mjs
 
       - name: Resolve and validate release metadata
         id: meta
@@ -180,13 +180,13 @@ jobs:
 
       - name: Apply Collie branding and generate app
         run: |
-          node tooling/packaging/prepare-branding.mjs \
+          node tooling/packaging/prepare-branding.node.mjs \
             --platform linux \
             --targets deb,AppImage \
             --archs "$TARGET_ARCH" \
             --version "$RELEASE_VERSION"
           CI=true pnpm run generate
-          node tooling/packaging/disable-auto-update.mjs
+          node tooling/packaging/disable-auto-update.node.mjs
 
       - name: Package Linux installers
         env:
@@ -309,11 +309,11 @@ jobs:
 
       - name: Apply Collie branding and generate app
         run: |
-          node tooling/packaging/prepare-branding.mjs \
+          node tooling/packaging/prepare-branding.node.mjs \
             --platform mac \
             --version "$RELEASE_VERSION"
           CI=true pnpm run generate
-          node tooling/packaging/disable-auto-update.mjs
+          node tooling/packaging/disable-auto-update.node.mjs
 
       - name: Package macOS installers
         env:
@@ -382,10 +382,10 @@ jobs:
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          node tooling/packaging/prepare-branding.mjs --platform win --targets nsis --archs x64 --version $env:RELEASE_VERSION
+          node tooling/packaging/prepare-branding.node.mjs --platform win --targets nsis --archs x64 --version $env:RELEASE_VERSION
           $env:CI = 'true'
           pnpm run generate
-          node tooling/packaging/disable-auto-update.mjs
+          node tooling/packaging/disable-auto-update.node.mjs
 
       - name: Package Windows installer
         shell: pwsh
