@@ -1,0 +1,515 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Desktop Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag matching package.json version (for example v8.40.0-alpha.1)
+        required: true
+        type: string
+      prerelease:
+        description: Mark GitHub Release as a prerelease
+        default: true
+        type: boolean
+      draft:
+        description: Create GitHub Release as a draft
+        default: false
+        type: boolean
+      publish:
+        description: Create the GitHub Release and upload installers
+        default: false
+        type: boolean
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/collie-release.yml
+      - tooling/packaging/**
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  prepare:
+    name: Validate release metadata
+    if: >-
+      github.repository == '0cwa/Collie-Desktop' &&
+      ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.meta.outputs.source_sha }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      release_version: ${{ steps.meta.outputs.release_version }}
+      should_publish: ${{ steps.meta.outputs.should_publish }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+      is_draft: ${{ steps.meta.outputs.is_draft }}
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Run release helper unit tests
+        run: node --test tooling/packaging/prepare-branding.test.mjs
+
+      - name: Resolve and validate release metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          INPUT_DRAFT: ${{ inputs.draft }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          pkg_version="$(node -p 'require("./package.json").version')"
+
+          should_publish=false
+          is_prerelease=true
+          is_draft=false
+
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            release_tag="$REF_NAME"
+            should_publish=true
+            if [[ "$release_tag" == *-* ]]; then
+              is_prerelease=true
+            else
+              is_prerelease=false
+            fi
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            release_tag="$INPUT_TAG"
+            if [[ "$INPUT_PUBLISH" == "true" ]]; then
+              should_publish=true
+            fi
+            is_prerelease="${INPUT_PRERELEASE:-true}"
+            is_draft="${INPUT_DRAFT:-false}"
+          else
+            release_tag="v${pkg_version}"
+            should_publish=false
+          fi
+
+          if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|staging|axolotl|adhoc)\.[0-9]+)?$ ]]; then
+            echo "Invalid release tag (must match Signal/Collie semver channel): $release_tag" >&2
+            exit 1
+          fi
+
+          release_version="${release_tag#v}"
+          if [[ "$should_publish" == "true" ]]; then
+            if [[ "$release_version" != "$pkg_version" ]]; then
+              echo "Release version ($release_version) must match package.json version ($pkg_version)" >&2
+              exit 1
+            fi
+            verified="$(gh api "repos/$GITHUB_REPOSITORY/commits/$EXPECTED_SHA" --jq '.commit.verification.verified')"
+            if [[ "$verified" != "true" ]]; then
+              echo "Refusing to publish unsigned commit: $EXPECTED_SHA" >&2
+              exit 1
+            fi
+          fi
+
+          {
+            printf 'source_sha=%s\n' "$EXPECTED_SHA"
+            printf 'release_tag=%s\n' "$release_tag"
+            printf 'release_version=%s\n' "$release_version"
+            printf 'should_publish=%s\n' "$should_publish"
+            printf 'is_prerelease=%s\n' "$is_prerelease"
+            printf 'is_draft=%s\n' "$is_draft"
+          } >> "$GITHUB_OUTPUT"
+
+  build-linux-packages:
+    name: Build Linux packages (${{ matrix.arch }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    env:
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+      TARGET_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install Linux packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg fakeroot
+
+      - name: Install locked dependencies
+        env:
+          npm_config_node_gyp: echo
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply Collie branding and generate app
+        run: |
+          node tooling/packaging/prepare-branding.mjs \
+            --platform linux \
+            --targets deb,AppImage \
+            --archs "$TARGET_ARCH" \
+            --version "$RELEASE_VERSION"
+          CI=true pnpm run generate
+          node tooling/packaging/disable-auto-update.mjs
+
+      - name: Package Linux installers
+        env:
+          SIGNAL_ENV: production
+        run: |
+          shopt -s nullglob
+          pnpm run build:electron --linux --"$TARGET_ARCH" --publish never \
+            --config.directories.output=release \
+            --config.npmRebuild=false
+          debs=(release/*.deb)
+          appimages=(release/*.AppImage)
+          test "${#debs[@]}" -eq 1
+          test "${#appimages[@]}" -eq 1
+          ls -lh release
+
+      - name: Upload Linux installers
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: collie-desktop-linux-${{ matrix.arch }}
+          path: |
+            release/*.deb
+            release/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-linux-flatpak:
+    name: Build Linux Flatpak (x86_64)
+    needs: prepare
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install Flatpak tooling and runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            appstream dbus-daemon desktop-file-utils flatpak jq x11-utils xvfb xauth
+          sudo flatpak --system remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak --system install --noninteractive flathub \
+            org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08 org.electronjs.Electron2.BaseApp//26.08
+          for ref in org.freedesktop.Sdk org.freedesktop.Platform org.electronjs.Electron2.BaseApp; do
+            printf '%s %s\n' "$ref" "$(flatpak info --show-commit "$ref//26.08")"
+          done
+
+      - name: Install locked dependencies
+        env:
+          npm_config_node_gyp: echo
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and smoke-test Flatpak bundle
+        run: |
+          desktop-file-validate tooling/flatpak/*.desktop
+          appstreamcli validate --no-net tooling/flatpak/*.metainfo.xml
+          bash tooling/flatpak/build.sh "$SOURCE_SHA" "$RUNNER_TEMP/collie-flatpak-artifact"
+          export XDG_RUNTIME_DIR
+          XDG_RUNTIME_DIR="$(mktemp -d "$RUNNER_TEMP/collie-runtime.XXXXXXXX")"
+          trap 'rm -rf -- "$XDG_RUNTIME_DIR"' EXIT
+          dbus-run-session -- xvfb-run --auto-servernum \
+            bash tooling/flatpak/smoke.sh "$RUNNER_TEMP/collie-flatpak-artifact" "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/flatpak-release"
+          cp -- "$RUNNER_TEMP/collie-flatpak-artifact/collie-desktop.flatpak" \
+            "$RUNNER_TEMP/flatpak-release/collie-desktop-linux-x86_64-${RELEASE_VERSION}.flatpak"
+          ls -lh "$RUNNER_TEMP/flatpak-release"
+
+      - name: Upload Flatpak bundle
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: collie-desktop-flatpak-x86_64
+          path: ${{ runner.temp }}/flatpak-release/*.flatpak
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-macos:
+    name: Build macOS packages
+    needs: prepare
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install locked dependencies
+        env:
+          npm_config_node_gyp: echo
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply Collie branding and generate app
+        run: |
+          node tooling/packaging/prepare-branding.mjs \
+            --platform mac \
+            --version "$RELEASE_VERSION"
+          CI=true pnpm run generate
+          node tooling/packaging/disable-auto-update.mjs
+
+      - name: Package macOS installers
+        env:
+          SIGNAL_ENV: production
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          shopt -s nullglob
+          pnpm run build:electron --mac --publish never \
+            --config.directories.output=release
+          dmgs=(release/*.dmg)
+          zips=(release/*.zip)
+          test "${#dmgs[@]}" -eq 1
+          test "${#zips[@]}" -eq 2
+          ls -lh release
+
+      - name: Upload macOS installers
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: collie-desktop-macos
+          path: |
+            release/*.dmg
+            release/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-windows:
+    name: Build Windows installer (x64)
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Set up Node and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          save-cache: false
+          install: false
+
+      - name: Install locked dependencies
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $noop = Join-Path $env:RUNNER_TEMP 'collie-node-gyp.js'
+          New-Item -ItemType File -Path $noop | Out-Null
+          $env:NPM_CONFIG_NODE_GYP = $noop
+          try {
+            pnpm install --frozen-lockfile
+          } finally {
+            Remove-Item -LiteralPath $noop
+            Remove-Item Env:NPM_CONFIG_NODE_GYP
+          }
+
+      - name: Apply Collie branding and generate app
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node tooling/packaging/prepare-branding.mjs --platform win --targets nsis --archs x64 --version $env:RELEASE_VERSION
+          $env:CI = 'true'
+          pnpm run generate
+          node tooling/packaging/disable-auto-update.mjs
+
+      - name: Package Windows installer
+        shell: pwsh
+        env:
+          SIGNAL_ENV: production
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          pnpm run build:electron --win nsis --x64 --publish never --config.directories.output=release
+          $exes = @(Get-ChildItem release -Filter '*.exe')
+          if ($exes.Count -ne 1) {
+            throw "Expected 1 Windows .exe installer, found $($exes.Count)"
+          }
+          Get-ChildItem release
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: collie-desktop-windows-x64
+          path: release/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish-release:
+    name: Publish GitHub Release
+    needs:
+      - prepare
+      - build-linux-packages
+      - build-linux-flatpak
+      - build-macos
+      - build-windows
+    if: needs.prepare.outputs.should_publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVENT_NAME: ${{ github.event_name }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+      IS_PRERELEASE: ${{ needs.prepare.outputs.is_prerelease }}
+      IS_DRAFT: ${{ needs.prepare.outputs.is_draft }}
+    steps:
+      - name: Download all platform installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Verify artifacts and generate SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd dist
+          declare -A expected_counts=(
+            [deb]=2
+            [AppImage]=2
+            [flatpak]=1
+            [dmg]=1
+            [zip]=2
+            [exe]=1
+          )
+          for ext in deb AppImage flatpak dmg zip exe; do
+            matches=(*."$ext")
+            if (( ${#matches[@]} != expected_counts[$ext] )); then
+              echo "Expected ${expected_counts[$ext]} .$ext artifacts, found ${#matches[@]}" >&2
+              exit 1
+            fi
+          done
+          LC_ALL=C sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS.txt"
+          mv -- "$RUNNER_TEMP/SHA256SUMS.txt" SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Verify tag provenance and create GitHub Release
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          # Refuse to overwrite any existing GitHub Release (published or draft) for this tag.
+          existing_tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -Fxq -- "$RELEASE_TAG" <<<"$existing_tags"; then
+            echo "Refusing to overwrite existing GitHub Release for $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+          # If the tag already exists in git, verify it resolves to SOURCE_SHA.
+          tag_response_file="$RUNNER_TEMP/tag-ref.http"
+          if gh api -i "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >"$tag_response_file" 2>&1; then
+            tag_body="$(awk 'found { print } /^\r?$/ { found=1 }' "$tag_response_file")"
+            obj_type="$(jq -r '.object.type' <<<"$tag_body")"
+            obj_sha="$(jq -r '.object.sha' <<<"$tag_body")"
+            if [[ "$obj_type" == "tag" ]]; then
+              obj_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$obj_sha" --jq '.object.sha')"
+            fi
+            if [[ "$obj_sha" != "$SOURCE_SHA" ]]; then
+              echo "Existing tag $RELEASE_TAG points to $obj_sha, not $SOURCE_SHA" >&2
+              exit 1
+            fi
+          elif ! grep -q '^HTTP/.* 404 ' "$tag_response_file"; then
+            echo "Unexpected response checking existing tag $RELEASE_TAG:" >&2
+            cat "$tag_response_file" >&2
+            exit 1
+          fi
+
+          files=(dist/*)
+          args=(
+            release create "$RELEASE_TAG" "${files[@]}"
+            --repo "$GITHUB_REPOSITORY"
+            --title "Collie Desktop $RELEASE_TAG"
+            --generate-notes
+          )
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            args+=(--verify-tag)
+          else
+            args+=(--target "$SOURCE_SHA")
+          fi
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          if [[ "$IS_DRAFT" == "true" ]]; then
+            args+=(--draft)
+          fi
+          gh "${args[@]}"
