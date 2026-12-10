@@ -1,7 +1,9 @@
 // Copyright 2026 Collie Desktop contributors
 // SPDX-License-Identifier: AGPL-3.0-only
+// oxlint-disable signal-desktop/enforce-license-comments -- Collie-specific tooling.
 // @ts-check
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 const APP_ID = 'io.github._0cwa.CollieDesktop';
@@ -81,7 +83,7 @@ export function parseArgs(argv) {
  * @param {{ platform?: string; targets?: string[]; archs?: string[]; version?: string }} opts
  */
 export function applyCollieBranding(pkg, opts = {}) {
-  const updated = structuredClone(pkg);
+  const updated = JSON.parse(JSON.stringify(pkg));
 
   updated.name = 'collie-desktop';
   updated.productName = 'Collie Desktop';
@@ -101,7 +103,7 @@ export function applyCollieBranding(pkg, opts = {}) {
     );
   }
 
-  updated.build = updated.build ?? {};
+  updated.build ??= {};
   updated.build.appId = APP_ID;
 
   // Never point Collie builds at upstream Signal Desktop update servers.
@@ -200,7 +202,7 @@ if (
     `${JSON.stringify(updated, null, 2)}\n`,
     'utf8'
   );
-  console.log(
-    `Applied Collie Desktop branding to ${opts.packageJsonPath} (version=${updated.version}, platform=${opts.platform ?? 'default'})`
+  process.stdout.write(
+    `Applied Collie Desktop branding to ${opts.packageJsonPath} (version=${updated.version}, platform=${opts.platform ?? 'default'})\n`
   );
 }

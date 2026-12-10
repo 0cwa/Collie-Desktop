@@ -1,17 +1,18 @@
 // Copyright 2026 Collie Desktop contributors
 // SPDX-License-Identifier: AGPL-3.0-only
+// oxlint-disable signal-desktop/enforce-license-comments -- Collie-specific tooling.
 // @ts-check
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { applyCollieBranding, parseArgs } from './prepare-branding.mjs';
+import { applyCollieBranding, parseArgs } from './prepare-branding.node.mjs';
 
 const repoPackageJson = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../package.json'), 'utf8')
 );
 
-test('applyCollieBranding applies Collie identity and clears upstream update/signing endpoints', () => {
+void test('applyCollieBranding applies Collie identity and clears upstream update/signing endpoints', () => {
   const result = applyCollieBranding(repoPackageJson, {
     platform: 'linux',
     targets: ['deb', 'AppImage'],
@@ -48,7 +49,7 @@ test('applyCollieBranding applies Collie identity and clears upstream update/sig
   assert.equal(result.build.win.signtoolOptions.publisherName, undefined);
 });
 
-test('applyCollieBranding rejects prerelease channels unsupported by parseVersion', () => {
+void test('applyCollieBranding rejects prerelease channels unsupported by parseVersion', () => {
   assert.throws(
     () =>
       applyCollieBranding(repoPackageJson, {
@@ -59,7 +60,7 @@ test('applyCollieBranding rejects prerelease channels unsupported by parseVersio
   );
 });
 
-test('applyCollieBranding configures Windows NSIS target without upstream certs', () => {
+void test('applyCollieBranding configures Windows NSIS target without upstream certs', () => {
   const result = applyCollieBranding(repoPackageJson, {
     platform: 'win',
     targets: ['nsis'],
@@ -73,7 +74,7 @@ test('applyCollieBranding configures Windows NSIS target without upstream certs'
   assert.equal(result.version, repoPackageJson.version);
 });
 
-test('parseArgs strips leading v and rejects invalid platform or empty lists', () => {
+void test('parseArgs strips leading v and rejects invalid platform or empty lists', () => {
   const parsed = parseArgs([
     '--platform',
     'mac',
