@@ -295,12 +295,16 @@ jobs:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
 
-      - name: Set up Node and pnpm
-        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          cache: true
-          save-cache: false
-          install: false
+          node-version-file: .nvmrc
+
+      - name: Install pnpm via npm (Intel macOS lacks pnpm v11 SEA binary)
+        run: |
+          pnpm_version="$(node -p 'require("./package.json").devEngines.packageManager.version')"
+          npm install -g "pnpm@${pnpm_version}"
+          pnpm --version
 
       - name: Install locked dependencies
         env:
