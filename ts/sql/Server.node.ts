@@ -349,6 +349,10 @@ import {
   getExternalAvatarFilesForConversation,
 } from '../util/conversationFilePaths.std.ts';
 import {
+  getCollieStoryInteractionBodies,
+  saveCollieStoryInteraction,
+} from './server/collieStoryInteractions.std.ts';
+import {
   createFavoriteSticker,
   addFavoriteStickerFromStickerRef,
   deleteFavoriteSticker,
@@ -468,6 +472,7 @@ type AttachmentDownloadJobRow = Omit<
 // Note: In Javascript, you need to access the .default property when requiring it
 // https://github.com/microsoft/TypeScript/issues/420
 export const DataReader: ServerReadableInterface = {
+  getCollieStoryInteractionBodies,
   close: closeReadable,
 
   getIdentityKeyById,
@@ -668,6 +673,7 @@ export const DataReader: ServerReadableInterface = {
 };
 
 export const DataWriter: ServerWritableInterface = {
+  saveCollieStoryInteraction,
   close: closeWritable,
   removeIndexedDBFiles,
 
