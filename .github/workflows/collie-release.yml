@@ -281,7 +281,7 @@ jobs:
   build-macos:
     name: Build macOS packages
     needs: prepare
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     permissions:
       contents: read
