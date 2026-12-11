@@ -24,9 +24,9 @@ Please use our community forum: https://community.signalusers.org/
 
 Please see [CONTRIBUTING.md](https://github.com/signalapp/Signal-Desktop/blob/main/CONTRIBUTING.md). There are lots of ways to contribute - many that don't involve code!
 
-## Donate to Signal
+## Donate to Collie
 
-You can donate to Signal from inside Signal apps (Desktop, Android, or iOS), or via the web here: [Signal Technology Foundation](https://signal.org/donate). Signal is an independent 501c3 nonprofit.
+You can support Collie development via [Liberapay](https://liberapay.com/Collie) or [GitHub Sponsors](https://github.com/sponsors/0cwa).
 
 ## Cryptography Notice
 
