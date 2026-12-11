@@ -1,11 +1,11 @@
 <!-- Copyright 2014 Signal Messenger, LLC -->
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
-# Signal Desktop
+# Collie Desktop
 
-Signal Desktop links with Signal on [Android](https://github.com/signalapp/Signal-Android) or [iOS](https://github.com/signalapp/Signal-iOS) and lets you message from your Windows, macOS, and Linux computers.
+Collie Desktop links with Collie on [Android](https://github.com/0cwa/collieim-android) or compatible mobile clients and lets you message from your Windows, macOS, and Linux computers.
 
-[Install the production version](https://signal.org/download/) or help us out by [installing the beta version](https://support.signal.org/hc/articles/360007318471-Signal-Beta).
+[Install the latest release](https://github.com/0cwa/Collie-Desktop/releases) or visit [collie.im](https://collie.im/).
 
 ## Got a question?
 
@@ -14,7 +14,7 @@ The [community forum](https://community.signalusers.org/) is another good place 
 
 ## Found a Bug?
 
-Please search for any [existing issues](https://github.com/signalapp/Signal-Desktop/issues) that describe your bug in order to avoid duplicate submissions.
+Please search for any [existing issues](https://github.com/0cwa/Collie-Desktop/issues) that describe your bug in order to avoid duplicate submissions.
 
 ## Have a feature request, question, comment?
 
@@ -24,9 +24,9 @@ Please use our community forum: https://community.signalusers.org/
 
 Please see [CONTRIBUTING.md](https://github.com/signalapp/Signal-Desktop/blob/main/CONTRIBUTING.md). There are lots of ways to contribute - many that don't involve code!
 
-## Donate to Signal
+## Donate to Collie
 
-You can donate to Signal from inside Signal apps (Desktop, Android, or iOS), or via the web here: [Signal Technology Foundation](https://signal.org/donate). Signal is an independent 501c3 nonprofit.
+You can support Collie development via [Liberapay](https://liberapay.com/Collie) or [GitHub Sponsors](https://github.com/sponsors/0cwa).
 
 ## Cryptography Notice
 

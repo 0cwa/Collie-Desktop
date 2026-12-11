@@ -19,9 +19,7 @@ export function DonationPrivacyInformationModal({
   onClose,
 }: DonationPrivacyInformationModalProps): JSX.Element {
   const handleDonationFAQsClick = () => {
-    openLinkInWebBrowser(
-      'https://support.signal.org/hc/articles/360031949872-Donor-FAQs'
-    );
+    openLinkInWebBrowser('https://collie.im/');
   };
 
   return (

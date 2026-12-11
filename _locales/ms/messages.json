@@ -111,10 +111,10 @@
     "messageformat": "Menghantar media berkualiti tinggi akan menggunakan lebih banyak data."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Sumbang kepada Signal"
+    "messageformat": "Sumbang kepada Collie"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>Peranti Dipautkan</bold> membolehkan anda mengakses akaun Signal dan mesej anda dengan selamat pada mana-mana peranti tambahan anda."
+    "messageformat": "<bold>Peranti Dipautkan</bold> membolehkan anda mengakses akaun Collie dan mesej anda dengan selamat pada mana-mana peranti tambahan anda."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Anda boleh memautkan komputer, tablet atau telefon tambahan."
@@ -123,7 +123,7 @@
     "messageformat": "Peranti utama anda mengurus peranti yang dipautkan, anda boleh memautkan hingga 5 peranti."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "Tetapan akaun dan Sandaran Selamat Signal hanya boleh diuruskan pada peranti utama anda."
+    "messageformat": "Tetapan akaun dan Sandaran Selamat Collie hanya boleh diuruskan pada peranti utama anda."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "Standard"
@@ -162,10 +162,10 @@
     "messageformat": "Kumpulan tidak diketahui"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Tidak Boleh Membuka Signal"
+    "messageformat": "Tidak Boleh Membuka Collie"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Untuk membantu menyelesaikan isu, ikut panduan pemulihan pada halaman sokongan atau hubungi sokongan Signal untuk membantu menyelesaikan isu tersebut.\n\nJika anda perlu menggunakan Signal dengan segera, anda boleh memadamkan data anda dan pautkan semula desktop ini. Anda akan mempunyai pilihan untuk memindahkan sejarah mesej daripada telefon anda."
+    "messageformat": "Untuk membantu menyelesaikan isu, ikut panduan pemulihan pada halaman sokongan atau hubungi sokongan Collie untuk membantu menyelesaikan isu tersebut.\n\nJika anda perlu menggunakan Collie dengan segera, anda boleh memadamkan data anda dan pautkan semula desktop ini. Anda akan mempunyai pilihan untuk memindahkan sejarah mesej daripada telefon anda."
   },
   "icu:databaseError": {
     "messageformat": "Ralat Pangkalan Data"
@@ -177,10 +177,10 @@
     "messageformat": "Padamkan Semua Data Secara Kekal"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Semua sejarah mesej dan media anda akan dipadamkan secara kekal daripada peranti ini. Ini tidak akan memadamkan sebarang data daripada telefon anda.\n\nAnda akan dapat menggunakan Signal pada peranti ini selepas memautkannya semula. Anda akan mempunyai pilihan untuk memindahkan sejarah mesej daripada telefon anda."
+    "messageformat": "Semua sejarah mesej dan media anda akan dipadamkan secara kekal daripada peranti ini. Ini tidak akan memadamkan sebarang data daripada telefon anda.\n\nAnda akan dapat menggunakan Collie pada peranti ini selepas memautkannya semula. Anda akan mempunyai pilihan untuk memindahkan sejarah mesej daripada telefon anda."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Versi pangkalan data anda tidak sepadan dengan versi Signal ini. Pastikan anda membuka versi terbaru Signal pada komputer anda."
+    "messageformat": "Versi pangkalan data anda tidak sepadan dengan versi Collie ini. Pastikan anda membuka versi terbaru Collie pada komputer anda."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "Tidak dapat mengakses kunci penyulitan pangkalan data kerana hujung belakang cincin kekunci penyulitan OS telah berubah daripada {previousBackend} kepada {currentBackend}. Ini boleh berlaku jika persekitaran desktop berubah, contohnya antara GNOME dan KDE.\n\nSila tukar ke persekitaran desktop sebelumnya."
@@ -231,7 +231,7 @@
     "messageformat": "Papar Semua"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Keluar Signal"
+    "messageformat": "Keluar Collie"
   },
   "icu:editMenuUndo": {
     "messageformat": "Buat Asal"
@@ -561,10 +561,10 @@
     "messageformat": "Anda telah menandakan tak sah kepada Nombor Keselamatan anda dengan {name} daripada peranti lain"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Nombor keselamatan yang anda cuba sahkan telah berubah. Sila semak nombor keselamatan baharu anda dengan {name1}. Ingat, perubahan ini mungkin bermaksud seseorang sedang cuba untuk memintas komunikasi anda atau bahawa {name2} baru sahaja memasang semula Signal."
+    "messageformat": "Nombor keselamatan yang anda cuba sahkan telah berubah. Sila semak nombor keselamatan baharu anda dengan {name1}. Ingat, perubahan ini mungkin bermaksud seseorang sedang cuba untuk memintas komunikasi anda atau bahawa {name2} baru sahaja memasang semula Collie."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Orang berikut mungkin telah memasang semula Signal atau menukar peranti. Ketik penerima untuk mengesahkan nombor keselamatan baru. Ini adalah pilihan."
+    "messageformat": "Orang berikut mungkin telah memasang semula Collie atau menukar peranti. Ketik penerima untuk mengesahkan nombor keselamatan baru. Ini adalah pilihan."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Hantar mesej masih belum selesai"
@@ -573,7 +573,7 @@
     "messageformat": "Semak"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, other {Anda mempunyai {count,number} hubungan yang mungkin telah memasang semula Signal atau menukar peranti. Anda boleh memilih untuk menyemak nombor keselamatan mereka sebelum menghantar.}}"
+    "messageformat": "{count, plural, other {Anda mempunyai {count,number} hubungan yang mungkin telah memasang semula Collie atau menukar peranti. Anda boleh memilih untuk menyemak nombor keselamatan mereka sebelum menghantar.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Semua hubungan telah disemak, klik hantar untuk meneruskan."
@@ -681,16 +681,16 @@
     "messageformat": "Penyulitan telah disahkan secara automatik untuk sembang ini "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Bagi kenalan yang anda berhubung melalui nombor telefon, Signal boleh mengesahkan secara automatik sama ada sambungan itu selamat, menggunakan proses yang dipanggil ketelusan kunci. Untuk keselamatan tambahan, sahkan penyulitan hujung ke hujung secara manual dengan membandingkan nombor pada skrin sebelumnya atau mengimbas kod pada peranti mereka."
+    "messageformat": "Bagi kenalan yang anda berhubung melalui nombor telefon, Collie boleh mengesahkan secara automatik sama ada sambungan itu selamat, menggunakan proses yang dipanggil ketelusan kunci. Untuk keselamatan tambahan, sahkan penyulitan hujung ke hujung secara manual dengan membandingkan nombor pada skrin sebelumnya atau mengimbas kod pada peranti mereka."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Pengesahan automatik tidak tersedia untuk sembang ini"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal tidak lagi boleh mengesahkan penyulitan untuk sembang ini secara automatik. Ini mungkin kerana {name} menukar nombor telefon mereka atau tetapan privasi nombor telefon mereka. Sahkan penyulitan hujung ke hujung secara manual dengan membandingkan nombor pada skrin sebelumnya atau mengimbas kod pada peranti mereka."
+    "messageformat": "Collie tidak lagi boleh mengesahkan penyulitan untuk sembang ini secara automatik. Ini mungkin kerana {name} menukar nombor telefon mereka atau tetapan privasi nombor telefon mereka. Sahkan penyulitan hujung ke hujung secara manual dengan membandingkan nombor pada skrin sebelumnya atau mengimbas kod pada peranti mereka."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal hanya boleh mengesahkan penyulitan secara automatik dalam sembang apabila anda disambungkan dengan seseorang melalui nombor telefon. Jika sembang dimulakan dengan nama pengguna atau melalui kumpulan yang sama, sahkan penyulitan hujung ke hujung dengan membandingkan nombor pada skrin sebelumnya atau mengimbas kod pada peranti mereka."
+    "messageformat": "Collie hanya boleh mengesahkan penyulitan secara automatik dalam sembang apabila anda disambungkan dengan seseorang melalui nombor telefon. Jika sembang dimulakan dengan nama pengguna atau melalui kumpulan yang sama, sahkan penyulitan hujung ke hujung dengan membandingkan nombor pada skrin sebelumnya atau mengimbas kod pada peranti mereka."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Nombor keselamatan akan dicipta dengan orang ini selepas anda mesej dengan mereka."
@@ -717,10 +717,10 @@
     "messageformat": "Tidak, terima kasih"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Signal kini boleh mengesahkan penyulitan secara automatik"
+    "messageformat": "Collie kini boleh mengesahkan penyulitan secara automatik"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Bagi kenalan yang anda sambungkan melalui nombor telefon, Signal boleh mengesahkan secara automatik sama ada sambungan itu selamat, menggunakan proses yang dipanggil ketelusan kunci.</paragraph><paragraph>Untuk keselamatan tambahan, anda masih boleh mengesahkan sambungan secara manual menggunakan kod QR atau dengan membandingkan nombor keselamatan.</paragraph>"
+    "messageformat": "<paragraph>Bagi kenalan yang anda sambungkan melalui nombor telefon, Collie boleh mengesahkan secara automatik sama ada sambungan itu selamat, menggunakan proses yang dipanggil ketelusan kunci.</paragraph><paragraph>Untuk keselamatan tambahan, anda masih boleh mengesahkan sambungan secara manual menggunakan kod QR atau dengan membandingkan nombor keselamatan.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Teruskan"
@@ -888,7 +888,7 @@
     "messageformat": "Pencipta pek pelekat"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Perihal Signal Desktop"
+    "messageformat": "Perihal Collie Desktop"
   },
   "icu:screenShareWindow": {
     "messageformat": "Skrin perkongsian"
@@ -906,7 +906,7 @@
     "messageformat": "Henti"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Cari"
@@ -960,13 +960,13 @@
     "messageformat": "Cari dengan nombor telefon"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Selamat datang ke Signal"
+    "messageformat": "Selamat datang ke Collie"
   },
   "icu:whatsNew": {
     "messageformat": "Lihat {whatsNew} dalam kemas kini ini"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal ialah organisasi bukan untung"
+    "messageformat": "Collie ialah organisasi bukan untung"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "apakah yang baharu"
@@ -1032,16 +1032,16 @@
     "messageformat": "Anda"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Untuk menghantar mesej audio, benarkan Signal Desktop untuk mengakses mikrofon anda."
+    "messageformat": "Untuk menghantar mesej audio, benarkan Collie Desktop untuk mengakses mikrofon anda."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "Untuk panggilan, anda perlu membenarkan Signal Desktop mengakses mikrofon anda."
+    "messageformat": "Untuk panggilan, anda perlu membenarkan Collie Desktop mengakses mikrofon anda."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "Untuk panggilan video, anda perlu membenarkan Signal Desktop mengakses kamera anda."
+    "messageformat": "Untuk panggilan video, anda perlu membenarkan Collie Desktop mengakses kamera anda."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Benarkan Capaian"
@@ -1068,13 +1068,13 @@
     "messageformat": "Diredam"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal tidak dapat dikemas kini. <retryUpdateButton>Cuba kemas kini semula</retryUpdateButton> atau layari {url} untuk memasangnya secara manual. Kemudian, <contactSupportLink>hubungi sokongan</contactSupportLink> tentang masalah ini"
+    "messageformat": "Collie tidak dapat dikemas kini. <retryUpdateButton>Cuba kemas kini semula</retryUpdateButton> atau layari {url} untuk memasangnya secara manual. Kemudian, <contactSupportLink>hubungi sokongan</contactSupportLink> tentang masalah ini"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal tidak dapat dikemas kini. Layari {url} untuk memasangnya secara manual. Kemudian, <contactSupportLink>hubungi sokongan</contactSupportLink> tentang masalah ini"
+    "messageformat": "Collie tidak dapat dikemas kini. Layari {url} untuk memasangnya secara manual. Kemudian, <contactSupportLink>hubungi sokongan</contactSupportLink> tentang masalah ini"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop kemungkinan berada dalam kuarantin macOS dan tidak dapat mengemas kini secara automatik. Sila cuba mengalihkan {app} ke {folder} dengan Finder."
+    "messageformat": "Collie Desktop kemungkinan berada dalam kuarantin macOS dan tidak dapat mengemas kini secara automatik. Sila cuba mengalihkan {app} ke {folder} dengan Finder."
   },
   "icu:ok": {
     "messageformat": "OK"
@@ -1119,7 +1119,7 @@
     "messageformat": "Mesej ini akan dipadamkan daripada peranti ini."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Mesej ini akan dipadamkan untuk semua orang dalam sembang jika mereka menggunakan Signal versi terkini. Mereka akan dapat melihat jika anda memadamkan mesej."
+    "messageformat": "Mesej ini akan dipadamkan untuk semua orang dalam sembang jika mereka menggunakan Collie versi terkini. Mereka akan dapat melihat jika anda memadamkan mesej."
   },
   "icu:from": {
     "messageformat": "Daripada"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "“{title}” ialah nama profil yang ditetapkan oleh orang ini untuk dirinya dalam Signal."
+    "messageformat": "“{title}” ialah nama profil yang ditetapkan oleh orang ini untuk dirinya dalam Collie."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Disahkan"
@@ -1176,7 +1176,7 @@
     "messageformat": "Tiada mesej terus dengan {name}"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Hubungan Signal"
+    "messageformat": "Hubungan Collie"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} berada dalam kenalan sistem anda"
@@ -1485,7 +1485,7 @@
     "messageformat": "Ketahui Lebih Lanjut"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal menggunakan penyulitan hujung ke hujung dan kadangkala perlu menyegarkan sesi sembang anda. Hal ini tidak mempengaruhi keselamatan sembang anda tetapi anda mungkin terlepas mesej daripada kenalan ini dan anda boleh minta mereka untuk menghantar semula mesej."
+    "messageformat": "Collie menggunakan penyulitan hujung ke hujung dan kadangkala perlu menyegarkan sesi sembang anda. Hal ini tidak mempengaruhi keselamatan sembang anda tetapi anda mungkin terlepas mesej daripada kenalan ini dan anda boleh minta mereka untuk menghantar semula mesej."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Hubungi Sokongan"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} telah menukar nombor telefon mereka"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Kenalan menyertai Signal"
+    "messageformat": "Kenalan menyertai Collie"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} dan {conversationTitle} adalah akaun yang sama. Sejarah mesej anda untuk kedua-dua sembang ada di sini."
@@ -1605,7 +1605,7 @@
     "messageformat": "Tidak boleh memuat turun media"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Semak desktop dan sambungan internet telefon anda. Buka Signal pada telefon anda, kemudian cuba muat turun sekali lagi."
+    "messageformat": "Semak desktop dan sambungan internet telefon anda. Buka Collie pada telefon anda, kemudian cuba muat turun sekali lagi."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Media ini tidak lagi tersedia pada telefon anda dan tidak boleh dimuat turun."
@@ -1626,10 +1626,10 @@
     "messageformat": "Ketahui lebih lanjut"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Semak imbas kod ini dalam aplikasi Signal di telefon anda"
+    "messageformat": "Semak imbas kod ini dalam aplikasi Collie di telefon anda"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Buka Signal di telefon anda"
+    "messageformat": "Buka Collie di telefon anda"
   },
   "icu:Install__instructions__2": {
     "messageformat": "Ketik {settings}, kemudian ketik {linkedDevices}"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>Ralat yang tidak dijangka berlaku.</paragraph><paragraph>Sila cuba lagi.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal tidak dapat memautkan peranti ini menggunakan rangkaian semasa anda."
+    "messageformat": "Collie tidak dapat memautkan peranti ini menggunakan rangkaian semasa anda."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Cuba Semula"
@@ -1665,7 +1665,7 @@
     "messageformat": "Padamkan semua data?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Anda sedang cuba memautkan akaun Signal yang berbeza ke desktop ini. Jika anda teruskan, semua data yang kini berada dalam Signal Desktop akan dipadam."
+    "messageformat": "Anda sedang cuba memautkan akaun Collie yang berbeza ke desktop ini. Jika anda teruskan, semua data yang kini berada dalam Collie Desktop akan dipadam."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Teruskan"
@@ -1680,7 +1680,7 @@
     "messageformat": "Nama peranti"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "Untuk menukar nama peranti ini, buka Signal pada telefon anda dan pergi ke Tetapan > Peranti dipautkan"
+    "messageformat": "Untuk menukar nama peranti ini, buka Collie pada telefon anda dan pergi ke Tetapan > Peranti dipautkan"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "Tona kulit emoji"
@@ -1875,7 +1875,7 @@
     "messageformat": "Pengesahan Kunci Automatik"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Apabila didayakan, Signal akan cuba mengesahkan penyulitan sembang 1:1 secara automatik."
+    "messageformat": "Apabila didayakan, Collie akan cuba mengesahkan penyulitan sembang 1:1 secara automatik."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Ketahui Lebih Lanjut"
@@ -1893,7 +1893,7 @@
     "messageformat": "Maaf, anda mempunyai terlalu banyak peranti dipautkan, cuba alih keluar beberapa"
   },
   "icu:installTooOld": {
-    "messageformat": "Kemas kini Signal pada peranti ini untuk pautkan telefon anda."
+    "messageformat": "Kemas kini Collie pada peranti ini untuk pautkan telefon anda."
   },
   "icu:installErrorHeader": {
     "messageformat": "Ada yang tidak kena!"
@@ -1944,7 +1944,7 @@
     "messageformat": "Pautan panggilan ini tidak lagi sah."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Panggilan Signal"
+    "messageformat": "Panggilan Collie"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Tidak dapat memadamkan pautan. Periksa sambungan anda dan cuba lagi."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, other {{count,number} orang berada dalam panggilan ini}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal akan memanggil {person}"
+    "messageformat": "Collie akan memanggil {person}"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal akan memanggil {first} dan {second}"
+    "messageformat": "Collie akan memanggil {first} dan {second}"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal akan memanggil {first}, {second}, dan {third}"
+    "messageformat": "Collie akan memanggil {first}, {second}, dan {third}"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, other {Signal akan memanggil {first}, {second} dan {others,number} yang lain}}"
+    "messageformat": "{others, plural, other {Collie akan memanggil {first}, {second} dan {others,number} yang lain}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person} akan dimaklumkan"
@@ -2181,13 +2181,13 @@
     "messageformat": "Menyambung semula..."
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Sambungan anda terputus. Signal sedang menyambung semula."
+    "messageformat": "Sambungan anda terputus. Collie sedang menyambung semula."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal sedang kongsikan {window}."
+    "messageformat": "Collie sedang kongsikan {window}."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Perkongsian skrin Signal aktif"
+    "messageformat": "Perkongsian skrin Collie aktif"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Menyambung semula..."
@@ -2208,7 +2208,7 @@
     "messageformat": "Kebenaran diperlukan"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signal memerlukan kebenaran untuk mengakses rakaman skrin komputer anda."
+    "messageformat": "Collie memerlukan kebenaran untuk mengakses rakaman skrin komputer anda."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Pergi ke Keutamaan Sistem."
@@ -2217,7 +2217,7 @@
     "messageformat": "Klik pada ikon kunci di kiri bawah dan masukkan kata laluan komputer anda."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Di sebelah kanan, tandakan kotak di sebelah Signal. Sekiranya anda tidak nampak Signal dalam senarai, klik + untuk menambahkannya."
+    "messageformat": "Di sebelah kanan, tandakan kotak di sebelah Collie. Sekiranya anda tidak nampak Collie dalam senarai, klik + untuk menambahkannya."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Buka Keutamaan Sistem"
@@ -2229,7 +2229,7 @@
     "messageformat": "Sentiasa menyampaikan panggilan"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "Menyampaikan semua panggilan melalui pelayan Signal untuk elak mendedahkan alamat IP anda ke kenalan anda. Mendayakan akan mengurangkan kualiti panggilan."
+    "messageformat": "Menyampaikan semua panggilan melalui pelayan Collie untuk elak mendedahkan alamat IP anda ke kenalan anda. Mendayakan akan mengurangkan kualiti panggilan."
   },
   "icu:permissions": {
     "messageformat": "Kebenaran"
@@ -2247,10 +2247,10 @@
     "messageformat": "Tunjukkan menu muncul untuk pemformatan teks apabila teks dipilih"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Pemeriksaan ejaan akan didayakan pada kali seterusnya Signal dimulakan."
+    "messageformat": "Pemeriksaan ejaan akan didayakan pada kali seterusnya Collie dimulakan."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Pemeriksaan ejaan akan dinyahdayakan pada kali seterusnya Signal dimulakan."
+    "messageformat": "Pemeriksaan ejaan akan dinyahdayakan pada kali seterusnya Collie dimulakan."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Minimumkan kepada dulang sistem"
@@ -2274,7 +2274,7 @@
     "messageformat": "Padamkan semua data?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Padamkan semua data dan mesej daripada versi Signal Desktop ini? Akaun Signal dan data pada telefon anda atau peranti terpaut lain tidak akan dipadamkan."
+    "messageformat": "Padamkan semua data dan mesej daripada versi Collie Desktop ini? Akaun Collie dan data pada telefon anda atau peranti terpaut lain tidak akan dipadamkan."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Memutuskan dan memadam semua data…"
@@ -2283,7 +2283,7 @@
     "messageformat": "Padam akaun"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Ini akan memadam maklumat akaun, profil dan semua mesej anda.Anda juga akan dikeluarkan daripada semua kumpulan Signal."
+    "messageformat": "Ini akan memadam maklumat akaun, profil dan semua mesej anda.Anda juga akan dikeluarkan daripada semua kumpulan Collie."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Padam akaun"
@@ -2292,13 +2292,13 @@
     "messageformat": "Padam Akaun?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Ini akan memadam maklumat akaun, profil dan semua mesej anda.Anda juga akan dikeluarkan daripada semua kumpulan Signal.Aplikasi akan ditutup selepas proses ini selesai."
+    "messageformat": "Ini akan memadam maklumat akaun, profil dan semua mesej anda.Anda juga akan dikeluarkan daripada semua kumpulan Collie.Aplikasi akan ditutup selepas proses ini selesai."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Padam akaun"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Ini akan memadam maklumat akaun, profil dan semua mesej anda.Anda juga akan dikeluarkan daripada semua kumpulan Signal."
+    "messageformat": "Ini akan memadam maklumat akaun, profil dan semua mesej anda.Anda juga akan dikeluarkan daripada semua kumpulan Collie."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Sahkan nombor telefon anda"
@@ -2313,7 +2313,7 @@
     "messageformat": "Padam"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Anda mempunyai data usang daripada pemasangan Signal Desktop terdahulu. Sekiranya anda memilih untuk meneruskan, data tersebut akan dipadamkan dan anda akan bermula dari awal."
+    "messageformat": "Anda mempunyai data usang daripada pemasangan Collie Desktop terdahulu. Sekiranya anda memilih untuk meneruskan, data tersebut akan dipadamkan dan anda akan bermula dari awal."
   },
   "icu:deleteOldData": {
     "messageformat": "Padam Data Lama"
@@ -2370,10 +2370,10 @@
     "messageformat": "Sebahagiannya dipadam, klik untuk butiran"
   },
   "icu:expiredWarning": {
-    "messageformat": "Versi Signal Desktop telah tamat tempoh. Sila naik taraf kepada versi terkini untuk meneruskan pemesejan."
+    "messageformat": "Versi Collie Desktop telah tamat tempoh. Sila naik taraf kepada versi terkini untuk meneruskan pemesejan."
   },
   "icu:upgrade": {
-    "messageformat": "Klik pergi ke signal.org/download"
+    "messageformat": "Klik pergi ke collie.im"
   },
   "icu:mediaMessage": {
     "messageformat": "Mesej Media"
@@ -2382,7 +2382,7 @@
     "messageformat": "Import kenalan"
   },
   "icu:syncExplanation": {
-    "messageformat": "Import semua kumpulan dan kenalan Signal daripada peranti mudah alih anda."
+    "messageformat": "Import semua kumpulan dan kenalan Collie daripada peranti mudah alih anda."
   },
   "icu:syncNow": {
     "messageformat": "Import sekarang"
@@ -2415,7 +2415,7 @@
     "messageformat": "Semalam {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Signal mungkin gagal memproses mesej masuk."
+    "messageformat": "Collie mungkin gagal memproses mesej masuk."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "Isi mesej terlalu panjang"
@@ -2577,13 +2577,13 @@
     "messageformat": "Edit hanya boleh digunakan dalam masa 24 jam dari masa anda menghantar mesej ini."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} bukan pengguna Signal. Pastikan anda telah memasukkan nama pengguna yang lengkap."
+    "messageformat": "{atUsername} bukan pengguna Collie. Pastikan anda telah memasukkan nama pengguna yang lengkap."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} bukan nama pengguna yang sah. Pastikan anda memasukkan nama pengguna yang lengkap diikuti dengan set digit."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Pengguna tidak ditemui. \"{phoneNumber}\" bukan pengguna Signal."
+    "messageformat": "Pengguna tidak ditemui. \"{phoneNumber}\" bukan pengguna Collie."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Pengguna tidak ditemui. \"{phoneNumber}\" bukan nombor telefon yang sah."
@@ -2604,13 +2604,13 @@
     "messageformat": "Saiz kumpulan maksimum telah dicapai"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Kumpulan Signal boleh mempunyai maksimum {max,number} ahli."
+    "messageformat": "Kumpulan Collie boleh mempunyai maksimum {max,number} ahli."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Had ahli yang disyorkan telah dicapai"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Kumpulan Signal menunjukkan prestasi terbaik dengan {max,number} ahli atau kurang. Menambah lebih banyak ahli akan menyebabkan kelewatan dalam penghantaran dan penerimaan mesej."
+    "messageformat": "Kumpulan Collie menunjukkan prestasi terbaik dengan {max,number} ahli atau kurang. Menambah lebih banyak ahli akan menyebabkan kelewatan dalam penghantaran dan penerimaan mesej."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Namakan kumpulan ini"
@@ -2640,13 +2640,13 @@
     "messageformat": "Gagal mengemas kini kumpulan. Periksa sambungan anda dan cuba lagi."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "Klik untuk memautkan semula Signal Desktop kepada peranti mudah alih anda untuk terus bermesej."
+    "messageformat": "Klik untuk memautkan semula Collie Desktop kepada peranti mudah alih anda untuk terus bermesej."
   },
   "icu:unlinked": {
     "messageformat": "Dinyahpautkan"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Klik untuk mendaftar semula dan terus menghantar mesej.Signal Desktop tidak lagi berdaftar, kemungkinan kerana anda telah mendaftarkan nombor telefon anda dengan Signal pada peranti lain."
+    "messageformat": "Klik untuk mendaftar semula dan terus menghantar mesej.Collie Desktop tidak lagi berdaftar, kemungkinan kerana anda telah mendaftarkan nombor telefon anda dengan Collie pada peranti lain."
   },
   "icu:unregistered": {
     "messageformat": "Tidak lagi berdaftar"
@@ -2658,16 +2658,16 @@
     "messageformat": "Cuba semula kemas kini"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Klik untuk membuka semula Signal"
+    "messageformat": "Klik untuk membuka semula Collie"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Klik untuk memuat turun kemas kini"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signal tidak dapat dikemas kini. Klik untuk cuba lagi."
+    "messageformat": "Collie tidak dapat dikemas kini. Klik untuk cuba lagi."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Mulakan semula Signal"
+    "messageformat": "Mulakan semula Collie"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Abaikan kemas kini"
@@ -2799,7 +2799,7 @@
     "messageformat": "Sesetengah lampiran terlalu besar untuk dipaparkan."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Gunakan pautan ini untuk menyertai Panggilan Signal"
+    "messageformat": "Gunakan pautan ini untuk menyertai Panggilan Collie"
   },
   "icu:donation--missing": {
     "messageformat": "Tidak dapat mengambil butiran derma"
@@ -2811,7 +2811,7 @@
     "messageformat": "Ketik mesej ini pada peranti mudah alih untuk melihat derma anda"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} menderma kepada Signal bagi pihak anda"
+    "messageformat": "{sender} menderma kepada Collie bagi pihak anda"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Periksa telefon anda untuk membuka derma ini"
@@ -2868,7 +2868,7 @@
     "messageformat": "Terima kasih atas sokongan anda!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "Anda telah membuat derma kepada Signal bagi pihak {name}. Mereka akan diberi pilihan untuk menunjukkan sokongan pada profil mereka."
+    "messageformat": "Anda telah membuat derma kepada Collie bagi pihak {name}. Mereka akan diberi pilihan untuk menunjukkan sokongan pada profil mereka."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Pek pelekat tidak dapat dipasang"
@@ -2880,10 +2880,10 @@
     "messageformat": "Tambah Pelekat"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Siri Artis Signal"
+    "messageformat": "Siri Artis Collie"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Tiada pelekat Artis Signal tersedia"
+    "messageformat": "Tiada pelekat Artis Collie tersedia"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Dikongsi Bersama Anda"
@@ -2940,7 +2940,7 @@
     "messageformat": "Seret untuk menyusun semula pek pelekat"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Pek pelekat Siri Artis Signal"
+    "messageformat": "Pek pelekat Siri Artis Collie"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Menerima pek pelekat"
@@ -3255,19 +3255,19 @@
     "messageformat": "Mesej terlalu panjang untuk dipaparkan lebih banyak"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} telah menghantar anda satu mesej yang tidak dapat diproses atau dipaparkan kerana ia menggunakan ciri-ciri Signal yang baru."
+    "messageformat": "{contact} telah menghantar anda satu mesej yang tidak dapat diproses atau dipaparkan kerana ia menggunakan ciri-ciri Collie yang baru."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Anda boleh minta {contact} untuk menghantar semula mesej sekarang kerana anda menggunakan versi Signal yang terkini."
+    "messageformat": "Anda boleh minta {contact} untuk menghantar semula mesej sekarang kerana anda menggunakan versi Collie yang terkini."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "Salah satu peranti anda telah menghantar satu mesej yang tidak dapat diproses atau dipaparkan kerana ia menggunakan ciri-ciri Signal yang baru."
+    "messageformat": "Salah satu peranti anda telah menghantar satu mesej yang tidak dapat diproses atau dipaparkan kerana ia menggunakan ciri-ciri Collie yang baru."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Mesej masa depan seperti ini akan disegerakkan bahawa anda menggunakan versi Signal terkini."
+    "messageformat": "Mesej masa depan seperti ini akan disegerakkan bahawa anda menggunakan versi Collie terkini."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Kemas Kini Signal"
+    "messageformat": "Kemas Kini Collie"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Dilihat"
@@ -3537,7 +3537,7 @@
     "messageformat": "Sembang ditanda belum dibaca"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Sila sediakan Signal pada telefon dan desktop anda untuk menggunakan Pencipta Pek Pelekat"
+    "messageformat": "Sila sediakan Collie pada telefon dan desktop anda untuk menggunakan Pencipta Pek Pelekat"
   },
   "icu:Reactions--remove": {
     "messageformat": "Alih keluar reaksi"
@@ -3558,16 +3558,16 @@
     "messageformat": "Tip Keselamatan"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Jangan balas sembang daripada Signal"
+    "messageformat": "Jangan balas sembang daripada Collie"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal tidak akan menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan anda. Jangan pernah membalas sembang yang menyamar sebagai Signal."
+    "messageformat": "Collie tidak akan menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan anda. Jangan pernah membalas sembang yang menyamar sebagai Collie."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Perhatikan nama dan foto"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "Perhatikan notis \"Nama tidak disahkan\". Setiap orang menetapkan nama profil mereka sendiri di Signal."
+    "messageformat": "Perhatikan notis \"Nama tidak disahkan\". Setiap orang menetapkan nama profil mereka sendiri di Collie."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Berwaspada terhadap penipuan"
@@ -3576,16 +3576,16 @@
     "messageformat": "Elakkan mesej yang samar-samar yang cuba membuat anda membalas. Berwaspada terhadap tip kewangan dan pautan web yang mencurigakan."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Jangan balas sembang daripada Signal"
+    "messageformat": "Jangan balas sembang daripada Collie"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal tidak akan menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan anda. Jangan membalas sembang yang menyamar sebagai Signal atau Sokongan Signal. Individu berniat jahat menggunakan nama palsu untuk cuba mengambil alih akaun anda."
+    "messageformat": "Collie tidak akan menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan anda. Jangan membalas sembang yang menyamar sebagai Collie atau Sokongan Collie. Individu berniat jahat menggunakan nama palsu untuk cuba mengambil alih akaun anda."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Perhatikan nama dan foto"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "Perhatikan notis “Nama tidak disahkan”.Setiap orang menetapkan nama profil dan foto mereka sendiri dalam Signal.Jika anda tidak pasti permintaan baharu itu daripada siapa, lebih selamat untuk mengabaikannya."
+    "messageformat": "Perhatikan notis “Nama tidak disahkan”.Setiap orang menetapkan nama profil dan foto mereka sendiri dalam Collie.Jika anda tidak pasti permintaan baharu itu daripada siapa, lebih selamat untuk mengabaikannya."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Kripto atau penipuan wang"
@@ -3645,7 +3645,7 @@
     "messageformat": "Ahli-ahli kumpulan akan dapat menambah anda kepada kumpulan ini lagi."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Anda akan menerima kemas kini dan berita Signal."
+    "messageformat": "Anda akan menerima kemas kini dan berita Collie."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "Dilaporkan sebagai spam dan disekat."
@@ -3663,7 +3663,7 @@
     "messageformat": "Anda tidak akan lagi menerima mesej atau kemas kini daripada kumpulan ini dan ahli-ahlinya tidak akan dapat menambah anda ke kumpulan ini lagi."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Anda tidak lagi akan menerima kemas kini dan berita Signal."
+    "messageformat": "Anda tidak lagi akan menerima kemas kini dan berita Collie."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Laporkan..."
@@ -3672,13 +3672,13 @@
     "messageformat": "Laporkan sebagai spam?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal akan dimaklumkan bahawa orang ini mungkin menghantar spam. Signal tidak dapat melihat kandungan dalam mana-mana sembang."
+    "messageformat": "Collie akan dimaklumkan bahawa orang ini mungkin menghantar spam. Collie tidak dapat melihat kandungan dalam mana-mana sembang."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal akan dimaklumkan bahawa orang yang menjemput anda ke kumpulan ini, mungkin menghantar spam. Signal tidak dapat melihat kandungan dalam mana-mana sembang."
+    "messageformat": "Collie akan dimaklumkan bahawa orang yang menjemput anda ke kumpulan ini, mungkin menghantar spam. Collie tidak dapat melihat kandungan dalam mana-mana sembang."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal akan dimaklumkan bahawa {name}, yang menjemput anda ke kumpulan ini, mungkin menghantar spam. Signal tidak dapat melihat kandungan dalam mana-mana sembang."
+    "messageformat": "Collie akan dimaklumkan bahawa {name}, yang menjemput anda ke kumpulan ini, mungkin menghantar spam. Collie tidak dapat melihat kandungan dalam mana-mana sembang."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Laporkan spam"
@@ -3720,7 +3720,7 @@
     "messageformat": "Terima permintaan?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Hanya terima permintaan daripada orang yang anda percayai. Signal tidak akan sesekali menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan.<bold>Signal tidak akan sesekali</bold> menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan."
+    "messageformat": "Hanya terima permintaan daripada orang yang anda percayai. Collie tidak akan sesekali menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan.<bold>Collie tidak akan sesekali</bold> menghantar mesej kepada anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Teruskan"
@@ -3774,16 +3774,16 @@
     "messageformat": "Nama tidak disahkan"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Ini adalah satu-satunya sembang rasmi Signal"
+    "messageformat": "Ini adalah satu-satunya sembang rasmi Collie"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Sembang rasmi"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Satu-satunya sembang rasmi daripada Signal. Ikuti perkembangan terkini dengan berita dan nota keluaran."
+    "messageformat": "Satu-satunya sembang rasmi daripada Collie. Ikuti perkembangan terkini dengan berita dan nota keluaran."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Satu-satunya sembang rasmi daripada Signal."
+    "messageformat": "Satu-satunya sembang rasmi daripada Collie."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Ikuti perkembangan terkini dengan berita dan nota keluaran."
@@ -3849,10 +3849,10 @@
     "messageformat": "Panggilan video tidak dijawab"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal masih berjalan"
+    "messageformat": "Collie masih berjalan"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal akan terus berjalan dalam kawasan pemberitahuan. Ini boleh diubah dalam tetapan Signal."
+    "messageformat": "Collie akan terus berjalan dalam kawasan pemberitahuan. Ini boleh diubah dalam tetapan Collie."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Panggilan suara masuk"
@@ -4062,7 +4062,7 @@
     "messageformat": "Salin pautan panggilan"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Kongsi pautan panggilan melalui Signal"
+    "messageformat": "Kongsi pautan panggilan melalui Collie"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "Alih keluar {name} daripada panggilan?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Versi pautan tidak diketahui"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Pautan ini tidak disokong oleh Signal Desktop versi ini."
+    "messageformat": "Pautan ini tidak disokong oleh Collie Desktop versi ini."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Tidak Dapat Menyertai Kumpulan"
@@ -4797,10 +4797,10 @@
     "messageformat": "Memadamkan data pengguna dan mengeset semula aplikasi"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Sumbang kepada Signal"
+    "messageformat": "Sumbang kepada Collie"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} menyokong Signal"
+    "messageformat": "{name} menyokong Collie"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Menyegerakkan mesej"
@@ -4923,7 +4923,7 @@
     "messageformat": "Tindakan akaun diperlukan"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Anda mesti membuka Signal di telefon untuk terus menggunakan akaun ini. Jika anda tidak membuka Signal di telefon, akaun anda akan dipadam tidak lama lagi. <learnMoreLink>Ketahui lagi</learnMoreLink>"
+    "messageformat": "Anda mesti membuka Collie di telefon untuk terus menggunakan akaun ini. Jika anda tidak membuka Collie di telefon, akaun anda akan dipadam tidak lama lagi. <learnMoreLink>Ketahui lagi</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Tidak dapat memulihkan media"
@@ -5010,10 +5010,10 @@
     "messageformat": "Tambah lampiran atau undian"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Orang ini tidak menggunakan Signal"
+    "messageformat": "Orang ini tidak menggunakan Collie"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop tidak menyokong pemesejan kepada kenalan bukan Signal. Minta orang ini memasang Signal untuk pengalaman pemesejan yang lebih selamat."
+    "messageformat": "Collie Desktop tidak menyokong pemesejan kepada kenalan bukan Collie. Minta orang ini memasang Collie untuk pengalaman pemesejan yang lebih selamat."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Memeriksa status pendaftaran kenalan"
@@ -5268,10 +5268,10 @@
     "messageformat": "Nyahsekat"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal akan dimaklumkan bahawa orang ini mungkin menghantar spam. Signal tidak dapat melihat kandungan dalam mana-mana sembang."
+    "messageformat": "Collie akan dimaklumkan bahawa orang ini mungkin menghantar spam. Collie tidak dapat melihat kandungan dalam mana-mana sembang."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Signal akan dimaklumkan bahawa orang yang menjemput anda ke kumpulan ini, mungkin menghantar spam. Signal tidak dapat melihat kandungan dalam mana-mana sembang."
+    "messageformat": "Collie akan dimaklumkan bahawa orang yang menjemput anda ke kumpulan ini, mungkin menghantar spam. Collie tidak dapat melihat kandungan dalam mana-mana sembang."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Laporkan spam"
@@ -5319,7 +5319,7 @@
     "messageformat": "Nama pendek"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Nama pendek & nota disimpan oleh Signal dan disulitkan hujung ke hujung. Hanya dapat dilihat oleh anda."
+    "messageformat": "Nama pendek & nota disimpan oleh Collie dan disulitkan hujung ke hujung. Hanya dapat dilihat oleh anda."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Nama pertama"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, other {Ahli kumpulan yang menggunakan versi terkini Signal akan melihat bahawa anda telah memadam mesej ini.}}"
+    "messageformat": "{count, plural, other {Ahli kumpulan yang menggunakan versi terkini Collie akan melihat bahawa anda telah memadam mesej ini.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Padam"
@@ -5725,7 +5725,7 @@
     "messageformat": "Tidak boleh memajukan mesej kosong atau dipadamkan"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Gunakan pautan ini untuk menyertai Panggilan Signal: {url}"
+    "messageformat": "Gunakan pautan ini untuk menyertai Panggilan Collie: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "Review permintaan sebaik-baiknya"
@@ -5734,7 +5734,7 @@
     "messageformat": "Tip Keselamatan"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "Semak permintaan dengan berhati-hati. Signal menemui kenalan lain dengan nama yang sama. <reviewRequestLink>Semak permintaan</reviewRequestLink>"
+    "messageformat": "Semak permintaan dengan berhati-hati. Collie menemui kenalan lain dengan nama yang sama. <reviewRequestLink>Semak permintaan</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, other {{count,number} ahli kumpulan mempunyai nama yang sama. <reviewRequestLink>Semak ahli</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Tiada kumpulan lain yang sama"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Hubungan Signal"
+    "messageformat": "Hubungan Collie"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "Baru-baru ini mengubah nama profil mereka daripada {oldName} kepada {newName}"
@@ -5785,7 +5785,7 @@
     "messageformat": "Sahkan untuk meneruskan pemesejan"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Untuk bantu mengelakkan spam di Signal, sila lengkapkan pengesahan."
+    "messageformat": "Untuk bantu mengelakkan spam di Collie, sila lengkapkan pengesahan."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Selepas pengesahan anda boleh meneruskan pemesejan. Sebarang mesej yang dijeda akan dihantar secara automatik."
@@ -6172,7 +6172,7 @@
     "messageformat": "Adakah anda ingin membuang perubahan ini?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Tutup Signal dan tamatkan panggilan?"
+    "messageformat": "Tutup Collie dan tamatkan panggilan?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Bukan sekarang"
@@ -6275,7 +6275,7 @@
     "messageformat": "Umum"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Sumbang kepada Signal"
+    "messageformat": "Sumbang kepada Collie"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Penampilan"
@@ -6356,7 +6356,7 @@
     "messageformat": "Peranti dipaut"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Gunakan Signal pada peranti lain. Mesej anda akan disegerakkan ke peranti terpaut anda. <learnMore>Ketahui lagi</learnMore>"
+    "messageformat": "Gunakan Collie pada peranti lain. Mesej anda akan disegerakkan ke peranti terpaut anda. <learnMore>Ketahui lagi</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Pautkan peranti baharu"
@@ -6386,16 +6386,16 @@
     "messageformat": "Mesej dan maklumat sembang dilindungi oleh penyulitan hujung ke hujung pada semua peranti"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Signal pada peranti dipautkan"
+    "messageformat": "Collie pada peranti dipautkan"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Semua pemesejan pada peranti terpaut adalah peribadi"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Mesej Signal disegerakkan dengan Signal pada desktop anda selepas ia dipautkan."
+    "messageformat": "Mesej Collie disegerakkan dengan Collie pada desktop anda selepas ia dipautkan."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Pada peranti anda yang lain, lawati <linkToSignal>signal.org/download </linkToSignal>untuk memasang Signal"
+    "messageformat": "Pada peranti anda yang lain, lawati <linkToSignal>collie.im </linkToSignal>untuk memasang Collie"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Edit nama peranti"
@@ -6431,7 +6431,7 @@
     "messageformat": "Gagal Memaut Peranti"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Pastikan anda menggunakan versi Signal yang terkini dan mengimbas kod QR melalui aplikasi Signal dan bukan aplikasi lain."
+    "messageformat": "Pastikan anda menggunakan versi Collie yang terkini dan mengimbas kod QR melalui aplikasi Collie dan bukan aplikasi lain."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Cuba Semula"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} siap"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Jangan tutup Signal"
+    "messageformat": "Jangan tutup Collie"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Memautkan peranti"
@@ -6533,10 +6533,10 @@
     "messageformat": "Hubungi sokongan"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Signal Login anda digunakan untuk memulihkan dan mendapatkan semula akaun anda. Simpan kunci ini dengan selamat dalam pengurus kata laluan yang anda percayai. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>."
+    "messageformat": "Collie Login anda digunakan untuk memulihkan dan mendapatkan semula akaun anda. Simpan kunci ini dengan selamat dalam pengurus kata laluan yang anda percayai. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Ketahui lebih lanjut"
@@ -6548,7 +6548,7 @@
     "messageformat": "2 kunci"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Signal Login Anda"
+    "messageformat": "Collie Login Anda"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Simpan di tempat yang selamat, maklumat log masuk anda diperlukan untuk memulihkan akaun dan data anda. Jangan pernah kongsikan dengan sesiapa."
@@ -6566,7 +6566,7 @@
     "messageformat": "Ini ialah peranti dipautkan"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Untuk mengurus tetapan akaun anda, buka Signal pada peranti utama anda."
+    "messageformat": "Untuk mengurus tetapan akaun anda, buka Collie pada peranti utama anda."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Tahap zum"
@@ -6611,10 +6611,10 @@
     "messageformat": "Cipta"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "PIN Signal"
+    "messageformat": "PIN Collie"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN memastikan maklumat anda disimpan dengan Signal disulitkan supaya anda sahaja yang boleh mengaksesnya. PIN anda tidak boleh dipulihkan. Profil, tetapan dan kenalan anda akan dipulihkan apabila anda memasang semula Signal. <learnMoreLink>Ketahui lagi</learnMoreLink>"
+    "messageformat": "PIN memastikan maklumat anda disimpan dengan Collie disulitkan supaya anda sahaja yang boleh mengaksesnya. PIN anda tidak boleh dipulihkan. Profil, tetapan dan kenalan anda akan dipulihkan apabila anda memasang semula Collie. <learnMoreLink>Ketahui lagi</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "Tetapan PIN lanjutan"
@@ -6626,7 +6626,7 @@
     "messageformat": "Nyahdayakan"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "Sekiranya anda menyahdayakan PIN, anda akan kehilangan semua data apabila anda mendaftar semula Signal melainkan anda membuat sandaran dan pemulihan secara manual. Anda tidak dapat menghidupkan Kunci Pendaftaran semasa PIN dinyahdayakan."
+    "messageformat": "Sekiranya anda menyahdayakan PIN, anda akan kehilangan semua data apabila anda mendaftar semula Collie melainkan anda membuat sandaran dan pemulihan secara manual. Anda tidak dapat menghidupkan Kunci Pendaftaran semasa PIN dinyahdayakan."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "Nyahdaya PIN gagal kerana kunci pendaftaran"
@@ -6656,7 +6656,7 @@
     "messageformat": "Kunci Pendaftaran"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Memerlukan PIN Signal anda untuk mendaftar semula nombor telefon anda dengan Signal."
+    "messageformat": "Memerlukan PIN Collie anda untuk mendaftar semula nombor telefon anda dengan Collie."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Input teks"
@@ -6782,7 +6782,7 @@
     "messageformat": "Tidak dapat mengeksport sejarah sembang"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Sejarah sembang anda tidak boleh dieksport kerana Signal tidak mempunyai kebenaran untuk menulis fail ke cakera. Cuba tukar keizinan cakera anda atau kemas kini tetapan sistem anda dan kemudian eksport semula."
+    "messageformat": "Sejarah sembang anda tidak boleh dieksport kerana Collie tidak mempunyai kebenaran untuk menulis fail ke cakera. Cuba tukar keizinan cakera anda atau kemas kini tetapan sistem anda dan kemudian eksport semula."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Mengeksport sandaran"
@@ -6797,7 +6797,7 @@
     "messageformat": "Pindahkan folder sandaran anda ke storan telefon anda"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Pasang salinan baharu Signal pada telefon anda"
+    "messageformat": "Pasang salinan baharu Collie pada telefon anda"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "Ketik \"Pulihkan atau Pindahkan\" dan pilih \"Sandaran Pada Peranti\""
@@ -7067,13 +7067,13 @@
     "messageformat": "Cari"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Sandaran Selamat Signal"
+    "messageformat": "Sandaran Selamat Collie"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Sandaran automatik dengan perkhidmatan storan Signal yang selamat dan disulitkan hujung ke hujung. Mula di telefon anda. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
+    "messageformat": "Sandaran automatik dengan perkhidmatan storan Collie yang selamat dan disulitkan hujung ke hujung. Mula di telefon anda. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Sandarkan sejarah mesej anda supaya anda tidak kehilangan data apabila menggunakan telefon baharu atau memasang semula Signal."
+    "messageformat": "Sandarkan sejarah mesej anda supaya anda tidak kehilangan data apabila menggunakan telefon baharu atau memasang semula Collie."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Butiran sandaran"
@@ -7103,13 +7103,13 @@
     "messageformat": "Langganan dibatalkan"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "Anda boleh mengurus atau membatalkan langganan Sandaran Selamat Signal di telefon anda."
+    "messageformat": "Anda boleh mengurus atau membatalkan langganan Sandaran Selamat Collie di telefon anda."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "Anda boleh mengurus atau menaik taraf Sandaran Selamat Signal pada telefon anda."
+    "messageformat": "Anda boleh mengurus atau menaik taraf Sandaran Selamat Collie pada telefon anda."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "Anda boleh mengurus atau memperbaharui langganan Sandaran Selamat Signal di telefon anda."
+    "messageformat": "Anda boleh mengurus atau memperbaharui langganan Sandaran Selamat Collie di telefon anda."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "Sandaran terakhir"
@@ -7127,7 +7127,7 @@
     "messageformat": "Cipta sandaran disulitkan hujung ke hujung yang boleh anda pulihkan pada telefon anda. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "Untuk memulihkan sandaran, pasang salinan baharu Signal pada telefon anda. Buka aplikasi dan ketik &quot;Pulihkan atau pindahkan.&quot; <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
+    "messageformat": "Untuk memulihkan sandaran, pasang salinan baharu Collie pada telefon anda. Buka aplikasi dan ketik &quot;Pulihkan atau pindahkan.&quot; <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Pilih folder"
@@ -7163,7 +7163,7 @@
     "messageformat": "Kunci pemulihan anda"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Kunci ini diperlukan untuk memulihkan akaun dan data anda. Simpannya di tempat yang selamat dan jangan pernah kongsikannya dengan sesiapa pun. Signal tidak akan menghantar mesej kepada anda untuk meminta kunci pemulihan. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
+    "messageformat": "Kunci ini diperlukan untuk memulihkan akaun dan data anda. Simpannya di tempat yang selamat dan jangan pernah kongsikannya dengan sesiapa pun. Collie tidak akan menghantar mesej kepada anda untuk meminta kunci pemulihan. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Jangan kongsikan kunci pemulihan"
@@ -7178,7 +7178,7 @@
     "messageformat": "Jangan kongsi kunci"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Jangan kongsikan kunci pemulihan anda dengan sesiapa. Ini akan membolehkan mereka mengambil alih akaun anda. <strong>Signal tidak akan menghantar mesej kepada anda</strong> untuk meminta kunci pemulihan. Jangan pernah membalas sembang yang menyamar sebagai Signal. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
+    "messageformat": "Jangan kongsikan kunci pemulihan anda dengan sesiapa. Ini akan membolehkan mereka mengambil alih akaun anda. <strong>Collie tidak akan menghantar mesej kepada anda</strong> untuk meminta kunci pemulihan. Jangan pernah membalas sembang yang menyamar sebagai Collie. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Sahkan kunci pemulihan anda"
@@ -7190,7 +7190,7 @@
     "messageformat": "Pastikan kunci anda selamat"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Signal tidak akan dapat membantu memulihkan sandaran jika anda kehilangan kunci. Simpannya di tempat yang selamat dan jangan kongsikannya dengan orang lain."
+    "messageformat": "Collie tidak akan dapat membantu memulihkan sandaran jika anda kehilangan kunci. Simpannya di tempat yang selamat dan jangan kongsikannya dengan orang lain."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Teruskan"
@@ -7241,7 +7241,7 @@
     "messageformat": "Pengesahan diperlukan untuk mendayakan sandaran."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Tindakan ini tidak dapat diselesaikan kerana pengesahan sistem gagal. Sila cuba lagi atau buka aplikasi Signal pada peranti mudah alih anda dan pergi ke Tetapan Sandaran untuk melihat kunci pemulihan anda."
+    "messageformat": "Tindakan ini tidak dapat diselesaikan kerana pengesahan sistem gagal. Sila cuba lagi atau buka aplikasi Collie pada peranti mudah alih anda dan pergi ke Tetapan Sandaran untuk melihat kunci pemulihan anda."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Ralat berlaku semasa meminta pengesahan sistem untuk tindakan ini."
@@ -7271,7 +7271,7 @@
     "messageformat": "Nombor Telefon"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Pilih siapa yang boleh melihat nombor telefon anda dan siapa yang boleh menghubungi nombor anda di Signal."
+    "messageformat": "Pilih siapa yang boleh melihat nombor telefon anda dan siapa yang boleh menghubungi nombor anda di Collie."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Siapa boleh lihat nombor saya"
@@ -7298,10 +7298,10 @@
     "messageformat": "Siapa boleh cari saya dengan nombor"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Sesiapa yang mempunyai nombor telefon anda akan dapat melihat anda di Signal dan boleh mula sembang dengan anda."
+    "messageformat": "Sesiapa yang mempunyai nombor telefon anda akan dapat melihat anda di Collie dan boleh mula sembang dengan anda."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Tiada sesiapa boleh melihat anda di Signal melainkan anda hantar mesej kepada mereka atau mempunyai sembang sedia ada dengan mereka."
+    "messageformat": "Tiada sesiapa boleh melihat anda di Collie melainkan anda hantar mesej kepada mereka atau mempunyai sembang sedia ada dengan mereka."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Semua orang"
@@ -7313,7 +7313,7 @@
     "messageformat": "Adakah anda pasti?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "Jika anda menukar \"{settingTitle}\" kepada \"{nobodyLabel}\" ia akan menyukarkan orang untuk cari anda di Signal."
+    "messageformat": "Jika anda menukar \"{settingTitle}\" kepada \"{nobodyLabel}\" ia akan menyukarkan orang untuk cari anda di Collie."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Pemesejan"
@@ -7370,7 +7370,7 @@
     "messageformat": "Tetapkan"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Mulakan semula Signal untuk menggunakannya"
+    "messageformat": "Mulakan semula Collie untuk menggunakannya"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Untuk menukar bahasa, aplikasi perlu dimulakan semula."
@@ -7385,13 +7385,13 @@
     "messageformat": "Keselamatan skrin"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Elakkan tangkapan skrin Signal pada komputer ini untuk privasi tambahan."
+    "messageformat": "Elakkan tangkapan skrin Collie pada komputer ini untuk privasi tambahan."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Nyahdaya keselamatan skrin?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Jika dinyahdayakan, ini mungkin membenarkan Microsoft Windows menangkap tangkapan skrin Signal dan menggunakannya untuk ciri yang mungkin bukan peribadi."
+    "messageformat": "Jika dinyahdayakan, ini mungkin membenarkan Microsoft Windows menangkap tangkapan skrin Collie dan menggunakannya untuk ciri yang mungkin bukan peribadi."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Nyahdayakan"
@@ -7412,19 +7412,19 @@
     "messageformat": "Klik untuk pergi ke App Store"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Buka Signal di telefon anda"
+    "messageformat": "Buka Collie di telefon anda"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Akaun anda akan dipadamkan tidak lama lagi melainkan anda membuka Signal pada telefon anda. Mesej ini akan hilang jika anda berjaya melakukannya. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>"
+    "messageformat": "Akaun anda akan dipadamkan tidak lama lagi melainkan anda membuka Collie pada telefon anda. Mesej ini akan hilang jika anda berjaya melakukannya. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Buka Signal di telefon untuk pastikan akaun anda kekal aktif"
+    "messageformat": "Buka Collie di telefon untuk pastikan akaun anda kekal aktif"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Ketahui lebih lanjut"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal sedang mengalami masalah teknikal. Kami sedang berusaha untuk memulihkan perkhidmatan dengan secepat mungkin."
+    "messageformat": "Collie sedang mengalami masalah teknikal. Kami sedang berusaha untuk memulihkan perkhidmatan dengan secepat mungkin."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Kemas Kini Diperlukan"
@@ -7433,13 +7433,13 @@
     "messageformat": "Menyemak kemas kini"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Mengemas Kini Signal"
+    "messageformat": "Mengemas Kini Collie"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "Memuat turun {currentBytes} daripada {totalBytes} ({percentage,number,percent})..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Untuk meneruskan, kemas kini Signal Desktop."
+    "messageformat": "Untuk meneruskan, kemas kini Collie Desktop."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Kemas Kini"
@@ -7451,19 +7451,19 @@
     "messageformat": "Kemas Kini Diperlukan"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Untuk terus menggunakan Signal, anda mesti mengemas kini kepada versi terkini."
+    "messageformat": "Untuk terus menggunakan Collie, anda mesti mengemas kini kepada versi terkini."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "Muat turun {downloadSize}"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Mulakan semula Signal untuk memasang kemas kini."
+    "messageformat": "Mulakan semula Collie untuk memasang kemas kini."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal Desktop gagal dikemas kini, tetapi terdapat versi baharu yang tersedia. Pergi ke {downloadUrl} dan pasang versi baharu secara manual, kemudian sama ada menghubungi sokongan atau failkan pepijat tentang masalah ini."
+    "messageformat": "Collie Desktop gagal dikemas kini, tetapi terdapat versi baharu yang tersedia. Pergi ke {downloadUrl} dan pasang versi baharu secara manual, kemudian sama ada menghubungi sokongan atau failkan pepijat tentang masalah ini."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Logo Signal"
+    "messageformat": "Logo Collie"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Bawa privasi bersama anda."
@@ -7478,7 +7478,7 @@
     "messageformat": "Lebih pilihan"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal ialah organisasi bukan untung"
+    "messageformat": "Collie ialah organisasi bukan untung"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Terma & Dasar Privasi"
@@ -7490,10 +7490,10 @@
     "messageformat": "Cipta akaun baharu"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Cipta akaun Signal baharu menggunakan nombor telefon anda."
+    "messageformat": "Cipta akaun Collie baharu menggunakan nombor telefon anda."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Logo Signal"
+    "messageformat": "Logo Collie"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Kembali"
@@ -7532,7 +7532,7 @@
     "messageformat": "Sahkan anda adalah manusia untuk meneruskan"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Untuk bantu mengelakkan spam di Signal, sila lengkapkan pengesahan. Selepas mengesahkan, anda boleh meneruskan dengan pendaftaran."
+    "messageformat": "Untuk bantu mengelakkan spam di Collie, sila lengkapkan pengesahan. Selepas mengesahkan, anda boleh meneruskan dengan pendaftaran."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Cuba semula pengesahan"
@@ -7787,7 +7787,7 @@
     "messageformat": "PIN tidak betul"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "Anda kehabisan tekaan PIN, tetapi anda masih boleh mengakses akaun Signal anda dengan mencipta PIN baru. Untuk privasi dan keselamatan, akaun anda akan dipulihkan tanpa sebarang maklumat atau tetapan profil yang disimpan."
+    "messageformat": "Anda kehabisan tekaan PIN, tetapi anda masih boleh mengakses akaun Collie anda dengan mencipta PIN baru. Untuk privasi dan keselamatan, akaun anda akan dipulihkan tanpa sebarang maklumat atau tetapan profil yang disimpan."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Cipta PIN baharu"
@@ -7817,7 +7817,7 @@
     "messageformat": "Cipta PIN anda"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PIN boleh membantu anda memulihkan akaun anda dan memastikan maklumat anda disulitkan dengan Signal. <learnMore>Ketahui Lebih Lanjut</learnMore>"
+    "messageformat": "PIN boleh membantu anda memulihkan akaun anda dan memastikan maklumat anda disulitkan dengan Collie. <learnMore>Ketahui Lebih Lanjut</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "Cipta PIN anda"
@@ -7841,7 +7841,7 @@
     "messageformat": "Amaran"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "Jika anda menyahdayakan PIN, anda akan kehilangan semua data apabila anda mendaftar semula Signal. Anda tidak boleh menghidupkan Kunci Pendaftaran apabila PIN dinyahdayakan."
+    "messageformat": "Jika anda menyahdayakan PIN, anda akan kehilangan semua data apabila anda mendaftar semula Collie. Anda tidak boleh menghidupkan Kunci Pendaftaran apabila PIN dinyahdayakan."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "Nyahdayakan PIN"
@@ -7850,10 +7850,10 @@
     "messageformat": "Batal"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Tentang PIN Signal"
+    "messageformat": "Tentang PIN Collie"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN memastikan maklumat anda disimpan dengan Signal disulitkan supaya anda sahaja yang boleh mengaksesnya. Profil, tetapan dan kenalan anda akan dipulihkan apabila anda memasang semula."
+    "messageformat": "PIN memastikan maklumat anda disimpan dengan Collie disulitkan supaya anda sahaja yang boleh mengaksesnya. Profil, tetapan dan kenalan anda akan dipulihkan apabila anda memasang semula."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Ketahui lebih lanjut"
@@ -7886,7 +7886,7 @@
     "messageformat": "Kemas Kini Diperlukan"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Untuk meneruskan pendaftaran, sila kemas kini kepada versi terkini Signal."
+    "messageformat": "Untuk meneruskan pendaftaran, sila kemas kini kepada versi terkini Collie."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Kemas Kini"
@@ -7916,7 +7916,7 @@
     "messageformat": "Hubungi sokongan"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal tidak boleh ditutup.",
+    "messageformat": "Collie tidak boleh ditutup.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Versi Signal yang lebih baharu telah dipasang. Anda pasti mahu meneruskan?",
+    "messageformat": "Versi Collie yang lebih baharu telah dipasang. Anda pasti mahu meneruskan?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Aplikasi telah rosak"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal telah mula semula selepas kerosakan. Anda boleh menghantar laporan kerosakan bagi membantu Signal menyiasat isu tersebut."
+    "messageformat": "Collie telah mula semula selepas kerosakan. Anda boleh menghantar laporan kerosakan bagi membantu Collie menyiasat isu tersebut."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Hantar"
@@ -8048,13 +8048,13 @@
     "messageformat": "Klik “{buttonName}” di bawah"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "Hidupkan \"Signal\""
+    "messageformat": "Hidupkan \"Collie\""
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Dayakan akses mikrofon untuk Signal"
+    "messageformat": "Dayakan akses mikrofon untuk Collie"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Dayakan akses kamera untuk Signal"
+    "messageformat": "Dayakan akses kamera untuk Collie"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Pergi ke tetapan"
@@ -8150,7 +8150,7 @@
     "messageformat": "Ketahui Lebih Lanjut"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Hubungan Signal"
+    "messageformat": "Hubungan Collie"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} adalah orang yang anda pilih untuk dipercayai, sama ada dengan:"
@@ -8291,7 +8291,7 @@
     "messageformat": "Sembunyikan cerita daripada"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Semua hubungan Signal"
+    "messageformat": "Semua hubungan Collie"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "Semua kecuali..."
@@ -8369,7 +8369,7 @@
     "messageformat": "Privasi Cerita Saya"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Pilih hubungan Signal mana yang boleh menonton cerita anda. Anda sentiasa boleh menukar ini dalam tetapan privasi. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
+    "messageformat": "Pilih hubungan Collie mana yang boleh menonton cerita anda. Anda sentiasa boleh menukar ini dalam tetapan privasi. <learnMoreLink>Ketahui lebih lanjut.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Padam cerita"
@@ -8441,7 +8441,7 @@
     "messageformat": "Lebih tindakan"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Dayakan resit untuk lihat siapa yang telah menonton cerita anda. Buka aplikasi Signal di peranti mudah alih anda dan pergi ke Tetapan > Cerita."
+    "messageformat": "Dayakan resit untuk lihat siapa yang telah menonton cerita anda. Buka aplikasi Collie di peranti mudah alih anda dan pergi ke Tetapan > Cerita."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Tiada balasan lagi"
@@ -8630,7 +8630,7 @@
     "messageformat": "Kod QR dan pautan telah ditetapkan semula dan nama pengguna ialah {username}"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Imbas kod QR ini dengan telefon anda untuk sembang dengan saya di Signal.",
+    "messageformat": "Imbas kod QR ini dengan telefon anda untuk sembang dengan saya di Collie.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Tolak"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Sahkan PIN Signal anda"
+    "messageformat": "Sahkan PIN Collie anda"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Kami akan meminta anda sesekali untuk mengesahkan PIN anda supaya anda mengingatinya."
@@ -8718,7 +8718,7 @@
     "messageformat": "Bukan sekarang"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Masukkan PIN Signal anda"
+    "messageformat": "Masukkan PIN Collie anda"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "Untuk membantu anda menghafal PIN anda, kami akan meminta anda memasukinya secara berkala. Kami akan tanya dari masa ke masa."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN betul. Kami akan mengingatkan anda nanti."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Tukar PIN Signal anda"
+    "messageformat": "Tukar PIN Collie anda"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Cipta PIN Signal anda"
+    "messageformat": "Cipta PIN Collie anda"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Anda boleh mengubah PIN anda selagi peranti ini didaftarkan. <learnMoreLink>Ketahui lagi</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN memastikan maklumat anda disimpan dengan Signal disulitkan supaya anda sahaja yang boleh mengaksesnya. Profil, tetapan dan kenalan anda akan dipulihkan apabila anda memasang semula. Anda tidak memerlukan PIN anda untuk membuka aplikasi. <learnMoreLink>Ketahui lagi</learnMoreLink>"
+    "messageformat": "PIN memastikan maklumat anda disimpan dengan Collie disulitkan supaya anda sahaja yang boleh mengaksesnya. Profil, tetapan dan kenalan anda akan dipulihkan apabila anda memasang semula. Anda tidak memerlukan PIN anda untuk membuka aplikasi. <learnMoreLink>Ketahui lagi</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Sahkan PIN Signal anda"
+    "messageformat": "Sahkan PIN Collie anda"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Masukkan PIN yang anda telah cipta."
@@ -8775,13 +8775,13 @@
     "messageformat": "PIN baharu telah dicipta."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signal desktop tidak lagi akan menyokong versi {OS} komputer anda tidak lama lagi. Untuk terus menggunakan Signal, kemas kini sistem pengendalian komputer anda dengan {expirationDate}. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>"
+    "messageformat": "Collie desktop tidak lagi akan menyokong versi {OS} komputer anda tidak lama lagi. Untuk terus menggunakan Collie, kemas kini sistem pengendalian komputer anda dengan {expirationDate}. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal desktop tidak lagi berfungsi pada komputer ini. Untuk menggunakan Signal desktop sekali lagi, kemas kini versi {OS} komputer anda. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>"
+    "messageformat": "Collie desktop tidak lagi berfungsi pada komputer ini. Untuk menggunakan Collie desktop sekali lagi, kemas kini versi {OS} komputer anda. <learnMoreLink>Ketahui lebih lanjut</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal desktop tidak lagi berfungsi pada komputer ini. Untuk menggunakan Signal desktop lagi, kemas kini versi {OS} komputer anda."
+    "messageformat": "Collie desktop tidak lagi berfungsi pada komputer ini. Untuk menggunakan Collie desktop lagi, kemas kini versi {OS} komputer anda."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Diedit"
@@ -8952,7 +8952,7 @@
     "messageformat": "Salin pautan"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Kongsi pautan melalui Signal"
+    "messageformat": "Kongsi pautan melalui Collie"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Padam pautan"
@@ -9009,13 +9009,13 @@
     "messageformat": "Untuk menukar tetapan ini, tetapkan \"Siapa yang boleh lihat nombor saya\" kepada \"Tiada sesiapa\"."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Nama profil di Signal dipilih oleh pemegang akaun:"
+    "messageformat": "Nama profil di Collie dipilih oleh pemegang akaun:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal tidak dapat mengesahkan nama dan foto"
+    "messageformat": "Collie tidak dapat mengesahkan nama dan foto"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal tidak akan menghubungi anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan anda."
+    "messageformat": "Collie tidak akan menghubungi anda untuk meminta kod pendaftaran, PIN atau kunci pemulihan anda."
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Berhati-hati dengan akaun yang menyamar sebagai orang lain"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Bangga sebagai organisasi bukan untung"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Derma untuk menyokong pemesejan peribadi. Pastikan Signal bebas dan tanpa iklan. <readMoreLink>Baca lagi</readMoreLink>"
+    "messageformat": "Derma untuk menyokong pemesejan peribadi. Pastikan Collie bebas dan tanpa iklan. <readMoreLink>Baca lagi</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Derma"
@@ -9117,7 +9117,7 @@
     "messageformat": "Maklumat anda adalah peribadi"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Sebagai organisasi bukan untung yang bebas, Signal komited terhadap pemesejan dan panggilan peribadi. Tiada iklan, tiada penjejak, tiada pengawasan. Derma hari ini untuk menyokong Signal."
+    "messageformat": "Sebagai organisasi bukan untung yang bebas, Collie komited terhadap pemesejan dan panggilan peribadi. Tiada iklan, tiada penjejak, tiada pengawasan. Derma hari ini untuk menyokong Collie."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Dapatkan lencana pilihan pada profil anda apabila anda menderma"
@@ -9126,10 +9126,10 @@
     "messageformat": "Privasi anda adalah misi kami"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal ialah organisasi bukan untung."
+    "messageformat": "Collie ialah organisasi bukan untung."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Ikon hati dalam gaya logo Signal"
+    "messageformat": "Ikon hati dalam gaya logo Collie"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "OK"
@@ -9144,7 +9144,7 @@
     "messageformat": "Soalan Lazim Penderma"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Resit tidak disegerakkan merentasi peranti. Jika anda memasang semula Signal, resit daripada derma terdahulu tidak akan tersedia."
+    "messageformat": "Resit tidak disegerakkan merentasi peranti. Jika anda memasang semula Collie, resit daripada derma terdahulu tidak akan tersedia."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Tiada resit"
@@ -9174,7 +9174,7 @@
     "messageformat": "Kad kredit atau debit"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Masukkan butiran kad kredit atau debit anda. Signal tidak mengumpul atau menyimpan maklumat peribadi anda. <learnMoreLink>Ketahui lagi</learnMoreLink>"
+    "messageformat": "Masukkan butiran kad kredit atau debit anda. Collie tidak mengumpul atau menyimpan maklumat peribadi anda. <learnMoreLink>Ketahui lagi</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Nombor kad"
@@ -9186,7 +9186,7 @@
     "messageformat": "BB/TT"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Derma {formattedCurrencyAmount} kepada Signal"
+    "messageformat": "Derma {formattedCurrencyAmount} kepada Collie"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Nombor kad tidak sah"
@@ -9204,7 +9204,7 @@
     "messageformat": "Kod terlalu pendek"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Dapatkan lencana Signal Boost selama 30 hari"
+    "messageformat": "Dapatkan lencana Collie Boost selama 30 hari"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Jumlah derma minimum ialah {formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "Sekali"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Terima kasih kerana menyokong Signal. Sumbangan anda membantu menyokong misi melindungi kebebasan bersuara dan membolehkan komunikasi global yang selamat untuk jutaan orang di seluruh dunia, melalui teknologi privasi sumber terbuka. Jika anda penduduk Amerika Syarikat, sila simpan resit ini untuk rekod cukai anda. Signal Technology Foundation merupakan organisasi bukan berasaskan keuntungan yang dikecualikan cukai di Amerika Syarikat di bawah seksyen 501c3 Kod Hasil dalam Negeri. ID Cukai Persekutuan kami ialah 82-4506840. Signal tidak memberikan sebarang barangan atau perkhidmatan sebagai balasan bagi sumbangan ini."
+    "messageformat": "Terima kasih kerana menyokong Collie. Sumbangan anda membantu menyokong misi melindungi kebebasan bersuara dan membolehkan komunikasi global yang selamat untuk jutaan orang di seluruh dunia, melalui teknologi privasi sumber terbuka. Jika anda penduduk Amerika Syarikat, sila simpan resit ini untuk rekod cukai anda. Collie Technology Foundation merupakan organisasi bukan berasaskan keuntungan yang dikecualikan cukai di Amerika Syarikat di bawah seksyen 501c3 Kod Hasil dalam Negeri. ID Cukai Persekutuan kami ialah 82-4506840. Collie tidak memberikan sebarang barangan atau perkhidmatan sebagai balasan bagi sumbangan ini."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Derma Sekarang"
@@ -9291,7 +9291,7 @@
     "messageformat": "Derma berjaya, tetapi kami tidak dapat mengemas kini tetapan lencana anda"
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "Untuk mengemas kini tetapan lencana pada peranti mudah alih anda, pergi ke Tetapan → Derma kepada Signal → Lencana."
+    "messageformat": "Untuk mengemas kini tetapan lencana pada peranti mudah alih anda, pergi ke Tetapan → Derma kepada Collie → Lencana."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Derma terganggu"
@@ -9348,7 +9348,7 @@
     "messageformat": "Ralat berlaku dengan derma anda"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Derma anda mungkin tidak diproses. Klik \"Derma kepada Signal\" dan kemudian \"Resit Derma\" untuk menyemak resit anda dan mengesahkan."
+    "messageformat": "Derma anda mungkin tidak diproses. Klik \"Derma kepada Collie\" dan kemudian \"Resit Derma\" untuk menyemak resit anda dan mengesahkan."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Cuba lagi atau hantar log nyahpepijat kepada Sokongan untuk bantuan menyelesaikan derma anda. Log nyahpepijat membantu kami mengenal pasti dan membetulkan isu ini, dan tidak mengandungi maklumat pengenalan diri."
@@ -9390,19 +9390,19 @@
     "messageformat": "Terima kasih atas sokongan anda!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Anda telah memperoleh lencana penderma daripada Signal! Paparkan di profil untuk menunjukkan sokongan anda."
+    "messageformat": "Anda telah memperoleh lencana penderma daripada Collie! Paparkan di profil untuk menunjukkan sokongan anda."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Paparkan di profil"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Anda boleh melaraskan ini pada peranti mudah alih anda di Tetapan → Derma kepada Signal → Lencana"
+    "messageformat": "Anda boleh melaraskan ini pada peranti mudah alih anda di Tetapan → Derma kepada Collie → Lencana"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Bagaimanakah panggilan anda?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Ini membantu kami menambah baik panggilan dalam Signal. Tiada maklumat pengenalan peribadi akan disimpan."
+    "messageformat": "Ini membantu kami menambah baik panggilan dalam Collie. Tiada maklumat pengenalan peribadi akan disimpan."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Ada masalah"
@@ -9456,7 +9456,7 @@
     "messageformat": "Nyatakan isu anda"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Sila sertakan sebarang butiran yang berkaitan dengan isu tersebut. Segala maklumat yang anda kongsikan di sini akan dirahsiakan dan hanya digunakan untuk membantu menambah baik panggilan di Signal."
+    "messageformat": "Sila sertakan sebarang butiran yang berkaitan dengan isu tersebut. Segala maklumat yang anda kongsikan di sini akan dirahsiakan dan hanya digunakan untuk membantu menambah baik panggilan di Collie."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Sila nyatakan isu anda"
@@ -9522,7 +9522,7 @@
     "messageformat": "Anda perlu memaut semula dengan mengimbas kod QR."
   },
   "icu:MaybeTransferModal__media": {
-    "messageformat": "Jika anda mempunyai Sandaran Selamat Signal, semua media anda akan dipindahkan. Jika tidak, media anda untuk 45 hari terakhir akan disertakan."
+    "messageformat": "Jika anda mempunyai Sandaran Selamat Collie, semua media anda akan dipindahkan. Jika tidak, media anda untuk 45 hari terakhir akan disertakan."
   },
   "icu:MaybeTransferModal__transfer": {
     "messageformat": "Pindah"
@@ -9534,14 +9534,14 @@
     "messageformat": "Padamkan semua data?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Semua data semasa dalam Signal Desktop akan dipadam. Selepas itu, anda boleh mengimbas kod QR dan memindahkan sejarah mesej daripada telefon anda."
+    "messageformat": "Semua data semasa dalam Collie Desktop akan dipadam. Selepas itu, anda boleh mengimbas kod QR dan memindahkan sejarah mesej daripada telefon anda."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Versi ini mengandungi sedikit tweak kecil dan pembetulan pepijat untuk memastikan Signal berjalan dengan lancar.",
+    "messageformat": "Versi ini mengandungi sedikit tweak kecil dan pembetulan pepijat untuk memastikan Collie berjalan dengan lancar.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "Sedikit pengubahsuaian, pembaikan pepijat dan peningkatan prestasi. Terima kasih kerana menggunakan Signal!",
+    "messageformat": "Sedikit pengubahsuaian, pembaikan pepijat dan peningkatan prestasi. Terima kasih kerana menggunakan Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Sedikit pengubahsuaian, pembaikan pepijat dan peningkatan prestasi. Terima kasih kerana menggunakan Signal!",
+    "messageformat": "Sedikit pengubahsuaian, pembaikan pepijat dan peningkatan prestasi. Terima kasih kerana menggunakan Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {

@@ -95,7 +95,7 @@ describe('settings', function (this: Mocha.Suite) {
       'Backups',
       'Data usage',
       'Collie',
-      'Donate to Signal',
+      'Donate to Collie',
       'Internal',
     ]);
     await expect(
@@ -119,6 +119,18 @@ describe('settings', function (this: Mocha.Suite) {
       ).toBeVisible();
     }
     await expect(window.locator('[data-collie-setting-title]')).toHaveCount(0);
+
+    // Donate to Collie opens Collie's donation links instead of Signal's flow.
+    await window
+      .getByRole('button', { name: 'Donate to Collie', exact: true })
+      .click();
+    await expect(window.getByTestId('collie-donations-page')).toBeVisible();
+    await expect(
+      window.getByRole('button', { name: 'Donate on Liberapay' })
+    ).toBeVisible();
+    await expect(
+      window.getByRole('button', { name: 'Donate on GitHub Sponsors' })
+    ).toBeVisible();
 
     // External Collie settings have italicized titles and upright descriptions.
     await window

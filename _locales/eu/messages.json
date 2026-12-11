@@ -111,10 +111,10 @@
     "messageformat": "Kalitate handiko multimedia bidaltzeak datu gehiago erabiliko ditu."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Egin dohaintza Signal-i"
+    "messageformat": "Egin dohaintza Collie-i"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>Lotutako gailuekin</bold>, modu seguruan atzitu ahalko dituzu Signal-eko kontua eta mezuak gailu gehigarrietan."
+    "messageformat": "<bold>Lotutako gailuekin</bold>, modu seguruan atzitu ahalko dituzu Collie-eko kontua eta mezuak gailu gehigarrietan."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Ordenagailu, tableta edo telefono gehigarri bat lot dezakezu."
@@ -162,10 +162,10 @@
     "messageformat": "Talde ezezaguna"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Ezin da ireki Signal"
+    "messageformat": "Ezin da ireki Collie"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Arazoa konpontzen laguntzeko, jarraitu laguntza-orriko berreskuratze-gidari, edo jarri harremanetan Signal-en laguntza-zerbitzuarekin.\n\nSignal lehenbailehen erabili behar baduzu, datuak ezabatu eta ordenagailu hau berriro lotzeko aukera duzu. Telefonoko mezu-historia transferitu ahalko duzu."
+    "messageformat": "Arazoa konpontzen laguntzeko, jarraitu laguntza-orriko berreskuratze-gidari, edo jarri harremanetan Collie-en laguntza-zerbitzuarekin.\n\nCollie lehenbailehen erabili behar baduzu, datuak ezabatu eta ordenagailu hau berriro lotzeko aukera duzu. Telefonoko mezu-historia transferitu ahalko duzu."
   },
   "icu:databaseError": {
     "messageformat": "Datubasearen Errorea"
@@ -177,16 +177,16 @@
     "messageformat": "Ezabatu datu guztiak betiko"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Zure mezu-historia eta multimedia-eduki guztiak betiko ezabatuko dira gailu honetatik. Horrek ez du daturik ezabatuko telefonotik.\n\nGailu honetan Signal erabili ahal izateko, berriro lotu beharko duzu. Telefonoko mezu-historia transferitu ahalko duzu."
+    "messageformat": "Zure mezu-historia eta multimedia-eduki guztiak betiko ezabatuko dira gailu honetatik. Horrek ez du daturik ezabatuko telefonotik.\n\nGailu honetan Collie erabili ahal izateko, berriro lotu beharko duzu. Telefonoko mezu-historia transferitu ahalko duzu."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Zure datu-basearen bertsioa ez dator bat Signal-en bertsio honekin. Ziurtatu Signal-en bertsio berriena erabiltzen ari zarela ordenagailuan."
+    "messageformat": "Zure datu-basearen bertsioa ez dator bat Collie-en bertsio honekin. Ziurtatu Collie-en bertsio berriena erabiltzen ari zarela ordenagailuan."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "Ezin da atzitu datu-baseko enkriptatze-gakoa, sistema eragilearen enkriptatze-gako sortaren backend-a jada ez baita {previousBackend}, {currentBackend} baizik. Ordenagailuaren ingurunea aldatzean gerta daiteke hori; adibidez, GNOME-tik KDE-ra aldatzean.\n\nAldatu ordenagailuaren aurreko ingurunera."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "Ezin da atzitu datu-baseko enkriptatze-gakoa, sistema eragilearen enkriptatze-gako sortaren backend-a jada ez baita {previousBackend}, {currentBackend} baizik. Ordenagailuaren ingurunea aldatzean gerta daiteke hori; adibidez, GNOME-tik KDE-ra aldatzean.\n\nAldatu ordenagailuaren aurreko ingurunera edo saiatu Signal agindu-lerroen aukera honekin exekutatzen: --password-store=\"{previousBackendFlag}\""
+    "messageformat": "Ezin da atzitu datu-baseko enkriptatze-gakoa, sistema eragilearen enkriptatze-gako sortaren backend-a jada ez baita {previousBackend}, {currentBackend} baizik. Ordenagailuaren ingurunea aldatzean gerta daiteke hori; adibidez, GNOME-tik KDE-ra aldatzean.\n\nAldatu ordenagailuaren aurreko ingurunera edo saiatu Collie agindu-lerroen aukera honekin exekutatzen: --password-store=\"{previousBackendFlag}\""
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "Erakutsi Denak"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Irten Signal-etik"
+    "messageformat": "Irten Collie-etik"
   },
   "icu:editMenuUndo": {
     "messageformat": "Desegin"
@@ -561,10 +561,10 @@
     "messageformat": "{name} erabiltzailearekin duzu segurtasun zenbakia ez egiaztatu gisa markatu duzu beste gailu batean."
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Egiaztazen saiatzen ari zaren segurtasun zenbakia aldatu da. Mesedez, egiaztatu {name1} erabiltzailearekin duzun segurtasun zenbaki berria. Gogoratu, agian norbait zure komunikazioa atzematen saiatzen ari da edo, besterik gabe, {name2} erabiltzaileak Signal berrinstalatu du."
+    "messageformat": "Egiaztazen saiatzen ari zaren segurtasun zenbakia aldatu da. Mesedez, egiaztatu {name1} erabiltzailearekin duzun segurtasun zenbaki berria. Gogoratu, agian norbait zure komunikazioa atzematen saiatzen ari da edo, besterik gabe, {name2} erabiltzaileak Collie berrinstalatu du."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Baliteke pertsona hauek Signal berriro instalatu edo gailuak aldatu izatea. Sakatu hartzaile bat haren segurtasun-zenbaki berria berresteko. Hau hautazkoa da."
+    "messageformat": "Baliteke pertsona hauek Collie berriro instalatu edo gailuak aldatu izatea. Sakatu hartzaile bat haren segurtasun-zenbaki berria berresteko. Hau hautazkoa da."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Bidaltzeko zain dauden mezuak"
@@ -573,7 +573,7 @@
     "messageformat": "Berrikuspena"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {Signal berriro instalatu edo gailuak aldatu dituen {count,number} konexio duzu. Aukeran, haien segurtasun-zenbakiak berrikusi ditzakezu bidali aurretik.} other {Signal berriro instalatu edo gailuak aldatu dituen {count,number} konexio dituzu. Aukeran, haien segurtasun-zenbakiak berrikusi ditzakezu bidali aurretik.}}"
+    "messageformat": "{count, plural, one {Collie berriro instalatu edo gailuak aldatu dituen {count,number} konexio duzu. Aukeran, haien segurtasun-zenbakiak berrikusi ditzakezu bidali aurretik.} other {Collie berriro instalatu edo gailuak aldatu dituen {count,number} konexio dituzu. Aukeran, haien segurtasun-zenbakiak berrikusi ditzakezu bidali aurretik.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Konexio guztiak berrikusi dira. Aurrera egiteko, sakatu Bidali."
@@ -681,16 +681,16 @@
     "messageformat": "Enkriptatzea automatikoki egiaztatu da txat honetan "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Zurekin telefono-zenbaki bidez konektatuta dauden pertsonei dagokienez, Signal-ek \"gako-gardentasuna\" izeneko prozesu baten bidez egiazta dezake konexioa seguruan den. Segurtasun gehiago izateko, egiaztatu muturretik muturrerako enkriptatzea eskuz, aurreko pantailako zenbakiak alderatuz edo gailuko kodea eskaneatuz."
+    "messageformat": "Zurekin telefono-zenbaki bidez konektatuta dauden pertsonei dagokienez, Collie-ek \"gako-gardentasuna\" izeneko prozesu baten bidez egiazta dezake konexioa seguruan den. Segurtasun gehiago izateko, egiaztatu muturretik muturrerako enkriptatzea eskuz, aurreko pantailako zenbakiak alderatuz edo gailuko kodea eskaneatuz."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Egiaztapen automatikoa ez dago erabilgarri txat honetarako"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal-ek ezin du automatikoki egiaztatu txat honen enkriptatzea. Baliteke {name}(e)k telefono-zenbakia edo telefono-zenbakiaren pribatutasun-ezarpenak aldatu dituelako izatea. Egiaztatu muturretik muturrerako enkriptatzea eskuz, aurreko pantailako zenbakiak alderatuz edo gailuko kodea eskaneatuz."
+    "messageformat": "Collie-ek ezin du automatikoki egiaztatu txat honen enkriptatzea. Baliteke {name}(e)k telefono-zenbakia edo telefono-zenbakiaren pribatutasun-ezarpenak aldatu dituelako izatea. Egiaztatu muturretik muturrerako enkriptatzea eskuz, aurreko pantailako zenbakiak alderatuz edo gailuko kodea eskaneatuz."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal-ek enkriptatzea automatikoki egiaztatu ahal izateko, zurekin telefono-zenbaki bidez konektatuta dauden pertsonekin izan behar dituzu txatak. Txata erabiltzaile-izen batekin edo talde komun batekin hasi bada, egiaztatu muturretik muturrerako enkriptatzea, aurreko pantailako zenbakiak alderatuz edo gailuko kodea eskaneatuz."
+    "messageformat": "Collie-ek enkriptatzea automatikoki egiaztatu ahal izateko, zurekin telefono-zenbaki bidez konektatuta dauden pertsonekin izan behar dituzu txatak. Txata erabiltzaile-izen batekin edo talde komun batekin hasi bada, egiaztatu muturretik muturrerako enkriptatzea, aurreko pantailako zenbakiak alderatuz edo gailuko kodea eskaneatuz."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Segurtasun-zenbaki bat sortuko da pertsona honekin mezuak trukatu ondoren."
@@ -717,10 +717,10 @@
     "messageformat": "Ez eskerrik asko"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Orain, Signal-ek automatikoki egiazta dezake enkriptatzea"
+    "messageformat": "Orain, Collie-ek automatikoki egiazta dezake enkriptatzea"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Zurekin telefono-zenbaki bidez konektatuta dauden kontakuei dagokienez, Signal-ek &quot;gako-gardentasuna&quot; izeneko prozesu baten bidez egiazta dezake konexioa seguruan den.</paragraph><paragraph>Segurtasun gehigarria emateko, konexioak eskuz egiazta ditzakezu oraindik ere, QR kode bat erabilita edo segurtasun-zenbakiak konparatuta.</paragraph>"
+    "messageformat": "<paragraph>Zurekin telefono-zenbaki bidez konektatuta dauden kontakuei dagokienez, Collie-ek &quot;gako-gardentasuna&quot; izeneko prozesu baten bidez egiazta dezake konexioa seguruan den.</paragraph><paragraph>Segurtasun gehigarria emateko, konexioak eskuz egiazta ditzakezu oraindik ere, QR kode bat erabilita edo segurtasun-zenbakiak konparatuta.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Jarraitu"
@@ -888,7 +888,7 @@
     "messageformat": "Eranskailuen paketeak sortzeko tresna"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Signal Desktop-i buruz"
+    "messageformat": "Collie Desktop-i buruz"
   },
   "icu:screenShareWindow": {
     "messageformat": "Pantaila partekatzen"
@@ -906,7 +906,7 @@
     "messageformat": "Irten"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Bilatu"
@@ -960,13 +960,13 @@
     "messageformat": "Bilatu telefono-zenbakiaren arabera"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Ongi etorri Signal-era"
+    "messageformat": "Ongi etorri Collie-era"
   },
   "icu:whatsNew": {
     "messageformat": "Ikusi eguneratze honen {whatsNew}"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal irabazi-asmorik gabeko erakunde bat da"
+    "messageformat": "Collie irabazi-asmorik gabeko erakunde bat da"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "berritasunak"
@@ -1032,16 +1032,16 @@
     "messageformat": "Zu"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Audio-mezuak bidaltzeko, eman mikrofonoa atzitzeko baimena Signal Desktop-i."
+    "messageformat": "Audio-mezuak bidaltzeko, eman mikrofonoa atzitzeko baimena Collie Desktop-i."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "Deitzeko, Signal Desktop-i zure mikrofonoa erabiltzeko baimena eman behar diozu."
+    "messageformat": "Deitzeko, Collie Desktop-i zure mikrofonoa erabiltzeko baimena eman behar diozu."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "Bideodeietarako, baimena eman behar diozu Signal-Desktop-i zure kamera erabiltzeko."
+    "messageformat": "Bideodeietarako, baimena eman behar diozu Collie-Desktop-i zure kamera erabiltzeko."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Sartzeko Baimena Eman"
@@ -1068,13 +1068,13 @@
     "messageformat": "Jakinarazpenak desaktibatuta"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Ezin izan da eguneratu Signal. <retryUpdateButton>Saiatu berriro</retryUpdateButton> edo, eskuz instalatzeko, joan {url} helbidera. Ondoren, jakinarazi arazo hau <contactSupportLink>laguntza-zerbitzuari</contactSupportLink>"
+    "messageformat": "Ezin izan da eguneratu Collie. <retryUpdateButton>Saiatu berriro</retryUpdateButton> edo, eskuz instalatzeko, joan {url} helbidera. Ondoren, jakinarazi arazo hau <contactSupportLink>laguntza-zerbitzuari</contactSupportLink>"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Ezin izan da eguneratu Signal. Eskuz instalatzeko, joan {url} helbidera. Ondoren, jakinarazi arazo hau <contactSupportLink>laguntza-zerbitzuari</contactSupportLink>"
+    "messageformat": "Ezin izan da eguneratu Collie. Eskuz instalatzeko, joan {url} helbidera. Ondoren, jakinarazi arazo hau <contactSupportLink>laguntza-zerbitzuari</contactSupportLink>"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop ziur aski macOS koarentena batean dago eta ezingo da automatikoki eguneratu. Mesedez, Finder erabiliz saia zaitez mugitzen {app} aplikazioa {folder} karpetara."
+    "messageformat": "Collie Desktop ziur aski macOS koarentena batean dago eta ezingo da automatikoki eguneratu. Mesedez, Finder erabiliz saia zaitez mugitzen {app} aplikazioa {folder} karpetara."
   },
   "icu:ok": {
     "messageformat": "Ados"
@@ -1119,7 +1119,7 @@
     "messageformat": "Mezu hau gailu honetatik ezabatuko da."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Mezu hau txatean dauden guztientzat ezabatuko da Signal-en azken bertsio batean badaude. Mezu bat ezabatu duzula ikusi ahal izango dute."
+    "messageformat": "Mezu hau txatean dauden guztientzat ezabatuko da Collie-en azken bertsio batean badaude. Mezu bat ezabatu duzula ikusi ahal izango dute."
   },
   "icu:from": {
     "messageformat": "Igorlea:"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "Pertsona honek bere buruarentzat Signal-en ezarri duen profileko izena \"{title}\" da."
+    "messageformat": "Pertsona honek bere buruarentzat Collie-en ezarri duen profileko izena \"{title}\" da."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Egiaztatuta"
@@ -1176,7 +1176,7 @@
     "messageformat": "Ez duzu zuzeneko mezurik {name} erabiltzailearekin"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal-eko konexioa"
+    "messageformat": "Collie-eko konexioa"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} zure sistemako kontaktuetan dago"
@@ -1485,7 +1485,7 @@
     "messageformat": "Informazio gehiago"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal-ek muturretik muturrerako enkriptatzea erabiltzen du, eta baliteke noizbehinka txat-saioa eguneratu behar izatea. Horrek ez du eraginik txataren segurtasunean, baina agian kontaktu horren mezuren bat galdu duzu, eta berriz bidaltzeko eskatu diezaiokezu."
+    "messageformat": "Collie-ek muturretik muturrerako enkriptatzea erabiltzen du, eta baliteke noizbehinka txat-saioa eguneratu behar izatea. Horrek ez du eraginik txataren segurtasunean, baina agian kontaktu horren mezuren bat galdu duzu, eta berriz bidaltzeko eskatu diezaiokezu."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Harremanetan jarri laguntza-zerbitzuarekin"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender}(e)k bere telefono-zenbakia aldatu du"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Kontaktua orain Signalen dago"
+    "messageformat": "Kontaktua orain Collieen dago"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} eta {conversationTitle} kontu bera dira. Bi txatetako mezuen historia hemen dago."
@@ -1605,7 +1605,7 @@
     "messageformat": "Ezin da deskargatu multimedia-edukia"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Egiaztatu ordenagailua eta telefonoa Internetera konektatuta daudela. Ireki Signal telefonoan eta saiatu berriro deskargatzen."
+    "messageformat": "Egiaztatu ordenagailua eta telefonoa Internetera konektatuta daudela. Ireki Collie telefonoan eta saiatu berriro deskargatzen."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Multimedia-edukia jada ez dago erabilgarri telefonoan, eta ezin da deskargatu."
@@ -1626,10 +1626,10 @@
     "messageformat": "Gehiago jakin"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Eskaneatu kode hau telefonoko Signal aplikazioan"
+    "messageformat": "Eskaneatu kode hau telefonoko Collie aplikazioan"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Ireki Signal telefonoan"
+    "messageformat": "Ireki Collie telefonoan"
   },
   "icu:Install__instructions__2": {
     "messageformat": "Sakatu {settings} eta, jarraian, sakatu {linkedDevices}"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>Ustekabeko errore bat gertatu da.</paragraph><paragraph>Saiatu berriro.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Une honetako sarea erabilita, Signal-ek ezin du lotu gailu hau."
+    "messageformat": "Une honetako sarea erabilita, Collie-ek ezin du lotu gailu hau."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Berriro saiatu"
@@ -1665,7 +1665,7 @@
     "messageformat": "Datu guztiak ezabatu nahi dituzu?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Ordenagailu honekin Signal-eko beste kontu bat lotu nahian zabiltza. Jarraituz gero, une honetan Signal Desktop-en dauden datu guztiak ezabatu egingo dira."
+    "messageformat": "Ordenagailu honekin Collie-eko beste kontu bat lotu nahian zabiltza. Jarraituz gero, une honetan Collie Desktop-en dauden datu guztiak ezabatu egingo dira."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Jarraitu"
@@ -1680,7 +1680,7 @@
     "messageformat": "Gailuaren izena"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "Gailu honen izena aldatzeko, ireki Signal telefonoan eta joan Ezarpenak > Lotutako gailuak atalera"
+    "messageformat": "Gailu honen izena aldatzeko, ireki Collie telefonoan eta joan Ezarpenak > Lotutako gailuak atalera"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "Emojiaren azal-tonua"
@@ -1875,7 +1875,7 @@
     "messageformat": "Gakoen egiaztapen automatikoa"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Gaitzen baduzu, Signal automatikoki saiatuko da banakako txaten enkriptatzea egiaztatzen."
+    "messageformat": "Gaitzen baduzu, Collie automatikoki saiatuko da banakako txaten enkriptatzea egiaztatzen."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Informazio gehiago"
@@ -1893,7 +1893,7 @@
     "messageformat": "Zoritxarrez, gailu gehiegi dauzkazu lotuta, saia zaitez batzuk ezabatzen"
   },
   "icu:installTooOld": {
-    "messageformat": "Eguneratu Signal gailu honetan zure telefonoa lotzeko"
+    "messageformat": "Eguneratu Collie gailu honetan zure telefonoa lotzeko"
   },
   "icu:installErrorHeader": {
     "messageformat": "Zerbait oker joan da"
@@ -1944,7 +1944,7 @@
     "messageformat": "Deian sartzeko esteka honek jada ez du balio."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal deia"
+    "messageformat": "Collie deia"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Ezin da ezabatu esteka. Egiaztatu Internetera konektatuta zaudela eta saiatu berriro."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {{count,number} pertsona dago dei honetan} other {{count,number} pertsona daude dei honetan}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal-ek {person}(r)i deituko dio"
+    "messageformat": "Collie-ek {person}(r)i deituko dio"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal-ek {first} eta {second}(r)i deituko die"
+    "messageformat": "Collie-ek {first} eta {second}(r)i deituko die"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal-ek {first}, {second} eta {third}(r)i deituko die"
+    "messageformat": "Collie-ek {first}, {second} eta {third}(r)i deituko die"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal-ek {first}, {second} eta {others,number} telefonatuko du} other {Signal-ek {first}, {second} eta {others,number}(r)i deituko die}}"
+    "messageformat": "{others, plural, one {Collie-ek {first}, {second} eta {others,number} telefonatuko du} other {Collie-ek {first}, {second} eta {others,number}(r)i deituko die}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person}(e)k jakinarazpen bat jasoko du"
@@ -2181,13 +2181,13 @@
     "messageformat": "Berriro konektatzen…"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Konexioa galdu duzu. Signal berriro konektatzen ari da."
+    "messageformat": "Konexioa galdu duzu. Collie berriro konektatzen ari da."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal {window} partekatzen ari da."
+    "messageformat": "Collie {window} partekatzen ari da."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Signal-eko pantaila partekatzen"
+    "messageformat": "Collie-eko pantaila partekatzen"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Berriro konektatzen…"
@@ -2208,7 +2208,7 @@
     "messageformat": "Baimena behar da"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Ordenagailuaren pantaila grabatzeko aukera erabiltzeko baimena behar du Signal-ek."
+    "messageformat": "Ordenagailuaren pantaila grabatzeko aukera erabiltzeko baimena behar du Collie-ek."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Joan sistemaren hobespenetara."
@@ -2217,7 +2217,7 @@
     "messageformat": "Egin klik beheko ezkerreko blokeo-ikonoan eta idatzi ordenagailuaren pasahitza."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Eskuinean, markatu Signal-en ondoko laukia. Zerrendan Signal ikusten ez baduzu, egin klik + botoian hura gehitzeko."
+    "messageformat": "Eskuinean, markatu Collie-en ondoko laukia. Zerrendan Collie ikusten ez baduzu, egin klik + botoian hura gehitzeko."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Ireki sistemaren hobespenak"
@@ -2229,7 +2229,7 @@
     "messageformat": "Birtransmititu deiak beti"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "Birtransmititu dei guztiak Signal zerbitzari baten bitartez; horrela ez diozu erakutsiko zure IP helbidea kontaktuari. Aktibatzeak deiaren kalitatea gutxiagotuko du."
+    "messageformat": "Birtransmititu dei guztiak Collie zerbitzari baten bitartez; horrela ez diozu erakutsiko zure IP helbidea kontaktuari. Aktibatzeak deiaren kalitatea gutxiagotuko du."
   },
   "icu:permissions": {
     "messageformat": "Baimenak"
@@ -2247,10 +2247,10 @@
     "messageformat": "Erakutsi testu-formatuaren menu gainerakorra testua hautatzen denean"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Ortografia egiaztatuko da Signal irekitzen den hurrengo aldian."
+    "messageformat": "Ortografia egiaztatuko da Collie irekitzen den hurrengo aldian."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Ortografia egiaztatzea desaktibatuko da Signal irekitzen den hurrengo aldian."
+    "messageformat": "Ortografia egiaztatzea desaktibatuko da Collie irekitzen den hurrengo aldian."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Minimizatu sistemaren erretilura"
@@ -2274,7 +2274,7 @@
     "messageformat": "Datu guztiak garbitu nahi dituzu?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Signal-en ordenagailurako bertsio honetako datu eta mezu guztiak ezabatu nahi dituzu? Telefonoan nahiz lotutako beste gailu batzuetan, Signal-eko kontua eta datuak ez dira ezabatuko."
+    "messageformat": "Collie-en ordenagailurako bertsio honetako datu eta mezu guztiak ezabatu nahi dituzu? Telefonoan nahiz lotutako beste gailu batzuetan, Collie-eko kontua eta datuak ez dira ezabatuko."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Deskonektatzen eta datu guztiak ezabatzen…"
@@ -2283,7 +2283,7 @@
     "messageformat": "Ezabatu kontua"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Kontuko informazioa, profila eta mezu guztiak ezabatuko dira. Halaber, Signal-eko taldeetatik irtengo zara."
+    "messageformat": "Kontuko informazioa, profila eta mezu guztiak ezabatuko dira. Halaber, Collie-eko taldeetatik irtengo zara."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Ezabatu kontua"
@@ -2292,13 +2292,13 @@
     "messageformat": "Kontua ezabatu nahi duzu?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Kontuko informazioa, profila eta mezu guztiak ezabatuko dira. Halaber, Signal-eko taldeetatik irtengo zara. Prozesua amaitu ondoren, aplikazioa itxi egingo da."
+    "messageformat": "Kontuko informazioa, profila eta mezu guztiak ezabatuko dira. Halaber, Collie-eko taldeetatik irtengo zara. Prozesua amaitu ondoren, aplikazioa itxi egingo da."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Ezabatu kontua"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Kontuko informazioa, profila eta mezu guztiak ezabatuko dira. Halaber, Signal-eko taldeetatik irtengo zara."
+    "messageformat": "Kontuko informazioa, profila eta mezu guztiak ezabatuko dira. Halaber, Collie-eko taldeetatik irtengo zara."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Berresti telefono-zenbakia"
@@ -2313,7 +2313,7 @@
     "messageformat": "Ezabatu"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Ordenagailurako Signal-en aurreko instalazio baten datu zaharkituak dauzkazu. Aurrera jarraituz gero, ezabatu egingo dira, eta zerotik hasi beharko duzu."
+    "messageformat": "Ordenagailurako Collie-en aurreko instalazio baten datu zaharkituak dauzkazu. Aurrera jarraituz gero, ezabatu egingo dira, eta zerotik hasi beharko duzu."
   },
   "icu:deleteOldData": {
     "messageformat": "Ezabatu datu zaharrak"
@@ -2370,10 +2370,10 @@
     "messageformat": "Partzialki ezabatuta; sakatu xehetasunak ikusteko"
   },
   "icu:expiredWarning": {
-    "messageformat": "Signal Desktop bertsio hau iraungi da. Mesedez, mezuak bidaltzen jarraitzeko, eguneratu azken bertsiora."
+    "messageformat": "Collie Desktop bertsio hau iraungi da. Mesedez, mezuak bidaltzen jarraitzeko, eguneratu azken bertsiora."
   },
   "icu:upgrade": {
-    "messageformat": "Egin klik signal.org/download helbidera joateko"
+    "messageformat": "Egin klik collie.im helbidera joateko"
   },
   "icu:mediaMessage": {
     "messageformat": "Medioen Mezua"
@@ -2382,7 +2382,7 @@
     "messageformat": "Inportatu kontaktuak"
   },
   "icu:syncExplanation": {
-    "messageformat": "Inportatu Signal talde eta kontaktu guztiak zure mugikorretik."
+    "messageformat": "Inportatu Collie talde eta kontaktu guztiak zure mugikorretik."
   },
   "icu:syncNow": {
     "messageformat": "Inportatu orain"
@@ -2415,7 +2415,7 @@
     "messageformat": "Atzo {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Agian Signal-ek ezin du prozesatu sarrerako mezu bat."
+    "messageformat": "Agian Collie-ek ezin du prozesatu sarrerako mezu bat."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "Mezuaren gorputza luzeegia da."
@@ -2577,13 +2577,13 @@
     "messageformat": "Mezu hau bidali eta 24 orduko epean soilik aplika daitezke aldaketak."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} ez da Signal-en erabiltzailea. Ziurtatu erabiltzaile-izen osoa idatzi duzula."
+    "messageformat": "{atUsername} ez da Collie-en erabiltzailea. Ziurtatu erabiltzaile-izen osoa idatzi duzula."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} ez da baliozkoa erabiltzaile-izen gisa. Ziurtatu erabiltzaile-izen osoa idatzi duzula, dagokion digitu-multzoarekin."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Ez da aurkitu erabiltzailea. \"{phoneNumber}\" ez da Signal-eko erabiltzailea."
+    "messageformat": "Ez da aurkitu erabiltzailea. \"{phoneNumber}\" ez da Collie-eko erabiltzailea."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Ez da aurkitu erabiltzailea. \"{phoneNumber}\" ez da baliozko telefono-zenbaki bat."
@@ -2604,13 +2604,13 @@
     "messageformat": "Taldearen gehieneko tamainara iritsi zara"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal-eko taldeek gehienez {max,number} kide izan ditzakete."
+    "messageformat": "Collie-eko taldeek gehienez {max,number} kide izan ditzakete."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Kide kopuruaren gomendatutako mugara iritsi zara"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Signal-eko taldeak hobeto dabiltza {max,number} kiderekin edo gutxiagorekin. Kide gehiago gehituz gero, denbora gehiago beharko da mezuak bidali eta jasotzeko."
+    "messageformat": "Collie-eko taldeak hobeto dabiltza {max,number} kiderekin edo gutxiagorekin. Kide gehiago gehituz gero, denbora gehiago beharko da mezuak bidali eta jasotzeko."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Jarri izena talde honi"
@@ -2640,13 +2640,13 @@
     "messageformat": "Ezin izan da eguneratu taldea. Egiaztatu konektatuta zaudela eta saiatu berriro"
   },
   "icu:unlinkedWarning": {
-    "messageformat": "Mezuak bidaltzen jarraitzeko, egin klik ordenagailurako Signal gailu mugikorrarekin berriro lotzeko."
+    "messageformat": "Mezuak bidaltzen jarraitzeko, egin klik ordenagailurako Collie gailu mugikorrarekin berriro lotzeko."
   },
   "icu:unlinked": {
     "messageformat": "Lotu gabe"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Egin klik berriro erregistratzeko eta mezuak bidaltzen jarraitzeko. Ziurrenik Signal-eko telefono-zenbakia beste gailu batekin erregistratu duzulako kendu da erregistrotik Signal Desktop."
+    "messageformat": "Egin klik berriro erregistratzeko eta mezuak bidaltzen jarraitzeko. Ziurrenik Collie-eko telefono-zenbakia beste gailu batekin erregistratu duzulako kendu da erregistrotik Collie Desktop."
   },
   "icu:unregistered": {
     "messageformat": "Jada ez dago erregistratuta"
@@ -2658,16 +2658,16 @@
     "messageformat": "Saiatu berriro eguneratzen"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Egin klik Signal berrabiarazteko"
+    "messageformat": "Egin klik Collie berrabiarazteko"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Egin klik eguneratzea deskargatzeko"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Ezin izan da eguneratu Signal. Egin klik berriro saiatzeko."
+    "messageformat": "Ezin izan da eguneratu Collie. Egin klik berriro saiatzeko."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Berrabiarazi Signal"
+    "messageformat": "Berrabiarazi Collie"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Egin ez ikusi eguneratzeari"
@@ -2799,7 +2799,7 @@
     "messageformat": "Eranskin batzuk handiegiak dira eta ezin dira bistaratu."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Erabili esteka hau Signal-eko dei batean sartzeko"
+    "messageformat": "Erabili esteka hau Collie-eko dei batean sartzeko"
   },
   "icu:donation--missing": {
     "messageformat": "Ezin dira eskuratu dohaintzaren xehetasunak"
@@ -2811,7 +2811,7 @@
     "messageformat": "Dohaintza ikusteko, sakatu mezu hau mugikorrean"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} erabiltzaileak dohaitza bat egin dio Signal-i zure izenean"
+    "messageformat": "{sender} erabiltzaileak dohaitza bat egin dio Collie-i zure izenean"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Dohaintza hau irekitzeko, erabili telefonoa"
@@ -2868,7 +2868,7 @@
     "messageformat": "Eskerrik asko laguntzeagatik!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "Dohaintza bat egin diozu Signal-i {name} erabiltzailearen izenean. Bere profilean laguntza eman duela erakusteko aukera emango zaio."
+    "messageformat": "Dohaintza bat egin diozu Collie-i {name} erabiltzailearen izenean. Bere profilean laguntza eman duela erakusteko aukera emango zaio."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Eranskailuen paketea ezin izan da instalatu"
@@ -2880,10 +2880,10 @@
     "messageformat": "Gehitu eranskailuak"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal artisten serieak"
+    "messageformat": "Collie artisten serieak"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Ez dago Signal Artista eranskailurik eskugarrari."
+    "messageformat": "Ez dago Collie Artista eranskailurik eskugarrari."
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Zurekin partekatua"
@@ -2940,7 +2940,7 @@
     "messageformat": "Arrastatu eranskailu-paketea tokiz aldatzeko"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Signal-en artisten serieko eranskailu-paketeak"
+    "messageformat": "Collie-en artisten serieko eranskailu-paketeak"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Jasotako eranskailu-paketeak"
@@ -3255,19 +3255,19 @@
     "messageformat": "Mezua luzeegia da, eta ezin da gehiago erakutsi"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact}erabiltzaileak prozesatu edo erakusti ezin daitekeen mezu bat bidali dizu; arrazoia zera da:  mezuak Signal-en ezagarri berria erabiltzen du."
+    "messageformat": "{contact}erabiltzaileak prozesatu edo erakusti ezin daitekeen mezu bat bidali dizu; arrazoia zera da:  mezuak Collie-en ezagarri berria erabiltzen du."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Kontuan hartuta orain Signal-en bertsio eguneratua erabiltzen ari zarela, {contact} erabiltzaileari eska diezaiokezu bere mezua berriro bidaltzeko."
+    "messageformat": "Kontuan hartuta orain Collie-en bertsio eguneratua erabiltzen ari zarela, {contact} erabiltzaileari eska diezaiokezu bere mezua berriro bidaltzeko."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "Zure gailuetako batek prozesa edo ikusi ezin daitekeen mezu bat bidali du; honen arrazioa zera da: mezuak Signal-en ezaugarri berri bat erablitzen du."
+    "messageformat": "Zure gailuetako batek prozesa edo ikusi ezin daitekeen mezu bat bidali du; honen arrazioa zera da: mezuak Collie-en ezaugarri berri bat erablitzen du."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Orain Signal-en bertsio eguneratua erabiltzen duzunez, hemendik aurrera horrelako mezuak sinkronizatuko dira."
+    "messageformat": "Orain Collie-en bertsio eguneratua erabiltzen duzunez, hemendik aurrera horrelako mezuak sinkronizatuko dira."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Eguneratu Signal"
+    "messageformat": "Eguneratu Collie"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Ikusita"
@@ -3537,7 +3537,7 @@
     "messageformat": "Irakurri gabeko gisa markatu da txata"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Eranskailu-paketeen sortzailea erabili ahal izateko, konfiguratu Signal telefonoan eta ordenagailuan"
+    "messageformat": "Eranskailu-paketeen sortzailea erabili ahal izateko, konfiguratu Collie telefonoan eta ordenagailuan"
   },
   "icu:Reactions--remove": {
     "messageformat": "Kendu erreakzioa"
@@ -3558,16 +3558,16 @@
     "messageformat": "Segurtasun-aholkuak"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Ez erantzun Signal-en txatei"
+    "messageformat": "Ez erantzun Collie-en txatei"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal ez da inoiz zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratzeko PINa eskatzeko. Ez erantzun Signal izatearen plantak egiten dituzten txatei."
+    "messageformat": "Collie ez da inoiz zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratzeko PINa eskatzeko. Ez erantzun Collie izatearen plantak egiten dituzten txatei."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Berrikusi izenak eta zenbakiak"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "Bilatu \"Izena ez da egiaztatu\" oharra. Bakoitzak bere profileko izena ezartzen du Signal-en."
+    "messageformat": "Bilatu \"Izena ez da egiaztatu\" oharra. Bakoitzak bere profileko izena ezartzen du Collie-en."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Erne iruzurrekin"
@@ -3576,16 +3576,16 @@
     "messageformat": "Saihestu erantzun dezazun nahi duten mezu lausoak. Kontuz ibili finantza-aholkuekin eta webguneetarako esteka susmagarriekin."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Ez erantzun Signal-en txatei"
+    "messageformat": "Ez erantzun Collie-en txatei"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal ez da inoiz zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratzeko gakoa eskatzeko. Ez erantzun Signal edo Signal-en laguntza-zerbitzua izatearen plantak egiten dituzten txatei. Gaizkileek izen faltsuak konfiguratzen dituzte zure kontua lapurtzeko."
+    "messageformat": "Collie ez da inoiz zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratzeko gakoa eskatzeko. Ez erantzun Collie edo Collie-en laguntza-zerbitzua izatearen plantak egiten dituzten txatei. Gaizkileek izen faltsuak konfiguratzen dituzte zure kontua lapurtzeko."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Berrikusi izenak eta zenbakiak"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "Bilatu \"Izena ez da egiaztatu\" oharra. Bakoitzak bere profileko izena eta argazkia ezartzen ditu Signal-en. Eskaera nork bidali duen ziur ez badakizu, hobe duzu jaramonik ez egitea."
+    "messageformat": "Bilatu \"Izena ez da egiaztatu\" oharra. Bakoitzak bere profileko izena eta argazkia ezartzen ditu Collie-en. Eskaera nork bidali duen ziur ez badakizu, hobe duzu jaramonik ez egitea."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Kriptodiru- edo diru-iruzurrak"
@@ -3645,7 +3645,7 @@
     "messageformat": "Taldeko kideak gai izango dira zu talde honetan berriro sartzeko."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Signal-en eguneratzeak eta berriak jasoko dituzu."
+    "messageformat": "Collie-en eguneratzeak eta berriak jasoko dituzu."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "Spam gisa salatu, eta blokeatu egin da."
@@ -3663,7 +3663,7 @@
     "messageformat": "Ez duzu talde honetatik mezu edo egunerapen gehiago jasoko, eta kideek ezingo zaituzte talde honetan berriro sartu."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Ez duzu Signal-en eguneratzerik edo berririk jasoko."
+    "messageformat": "Ez duzu Collie-en eguneratzerik edo berririk jasoko."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Salatu..."
@@ -3672,13 +3672,13 @@
     "messageformat": "Spam gisa salatu?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Pertsona hau spama bidaltzen ari omen dela jakinaraziko zaio Signal-i. Signal-ek ezin du ikusi txatetako edukia."
+    "messageformat": "Pertsona hau spama bidaltzen ari omen dela jakinaraziko zaio Collie-i. Collie-ek ezin du ikusi txatetako edukia."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Talde honetara gonbidatu zaituen pertsona spama bidaltzen ari omen dela jakinaraziko zaio Signal-i. Signal-ek ezin du ikusi txatetako edukia."
+    "messageformat": "Talde honetara gonbidatu zaituen pertsona spama bidaltzen ari omen dela jakinaraziko zaio Collie-i. Collie-ek ezin du ikusi txatetako edukia."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "{name} (talde honetara gonbidatu zaituen pertsona) spama bidaltzen ari omen dela jakinaraziko zaio Signal-i. Signal-ek ezin du ikusi txatetako edukia."
+    "messageformat": "{name} (talde honetara gonbidatu zaituen pertsona) spama bidaltzen ari omen dela jakinaraziko zaio Collie-i. Collie-ek ezin du ikusi txatetako edukia."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Salatu spama dela"
@@ -3720,7 +3720,7 @@
     "messageformat": "Eskaera onartu nahi duzu?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Onartu konfiantzazko pertsonen eskaerak soilik. <bold>Signal ez da inoiz</bold> zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratze-gakoa eskatzeko."
+    "messageformat": "Onartu konfiantzazko pertsonen eskaerak soilik. <bold>Collie ez da inoiz</bold> zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratze-gakoa eskatzeko."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Jarraitu"
@@ -3774,16 +3774,16 @@
     "messageformat": "Izena ez da egiaztatu"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Signal-en txat ofiziala eta bakarra da hau"
+    "messageformat": "Collie-en txat ofiziala eta bakarra da hau"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Txat ofiziala"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Signal-eko txat ofizial bakarra Jaso azken albiste eta kaleratze-oharrak."
+    "messageformat": "Collie-eko txat ofizial bakarra Jaso azken albiste eta kaleratze-oharrak."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Signal-eko txat ofizial bakarra"
+    "messageformat": "Collie-eko txat ofizial bakarra"
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Jaso azken albiste eta kaleratze-oharrak."
@@ -3849,10 +3849,10 @@
     "messageformat": "Erantzun gabeo bideodeia"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal abian da oraindik"
+    "messageformat": "Collie abian da oraindik"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal-ek abian jarraituko du jakinarazpen-eremuan. Hori aldatzeko, joan ezarpenetara."
+    "messageformat": "Collie-ek abian jarraituko du jakinarazpen-eremuan. Hori aldatzeko, joan ezarpenetara."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Sarrerako ahots-deia"
@@ -4062,7 +4062,7 @@
     "messageformat": "Kopiatu deiaren esteka"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Partekatu deiaren esteka Signal bidez"
+    "messageformat": "Partekatu deiaren esteka Collie bidez"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "{name} deitik kendu?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Estekaren bertsio ezezaguna"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Esteka hau ezin da Signal Desktopen bertsio honekin ireki."
+    "messageformat": "Esteka hau ezin da Collie Desktopen bertsio honekin ireki."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Ezin zara sartu taldean"
@@ -4797,10 +4797,10 @@
     "messageformat": "Erabiltzailearen datuak ezabatzen eta aplikazioa berrezartzen"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Egin dohaintza Signal-i"
+    "messageformat": "Egin dohaintza Collie-i"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name}(e)k Signal-i laguntzen dio"
+    "messageformat": "{name}(e)k Collie-i laguntzen dio"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Mezuak sinkronizatzen"
@@ -4923,7 +4923,7 @@
     "messageformat": "Zerbait egin behar duzu kontuan"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Kontu hau erabiltzen jarraitzeko, Signal telefonoan ireki behar duzu. Signal telefonoan ireki ezean, kontua laster ezabatuko da. <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "Kontu hau erabiltzen jarraitzeko, Collie telefonoan ireki behar duzu. Collie telefonoan ireki ezean, kontua laster ezabatuko da. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Ezin da leheneratu multimedia-edukia"
@@ -5010,10 +5010,10 @@
     "messageformat": "Gehitu eranskin edo galdeketa bat"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Pertsona honek ez du Signal erabiltzen"
+    "messageformat": "Pertsona honek ez du Collie erabiltzen"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal-en ordenagailurako bertsioak ez du onartzen Signal-eko kontaktuak ez direnei mezuak bidaltzea. Eskatu pertsona honi Signal instalatzeko, mezularitza-esperientzia seguruagoa izan dezazuen."
+    "messageformat": "Collie-en ordenagailurako bertsioak ez du onartzen Collie-eko kontaktuak ez direnei mezuak bidaltzea. Eskatu pertsona honi Collie instalatzeko, mezularitza-esperientzia seguruagoa izan dezazuen."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Kontaktuaren erregistro-egoera egiaztatzen"
@@ -5268,10 +5268,10 @@
     "messageformat": "Desblokeatu"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Pertsona hau spama bidaltzen ari omen dela jakinaraziko zaio Signal-i. Signal-ek ezin du ikusi txatetako edukia."
+    "messageformat": "Pertsona hau spama bidaltzen ari omen dela jakinaraziko zaio Collie-i. Collie-ek ezin du ikusi txatetako edukia."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Talde honetara gonbidatu zaituen pertsona spama bidaltzen ari omen dela jakinaraziko zaio Signal-i. Signal-ek ezin du ikusi txatetako edukia."
+    "messageformat": "Talde honetara gonbidatu zaituen pertsona spama bidaltzen ari omen dela jakinaraziko zaio Collie-i. Collie-ek ezin du ikusi txatetako edukia."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Salatu spama dela"
@@ -5319,7 +5319,7 @@
     "messageformat": "Ezizena"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Ezizenak eta oharrak Signal-en gordetzen dira, eta muturretik muturrera enkriptatzen dira. Zuk bakarrik ikus ditzakezu."
+    "messageformat": "Ezizenak eta oharrak Collie-en gordetzen dira, eta muturretik muturrera enkriptatzen dira. Zuk bakarrik ikus ditzakezu."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Izena"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Signal-eko azken bertsioetako taldeko kideek mezu hau ezabatu duzula ikusiko dute.} other {Signal-eko azken bertsioetako taldeko kideek mezu hauek ezabatu dituzula ikusiko dute.}}"
+    "messageformat": "{count, plural, one {Collie-eko azken bertsioetako taldeko kideek mezu hau ezabatu duzula ikusiko dute.} other {Collie-eko azken bertsioetako taldeko kideek mezu hauek ezabatu dituzula ikusiko dute.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Ezabatu"
@@ -5725,7 +5725,7 @@
     "messageformat": "Ezin dira bidali hutsik dauden edo ezabatu diren mezuak"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Erabili esteka hau Signal-eko dei batean sartzeko: {url}"
+    "messageformat": "Erabili esteka hau Collie-eko dei batean sartzeko: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "Berrikusi eskaerak kontu handiz"
@@ -5734,7 +5734,7 @@
     "messageformat": "Segurtasun-aholkuak"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "Berrikusi eskaerak kontu handiz. Signal-ek izen bereko beste kontaktu bat aurkitu du. <reviewRequestLink>Berrikusi eskaera</reviewRequestLink>"
+    "messageformat": "Berrikusi eskaerak kontu handiz. Collie-ek izen bereko beste kontaktu bat aurkitu du. <reviewRequestLink>Berrikusi eskaera</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {{count,number} taldekidek izen bera du. <reviewRequestLink>Berrikusi eskaera</reviewRequestLink>} other {{count,number} taldekidek izen bera dute. <reviewRequestLink>Berrikusi eskaera</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Ez duzue beste talderik komunean"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal-eko konexioa"
+    "messageformat": "Collie-eko konexioa"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "Duela gutxi, bere profileko izena aldatu du ({oldName} > {newName})"
@@ -5785,7 +5785,7 @@
     "messageformat": "Egiaztatu mezuak bidaltzen jarraitzeko."
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Signal-en spam-a ekiditeko, mesedez egiaztapena bete."
+    "messageformat": "Collie-en spam-a ekiditeko, mesedez egiaztapena bete."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Egiaztatu ondoren, mzuak bidaltzen jarrai dezakezu. Etendako mezuak automatikoki bidaliko dira."
@@ -6172,7 +6172,7 @@
     "messageformat": "Baztertu nahi dituzu aldaketa hauek?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Signal itxi eta deia amaitu nahi duzu?"
+    "messageformat": "Collie itxi eta deia amaitu nahi duzu?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Orain ez"
@@ -6275,7 +6275,7 @@
     "messageformat": "Orokorra"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Egin dohaintza Signal-i"
+    "messageformat": "Egin dohaintza Collie-i"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Itxura"
@@ -6356,7 +6356,7 @@
     "messageformat": "Lotutako gailuak"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Erabili Signal beste gailu batean. Mezuak lotutako gailu guztietan sinkronizatuko dira. <learnMore>Informazio gehiago</learnMore>"
+    "messageformat": "Erabili Collie beste gailu batean. Mezuak lotutako gailu guztietan sinkronizatuko dira. <learnMore>Informazio gehiago</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Lotu beste gailu bat"
@@ -6386,16 +6386,16 @@
     "messageformat": "Mezuak eta txat-informazioa muturreko enkriptatzeaz babestuta daude gailu guztietan"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Signal lotutako gailu batean"
+    "messageformat": "Collie lotutako gailu batean"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Lotutako gailuetako mezuak pribatuak dira"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Signal-eko mezuak Signal-ekin sinkronizatzen dira ordenagailuan, hura lotu ondoren."
+    "messageformat": "Collie-eko mezuak Collie-ekin sinkronizatzen dira ordenagailuan, hura lotu ondoren."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Beste gailuan, joan <linkToSignal>signal.org/download</linkToSignal> webgunera eta instalatu Signal"
+    "messageformat": "Beste gailuan, joan <linkToSignal>collie.im</linkToSignal> webgunera eta instalatu Collie"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Editatu gailuaren izena"
@@ -6431,7 +6431,7 @@
     "messageformat": "Gailua lotzeak huts egin du."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Ziurtatu Signal-en bertsio berriena erabiltzen ari zarela, eta eskaneatzen ari zaren QR kodea Signal-ekoa dela, ez beste aplikazio batekoa."
+    "messageformat": "Ziurtatu Collie-en bertsio berriena erabiltzen ari zarela, eta eskaneatzen ari zaren QR kodea Collie-ekoa dela, ez beste aplikazio batekoa."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Saiatu berriro"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} osatuta"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Ez itxi Signal"
+    "messageformat": "Ez itxi Collie"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Gailua lotzen"
@@ -6533,10 +6533,10 @@
     "messageformat": "Jarri harremanetan laguntza-zerbitzuarekin"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Signal Login kontua berreskuratzeko eta leheneratzeko erabiltzen da. Mantendu gako hauek seguru gordeta pasahitz-kudeatzaile fidagarri batean. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
+    "messageformat": "Collie Login kontua berreskuratzeko eta leheneratzeko erabiltzen da. Mantendu gako hauek seguru gordeta pasahitz-kudeatzaile fidagarri batean. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Informazio gehiago"
@@ -6548,7 +6548,7 @@
     "messageformat": "2 gako"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Gorde hau leku seguru batean, zure kontua eta datuak berreskuratzeko behar da saioa hasteko informazioa. Ez partekatu inorekin."
@@ -6566,7 +6566,7 @@
     "messageformat": "Hau lotutako gailu bat da"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Kontuaren ezarpenak kudeatzeko, ireki Signal gailu nagusian."
+    "messageformat": "Kontuaren ezarpenak kudeatzeko, ireki Collie gailu nagusian."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Zoom maila"
@@ -6611,10 +6611,10 @@
     "messageformat": "Sortu"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal PIN"
+    "messageformat": "Collie PIN"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PINekin, Signal-en gordetako informazioa enkriptatzen da, zuk bakarrik atzitu ahal izan dezazun. Ezin da berreskuratu PINa. Signal berriro instalatzean, profila, ezarpenak eta kontaktuak leheneratu egingo dira. <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "PINekin, Collie-en gordetako informazioa enkriptatzen da, zuk bakarrik atzitu ahal izan dezazun. Ezin da berreskuratu PINa. Collie berriro instalatzean, profila, ezarpenak eta kontaktuak leheneratu egingo dira. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "PINarekin loturiko ezarpen aurreratuak"
@@ -6656,7 +6656,7 @@
     "messageformat": "Erregistratze-blokeoa"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Telefono-zenbakia Signal-en berriro erregistratzeko, eskatu Signal-eko PINa."
+    "messageformat": "Telefono-zenbakia Collie-en berriro erregistratzeko, eskatu Collie-eko PINa."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Idazketa"
@@ -6782,7 +6782,7 @@
     "messageformat": "Ezin da esportatu txat-historia"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Ezin da esportatu txat-historia, Signal-ek ez daukalako fitxategiak diskoan idazteko baimenik. Saiatu diskoaren baimenak edo eguneratu sistema-ezarpenak, eta saiatu berriro."
+    "messageformat": "Ezin da esportatu txat-historia, Collie-ek ez daukalako fitxategiak diskoan idazteko baimenik. Saiatu diskoaren baimenak edo eguneratu sistema-ezarpenak, eta saiatu berriro."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Babeskopia esportatzen"
@@ -6797,7 +6797,7 @@
     "messageformat": "Transferitu babeskopien karpeta telefonoaren biltegira"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Instalatu Signal-en kopia berri bat telefonoan"
+    "messageformat": "Instalatu Collie-en kopia berri bat telefonoan"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "Sakatu \"Leheneratu edo transferitu\" eta aukeratu \"Gailuko babeskopia\""
@@ -7067,13 +7067,13 @@
     "messageformat": "Bilatu"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Signal-en babeskopia seguruak"
+    "messageformat": "Collie-en babeskopia seguruak"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Babeskopia automatikoak, Signal-en muturretik muturrera enkriptatutako biltegiratze-zerbitzu seguruarekin. Hasi telefonoan erabiltzen. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
+    "messageformat": "Babeskopia automatikoak, Collie-en muturretik muturrera enkriptatutako biltegiratze-zerbitzu seguruarekin. Hasi telefonoan erabiltzen. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Egin mezu-historiaren babeskopia, gailuz aldatzean edo Signal berriro instalatzean ez dezazun daturik galdu."
+    "messageformat": "Egin mezu-historiaren babeskopia, gailuz aldatzean edo Collie berriro instalatzean ez dezazun daturik galdu."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Babeskopiaren xehetasunak"
@@ -7103,13 +7103,13 @@
     "messageformat": "Harpidetza bertan behera utzi da"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "Signal-en babeskopien harpidetza kudeatu edo bertan behera uzteko, erabili telefonoa."
+    "messageformat": "Collie-en babeskopien harpidetza kudeatu edo bertan behera uzteko, erabili telefonoa."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "Signal-en babeskopiak kudeatzeko edo mailaz igotzeko, erabili telefonoa."
+    "messageformat": "Collie-en babeskopiak kudeatzeko edo mailaz igotzeko, erabili telefonoa."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "Signal-en babeskopien harpidetza kudeatu edo berritzeko, erabili telefonoa."
+    "messageformat": "Collie-en babeskopien harpidetza kudeatu edo berritzeko, erabili telefonoa."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "Azken babeskopia"
@@ -7127,7 +7127,7 @@
     "messageformat": "Sortu muturretik muturrera enkriptatutako babeskopia bat, telefonoan leheneratu ahalko duzuna. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "Babeskopia bat leheneratzeko, instalatu Signal-en kopia berri bat telefonoan. Ireki aplikazioa eta sakatu &quot;Leheneratu edo transferitu&quot;. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
+    "messageformat": "Babeskopia bat leheneratzeko, instalatu Collie-en kopia berri bat telefonoan. Ireki aplikazioa eta sakatu &quot;Leheneratu edo transferitu&quot;. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Aukeratu karpeta bat"
@@ -7163,7 +7163,7 @@
     "messageformat": "Zure berreskuratze-gakoa"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Zure kontua eta datuak berreskuratzeko behar da gako hori. Gorde ezazu toki seguru batean, eta ez ezazu inorekin partekatu. Signal-ek ez dizu inoiz mezurik bidaliko berreskuratze-gakoa eskatzeko. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
+    "messageformat": "Zure kontua eta datuak berreskuratzeko behar da gako hori. Gorde ezazu toki seguru batean, eta ez ezazu inorekin partekatu. Collie-ek ez dizu inoiz mezurik bidaliko berreskuratze-gakoa eskatzeko. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Ez partekatu berreskuratze-gakoa"
@@ -7178,7 +7178,7 @@
     "messageformat": "Ez partekatu gakoa"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Ez partekatu berreskuratze-gakoa inorekin. Partekatuz gero, kontua lapurtu ahalko dizute. <strong>Signal-ek ez dizu inoiz mezurik bidaliko</strong> berreskuratze-gakoa eskatzeko. Ez erantzun Signal izatearen plantak egiten dituzten txatei. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
+    "messageformat": "Ez partekatu berreskuratze-gakoa inorekin. Partekatuz gero, kontua lapurtu ahalko dizute. <strong>Collie-ek ez dizu inoiz mezurik bidaliko</strong> berreskuratze-gakoa eskatzeko. Ez erantzun Collie izatearen plantak egiten dituzten txatei. <learnMoreLink>Lortu informazio gehiago</learnMoreLink>."
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Berretsi berreskuratze-gakoa"
@@ -7190,7 +7190,7 @@
     "messageformat": "Mantendu gakoa seguru"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Gakoa galduz gero, Signal-ek ezingo dizu lagundu babeskopia leheneratzen. Gorde ezazu toki seguru batean, eta ez ezazu inorekin partekatu."
+    "messageformat": "Gakoa galduz gero, Collie-ek ezingo dizu lagundu babeskopia leheneratzen. Gorde ezazu toki seguru batean, eta ez ezazu inorekin partekatu."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Jarraitu"
@@ -7241,7 +7241,7 @@
     "messageformat": "Babeskopiak gaitzeko, autentifikatu egin behar zara."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Ezin izan da osatu ekintza, sistemaren autentifikazioak huts egin baitu. Saiatu berriro, edo ireki Signal aplikazioa gailu mugikorrean eta joan babeskopien ezarpenetara berreskuratze-gakoa ikusteko."
+    "messageformat": "Ezin izan da osatu ekintza, sistemaren autentifikazioak huts egin baitu. Saiatu berriro, edo ireki Collie aplikazioa gailu mugikorrean eta joan babeskopien ezarpenetara berreskuratze-gakoa ikusteko."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Errore bat gertatu da ekintza honetarako sistemaren autentifikazioa eskatzean."
@@ -7271,7 +7271,7 @@
     "messageformat": "Telefono-zenbakia"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Aukeratu nork ikus dezakeen zure telefono-zenbakia eta nor jar daitekeen zurekin harremanetan Signal-en."
+    "messageformat": "Aukeratu nork ikus dezakeen zure telefono-zenbakia eta nor jar daitekeen zurekin harremanetan Collie-en."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Nork ikus dezake nire zenbakia?"
@@ -7298,10 +7298,10 @@
     "messageformat": "Nork aurki nazake nire zenbakia erabiliz?"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Zure telefono-zenbakia daukaten pertsonek Signal-en zaudela ikusi eta zurekin txateatu ahalko dute."
+    "messageformat": "Zure telefono-zenbakia daukaten pertsonek Collie-en zaudela ikusi eta zurekin txateatu ahalko dute."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Ezingo du inork ikusi Signal-en zaudela, salbu eta mezuak bidaltzen badituzu edo lehendik txaten bat baduzu norbaitekin."
+    "messageformat": "Ezingo du inork ikusi Collie-en zaudela, salbu eta mezuak bidaltzen badituzu edo lehendik txaten bat baduzu norbaitekin."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Denek"
@@ -7313,7 +7313,7 @@
     "messageformat": "Ziur zaude?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "\"{settingTitle}\" ezarpena \"{nobodyLabel}\" gisa ezartzen baduzu, jendearentzat zailagoa izango da zu Signal-en aurkitzea."
+    "messageformat": "\"{settingTitle}\" ezarpena \"{nobodyLabel}\" gisa ezartzen baduzu, jendearentzat zailagoa izango da zu Collie-en aurkitzea."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Mezularitza"
@@ -7370,7 +7370,7 @@
     "messageformat": "Ezarri"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Aplikatzeko, berrabiarazi Signal"
+    "messageformat": "Aplikatzeko, berrabiarazi Collie"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Hizkuntza aldatzeko, aplikazioa berrabiarazi behar da."
@@ -7385,13 +7385,13 @@
     "messageformat": "Pantailaren segurtasuna"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Pribatutasuna babesteko, ez eman Signal-en pantaila-argazkiak ateratzeko baimenik ordenagailu honetan."
+    "messageformat": "Pribatutasuna babesteko, ez eman Collie-en pantaila-argazkiak ateratzeko baimenik ordenagailu honetan."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Pantailako babesa desgaitu nahi duzu?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Desgaitzen baduzu, baliteke Microsoft Windows-ek Signal-en pantaila-argazkiak ateratzea, eta haiek pribatuak ez diren eginbideetan erabiltzea."
+    "messageformat": "Desgaitzen baduzu, baliteke Microsoft Windows-ek Collie-en pantaila-argazkiak ateratzea, eta haiek pribatuak ez diren eginbideetan erabiltzea."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Desaktibatu"
@@ -7412,19 +7412,19 @@
     "messageformat": "Egin klik aplikazio-dendara joateko"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Ireki Signal telefonoan"
+    "messageformat": "Ireki Collie telefonoan"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Signal telefonoan ireki ezean, zure kontua laster ezabatuko da. Signal irekitzen baduzu, mezu hau desagertu egingo da. <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "Collie telefonoan ireki ezean, zure kontua laster ezabatuko da. Collie irekitzen baduzu, mezu hau desagertu egingo da. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Ireki Signal telefonoan kontua aktibo mantentzeko"
+    "messageformat": "Ireki Collie telefonoan kontua aktibo mantentzeko"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Informazio gehiago"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal arazo teknikoak izaten ari da. Gogor ari gara lanean zerbitzua ahal bezain laster berriro martxan jartzeko."
+    "messageformat": "Collie arazo teknikoak izaten ari da. Gogor ari gara lanean zerbitzua ahal bezain laster berriro martxan jartzeko."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Eguneratu behar da"
@@ -7433,13 +7433,13 @@
     "messageformat": "Egiaztatu eguneraketarik dagoen"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Signal eguneratzen"
+    "messageformat": "Collie eguneratzen"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "{currentBytes}/{totalBytes} deskargatzen ({percentage,number,percent})..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Jarraitzeko, eguneratu Signal Desktop."
+    "messageformat": "Jarraitzeko, eguneratu Collie Desktop."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Eguneratu"
@@ -7451,19 +7451,19 @@
     "messageformat": "Eguneratu behar da"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Signal erabiltzen jarraitzeko, azken bertsiora eguneratu behar duzu."
+    "messageformat": "Collie erabiltzen jarraitzeko, azken bertsiora eguneratu behar duzu."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "Deskargatu {downloadSize}"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Berrabiarazi Signal eguneratzea instalatzeko."
+    "messageformat": "Berrabiarazi Collie eguneratzea instalatzeko."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Ezin izan da eguneratu Signal Desktop, baina bertsio berri bat dago eskuragarri. Joan {downloadUrl} atalera eta instalatu bertsio berria eskuz. Ondoren, jarri harremanetan laguntza-zerbitzuarekin edo jakinarazi arazo honi buruzko akats bat."
+    "messageformat": "Ezin izan da eguneratu Collie Desktop, baina bertsio berri bat dago eskuragarri. Joan {downloadUrl} atalera eta instalatu bertsio berria eskuz. Ondoren, jarri harremanetan laguntza-zerbitzuarekin edo jakinarazi arazo honi buruzko akats bat."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Signal-en logoa"
+    "messageformat": "Collie-en logoa"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Eraman pribatutasuna zurekin."
@@ -7478,7 +7478,7 @@
     "messageformat": "Aukera gehiago"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal irabazi-asmorik gabeko erakunde bat da"
+    "messageformat": "Collie irabazi-asmorik gabeko erakunde bat da"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Baldintzak eta pribatutasun arauak"
@@ -7490,10 +7490,10 @@
     "messageformat": "Sortu kontu berri bat"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Sortu Signal-eko kontu berri bat zure telefono-zenbakia erabiliz."
+    "messageformat": "Sortu Collie-eko kontu berri bat zure telefono-zenbakia erabiliz."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Signal-en logoa"
+    "messageformat": "Collie-en logoa"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Atzera"
@@ -7532,7 +7532,7 @@
     "messageformat": "Jarraitzeko, egiaztatu gizakia zarela"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Signal-en spama ekiditeko, osatu egiaztapena. Egiaztatu ondoren, erregistroarekin jarraitu ahalko duzu."
+    "messageformat": "Collie-en spama ekiditeko, osatu egiaztapena. Egiaztatu ondoren, erregistroarekin jarraitu ahalko duzu."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Saiatu berriro egiaztatzen"
@@ -7787,7 +7787,7 @@
     "messageformat": "PIN okerra"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "PINa idazteko saiakerak agortu zaizkizu, baina, beste PIN bat sortzen baduzu, oraindik ere Signal-eko kontuan sar zaitezke. Zure pribatutasuna eta segurtasuna babesteko, profilean gordetako informazioa eta ezarpenak gabe leheneratuko da kontua."
+    "messageformat": "PINa idazteko saiakerak agortu zaizkizu, baina, beste PIN bat sortzen baduzu, oraindik ere Collie-eko kontuan sar zaitezke. Zure pribatutasuna eta segurtasuna babesteko, profilean gordetako informazioa eta ezarpenak gabe leheneratuko da kontua."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Sortu PIN berria"
@@ -7817,7 +7817,7 @@
     "messageformat": "Sortu zure PINa"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PINei esker, kontua leheneratu, eta Signal-eko informazioa enkriptatuta mantendu ahalko duzu. <learnMore>Informazio gehiago</learnMore>"
+    "messageformat": "PINei esker, kontua leheneratu, eta Collie-eko informazioa enkriptatuta mantendu ahalko duzu. <learnMore>Informazio gehiago</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "Sortu zure PINa"
@@ -7838,10 +7838,10 @@
     "messageformat": "Desaktibatu PINa"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--header": {
-    "messageformat": "Markatutako zenbakia ez dago Signalen erregistratuta. SMS bidez gonbidatu nahiko zenuke?"
+    "messageformat": "Markatutako zenbakia ez dago Collieen erregistratuta. SMS bidez gonbidatu nahiko zenuke?"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "PINa desgaitzen baduzu, datu guztiak galduko dituzu Signal-en berriro erregistratzean. PINa desgaituta dagoen bitartean, ezin duzu aktibatu erregistro-blokeoa."
+    "messageformat": "PINa desgaitzen baduzu, datu guztiak galduko dituzu Collie-en berriro erregistratzean. PINa desgaituta dagoen bitartean, ezin duzu aktibatu erregistro-blokeoa."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "Desaktibatu PINa"
@@ -7850,10 +7850,10 @@
     "messageformat": "Utzi"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Signal-eko PINei buruz"
+    "messageformat": "Collie-eko PINei buruz"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PINekin, Signal-en gordetako informazioa enkriptatzen da, zuk bakarrik atzitu ahal izan dezazun. Appa berriro instalatzean, profila, ezarpenak eta kontaktuak leheneratu egingo dira."
+    "messageformat": "PINekin, Collie-en gordetako informazioa enkriptatzen da, zuk bakarrik atzitu ahal izan dezazun. Appa berriro instalatzean, profila, ezarpenak eta kontaktuak leheneratu egingo dira."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Informazio gehiago"
@@ -7886,7 +7886,7 @@
     "messageformat": "Eguneratu behar da"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Erregistroarekin jarraitzeko, eguneratu Signal azken bertsiora."
+    "messageformat": "Erregistroarekin jarraitzeko, eguneratu Collie azken bertsiora."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Eguneratu"
@@ -7916,7 +7916,7 @@
     "messageformat": "Jarri harremanetan laguntza-zerbitzuarekin"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Ezin da Signal itxi",
+    "messageformat": "Ezin da Collie itxi",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Signal-en bertsio berriago bat instalatuta dago jada. Ziur aurrera egin nahi duzula?",
+    "messageformat": "Collie-en bertsio berriago bat instalatuta dago jada. Ziur aurrera egin nahi duzula?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Aplikazioak huts egin du"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal istripu baten ondoren berrabiarazi da. Matxura-txosten bat bidal dezakezu Signal-i arazoa ikertzen laguntzeko."
+    "messageformat": "Collie istripu baten ondoren berrabiarazi da. Matxura-txosten bat bidal dezakezu Collie-i arazoa ikertzen laguntzeko."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Bidali"
@@ -8048,13 +8048,13 @@
     "messageformat": "Sakatu \"{buttonName}\" behean"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "Aktibatu \"Signal\""
+    "messageformat": "Aktibatu \"Collie\""
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Eman mikrofonorako sarbidea Signal-i"
+    "messageformat": "Eman mikrofonorako sarbidea Collie-i"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Eman kamerarako sarbidea Signal-i"
+    "messageformat": "Eman kamerarako sarbidea Collie-i"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Joan ezarpenetara"
@@ -8150,7 +8150,7 @@
     "messageformat": "Informazio gehiago"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal-eko konexioak"
+    "messageformat": "Collie-eko konexioak"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} fidagarritzat jotzen dituzun pertsonak dira, arrazoi hauengatik:"
@@ -8291,7 +8291,7 @@
     "messageformat": "Ezkutatu istorioa hauei:"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Signal-eko konexio guztiak"
+    "messageformat": "Collie-eko konexio guztiak"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "Guztiak, hauek izan ezik…"
@@ -8369,7 +8369,7 @@
     "messageformat": "Nire istorioaren pribatutasuna"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Aukeratu Signal-eko zein konexiok ikus dezaketen zure istorioa. Hori beti alda dezakezu pribatutasun-ezarpenetan. <learnMoreLink>Gehiago ikasi.</learnMoreLink>"
+    "messageformat": "Aukeratu Collie-eko zein konexiok ikus dezaketen zure istorioa. Hori beti alda dezakezu pribatutasun-ezarpenetan. <learnMoreLink>Gehiago ikasi.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Ezabatu istorioa"
@@ -8441,7 +8441,7 @@
     "messageformat": "Ekintza gehiago"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Gaitu irakurragiriak zure istorioak nork ikusi dituen jakiteko. Ireki Signal aplikazioa gailu mugikorrean eta joan Ezarpenak > Istorioak atalera."
+    "messageformat": "Gaitu irakurragiriak zure istorioak nork ikusi dituen jakiteko. Ireki Collie aplikazioa gailu mugikorrean eta joan Ezarpenak > Istorioak atalera."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Erantzunik ez oraindik"
@@ -8630,7 +8630,7 @@
     "messageformat": "QR kodea eta esteka berrezarri egin dira, eta zure erabiltzaile-izena {username} da"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Signal-en nirekin txateatzeko, eskaneatu QR kode hau telefonoarekin.",
+    "messageformat": "Collie-en nirekin txateatzeko, eskaneatu QR kode hau telefonoarekin.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Baztertu"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Zure Signal PINa egiaztatu"
+    "messageformat": "Zure Collie PINa egiaztatu"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Noizean behin PINa egiaztatzeko eskatuko dizugu, gogora dezazun."
@@ -8718,7 +8718,7 @@
     "messageformat": "Orain ez"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Idatzi zure Signal PIN-a"
+    "messageformat": "Idatzi zure Collie PIN-a"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "Zure PINa gogoratzen laguntzeko, idazteko eskatuko dizugu noizbehinka. Denbora igaro ahala, gero eta gutxiago eskatuko dizugu."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN zuzena. Geroago gogoraraziko dizugu berriro."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Aldatu Signal PIN-a"
+    "messageformat": "Aldatu Collie PIN-a"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Sortu Signal-eko PINa"
+    "messageformat": "Sortu Collie-eko PINa"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Zure PIN-a alda dezakezu gailua erregistratuta dagoen bitartean. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PINekin, Signal-en gordetako informazioa enkriptatzen da, zuk bakarrik atzitu ahal izan dezazun. Aplikazioa berriro instalatzean, profila, ezarpenak eta kontaktuak leheneratu egingo dira. Aplikazioa irekitzeko, ez duzu PINa beharko. <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "PINekin, Collie-en gordetako informazioa enkriptatzen da, zuk bakarrik atzitu ahal izan dezazun. Aplikazioa berriro instalatzean, profila, ezarpenak eta kontaktuak leheneratu egingo dira. Aplikazioa irekitzeko, ez duzu PINa beharko. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Berretsi zure Signal PIN-a"
+    "messageformat": "Berretsi zure Collie PIN-a"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Idatzi sortu berri duzun PIN-a"
@@ -8775,13 +8775,13 @@
     "messageformat": "Sortu da PIN berria."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Ordenagailurako Signal aplikazioak laster ez du onartuko ordenagailuaren bertsioa ({OS}). Signal erabiltzen jarraitzeko, eguneratu ordenagailuaren sistema eragilea {expirationDate} aurretik. <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "Ordenagailurako Collie aplikazioak laster ez du onartuko ordenagailuaren bertsioa ({OS}). Collie erabiltzen jarraitzeko, eguneratu ordenagailuaren sistema eragilea {expirationDate} aurretik. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Ordenagailuko Signal aplikazioak jada ez du funtzionatzen ordenagailu honetan. Ordenagailuko Signal aplikazioa berriro erabiltzeko, eguneratu ordenagailuaren bertsioa ({OS}). <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "Ordenagailuko Collie aplikazioak jada ez du funtzionatzen ordenagailu honetan. Ordenagailuko Collie aplikazioa berriro erabiltzeko, eguneratu ordenagailuaren bertsioa ({OS}). <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Ordenagailuko Signal aplikazioak jada ez du funtzionatzen ordenagailu honetan. Ordenagailuko Signal aplikazioa berriro erabiltzeko, eguneratu ordenagailuaren bertsioa ({OS})."
+    "messageformat": "Ordenagailuko Collie aplikazioak jada ez du funtzionatzen ordenagailu honetan. Ordenagailuko Collie aplikazioa berriro erabiltzeko, eguneratu ordenagailuaren bertsioa ({OS})."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Editatua"
@@ -8952,7 +8952,7 @@
     "messageformat": "Kopiatu esteka"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Partekatu esteka Signal bidez"
+    "messageformat": "Partekatu esteka Collie bidez"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Ezabatu esteka"
@@ -9009,13 +9009,13 @@
     "messageformat": "Ezarpen hori aldatzeko, joan \"Nork ikus dezake nire zenbakia?\" atalera eta aukeratu \"Inork ez\"."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Signal-eko profileko izenak kontuen jabeek aukeratzen dituzte:"
+    "messageformat": "Collie-eko profileko izenak kontuen jabeek aukeratzen dituzte:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal-ek ezin ditu egiaztatu izenak eta argazkiak"
+    "messageformat": "Collie-ek ezin ditu egiaztatu izenak eta argazkiak"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal ez da inoiz zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratzeko PINa eskatzeko."
+    "messageformat": "Collie ez da inoiz zurekin harremanetan jarriko erregistro-kodea, PINa edo berreskuratzeko PINa eskatzeko."
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Kontuz besteren identitatea ordezten duten kontuekin"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Irabazi-asmorik ez izateaz harro"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Egin dohanitza mezularitza pribatuari laguntzeko. Mantendu Signal independente eta iragarkirik gabe. <readMoreLink>Irakurri gehiago</readMoreLink>"
+    "messageformat": "Egin dohanitza mezularitza pribatuari laguntzeko. Mantendu Collie independente eta iragarkirik gabe. <readMoreLink>Irakurri gehiago</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Egin dohaintza"
@@ -9117,7 +9117,7 @@
     "messageformat": "Zure informazioa pribatua da"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Irabazi asmorik gabeko erakunde independente gisa, Signal-ek konpromisoa du mezu pribatuekiko. Iragarkirik gabe, jarraipen-tresnarik gabe, zaintzarik gabe. Egin dohaintza bat gaur Signal-i laguntzeko."
+    "messageformat": "Irabazi asmorik gabeko erakunde independente gisa, Collie-ek konpromisoa du mezu pribatuekiko. Iragarkirik gabe, jarraipen-tresnarik gabe, zaintzarik gabe. Egin dohaintza bat gaur Collie-i laguntzeko."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Lortu profilerako aukerako bereizgarri bat dohaintza egitean"
@@ -9126,10 +9126,10 @@
     "messageformat": "Zure pribatutasuna da gure misioa"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal irabazi-asmorik gabeko erakundea da. US donations are tax deductible."
+    "messageformat": "Collie irabazi-asmorik gabeko erakundea da. US donations are tax deductible."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Signal-en logoaren estiloko bihotz-ikono bat"
+    "messageformat": "Collie-en logoaren estiloko bihotz-ikono bat"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "Ados"
@@ -9144,7 +9144,7 @@
     "messageformat": "Emaileen galderak"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Irakurragiriak ez dira sinkronizatzen gailu artean. Signal berriro instalatu baduzu, aurreko dohaintzen ordainagiriak ez dira erabilgarri egongo."
+    "messageformat": "Irakurragiriak ez dira sinkronizatzen gailu artean. Collie berriro instalatu baduzu, aurreko dohaintzen ordainagiriak ez dira erabilgarri egongo."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Ordainagiririk ez"
@@ -9174,7 +9174,7 @@
     "messageformat": "Kreditu- edo zordunketa-txartela"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Sartu kreditu- edo zordunketa-txartelaren xehetasunak. Signal-ek ez du biltzen edo gordetzen zure informazio pertsonala. <learnMoreLink>Informazio gehiago</learnMoreLink>"
+    "messageformat": "Sartu kreditu- edo zordunketa-txartelaren xehetasunak. Collie-ek ez du biltzen edo gordetzen zure informazio pertsonala. <learnMoreLink>Informazio gehiago</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Txartel-zenbakia"
@@ -9186,7 +9186,7 @@
     "messageformat": "HH/UU"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Eman {formattedCurrencyAmount} Signal-i"
+    "messageformat": "Eman {formattedCurrencyAmount} Collie-i"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Txartel-zenbaki baliogabea"
@@ -9204,7 +9204,7 @@
     "messageformat": "Kodea laburregia da"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Lortu Signal-en bultzada-bereizgarria 30 egunez"
+    "messageformat": "Lortu Collie-en bultzada-bereizgarria 30 egunez"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Dohaintzaren gutxieneko zenbatekoa {formattedCurrencyAmount} da"
@@ -9249,7 +9249,7 @@
     "messageformat": "Behin"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Eskerrik asko Signal-i laguntzeagatik. Zure ekarpenarekin, kode irekiko pribatutasun-teknologiaren bidez adierazpen-askatasuna babesteko eta mundu osoko milioika pertsonarentzako komunikazio segurua ahalbidetzeko dugun misioa bultzatuko duzu. Ameriketako Estatu Batuetan bizi bazara, gorde ordainagiri hau, zerga-aitorpenetarako. Signal Technology Foundation zergak ordaintzetik salbuetsita dagoen AEBko erakunde bat da, Internal Revenue Code-ko 501c3 sekzioari jarraikiz. Gure IFZa federala 82-4506840 da. Signal-ek ez du inolako ondasun edo zerbitzurik eman dohaintza honen truke."
+    "messageformat": "Eskerrik asko Collie-i laguntzeagatik. Zure ekarpenarekin, kode irekiko pribatutasun-teknologiaren bidez adierazpen-askatasuna babesteko eta mundu osoko milioika pertsonarentzako komunikazio segurua ahalbidetzeko dugun misioa bultzatuko duzu. Ameriketako Estatu Batuetan bizi bazara, gorde ordainagiri hau, zerga-aitorpenetarako. Collie Technology Foundation zergak ordaintzetik salbuetsita dagoen AEBko erakunde bat da, Internal Revenue Code-ko 501c3 sekzioari jarraikiz. Gure IFZa federala 82-4506840 da. Collie-ek ez du inolako ondasun edo zerbitzurik eman dohaintza honen truke."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Egin dohaintza orain"
@@ -9291,7 +9291,7 @@
     "messageformat": "Egin da dohaintza, baina ezin izan ditugu eguneratu bereizgarrien ezarpenak"
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "Bereizgarrien ezarpenak gailu mugikorrean eguneratzeko, joan Ezarpenak → Egin dohaintza bat Signal-i → Bereizgarriak atalera."
+    "messageformat": "Bereizgarrien ezarpenak gailu mugikorrean eguneratzeko, joan Ezarpenak → Egin dohaintza bat Collie-i → Bereizgarriak atalera."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Dohaintza eten egin da"
@@ -9348,7 +9348,7 @@
     "messageformat": "Dohaintzarekin lotutako errore bat gertatu da"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Baliteke dohaintza ez prozesatu izatea. Sakatu \"Egin dohaintza bat Signal-i\" eta \"Dohaintzen ordainagiriak\" ordainagiriak ikusteko eta berretsi."
+    "messageformat": "Baliteke dohaintza ez prozesatu izatea. Sakatu \"Egin dohaintza bat Collie-i\" eta \"Dohaintzen ordainagiriak\" ordainagiriak ikusteko eta berretsi."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Saiatu berriro edo bidali arazketa-erregistro bat Laguntza-zerbitzuari, dohaintza osatzen lagun zaitzaten. Arazketa-erregistroak arazoa diagnostikatzen eta konpontzen laguntzen digu, eta ez dute identifikazio-informaziorik."
@@ -9390,19 +9390,19 @@
     "messageformat": "Eskerrik asko laguntzeagatik!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Signal-en emaile-bereizgarri bat irabazi duzu! Bistara ezazu profilean, Signal-i laguntzen diozula erakusteko."
+    "messageformat": "Collie-en emaile-bereizgarri bat irabazi duzu! Bistara ezazu profilean, Collie-i laguntzen diozula erakusteko."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Erakutsi profilean"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Aukera hau doitzeko, joan Ezarpenak → Egin dohaintza bat Signal-i → Bereizgarriak atalera telefono mugikorrean"
+    "messageformat": "Aukera hau doitzeko, joan Ezarpenak → Egin dohaintza bat Collie-i → Bereizgarriak atalera telefono mugikorrean"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Zer-nolakoa izan da deia?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Signal-eko deiak hobetzen laguntzen digu honek. Ez da gordeko pertsonalki identifikatzeko balio duen informaziorik."
+    "messageformat": "Collie-eko deiak hobetzen laguntzen digu honek. Ez da gordeko pertsonalki identifikatzeko balio duen informaziorik."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Arazoak izan ditut"
@@ -9456,7 +9456,7 @@
     "messageformat": "Azaldu arazoa"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Adierazi arazoarekin lotutako xehetasun guztiak. Hemen partekatzen duzun guztia pribatu mantenduko da, eta Signal-eko deiak hobetzeko bakarrik erabiliko da."
+    "messageformat": "Adierazi arazoarekin lotutako xehetasun guztiak. Hemen partekatzen duzun guztia pribatu mantenduko da, eta Collie-eko deiak hobetzeko bakarrik erabiliko da."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Mesedez, azaldu arazoa"
@@ -9534,14 +9534,14 @@
     "messageformat": "Datu guztiak ezabatu nahi dituzu?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Une honetan Signal Desktop-en dauden datu guztiak ezabatu egingo dira. Ondoren, QR kodea eskanea dezakezu, eta mezu-historia telefonotik transferitu."
+    "messageformat": "Une honetan Collie Desktop-en dauden datu guztiak ezabatu egingo dira. Ondoren, QR kodea eskanea dezakezu, eta mezu-historia telefonotik transferitu."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Bertsio honek hainbat doikuntza txiki eta akats konpontzen ditu Signal-ek ondo funtzionatzen jarraitzeko.",
+    "messageformat": "Bertsio honek hainbat doikuntza txiki eta akats konpontzen ditu Collie-ek ondo funtzionatzen jarraitzeko.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "Ukitu txiki gehigarriak, errore-konponketak eta errendimendu-hobekuntzak. Mila esker Signal erabiltzeagatik!",
+    "messageformat": "Ukitu txiki gehigarriak, errore-konponketak eta errendimendu-hobekuntzak. Mila esker Collie erabiltzeagatik!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,11 +9561,11 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Doikuntza txikiak, akats-konponketak eta errendimendu-hobekuntzak. Eskerrik asko Signal erabiltzeagatik!",
+    "messageformat": "Doikuntza txikiak, akats-konponketak eta errendimendu-hobekuntzak. Eskerrik asko Collie erabiltzeagatik!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {
-    "messageformat": "Signal Desktop-ek orain kontaktuak partekatzea onartzen du ere, ordenagailuaren pantailara begiratu ahal izan dezazun telefonoa ukitu behar izan gabe."
+    "messageformat": "Collie Desktop-ek orain kontaktuak partekatzea onartzen du ere, ordenagailuaren pantailara begiratu ahal izan dezazun telefonoa ukitu behar izan gabe."
   },
   "icu:WhatsNew__8.34--1": {
     "messageformat": "Maneiatze eta errendimendu hobetua konektatutako audio-gailuetarako."
