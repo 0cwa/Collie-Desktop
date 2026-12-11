@@ -39,11 +39,10 @@
 .module-splash-screen__logo {
   margin-block: 24px;
   margin-inline: 0;
-
-  @include mixins.color-svg(
-    '../images/signal-logo.svg',
-    light-dark(variables.$color-ultramarine-logo, variables.$color-white)
-  );
+  background-image: url('../images/collie-foreground.svg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
 
   &.module-splash-screen__logo--128 {
     height: 128px;
