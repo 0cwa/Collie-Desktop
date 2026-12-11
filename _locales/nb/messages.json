@@ -111,10 +111,10 @@
     "messageformat": "Å sende høykvalitetsmedia bruker mer data."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Gi penger til Signal"
+    "messageformat": "Gi penger til Collie"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>Tilkoblede enheter</bold> gir deg trygg tilgang til Signal-kontoen din og meldingene dine på alle de andre enhetene dine."
+    "messageformat": "<bold>Tilkoblede enheter</bold> gir deg trygg tilgang til Collie-kontoen din og meldingene dine på alle de andre enhetene dine."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Du kan koble til en PC, et nettbrett eller en annen telefon."
@@ -162,10 +162,10 @@
     "messageformat": "Ukjent gruppe"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Kunne ikke åpne Signal"
+    "messageformat": "Kunne ikke åpne Collie"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Du kan følge veiledningen på hjelpesiden vår eller ta kontakt med Signals brukerstøtte for å få hjelp.\n\nHvis du trenger tilgang til Signal umiddelbart, kan du slette alle dataene og koble til skrivebordet på nytt. Du har muligheten til å overføre meldingsloggen fra telefonen din."
+    "messageformat": "Du kan følge veiledningen på hjelpesiden vår eller ta kontakt med Collies brukerstøtte for å få hjelp.\n\nHvis du trenger tilgang til Collie umiddelbart, kan du slette alle dataene og koble til skrivebordet på nytt. Du har muligheten til å overføre meldingsloggen fra telefonen din."
   },
   "icu:databaseError": {
     "messageformat": "Databasefeil"
@@ -177,16 +177,16 @@
     "messageformat": "Slett alle dataene permanent"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Alle meldingene og mediefilene dine slettes fra denne enheten for godt. Ingen data fra mobilen din slettes.\n\nDu kan bruke Signal på denne enheten hvis du kobler den til på nytt. Du har muligheten til å overføre meldingsloggen fra telefonen din."
+    "messageformat": "Alle meldingene og mediefilene dine slettes fra denne enheten for godt. Ingen data fra mobilen din slettes.\n\nDu kan bruke Collie på denne enheten hvis du kobler den til på nytt. Du har muligheten til å overføre meldingsloggen fra telefonen din."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Versjonen av databasen samsvarer ikke med denne versjonen av Signal. Sørg for at du bruker den nyeste versjonen av Signal på datamaskinen din."
+    "messageformat": "Versjonen av databasen samsvarer ikke med denne versjonen av Collie. Sørg for at du bruker den nyeste versjonen av Collie på datamaskinen din."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "Ingen tilgang til krypteringsnøkkelen for databasen fordi krypteringsringen til operativsystemet har endret seg fra {previousBackend} til {currentBackend}. Dette skjer hvis skrivebordsmiljøet endres, for eksempel fra GNOME til KDE.\n\nBytt tilbake til det forrige miljøet."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "Ingen tilgang til krypteringsnøkkelen for databasen fordi krypteringsringen til operativsystemet har endret seg fra {previousBackend} til {currentBackend}. Dette skjer hvis skrivebordsmiljøet endres, for eksempel fra GNOME til KDE.\n\nBytt tilbake til det forrige miljøet, eller kjør Signal med kommandolinjeflagget --password-store=\"{previousBackendFlag}\""
+    "messageformat": "Ingen tilgang til krypteringsnøkkelen for databasen fordi krypteringsringen til operativsystemet har endret seg fra {previousBackend} til {currentBackend}. Dette skjer hvis skrivebordsmiljøet endres, for eksempel fra GNOME til KDE.\n\nBytt tilbake til det forrige miljøet, eller kjør Collie med kommandolinjeflagget --password-store=\"{previousBackendFlag}\""
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "Vis alle"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Avslutt Signal"
+    "messageformat": "Avslutt Collie"
   },
   "icu:editMenuUndo": {
     "messageformat": "Angre"
@@ -561,10 +561,10 @@
     "messageformat": "Fra en annen enhet merka du sikkerhetsnummeret du deler med {name} som ikke godkjent"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Nummeret du forsøker å verifisere har endret seg. Vennligst sjekk ditt nye sikkerhetsnummer med {name1}. Husk, dette kan bety at noen forsøker å få tilgang til din kommunikasjon eller at {name2} har reinstallert Signal."
+    "messageformat": "Nummeret du forsøker å verifisere har endret seg. Vennligst sjekk ditt nye sikkerhetsnummer med {name1}. Husk, dette kan bety at noen forsøker å få tilgang til din kommunikasjon eller at {name2} har reinstallert Collie."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Disse personene kan ha installert Signal på nytt eller byttet enhet. Trykk på en mottaker for å bekrefte det nye sikkerhetsnummeret. Dette er helt frivillig."
+    "messageformat": "Disse personene kan ha installert Collie på nytt eller byttet enhet. Trykk på en mottaker for å bekrefte det nye sikkerhetsnummeret. Dette er helt frivillig."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Send ventende meldinger"
@@ -573,7 +573,7 @@
     "messageformat": "Gå gjennom"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {Du har {count,number} kontakt som kan ha installert Signal på nytt eller byttet enhet. Du kan velge å se over sikkerhetsnummeret til vedkommende før du sender.} other {Du har {count,number} kontakter som kan ha installert Signal på nytt eller byttet enhet. Du kan velge å se over sikkerhetsnumrene deres før du sender.}}"
+    "messageformat": "{count, plural, one {Du har {count,number} kontakt som kan ha installert Collie på nytt eller byttet enhet. Du kan velge å se over sikkerhetsnummeret til vedkommende før du sender.} other {Du har {count,number} kontakter som kan ha installert Collie på nytt eller byttet enhet. Du kan velge å se over sikkerhetsnumrene deres før du sender.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Alle kontaktene er gjennomgått. Trykk på Send for å fortsette."
@@ -681,16 +681,16 @@
     "messageformat": "Krypteringen i denne samtalen ble automatisk bekreftet "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Når du har lagt til en kontakt med telefonnummer, kan Signal automatisk bekrefte om forbindelsen er sikker via noe som kalles «key transparency». Hvis du ønsker mer sikkerhet, kan du bekrefte ende-til-ende-krypteringen manuelt ved å sammenligne tallene på forrige side eller skanne koden på enheten til personen du chatter med."
+    "messageformat": "Når du har lagt til en kontakt med telefonnummer, kan Collie automatisk bekrefte om forbindelsen er sikker via noe som kalles «key transparency». Hvis du ønsker mer sikkerhet, kan du bekrefte ende-til-ende-krypteringen manuelt ved å sammenligne tallene på forrige side eller skanne koden på enheten til personen du chatter med."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Automatisk bekreftelse er ikke tilgjengelig for denne samtalen"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal kan ikke bekrefte krypteringen i denne samtalen automatisk. Dette kan skyldes at {name} har byttet telefonnummer eller endret innstillingene for telefonnummeret sitt. Du kan bekrefte ende-til-ende-krypteringen manuelt ved å sammenligne tallene på forrige side eller skanne koden på enheten til personen du chatter med."
+    "messageformat": "Collie kan ikke bekrefte krypteringen i denne samtalen automatisk. Dette kan skyldes at {name} har byttet telefonnummer eller endret innstillingene for telefonnummeret sitt. Du kan bekrefte ende-til-ende-krypteringen manuelt ved å sammenligne tallene på forrige side eller skanne koden på enheten til personen du chatter med."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal kan ikke bekrefte krypteringen i samtalen automatisk med mindre du har lagt til kontakten via et telefonnummer. Hvis du la til kontakten via et brukernavn eller en gruppe, må du bekrefte ende-til-ende-krypteringen manuelt. Dette gjør du ved å sammenligne tallene på den forrige siden eller skanne koden på enheten til personen du chatter med."
+    "messageformat": "Collie kan ikke bekrefte krypteringen i samtalen automatisk med mindre du har lagt til kontakten via et telefonnummer. Hvis du la til kontakten via et brukernavn eller en gruppe, må du bekrefte ende-til-ende-krypteringen manuelt. Dette gjør du ved å sammenligne tallene på den forrige siden eller skanne koden på enheten til personen du chatter med."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Samtalen vil få et eget sikkerhetsnummer når dere begynner å sende meldinger til hverandre."
@@ -717,10 +717,10 @@
     "messageformat": "Nei takk"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Signal bekrefter nå krypteringer automatisk"
+    "messageformat": "Collie bekrefter nå krypteringer automatisk"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Når du har lagt til en kontakt med telefonnummer, kan Signal automatisk bekrefte om tilkoblingen er sikker via noe som kalles «key transparency».</paragraph> <paragraph>Du kan også bekrefte tilkoblingene manuelt med en QR-kode eller ved å sammenligne sikkerhetsnumre.</paragraph>"
+    "messageformat": "<paragraph>Når du har lagt til en kontakt med telefonnummer, kan Collie automatisk bekrefte om tilkoblingen er sikker via noe som kalles «key transparency».</paragraph> <paragraph>Du kan også bekrefte tilkoblingene manuelt med en QR-kode eller ved å sammenligne sikkerhetsnumre.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Fortsett"
@@ -888,7 +888,7 @@
     "messageformat": "Klistremerke-skaperen"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Om Signal Desktop"
+    "messageformat": "Om Collie Desktop"
   },
   "icu:screenShareWindow": {
     "messageformat": "Skjermdeling"
@@ -906,7 +906,7 @@
     "messageformat": "Avslutt"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Søk"
@@ -960,13 +960,13 @@
     "messageformat": "Søk på telefonnummer"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Velkommen til Signal"
+    "messageformat": "Velkommen til Collie"
   },
   "icu:whatsNew": {
     "messageformat": "Se {whatsNew} i denne oppdateringen"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal er en ideell organisasjon"
+    "messageformat": "Collie er en ideell organisasjon"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "siste nytt"
@@ -1032,16 +1032,16 @@
     "messageformat": "Du"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "For å sende talemeldinger må du gi Signal Desktop tilgang til mikrofonen din."
+    "messageformat": "For å sende talemeldinger må du gi Collie Desktop tilgang til mikrofonen din."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "For å ringe må du gi Signal desktop tilgang til din mikrofon."
+    "messageformat": "For å ringe må du gi Collie desktop tilgang til din mikrofon."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "For å gjøre videosamtaler må du gi Signal desktop tilgang til ditt kamera."
+    "messageformat": "For å gjøre videosamtaler må du gi Collie desktop tilgang til ditt kamera."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Tillat Tilgang"
@@ -1068,13 +1068,13 @@
     "messageformat": "Dempet"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal kunne ikke oppdateres. <retryUpdateButton>Prøv på nytt</retryUpdateButton>, eller gå til {url} for å installere oppdateringen manuelt. Etterpå kan du <contactSupportLink>gi Signals brukerstøtte beskjed</contactSupportLink> om problemet."
+    "messageformat": "Collie kunne ikke oppdateres. <retryUpdateButton>Prøv på nytt</retryUpdateButton>, eller gå til {url} for å installere oppdateringen manuelt. Etterpå kan du <contactSupportLink>gi Collies brukerstøtte beskjed</contactSupportLink> om problemet."
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal kunne ikke oppdateres. Gå til {url} for å installere oppdateringen manuelt. Etterpå kan du <contactSupportLink>gi Signals brukerstøtte beskjed</contactSupportLink> om problemet."
+    "messageformat": "Collie kunne ikke oppdateres. Gå til {url} for å installere oppdateringen manuelt. Etterpå kan du <contactSupportLink>gi Collies brukerstøtte beskjed</contactSupportLink> om problemet."
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop er sannsynligvis i en macOS-karantene, og vil derfor ikke kunne oppdatere seg automatisk. Prøv å flytte {app} til {folder} ved bruk av Finder."
+    "messageformat": "Collie Desktop er sannsynligvis i en macOS-karantene, og vil derfor ikke kunne oppdatere seg automatisk. Prøv å flytte {app} til {folder} ved bruk av Finder."
   },
   "icu:ok": {
     "messageformat": "OK"
@@ -1119,7 +1119,7 @@
     "messageformat": "Meldingen slettes fra denne enheten."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Denne meldingen slettes for alle i samtalen dersom de er på en ny versjon av Signal. De vil kunne se at du har slettet en melding."
+    "messageformat": "Denne meldingen slettes for alle i samtalen dersom de er på en ny versjon av Collie. De vil kunne se at du har slettet en melding."
   },
   "icu:from": {
     "messageformat": "Fra"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "«{title}» er profilnavnet som denne personen har valgt å bruke på Signal."
+    "messageformat": "«{title}» er profilnavnet som denne personen har valgt å bruke på Collie."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Bekreftet"
@@ -1176,7 +1176,7 @@
     "messageformat": "Ingen direktemeldinger med {name}"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal-kontakter"
+    "messageformat": "Collie-kontakter"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} står i kontaktlisten på enheten din"
@@ -1485,7 +1485,7 @@
     "messageformat": "Les mer"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal benytter seg av ende-til-ende-kryptering, og det kan derfor være nødvendig å laste inn samtalen på nytt. Dette påvirker ikke sikkerheten, men det kan hende du går glipp av en melding og må be samtalepartneren din om å sende den på nytt."
+    "messageformat": "Collie benytter seg av ende-til-ende-kryptering, og det kan derfor være nødvendig å laste inn samtalen på nytt. Dette påvirker ikke sikkerheten, men det kan hende du går glipp av en melding og må be samtalepartneren din om å sende den på nytt."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Kontakt brukerstøtte"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} har byttet telefonnummer."
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Når kontakt installerer Signal"
+    "messageformat": "Når kontakt installerer Collie"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} og {conversationTitle} tilhører samme konto. Du finner meldingsloggene for begge samtalene her."
@@ -1605,7 +1605,7 @@
     "messageformat": "Mediefilen kunne ikke lastes ned"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Sørg for at begge enhetene er koblet til internett. Åpne Signal på telefonen, og prøv å laste ned filen på nytt."
+    "messageformat": "Sørg for at begge enhetene er koblet til internett. Åpne Collie på telefonen, og prøv å laste ned filen på nytt."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Denne mediefilen er ikke lenger tilgjengelig på telefonen din og kan derfor ikke lastes ned."
@@ -1626,10 +1626,10 @@
     "messageformat": "Lær mer"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Skann denne koden i Signal-appen på telefonen din"
+    "messageformat": "Skann denne koden i Collie-appen på telefonen din"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Åpne Signal på telefonen"
+    "messageformat": "Åpne Collie på telefonen"
   },
   "icu:Install__instructions__2": {
     "messageformat": "Trykk på {settings} og deretter på {linkedDevices}"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>En uventet feil oppstod.</paragraph> <paragraph>Prøv igjen.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal kunne ikke koble til enheten via dette nettverket."
+    "messageformat": "Collie kunne ikke koble til enheten via dette nettverket."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Prøv på nytt"
@@ -1665,7 +1665,7 @@
     "messageformat": "Vil du slette alle dataene?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Du forsøker å koble en annen Signal-konto til denne enheten. Hvis du går videre, slettes alle dataene du har i Signal Desktop."
+    "messageformat": "Du forsøker å koble en annen Collie-konto til denne enheten. Hvis du går videre, slettes alle dataene du har i Collie Desktop."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Fortsett"
@@ -1680,7 +1680,7 @@
     "messageformat": "Enhetsnavn"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "For å endre navnet på denne enheten må du åpne Signal på telefonen din og gå til Innstillinger > Tilkoblede enheter."
+    "messageformat": "For å endre navnet på denne enheten må du åpne Collie på telefonen din og gå til Innstillinger > Tilkoblede enheter."
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "Emoji-hudtone"
@@ -1875,7 +1875,7 @@
     "messageformat": "Automatisk kodebekreftelse"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Når dette er aktivert, vil Signal forsøke å bekrefte krypteringen i personlige samtaler automatisk."
+    "messageformat": "Når dette er aktivert, vil Collie forsøke å bekrefte krypteringen i personlige samtaler automatisk."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Les mer"
@@ -1893,7 +1893,7 @@
     "messageformat": "Du har for mange enheter tilkoblet. Du kan prøve å fjerne noen av dem."
   },
   "icu:installTooOld": {
-    "messageformat": "Oppdater Signal på denne enheten for å koble den til din telefon."
+    "messageformat": "Oppdater Collie på denne enheten for å koble den til din telefon."
   },
   "icu:installErrorHeader": {
     "messageformat": "Noe gikk galt!"
@@ -1944,7 +1944,7 @@
     "messageformat": "Samtalelenken er utløpt."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal samtale"
+    "messageformat": "Collie samtale"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Lenken kunne ikke slettes. Sjekk internettilkoblingen og prøv igjen."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {{count,number} person deltar i denne samtalen} other {{count,number} personer deltar i denne samtalen}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal ringer {person}"
+    "messageformat": "Collie ringer {person}"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal ringer {first} og {second}"
+    "messageformat": "Collie ringer {first} og {second}"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal ringer {first}, {second} og {third}"
+    "messageformat": "Collie ringer {first}, {second} og {third}"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal kommer til å ringe {first}, {second} og {others,number} annen} other {Signal kommer til å ringe {first}, {second} og {others,number} andre}}"
+    "messageformat": "{others, plural, one {Collie kommer til å ringe {first}, {second} og {others,number} annen} other {Collie kommer til å ringe {first}, {second} og {others,number} andre}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person} vil bli varslet"
@@ -2181,13 +2181,13 @@
     "messageformat": "Kobler til på nytt …"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Forbindelsen ble brutt. Signal kobler til på nytt."
+    "messageformat": "Forbindelsen ble brutt. Collie kobler til på nytt."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal deler {window}."
+    "messageformat": "Collie deler {window}."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Deler skjerm via Signal"
+    "messageformat": "Deler skjerm via Collie"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Kobler til på nytt …"
@@ -2208,7 +2208,7 @@
     "messageformat": "Tillatelse kreves"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Du må gi Signal tillatelse til å ta opptak av skjermen."
+    "messageformat": "Du må gi Collie tillatelse til å ta opptak av skjermen."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Gå til Systeminnstillinger."
@@ -2217,7 +2217,7 @@
     "messageformat": "Trykk på låseikonet nederst i venstre hjørne og skriv inn passordet til datamaskinen."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Merk av i boksen ved siden av Signal på høyre side. Trykk på + for å legge til Signal i listen."
+    "messageformat": "Merk av i boksen ved siden av Collie på høyre side. Trykk på + for å legge til Collie i listen."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Åpne Systemvalg"
@@ -2229,7 +2229,7 @@
     "messageformat": "Videresend alle anrop"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "Omdiriger alle anrop gjennom Signal-tjenesten for å unngå å avsløre IP-adressen din til kontakten din. Aktivering vil redusere samtalekvaliteten."
+    "messageformat": "Omdiriger alle anrop gjennom Collie-tjenesten for å unngå å avsløre IP-adressen din til kontakten din. Aktivering vil redusere samtalekvaliteten."
   },
   "icu:permissions": {
     "messageformat": "Tillatelser"
@@ -2247,10 +2247,10 @@
     "messageformat": "Viser meny med tekstformatering når du markerer tekst"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Stavekontroll vil være på neste gang Signal starter."
+    "messageformat": "Stavekontroll vil være på neste gang Collie starter."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Stavekontroll vil være av neste gang Signal starter."
+    "messageformat": "Stavekontroll vil være av neste gang Collie starter."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Minimer til systemstatusfeltet"
@@ -2274,7 +2274,7 @@
     "messageformat": "Vil du slette alle dataene?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Vil du slette alle dataene og meldingene fra denne Signal Desktop-versjonen? Signal-kontoen og dataene du har på mobilen og andre tilkoblede enheter, slettes ikke."
+    "messageformat": "Vil du slette alle dataene og meldingene fra denne Collie Desktop-versjonen? Collie-kontoen og dataene du har på mobilen og andre tilkoblede enheter, slettes ikke."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Kobler fra og sletter alle data …"
@@ -2283,7 +2283,7 @@
     "messageformat": "Slett kontoen"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Dette sletter kontoinformasjonen din, profilen din og alle meldingene dine. Du fjernes også fra alle Signal-grupper."
+    "messageformat": "Dette sletter kontoinformasjonen din, profilen din og alle meldingene dine. Du fjernes også fra alle Collie-grupper."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Slett kontoen"
@@ -2292,13 +2292,13 @@
     "messageformat": "Vil du slette kontoen?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Dette sletter kontoinformasjonen din, profilen din og alle meldingene dine. Du fjernes også fra alle Signal-grupper. Appen lukkes når prosessen er fullført."
+    "messageformat": "Dette sletter kontoinformasjonen din, profilen din og alle meldingene dine. Du fjernes også fra alle Collie-grupper. Appen lukkes når prosessen er fullført."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Slett kontoen"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Dette sletter kontoinformasjonen din, profilen din og alle meldingene dine. Du fjernes også fra alle Signal-grupper."
+    "messageformat": "Dette sletter kontoinformasjonen din, profilen din og alle meldingene dine. Du fjernes også fra alle Collie-grupper."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Bekreft telefonnummeret ditt"
@@ -2313,7 +2313,7 @@
     "messageformat": "Slett"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Du har foreldede data fra en tidligere installasjon av Signal Desktop. Hvis du velger å fortsette, blir den slettet, og du vil starte med blank konfigurasjon."
+    "messageformat": "Du har foreldede data fra en tidligere installasjon av Collie Desktop. Hvis du velger å fortsette, blir den slettet, og du vil starte med blank konfigurasjon."
   },
   "icu:deleteOldData": {
     "messageformat": "Slett gamle data"
@@ -2370,10 +2370,10 @@
     "messageformat": "Delvis slettet. Trykk for å lese mer."
   },
   "icu:expiredWarning": {
-    "messageformat": "Denne versjonen av Signal Desktop er utdatert. Oppdater til den nyeste versjonen for å fortsette å sende meldinger."
+    "messageformat": "Denne versjonen av Collie Desktop er utdatert. Oppdater til den nyeste versjonen for å fortsette å sende meldinger."
   },
   "icu:upgrade": {
-    "messageformat": "Klikk for å gå til signal.org/download"
+    "messageformat": "Klikk for å gå til collie.im"
   },
   "icu:mediaMessage": {
     "messageformat": "Mediemelding"
@@ -2382,7 +2382,7 @@
     "messageformat": "Importer kontakter"
   },
   "icu:syncExplanation": {
-    "messageformat": "Importer Signal-grupper og kontakter fra din mobile enhet."
+    "messageformat": "Importer Collie-grupper og kontakter fra din mobile enhet."
   },
   "icu:syncNow": {
     "messageformat": "Importer nå"
@@ -2415,7 +2415,7 @@
     "messageformat": "I går kl. {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Det kan hende at Signal har problemer med å behandle en innkommende melding."
+    "messageformat": "Det kan hende at Collie har problemer med å behandle en innkommende melding."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "Meldingsteksten er for lang."
@@ -2577,13 +2577,13 @@
     "messageformat": "Meldinger kan kun redigeres de første 24 timene etter at de ble sendt."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} er ikke en Signal-bruker. Sjekk om du har skrevet inn hele brukernavnet."
+    "messageformat": "{atUsername} er ikke en Collie-bruker. Sjekk om du har skrevet inn hele brukernavnet."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} er ikke et gyldig brukernavn. Forsikre deg om at du har skrevet inn hele brukernavnet med alle tallene som hører til."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Fant ikke brukeren. {phoneNumber} er ikke en Signal-bruker."
+    "messageformat": "Fant ikke brukeren. {phoneNumber} er ikke en Collie-bruker."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Fant ikke brukeren. {phoneNumber} er ikke et gyldig telefonnummer."
@@ -2604,13 +2604,13 @@
     "messageformat": "Maksimum antall på gruppestørrelse er oppnådd"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal grupper kan ha maksimum {max,number}medlemmer."
+    "messageformat": "Collie grupper kan ha maksimum {max,number}medlemmer."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Anbefalt øvre grense for medlemsantall er nådd"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Signal grupper fungerer best med {max,number}medlemmer eller mindre. Å legge til flere medlemmer vil gi forsinkelser ved sending og mottak av meldinger."
+    "messageformat": "Collie grupper fungerer best med {max,number}medlemmer eller mindre. Å legge til flere medlemmer vil gi forsinkelser ved sending og mottak av meldinger."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Navngi denne gruppen"
@@ -2640,16 +2640,16 @@
     "messageformat": "Kunne ikke oppdatere gruppen. Sjekk din forbindelse og forsøk igjen."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "Klikk for å koble Signal Desktop til mobilenheten din for å fortsette samtalene."
+    "messageformat": "Klikk for å koble Collie Desktop til mobilenheten din for å fortsette samtalene."
   },
   "icu:unlinked": {
     "messageformat": "Frakoblet enhet"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Trykk her for å registrere deg på nytt og sende meldinger. Dette skyldes sannsynligvis at du registrerte telefonnummeret ditt på Signal med en annen enhet."
+    "messageformat": "Trykk her for å registrere deg på nytt og sende meldinger. Dette skyldes sannsynligvis at du registrerte telefonnummeret ditt på Collie med en annen enhet."
   },
   "icu:unregistered": {
-    "messageformat": "Signal Desktop er ikke registrert"
+    "messageformat": "Collie Desktop er ikke registrert"
   },
   "icu:autoUpdateNewVersionTitle": {
     "messageformat": "En oppdatering er tilgjengelig"
@@ -2658,16 +2658,16 @@
     "messageformat": "Prøv å oppdatere på nytt"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Klikk for å starte Signal på nytt"
+    "messageformat": "Klikk for å starte Collie på nytt"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Klikk for å laste ned oppdateringen"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signal kunne ikke oppdateres. Klikk for å prøve igjen."
+    "messageformat": "Collie kunne ikke oppdateres. Klikk for å prøve igjen."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Start Signal på nytt"
+    "messageformat": "Start Collie på nytt"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Ignorer oppdateringen"
@@ -2799,7 +2799,7 @@
     "messageformat": "Enkelte vedlegg er for store til å vises."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Bruk denne lenken for å bli med i en Signal-samtale"
+    "messageformat": "Bruk denne lenken for å bli med i en Collie-samtale"
   },
   "icu:donation--missing": {
     "messageformat": "Kunne ikke hente detaljene om pengegaven"
@@ -2811,7 +2811,7 @@
     "messageformat": "Trykk på denne meldingen på mobilen din for å se pengegaven"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} ga penger til Signal på dine vegne"
+    "messageformat": "{sender} ga penger til Collie på dine vegne"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Åpne pengegaven på telefonen din"
@@ -2868,7 +2868,7 @@
     "messageformat": "Takk for støtten!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "Du har gitt en pengegave til Signal på vegne av {name}. Vedkommende vil få muligheten til å vise frem støtten på profilen sin."
+    "messageformat": "Du har gitt en pengegave til Collie på vegne av {name}. Vedkommende vil få muligheten til å vise frem støtten på profilen sin."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Klistremerkepakke kunne ikke installeres"
@@ -2880,10 +2880,10 @@
     "messageformat": "Legg til klistremerker"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal Artist Serier"
+    "messageformat": "Collie Artist Serier"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Ingen Signal kunstner-klistremerker tilgjengelig"
+    "messageformat": "Ingen Collie kunstner-klistremerker tilgjengelig"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Delt med deg"
@@ -2940,7 +2940,7 @@
     "messageformat": "Dra for å endre rekkefølgen på klistremerkepakkene"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Klistremerkepakker fra Signal Artist Series"
+    "messageformat": "Klistremerkepakker fra Collie Artist Series"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Mottatte klistremerkepakker"
@@ -3255,19 +3255,19 @@
     "messageformat": "Meldingen er for lang til å vises"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} sendte deg en melding som ikke kan behandles eller vises fordi den bruker en ny Signal funksjon."
+    "messageformat": "{contact} sendte deg en melding som ikke kan behandles eller vises fordi den bruker en ny Collie funksjon."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Du kan spørre {contact} å sende denne meldingen på nytt nå som du bruker en oppdatert versjon av Signal."
+    "messageformat": "Du kan spørre {contact} å sende denne meldingen på nytt nå som du bruker en oppdatert versjon av Collie."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "En av enhetene dine sendte en melding som ikke kan behandles eller vises fordi den bruker en ny Signal funksjon."
+    "messageformat": "En av enhetene dine sendte en melding som ikke kan behandles eller vises fordi den bruker en ny Collie funksjon."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Fremtidige meldinger som dette vil bli synkronisert nå som du bruker en oppdatert versjon av Signal."
+    "messageformat": "Fremtidige meldinger som dette vil bli synkronisert nå som du bruker en oppdatert versjon av Collie."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Oppdater Signal"
+    "messageformat": "Oppdater Collie"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Sett"
@@ -3537,7 +3537,7 @@
     "messageformat": "Samtalen er merket som ulest"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Konfigurer Signal på telefon og desktop for å bruke verktøyet for opprettelse av klistremerkepakker"
+    "messageformat": "Konfigurer Collie på telefon og desktop for å bruke verktøyet for opprettelse av klistremerkepakker"
   },
   "icu:Reactions--remove": {
     "messageformat": "Fjern reaksjonen"
@@ -3558,16 +3558,16 @@
     "messageformat": "Sikkerhetstips"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Ikke svar på meldinger fra Signal"
+    "messageformat": "Ikke svar på meldinger fra Collie"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal kommer aldri til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din. Ikke svar på meldinger fra kontoer som utgir seg for å være Signal."
+    "messageformat": "Collie kommer aldri til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din. Ikke svar på meldinger fra kontoer som utgir seg for å være Collie."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Se gjennom navn og bilder"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "Vær forsiktig dersom det står «Navn ikke bekreftet». Alle kan velge profilnavn selv på Signal."
+    "messageformat": "Vær forsiktig dersom det står «Navn ikke bekreftet». Alle kan velge profilnavn selv på Collie."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Vær på vakt mot svindel"
@@ -3576,16 +3576,16 @@
     "messageformat": "Unngå vage meldinger som forsøker å få deg til å svare. Vær forsiktig med økonomiske tips og mistenkelige lenker."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Ikke svar på meldinger fra Signal"
+    "messageformat": "Ikke svar på meldinger fra Collie"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal kommer aldri til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din. Ikke svar på meldinger som tilsynelatende kommer fra Signal eller Signals brukerstøtte. Svindlere kan lage falske navn for å hacke kontoen din."
+    "messageformat": "Collie kommer aldri til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din. Ikke svar på meldinger som tilsynelatende kommer fra Collie eller Collies brukerstøtte. Svindlere kan lage falske navn for å hacke kontoen din."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Se gjennom navn og bilder"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "Vær forsiktig dersom det står «Navn ikke bekreftet». Alle kan velge profilnavn og -bilde selv på Signal. Hvis du ikke er sikker på hvem meldingen kommer fra, bør du ignorere den."
+    "messageformat": "Vær forsiktig dersom det står «Navn ikke bekreftet». Alle kan velge profilnavn og -bilde selv på Collie. Hvis du ikke er sikker på hvem meldingen kommer fra, bør du ignorere den."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Krypto- og pengesvindel"
@@ -3645,7 +3645,7 @@
     "messageformat": "Gruppemedlemmer kan legge deg til denne gruppen igjen."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Du vil få oppdateringer fra Signal."
+    "messageformat": "Du vil få oppdateringer fra Collie."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "Rapportert som søppelpost og blokkért."
@@ -3663,7 +3663,7 @@
     "messageformat": "Du vil ikke lengre motta meldinger eller oppdateringer fra denne gruppen, og medlemmer vil ikke være i stand til å legge deg til i gruppen igjen."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Du vil ikke få flere oppdateringer fra Signal."
+    "messageformat": "Du vil ikke få flere oppdateringer fra Collie."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Rapporter …"
@@ -3672,13 +3672,13 @@
     "messageformat": "Vil du rapportere dette som søppelpost?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal får beskjed om at denne personen kan ha sendt søppelpost. Signal kan ikke se innholdet i samtaler."
+    "messageformat": "Collie får beskjed om at denne personen kan ha sendt søppelpost. Collie kan ikke se innholdet i samtaler."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal får beskjed om at personen som inviterte deg inn i gruppen, kan ha sendt søppelpost. Signal kan ikke se innholdet i samtaler."
+    "messageformat": "Collie får beskjed om at personen som inviterte deg inn i gruppen, kan ha sendt søppelpost. Collie kan ikke se innholdet i samtaler."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal får beskjed om at {name}, som inviterte deg til gruppen, kan ha sendt søppelpost. Signal kan ikke se innholdet i samtaler."
+    "messageformat": "Collie får beskjed om at {name}, som inviterte deg til gruppen, kan ha sendt søppelpost. Collie kan ikke se innholdet i samtaler."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Rapporter som søppelpost"
@@ -3720,7 +3720,7 @@
     "messageformat": "Vil du godta forespørselen?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Godta kun forespørsler fra personer du stoler på. <bold>Signal kommer aldri</bold> til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din."
+    "messageformat": "Godta kun forespørsler fra personer du stoler på. <bold>Collie kommer aldri</bold> til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Fortsett"
@@ -3774,16 +3774,16 @@
     "messageformat": "Navn er ikke bekreftet"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Dette er den offisielle og eneste samtalen du har med Signal"
+    "messageformat": "Dette er den offisielle og eneste samtalen du har med Collie"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Offisiell samtale"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Den eneste offisielle samtalen med Signal. Hold deg oppdatert på nyheter og utgavemerknader."
+    "messageformat": "Den eneste offisielle samtalen med Collie. Hold deg oppdatert på nyheter og utgavemerknader."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Den eneste offisielle samtalen med Signal."
+    "messageformat": "Den eneste offisielle samtalen med Collie."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Hold deg oppdatert på nyheter og utgavemerknader."
@@ -3849,10 +3849,10 @@
     "messageformat": "Ubesvart videosamtale"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal kjører fortsatt"
+    "messageformat": "Collie kjører fortsatt"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal vil fortsette å kjøre i varslingsområdet. Du kan endre dette i innstillingene."
+    "messageformat": "Collie vil fortsette å kjøre i varslingsområdet. Du kan endre dette i innstillingene."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Innkommende taleanrop"
@@ -4062,7 +4062,7 @@
     "messageformat": "Kopier anropslenken"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Del anropslenken via Signal"
+    "messageformat": "Del anropslenken via Collie"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "Vil du fjerne {name} fra samtalen?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Ukjent lenkeversjon"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Denne lenken er ikke støttet av denne versjonen av Signal Desktop."
+    "messageformat": "Denne lenken er ikke støttet av denne versjonen av Collie Desktop."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Kan ikke bli med i gruppen"
@@ -4797,10 +4797,10 @@
     "messageformat": "Sletter brukerdata og nullstiller appen"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Donér til Signal"
+    "messageformat": "Donér til Collie"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} støtter Signal"
+    "messageformat": "{name} støtter Collie"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Synkroniserer meldinger"
@@ -4923,7 +4923,7 @@
     "messageformat": "Kontohandling kreves"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Du må åpne Signal på telefonen for å fortsette å bruke denne kontoen. Kontoen slettes snart dersom du ikke åpner Signal på telefonen din. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "Du må åpne Collie på telefonen for å fortsette å bruke denne kontoen. Kontoen slettes snart dersom du ikke åpner Collie på telefonen din. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Kan ikke gjenopprette mediefilene"
@@ -5010,10 +5010,10 @@
     "messageformat": "Legg til vedlegg eller avstemning"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Denne personen bruker ikke Signal"
+    "messageformat": "Denne personen bruker ikke Collie"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop støtter ikke sending av meldinger til de som ikke er på Signal. Be denne personen om å installere Signal for en sikrere meldingsopplevelse."
+    "messageformat": "Collie Desktop støtter ikke sending av meldinger til de som ikke er på Collie. Be denne personen om å installere Collie for en sikrere meldingsopplevelse."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Sjekker kontaktens registreringsstatus"
@@ -5268,10 +5268,10 @@
     "messageformat": "Fjern blokkering"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal blir varslet om at denne personen kan ha sendt søppelpost. Signal kan ikke se innholdet i samtaler."
+    "messageformat": "Collie blir varslet om at denne personen kan ha sendt søppelpost. Collie kan ikke se innholdet i samtaler."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Signal blir varslet om at personen som inviterte deg inn i gruppen, kan ha sendt søppelpost. Signal kan ikke se innholdet i samtaler."
+    "messageformat": "Collie blir varslet om at personen som inviterte deg inn i gruppen, kan ha sendt søppelpost. Collie kan ikke se innholdet i samtaler."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Rapporter som søppelpost"
@@ -5319,7 +5319,7 @@
     "messageformat": "Kallenavn"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Kallenavn og notater lagres i Signal med ende-til-ende-kryptering. Du er den eneste som kan se dem."
+    "messageformat": "Kallenavn og notater lagres i Collie med ende-til-ende-kryptering. Du er den eneste som kan se dem."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Fornavn"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Gruppemedlemmer som bruker den nyeste versjonen av Signal, kan se at du slettet meldingen.} other {Gruppemedlemmer som bruker den nyeste versjonen av Signal, kan se at du slettet disse meldingene.}}"
+    "messageformat": "{count, plural, one {Gruppemedlemmer som bruker den nyeste versjonen av Collie, kan se at du slettet meldingen.} other {Gruppemedlemmer som bruker den nyeste versjonen av Collie, kan se at du slettet disse meldingene.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Slett"
@@ -5725,7 +5725,7 @@
     "messageformat": "Det er ikke mulig å videresende meldinger som er tomme eller slettet"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Bruk denne lenken for å bli med i en Signal-samtale: {url}"
+    "messageformat": "Bruk denne lenken for å bli med i en Collie-samtale: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "Gjennomgå forespørsler nøye"
@@ -5734,7 +5734,7 @@
     "messageformat": "Sikkerhetstips"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "Se grundig gjennom forespørsler. Signal fant en annen kontakt med samme navn. <reviewRequestLink>Se gjennom forespørsel</reviewRequestLink>"
+    "messageformat": "Se grundig gjennom forespørsler. Collie fant en annen kontakt med samme navn. <reviewRequestLink>Se gjennom forespørsel</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {{count,number} gruppemedlem har samme navn. <reviewRequestLink>Se gjennom medlemslisten</reviewRequestLink>} other {{count,number} gruppemedlemmer har samme navn. <reviewRequestLink>Se gjennom medlemslisten</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Ingen andre grupper til felles"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal-kontakter"
+    "messageformat": "Collie-kontakter"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "Endret nylig profilnavnet fra {oldName} til {newName}"
@@ -5785,7 +5785,7 @@
     "messageformat": "Verifiser for å fortsette å sende meldinger"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "For å hindre søppelpost på Signal ber vi deg fullføre verifiseringen."
+    "messageformat": "For å hindre søppelpost på Collie ber vi deg fullføre verifiseringen."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Etter verifisering kan du fortsette med meldingene. Meldinger satt på pause vil automatisk bli sendt."
@@ -6172,7 +6172,7 @@
     "messageformat": "Vil du forkaste disse endringene?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Vil du lukke Signal og avslutte samtalen?"
+    "messageformat": "Vil du lukke Collie og avslutte samtalen?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Ikke nå"
@@ -6275,7 +6275,7 @@
     "messageformat": "Generelt"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Gi penger til Signal"
+    "messageformat": "Gi penger til Collie"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Utseende"
@@ -6356,7 +6356,7 @@
     "messageformat": "Tilkoblede enheter"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Bruk Signal på en annen enhet. Meldingene dine synkroniseres med de tilkoblede enhetene dine. <learnMore>Les mer</learnMore>."
+    "messageformat": "Bruk Collie på en annen enhet. Meldingene dine synkroniseres med de tilkoblede enhetene dine. <learnMore>Les mer</learnMore>."
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Koble til ny enhet"
@@ -6386,16 +6386,16 @@
     "messageformat": "Meldinger og samtaleinnhold beskyttes av ende-til-ende-kryptering på alle enheter."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Signal på en tilkoblet enhet"
+    "messageformat": "Collie på en tilkoblet enhet"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Alle meldingene på de tilkoblede enhetene er private"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Meldingene dine synkroniseres med Signal på den tilkoblede enheten."
+    "messageformat": "Meldingene dine synkroniseres med Collie på den tilkoblede enheten."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Gå til <linkToSignal>signal.org/download</linkToSignal> for å installere Signal på den andre enheten din."
+    "messageformat": "Gå til <linkToSignal>collie.im</linkToSignal> for å installere Collie på den andre enheten din."
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Rediger navnet på enheten"
@@ -6425,13 +6425,13 @@
     "messageformat": "Skann QR-kode"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--description": {
-    "messageformat": "Skann QR-koden på Signal-enheten du vil koble denne enheten med"
+    "messageformat": "Skann QR-koden på Collie-enheten du vil koble denne enheten med"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--title": {
     "messageformat": "Tilkobling av enhet mislyktes"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Sørg for at du bruker den nyeste versjonen av Signal, og at du skanner QR-koden fra Signal-appen og ikke en annen app."
+    "messageformat": "Sørg for at du bruker den nyeste versjonen av Collie, og at du skanner QR-koden fra Collie-appen og ikke en annen app."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Prøv på nytt"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} fullført"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Ikke lukk Signal"
+    "messageformat": "Ikke lukk Collie"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Kobler til enhet"
@@ -6533,10 +6533,10 @@
     "messageformat": "Kontakt brukerstøtten"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Din Signal Login brukes til å gjenopprette kontoen din. Lagre disse kodene trygt i et passordverktøy du stoler på. <learnMoreLink>Les mer</learnMoreLink>."
+    "messageformat": "Din Collie Login brukes til å gjenopprette kontoen din. Lagre disse kodene trygt i et passordverktøy du stoler på. <learnMoreLink>Les mer</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Les mer"
@@ -6548,7 +6548,7 @@
     "messageformat": "To koder"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Din Signal Login"
+    "messageformat": "Din Collie Login"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Lagre den på et trygt sted. Du trenger innloggingsinformasjonen din for å gjenopprette kontoen og dataene dine. Ikke del den med andre."
@@ -6566,7 +6566,7 @@
     "messageformat": "Dette er en tilkoblet enhet"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Åpne Signal på hovedenheten din for å endre kontoinnstillingene."
+    "messageformat": "Åpne Collie på hovedenheten din for å endre kontoinnstillingene."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Zoomnivå"
@@ -6611,10 +6611,10 @@
     "messageformat": "Opprett"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal-PIN"
+    "messageformat": "Collie-PIN"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN-koden holder informasjon lagret i Signal, kryptert slik at bare du har tilgang til den. PIN-koden din kan ikke gjenopprettes. Profilen din og innstillingene og kontaktene dine gjenopprettes når du installerer Signal på nytt. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "PIN-koden holder informasjon lagret i Collie, kryptert slik at bare du har tilgang til den. PIN-koden din kan ikke gjenopprettes. Profilen din og innstillingene og kontaktene dine gjenopprettes når du installerer Collie på nytt. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "Avanserte innstillinger for PIN-kode"
@@ -6626,7 +6626,7 @@
     "messageformat": "Deaktiver"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "Hvis du deaktiverer PIN-koden vil du miste all data når du gjennomfører Signal-registrering på nytt, med mindre du manuelt tar en sikkerhetskopi og gjenoppretter innholdet. Du kan ikke skru på registreringslås mens PIN-koden er deaktivert."
+    "messageformat": "Hvis du deaktiverer PIN-koden vil du miste all data når du gjennomfører Collie-registrering på nytt, med mindre du manuelt tar en sikkerhetskopi og gjenoppretter innholdet. Du kan ikke skru på registreringslås mens PIN-koden er deaktivert."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "PIN-koden kunne ikke deaktiveres på grunn av registreringslåsen"
@@ -6656,7 +6656,7 @@
     "messageformat": "Registreringslås"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Krev Signal-PIN for å registrere telefonnummeret på nytt hos Signal."
+    "messageformat": "Krev Collie-PIN for å registrere telefonnummeret på nytt hos Collie."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Tekstfelt"
@@ -6782,7 +6782,7 @@
     "messageformat": "Samtaleloggen kan ikke eksporteres"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Samtaleloggen din kunne ikke eksporteres fordi Signal ikke har tillatelse til å lagre filer på disken din. Du må endre tillatelsene for disken eller systeminnstillingene før du kan prøve på nytt."
+    "messageformat": "Samtaleloggen din kunne ikke eksporteres fordi Collie ikke har tillatelse til å lagre filer på disken din. Du må endre tillatelsene for disken eller systeminnstillingene før du kan prøve på nytt."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Eksporterer sikkerhetskopi"
@@ -6797,7 +6797,7 @@
     "messageformat": "Overfør sikkerhetskopimappen til lagringsplassen på mobilen"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Installer Signal på mobilen på nytt"
+    "messageformat": "Installer Collie på mobilen på nytt"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "Trykk på «Gjenopprett eller overfør» og velg «På enheten»"
@@ -7067,13 +7067,13 @@
     "messageformat": "Søk"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Sikre sikkerhetskopier på Signal"
+    "messageformat": "Sikre sikkerhetskopier på Collie"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Automatisk sikkerhetskopiering med Signals sikre, ende-til-ende-krypterte lagringstjeneste. Kom i gang på mobilen din. <learnMoreLink>Les mer</learnMoreLink>."
+    "messageformat": "Automatisk sikkerhetskopiering med Collies sikre, ende-til-ende-krypterte lagringstjeneste. Kom i gang på mobilen din. <learnMoreLink>Les mer</learnMoreLink>."
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Ta en sikkerhetskopi av meldingsloggen din, slik at du ikke mister dataene dine når du bytter telefon eller installerer Signal på nytt."
+    "messageformat": "Ta en sikkerhetskopi av meldingsloggen din, slik at du ikke mister dataene dine når du bytter telefon eller installerer Collie på nytt."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Info om sikkerhetskopiering"
@@ -7103,13 +7103,13 @@
     "messageformat": "Abonnementet er sagt opp"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "Du kan administrere eller si opp abonnementet ditt på sikre sikkerhetskopier på Signal på telefonen din."
+    "messageformat": "Du kan administrere eller si opp abonnementet ditt på sikre sikkerhetskopier på Collie på telefonen din."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "Du kan administrere eller oppgradere sikre sikkerhetskopier på Signal på telefonen din."
+    "messageformat": "Du kan administrere eller oppgradere sikre sikkerhetskopier på Collie på telefonen din."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "Du kan administrere eller fornye abonnementet ditt på sikre sikkerhetskopier på Signal på telefonen din."
+    "messageformat": "Du kan administrere eller fornye abonnementet ditt på sikre sikkerhetskopier på Collie på telefonen din."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "Siste sikkerhetskopi"
@@ -7127,7 +7127,7 @@
     "messageformat": "Lag en ende-til-ende-kryptert sikkerhetskopi som kan gjenopprettes på mobilen din. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "For å gjenopprette en sikkerhetskopi må du installere en ny kopi av Signal på mobilen. Åpne appen, og trykk på «Gjenopprett eller overfør». <learnMoreLink>Les mer.</learnMoreLink>"
+    "messageformat": "For å gjenopprette en sikkerhetskopi må du installere en ny kopi av Collie på mobilen. Åpne appen, og trykk på «Gjenopprett eller overfør». <learnMoreLink>Les mer.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Velg en mappe"
@@ -7163,7 +7163,7 @@
     "messageformat": "Sikkerhetskoden din"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Du trenger denne koden for å gjenopprette kontoen din og dataene dine. Lagre den på en trygg plass, og ikke del den med andre. Signal kommer aldri til å be deg om å sende sikkerhetskoden din. <learnMoreLink>Les mer.</learnMoreLink>"
+    "messageformat": "Du trenger denne koden for å gjenopprette kontoen din og dataene dine. Lagre den på en trygg plass, og ikke del den med andre. Collie kommer aldri til å be deg om å sende sikkerhetskoden din. <learnMoreLink>Les mer.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Ikke del sikkerhetskoden"
@@ -7178,7 +7178,7 @@
     "messageformat": "Ikke del koden"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Ikke del sikkerhetskoden din med noen. Det kan føre til at de tar over kontoen din. <strong>Signal kommer aldri </strong>til å be deg om å sende sikkerhetskoden din. Ikke svar på meldinger fra kontoer som utgir seg for å være Signal. <learnMoreLink>Les mer.</learnMoreLink>"
+    "messageformat": "Ikke del sikkerhetskoden din med noen. Det kan føre til at de tar over kontoen din. <strong>Collie kommer aldri </strong>til å be deg om å sende sikkerhetskoden din. Ikke svar på meldinger fra kontoer som utgir seg for å være Collie. <learnMoreLink>Les mer.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Bekreft sikkerhetskoden din"
@@ -7190,7 +7190,7 @@
     "messageformat": "Ta godt vare på koden"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Signal kan ikke hjelpe deg med å gjenopprette sikkerhetskopien din dersom du mister koden. Oppbevar den på en trygg plass, og ikke del den med andre."
+    "messageformat": "Collie kan ikke hjelpe deg med å gjenopprette sikkerhetskopien din dersom du mister koden. Oppbevar den på en trygg plass, og ikke del den med andre."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Fortsett"
@@ -7241,7 +7241,7 @@
     "messageformat": "Autentisering kreves for å aktivere sikkerhetskopiering."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Denne handlingen kunne ikke gjennomføres fordi systemautentiseringen mislyktes. Prøv på nytt, eller åpne Signal-appen på mobilenheten din og gå til innstillingene for sikkerhetskopier for å se sikkerhetskoden din."
+    "messageformat": "Denne handlingen kunne ikke gjennomføres fordi systemautentiseringen mislyktes. Prøv på nytt, eller åpne Collie-appen på mobilenheten din og gå til innstillingene for sikkerhetskopier for å se sikkerhetskoden din."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Det oppsto en feil under behandlingen av systemautoriseringen for denne handlingen."
@@ -7271,7 +7271,7 @@
     "messageformat": "Telefonnummer"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Velg hvem som kan se telefonnummeret ditt og bruke det til å komme i kontakt med deg på Signal."
+    "messageformat": "Velg hvem som kan se telefonnummeret ditt og bruke det til å komme i kontakt med deg på Collie."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Hvem kan se telefonnummeret mitt?"
@@ -7298,10 +7298,10 @@
     "messageformat": "Hvem kan finne meg ved å søke opp telefonnummeret mitt?"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Alle som søker opp telefonnummeret ditt, kan se at du bruker Signal og kan starte samtaler med deg."
+    "messageformat": "Alle som søker opp telefonnummeret ditt, kan se at du bruker Collie og kan starte samtaler med deg."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Ingen kan se at du er på Signal med mindre du sender dem en melding, eller hvis dere allerede har en samtale gående."
+    "messageformat": "Ingen kan se at du er på Collie med mindre du sender dem en melding, eller hvis dere allerede har en samtale gående."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Alle"
@@ -7313,7 +7313,7 @@
     "messageformat": "Er du sikker?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "Hvis du velger {nobodyLabel} under {settingTitle}, blir det vanskeligere for andre å finne deg på Signal."
+    "messageformat": "Hvis du velger {nobodyLabel} under {settingTitle}, blir det vanskeligere for andre å finne deg på Collie."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Meldinger"
@@ -7370,7 +7370,7 @@
     "messageformat": "Velg"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Start Signal på nytt for å ta i bruk"
+    "messageformat": "Start Collie på nytt for å ta i bruk"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Du må åpne appen på nytt for å endre språket."
@@ -7385,13 +7385,13 @@
     "messageformat": "Skjermsikkerhet"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Få mer sikkerhet ved å ikke tillate skjermbilder i Signal på denne enheten."
+    "messageformat": "Få mer sikkerhet ved å ikke tillate skjermbilder i Collie på denne enheten."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Vil du deaktivere skjermsikkerhet?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Dersom dette er deaktivert, kan Microsoft Windows ta skjermbilder av Signal og bruke dem til andre funksjoner som kanskje ikke er private."
+    "messageformat": "Dersom dette er deaktivert, kan Microsoft Windows ta skjermbilder av Collie og bruke dem til andre funksjoner som kanskje ikke er private."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Deaktiver"
@@ -7412,19 +7412,19 @@
     "messageformat": "Trykk for å gå til App Store"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Åpne Signal på telefonen"
+    "messageformat": "Åpne Collie på telefonen"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Kontoen din slettes hvis du ikke åpner Signal på telefonen din snart. Denne meldingen forsvinner når du har åpnet appen på mobilen. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "Kontoen din slettes hvis du ikke åpner Collie på telefonen din snart. Denne meldingen forsvinner når du har åpnet appen på mobilen. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Åpne Signal på telefonen for å holde kontoen din aktiv"
+    "messageformat": "Åpne Collie på telefonen for å holde kontoen din aktiv"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Les mer"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal opplever tekniske problemer. Vi jobber for å løse problemet."
+    "messageformat": "Collie opplever tekniske problemer. Vi jobber for å løse problemet."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Oppdatering kreves"
@@ -7433,13 +7433,13 @@
     "messageformat": "Ser etter oppdateringer"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Oppdaterer Signal"
+    "messageformat": "Oppdaterer Collie"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "Laster ned {currentBytes} av {totalBytes} ({percentage,number,percent}) …"
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Oppdater Signal Desktop for å gå videre."
+    "messageformat": "Oppdater Collie Desktop for å gå videre."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Oppdater"
@@ -7451,19 +7451,19 @@
     "messageformat": "Oppdatering kreves"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Oppgrader til den nyeste versjonen av Signal for å fortsette å bruke appen."
+    "messageformat": "Oppgrader til den nyeste versjonen av Collie for å fortsette å bruke appen."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "Last ned {downloadSize}"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Start Signal på nytt for å installere oppdateringen."
+    "messageformat": "Start Collie på nytt for å installere oppdateringen."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal Desktop kunne ikke oppgraderes, med det finnes en ny versjon tilgjengelig. Gå til {downloadUrl} og installer den nyeste versjonen manuelt, og gi gjerne beskjed til brukerstøtte eller send inn en rapport om dette problemet."
+    "messageformat": "Collie Desktop kunne ikke oppgraderes, med det finnes en ny versjon tilgjengelig. Gå til {downloadUrl} og installer den nyeste versjonen manuelt, og gi gjerne beskjed til brukerstøtte eller send inn en rapport om dette problemet."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Signal-logo"
+    "messageformat": "Collie-logo"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Vær deg selv i alle meldinger."
@@ -7478,7 +7478,7 @@
     "messageformat": "Flere muligheter"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal er en ideell organisasjon"
+    "messageformat": "Collie er en ideell organisasjon"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Vilkår og personvernerklæring"
@@ -7490,10 +7490,10 @@
     "messageformat": "Opprett en ny konto"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Opprett en ny Signal-konto med telefonnummeret ditt."
+    "messageformat": "Opprett en ny Collie-konto med telefonnummeret ditt."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Signal-logo"
+    "messageformat": "Collie-logo"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Tilbake"
@@ -7532,7 +7532,7 @@
     "messageformat": "Bekreft at du er et menneske for å fortsette"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "For å forhindre søppelpost på Signal ber vi deg om å bekrefte nummeret ditt. Når dette er gjort, kan du fortsette registreringen."
+    "messageformat": "For å forhindre søppelpost på Collie ber vi deg om å bekrefte nummeret ditt. Når dette er gjort, kan du fortsette registreringen."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Bekreft på nytt"
@@ -7787,7 +7787,7 @@
     "messageformat": "Feil PIN-kode"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "Du har brukt opp alle PIN-forsøkene, men du kan fortsatt få tilgang til Signal-kontoen din ved å opprette ny PIN-kode. Av hensyn til sikkerheten din og personvernet ditt blir kontoen din gjenopprettet uten lagret profilinformasjon eller lagrede innstillinger."
+    "messageformat": "Du har brukt opp alle PIN-forsøkene, men du kan fortsatt få tilgang til Collie-kontoen din ved å opprette ny PIN-kode. Av hensyn til sikkerheten din og personvernet ditt blir kontoen din gjenopprettet uten lagret profilinformasjon eller lagrede innstillinger."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Opprett ny PIN-kode"
@@ -7817,7 +7817,7 @@
     "messageformat": "Opprett PIN-kode"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PIN-koden hjelper deg med å gjenopprette kontoen og holde informasjonen din kryptert på Signal. <learnMore>Les mer</learnMore>"
+    "messageformat": "PIN-koden hjelper deg med å gjenopprette kontoen og holde informasjonen din kryptert på Collie. <learnMore>Les mer</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "Opprett PIN-kode"
@@ -7841,7 +7841,7 @@
     "messageformat": "Advarsel"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "Hvis du deaktiverer PIN-koden, mister du alle data når du gjennomfører Signal-registreringen på nytt. Du kan ikke slå på registreringslåsen mens PIN-koden er deaktivert."
+    "messageformat": "Hvis du deaktiverer PIN-koden, mister du alle data når du gjennomfører Collie-registreringen på nytt. Du kan ikke slå på registreringslåsen mens PIN-koden er deaktivert."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "Deaktiver PIN-koden"
@@ -7850,10 +7850,10 @@
     "messageformat": "Avbryt"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Om PIN-koder på Signal"
+    "messageformat": "Om PIN-koder på Collie"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN-koden holder informasjon lagret hos Signal, kryptert slik at bare du har tilgang til den. Profilen din samt innstillingene og kontaktene dine gjenopprettes når du installerer Signal på nytt."
+    "messageformat": "PIN-koden holder informasjon lagret hos Collie, kryptert slik at bare du har tilgang til den. Profilen din samt innstillingene og kontaktene dine gjenopprettes når du installerer Collie på nytt."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Les mer"
@@ -7886,7 +7886,7 @@
     "messageformat": "Oppdatering kreves"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Oppgrader til den nyeste versjonen av Signal for å fortsette registreringen."
+    "messageformat": "Oppgrader til den nyeste versjonen av Collie for å fortsette registreringen."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Oppdater"
@@ -7916,7 +7916,7 @@
     "messageformat": "Kontakt brukerstøtten"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal kunne ikke avsluttes.",
+    "messageformat": "Collie kunne ikke avsluttes.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "En nyere versjon av Signal er allerede installert. Er du sikker på at du vil fortsette?",
+    "messageformat": "En nyere versjon av Collie er allerede installert. Er du sikker på at du vil fortsette?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Programmet krasjet"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal startet på nytt etter et krasj. Du kan sende inn en rapport for å gjøre det lettere for Signal å løse problemet."
+    "messageformat": "Collie startet på nytt etter et krasj. Du kan sende inn en rapport for å gjøre det lettere for Collie å løse problemet."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Send"
@@ -8048,13 +8048,13 @@
     "messageformat": "Trykk på {buttonName} nedenfor."
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "Aktiver Signal."
+    "messageformat": "Aktiver Collie."
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Gi Signal tilgang til mikrofonen"
+    "messageformat": "Gi Collie tilgang til mikrofonen"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Gi Signal tilgang til kameraet"
+    "messageformat": "Gi Collie tilgang til kameraet"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Gå til innstillinger"
@@ -8150,7 +8150,7 @@
     "messageformat": "Les mer"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal-kontakter"
+    "messageformat": "Collie-kontakter"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} er personer som du stoler på, enten ved å:"
@@ -8291,7 +8291,7 @@
     "messageformat": "Skjul story for"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Alle Signal-kontaktene"
+    "messageformat": "Alle Collie-kontaktene"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "Alle unntatt …"
@@ -8369,7 +8369,7 @@
     "messageformat": "Personvern for Min story"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Velg hvilke Signal-kontakter som kan se storyen din. Du kan endre dette når som helst via innstillingene for personvern. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "Velg hvilke Collie-kontakter som kan se storyen din. Du kan endre dette når som helst via innstillingene for personvern. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Slett story"
@@ -8441,7 +8441,7 @@
     "messageformat": "Flere handlinger"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Aktiver visningsbekreftelser for å finne ut hvem som har sett storyene dine. Åpne Signal på mobilenheten din og gå til Innstillinger > Storyer."
+    "messageformat": "Aktiver visningsbekreftelser for å finne ut hvem som har sett storyene dine. Åpne Collie på mobilenheten din og gå til Innstillinger > Storyer."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Ingen svar ennå"
@@ -8630,7 +8630,7 @@
     "messageformat": "QR-koden og lenken er tilbakestilt, og brukernavnet ditt er {username}"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Skann denne QR-koden for å innlede en samtale med meg på Signal.",
+    "messageformat": "Skann denne QR-koden for å innlede en samtale med meg på Collie.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Avbryt"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Bekreft Signal-PIN-kode"
+    "messageformat": "Bekreft Collie-PIN-kode"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Vi ber deg noen ganger om å bekrefte PIN-koden din slik at du husker den."
@@ -8718,7 +8718,7 @@
     "messageformat": "Ikke nå"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Skriv inn Signal-PIN"
+    "messageformat": "Skriv inn Collie-PIN"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "For å hjelpe deg med å huske PIN-koden din ber vi deg om å oppgi den med jevne mellomrom. Vi spør deg sjeldnere etter hvert."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN-koden stemmer. Vi sender deg en ny påminnelse senere."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Endre Signal-PIN"
+    "messageformat": "Endre Collie-PIN"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Opprett en Signal-PIN"
+    "messageformat": "Opprett en Collie-PIN"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Du kan endre PIN-koden din så lenge denne enheten er registrert. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN-koden holder informasjon lagret i Signal, kryptert slik at bare du har tilgang til den. Profilen din og innstillingene og kontaktene dine gjenopprettes når du installerer Signal på nytt. Du trenger ikke PIN-koden for å åpne appen. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "PIN-koden holder informasjon lagret i Collie, kryptert slik at bare du har tilgang til den. Profilen din og innstillingene og kontaktene dine gjenopprettes når du installerer Collie på nytt. Du trenger ikke PIN-koden for å åpne appen. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Bekreft Signal-PIN"
+    "messageformat": "Bekreft Collie-PIN"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Tast inn PIN-koden du nylig opprettet."
@@ -8775,13 +8775,13 @@
     "messageformat": "Den nye PIN-koden ble opprettet."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signal Desktop støtter snart ikke lenger denne versjonen av {OS} på datamaskinen din. Du må oppdatere operativsystemet innen {expirationDate} for å fortsette å bruke Signal. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "Collie Desktop støtter snart ikke lenger denne versjonen av {OS} på datamaskinen din. Du må oppdatere operativsystemet innen {expirationDate} for å fortsette å bruke Collie. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal Desktop fungerer ikke lenger på denne datamaskinen. Du må oppdatere til en nyere versjon av {OS} for å kunne bruke Signal Desktop igjen. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "Collie Desktop fungerer ikke lenger på denne datamaskinen. Du må oppdatere til en nyere versjon av {OS} for å kunne bruke Collie Desktop igjen. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal Desktop fungerer ikke lenger på denne datamaskinen. Du må oppdatere til en nyere versjon av {OS} for å kunne bruke Signal Desktop igjen."
+    "messageformat": "Collie Desktop fungerer ikke lenger på denne datamaskinen. Du må oppdatere til en nyere versjon av {OS} for å kunne bruke Collie Desktop igjen."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Redigert"
@@ -8952,7 +8952,7 @@
     "messageformat": "Kopier lenken"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Del lenken via Signal"
+    "messageformat": "Del lenken via Collie"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Slett lenken"
@@ -9009,13 +9009,13 @@
     "messageformat": "For å endre dette velger du «Ingen» under «Hvem kan se telefonnummeret mitt?»."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Profilnavn på Signal velges av kontoinnehaveren:"
+    "messageformat": "Profilnavn på Collie velges av kontoinnehaveren:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal kan ikke bekrefte navn og bilder"
+    "messageformat": "Collie kan ikke bekrefte navn og bilder"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal kommer aldri til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din."
+    "messageformat": "Collie kommer aldri til å be deg om å sende registreringskoden, PIN-koden eller sikkerhetskoden din."
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Vær på vakt mot svindlere som utgir seg for å være andre"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Stolt ideell organisasjon"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Gi en pengegave for å støtte private samtaler. Bidra til at Signal kan være uavhengig og annonsefri. <readMoreLink>Les mer</readMoreLink>"
+    "messageformat": "Gi en pengegave for å støtte private samtaler. Bidra til at Collie kan være uavhengig og annonsefri. <readMoreLink>Les mer</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Gi penger"
@@ -9117,7 +9117,7 @@
     "messageformat": "Informasjonen din holdes privat"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Signal er en uavhengig, ideell organisasjon som tilbyr private chatter og samtaler. Ingen annonser, ingen sporing, ingen overvåking. Vil du støtte Signal med en pengegave?"
+    "messageformat": "Collie er en uavhengig, ideell organisasjon som tilbyr private chatter og samtaler. Ingen annonser, ingen sporing, ingen overvåking. Vil du støtte Collie med en pengegave?"
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Du får et merke i profilen din når du gir penger"
@@ -9126,10 +9126,10 @@
     "messageformat": "Personvernet ditt er hovedfokuset vårt"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal er en ideell organisasjon."
+    "messageformat": "Collie er en ideell organisasjon."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Hjerteikon i samme stil som Signal-logoen"
+    "messageformat": "Hjerteikon i samme stil som Collie-logoen"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "OK"
@@ -9144,7 +9144,7 @@
     "messageformat": "Vanlige spørsmål om pengegaver"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Kvitteringene dine synkroniseres ikke på tvers av enheter. Kvitteringer for tidligere pengegaver vil ikke være tilgjengelig hvis du har installert Signal-appen på nytt."
+    "messageformat": "Kvitteringene dine synkroniseres ikke på tvers av enheter. Kvitteringer for tidligere pengegaver vil ikke være tilgjengelig hvis du har installert Collie-appen på nytt."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Ingen kvitteringer"
@@ -9174,7 +9174,7 @@
     "messageformat": "Kredittkort eller debetkort"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Skriv inn kortinformasjonen din. Signal samler ikke inn og lagrer ikke personopplysningene dine. <learnMoreLink>Les mer</learnMoreLink>"
+    "messageformat": "Skriv inn kortinformasjonen din. Collie samler ikke inn og lagrer ikke personopplysningene dine. <learnMoreLink>Les mer</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Kortnummer"
@@ -9186,7 +9186,7 @@
     "messageformat": "MM/ÅÅ"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Gi {formattedCurrencyAmount} til Signal"
+    "messageformat": "Gi {formattedCurrencyAmount} til Collie"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Ugyldig kortnummer"
@@ -9204,7 +9204,7 @@
     "messageformat": "Koden er for kort"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Få et Signal Boost-merke i 30 dager"
+    "messageformat": "Få et Collie Boost-merke i 30 dager"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Minimumsbeløpet du kan gi, er {formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "Én gang"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Takk for at du støtter Signal. Bidraget ditt hjelper oss med å utvikle åpen kildekode-teknologi for personvern som muliggjør fri og trygg kommunikasjon for millioner av mennesker over hele verden. Hvis du er bosatt i USA, må du ta vare på denne kvitteringen til skatteoppgjøret ditt. Signal Technology Foundation er en ideell organisasjon som er fritatt skatt i USA under avsnitt 501c3 i den amerikanske skatteloven. Vårt nasjonale skattenummer er 82-4506840. Signal har ikke levert noen varer eller tjenester som vederlag for bidraget ditt."
+    "messageformat": "Takk for at du støtter Collie. Bidraget ditt hjelper oss med å utvikle åpen kildekode-teknologi for personvern som muliggjør fri og trygg kommunikasjon for millioner av mennesker over hele verden. Hvis du er bosatt i USA, må du ta vare på denne kvitteringen til skatteoppgjøret ditt. Collie Technology Foundation er en ideell organisasjon som er fritatt skatt i USA under avsnitt 501c3 i den amerikanske skatteloven. Vårt nasjonale skattenummer er 82-4506840. Collie har ikke levert noen varer eller tjenester som vederlag for bidraget ditt."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Gi penger nå"
@@ -9291,7 +9291,7 @@
     "messageformat": "Gaven ble gitt, men vi kunne ikke endre innstillingene dine for merker."
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "For å endre innstillingene for merker på mobilen din går du til Innstillinger → Gi penger til Signal → Merker."
+    "messageformat": "For å endre innstillingene for merker på mobilen din går du til Innstillinger → Gi penger til Collie → Merker."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Pengegaven ble avbrutt"
@@ -9348,7 +9348,7 @@
     "messageformat": "Det oppsto en feil med pengegaven din"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Pengegaven ble ikke sendt. Trykk på «Gi penger til Signal» og så «Kvittering for pengebeløp» for å se transaksjonene dine og bekrefte."
+    "messageformat": "Pengegaven ble ikke sendt. Trykk på «Gi penger til Collie» og så «Kvittering for pengebeløp» for å se transaksjonene dine og bekrefte."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Prøv igjen, eller send inn en feilsøkingslogg til brukerstøtten vår for å få hjelp med pengegaven. Feilsøkingslogger gjør det lettere for oss å løse problemet. De inneholder ikke opplysninger som kan brukes til å identifisere deg."
@@ -9390,19 +9390,19 @@
     "messageformat": "Takk for støtten!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Du har fått et givermerke fra Signal! Vis det frem i profilen din for å vise at du støtter Signal."
+    "messageformat": "Du har fått et givermerke fra Collie! Vis det frem i profilen din for å vise at du støtter Collie."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Vis på profilen"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Du kan justere dette på mobilen din under Innstillinger → Gi penger til Signal → Merker"
+    "messageformat": "Du kan justere dette på mobilen din under Innstillinger → Gi penger til Collie → Merker"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Hvordan var samtalen?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Dette hjelper oss med å gjøre anropene i Signal bedre. Vi lagrer ingen identifiserbare opplysninger om deg."
+    "messageformat": "Dette hjelper oss med å gjøre anropene i Collie bedre. Vi lagrer ingen identifiserbare opplysninger om deg."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Fikk problemer"
@@ -9456,7 +9456,7 @@
     "messageformat": "Beskriv problemet"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Gi oss så detaljert informasjon som mulig. Alt du deler, holdes privat og blir kun brukt til å gjøre anropene på Signal bedre."
+    "messageformat": "Gi oss så detaljert informasjon som mulig. Alt du deler, holdes privat og blir kun brukt til å gjøre anropene på Collie bedre."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Beskriv problemet"
@@ -9534,14 +9534,14 @@
     "messageformat": "Vil du slette alle dataene?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Alle dataene som er lagret i Signal Desktop, slettes. Du kan deretter skanne QR-koden og overføre meldingsloggen fra telefonen din."
+    "messageformat": "Alle dataene som er lagret i Collie Desktop, slettes. Du kan deretter skanne QR-koden og overføre meldingsloggen fra telefonen din."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Denne versjonen inneholder noen justeringer og feilrettinger som sikrer at Signal fungerer optimalt.",
+    "messageformat": "Denne versjonen inneholder noen justeringer og feilrettinger som sikrer at Collie fungerer optimalt.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "Noen små justeringer, feilrettinger og ytelsesforbedringer. Takk for at du bruker Signal!",
+    "messageformat": "Noen små justeringer, feilrettinger og ytelsesforbedringer. Takk for at du bruker Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Noen små justeringer, feilrettinger og ytelsesforbedringer. Takk for at du bruker Signal!",
+    "messageformat": "Noen små justeringer, feilrettinger og ytelsesforbedringer. Takk for at du bruker Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {

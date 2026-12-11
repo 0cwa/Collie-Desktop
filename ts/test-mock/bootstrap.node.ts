@@ -527,7 +527,7 @@ export class Bootstrap {
     {
       debug('doStandaloneRegistration: COMPLETE');
 
-      await expect(window.getByText('Welcome to Signal')).toBeVisible();
+      await expect(window.getByText('Welcome to Collie')).toBeVisible();
     }
 
     const { version, storageKey, recordIkm } =

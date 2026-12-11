@@ -111,10 +111,10 @@
     "messageformat": "मिडिया पाठवताना उच्च दर्जा हा पर्याय निवडल्यास अधिक डेटा वापरला जाईल."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Signal ला देणगी द्या"
+    "messageformat": "Collie ला देणगी द्या"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>लिंक केलेले डिव्हाइस</bold> तुम्हाला तुमच्या कोणत्याही अतिरिक्त डिव्हाईसवर सुरक्षितपणे तुमचे Signal खाते आणि संदेश प्राप्त करू देतात."
+    "messageformat": "<bold>लिंक केलेले डिव्हाइस</bold> तुम्हाला तुमच्या कोणत्याही अतिरिक्त डिव्हाईसवर सुरक्षितपणे तुमचे Collie खाते आणि संदेश प्राप्त करू देतात."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "तुम्ही डेस्कटॉप, टॅबलेट किंवा आणखी फोन लिंक करू शकता."
@@ -123,7 +123,7 @@
     "messageformat": "तुमचा मुख्य डिव्हाईस काय लिंक केलेले आहे त्याचे व्यवस्थापन करतो, तुम्ही कमाल 5 डिव्हाईस लिंक करू शकता."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "खाते सेटिंग्ज आणि Signal सिक्युअर बॅकअप्स फक्त तुमच्या मुख्य डिव्हाईसवरूनच संरक्षित करता येतात."
+    "messageformat": "खाते सेटिंग्ज आणि Collie सिक्युअर बॅकअप्स फक्त तुमच्या मुख्य डिव्हाईसवरूनच संरक्षित करता येतात."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "मानक"
@@ -162,10 +162,10 @@
     "messageformat": "अज्ञात गट"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Signal उघडता येत नाही"
+    "messageformat": "Collie उघडता येत नाही"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "समस्या दुरुस्त करण्यास मदत करण्यासाठी, सपोर्ट पानावरील पुनःप्राप्ती मार्गदर्शिकेचे पालन करा किंवा Signal सपोर्टशी संपर्क साधा.\n\nतुम्हाला तातडीने Signal वापरायचे असेल, तर तुम्ही तुमचा डेटा हटवू शकता आणि हा डेस्कटॉप पुन्हा लिंक करू शकता. तुमच्याकडे तुमच्या फोनवरून संदेश इतिहास हस्तांतरण करण्याचा पर्याय असेल."
+    "messageformat": "समस्या दुरुस्त करण्यास मदत करण्यासाठी, सपोर्ट पानावरील पुनःप्राप्ती मार्गदर्शिकेचे पालन करा किंवा Collie सपोर्टशी संपर्क साधा.\n\nतुम्हाला तातडीने Collie वापरायचे असेल, तर तुम्ही तुमचा डेटा हटवू शकता आणि हा डेस्कटॉप पुन्हा लिंक करू शकता. तुमच्याकडे तुमच्या फोनवरून संदेश इतिहास हस्तांतरण करण्याचा पर्याय असेल."
   },
   "icu:databaseError": {
     "messageformat": "डेटाबेस त्रुटी"
@@ -177,16 +177,16 @@
     "messageformat": "सर्व डेटा कायमचा हटवा"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "या डिव्हाइसवरून तुमच्या सर्व संदेशांचा इतिहास आणि मिडीया कायमचे हटवले जातील. याने तुमच्या फोनवरील कोणताही डेटा हटणार नाही.\n\nतुम्ही हा डिव्हाइस पुन्हा लिंक करून त्यावर Signal वापरू शकाल. तुमच्याकडे तुमच्या फोनवरून संदेश इतिहास हस्तांतरण करण्याचा पर्याय असेल."
+    "messageformat": "या डिव्हाइसवरून तुमच्या सर्व संदेशांचा इतिहास आणि मिडीया कायमचे हटवले जातील. याने तुमच्या फोनवरील कोणताही डेटा हटणार नाही.\n\nतुम्ही हा डिव्हाइस पुन्हा लिंक करून त्यावर Collie वापरू शकाल. तुमच्याकडे तुमच्या फोनवरून संदेश इतिहास हस्तांतरण करण्याचा पर्याय असेल."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "आपल्या डेटाबेसची आवृत्ती या Signal च्या आवृत्ती बरोबर जुळत नाही. आपण आपल्या संगणकावर Signal ची नवीनतम आवृत्ती उघडत असल्याची खात्री करा."
+    "messageformat": "आपल्या डेटाबेसची आवृत्ती या Collie च्या आवृत्ती बरोबर जुळत नाही. आपण आपल्या संगणकावर Collie ची नवीनतम आवृत्ती उघडत असल्याची खात्री करा."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "OS एन्क्रिप्शन कीरिंग बॅकएण्ड हे {previousBackend} पासून {currentBackend} मध्ये बदलल्याने डेटाबेस एन्क्रिप्शन की ॲक्सेस करण्यास अक्षम आहे. हे GNOME आणि KDE दरम्यान बदल होण्यासारख्या डेस्कटॉप एन्व्हायरनमेंटमध्ये बदल झाल्यास घडून येते.\n\nकृपया मागील डेस्कटॉप एन्व्हायरनमेंट मध्ये स्वीच व्हा."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "OS एन्क्रिप्शन कीरिंग बॅकएण्ड हे {previousBackend} पासून {currentBackend} मध्ये बदलल्याने डेटाबेस एन्क्रिप्शन की ॲक्सेस करण्यास अक्षम आहे. हे GNOME आणि KDE दरम्यान बदल होण्यासारख्या डेस्कटॉप एन्व्हायरनमेंटमध्ये बदल झाल्यास घडून येते.\n\nकृपया मागील डेस्कटॉप एन्व्हायरनमेंट मध्ये स्वीच व्हा किंवा कमांड लाइन फ्लॅग--password-store=\"{previousBackendFlag}\" सह signal रन करण्याचा प्रयत्न करा"
+    "messageformat": "OS एन्क्रिप्शन कीरिंग बॅकएण्ड हे {previousBackend} पासून {currentBackend} मध्ये बदलल्याने डेटाबेस एन्क्रिप्शन की ॲक्सेस करण्यास अक्षम आहे. हे GNOME आणि KDE दरम्यान बदल होण्यासारख्या डेस्कटॉप एन्व्हायरनमेंटमध्ये बदल झाल्यास घडून येते.\n\nकृपया मागील डेस्कटॉप एन्व्हायरनमेंट मध्ये स्वीच व्हा किंवा कमांड लाइन फ्लॅग--password-store=\"{previousBackendFlag}\" सह collie-desktop रन करण्याचा प्रयत्न करा"
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "सर्व दाखवा"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Signal बंद करा"
+    "messageformat": "Collie बंद करा"
   },
   "icu:editMenuUndo": {
     "messageformat": "अनडू करा"
@@ -561,10 +561,10 @@
     "messageformat": "{name} सोबत आपण आपला सुरक्षितता नंबर दुसऱ्या डिव्हाईस वरून असत्यापित म्हणून चिन्हांकित केला आहे"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "आपण सत्यापित करण्याचा प्रयत्न करत असलेला सुरक्षितता नंबर बदलला आहे. कृपया{name1} सोबतचा आपला नवीन सुरक्षितता नंबरचे पुनरावलोकन करा. लक्षात ठेवा, ह्या परिवर्तनाचा अर्थ असा होऊ शकतो की कुणीतरी आपले परस्पर संवादामध्ये अटकाव करण्याचा प्रयत्न करत आहे किंवा {name2}ने Signal पुनर्स्थापित केले आहे ."
+    "messageformat": "आपण सत्यापित करण्याचा प्रयत्न करत असलेला सुरक्षितता नंबर बदलला आहे. कृपया{name1} सोबतचा आपला नवीन सुरक्षितता नंबरचे पुनरावलोकन करा. लक्षात ठेवा, ह्या परिवर्तनाचा अर्थ असा होऊ शकतो की कुणीतरी आपले परस्पर संवादामध्ये अटकाव करण्याचा प्रयत्न करत आहे किंवा {name2}ने Collie पुनर्स्थापित केले आहे ."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "खालील लोकांनी Signal पुन्हा स्थापना केलेले किंवा डिव्हायसेस बदललेली असू शकते. प्राप्तकर्त्यांकडे त्यांचा नवीन सुरक्षा क्रमांक असल्याची खात्री करण्यास क्लिक करा. हे वैकल्पिक आहे."
+    "messageformat": "खालील लोकांनी Collie पुन्हा स्थापना केलेले किंवा डिव्हायसेस बदललेली असू शकते. प्राप्तकर्त्यांकडे त्यांचा नवीन सुरक्षा क्रमांक असल्याची खात्री करण्यास क्लिक करा. हे वैकल्पिक आहे."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "प्रलंबित संदेश पाठवा"
@@ -573,7 +573,7 @@
     "messageformat": "पुनरावलोकन करा"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {आपल्याकडे {count,number} कनेक्शन आहे ज्यांनी Signal पुन्हा स्थापना केलेले किंवा डिव्हायसेस बदलली असण्याची शक्यता आहे. आपण वैकल्पिकरित्या पाठवण्यापूर्वी त्यांच्या सुरक्षा क्रमांकाचे पुनवरालोकन करु शकता.} other {आपल्याकडे {count,number} कनेक्शन्स आहे ज्यांनी Signal पुन्हा स्थापना केलेले किंवा डिव्हायसेस बदलले असण्याची शक्यता आहे. आपण वैकल्पिकरित्या पाठवण्यापूर्वी त्यांच्या सुरक्षा क्रमांकांचे पुनवरालोकन करु शकता.}}"
+    "messageformat": "{count, plural, one {आपल्याकडे {count,number} कनेक्शन आहे ज्यांनी Collie पुन्हा स्थापना केलेले किंवा डिव्हायसेस बदलली असण्याची शक्यता आहे. आपण वैकल्पिकरित्या पाठवण्यापूर्वी त्यांच्या सुरक्षा क्रमांकाचे पुनवरालोकन करु शकता.} other {आपल्याकडे {count,number} कनेक्शन्स आहे ज्यांनी Collie पुन्हा स्थापना केलेले किंवा डिव्हायसेस बदलले असण्याची शक्यता आहे. आपण वैकल्पिकरित्या पाठवण्यापूर्वी त्यांच्या सुरक्षा क्रमांकांचे पुनवरालोकन करु शकता.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "सर्व कनेक्शन्सचे पुनरावलोकन करण्यात आले आहे, पुढे सुरू ठेवण्यासाठी पाठवा क्लिक करा."
@@ -681,16 +681,16 @@
     "messageformat": "या चॅटसाठीचे एन्क्रिप्शन आपोआप पडताळले गेले "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "तुम्ही ज्या लोकांशी फोन नंबरद्वारे जोडलेले आहात, त्यांच्याशी असलेली जोडणी संरक्षित आहे की नाही याची निश्चिती की पारदर्शकता नावाची प्रक्रिया वापरून Signal आपोआप करू शकते. अतिरिक्त सुरक्षेसाठी, मागील स्क्रीनवरील क्रमांकांची तुलना करून किंवा त्यांच्या डिव्हाईस वरील कोड स्कॅन करून स्वतः एंड-टू-एंड एन्क्रिप्शनची पडताळणी करा."
+    "messageformat": "तुम्ही ज्या लोकांशी फोन नंबरद्वारे जोडलेले आहात, त्यांच्याशी असलेली जोडणी संरक्षित आहे की नाही याची निश्चिती की पारदर्शकता नावाची प्रक्रिया वापरून Collie आपोआप करू शकते. अतिरिक्त सुरक्षेसाठी, मागील स्क्रीनवरील क्रमांकांची तुलना करून किंवा त्यांच्या डिव्हाईस वरील कोड स्कॅन करून स्वतः एंड-टू-एंड एन्क्रिप्शनची पडताळणी करा."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "या चॅटकरिता स्वयं-पडताळणी उपलब्ध नाही"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal या चॅटचे एन्क्रिप्शन आपोआप पडताळू शकत नाही. {name} यांनी त्यांचा फोन नंबर किंवा त्यांच्या फोन क्रमांक गोपनीयता सेटिंग्ज बदलल्यामुळे असे झालेले असू शकते. मागील स्क्रीनवरील क्रमांकांची तुलना करून किंवा त्यांच्या डिव्हाईस वरील कोड स्कॅन करून स्वतः एंड-टू-एंड एन्क्रिप्शनची पडताळणी करा."
+    "messageformat": "Collie या चॅटचे एन्क्रिप्शन आपोआप पडताळू शकत नाही. {name} यांनी त्यांचा फोन नंबर किंवा त्यांच्या फोन क्रमांक गोपनीयता सेटिंग्ज बदलल्यामुळे असे झालेले असू शकते. मागील स्क्रीनवरील क्रमांकांची तुलना करून किंवा त्यांच्या डिव्हाईस वरील कोड स्कॅन करून स्वतः एंड-टू-एंड एन्क्रिप्शनची पडताळणी करा."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "तुम्ही एखाद्याशी फोन नंबरद्वारे जोडलेले असता फक्त तेव्हाच Signal चॅट्समध्ये आपोआप एन्क्रिप्शनची पडताळणी करू शकते. जर चॅट वापरकर्ता नावासह किंवा सामाईक गटाच्या माध्यमातून सुरु झाले असेल, तर मागील स्क्रीनवरील क्रमांकांची तुलना करून किंवा त्यांच्या डिव्हाईसवरील कोड स्कॅन करून तुम्ही एंड-टू-एंड एन्क्रिप्शनची पडताळणी करू शकता."
+    "messageformat": "तुम्ही एखाद्याशी फोन नंबरद्वारे जोडलेले असता फक्त तेव्हाच Collie चॅट्समध्ये आपोआप एन्क्रिप्शनची पडताळणी करू शकते. जर चॅट वापरकर्ता नावासह किंवा सामाईक गटाच्या माध्यमातून सुरु झाले असेल, तर मागील स्क्रीनवरील क्रमांकांची तुलना करून किंवा त्यांच्या डिव्हाईसवरील कोड स्कॅन करून तुम्ही एंड-टू-एंड एन्क्रिप्शनची पडताळणी करू शकता."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "आपण जेव्हा या व्यक्तीसह संदेशांची देवाणघेवाण कराल तेव्हा त्यांच्यासह सुरक्षितता क्रमांक तयार केले जातील."
@@ -717,10 +717,10 @@
     "messageformat": "नाही धन्यवाद"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Signal आता एन्क्रिप्शन आपोआप पडताळू शकते"
+    "messageformat": "Collie आता एन्क्रिप्शन आपोआप पडताळू शकते"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>तुम्ही ज्या संंपर्कांशी फोन नंबरद्वारे जोडलेले आहात, त्यांच्याशी असलेली जोडणी संरक्षित आहे की नाही याची निश्चिती Signal की पारदर्शकता नावाची प्रक्रिया वापरून आपोआप करू शकते.</paragraph><paragraph>अधिक सुरक्षेसाठी, तुम्ही तरीही QR कोडची किंवा सुरक्षितता क्रमांकांची तुलना करून स्वतः जोडण्यांची पडताळणी करू शकता.</paragraph>"
+    "messageformat": "<paragraph>तुम्ही ज्या संंपर्कांशी फोन नंबरद्वारे जोडलेले आहात, त्यांच्याशी असलेली जोडणी संरक्षित आहे की नाही याची निश्चिती Collie की पारदर्शकता नावाची प्रक्रिया वापरून आपोआप करू शकते.</paragraph><paragraph>अधिक सुरक्षेसाठी, तुम्ही तरीही QR कोडची किंवा सुरक्षितता क्रमांकांची तुलना करून स्वतः जोडण्यांची पडताळणी करू शकता.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "सुरू ठेवा"
@@ -888,7 +888,7 @@
     "messageformat": "स्टिकर पॅक उत्पादक"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Signal Desktop बद्दल"
+    "messageformat": "Collie Desktop बद्दल"
   },
   "icu:screenShareWindow": {
     "messageformat": "स्क्रीन सामायिक करत आहे"
@@ -906,7 +906,7 @@
     "messageformat": "बंद करा"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "शोध"
@@ -960,13 +960,13 @@
     "messageformat": "फोन नंबरद्वारे शोधा"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Signal मध्ये स्वागत आहे"
+    "messageformat": "Collie मध्ये स्वागत आहे"
   },
   "icu:whatsNew": {
     "messageformat": "या अपडेट मध्ये See {whatsNew} पहा"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal एक ना-नफा संस्था आहे"
+    "messageformat": "Collie एक ना-नफा संस्था आहे"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "नवीन काय आहे"
@@ -1032,16 +1032,16 @@
     "messageformat": "आपण"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "व्हॉईस संदेश पाठविण्यासाठी, Signal Desktop ला आपला मायक्रोफोन अ‍ॅक्सेस करण्याची अनुमती द्या."
+    "messageformat": "व्हॉईस संदेश पाठविण्यासाठी, Collie Desktop ला आपला मायक्रोफोन अ‍ॅक्सेस करण्याची अनुमती द्या."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "कॉलिंग साठी, Signal Desktop ला आपला मायक्रोफोन अॅक्सेस करण्याची अनुमती द्या."
+    "messageformat": "कॉलिंग साठी, Collie Desktop ला आपला मायक्रोफोन अॅक्सेस करण्याची अनुमती द्या."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "व्हिडिओ कॉलिंग साठी, Signal Desktop ला आपला कॅमेरा अॅक्सेस करण्याची अनुमती द्या."
+    "messageformat": "व्हिडिओ कॉलिंग साठी, Collie Desktop ला आपला कॅमेरा अॅक्सेस करण्याची अनुमती द्या."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "अॅक्सेस अनुमती द्या"
@@ -1068,13 +1068,13 @@
     "messageformat": "मूक केलेले"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal अद्यतनित होऊ शकत नाही. <retryUpdateButton>अद्यतनित करण्याचा पुन्हा प्रयत्न करा</retryUpdateButton> किंवा हस्तचलित पद्धतीने त्याला इन्स्टॉल करण्यासाठी {url} ला भेट द्या. नंतर, या समस्येसाठी <contactSupportLink>सपोर्टशी संपर्क</contactSupportLink> साधा"
+    "messageformat": "Collie अद्यतनित होऊ शकत नाही. <retryUpdateButton>अद्यतनित करण्याचा पुन्हा प्रयत्न करा</retryUpdateButton> किंवा हस्तचलित पद्धतीने त्याला इन्स्टॉल करण्यासाठी {url} ला भेट द्या. नंतर, या समस्येसाठी <contactSupportLink>सपोर्टशी संपर्क</contactSupportLink> साधा"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal अद्यतनित होऊ शकत नाही. हस्तचलित पद्धतीने इन्स्टॉल करण्यासाठी {url} ला भेट द्या. नंतर, या समस्येसाठी <contactSupportLink>सपोर्ट शी संपर्क</contactSupportLink> साधा"
+    "messageformat": "Collie अद्यतनित होऊ शकत नाही. हस्तचलित पद्धतीने इन्स्टॉल करण्यासाठी {url} ला भेट द्या. नंतर, या समस्येसाठी <contactSupportLink>सपोर्ट शी संपर्क</contactSupportLink> साधा"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop हे कदाचित macOS क्वॉरंटाईन मध्ये आहे, आणि स्वयं-अद्यतन करू शकणार नाही. कृपया{folder}यासोबत फाईंडरने {app}वर हलविण्याचा प्रयत्न करा."
+    "messageformat": "Collie Desktop हे कदाचित macOS क्वॉरंटाईन मध्ये आहे, आणि स्वयं-अद्यतन करू शकणार नाही. कृपया{folder}यासोबत फाईंडरने {app}वर हलविण्याचा प्रयत्न करा."
   },
   "icu:ok": {
     "messageformat": "ठीक"
@@ -1119,7 +1119,7 @@
     "messageformat": "हा संदेश या डिव्हाइसवरून हटवला जाईल."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Signal च्या अलिकडील आवृत्तीवर असल्यास हा संदेश चॅटमधील प्रत्येकासाठी हटवला जाईल. आपण संदेश हटवला हे पाहण्यात ते सक्षम असतील."
+    "messageformat": "Collie च्या अलिकडील आवृत्तीवर असल्यास हा संदेश चॅटमधील प्रत्येकासाठी हटवला जाईल. आपण संदेश हटवला हे पाहण्यात ते सक्षम असतील."
   },
   "icu:from": {
     "messageformat": "याकडून"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "“{title}” हे प्रोफाइल नाव आहे जे या व्यक्तीने Signal मध्ये स्वतःसाठी सेट केले आहे."
+    "messageformat": "“{title}” हे प्रोफाइल नाव आहे जे या व्यक्तीने Collie मध्ये स्वतःसाठी सेट केले आहे."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "सत्यापित"
@@ -1176,7 +1176,7 @@
     "messageformat": "आपणाला {name} कडून कोणतेही थेट संदेश नाहीत"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal कनेक्शन"
+    "messageformat": "Collie कनेक्शन"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} आपल्या सिस्टिम संपर्कामध्ये आहेत"
@@ -1485,7 +1485,7 @@
     "messageformat": "अधिक जाणा"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal एंड-टू-एंड एन्क्रिप्शन वापरते आणि त्यास काही वेळा आपले चॅट रीफ्रेश करावे लागू शकते. यामुळे आपल्या चॅटच्या सुरक्षिततेवर कुठलाही प्रभाव पडत नाही, पण आपल्याकडून या संपर्काचा एखादा संदेश सुटला असू शकतो, आणि आपण त्यांना तो पुन्हा पाठविण्यास सांगू शकता."
+    "messageformat": "Collie एंड-टू-एंड एन्क्रिप्शन वापरते आणि त्यास काही वेळा आपले चॅट रीफ्रेश करावे लागू शकते. यामुळे आपल्या चॅटच्या सुरक्षिततेवर कुठलाही प्रभाव पडत नाही, पण आपल्याकडून या संपर्काचा एखादा संदेश सुटला असू शकतो, आणि आपण त्यांना तो पुन्हा पाठविण्यास सांगू शकता."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "समर्थन सोबत संपर्क साधा"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} नी त्यांचा फोन नंबर बदलला आहे"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "संपर्क Signal मध्ये सामील झाला"
+    "messageformat": "संपर्क Collie मध्ये सामील झाला"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} आणि {conversationTitle} ही एकच खाती आहेत. दोन्ही चॅटस् साठीचा आपला संदेश इतिहास येथे आहे."
@@ -1605,7 +1605,7 @@
     "messageformat": "मिडीया डाऊनलोड करता येत नाही"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "तुमच्या डेस्कटॉपचे आणि फोनचे इंटरनेट कनेक्शन तपासा. तुमच्या फोनवर Signal उघडा, मग पुन्हा डाऊनलोड करायचा प्रयत्न करा."
+    "messageformat": "तुमच्या डेस्कटॉपचे आणि फोनचे इंटरनेट कनेक्शन तपासा. तुमच्या फोनवर Collie उघडा, मग पुन्हा डाऊनलोड करायचा प्रयत्न करा."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "हा मिडीया आता तुमच्या फोनवर उपलब्ध नाही आणि म्हणून डाऊनलोड होणार नाही."
@@ -1626,10 +1626,10 @@
     "messageformat": "अधिक जाणा"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "तुमच्या फोनवरील Signal ॲपमध्ये हे कोड स्कॅन करा"
+    "messageformat": "तुमच्या फोनवरील Collie ॲपमध्ये हे कोड स्कॅन करा"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "आपल्या फोनवर Signal उघडा"
+    "messageformat": "आपल्या फोनवर Collie उघडा"
   },
   "icu:Install__instructions__2": {
     "messageformat": "{settings} मध्ये टॅप करा, नंतर {linkedDevices} वर टॅप करा"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>एक अनपेक्षित त्रुटी उद्भवली.</paragraph><paragraph>कृपया पुन्हा प्रयत्न करा.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "आपले सध्याचे नेटवर्क वापरून Signal हे डिव्हाइस लिंक करू शकत नाही."
+    "messageformat": "आपले सध्याचे नेटवर्क वापरून Collie हे डिव्हाइस लिंक करू शकत नाही."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "पुन्हा प्रयत्न करा"
@@ -1665,7 +1665,7 @@
     "messageformat": "सर्व डेटा हटवायचा?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "तुम्ही या डेस्कटॉपला एक वेगळे Signal खाते लिंक करण्याचा प्रयत्न करत आहात. जर तुम्ही हे चालू ठेवलेत, तर सध्या Signal डेस्कटॉपमध्ये असलेला सगळा डेटा हटवला जाईल."
+    "messageformat": "तुम्ही या डेस्कटॉपला एक वेगळे Collie खाते लिंक करण्याचा प्रयत्न करत आहात. जर तुम्ही हे चालू ठेवलेत, तर सध्या Collie डेस्कटॉपमध्ये असलेला सगळा डेटा हटवला जाईल."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "सुरू ठेवा"
@@ -1680,7 +1680,7 @@
     "messageformat": "डिव्हाईस नाव"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "या डिव्हाईसचे नाव बदलण्यासाठी, तुमच्या फोनवर Signal उघडा आणि सेटिंग्ज > लिंक केलेले डिव्हाइसेस वर जा"
+    "messageformat": "या डिव्हाईसचे नाव बदलण्यासाठी, तुमच्या फोनवर Collie उघडा आणि सेटिंग्ज > लिंक केलेले डिव्हाइसेस वर जा"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "ईमोजीचा वर्ण"
@@ -1875,7 +1875,7 @@
     "messageformat": "स्वयंचलित की पडताळणी"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "सक्रिय केल्यावर Signal आपोआप 1:1 चॅट्सच्या एन्क्रिप्शनची पडताळणी करेल."
+    "messageformat": "सक्रिय केल्यावर Collie आपोआप 1:1 चॅट्सच्या एन्क्रिप्शनची पडताळणी करेल."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "अधिक जाणा"
@@ -1893,7 +1893,7 @@
     "messageformat": "क्षमस्व, आपल्याकडे आधीपासून खूप सारे डिव्हाईस लिंक केलेले आहेत. काही काढण्याचा प्रयत्न करा."
   },
   "icu:installTooOld": {
-    "messageformat": "आपला फोन लिंक करण्यासाठी या डिव्हाईसवर Signal अद्यतनित करा."
+    "messageformat": "आपला फोन लिंक करण्यासाठी या डिव्हाईसवर Collie अद्यतनित करा."
   },
   "icu:installErrorHeader": {
     "messageformat": "काहीतरी चुकीचे झाले!"
@@ -1944,7 +1944,7 @@
     "messageformat": "ही कॉल लिंक यापुढे वैध नाही."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal कॉल"
+    "messageformat": "Collie कॉल"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "लिंक हटवू शकत नाही. आपले कनेक्शन तपासा आणि पुन्हा प्रयत्न करा."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {या कॉल मध्ये {count,number} व्यक्ती आहेत} other {या कॉल मध्ये {count,number} लोक आहेत}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "{person} ना Signal रिंग करेल"
+    "messageformat": "{person} ना Collie रिंग करेल"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal {first} व {second} ना रिंग करेल"
+    "messageformat": "Collie {first} व {second} ना रिंग करेल"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "{first}, {second}, व {third} यांना Signal रिंग करेल"
+    "messageformat": "{first}, {second}, व {third} यांना Collie रिंग करेल"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal {first}, {second} आणि इतर {others,number} जणांना रिंग देईल} other {Signal {first}, {second}, आणि {others,number} इतरांना रिंग देईल}}"
+    "messageformat": "{others, plural, one {Collie {first}, {second} आणि इतर {others,number} जणांना रिंग देईल} other {Collie {first}, {second}, आणि {others,number} इतरांना रिंग देईल}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person} ना सूचित केले जाईल"
@@ -2181,13 +2181,13 @@
     "messageformat": "पुन्हा कनेक्ट करत आहे(...)"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "आपले कनेक्शन खंडीत झाले. Signal पुन्हा कनेक्ट होत आहे."
+    "messageformat": "आपले कनेक्शन खंडीत झाले. Collie पुन्हा कनेक्ट होत आहे."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal {window} सामायिक करत आहे."
+    "messageformat": "Collie {window} सामायिक करत आहे."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Signal स्क्रीन शेअर करणे सक्रिय आहे"
+    "messageformat": "Collie स्क्रीन शेअर करणे सक्रिय आहे"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "पुन्हा कनेक्ट करत आहे(...)"
@@ -2208,7 +2208,7 @@
     "messageformat": "परवानगी आवश्यक"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signal ला आपल्या संगणकाची स्क्रीन रेकॉर्डिंग अॅक्सेस करण्याची परवानगी आवश्यक आहे."
+    "messageformat": "Collie ला आपल्या संगणकाची स्क्रीन रेकॉर्डिंग अॅक्सेस करण्याची परवानगी आवश्यक आहे."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "सिस्टिम प्राधान्यतांवर जा"
@@ -2217,7 +2217,7 @@
     "messageformat": "तळाशी डावीकडे लॉक चिन्हावर क्लिक करा आणि आपल्या संगणकाचा संकेतशब्द प्रविष्ट करा."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "उजवीकडे, Signal च्या बाजूचा डबा निवडा. आपल्याला यादीमध्ये Signal दिसत नसल्यास, त्यास जोडायला + वर क्लिक करा."
+    "messageformat": "उजवीकडे, Collie च्या बाजूचा डबा निवडा. आपल्याला यादीमध्ये Collie दिसत नसल्यास, त्यास जोडायला + वर क्लिक करा."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "सिस्टिम प्राधान्यता उघडा"
@@ -2229,7 +2229,7 @@
     "messageformat": "कॉल नेहमी रीले करा"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "आपल्या संपर्काला आपला IP पत्ता कळू न देण्यासाठी सर्व कॉल Signal सर्व्हर वरून रीले करा. सक्षम केल्याने कॉल दर्जा कमी होईल."
+    "messageformat": "आपल्या संपर्काला आपला IP पत्ता कळू न देण्यासाठी सर्व कॉल Collie सर्व्हर वरून रीले करा. सक्षम केल्याने कॉल दर्जा कमी होईल."
   },
   "icu:permissions": {
     "messageformat": "परवानग्या"
@@ -2247,10 +2247,10 @@
     "messageformat": "जेव्हा मजकूर निवडलेला असेल तेव्हा मजकूर स्वरूपण दाखवा"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "पुढच्या वेळेस Signal सुरु झाल्यावर स्पेल चेक सक्षम होईल."
+    "messageformat": "पुढच्या वेळेस Collie सुरु झाल्यावर स्पेल चेक सक्षम होईल."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "पुढच्या वेळेस Signal सुरु झाल्यावर स्पेल चेक अक्षम होईल."
+    "messageformat": "पुढच्या वेळेस Collie सुरु झाल्यावर स्पेल चेक अक्षम होईल."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "सिस्टिम ट्रे छोटा करा"
@@ -2274,7 +2274,7 @@
     "messageformat": "सर्व डेटा हटवायचा?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Signal Desktop च्या या आवृत्तीमधील सर्व डेटा आणि संदेश हटवायचे? आपले Signal खाते आणि आपल्या फोनवरील डेटा किंवा इतर लिंंक केलेली डिव्हाइसेस हटवले जाणार नाहीत."
+    "messageformat": "Collie Desktop च्या या आवृत्तीमधील सर्व डेटा आणि संदेश हटवायचे? आपले Collie खाते आणि आपल्या फोनवरील डेटा किंवा इतर लिंंक केलेली डिव्हाइसेस हटवले जाणार नाहीत."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "डिस्कनेक्ट करत आहे आणि सर्व डेटा हटवत आहे…"
@@ -2283,7 +2283,7 @@
     "messageformat": "अकाऊंट हटवा"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "यामुळे तुमच्या खात्याची माहिती, प्रोफाईल आणि तुमचे सगळे संदेश हटवले जातील. तुम्ही Signal च्या सगळ्या गटांमधूनही बाहेर काढले जाल."
+    "messageformat": "यामुळे तुमच्या खात्याची माहिती, प्रोफाईल आणि तुमचे सगळे संदेश हटवले जातील. तुम्ही Collie च्या सगळ्या गटांमधूनही बाहेर काढले जाल."
   },
   "icu:deleteAccountButton": {
     "messageformat": "अकाऊंट हटवा"
@@ -2292,13 +2292,13 @@
     "messageformat": "खाते हटवायचे?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "यामुळे तुमच्या खात्याची माहिती, प्रोफाईल आणि तुमचे सगळे संदेश हटवले जातील. तुम्ही Signal च्या सगळ्या गटांमधूनही बाहेर काढले जाल. ही प्रक्रिया पूर्ण झाल्यानंतर ॲप बंद होईल."
+    "messageformat": "यामुळे तुमच्या खात्याची माहिती, प्रोफाईल आणि तुमचे सगळे संदेश हटवले जातील. तुम्ही Collie च्या सगळ्या गटांमधूनही बाहेर काढले जाल. ही प्रक्रिया पूर्ण झाल्यानंतर ॲप बंद होईल."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "अकाऊंट हटवा"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "यामुळे तुमच्या खात्याची माहिती, प्रोफाईल आणि तुमचे सगळे संदेश हटवले जातील. तुम्ही Signal च्या सगळ्या गटांमधूनही बाहेर काढले जाल."
+    "messageformat": "यामुळे तुमच्या खात्याची माहिती, प्रोफाईल आणि तुमचे सगळे संदेश हटवले जातील. तुम्ही Collie च्या सगळ्या गटांमधूनही बाहेर काढले जाल."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "तुमच्या फोन नंबरची पुष्टी करा"
@@ -2313,7 +2313,7 @@
     "messageformat": "हटवा"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "आपल्याजवळ Signal Desktop च्या मागील स्थापनेचा कालबाह्य डेटा आहे. सुरू ठेवणे निवडल्यास, तो हटवला जाईल आणि आपण सुरुवातीपासून सुरुवात कराल."
+    "messageformat": "आपल्याजवळ Collie Desktop च्या मागील स्थापनेचा कालबाह्य डेटा आहे. सुरू ठेवणे निवडल्यास, तो हटवला जाईल आणि आपण सुरुवातीपासून सुरुवात कराल."
   },
   "icu:deleteOldData": {
     "messageformat": "जुना डेटा हटवा"
@@ -2370,10 +2370,10 @@
     "messageformat": "अंशतः हटवले, तपशील पाहण्यासाठी क्लिक करा"
   },
   "icu:expiredWarning": {
-    "messageformat": "Signal Desktop ची ही आवृत्ती कालबाह्य झाली आहे. संदेशन सुरू ठेवण्यासाठी कृपया नवीनतम आवृत्तीवर श्रेणीसुधारित करा."
+    "messageformat": "Collie Desktop ची ही आवृत्ती कालबाह्य झाली आहे. संदेशन सुरू ठेवण्यासाठी कृपया नवीनतम आवृत्तीवर श्रेणीसुधारित करा."
   },
   "icu:upgrade": {
-    "messageformat": "signal.org/download वर जाण्यासाठी क्लिक करा"
+    "messageformat": "collie.im वर जाण्यासाठी क्लिक करा"
   },
   "icu:mediaMessage": {
     "messageformat": "मिडिया संदेश"
@@ -2382,7 +2382,7 @@
     "messageformat": "संपर्क आयात करा"
   },
   "icu:syncExplanation": {
-    "messageformat": "आपल्या मोबाईल डिव्हाईस वरून सर्व Signal गट आणि संपर्क आयात करा."
+    "messageformat": "आपल्या मोबाईल डिव्हाईस वरून सर्व Collie गट आणि संपर्क आयात करा."
   },
   "icu:syncNow": {
     "messageformat": "आता आयात करा"
@@ -2415,7 +2415,7 @@
     "messageformat": "काल {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Signal येणाऱ्या संदेशांवर प्रक्रिया करू शकण्यात अयशस्वी होऊ शकते."
+    "messageformat": "Collie येणाऱ्या संदेशांवर प्रक्रिया करू शकण्यात अयशस्वी होऊ शकते."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "संदेश अंग खूप मोठे आहे."
@@ -2577,13 +2577,13 @@
     "messageformat": "आपण हा संदेश पाठवल्यापासून फक्त 24 तासांच्या आत संपादन करणे लागू केले जाऊ शकते."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} हा Signal वापरकर्ता नाही. खात्री करा की आपण पूर्ण वापरकर्ता नाव प्रविष्ट केले आहे."
+    "messageformat": "{atUsername} हा Collie वापरकर्ता नाही. खात्री करा की आपण पूर्ण वापरकर्ता नाव प्रविष्ट केले आहे."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} हे वैध वापरकर्तानाव नाही. आपण वापरकर्तानावा नंतर त्याच्या अंकांचा संच पूर्णपणे प्रविष्ट केला असल्याची खात्री करा."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "वापरकर्ता आढळला नाही. \"{phoneNumber}\" हे Signal वापरकर्ता नाहीत."
+    "messageformat": "वापरकर्ता आढळला नाही. \"{phoneNumber}\" हे Collie वापरकर्ता नाहीत."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "वापरकर्ता आढळला नाही. \"{phoneNumber}\" हा एक वैध फोन नंबर नाही."
@@ -2604,13 +2604,13 @@
     "messageformat": "कमाल गट आकार पोहोचला"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal गटांमध्ये कमाल {max,number} सदस्य असू शकतात."
+    "messageformat": "Collie गटांमध्ये कमाल {max,number} सदस्य असू शकतात."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "शिफारस केलेली मर्यादा संपली"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "{max,number} सदस्य किंवा त्यापेक्षा कमी सदस्य असल्यावर Signal गट सर्वोत्कृष्ट कार्य करतात. अधिक सदस्य जोडल्यामुळे संदेश पाठवणे आणि प्राप्त करणे यात विलंब होईल."
+    "messageformat": "{max,number} सदस्य किंवा त्यापेक्षा कमी सदस्य असल्यावर Collie गट सर्वोत्कृष्ट कार्य करतात. अधिक सदस्य जोडल्यामुळे संदेश पाठवणे आणि प्राप्त करणे यात विलंब होईल."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "या गटाला नाव द्या"
@@ -2640,13 +2640,13 @@
     "messageformat": "गट अद्यतनित करण्यात अयशस्वी झाले. आपले कनेक्शन तपासा आणि पुन्हा प्रयत्न करा."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "संदेश पाठवणे चालू ठेवण्यासाठी तुमच्या मोबाईल डिव्हाइसशी Signal Desktop पुन्हा लिंक करण्यासाठी क्लिक करा"
+    "messageformat": "संदेश पाठवणे चालू ठेवण्यासाठी तुमच्या मोबाईल डिव्हाइसशी Collie Desktop पुन्हा लिंक करण्यासाठी क्लिक करा"
   },
   "icu:unlinked": {
     "messageformat": "अनलिंक केले"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "पुन्हा नोंदणी करण्यासाठी व संदेश पाठवणे चालू ठेवण्यासाठी क्लिक करा. Signal डेस्कटॉप नोंदणीकृत नाही, कदाचित तुम्ही एका वेगळ्या डिव्हाईसवरून तुमचा फोन नंबर Signal वर नोंदवलात म्हणून."
+    "messageformat": "पुन्हा नोंदणी करण्यासाठी व संदेश पाठवणे चालू ठेवण्यासाठी क्लिक करा. Collie डेस्कटॉप नोंदणीकृत नाही, कदाचित तुम्ही एका वेगळ्या डिव्हाईसवरून तुमचा फोन नंबर Collie वर नोंदवलात म्हणून."
   },
   "icu:unregistered": {
     "messageformat": "आता नोंदणीकृत नाही"
@@ -2658,16 +2658,16 @@
     "messageformat": "अद्यतनाचा पुन्हा प्रयत्न करा"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Signal पुन्हा सुरू करण्यासाठी क्लिक करा"
+    "messageformat": "Collie पुन्हा सुरू करण्यासाठी क्लिक करा"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "अपडेट करण्यासाठी डाऊनलोड क्लिक करा"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signal अद्यतनित करू शकत नाही. पुन्हा प्रयत्न करण्यासाठी क्लिक करा."
+    "messageformat": "Collie अद्यतनित करू शकत नाही. पुन्हा प्रयत्न करण्यासाठी क्लिक करा."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Signal पुन्हा सुरू करा"
+    "messageformat": "Collie पुन्हा सुरू करा"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "अपडेट कडे दुर्लक्ष करा"
@@ -2799,7 +2799,7 @@
     "messageformat": "काही संलग्नके प्रदर्शित करण्यासाठी अतिशय मोठ्या आहेत."
   },
   "icu:message--call-link-description": {
-    "messageformat": "एका Signal कॉलमध्ये सामील होण्यासाठी या लिंकचा वापर करा"
+    "messageformat": "एका Collie कॉलमध्ये सामील होण्यासाठी या लिंकचा वापर करा"
   },
   "icu:donation--missing": {
     "messageformat": "देणगी तपशील काढण्यात अक्षम"
@@ -2811,7 +2811,7 @@
     "messageformat": "आपली देणगी पाहण्यासाठी मोबाइलवर या संदेशावर टॅप करा"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} ने आपल्या वतीने Signal ला देणगी दिली"
+    "messageformat": "{sender} ने आपल्या वतीने Collie ला देणगी दिली"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "ही देणगी उघडण्यासाठी आपला फोन तपासा"
@@ -2868,7 +2868,7 @@
     "messageformat": "आपल्या समर्थनासाठी धन्यवाद!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "आपण {name} च्या वतीने Signal ला देणगी दिली. त्यांना त्यांच्या प्रोफाईलवर त्यांचे समर्थन दाखवण्याचा पर्याय दिला जाईल."
+    "messageformat": "आपण {name} च्या वतीने Collie ला देणगी दिली. त्यांना त्यांच्या प्रोफाईलवर त्यांचे समर्थन दाखवण्याचा पर्याय दिला जाईल."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "स्टिकर पॅक स्थापित करू शकले नाही"
@@ -2880,10 +2880,10 @@
     "messageformat": "स्टिकर समाविष्ट करा"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal कलाकार सिरीझ"
+    "messageformat": "Collie कलाकार सिरीझ"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "कुठलेही Signal कलाकार स्टिकर उपलब्ध नाहीत"
+    "messageformat": "कुठलेही Collie कलाकार स्टिकर उपलब्ध नाहीत"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "तुम्हाला पाठवलेले"
@@ -2940,7 +2940,7 @@
     "messageformat": "स्टिकर पॅक चा क्रम बदलण्यासाठी ड्रॅग करा"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Signal कलाकार मालिका स्टिकर पॅक्स"
+    "messageformat": "Collie कलाकार मालिका स्टिकर पॅक्स"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "मिळालेले स्टिकर पॅक्स"
@@ -3255,19 +3255,19 @@
     "messageformat": "अधिक प्रदर्शित करण्यासाठी संदेश फार मोठा आहे"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} ने आपल्याला एक संदेश पाठविला आहे जो प्रक्रिया केला किंवा दाखविला जाऊ शकत नाही कारण तो एक नवीन Signal वैशिष्ट्य वापरतो."
+    "messageformat": "{contact} ने आपल्याला एक संदेश पाठविला आहे जो प्रक्रिया केला किंवा दाखविला जाऊ शकत नाही कारण तो एक नवीन Collie वैशिष्ट्य वापरतो."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "ज्याअर्थी आता आपण Signal ची अद्यतनित आवृत्ती वापरत आहात, आपण {contact} ला हा संदेश पुन्हा पाठविण्यास विचारू शकता."
+    "messageformat": "ज्याअर्थी आता आपण Collie ची अद्यतनित आवृत्ती वापरत आहात, आपण {contact} ला हा संदेश पुन्हा पाठविण्यास विचारू शकता."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "आपल्या डिव्हाईस पैकी एकाने पाठवलेला संदेश प्रक्रिया केला किंवा प्रदर्शित केला जाऊ शकत नाही कारण तो एक नवीन Signal वैशिष्ट्य वापरतो."
+    "messageformat": "आपल्या डिव्हाईस पैकी एकाने पाठवलेला संदेश प्रक्रिया केला किंवा प्रदर्शित केला जाऊ शकत नाही कारण तो एक नवीन Collie वैशिष्ट्य वापरतो."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "आपण आता Signal चे अद्यतनित आवृत्ती वापरत असल्यामुळे भविष्यातील यासारखे संदेश संकलित केले जातील."
+    "messageformat": "आपण आता Collie चे अद्यतनित आवृत्ती वापरत असल्यामुळे भविष्यातील यासारखे संदेश संकलित केले जातील."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Signal अद्यतनित करा"
+    "messageformat": "Collie अद्यतनित करा"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "बघितले"
@@ -3537,7 +3537,7 @@
     "messageformat": "न वाचलेला म्हणून चिन्हांकित चॅट"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "स्टिकर पॅक निर्माता वापरण्यासाठी कृपया आपल्या फोन आणि डेस्कटॉपवर Signal सेट अप करा"
+    "messageformat": "स्टिकर पॅक निर्माता वापरण्यासाठी कृपया आपल्या फोन आणि डेस्कटॉपवर Collie सेट अप करा"
   },
   "icu:Reactions--remove": {
     "messageformat": "प्रतिक्रिया काढून टाका"
@@ -3558,16 +3558,16 @@
     "messageformat": "सुरक्षिततेच्या टिपा"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Signal कडून आलेल्या चॅट्सना प्रत्युत्तर देऊ नका"
+    "messageformat": "Collie कडून आलेल्या चॅट्सना प्रत्युत्तर देऊ नका"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal कधीही तुम्हाला नोंदणी कोड, पिन किंवा रीकव्हरी की मागण्यासाठी संदेश पाठवणार नाही. Signal असल्याची बतावणी करणाऱ्या कोणत्याही चॅटला उत्तर देऊ नका."
+    "messageformat": "Collie कधीही तुम्हाला नोंदणी कोड, पिन किंवा रीकव्हरी की मागण्यासाठी संदेश पाठवणार नाही. Collie असल्याची बतावणी करणाऱ्या कोणत्याही चॅटला उत्तर देऊ नका."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "नावे आणि फोटो पडताळून घ्या"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "\"नाव पडताळले नाही\" सूचना शोधा. Signal वर प्रत्येकजण स्वतःचे प्रोफाइल नाव स्वतः सेट करतो."
+    "messageformat": "\"नाव पडताळले नाही\" सूचना शोधा. Collie वर प्रत्येकजण स्वतःचे प्रोफाइल नाव स्वतः सेट करतो."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "फसवणुकीपासून सावध राहा"
@@ -3576,16 +3576,16 @@
     "messageformat": "तुमच्याकडून उत्तर मिळवू पाहणारे संशयास्पद संदेश टाळा. आर्थिक टिप्स आणि संशयास्पद वेब लिंक्स पासून सावध राहा."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Signal कडून आलेल्या चॅट्सना प्रत्युत्तर देऊ नका"
+    "messageformat": "Collie कडून आलेल्या चॅट्सना प्रत्युत्तर देऊ नका"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal कधीही तुम्हाला तुमचा नोंदणी कोड, पिन किंवा रीकव्हरी की विचारण्यासाठी संदेश पाठवणार नाही. Signal किंवा Signal सपोर्ट असल्याची बतावणी करणाऱ्या चॅट्सना कधीही उत्तर देऊ नका. तुमच्या खात्यावर ताबा मिळवण्यासाठी वाईट लोक खोटी नावे सेट अप करतात."
+    "messageformat": "Collie कधीही तुम्हाला तुमचा नोंदणी कोड, पिन किंवा रीकव्हरी की विचारण्यासाठी संदेश पाठवणार नाही. Collie किंवा Collie सपोर्ट असल्याची बतावणी करणाऱ्या चॅट्सना कधीही उत्तर देऊ नका. तुमच्या खात्यावर ताबा मिळवण्यासाठी वाईट लोक खोटी नावे सेट अप करतात."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "नावे आणि फोटो पडताळून घ्या"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "\"नाव पडताळले नाही\" सूचना शोधा. Signal वर प्रत्येकजण स्वतःचे प्रोफाइल नाव आणि फोटो स्वतः सेट करतो. जर एखादी नवी विनंती नेमकी कोणाकडून आहे याविषयी तुम्हाला खात्री नसेल तर तिच्याकडे दुर्लक्ष करणेच जास्त सुरक्षित आहे."
+    "messageformat": "\"नाव पडताळले नाही\" सूचना शोधा. Collie वर प्रत्येकजण स्वतःचे प्रोफाइल नाव आणि फोटो स्वतः सेट करतो. जर एखादी नवी विनंती नेमकी कोणाकडून आहे याविषयी तुम्हाला खात्री नसेल तर तिच्याकडे दुर्लक्ष करणेच जास्त सुरक्षित आहे."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "क्रिप्टो किंवा पैशांचे घोटाळे"
@@ -3645,7 +3645,7 @@
     "messageformat": "गट सदस्य आपल्याला पुन्हा या गटात जोडू शकतील."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "तुम्हाला Signal अपडेट्स आणि बातम्या मिळत राहतील."
+    "messageformat": "तुम्हाला Collie अपडेट्स आणि बातम्या मिळत राहतील."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "स्पॅम म्हणून रिपोर्ट केले आणि अवरोधित केले."
@@ -3663,7 +3663,7 @@
     "messageformat": "आपणास यापुढे या गटाकडून संदेश किंवा अद्यतने प्राप्त होणार नाहीत आणि सदस्य आपल्याला या गटामध्ये पुन्हा जोडण्यास सक्षम राहणार नाहीत."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "तुम्हाला आता Signal अपडेट्स आणि बातम्या मिळणार नाहीत."
+    "messageformat": "तुम्हाला आता Collie अपडेट्स आणि बातम्या मिळणार नाहीत."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "रिपोर्ट करा..."
@@ -3672,13 +3672,13 @@
     "messageformat": "स्पॅम म्हणून रिपोर्ट करायचे?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal सूचित करेल की कदाचित ही व्यक्ती स्पॅम पाठवत असेल. Signal कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
+    "messageformat": "Collie सूचित करेल की कदाचित ही व्यक्ती स्पॅम पाठवत असेल. Collie कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal आपणाला सूचित करेल की ज्या व्यक्तीने आपणाला या गटात आमंत्रित केले आहे, तो कदाचित स्पॅम पाठवत आहे. Signal कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
+    "messageformat": "Collie आपणाला सूचित करेल की ज्या व्यक्तीने आपणाला या गटात आमंत्रित केले आहे, तो कदाचित स्पॅम पाठवत आहे. Collie कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal आपणाला सूचित करेल की {name}, ज्याने आपणाला या गटामध्ये आमंत्रित केले आहे, तो कदाचित स्पॅम पाठवत आहे. Signal कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
+    "messageformat": "Collie आपणाला सूचित करेल की {name}, ज्याने आपणाला या गटामध्ये आमंत्रित केले आहे, तो कदाचित स्पॅम पाठवत आहे. Collie कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "स्पॅम रिपोर्ट करा"
@@ -3720,7 +3720,7 @@
     "messageformat": "विनंती स्वीकारायची?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "केवळ तुमच्या विश्वासातील लोकांच्याच विनंत्या स्वीकारा. <bold>Signal कधीही</bold> तुम्हाला नोंदणी कोड, पिन किंवा रीकव्हरी की मागण्यासाठी संदेश पाठवणार नाही."
+    "messageformat": "केवळ तुमच्या विश्वासातील लोकांच्याच विनंत्या स्वीकारा. <bold>Collie कधीही</bold> तुम्हाला नोंदणी कोड, पिन किंवा रीकव्हरी की मागण्यासाठी संदेश पाठवणार नाही."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "सुरू ठेवा"
@@ -3774,16 +3774,16 @@
     "messageformat": "नाव पडताळलेले नाही"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "हे Signal कडून मिळणारे अधिकृत आणि एकमेव चॅट आहे"
+    "messageformat": "हे Collie कडून मिळणारे अधिकृत आणि एकमेव चॅट आहे"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "अधिकृत चॅट"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Signalचे एकमेव अधिकृत चॅट. न्यूज आणि प्रकाशन टीप मिळवत राहा."
+    "messageformat": "Collieचे एकमेव अधिकृत चॅट. न्यूज आणि प्रकाशन टीप मिळवत राहा."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Signalचे एकमेव अधिकृत चॅट."
+    "messageformat": "Collieचे एकमेव अधिकृत चॅट."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "न्यूज आणि प्रकाशन टीप मिळवत राहा."
@@ -3849,10 +3849,10 @@
     "messageformat": "अनुत्तरित व्हिडिओ कॉल"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal अजून सुरू आहे"
+    "messageformat": "Collie अजून सुरू आहे"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal अधिसूचना क्षेत्रात सुरू राहील. आपण हे Signal सेटिंग्ज मध्ये बदलू शकता."
+    "messageformat": "Collie अधिसूचना क्षेत्रात सुरू राहील. आपण हे Collie सेटिंग्ज मध्ये बदलू शकता."
   },
   "icu:incomingAudioCall": {
     "messageformat": "येणारा व्हाईस कॉल"
@@ -4062,7 +4062,7 @@
     "messageformat": "कॉल लिंक कॉपी करा"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Signal मार्फत कॉल लिंक शेअर करा"
+    "messageformat": "Collie मार्फत कॉल लिंक शेअर करा"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "कॉल {name} मधून हटवायचे?"
@@ -4209,7 +4209,7 @@
     "messageformat": "अज्ञात दुवा आवृत्ती"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "हा दुवा Signal Desktop ची या आवृत्तीद्वारे समर्थित नाही."
+    "messageformat": "हा दुवा Collie Desktop ची या आवृत्तीद्वारे समर्थित नाही."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "गटात सामील होऊ शकत नाही"
@@ -4797,10 +4797,10 @@
     "messageformat": "वापरकर्ता डेटा हटवत आहे आणि अॅप रीसेट करत आहे"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Signal ला देणगी द्या"
+    "messageformat": "Collie ला देणगी द्या"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} Signal ला सपोर्ट करतात"
+    "messageformat": "{name} Collie ला सपोर्ट करतात"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "संदेश समक्रमित करत आहे"
@@ -4923,7 +4923,7 @@
     "messageformat": "खात्यावर कृती करणे आवश्यक आहे"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "तुम्ही तुमच्या फोनवर Signal उघडून हे खाते वापरत राहणे आवश्यक आहे. जर तुम्ही तुमच्या फोनवर Signal उघडले नाहीत, तर तुमचे खाते लवकरच हटवले जाईल. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "तुम्ही तुमच्या फोनवर Collie उघडून हे खाते वापरत राहणे आवश्यक आहे. जर तुम्ही तुमच्या फोनवर Collie उघडले नाहीत, तर तुमचे खाते लवकरच हटवले जाईल. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "मिडीया पुर्नस्थापित करू शकत नाही"
@@ -5010,10 +5010,10 @@
     "messageformat": "अटॅचमेंट समाविष्ट करा किंवा पोल तयार करा"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "हा व्यक्ती Signal वापरत नाही"
+    "messageformat": "हा व्यक्ती Collie वापरत नाही"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop हे Signal वर नसलेल्या संपर्कांना संदेश पाठवण्याचे समर्थन करत नाही. अधिक सुरक्षित संदेशन अनुभवासाठी या व्यक्तीला Signal स्थापन करण्यास विचारा."
+    "messageformat": "Collie Desktop हे Collie वर नसलेल्या संपर्कांना संदेश पाठवण्याचे समर्थन करत नाही. अधिक सुरक्षित संदेशन अनुभवासाठी या व्यक्तीला Collie स्थापन करण्यास विचारा."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "संपर्काची नोंदणी स्थिती तपासत आहे"
@@ -5268,10 +5268,10 @@
     "messageformat": "अनवरोधित करा"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal सूचित करेल की कदाचित ही व्यक्ती स्पॅम पाठवत असेल. Signal कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
+    "messageformat": "Collie सूचित करेल की कदाचित ही व्यक्ती स्पॅम पाठवत असेल. Collie कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "तुम्हाला या गटामध्ये बोलवणारी व्यक्ती कदाचित स्पॅम असू शकते अशी सूचना Signalला मिळेल. Signal कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
+    "messageformat": "तुम्हाला या गटामध्ये बोलवणारी व्यक्ती कदाचित स्पॅम असू शकते अशी सूचना Collieला मिळेल. Collie कोणत्याही चॅट्सचा मजकूर पाहू शकत नाही."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "स्पॅम रिपोर्ट करा"
@@ -5319,7 +5319,7 @@
     "messageformat": "टोपणनाव"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "टोपणनाव व टिपा हे Signal सह स्टोअर केले जातात आणि कूटबद्ध केलेले असतात. ते फक्त आपणाला दृश्यमान आहेत."
+    "messageformat": "टोपणनाव व टिपा हे Collie सह स्टोअर केले जातात आणि कूटबद्ध केलेले असतात. ते फक्त आपणाला दृश्यमान आहेत."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "नाव"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Signalच्या नवीन आवृत्तीवरील गट सदस्यांना तुम्ही हा संदेश हटवल्याचे दिसेल.} other {Signalच्या नवीन आवृत्तीवरील गट सदस्यांना तुम्ही हे संदेश हटवल्याचे दिसेल.}}"
+    "messageformat": "{count, plural, one {Collieच्या नवीन आवृत्तीवरील गट सदस्यांना तुम्ही हा संदेश हटवल्याचे दिसेल.} other {Collieच्या नवीन आवृत्तीवरील गट सदस्यांना तुम्ही हे संदेश हटवल्याचे दिसेल.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "हटवा"
@@ -5725,7 +5725,7 @@
     "messageformat": "रिक्त किंवा हटवलेले संदेश अग्रेषित करु शकत नाही"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Signal कॉलमध्ये जॉईन होण्यासाठी या लिंकचा वापर करा: {url}"
+    "messageformat": "Collie कॉलमध्ये जॉईन होण्यासाठी या लिंकचा वापर करा: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "विनंत्यांचे काळजीपूर्वक पुनरावलोकन करा"
@@ -5734,7 +5734,7 @@
     "messageformat": "सुरक्षिततेच्या टिपा"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "विनंत्यांचे काळजीपूर्वक पुनरावलोकन करा. Signal ला त्याच नावाचा दुसरा संपर्क आढळला. <reviewRequestLink>विनंतीचे पुनरावलोकन करा</reviewRequestLink>"
+    "messageformat": "विनंत्यांचे काळजीपूर्वक पुनरावलोकन करा. Collie ला त्याच नावाचा दुसरा संपर्क आढळला. <reviewRequestLink>विनंतीचे पुनरावलोकन करा</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {{count,number} गट सदस्याचे नाव सारखे आहे. <reviewRequestLink>सदस्याचे पुनरावलोकन करा</reviewRequestLink>} other {{count,number} गट सदस्यांची नावे सारखी आहेत. <reviewRequestLink>सदस्यांचे पुनरावलोकन करा</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "इतर कुठलेही गट सामाईक नाहीत"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal कनेक्शन"
+    "messageformat": "Collie कनेक्शन"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "अलीकडे त्यांचे प्रोफाईल नाव {oldName} ते {newName} वर बदलले."
@@ -5785,7 +5785,7 @@
     "messageformat": "संदेश पाठवणे सुरू ठेवण्यासाठी सत्यापित करा"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Signal वर स्पॅम प्रतिबंधित करण्यात मदत करण्यासाठी, कृपया सत्यापन पूर्ण करा."
+    "messageformat": "Collie वर स्पॅम प्रतिबंधित करण्यात मदत करण्यासाठी, कृपया सत्यापन पूर्ण करा."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "सत्यापन केल्यानंतर, आपण संदेश पाठवणे सुरू ठेवू शकता. कुठलेही विराम दिलेले संदेश स्वयंचलितपणे पाठवले जातील."
@@ -6172,7 +6172,7 @@
     "messageformat": "आपल्याला हे बदल टाकून देण्यास आवडतील?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Signal बंद करून कॉल संपवायचा?"
+    "messageformat": "Collie बंद करून कॉल संपवायचा?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "आता नाही"
@@ -6275,7 +6275,7 @@
     "messageformat": "सामान्य"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Signal ला देणगी द्या"
+    "messageformat": "Collie ला देणगी द्या"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "स्वरूप"
@@ -6356,7 +6356,7 @@
     "messageformat": "लिंक केलेले डिव्हाईस"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Signal दुसऱ्या डिव्हाईसवर वापरा. तुमचे संदेश तुमच्या लिंक केलेल्या डिव्हाइसेसशी सिंक केले जातील. <learnMore>अधिक जाणून घ्या</learnMore>"
+    "messageformat": "Collie दुसऱ्या डिव्हाईसवर वापरा. तुमचे संदेश तुमच्या लिंक केलेल्या डिव्हाइसेसशी सिंक केले जातील. <learnMore>अधिक जाणून घ्या</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "नवीन डिव्हाइस लिंक करा"
@@ -6386,16 +6386,16 @@
     "messageformat": "संदेश आणि चॅट्ची माहिती सर्व डिव्हाइसेसवर एन्ड-टू-एन्ड एन्क्रिप्शनने संरक्षित आहेत"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "एका लिंक केलेल्या डिव्हाइसवर Signal"
+    "messageformat": "एका लिंक केलेल्या डिव्हाइसवर Collie"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "लिंंक केलेल्या डिव्हाइसेसवरील सर्व संदेशन गोपनीय आहे"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Signal संदेश तुमच्या डेस्कटॉपवरील Signalशी तो लिंक केल्यावर सिंक्रोनाईज होतात."
+    "messageformat": "Collie संदेश तुमच्या डेस्कटॉपवरील Collieशी तो लिंक केल्यावर सिंक्रोनाईज होतात."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "तुमच्या दुसऱ्या डिव्हाईसवर, Signal इन्स्टॉल करण्यासाठी <linkToSignal>signal.org/download</linkToSignal>ला भेट द्या"
+    "messageformat": "तुमच्या दुसऱ्या डिव्हाईसवर, Collie इन्स्टॉल करण्यासाठी <linkToSignal>collie.im</linkToSignal>ला भेट द्या"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "डिव्हाईसचे नाव संपादित करा"
@@ -6431,7 +6431,7 @@
     "messageformat": "डिव्हाईस लिंक करणे अयशस्वी"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "तुम्ही Signalच्या नव्या आवृत्तीवर असल्याची खात्री करा, आणि QR कोड Signal मधूनच स्कॅन करा, दुसऱ्या कोणत्याही ॲपवरून नको."
+    "messageformat": "तुम्ही Collieच्या नव्या आवृत्तीवर असल्याची खात्री करा, आणि QR कोड Collie मधूनच स्कॅन करा, दुसऱ्या कोणत्याही ॲपवरून नको."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "पुन्हा प्रयत्न करा"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} पूर्ण"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Signal बंद करू नका"
+    "messageformat": "Collie बंद करू नका"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "डिव्हाईस लिंक करत आहे"
@@ -6533,10 +6533,10 @@
     "messageformat": "सपोर्टशी संपर्क साधा"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "तुमचे खाते पुन्हा मिळवण्यासाठी आणि रीस्टोर करण्यासाठी तुमचे Signal Login वापरले जाते. या कीज् तुमच्या विश्वासातील एका पासवर्ड व्यवस्थापकात सुरक्षितपणे साठवून ठेवा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>."
+    "messageformat": "तुमचे खाते पुन्हा मिळवण्यासाठी आणि रीस्टोर करण्यासाठी तुमचे Collie Login वापरले जाते. या कीज् तुमच्या विश्वासातील एका पासवर्ड व्यवस्थापकात सुरक्षितपणे साठवून ठेवा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "अधिक जाणून घ्या"
@@ -6548,7 +6548,7 @@
     "messageformat": "2 कीज्"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "तुमचे Signal Login"
+    "messageformat": "तुमचे Collie Login"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "ही एका सुरक्षित जागी साठवून ठेवा, तुमची लॉगिनची माहिती तुमचे खाते आणि डेटा परत मिळवण्यासाठी गरजेची असते. ही कधीच कोणालाच देऊ नका."
@@ -6566,7 +6566,7 @@
     "messageformat": "हा लिंक केलेला डिव्हाइस आहे"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "तुमच्या खात्याचे सेटिंग्ज व्यवस्थापित करण्यासाठी, तुमच्या मुख्य डिव्हाईसवर Signal उघडा."
+    "messageformat": "तुमच्या खात्याचे सेटिंग्ज व्यवस्थापित करण्यासाठी, तुमच्या मुख्य डिव्हाईसवर Collie उघडा."
   },
   "icu:Preferences--zoom": {
     "messageformat": "झूम स्तर"
@@ -6611,10 +6611,10 @@
     "messageformat": "तयार करा"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal PIN"
+    "messageformat": "Collie PIN"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "पिनमुळे Signal कडील माहिती कूटबद्ध राहते आणि फक्त तुम्हालाच मिळवता येते. तुमचा पिन परत मिळवता येत नाही. तुम्ही Signal रीइन्स्टॉल कराल तेव्हा तुमची प्रोफाईल, सेटिंग्ज आणि संंपर्क रीस्टोर होतील. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "पिनमुळे Collie कडील माहिती कूटबद्ध राहते आणि फक्त तुम्हालाच मिळवता येते. तुमचा पिन परत मिळवता येत नाही. तुम्ही Collie रीइन्स्टॉल कराल तेव्हा तुमची प्रोफाईल, सेटिंग्ज आणि संंपर्क रीस्टोर होतील. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "प्रगत PIN सेटिंग"
@@ -6626,7 +6626,7 @@
     "messageformat": "अक्षम करा"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "आपण PIN अक्षम केल्यास, आपण व्यक्तिचलितरीत्या बॅक अप आणि पुनर्स्थापना केल्याशिवाय आपण Signal वर पुन्हा नोंदणी करताना आपण सर्व डेटा गमवाल. PIN अक्षम केलेले असताना आपण नोंदणी लॉक चालू करू शकत नाही."
+    "messageformat": "आपण PIN अक्षम केल्यास, आपण व्यक्तिचलितरीत्या बॅक अप आणि पुनर्स्थापना केल्याशिवाय आपण Collie वर पुन्हा नोंदणी करताना आपण सर्व डेटा गमवाल. PIN अक्षम केलेले असताना आपण नोंदणी लॉक चालू करू शकत नाही."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "नोंदणी लॉकमुळे पिन निष्क्रिय करता आला नाही"
@@ -6656,7 +6656,7 @@
     "messageformat": "नोंदणी लॉक"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Signal सोबत पुन्हा नोंदणी करताना आपला Signal PIN आवश्यक करा."
+    "messageformat": "Collie सोबत पुन्हा नोंदणी करताना आपला Collie PIN आवश्यक करा."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "मजकूर इनपुट"
@@ -6782,7 +6782,7 @@
     "messageformat": "चॅट इतिहास एक्सपोर्ट करता येत नाही"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "तुमचा चॅट इतिहास एक्सपोर्ट करता येत नाही कारण Signal कडे फाईल्स डिस्कवर राइट करण्याची अनुमती नाही. तुमच्या डिस्कच्या परवानग्या बदलून पाहा किंवा तुमच्या सिस्टीमच्या सेटिंग्ज अद्ययावत करा आणि मग पुन्हा एक्सपोर्ट करा."
+    "messageformat": "तुमचा चॅट इतिहास एक्सपोर्ट करता येत नाही कारण Collie कडे फाईल्स डिस्कवर राइट करण्याची अनुमती नाही. तुमच्या डिस्कच्या परवानग्या बदलून पाहा किंवा तुमच्या सिस्टीमच्या सेटिंग्ज अद्ययावत करा आणि मग पुन्हा एक्सपोर्ट करा."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "बॅकअप एक्सपोर्ट होत आहे"
@@ -6797,7 +6797,7 @@
     "messageformat": "तुमच्या बॅकअपचा फोल्डर तुमच्या फोनच्या साठवणीमध्ये हस्तांतरित करा"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "तुमच्या फोनवर Signal ची एक नवी प्रत इन्स्टॉल करा"
+    "messageformat": "तुमच्या फोनवर Collie ची एक नवी प्रत इन्स्टॉल करा"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "\"रीस्टोर किंवा हस्तांतरण करा\" वर टॅप करा आणि \"डिव्हाईस बॅकअपवर\" निवडा"
@@ -7067,13 +7067,13 @@
     "messageformat": "शोध"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Signal सुरक्षित बॅकअप्स"
+    "messageformat": "Collie सुरक्षित बॅकअप्स"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "ऑटोमॅटिक बॅकअप्स, Signal च्या सुरक्षित, एण्ड-टू-एण्ड कूटबद्ध केलेल्या संग्रहण सेवेसह. तुमच्या फोनवर सुरुवात करा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>."
+    "messageformat": "ऑटोमॅटिक बॅकअप्स, Collie च्या सुरक्षित, एण्ड-टू-एण्ड कूटबद्ध केलेल्या संग्रहण सेवेसह. तुमच्या फोनवर सुरुवात करा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>."
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "आपल्या संदेश इतिहास चा बॅकअप घ्या ज्यामुळे आपण जेव्हा नवीन फोन घ्याल किंवा Signal पुन्हा इन्स्टॉल कराल तेव्हा आपण कधीही आपला डेटा गमावणार नाही."
+    "messageformat": "आपल्या संदेश इतिहास चा बॅकअप घ्या ज्यामुळे आपण जेव्हा नवीन फोन घ्याल किंवा Collie पुन्हा इन्स्टॉल कराल तेव्हा आपण कधीही आपला डेटा गमावणार नाही."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "बॅकअप तपशील"
@@ -7103,13 +7103,13 @@
     "messageformat": "सदस्यत्व रद्द केले"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "तुम्ही तुमच्या फोनवरून तुमचे Signal सुरक्षित बॅकअप्स सदस्यत्व व्यवस्थापित करू शकता किंवा रद्द करू शकता."
+    "messageformat": "तुम्ही तुमच्या फोनवरून तुमचे Collie सुरक्षित बॅकअप्स सदस्यत्व व्यवस्थापित करू शकता किंवा रद्द करू शकता."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "तुम्ही तुमच्या फोनवरून तुमचे Signal सुरक्षित बॅकअप्स व्यवस्थापित करू शकता किंवा अपग्रेड करू शकता."
+    "messageformat": "तुम्ही तुमच्या फोनवरून तुमचे Collie सुरक्षित बॅकअप्स व्यवस्थापित करू शकता किंवा अपग्रेड करू शकता."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "तुम्ही तुमच्या फोनवरून तुमचे Signal सुरक्षित बॅकअप्स सदस्यत्व व्यवस्थापित करू शकता किंवा रीन्यू करू शकता."
+    "messageformat": "तुम्ही तुमच्या फोनवरून तुमचे Collie सुरक्षित बॅकअप्स सदस्यत्व व्यवस्थापित करू शकता किंवा रीन्यू करू शकता."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "शेवटचा बॅकअप"
@@ -7127,7 +7127,7 @@
     "messageformat": "एक एण्ड-टू-एण्ड कूटबद्ध केलेले बॅकअप तयार करा जो तुम्ही तुमच्या फोनवर रीस्टोर करू शकता. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "बॅकअप पूर्ववत करण्यासाठी, तुमच्या फोनवर Signalची एक नवी आवृत्ती इन्स्टॉल करा. ॲप उघडा आणि &quot;रीस्टोर करा किंवा हस्तांतरण करा&quot; वर टॅप करा. <learnMoreLink>अधिक जाणून घ्या.</learnMoreLink>"
+    "messageformat": "बॅकअप पूर्ववत करण्यासाठी, तुमच्या फोनवर Collieची एक नवी आवृत्ती इन्स्टॉल करा. ॲप उघडा आणि &quot;रीस्टोर करा किंवा हस्तांतरण करा&quot; वर टॅप करा. <learnMoreLink>अधिक जाणून घ्या.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "एक फोल्डर निवडा"
@@ -7163,7 +7163,7 @@
     "messageformat": "तुमची रीकव्हरी की"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "ही की तुमचे खाते आणि डेटा पुन्हा मिळवण्यासाठी आवश्यक आहे. ती कुठेतरी सुरक्षित ठिकाणी साठवून ठेवा आणि कधीही कोणालाही देऊ नका. Signal कधीही तुमची रीकव्हरी की मागण्यासाठी तुम्हाला संदेश पाठवणार नाही. <learnMoreLink>अधिक जाणून घ्या.</learnMoreLink>"
+    "messageformat": "ही की तुमचे खाते आणि डेटा पुन्हा मिळवण्यासाठी आवश्यक आहे. ती कुठेतरी सुरक्षित ठिकाणी साठवून ठेवा आणि कधीही कोणालाही देऊ नका. Collie कधीही तुमची रीकव्हरी की मागण्यासाठी तुम्हाला संदेश पाठवणार नाही. <learnMoreLink>अधिक जाणून घ्या.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "रीकव्हरी की कोणालाही देऊ नका"
@@ -7178,7 +7178,7 @@
     "messageformat": "की देऊ नका"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "तुमची रीकव्हरी की कोणालाही देऊ नका. असे केल्यास त्यांना तुमच्या खात्याचा ताबा घेता येईल. <strong>Signal कधीही तुमची रीकव्हरी की मागण्यासाठी</strong> तुम्हाला संदेश पाठवणार नाही. Signal असल्याची बतावणी करणाऱ्या कोणत्याही चॅटला उत्तर देऊ नका. <learnMoreLink>अधिक जाणून घ्या.</learnMoreLink>"
+    "messageformat": "तुमची रीकव्हरी की कोणालाही देऊ नका. असे केल्यास त्यांना तुमच्या खात्याचा ताबा घेता येईल. <strong>Collie कधीही तुमची रीकव्हरी की मागण्यासाठी</strong> तुम्हाला संदेश पाठवणार नाही. Collie असल्याची बतावणी करणाऱ्या कोणत्याही चॅटला उत्तर देऊ नका. <learnMoreLink>अधिक जाणून घ्या.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "तुमची रीकव्हरी की निश्चित करा"
@@ -7190,7 +7190,7 @@
     "messageformat": "आपली की सुरक्षित ठेवा"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "आपण जर आपली की गमावल्यास आपणाला आपला बॅकअप पुनर्संचयित करण्यात Signal आपणाला मदत करू शकणार नाही. त्याला कोठेतरी सुरक्षित आणि संरक्षित संग्रहित करून ठेवा, आणि ती इतरांसोबत शेअर करू नका."
+    "messageformat": "आपण जर आपली की गमावल्यास आपणाला आपला बॅकअप पुनर्संचयित करण्यात Collie आपणाला मदत करू शकणार नाही. त्याला कोठेतरी सुरक्षित आणि संरक्षित संग्रहित करून ठेवा, आणि ती इतरांसोबत शेअर करू नका."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "सुरू ठेवा"
@@ -7241,7 +7241,7 @@
     "messageformat": "बॅकअप्स सक्षम करण्यासाठी प्रमाणीकरण आवश्यक आहे."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "ही क्रिया पूर्ण करता आली नाही कारण यंत्रणेकडून अधिस्वीकृती मिळाली नाही. कृपया पुन्हा प्रयत्न करा किंवा तुमच्या मोबाईल डिव्हाईसवर Signal ॲप उघडा आणि बॅकअप सेटिंग्जमध्ये जा व तुमची रीकव्हरी की पाहा."
+    "messageformat": "ही क्रिया पूर्ण करता आली नाही कारण यंत्रणेकडून अधिस्वीकृती मिळाली नाही. कृपया पुन्हा प्रयत्न करा किंवा तुमच्या मोबाईल डिव्हाईसवर Collie ॲप उघडा आणि बॅकअप सेटिंग्जमध्ये जा व तुमची रीकव्हरी की पाहा."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "या कृतीसाठी यंत्रणेची अधिस्वीकृती मागविताना एक त्रुटी उद्भवली."
@@ -7271,7 +7271,7 @@
     "messageformat": "फोन नंबर"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "आपला फोन नंबर कोण पाहू शकते आणि त्याच्यासह Signal वर आपणाला कोण संपर्क करू शकते ते निवडा."
+    "messageformat": "आपला फोन नंबर कोण पाहू शकते आणि त्याच्यासह Collie वर आपणाला कोण संपर्क करू शकते ते निवडा."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "माझा नंबर कोण पाहू शकते"
@@ -7298,10 +7298,10 @@
     "messageformat": "मला फोन नंबरद्वारे कोण शोधू शकते"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "आपला फोन नंबर असणारा कोणीही आपण Signal वर असल्याचे पाहू शकतो आणि आपणासह चॅट्स सुरु करू शकतो."
+    "messageformat": "आपला फोन नंबर असणारा कोणीही आपण Collie वर असल्याचे पाहू शकतो आणि आपणासह चॅट्स सुरु करू शकतो."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "आपण त्यांना संदेश पाठवल्याशिवाय किंवा त्यांच्यासोबत सध्याचे चॅट्स असल्यााशिवाय कोणीही आपणाला Signal वर पाहू शकणार नाही."
+    "messageformat": "आपण त्यांना संदेश पाठवल्याशिवाय किंवा त्यांच्यासोबत सध्याचे चॅट्स असल्यााशिवाय कोणीही आपणाला Collie वर पाहू शकणार नाही."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "प्रत्येकजण"
@@ -7313,7 +7313,7 @@
     "messageformat": "तुम्हाला खात्री आहे?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "आपण \"{settingTitle}” ला “{nobodyLabel}” ने बदलल्यास लोकांना आपणाला Signal वर शोधणे अवघड होईल."
+    "messageformat": "आपण \"{settingTitle}” ला “{nobodyLabel}” ने बदलल्यास लोकांना आपणाला Collie वर शोधणे अवघड होईल."
   },
   "icu:Preferences--messaging": {
     "messageformat": "संदेशन"
@@ -7370,7 +7370,7 @@
     "messageformat": "सेट करा"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "लागू करण्यासाठी Signal पुन्हा सुरु करा"
+    "messageformat": "लागू करण्यासाठी Collie पुन्हा सुरु करा"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "भाषा बदलण्यासाठी, ॲप पुन्हा सुरु करण्याची गरज आहे."
@@ -7385,13 +7385,13 @@
     "messageformat": "स्क्रीन सुरक्षा"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "वाढीव गोपनीयतेसाठी या कंप्युटरवर Signalचे स्क्रीनशॉट काढता येण्याची सोय बंद करा."
+    "messageformat": "वाढीव गोपनीयतेसाठी या कंप्युटरवर Collieचे स्क्रीनशॉट काढता येण्याची सोय बंद करा."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "स्क्रीन सुरक्षितता निष्क्रिय करायची?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "जर निष्क्रिय केली, तर यामुळे Microsoft Windows ला Signal चे स्क्रीनशॉट घेता येतील आणि खासगी नसणाऱ्या वैशिष्ट्यांसाठी वापरता येतील."
+    "messageformat": "जर निष्क्रिय केली, तर यामुळे Microsoft Windows ला Collie चे स्क्रीनशॉट घेता येतील आणि खासगी नसणाऱ्या वैशिष्ट्यांसाठी वापरता येतील."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "अक्षम करा"
@@ -7412,19 +7412,19 @@
     "messageformat": "ॲप स्टोरवर जाण्यासाठी क्लिक करा"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "आपल्या फोनवर Signal उघडा"
+    "messageformat": "आपल्या फोनवर Collie उघडा"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "तुम्ही तुमच्या फोनवर Signal उघडले नाहीत तर तुमचे खाते लवकरच हटवले जाईल. तुम्ही जर ते यशस्वीपणे केलेत तर हा संदेश निघून जाईल. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "तुम्ही तुमच्या फोनवर Collie उघडले नाहीत तर तुमचे खाते लवकरच हटवले जाईल. तुम्ही जर ते यशस्वीपणे केलेत तर हा संदेश निघून जाईल. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "तुमच्या फोनवर Signal उघडा आणि तुमचे खाते सक्रिय ठेवा"
+    "messageformat": "तुमच्या फोनवर Collie उघडा आणि तुमचे खाते सक्रिय ठेवा"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "अधिक जाणून घ्या"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal तांत्रिक समस्या अनुभवत आहे. आम्ही लवकरात लवकर सेवा पुनर्स्थित करण्यासाठी कठोर परिश्रम करत आहोत."
+    "messageformat": "Collie तांत्रिक समस्या अनुभवत आहे. आम्ही लवकरात लवकर सेवा पुनर्स्थित करण्यासाठी कठोर परिश्रम करत आहोत."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "अद्यतन आवश्यक आहे"
@@ -7433,13 +7433,13 @@
     "messageformat": "अद्यतने शोधत आहोत"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Signal अद्ययावत होत आहे"
+    "messageformat": "Collie अद्ययावत होत आहे"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "{totalBytes} ({percentage,number,percent}) पैकी {currentBytes} डाउनलोड करत आहे..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "चालू ठेवण्यासाठी, Signal डेस्कटॉप अद्ययावत करा."
+    "messageformat": "चालू ठेवण्यासाठी, Collie डेस्कटॉप अद्ययावत करा."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "अद्यतन"
@@ -7451,19 +7451,19 @@
     "messageformat": "अद्यतन आवश्यक आहे"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Signal वापरणे पुढे सुरु ठेवण्यास, आपण नवीनतम आवृत्तीमध्ये अद्यतन करणे आावश्यक आहे."
+    "messageformat": "Collie वापरणे पुढे सुरु ठेवण्यास, आपण नवीनतम आवृत्तीमध्ये अद्यतन करणे आावश्यक आहे."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "{downloadSize} डाउनलोड करा"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "अद्यतन इन्स्टॉल करण्यास Signal पुन्हा सुरु करा."
+    "messageformat": "अद्यतन इन्स्टॉल करण्यास Collie पुन्हा सुरु करा."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal डेस्कटॉप अद्यतन करण्यात अपयशी, परंतु एक नवीन आवृत्ती उपलब्ध आहे. {downloadUrl} वर जावा आणि नवीन आवृत्ती स्वत: इन्स्टॉल करा, नंतर या समस्येसाठी एकतर सपोर्ट शी संपर्क साधा किंवा दोष म्हणून फाईल करा."
+    "messageformat": "Collie डेस्कटॉप अद्यतन करण्यात अपयशी, परंतु एक नवीन आवृत्ती उपलब्ध आहे. {downloadUrl} वर जावा आणि नवीन आवृत्ती स्वत: इन्स्टॉल करा, नंतर या समस्येसाठी एकतर सपोर्ट शी संपर्क साधा किंवा दोष म्हणून फाईल करा."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Signal लोगो"
+    "messageformat": "Collie लोगो"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "गोपनीयता तुमच्यापाशी ठेवा."
@@ -7478,7 +7478,7 @@
     "messageformat": "अधिक पर्याय"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal एक ना-नफा संस्था आहे"
+    "messageformat": "Collie एक ना-नफा संस्था आहे"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "अटी आणि गोपनीयता धोरण"
@@ -7490,10 +7490,10 @@
     "messageformat": "नवीन खाते तयार करा"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "तुमचा फोन नंबर वापरून एक नवीन Signal खाते तयार करा."
+    "messageformat": "तुमचा फोन नंबर वापरून एक नवीन Collie खाते तयार करा."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Signal लोगो"
+    "messageformat": "Collie लोगो"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "मागे"
@@ -7532,7 +7532,7 @@
     "messageformat": "चालू ठेवण्यासाठी तुम्ही माणूस आहात याची पडताळणी करा"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Signal वर स्पॅम टाळण्यास मदत करण्यासाठी, कृपया पडताळणी पूर्ण करा. पडताळणी केल्यावर, तुम्ही नोंदणी चालू ठेवू शकता."
+    "messageformat": "Collie वर स्पॅम टाळण्यास मदत करण्यासाठी, कृपया पडताळणी पूर्ण करा. पडताळणी केल्यावर, तुम्ही नोंदणी चालू ठेवू शकता."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "पुन्हा पडताळणी करून पाहा"
@@ -7787,7 +7787,7 @@
     "messageformat": "चुकीचा PIN"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "आपले PIN अंदाज संपले आहेत, पण तरीही नवीन PIN तयार करून आपण आपले Signal खाते अॅक्सेस करू शकता. आपल्या गोपनीयता आणि सुरक्षेसाठी आपले खाते कुठल्याही जतन केलेल्या प्रोफाईल माहिती किंवा सेटिंग विना पुनर्स्थित केले जाईल."
+    "messageformat": "आपले PIN अंदाज संपले आहेत, पण तरीही नवीन PIN तयार करून आपण आपले Collie खाते अॅक्सेस करू शकता. आपल्या गोपनीयता आणि सुरक्षेसाठी आपले खाते कुठल्याही जतन केलेल्या प्रोफाईल माहिती किंवा सेटिंग विना पुनर्स्थित केले जाईल."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "नवीन PIN तयार करा"
@@ -7817,7 +7817,7 @@
     "messageformat": "आपला PIN तयार करा"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "पिन आपणाला आपले अकाऊंट पुनर्संचयित करण्यास आणि Signal सह आपली माहिती कूटबद्ध ठेवण्यास मदत करु शकतात. <learnMore>अधिक जाणा</learnMore>"
+    "messageformat": "पिन आपणाला आपले अकाऊंट पुनर्संचयित करण्यास आणि Collie सह आपली माहिती कूटबद्ध ठेवण्यास मदत करु शकतात. <learnMore>अधिक जाणा</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "आपला PIN तयार करा"
@@ -7841,7 +7841,7 @@
     "messageformat": "चेतावणी"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "तुम्ही जर पिन निष्क्रिय केलात, तर तुम्ही Signal वर पुन्हा नोंदणी करतेवेळी सगळी माहिती गमावून बसाल. पिन बंद असताना तुम्ही नोंदणी लॉक चालू करू शकत नाही."
+    "messageformat": "तुम्ही जर पिन निष्क्रिय केलात, तर तुम्ही Collie वर पुन्हा नोंदणी करतेवेळी सगळी माहिती गमावून बसाल. पिन बंद असताना तुम्ही नोंदणी लॉक चालू करू शकत नाही."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "PIN अक्षम करा"
@@ -7850,10 +7850,10 @@
     "messageformat": "रद्द करा"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Signal पिन बद्दल"
+    "messageformat": "Collie पिन बद्दल"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "पिन हे Signal सह आपली संग्रहित केलेली माहिती कूटबद्ध करून ठेवतात ज्यामुळे ती फक्त आपणच अ‍ॅक्सेस करू शकता. आपण पुर्नस्थापना कराल तेव्हा आपले प्रोफाईल, सेटिंग्ज आणि संपर्क पुनर्संचयित केले जातील."
+    "messageformat": "पिन हे Collie सह आपली संग्रहित केलेली माहिती कूटबद्ध करून ठेवतात ज्यामुळे ती फक्त आपणच अ‍ॅक्सेस करू शकता. आपण पुर्नस्थापना कराल तेव्हा आपले प्रोफाईल, सेटिंग्ज आणि संपर्क पुनर्संचयित केले जातील."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "अधिक जाणून घ्या"
@@ -7886,7 +7886,7 @@
     "messageformat": "अद्यतन आवश्यक आहे"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "नोंदणीकरण पुढे सुरु ठेवण्यासाठी, कृपया Signal च्या नवीनतम आवृत्तीसह अद्यतन करा."
+    "messageformat": "नोंदणीकरण पुढे सुरु ठेवण्यासाठी, कृपया Collie च्या नवीनतम आवृत्तीसह अद्यतन करा."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "अद्यतन"
@@ -7916,7 +7916,7 @@
     "messageformat": "सपोर्टशी संपर्क साधा"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal बंद करता येत नाही.",
+    "messageformat": "Collie बंद करता येत नाही.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Signal ची नवीनतम आवृत्ती आधीच स्थापित केलेली आहे. आपण खात्रीने पुढे सुरु ठेवू इच्छिता?",
+    "messageformat": "Collie ची नवीनतम आवृत्ती आधीच स्थापित केलेली आहे. आपण खात्रीने पुढे सुरु ठेवू इच्छिता?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "अॅप्लिकेशन क्रॅश झाले"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "क्रॅश नंतर Signal पुन्हा सुरू झाले. आपण क्रॅश अहवाल समस्येचे अन्वेषित करण्यास Signal ला मदत करण्यास सबमिट करू शकता."
+    "messageformat": "क्रॅश नंतर Collie पुन्हा सुरू झाले. आपण क्रॅश अहवाल समस्येचे अन्वेषित करण्यास Collie ला मदत करण्यास सबमिट करू शकता."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "पाठवा"
@@ -8048,13 +8048,13 @@
     "messageformat": "खालील \"{buttonName}\" बटणावर क्लिक करा"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "\"Signal\" सुरु करा"
+    "messageformat": "\"Collie\" सुरु करा"
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Signalकरिता मायक्रोफोन प्राप्ती चालू करा"
+    "messageformat": "Collieकरिता मायक्रोफोन प्राप्ती चालू करा"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Signalकरिता कॅमेरा प्राप्ती चालू करा"
+    "messageformat": "Collieकरिता कॅमेरा प्राप्ती चालू करा"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "सेटिंग्ज वर जा"
@@ -8150,7 +8150,7 @@
     "messageformat": "अधिक जाणा"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal कनेक्शन्स"
+    "messageformat": "Collie कनेक्शन्स"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} व्यक्ति आपण विश्वास ठेवण्यास निवडलेले आहे, एकतर यांद्वारे:"
@@ -8291,7 +8291,7 @@
     "messageformat": "पासून स्टोरी लपवा"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "सर्व Signal कनेक्शन्स"
+    "messageformat": "सर्व Collie कनेक्शन्स"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "वगळून सर्व जण(...)"
@@ -8369,7 +8369,7 @@
     "messageformat": "माझ्या स्टोरीची गोपनीयता"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "आपली स्टोरी कोणती Signal कनेक्शन्स पाहू शकतील ते निवडा. आपण गोपनीयता सेटिंग्जमध्ये हे नेहमी बदलू शकता. <learnMoreLink>अधिक जाणा.</learnMoreLink>"
+    "messageformat": "आपली स्टोरी कोणती Collie कनेक्शन्स पाहू शकतील ते निवडा. आपण गोपनीयता सेटिंग्जमध्ये हे नेहमी बदलू शकता. <learnMoreLink>अधिक जाणा.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "स्टोरी हटवा"
@@ -8441,7 +8441,7 @@
     "messageformat": "अधिक क्रिया"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "आपल्या स्टोरीज कोणी पाहिल्या ते पाहण्यासाठी वाचल्याची पोच सक्षम करा. आपल्या मोबाइल डिव्हाइसमध्ये Signal अ‍ॅप उघडा आणि सेटिंग्ज > स्टोरीज कडे नेव्हिगेट करा."
+    "messageformat": "आपल्या स्टोरीज कोणी पाहिल्या ते पाहण्यासाठी वाचल्याची पोच सक्षम करा. आपल्या मोबाइल डिव्हाइसमध्ये Collie अ‍ॅप उघडा आणि सेटिंग्ज > स्टोरीज कडे नेव्हिगेट करा."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "अद्याप कोणतीही प्रत्युत्तरे नाहीत"
@@ -8630,7 +8630,7 @@
     "messageformat": "आपला QR कोड आणि लिंक रिसेट करण्यात आलेली आहे आणि आपले वापरकर्ता नाव {username} आहे"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "माझ्यासोबत Signal वर चॅट करण्यासाठी आपल्या फोनसब हा QR कोड स्कॅन करा.",
+    "messageformat": "माझ्यासोबत Collie वर चॅट करण्यासाठी आपल्या फोनसब हा QR कोड स्कॅन करा.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "रद्द करा"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "आपला Signal PIN सत्यापित करा."
+    "messageformat": "आपला Collie PIN सत्यापित करा."
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "आम्ही आपल्याला मधून मधून PIN सत्यापित करण्यास विचारू जेणेकरून आपल्याला तो लक्षात राहील."
@@ -8718,7 +8718,7 @@
     "messageformat": "आता नाही"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "आपला Signal PIN प्रविष्ट करा"
+    "messageformat": "आपला Collie PIN प्रविष्ट करा"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "आपला PIN आपल्या लक्षात रहाण्यात मदत करण्यासाठी, आम्ही वेळोवेळी तो प्रविष्ट करण्यास विचारू. कालांतराने आम्ही कमी वेळेस विचारू."
@@ -8739,19 +8739,19 @@
     "messageformat": "पिन बरोबर आहे. आम्ही तुम्हाला नंतर पुन्हा आठवण करून देऊ."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "तुमचा Signal पिन बदला"
+    "messageformat": "तुमचा Collie पिन बदला"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "तुमचा Signal पिन तयार करा"
+    "messageformat": "तुमचा Collie पिन तयार करा"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "जोपर्यंत हा डिव्हाईस नोंदणीकृत आहे आपण आपला PIN बदलू शकता. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "पिनमुळे Signal कडील माहिती कूटबद्ध राहते आणि फक्त तुम्हालाच मिळवता येते. तुम्ही रीइन्स्टॉल कराल तेव्हा तुमची प्रोफाईल, सेटिंग्ज आणि संंपर्क रीस्टोर होतील. ॲप उघडण्यासाठी तुम्हाला पिनची गरज नाही. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "पिनमुळे Collie कडील माहिती कूटबद्ध राहते आणि फक्त तुम्हालाच मिळवता येते. तुम्ही रीइन्स्टॉल कराल तेव्हा तुमची प्रोफाईल, सेटिंग्ज आणि संंपर्क रीस्टोर होतील. ॲप उघडण्यासाठी तुम्हाला पिनची गरज नाही. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "आपल्या Signal PIN ची पुष्टी करा"
+    "messageformat": "आपल्या Collie PIN ची पुष्टी करा"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "आपण आता तयार केलेला PIN प्रविष्ट करा."
@@ -8775,13 +8775,13 @@
     "messageformat": "नवा पिन तयार केला."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signal desktop यापुढे आपल्या संगणकावरील {OS} च्या आवृत्तीला समर्थन करणे लवकरच बंद करेल. Signal वापरणे पुढे सुरू ठेवण्यासाठी, {expirationDate} पर्यंत आपल्या संगणकाची ऑपरेटिंग सिस्टिम अद्यतनित करा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "Collie desktop यापुढे आपल्या संगणकावरील {OS} च्या आवृत्तीला समर्थन करणे लवकरच बंद करेल. Collie वापरणे पुढे सुरू ठेवण्यासाठी, {expirationDate} पर्यंत आपल्या संगणकाची ऑपरेटिंग सिस्टिम अद्यतनित करा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal desktop या संगणकावर यापुढे काम करणार नाही. Signal desktop पुन्हा वापरण्यासाठी, आपल्या संगणकाच्या {OS} ची आवृत्ती अद्यतनित करा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "Collie desktop या संगणकावर यापुढे काम करणार नाही. Collie desktop पुन्हा वापरण्यासाठी, आपल्या संगणकाच्या {OS} ची आवृत्ती अद्यतनित करा. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal desktop या संगणकावर यापुढे काम करणार नाही. Signal desktop पुन्हा वापरण्यासाठी, आपल्या संगणकाच्या {OS} ची आवृत्ती अद्यतनित करा."
+    "messageformat": "Collie desktop या संगणकावर यापुढे काम करणार नाही. Collie desktop पुन्हा वापरण्यासाठी, आपल्या संगणकाच्या {OS} ची आवृत्ती अद्यतनित करा."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "संपादित"
@@ -8952,7 +8952,7 @@
     "messageformat": "लिंक कॉपी करा"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Signal मार्फत लिंक शेअर करा"
+    "messageformat": "Collie मार्फत लिंक शेअर करा"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "लिंक हटवा"
@@ -9009,13 +9009,13 @@
     "messageformat": "ही सेटिंग्ज बदलण्यासाठी, \"माझा नंबर कोण पाहू शकतो\" ते \"कोणीही नाही\" ला सेट करा."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Signal वरील प्रोफाइल नावे खाते धारकांकडून निवडली जातात:"
+    "messageformat": "Collie वरील प्रोफाइल नावे खाते धारकांकडून निवडली जातात:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal नावे आणि फोटो पडताळू शकत नाही"
+    "messageformat": "Collie नावे आणि फोटो पडताळू शकत नाही"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal कधीही तुमच्याशी नोंदणी कोड, पिन किंवा रीकव्हरी की मागण्यासाठी संपर्क साधणार नाही"
+    "messageformat": "Collie कधीही तुमच्याशी नोंदणी कोड, पिन किंवा रीकव्हरी की मागण्यासाठी संपर्क साधणार नाही"
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "दुसरे कोणी असल्याची बतावणी करणाऱ्या खात्याबाबत जागरूक राहा"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "अभिमानाने ना-नफा"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "गोपनीय संदेशवहनाला सपोर्ट करण्यासाठी देणगी द्या. Signal स्वतंत्र आणि जाहिरातमुक्त ठेवा. <readMoreLink>आणखी वाचा</readMoreLink>"
+    "messageformat": "गोपनीय संदेशवहनाला सपोर्ट करण्यासाठी देणगी द्या. Collie स्वतंत्र आणि जाहिरातमुक्त ठेवा. <readMoreLink>आणखी वाचा</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "देणगी द्या"
@@ -9117,7 +9117,7 @@
     "messageformat": "आपली माहिती गोपनीय आहे"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "एक स्वतंत्र ना-नफा संस्था असणारी Signal खासगी संदेशवहन आणि कॉल्ससाठी कायम कटिबद्ध आहे. कोणत्याही जाहिराती नाहीत, कोणतेही ट्रॅकर्स नाहीत, कोणावरही पाळत नाही. Signal ला सपोर्ट करण्यासाठी आजच देणगी द्या."
+    "messageformat": "एक स्वतंत्र ना-नफा संस्था असणारी Collie खासगी संदेशवहन आणि कॉल्ससाठी कायम कटिबद्ध आहे. कोणत्याही जाहिराती नाहीत, कोणतेही ट्रॅकर्स नाहीत, कोणावरही पाळत नाही. Collie ला सपोर्ट करण्यासाठी आजच देणगी द्या."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "तुम्ही देणगी द्याल तेव्हा तुमच्या प्रोफाईलवर एक पर्यायी बॅज मिळवा"
@@ -9126,10 +9126,10 @@
     "messageformat": "तुमची गोपनीयता राखणे हे आमचे ध्येय आहे"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal एक ना-नफा संस्था आहे."
+    "messageformat": "Collie एक ना-नफा संस्था आहे."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Signal लोगोच्या शैलीत हार्ट आयकन"
+    "messageformat": "Collie लोगोच्या शैलीत हार्ट आयकन"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "ठीक"
@@ -9144,7 +9144,7 @@
     "messageformat": "देणगीदारांचे FAQs"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "पावत्या डिव्हाईसेसशी सिंक होत नाहीत. तुम्ही Signal ला पुन्हा स्थापित केले असल्यास, मागील देणगीच्या पावत्या उपलब्ध होणार नाहीत."
+    "messageformat": "पावत्या डिव्हाईसेसशी सिंक होत नाहीत. तुम्ही Collie ला पुन्हा स्थापित केले असल्यास, मागील देणगीच्या पावत्या उपलब्ध होणार नाहीत."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "पावत्या नाहीत"
@@ -9174,7 +9174,7 @@
     "messageformat": "क्रेडिट किंवा डेबिट कार्ड"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "तुमचा क्रेडिट किंवा डेबिट कार्ड तपशील एंटर करा. Signal आपली वैयक्तिक माहिती संकलित किंवा संग्रहित करत नाही. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
+    "messageformat": "तुमचा क्रेडिट किंवा डेबिट कार्ड तपशील एंटर करा. Collie आपली वैयक्तिक माहिती संकलित किंवा संग्रहित करत नाही. <learnMoreLink>अधिक जाणून घ्या</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "कार्ड क्रमांक"
@@ -9186,7 +9186,7 @@
     "messageformat": "मम/वव"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Signal {formattedCurrencyAmount} ला देणगी द्या"
+    "messageformat": "Collie {formattedCurrencyAmount} ला देणगी द्या"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "अवैध कार्ड क्रमांक"
@@ -9204,7 +9204,7 @@
     "messageformat": "कोड खूप छोटा आहे"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Signal बूस्ट बॅज 30 दिवसांकरिता मिळवा"
+    "messageformat": "Collie बूस्ट बॅज 30 दिवसांकरिता मिळवा"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "देणगीची किमान रक्कम अशी आहे{formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "एक वेळ"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Signal ला समर्थन दिल्याबद्दल धन्यवाद. तुमचे योगदान ओपन सोर्स गोपनीयता तंत्रज्ञानामार्फत मुक्त अभिव्यक्तीचे रक्षण करण्यास आणि जगभरातील लक्षावधी लोकांना संरक्षित जागतिक पातळीवर एकमेकांशी संपर्क साधण्यास मदत करते. जर तुम्ही युनायटेड स्टेट्सचे रहिवासी असाल, तर कृपया तुमच्या कर नोंदींसाठी ही पावती जपून ठेवा. सिग्नल टेक्नॉलॉजी फाऊंडेशन ही इंटर्नल रेव्हेन्यू कोडच्या कलम 501c3 अंतर्गत युनायटेड स्टेट्समधील एक करमुक्त ना-नफा संस्था आहे. आमचा फेडरल कर क्रमांक आहे 82-4506840. Signalने या योगदानाच्या बदल्यात कोणत्याही वस्तू किंवा सेवा पुरवल्या नाहीत."
+    "messageformat": "Collie ला समर्थन दिल्याबद्दल धन्यवाद. तुमचे योगदान ओपन सोर्स गोपनीयता तंत्रज्ञानामार्फत मुक्त अभिव्यक्तीचे रक्षण करण्यास आणि जगभरातील लक्षावधी लोकांना संरक्षित जागतिक पातळीवर एकमेकांशी संपर्क साधण्यास मदत करते. जर तुम्ही युनायटेड स्टेट्सचे रहिवासी असाल, तर कृपया तुमच्या कर नोंदींसाठी ही पावती जपून ठेवा. सिग्नल टेक्नॉलॉजी फाऊंडेशन ही इंटर्नल रेव्हेन्यू कोडच्या कलम 501c3 अंतर्गत युनायटेड स्टेट्समधील एक करमुक्त ना-नफा संस्था आहे. आमचा फेडरल कर क्रमांक आहे 82-4506840. Collieने या योगदानाच्या बदल्यात कोणत्याही वस्तू किंवा सेवा पुरवल्या नाहीत."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "आता देणगी द्या"
@@ -9291,7 +9291,7 @@
     "messageformat": "देणगी यशस्वी ठरली, पण आम्हाला तुमच्या बॅज सेटिंग्ज अद्ययावत करता आल्या नाहीत"
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "तुमच्या मोबाईल डिव्हाईसवरील तुमच्या बॅज सेटिंग्ज अद्ययावत करण्यासाठी, सेटिंग्ज → Signalला देणगी द्या → बॅजेसमध्ये जा."
+    "messageformat": "तुमच्या मोबाईल डिव्हाईसवरील तुमच्या बॅज सेटिंग्ज अद्ययावत करण्यासाठी, सेटिंग्ज → Collieला देणगी द्या → बॅजेसमध्ये जा."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "देणगी प्रक्रियेत व्यत्यय आला"
@@ -9348,7 +9348,7 @@
     "messageformat": "तुमच्या देणगीमध्ये एक त्रुटी उद्भवली"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "तुमच्या देणगीची प्रक्रिया कदाचित पार पडली नसेल. \"Signalला देणगी द्या\" आणि मग \"देणगीच्या पावत्या\" वर क्लिक करा आणि तुमच्या पावत्या तपासून खात्री करा."
+    "messageformat": "तुमच्या देणगीची प्रक्रिया कदाचित पार पडली नसेल. \"Collieला देणगी द्या\" आणि मग \"देणगीच्या पावत्या\" वर क्लिक करा आणि तुमच्या पावत्या तपासून खात्री करा."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "पुन्हा प्रयत्न करा किंवा तुमची देणगी प्रक्रिया पूर्ण करण्यास मदत मिळवण्यासाठी सपोर्टकडे एक डीबग लॉग सुपूर्द करा. डीबग लॉग आम्हाला समस्येचे निदान करण्यास आणि ती दुरुस्त करण्यास मदत करते, आणि त्यामध्ये ओळख उघड करणारी माहिती नसते."
@@ -9390,19 +9390,19 @@
     "messageformat": "आपल्या समर्थनासाठी धन्यवाद!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "आपणाला Signal कडून डोनर बॅज मिळाला आहे! आपले समर्थन दाखवण्यास त्याला आपल्या प्रोफाइल वर प्रदर्शित करा."
+    "messageformat": "आपणाला Collie कडून डोनर बॅज मिळाला आहे! आपले समर्थन दाखवण्यास त्याला आपल्या प्रोफाइल वर प्रदर्शित करा."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "प्रोफाइलवर दाखवा"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "तुम्ही तुमच्या मोबाईल डिव्हाईसवर सेटिंग्ज → Signalला देणगी द्या → बॅज मध्ये जाऊन त्या बदलू शकता"
+    "messageformat": "तुम्ही तुमच्या मोबाईल डिव्हाईसवर सेटिंग्ज → Collieला देणगी द्या → बॅज मध्ये जाऊन त्या बदलू शकता"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "तुमचा कॉल कसा होता?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "यामुळे आम्हाला Signal मधील कॉल्स सुधारण्यास मदत होते. कोणतीही वैयक्तिक ओळख उघड करणारी माहिती जतन होणार नाही."
+    "messageformat": "यामुळे आम्हाला Collie मधील कॉल्स सुधारण्यास मदत होते. कोणतीही वैयक्तिक ओळख उघड करणारी माहिती जतन होणार नाही."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "समस्या होत्या"
@@ -9456,7 +9456,7 @@
     "messageformat": "तुमच्या समस्येचे वर्णन करा"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "कृपया समस्येशी संबंधित सर्व तपशीलांचा समावेश करा. तुम्ही येथे कोणतीही शेअर केलेली माहिती खासगी राहील आणि तिचा वापर फक्त Signal कॉल्स सुधारण्यास मदत करण्यासाठी केला जाईल."
+    "messageformat": "कृपया समस्येशी संबंधित सर्व तपशीलांचा समावेश करा. तुम्ही येथे कोणतीही शेअर केलेली माहिती खासगी राहील आणि तिचा वापर फक्त Collie कॉल्स सुधारण्यास मदत करण्यासाठी केला जाईल."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "कृपया तुमच्या समस्येचे वर्णन करा"
@@ -9522,7 +9522,7 @@
     "messageformat": "तुम्हाला QR कोड स्कॅन करून पुन्हा लिंक करावे लागेल."
   },
   "icu:MaybeTransferModal__media": {
-    "messageformat": "जर तुमच्याकडे सशुल्क Signal सिक्युअर बॅकअप्स असतील, तर तुमचा सगळा मीडिया हस्तांतरित होईल. नाहीतर, तुमचा गेल्या 45 दिवसांतला मीडिया समाविष्ट केला जाईल."
+    "messageformat": "जर तुमच्याकडे सशुल्क Collie सिक्युअर बॅकअप्स असतील, तर तुमचा सगळा मीडिया हस्तांतरित होईल. नाहीतर, तुमचा गेल्या 45 दिवसांतला मीडिया समाविष्ट केला जाईल."
   },
   "icu:MaybeTransferModal__transfer": {
     "messageformat": "स्थानांतरित करा"
@@ -9534,14 +9534,14 @@
     "messageformat": "सर्व डेटा हटवायचा?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Signal डेस्कटॉपमध्ये सध्या असलेला सगळा डेटा हटवला जाईल. तुम्ही मग QR कोड स्कॅन करून तुमच्या फोनमधून तुमचा संदेश इतिहास हस्तांतरित करू शकता."
+    "messageformat": "Collie डेस्कटॉपमध्ये सध्या असलेला सगळा डेटा हटवला जाईल. तुम्ही मग QR कोड स्कॅन करून तुमच्या फोनमधून तुमचा संदेश इतिहास हस्तांतरित करू शकता."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Signal निर्विघ्नपणे चालत ठेवण्यासाठी या आवृत्तीत अनेक लहान समन्वय आणि त्रुटी दुरुस्त्या समाविष्ट आहेत",
+    "messageformat": "Collie निर्विघ्नपणे चालत ठेवण्यासाठी या आवृत्तीत अनेक लहान समन्वय आणि त्रुटी दुरुस्त्या समाविष्ट आहेत",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "अतिरिक्त लहान ट्वविक्स, बग फिक्सेस, आणि प्रदर्शन सुधारणा. Signal वापरल्याबद्दल आभारी आहोत!",
+    "messageformat": "अतिरिक्त लहान ट्वविक्स, बग फिक्सेस, आणि प्रदर्शन सुधारणा. Collie वापरल्याबद्दल आभारी आहोत!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "लहान ट्विक्स, दोष निवारण, आणि कामगिरी सुधारणा. Signal वापरल्याबद्दल आभारी आहोत!",
+    "messageformat": "लहान ट्विक्स, दोष निवारण, आणि कामगिरी सुधारणा. Collie वापरल्याबद्दल आभारी आहोत!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {

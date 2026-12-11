@@ -3,7 +3,7 @@
 
 # Acknowledgments
 
-Signal Desktop makes use of the following open source projects.
+Collie Desktop makes use of the following open source projects.
 
 ## @babel/core
 

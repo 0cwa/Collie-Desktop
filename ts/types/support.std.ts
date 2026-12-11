@@ -1,7 +1,7 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-export const PRODUCTION_DOWNLOAD_URL = 'https://signal.org/download/';
+export const PRODUCTION_DOWNLOAD_URL = 'https://collie.im/';
 export const COLLIE_SUPPORT_URL = 'https://collie.im/support';
 export const BETA_DOWNLOAD_URL = 'https://support.signal.org/beta';
 export const UNSUPPORTED_OS_URL =
