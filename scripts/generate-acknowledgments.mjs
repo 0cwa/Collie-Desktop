@@ -156,7 +156,7 @@ const unformattedOutput = [
   '<!-- SPDX-License-Identifier: AGPL-3.0-only -->',
   '# Acknowledgments',
   '',
-  'Signal Desktop makes use of the following open source projects.',
+  'Collie Desktop makes use of the following open source projects.',
   '',
   markdownsForDependency.join('\n\n'),
   '',

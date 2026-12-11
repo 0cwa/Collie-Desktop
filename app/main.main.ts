@@ -1396,7 +1396,7 @@ function openReleaseNotes() {
 
   drop(
     shell.openExternal(
-      `https://github.com/signalapp/Signal-Desktop/releases/tag/v${app.getVersion()}`
+      `https://github.com/0cwa/Collie-Desktop/releases/tag/v${app.getVersion()}`
     )
   );
 }

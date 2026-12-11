@@ -48,11 +48,11 @@ export function About({
         <div className="About__Body">{env}</div>
         <br />
         <div>
-          <a href="https://signal.org">signal.org</a>
+          <a href="https://collie.im">collie.im</a>
         </div>
         <br />
         <div>
-          <a href="https://github.com/signalapp/Signal-Desktop/blob/main/ACKNOWLEDGMENTS.md">
+          <a href="https://github.com/0cwa/Collie-Desktop/blob/main/ACKNOWLEDGMENTS.md">
             {i18n('icu:softwareAcknowledgments')}
           </a>
         </div>

@@ -111,10 +111,10 @@
     "messageformat": "Kutuma picha na video za ubora wa juu kutatumia data zaidi."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Changia Signal"
+    "messageformat": "Changia Collie"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "Kipengele cha <bold> Vifaa Vilivyounganishwa</bold> kinakuwezesha kufikia akaunti na jumbe zako za Signal kwa usalama kwenye vifaa vyako vingine vya ziada."
+    "messageformat": "Kipengele cha <bold> Vifaa Vilivyounganishwa</bold> kinakuwezesha kufikia akaunti na jumbe zako za Collie kwa usalama kwenye vifaa vyako vingine vya ziada."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Unaweza unganisha kompyuta, tablet au simu ya ziada."
@@ -123,7 +123,7 @@
     "messageformat": "Kifaa chako cha msingi kinadhibiti zilizounganishwa, unaweza kuunganisha hadi vifaa 5."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "Mipangilio ya akaunti na Hifadhi Nakala Salama ya Signal inaweza tu kudhibitiwa kwenye kifaa chako cha msingi."
+    "messageformat": "Mipangilio ya akaunti na Hifadhi Nakala Salama ya Collie inaweza tu kudhibitiwa kwenye kifaa chako cha msingi."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "Kiwango"
@@ -162,10 +162,10 @@
     "messageformat": "Kikundi kisichojulikana"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Imeshindwa kufungua Signal"
+    "messageformat": "Imeshindwa kufungua Collie"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Ili kusaidia kurekebisha tatizo, fuata mwongozo wa usaidizi kwenye ukurasa wa usaidizi au wasiliana na usaidizi wa Signal ili usaidiwe kurekebisha tatizo.\n\nIkiwa unahitaji kutumia Signal papo hapo, unaweza futa data yako na kuunganisha tena kompyuta hii ya mezani. Utakuwa na chaguo la kuhamisha historia ya ujumbe kutoka kwenye simu yako."
+    "messageformat": "Ili kusaidia kurekebisha tatizo, fuata mwongozo wa usaidizi kwenye ukurasa wa usaidizi au wasiliana na usaidizi wa Collie ili usaidiwe kurekebisha tatizo.\n\nIkiwa unahitaji kutumia Collie papo hapo, unaweza futa data yako na kuunganisha tena kompyuta hii ya mezani. Utakuwa na chaguo la kuhamisha historia ya ujumbe kutoka kwenye simu yako."
   },
   "icu:databaseError": {
     "messageformat": "Hitilafu ya hifadhi data"
@@ -177,16 +177,16 @@
     "messageformat": "Futa Kabisa Data Yote"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Historia ya ujumbe yote na picha na video zako zitafutwa kabisa kwenye kifaa hiki. Hii haitafuta data yoyote kwenye simu yako.\n\nUtaweza kutumia Signal kwenye kifaa hiki baada ya kukiunganisha upya. Utakuwa na chaguo la kuhamisha historia ya ujumbe kutoka kwenye simu yako."
+    "messageformat": "Historia ya ujumbe yote na picha na video zako zitafutwa kabisa kwenye kifaa hiki. Hii haitafuta data yoyote kwenye simu yako.\n\nUtaweza kutumia Collie kwenye kifaa hiki baada ya kukiunganisha upya. Utakuwa na chaguo la kuhamisha historia ya ujumbe kutoka kwenye simu yako."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Toleo hili la kanzidata halilingani na toleo la Signal. Hakikisha unafungua toleo jipya zaidi la Signal kwenye kompyuta yako."
+    "messageformat": "Toleo hili la kanzidata halilingani na toleo la Collie. Hakikisha unafungua toleo jipya zaidi la Collie kwenye kompyuta yako."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "Haiwezi kufikia ufunguo wa usimbaji wa kanzidata kwa sababu mazingira ya nyuma ya usimbaji wa mfumo wa uendeshaji yamebadilika kutoka {previousBackend} kwenda {currentBackend}. Hii inaweza kutokea endapo mazingira ya kompyuta ya mezani yamebadilika, kwa mfano kati ya GNOME na KDE.\n\nTafadhali badili hadi mazingira ya zamani ya kompyuta ya mezani."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "Haiwezi kufikia ufunguo wa usimbaji wa kanzidata kwa sababu mazingira ya nyuma ya usimbaji wa mfumo wa uendeshaji yamebadilika kutoka {previousBackend} kwenda {currentBackend}. Hii inaweza kutokea endapo mazingira ya kompyuta ya mezani yamebadilika, kwa mfano kati ya GNOME na KDE.\n\nTafadhali badili kwenda mazingira ya zamani ya kompyuta ya mezani au jaribu kuendesha Signal kwa alama ya mstari wa amri --password-store=\"{previousBackendFlag}\""
+    "messageformat": "Haiwezi kufikia ufunguo wa usimbaji wa kanzidata kwa sababu mazingira ya nyuma ya usimbaji wa mfumo wa uendeshaji yamebadilika kutoka {previousBackend} kwenda {currentBackend}. Hii inaweza kutokea endapo mazingira ya kompyuta ya mezani yamebadilika, kwa mfano kati ya GNOME na KDE.\n\nTafadhali badili kwenda mazingira ya zamani ya kompyuta ya mezani au jaribu kuendesha Collie kwa alama ya mstari wa amri --password-store=\"{previousBackendFlag}\""
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "Onyesha Yote"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Toka Signal"
+    "messageformat": "Toka Collie"
   },
   "icu:editMenuUndo": {
     "messageformat": "Ondoa"
@@ -561,10 +561,10 @@
     "messageformat": "Umeweka alama kwenye Nambari Yako ya Usalama na  {name}kuwa haijahakikishwa kutoka kwa kifaa kingine"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Nambari ya usalama unayojaribu kuthibitisha imebadilika. Tafadhali kagua nambari yako mpya ya usalama unayotumia na {name1}. Kumbuka, mabadiliko haya yanaweza kumaanisha kuwa mtu anayejaribu kuzuia mawasiliano yako au kuwa {name2} amesakinisha Signal upya."
+    "messageformat": "Nambari ya usalama unayojaribu kuthibitisha imebadilika. Tafadhali kagua nambari yako mpya ya usalama unayotumia na {name1}. Kumbuka, mabadiliko haya yanaweza kumaanisha kuwa mtu anayejaribu kuzuia mawasiliano yako au kuwa {name2} amesakinisha Collie upya."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Watu wafuatao wanaweza kuwa wamesakinisha upya Signal au kubadilisha vifaa. Bonyeza mpokeaji ili kuthibitisha nambari yao mpya ya usalama. Hii ni kwa hiari."
+    "messageformat": "Watu wafuatao wanaweza kuwa wamesakinisha upya Collie au kubadilisha vifaa. Bonyeza mpokeaji ili kuthibitisha nambari yao mpya ya usalama. Hii ni kwa hiari."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Tuma jumbe zilizosalia."
@@ -573,7 +573,7 @@
     "messageformat": "Ukaguzi"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {Una muwasiliani (mmoja) ambaye huenda akawa amesakinisha upya Signal au kubadilisha vifaa. Una hiari ya kukagua nambari zao za usalama kabla ya kutuma.} other {Una wawasiliani {count,number} ambao huenda wakawa wamesakinisha upya Signal au kubadilisha vifaa. Una hiari ya kukagua nambari zao za usalama kabla ya kutuma.}}"
+    "messageformat": "{count, plural, one {Una muwasiliani (mmoja) ambaye huenda akawa amesakinisha upya Collie au kubadilisha vifaa. Una hiari ya kukagua nambari zao za usalama kabla ya kutuma.} other {Una wawasiliani {count,number} ambao huenda wakawa wamesakinisha upya Collie au kubadilisha vifaa. Una hiari ya kukagua nambari zao za usalama kabla ya kutuma.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Wawasiliani wote wamehakikishwa, bonyeza tuma kuendelea."
@@ -681,16 +681,16 @@
     "messageformat": "Usimbaji fiche umethibitishwa kiotomatiki kwa gumzo hili "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Kwa wawasiliani uliounganishwa nao moja kwa moja kupitia namba ya simu, Signal inaweza kuthibitisha kiotomatiki iwapo muunganisho huo ni salama kwa kutumia mchakato unaoitwa uwazi wa funguo. Ili uimarishe usalama, thibitisha mwenyewe usimbaji fiche wa mwanzo hadi mwisho kwa kulinganisha namba kwenye skrini iliyotangulia au kuchanganua msimbo kwenye kifaa chako."
+    "messageformat": "Kwa wawasiliani uliounganishwa nao moja kwa moja kupitia namba ya simu, Collie inaweza kuthibitisha kiotomatiki iwapo muunganisho huo ni salama kwa kutumia mchakato unaoitwa uwazi wa funguo. Ili uimarishe usalama, thibitisha mwenyewe usimbaji fiche wa mwanzo hadi mwisho kwa kulinganisha namba kwenye skrini iliyotangulia au kuchanganua msimbo kwenye kifaa chako."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Uthibitishaji wa kiotomatiki haupatikani kwa gumzo hili"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal haiwezi kuthibitisha kiotomatiki usimbaji fiche wa gumzo hili. Huenda hali hii ni kwa sababu {name} alibadilisha namba yake ya simu kwenye mipangilio ya faragha ya namba yake ya simu. Thibitisha usimbaji fiche wa mwanzo hadi mwisho kwa kulinganisha mwenyewe namba kwenye skrini iliyotangulia au kuchanganua msimbo kwenye kifaa hiki."
+    "messageformat": "Collie haiwezi kuthibitisha kiotomatiki usimbaji fiche wa gumzo hili. Huenda hali hii ni kwa sababu {name} alibadilisha namba yake ya simu kwenye mipangilio ya faragha ya namba yake ya simu. Thibitisha usimbaji fiche wa mwanzo hadi mwisho kwa kulinganisha mwenyewe namba kwenye skrini iliyotangulia au kuchanganua msimbo kwenye kifaa hiki."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal inaweza tu kuthibitisha kiotomatiki usimbaji fiche kwenye magumzo unapounganishwa na mtu kupitia namba ya simu. Ikiwa gumzo lilianzishwa na jina la mtumiaji au kikundi cha pamoja, thibitisha usimbaji fiche wa mwanzo hadi mwisho kwa kulinganisha namba kwenye skrini iliyotangulia au kuchanganua msimbo kwenye kifaa chake."
+    "messageformat": "Collie inaweza tu kuthibitisha kiotomatiki usimbaji fiche kwenye magumzo unapounganishwa na mtu kupitia namba ya simu. Ikiwa gumzo lilianzishwa na jina la mtumiaji au kikundi cha pamoja, thibitisha usimbaji fiche wa mwanzo hadi mwisho kwa kulinganisha namba kwenye skrini iliyotangulia au kuchanganua msimbo kwenye kifaa chake."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Nambari ya usalama itaundwa na mtu huyu baada ya kubadilishana nao jumbe."
@@ -717,10 +717,10 @@
     "messageformat": "Hapana nashukuru"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Sasa Signal inaweza kuthibitisha kiotomatiki usimbaji fiche"
+    "messageformat": "Sasa Collie inaweza kuthibitisha kiotomatiki usimbaji fiche"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Kwa anwani ulizounganisha nazo moja kwa moja kupitia namba ya simu, Signal inaweza kuthibitisha kiotomatiki iwapo miunganisho hiyo ni salama kwa kutumia mchakato unaoitwa uwazi wa funguo.</paragraph><paragraph>Kwa usalama wa ziada, bado unaweza kuthibitisha mwenyewe miunganisho ukitumia code ya QR au namba za usalama.</paragraph>"
+    "messageformat": "<paragraph>Kwa anwani ulizounganisha nazo moja kwa moja kupitia namba ya simu, Collie inaweza kuthibitisha kiotomatiki iwapo miunganisho hiyo ni salama kwa kutumia mchakato unaoitwa uwazi wa funguo.</paragraph><paragraph>Kwa usalama wa ziada, bado unaweza kuthibitisha mwenyewe miunganisho ukitumia code ya QR au namba za usalama.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Endelea"
@@ -888,7 +888,7 @@
     "messageformat": "Fundi wa pakiti ya vibandiko"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Kuhusu Signal Desktop"
+    "messageformat": "Kuhusu Collie Desktop"
   },
   "icu:screenShareWindow": {
     "messageformat": "Kushiriki skrini"
@@ -906,7 +906,7 @@
     "messageformat": "Toka"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Tafuta"
@@ -960,13 +960,13 @@
     "messageformat": "Tafuta kwa nambari ya simu"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Karibu Signal"
+    "messageformat": "Karibu Collie"
   },
   "icu:whatsNew": {
     "messageformat": "Pata {whatsNew} katika sasisho hili"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal ni shirika lilisilo la faida"
+    "messageformat": "Collie ni shirika lilisilo la faida"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "vitu vipya"
@@ -1032,16 +1032,16 @@
     "messageformat": "Wewe"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Ili kutuma jumbe za sauti, iruhusu Signal Desktop iweze kufikia kipaza sauti chako."
+    "messageformat": "Ili kutuma jumbe za sauti, iruhusu Collie Desktop iweze kufikia kipaza sauti chako."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "Ili uweze kupiga simu, sharti uiruhusu Signal Desktop ifikie maikrofoni yako."
+    "messageformat": "Ili uweze kupiga simu, sharti uiruhusu Collie Desktop ifikie maikrofoni yako."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "Ili uweze kupiga simu za video, sharti uiruhusu Signal Desktop ifikie kamera yako."
+    "messageformat": "Ili uweze kupiga simu za video, sharti uiruhusu Collie Desktop ifikie kamera yako."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Ruhusu Ufikiaji"
@@ -1068,13 +1068,13 @@
     "messageformat": "Imenyamazishwa"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal imeshindwa kusasisha. <retryUpdateButton>Jaribu tena kusasisha</retryUpdateButton> au tembelea {url} ili kusanikisha mwenyewe. Halafu, <contactSupportLink>wasiliana na usaidizi</contactSupportLink> kuhusu tatizo hili"
+    "messageformat": "Collie imeshindwa kusasisha. <retryUpdateButton>Jaribu tena kusasisha</retryUpdateButton> au tembelea {url} ili kusanikisha mwenyewe. Halafu, <contactSupportLink>wasiliana na usaidizi</contactSupportLink> kuhusu tatizo hili"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal imeshindwa kusasisha. Tembelea {url} ili kusakinisha mwenyewe. Halafu, <contactSupportLink>wasiliana na usaidizi</contactSupportLink> kuhusu tatizo hili"
+    "messageformat": "Collie imeshindwa kusasisha. Tembelea {url} ili kusakinisha mwenyewe. Halafu, <contactSupportLink>wasiliana na usaidizi</contactSupportLink> kuhusu tatizo hili"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Huenda Signal Desktop ipo katika karantini ya macOS, na haitaweza kusasisha kiotomatiki. Tafadhali jaribu kuhamishia {app} kwenye {folder} kwa kutumia Kitafutaji."
+    "messageformat": "Huenda Collie Desktop ipo katika karantini ya macOS, na haitaweza kusasisha kiotomatiki. Tafadhali jaribu kuhamishia {app} kwenye {folder} kwa kutumia Kitafutaji."
   },
   "icu:ok": {
     "messageformat": "Sawa"
@@ -1119,7 +1119,7 @@
     "messageformat": "Ujumbe huu utafutwa kwenye kifaa hiki."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Ujumbe huu utafutwa kwa watu wote kwenye gumzo ikiwa wanatumia toleo jipya la Signal. Wataweza kuona kuwa umefuta ujumbe."
+    "messageformat": "Ujumbe huu utafutwa kwa watu wote kwenye gumzo ikiwa wanatumia toleo jipya la Collie. Wataweza kuona kuwa umefuta ujumbe."
   },
   "icu:from": {
     "messageformat": "Kutoka kwa"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "\"{title}\" ni jina la wasifu mtu huyu amejiwekea katika Signal."
+    "messageformat": "\"{title}\" ni jina la wasifu mtu huyu amejiwekea katika Collie."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Imehakikishwa"
@@ -1176,7 +1176,7 @@
     "messageformat": "Huna jumbe za moja kwa moja na {name}"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal Connection"
+    "messageformat": "Collie Connection"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} yupo kwenye wawasiliani wako wa kwenye simu"
@@ -1485,7 +1485,7 @@
     "messageformat": "Jifunze Zaidi"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal hutumia usimbaji wa mwisho hadi mwisho na inaweza kuhitaji kuonyesha upya gumzo zako wakati mwingine. Kitendo hiki hakiathiri usalama wa gumzo ako lakini huenda umekosa ujumbe kutoka kwa muwasiliani huyu na unaweza kumwomba autume tena."
+    "messageformat": "Collie hutumia usimbaji wa mwisho hadi mwisho na inaweza kuhitaji kuonyesha upya gumzo zako wakati mwingine. Kitendo hiki hakiathiri usalama wa gumzo ako lakini huenda umekosa ujumbe kutoka kwa muwasiliani huyu na unaweza kumwomba autume tena."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Wasiliana na Msaada"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} amebadili nambari yake ya simu"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Mwasiliani amejiunga na Signal"
+    "messageformat": "Mwasiliani amejiunga na Collie"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} na {conversationTitle} ni akaunti moja. Historia ya gumzo zote mbili zipo hapa."
@@ -1605,7 +1605,7 @@
     "messageformat": "Imeshindwa kupakua picha na video"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Angalia muunganisho wa intaneti wa kompyuta yako ya mezani na simu. Fungua Signal kwenye simu yako, kisha jaribu kupakua tena."
+    "messageformat": "Angalia muunganisho wa intaneti wa kompyuta yako ya mezani na simu. Fungua Collie kwenye simu yako, kisha jaribu kupakua tena."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Picha na video hii haipatikani tena kwenye simu yako na haiwezi kupakuliwa."
@@ -1626,10 +1626,10 @@
     "messageformat": "Jifunze zaidi"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Skani kodi hii kwenye programu ya Signal katika simu yako"
+    "messageformat": "Skani kodi hii kwenye programu ya Collie katika simu yako"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Fungua Signal kwenye simu yako"
+    "messageformat": "Fungua Collie kwenye simu yako"
   },
   "icu:Install__instructions__2": {
     "messageformat": "Bonyeza kwenye {settings}, kisha bonyeza {linkedDevices}"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>Hitilafu isiyotarajiwa imetokea.</paragraph><paragraph>Tafadhali jaribu tena.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal haiwezi kuunganisha kifaa hiki kwa kutumia mtandao unaoutumia sasa."
+    "messageformat": "Collie haiwezi kuunganisha kifaa hiki kwa kutumia mtandao unaoutumia sasa."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Jaribu Upya"
@@ -1665,7 +1665,7 @@
     "messageformat": "Futa data yote?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Unajaribu kuunganisha akaunti tofauti ya Signal kwenye kompyuta hii. Ukiendelea, data yote iliyo kwenye Signal Desktop itafutwa."
+    "messageformat": "Unajaribu kuunganisha akaunti tofauti ya Collie kwenye kompyuta hii. Ukiendelea, data yote iliyo kwenye Collie Desktop itafutwa."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Endelea"
@@ -1875,7 +1875,7 @@
     "messageformat": "Uthibitishaji wa Kiotomatiki wa Ufunguo"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Ikiwezeshwa, Signal itajaribu kuthibitisha kiotomatiki usimbaji fiche wa magumzo ya 1:1."
+    "messageformat": "Ikiwezeshwa, Collie itajaribu kuthibitisha kiotomatiki usimbaji fiche wa magumzo ya 1:1."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Jifunze Zaidi"
@@ -1893,7 +1893,7 @@
     "messageformat": "Samahani, una vifaa vingi sana vilivyounganishwa tayari. Jaribu kuondoa vingine."
   },
   "icu:installTooOld": {
-    "messageformat": "Sasisha Signal kwenye kifaa hiki ili uunganishe simu yako."
+    "messageformat": "Sasisha Collie kwenye kifaa hiki ili uunganishe simu yako."
   },
   "icu:installErrorHeader": {
     "messageformat": "Kuna kitu kimeenda kombo!"
@@ -1944,7 +1944,7 @@
     "messageformat": "Kiungo cha simu hii hakitumiki tena."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Simu ya Signal"
+    "messageformat": "Simu ya Collie"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Imeshindwa kufuta kiungo. Angalia muunganisho wako wa mtandao kisha ujaribu tena."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {Mtu {count,number} yuko kwenye simu hii} other {Watu {count,number} wako kwenye simu hii}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "{person}atapigiwa simu na Signal"
+    "messageformat": "{person}atapigiwa simu na Collie"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal itapigia {first} na {second}"
+    "messageformat": "Collie itapigia {first} na {second}"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal itapigia {first}, {second}, na {third}"
+    "messageformat": "Collie itapigia {first}, {second}, na {third}"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal itawapigia {first},{second}, na {others,number} wengine} other {Signal itawapigia {first},{second}, na {others,number} wengine}}"
+    "messageformat": "{others, plural, one {Collie itawapigia {first},{second}, na {others,number} wengine} other {Collie itawapigia {first},{second}, na {others,number} wengine}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person}ataarifiwa"
@@ -2181,13 +2181,13 @@
     "messageformat": "Inaunganisha tena..."
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Muunganisho wako umepotea. Signal inatafuta upya muunganisho."
+    "messageformat": "Muunganisho wako umepotea. Collie inatafuta upya muunganisho."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal inashiriki {window}."
+    "messageformat": "Collie inashiriki {window}."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Kipengele cha kushiriki skrini cha Signal kimewashwa"
+    "messageformat": "Kipengele cha kushiriki skrini cha Collie kimewashwa"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Inaunganisha tena..."
@@ -2208,7 +2208,7 @@
     "messageformat": "Ruhusa inahitajika"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signal inahitaji ruhusa ya kufikia rekodi ya skrini ya kompyuta yako."
+    "messageformat": "Collie inahitaji ruhusa ya kufikia rekodi ya skrini ya kompyuta yako."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Nenda kwenye Mapendeleo ya Mfumo."
@@ -2217,7 +2217,7 @@
     "messageformat": "Bonyeza aikoni ya kufuli kwenye sehemu ya chini kushoto na uweke nenosiri la kompyuta yako."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Kwenye sehemi ya kulia, chagua sanduku lililo karibu na Signal. Usipoona Signal kwenye orodha, bonyeza + uiongeze."
+    "messageformat": "Kwenye sehemi ya kulia, chagua sanduku lililo karibu na Collie. Usipoona Collie kwenye orodha, bonyeza + uiongeze."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Fungua Mapendeleo ya Mfumo"
@@ -2229,7 +2229,7 @@
     "messageformat": "Wasilisha simu kila mara"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "Wasilisha simu zote kupitia Signal seva kuzuia kutambulisha anwani yako ya IP kwa mwasiliani wako. Kuwezesha kutapunguza ubora wa simu"
+    "messageformat": "Wasilisha simu zote kupitia Collie seva kuzuia kutambulisha anwani yako ya IP kwa mwasiliani wako. Kuwezesha kutapunguza ubora wa simu"
   },
   "icu:permissions": {
     "messageformat": "Ruhusa"
@@ -2247,10 +2247,10 @@
     "messageformat": "Onyesha kidirisha cha umbizo la jumbe pale ujumbe unapochaguliwa"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Ukaguzi wa uendelezaji utawezeshwa wakati Signal itawashwa tena."
+    "messageformat": "Ukaguzi wa uendelezaji utawezeshwa wakati Collie itawashwa tena."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Ukaguzi wa uendelezaji utazimwa wakati Signal itawashwa tena."
+    "messageformat": "Ukaguzi wa uendelezaji utazimwa wakati Collie itawashwa tena."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Punguza uonyeshe kwenye sehemu ya arifa ya mfumo"
@@ -2274,7 +2274,7 @@
     "messageformat": "Futa data yote?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Futa data na jumbe zote kutoka kwenye toleo hili la Signal Desktop? Akaunti yako ya Signal na data kwenye simu yako au vifaa vingine vilivyounganishwa havitofutwa."
+    "messageformat": "Futa data na jumbe zote kutoka kwenye toleo hili la Collie Desktop? Akaunti yako ya Collie na data kwenye simu yako au vifaa vingine vilivyounganishwa havitofutwa."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Inatenganisha na kufuta data yote…"
@@ -2283,7 +2283,7 @@
     "messageformat": "Futa akaunti"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Mchakato huu utafuta maelezo ya akaunti yako, wasifu na jumbe zako zote. Pia utaondolewa kwenye vikundi vyote vya Signal."
+    "messageformat": "Mchakato huu utafuta maelezo ya akaunti yako, wasifu na jumbe zako zote. Pia utaondolewa kwenye vikundi vyote vya Collie."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Futa akaunti"
@@ -2292,13 +2292,13 @@
     "messageformat": "Ungependa Kufuta Akaunti?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Mchakato huu utafuta maelezo ya akaunti yako, wasifu na jumbe zako zote. Pia utaondolewa kwenye vikundi vyote vya Signal. Programu hii itafunga baada ya mchakato huu kukamilika."
+    "messageformat": "Mchakato huu utafuta maelezo ya akaunti yako, wasifu na jumbe zako zote. Pia utaondolewa kwenye vikundi vyote vya Collie. Programu hii itafunga baada ya mchakato huu kukamilika."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Futa akaunti"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Mchakato huu utafuta maelezo ya akaunti yako, wasifu na jumbe zako zote. Pia utaondolewa kwenye vikundi vyote vya Signal."
+    "messageformat": "Mchakato huu utafuta maelezo ya akaunti yako, wasifu na jumbe zako zote. Pia utaondolewa kwenye vikundi vyote vya Collie."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Thibitisha namba yako ya simu"
@@ -2313,7 +2313,7 @@
     "messageformat": "Futa"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Una data nzee kutokana na usanikishaji wa awali wa Signal Desktop. Ukichagua kuendelea, itafutwa na utaanza kutoka mwanzoni."
+    "messageformat": "Una data nzee kutokana na usanikishaji wa awali wa Collie Desktop. Ukichagua kuendelea, itafutwa na utaanza kutoka mwanzoni."
   },
   "icu:deleteOldData": {
     "messageformat": "Futa Data Nzee"
@@ -2370,10 +2370,10 @@
     "messageformat": "Haijafutwa yote, bofya kwa maelezo"
   },
   "icu:expiredWarning": {
-    "messageformat": "Toleo hili la Signal Desktop limeisha. Tafadhali boresha hadi kwenye toleo la hivi punde zaidi  ili uendelee kutuma ujumbe."
+    "messageformat": "Toleo hili la Collie Desktop limeisha. Tafadhali boresha hadi kwenye toleo la hivi punde zaidi  ili uendelee kutuma ujumbe."
   },
   "icu:upgrade": {
-    "messageformat": "Bonyeza ili kwenda kwa signal.org/download"
+    "messageformat": "Bonyeza ili kwenda kwa collie.im"
   },
   "icu:mediaMessage": {
     "messageformat": "Ujumbe wa Media"
@@ -2382,7 +2382,7 @@
     "messageformat": "Hamisha wawasiliani"
   },
   "icu:syncExplanation": {
-    "messageformat": "Hamisha vikundi na wawasiliani wote wa Signal kutoka kwa kifaa chako cha rununu."
+    "messageformat": "Hamisha vikundi na wawasiliani wote wa Collie kutoka kwa kifaa chako cha rununu."
   },
   "icu:syncNow": {
     "messageformat": "Hamisha sasa"
@@ -2415,7 +2415,7 @@
     "messageformat": "Jana {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Signal huenda ikawa inashindwa kuchakata ujumbe unaoingia."
+    "messageformat": "Collie huenda ikawa inashindwa kuchakata ujumbe unaoingia."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "Mwili wa ujumbe ni mrefu sana."
@@ -2577,13 +2577,13 @@
     "messageformat": "Mabadiliko yanaweza kufanywa ndani ya saa 3 kutoka muda uliotuma ujumbe huu."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} si mtumiaji wa Signal. Hakikisha umeingiza jina la mtumiaji lote."
+    "messageformat": "{atUsername} si mtumiaji wa Collie. Hakikisha umeingiza jina la mtumiaji lote."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} si jina la mtumiaji sahihi. Hakikisha umeandika jina kamili la mtumiaji likifuatiwa na seti ya tarakimu."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Mtumiaji hajapatikana. \"{phoneNumber}\" sio mtumiaji wa Signal."
+    "messageformat": "Mtumiaji hajapatikana. \"{phoneNumber}\" sio mtumiaji wa Collie."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Mtumiaji hajapatikana. \"{phoneNumber}\" ni nambari batili."
@@ -2604,13 +2604,13 @@
     "messageformat": "Umefikia ukubwa wa juu zaidi wa kikundi"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Vikundi vya Signal vinaweza kuwa na kiwango cha juu zaidi cha wanachama {max,number}."
+    "messageformat": "Vikundi vya Collie vinaweza kuwa na kiwango cha juu zaidi cha wanachama {max,number}."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Kikomo cha mwanachama kilichopendekezwa kimefikiwa"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Vikundi vya Signal hufanya vizuri zaidi vikiwa na wanachama wasiozidi{max,number}. Kuongeza wanachama zaidi kutasababisha kucheleweshwa kwa kutuma na kupokea ujumbe."
+    "messageformat": "Vikundi vya Collie hufanya vizuri zaidi vikiwa na wanachama wasiozidi{max,number}. Kuongeza wanachama zaidi kutasababisha kucheleweshwa kwa kutuma na kupokea ujumbe."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Kipe kikundi hiki jina"
@@ -2640,34 +2640,34 @@
     "messageformat": "Hukuweza kusasisha kikundi. Kagua muunganisho wako kisha ujaribu tena."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "Bonyeza kuelekeza Signal Desktop kwenye kifaa chao chako cha mkononi ili kuendelea kutuma ujumbe."
+    "messageformat": "Bonyeza kuelekeza Collie Desktop kwenye kifaa chao chako cha mkononi ili kuendelea kutuma ujumbe."
   },
   "icu:unlinked": {
     "messageformat": "Havijaunganishwa"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Bofya ili kusajili upya au kuendelea kutuma ujumbe. Signal Desktop haijasajiliwa labda kwa sababu umesajili namba ya simu yako kwa kutumia Signal kwenye kifaa tofauti."
+    "messageformat": "Bofya ili kusajili upya au kuendelea kutuma ujumbe. Collie Desktop haijasajiliwa labda kwa sababu umesajili namba ya simu yako kwa kutumia Collie kwenye kifaa tofauti."
   },
   "icu:unregistered": {
     "messageformat": "Haijasajiliwa tena"
   },
   "icu:autoUpdateNewVersionTitle": {
-    "messageformat": "Sasisho jipya la Signal linapatikana"
+    "messageformat": "Sasisho jipya la Collie linapatikana"
   },
   "icu:autoUpdateRetry": {
     "messageformat": "Jaribu tena sasisho"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Bonyeza kuanza upya Signal"
+    "messageformat": "Bonyeza kuanza upya Collie"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Bonyeza kupakua sasisho"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signal haingeweza kusasishwa. Bonyeza kujaribu tena."
+    "messageformat": "Collie haingeweza kusasishwa. Bonyeza kujaribu tena."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Washa upya Signal"
+    "messageformat": "Washa upya Collie"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Puuza sasisho"
@@ -2799,7 +2799,7 @@
     "messageformat": "Baadhi ya viambatishi ni vikubwa mno haviwezi kuonekana."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Tumia kiungo kujiunga kwenye Simu ya Signal"
+    "messageformat": "Tumia kiungo kujiunga kwenye Simu ya Collie"
   },
   "icu:donation--missing": {
     "messageformat": "Imeshindwa kuchukua taarifa za michango"
@@ -2811,7 +2811,7 @@
     "messageformat": "Gusa ujumbe kwenye kifaa chako cha mkononi ili kuangalia mchango wako"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} ameichangia Signal kwa niaba yako"
+    "messageformat": "{sender} ameichangia Collie kwa niaba yako"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Angalia simu yako kufungua mchango huu"
@@ -2868,7 +2868,7 @@
     "messageformat": "Asante kwa kutuunga mkono!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "Umetoa mchango kwa Signal kwa niaba ya {name}. Watapatiwa uchaguzi wa kuonyesha kuunga mkono kwao kwenye wasifu wao."
+    "messageformat": "Umetoa mchango kwa Collie kwa niaba ya {name}. Watapatiwa uchaguzi wa kuonyesha kuunga mkono kwao kwenye wasifu wao."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Pakiti ya vibandiko haikuweza kusimikwa"
@@ -2880,10 +2880,10 @@
     "messageformat": "Weka Vibandiko"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Mfululizo wa Sanaa za Signal"
+    "messageformat": "Mfululizo wa Sanaa za Collie"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Hakuna vibandiko vya Msanii wa Signal vinavyopatikana"
+    "messageformat": "Hakuna vibandiko vya Msanii wa Collie vinavyopatikana"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Imetumwa Kwako"
@@ -2940,7 +2940,7 @@
     "messageformat": "Buruta kisha upange tena pakiti ya vibandiko"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Pakiti za vibandiko za Mfululizo wa Wasanii wa Signal"
+    "messageformat": "Pakiti za vibandiko za Mfululizo wa Wasanii wa Collie"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Umepokea pakiti ya vibandiko"
@@ -3255,19 +3255,19 @@
     "messageformat": "Ujumbe ni mrefu sana, hauwezi kuonyeshwa zaidi"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} amekutumia ujumbe ambao hauwezi kuchakatishwa ama kuonyeshwa kwa sababu unatumia kipengele mpya cha Signal."
+    "messageformat": "{contact} amekutumia ujumbe ambao hauwezi kuchakatishwa ama kuonyeshwa kwa sababu unatumia kipengele mpya cha Collie."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Unaweza kumwomba  {contact}atume ujumbe huu upya kwa vile sasa unatumia toleo lililosasishwa la Signal."
+    "messageformat": "Unaweza kumwomba  {contact}atume ujumbe huu upya kwa vile sasa unatumia toleo lililosasishwa la Collie."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "Moja ya kifaa chako imetuma ujumbe ambao hauwezi kuchakatishwa ama kuonyeshwa kwa sababu kinatumia kipengele mpya cha Signal."
+    "messageformat": "Moja ya kifaa chako imetuma ujumbe ambao hauwezi kuchakatishwa ama kuonyeshwa kwa sababu kinatumia kipengele mpya cha Collie."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Ujumbe wa siku za usoni kama huu utaunganishwa kwa vile sasa unatumia toleo lililosasishwa la Signal."
+    "messageformat": "Ujumbe wa siku za usoni kama huu utaunganishwa kwa vile sasa unatumia toleo lililosasishwa la Collie."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Sasisha Signal"
+    "messageformat": "Sasisha Collie"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Imetazamwa"
@@ -3537,7 +3537,7 @@
     "messageformat": "Gumzo limealamishwa haijasomwa"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Tafadhali weka Signal kwenye simu yako na kompyuta ya mezani ili utumie Kiumbaji cha Pakiti ya Vibandiko ya Signal"
+    "messageformat": "Tafadhali weka Collie kwenye simu yako na kompyuta ya mezani ili utumie Kiumbaji cha Pakiti ya Vibandiko ya Collie"
   },
   "icu:Reactions--remove": {
     "messageformat": "Ondoa reaction"
@@ -3558,16 +3558,16 @@
     "messageformat": "Vidokezo vya Usalama"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Usijibu magumzo kutoka Signal"
+    "messageformat": "Usijibu magumzo kutoka Collie"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal haiwezi kukutumia ujumbe ikiomba code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti. Usijibu gumzo linaloiga kuwa Signal."
+    "messageformat": "Collie haiwezi kukutumia ujumbe ikiomba code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti. Usijibu gumzo linaloiga kuwa Collie."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Kagua majina na picha"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "Tafuta ilani ya \"Jina halijathibitishwa\". Kila mtu huweka jina lake la wasifu katika Signal."
+    "messageformat": "Tafuta ilani ya \"Jina halijathibitishwa\". Kila mtu huweka jina lake la wasifu katika Collie."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Kuwa makini na ulaghai"
@@ -3576,16 +3576,16 @@
     "messageformat": "Epuka jumbe zisizoeleweka zinazojaribu kukufanya ujibu. Kuwa makini na dondoo za fedha na viungo vya tovuti vinavyotiliwa shaka."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Usijibu magumzo kutoka Signal"
+    "messageformat": "Usijibu magumzo kutoka Collie"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal haiwezi kukutumia ujumbe ikiomba code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti. Usijibu magumzo yanayoiga kuwa Signal au timu ya Usaidizi ya Signal. Waigizaji wahalifu huanzisha mazungumzo ya uwongo ili kujaribu kuchukua udhibiti wa akaunti yako."
+    "messageformat": "Collie haiwezi kukutumia ujumbe ikiomba code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti. Usijibu magumzo yanayoiga kuwa Collie au timu ya Usaidizi ya Collie. Waigizaji wahalifu huanzisha mazungumzo ya uwongo ili kujaribu kuchukua udhibiti wa akaunti yako."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Kagua majina na picha"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "Tafuta ilani ya \"Jina halijathibitishwa\". Kila mtu huweka jina la wasifu na picha yake kwenye Signal. Ikiwa hauna uhakika ombi jipya limetoka wapi ni salama zaidi ukilipuuzia."
+    "messageformat": "Tafuta ilani ya \"Jina halijathibitishwa\". Kila mtu huweka jina la wasifu na picha yake kwenye Collie. Ikiwa hauna uhakika ombi jipya limetoka wapi ni salama zaidi ukilipuuzia."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Ulaghai wa crypto au fedha"
@@ -3645,7 +3645,7 @@
     "messageformat": "Washiriki wa kikundi wataweza kukuongeza kwenye kundi hili tena."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Utapokea sasisho za taarifa na habari za Signal."
+    "messageformat": "Utapokea sasisho za taarifa na habari za Collie."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "Imeripotiwa kuwa spam na imezuiliwa."
@@ -3663,7 +3663,7 @@
     "messageformat": "Hutapokea tena ujumbe au arifa kutoka kwenye kikundi hiki na washiriki hawataweza kukuongeza kwenye kikundi hiki tena."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Hutapokea tena sasisho za taarifa na habari za Signal."
+    "messageformat": "Hutapokea tena sasisho za taarifa na habari za Collie."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Mripoti..."
@@ -3672,13 +3672,13 @@
     "messageformat": "Je, ripoti kuwa spam?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal itataarifiwa kuwa mtu huyu inawezekana anatuma jumbe za spam. Signal haiwezi kuona maudhui ya gumzo lolote."
+    "messageformat": "Collie itataarifiwa kuwa mtu huyu inawezekana anatuma jumbe za spam. Collie haiwezi kuona maudhui ya gumzo lolote."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal itataarifiwa kuwa mtu aliyekualika kwenye kikundi hiki, inawezekana anakutumia spam zake. Signal haiwezi kuona maudhui ya gumzo lolote."
+    "messageformat": "Collie itataarifiwa kuwa mtu aliyekualika kwenye kikundi hiki, inawezekana anakutumia spam zake. Collie haiwezi kuona maudhui ya gumzo lolote."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal itataarifiwa kuwa {name}, aliyekualika kwenye kikundi hiki, inawezekana anakutumia jumbe taka. Signal haiwezi kuona maudhui ya gumzo lolote."
+    "messageformat": "Collie itataarifiwa kuwa {name}, aliyekualika kwenye kikundi hiki, inawezekana anakutumia jumbe taka. Collie haiwezi kuona maudhui ya gumzo lolote."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Toa ripoti ya spam"
@@ -3720,7 +3720,7 @@
     "messageformat": "Je, kubali ombi?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Kubali tu maombi kutoka kwa watu unaowaamini. <bold>Signal haiwezi</bold> kukutumia ujumbe ikiomba code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti."
+    "messageformat": "Kubali tu maombi kutoka kwa watu unaowaamini. <bold>Collie haiwezi</bold> kukutumia ujumbe ikiomba code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Endelea"
@@ -3774,16 +3774,16 @@
     "messageformat": "Jina halijathibitishwa"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Hili ndilo gumzo rasmi na pekee kutoka Signal"
+    "messageformat": "Hili ndilo gumzo rasmi na pekee kutoka Collie"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Gumzo rasmi"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Gumzo rasmi pekee kutoka Signal. Pata taarifa mpya za habari na matoleo."
+    "messageformat": "Gumzo rasmi pekee kutoka Collie. Pata taarifa mpya za habari na matoleo."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Gumzo rasmi pekee kutoka Signal."
+    "messageformat": "Gumzo rasmi pekee kutoka Collie."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Pata taarifa mpya za habari na matoleo."
@@ -3849,10 +3849,10 @@
     "messageformat": "Simu ya video ambayo haikujibiwa"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal bado inaendelea kufanya kazi"
+    "messageformat": "Collie bado inaendelea kufanya kazi"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal itaendelea kufanya kazi kwenye eneo la arifa. Unaweza ukabadili hili kwenye Mipangilio ya Signal."
+    "messageformat": "Collie itaendelea kufanya kazi kwenye eneo la arifa. Unaweza ukabadili hili kwenye Mipangilio ya Collie."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Simu ya kawaida inayopigwa"
@@ -4062,7 +4062,7 @@
     "messageformat": "Nakili kiungo cha simu"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Shiriki kiungo cha simu kupitia Signal"
+    "messageformat": "Shiriki kiungo cha simu kupitia Collie"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "Muondoe {name} kutoka kwenye simu?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Toleo la kiungo halijulikani"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Kiungo hiki hakitumiki katika toleo hili la Signal Desktop."
+    "messageformat": "Kiungo hiki hakitumiki katika toleo hili la Collie Desktop."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Huwezi Kujiunga na Kikundi"
@@ -4797,10 +4797,10 @@
     "messageformat": "Kufuta data za mtumiaji na kupanga upya programu"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Changia Signal"
+    "messageformat": "Changia Collie"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} anaichangia Signal"
+    "messageformat": "{name} anaichangia Collie"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Sawazisha jumbe"
@@ -4923,7 +4923,7 @@
     "messageformat": "Hatua inahitajika kwa akaunti"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Lazima ufungue Signal kwenye simu yako ili uendelee kutumia akaunti hii. Ikiwa hautafungua Signal kwenye simu yako, akaunti yako itafutwa hivi karibuni. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
+    "messageformat": "Lazima ufungue Collie kwenye simu yako ili uendelee kutumia akaunti hii. Ikiwa hautafungua Collie kwenye simu yako, akaunti yako itafutwa hivi karibuni. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Imeshindwa kurejesha video na picha"
@@ -5010,10 +5010,10 @@
     "messageformat": "Ongeza kiambatisho au kura ya maoni"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Mtu huyu hatumii Signal"
+    "messageformat": "Mtu huyu hatumii Collie"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop haikubali kupokea ujumbe kwa watu wasiotumia Signal. Muombe mtu huyu asakinishe Signal afurahie huduma salama zaidi ya ujumbe."
+    "messageformat": "Collie Desktop haikubali kupokea ujumbe kwa watu wasiotumia Collie. Muombe mtu huyu asakinishe Collie afurahie huduma salama zaidi ya ujumbe."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Inakagua hali ya usajili wa mwasiliani"
@@ -5268,10 +5268,10 @@
     "messageformat": "Ondoa kizuizi"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal itataarifiwa kuwa mtu huyu inawezekana anatuma jumbe za spam. Signal haiwezi kuona maudhui ya gumzo lolote."
+    "messageformat": "Collie itataarifiwa kuwa mtu huyu inawezekana anatuma jumbe za spam. Collie haiwezi kuona maudhui ya gumzo lolote."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Signal itataarifiwa kuwa mtu aliyekualika kwenye kikundi hiki, inawezekana anakutumia barua taka. Signal haiwezi kuona maudhui ya gumzo zozote."
+    "messageformat": "Collie itataarifiwa kuwa mtu aliyekualika kwenye kikundi hiki, inawezekana anakutumia barua taka. Collie haiwezi kuona maudhui ya gumzo zozote."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Toa ripoti ya spam"
@@ -5319,7 +5319,7 @@
     "messageformat": "Jina la utani"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Majina ya utani na madokezo yamehifadhiwa na Signal na yamesimbwa fiche. Vinaonwa na wewe tu."
+    "messageformat": "Majina ya utani na madokezo yamehifadhiwa na Collie na yamesimbwa fiche. Vinaonwa na wewe tu."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Jina la kwanza"
@@ -5463,7 +5463,7 @@
     "messageformat": "Itisha ruhusa ya msimamizi kuidhinisha wanachama wapya wanaojiunga kupitia kiungo cha kikundi"
   },
   "icu:GroupLinkManagement__CopyGroupLinkButtonLabel": {
-    "messageformat": "Nakili kiungo cha kikundi cha Signal. kwenye ubao wa kunakili"
+    "messageformat": "Nakili kiungo cha kikundi cha Collie. kwenye ubao wa kunakili"
   },
   "icu:GroupMembersSearchDialog__DialogTitle": {
     "messageformat": "Tafuta wanakikundi"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Wanakikundi wanaotumia matoleo mapya ya Signal wataona kuwa ulifuta ujumbe huu.} other {Wanakikundi wanaotumia matoleo mapya ya Signal wataona kuwa ulifuta jumbe hizi.}}"
+    "messageformat": "{count, plural, one {Wanakikundi wanaotumia matoleo mapya ya Collie wataona kuwa ulifuta ujumbe huu.} other {Wanakikundi wanaotumia matoleo mapya ya Collie wataona kuwa ulifuta jumbe hizi.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Futa"
@@ -5725,7 +5725,7 @@
     "messageformat": "Huwezi kusambaza jumbe zisizopo au zilizofutwa"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Tumia kiungo hiki ili kujiunga na simu ya Signal: {url}"
+    "messageformat": "Tumia kiungo hiki ili kujiunga na simu ya Collie: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "Kagua maombi kwa uangalifu"
@@ -5734,7 +5734,7 @@
     "messageformat": "Vidokezo vya Usalama"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "Kagua maombi kwa uangalifu. Signal imempata mtu mwingine mwenye jina kama hili. <reviewRequestLink>Kagua ombi</reviewRequestLink>"
+    "messageformat": "Kagua maombi kwa uangalifu. Collie imempata mtu mwingine mwenye jina kama hili. <reviewRequestLink>Kagua ombi</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {Mwanachama {count,number} ana jina sawa. <reviewRequestLink>Kagua wanachama</reviewRequestLink>} other {Wanachama {count,number} wana majina sawa.<reviewRequestLink>Kagua wanachama</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Hakuna vikundi vingine mnavyoshiriki pamoja"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal Connection"
+    "messageformat": "Collie Connection"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "Hivi majuzi alibadilisha jina la wasifu wake kutoka {oldName} hadi {newName}."
@@ -5785,7 +5785,7 @@
     "messageformat": "Thibitisha ili uendelee kutuma ujumbe"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Ili kusaidia kuzuia ujumbe taka kwenye Signal, tafadhali kamilisha uthibitishaji."
+    "messageformat": "Ili kusaidia kuzuia ujumbe taka kwenye Collie, tafadhali kamilisha uthibitishaji."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Baada ya kuthibitisha, unaweza kuendelea kutuma ujumbe. Ujumbe wowote uliositishwa utatumwa kiotomatiki."
@@ -6172,7 +6172,7 @@
     "messageformat": "Ungependa kuyaghairi mabadiliko haya?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Je, funga Signal na umalize simu?"
+    "messageformat": "Je, funga Collie na umalize simu?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Sio kwa Sasa"
@@ -6275,7 +6275,7 @@
     "messageformat": "Jumla"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Changia Signal"
+    "messageformat": "Changia Collie"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Muonekano"
@@ -6356,7 +6356,7 @@
     "messageformat": "Vifaa vilivyounganishwa"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Tumia Signal kwenye kifaa kingine. Jumbe zako zitasawazishwa kwenye vifaa vyako vilivyounganishwa. <learnMore>Pata maelezo zaidi</learnMore>"
+    "messageformat": "Tumia Collie kwenye kifaa kingine. Jumbe zako zitasawazishwa kwenye vifaa vyako vilivyounganishwa. <learnMore>Pata maelezo zaidi</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Unganisha kifaa kipya"
@@ -6386,16 +6386,16 @@
     "messageformat": "Taarifa za jumbe na gumzo zinalindwa na usimbaji fiche kwenye vifaa vyote"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Signal kwenye kifaa kilichounganishwa"
+    "messageformat": "Collie kwenye kifaa kilichounganishwa"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Utumaji ujumbe wa vifaa vilivyounganishwa ni wa faragha"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Ujumbe wa Signal utasawazishwa na Signal kwenye kompyuta yako baada ya kuunganisha vifaa hivyo."
+    "messageformat": "Ujumbe wa Collie utasawazishwa na Collie kwenye kompyuta yako baada ya kuunganisha vifaa hivyo."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Kwenye kifaa chako kingine, tembelea <linkToSignal>signal.org/download</linkToSignal> ili kusakinisha Signal."
+    "messageformat": "Kwenye kifaa chako kingine, tembelea <linkToSignal>collie.im</linkToSignal> ili kusakinisha Collie."
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Hariri jina la kifaa"
@@ -6431,7 +6431,7 @@
     "messageformat": "Uunganishaji Kifaa Umefeli"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Hakikisha unatumia toleo jipya zaidi la Signal na unachanganua msimbo wa QR kupitia programu ya Signal, si programu nyingine."
+    "messageformat": "Hakikisha unatumia toleo jipya zaidi la Collie na unachanganua msimbo wa QR kupitia programu ya Collie, si programu nyingine."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Jaribu Upya"
@@ -6458,7 +6458,7 @@
     "messageformat": "Imekamilika kwa {percentage,number,percent}"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Usifunge Signal"
+    "messageformat": "Usifunge Collie"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Kifaa kinaunganishwa"
@@ -6533,10 +6533,10 @@
     "messageformat": "Wasiliana Msaada"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Maelezo yako ya Signal Login yanatumika kurudisha na kurejesha akaunti yako. Hifadhi funguo hizi kwa njia salama katika kidhibiti cha manenosiri unachokiamini. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>."
+    "messageformat": "Maelezo yako ya Collie Login yanatumika kurudisha na kurejesha akaunti yako. Hifadhi funguo hizi kwa njia salama katika kidhibiti cha manenosiri unachokiamini. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Jifunze zaidi"
@@ -6548,7 +6548,7 @@
     "messageformat": "Funguo 2"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Signal Login Yako"
+    "messageformat": "Collie Login Yako"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Hifadhi maelezo haya mahali salama, maelezo yako ya kuingia katika akaunti yanahitajika ili kurejesha akaunti na data yako. Usimpatie mtu yeyote."
@@ -6566,7 +6566,7 @@
     "messageformat": "Hiki ni kifaa kilichounganishwa"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Ili udhibiti mipangilio ya akaunti yako, fungua Signal kwenye kifaa chako cha msingi."
+    "messageformat": "Ili udhibiti mipangilio ya akaunti yako, fungua Collie kwenye kifaa chako cha msingi."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Kiwango cha Kukuza"
@@ -6611,10 +6611,10 @@
     "messageformat": "Unda"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Nenosiri la Signal"
+    "messageformat": "Nenosiri la Collie"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN zinahifadhi maelezo kwenye Signal kwa kuyasimba kwa njia fiche ili wewe pekee ndio uyafikie. PIN yako haiwezi kurejeshwa. Wasifu, mipangilio na wawasiliani wako watarejeshwa ukisakinisha upya. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
+    "messageformat": "PIN zinahifadhi maelezo kwenye Collie kwa kuyasimba kwa njia fiche ili wewe pekee ndio uyafikie. PIN yako haiwezi kurejeshwa. Wasifu, mipangilio na wawasiliani wako watarejeshwa ukisakinisha upya. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "Mipangilio ya PIN ya Hali ya Juu"
@@ -6626,7 +6626,7 @@
     "messageformat": "Lemaza"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "Ukizima PIN, utapoteza data yote utakaposajili upya Signal isipokuwa ukihifadhi nakala yake na kuirejesha mwenyewe. Huwezi kuwasha Kufuli ya Usajili wakati PIN imezimwa."
+    "messageformat": "Ukizima PIN, utapoteza data yote utakaposajili upya Collie isipokuwa ukihifadhi nakala yake na kuirejesha mwenyewe. Huwezi kuwasha Kufuli ya Usajili wakati PIN imezimwa."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "Umeshindwa kuzima PIN kwa sababu ya lock ya usajili"
@@ -6656,7 +6656,7 @@
     "messageformat": "Lock ya usajili"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Inahitaji PIN yako ya Signal ili usajili tena namba yako ya simu ukitumia Signal."
+    "messageformat": "Inahitaji PIN yako ya Collie ili usajili tena namba yako ya simu ukitumia Collie."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Uingizaji maandishi"
@@ -6782,7 +6782,7 @@
     "messageformat": "Imeshindwa kuhamisha historia ya gumzo"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Historia yako ya gumzo imeshindwa kuhamishwa kwa sababu Signal haina ruhusa ya kuhifadhi faili kwenye diski. Jaribu kubadilisha ruhusa za diski yako au kusasisha mipangilio yako ya mfumo kisha uhamishe tena."
+    "messageformat": "Historia yako ya gumzo imeshindwa kuhamishwa kwa sababu Collie haina ruhusa ya kuhifadhi faili kwenye diski. Jaribu kubadilisha ruhusa za diski yako au kusasisha mipangilio yako ya mfumo kisha uhamishe tena."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Kuhamisha nakala hifadhi"
@@ -6797,7 +6797,7 @@
     "messageformat": "Hamisha folda yako ya hifadhi nakala kwenye simu yako"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Weka nakala mpya ya Signal kwenye simu yako"
+    "messageformat": "Weka nakala mpya ya Collie kwenye simu yako"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "Gusa “Rejesha au Hamisha” kisha uchague “Uhifadhi Nakala Kwenye Simu”"
@@ -7067,13 +7067,13 @@
     "messageformat": "Tafuta"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Hifadhi Nakala ya Signal iliyo Salama"
+    "messageformat": "Hifadhi Nakala ya Collie iliyo Salama"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Uhifadhi nakala wa kiotomatiki ukitumia huduma salama za uhifadhi wa Signal zilizosimbwa fiche. Anza kutumia kwenye simu yako. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
+    "messageformat": "Uhifadhi nakala wa kiotomatiki ukitumia huduma salama za uhifadhi wa Collie zilizosimbwa fiche. Anza kutumia kwenye simu yako. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Hifadhi nakala ya historia ya jumbe wako ili usiwahi kupoteza data unapopata simu mpya au kusakinisha upya Signal."
+    "messageformat": "Hifadhi nakala ya historia ya jumbe wako ili usiwahi kupoteza data unapopata simu mpya au kusakinisha upya Collie."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Taarifa za nakala"
@@ -7103,13 +7103,13 @@
     "messageformat": "Usajili umeghairishwa"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "Unaweza kusimamia au kusitisha usajili wako wa Hifadhi Nakala ya Signal kwenye simu yako."
+    "messageformat": "Unaweza kusimamia au kusitisha usajili wako wa Hifadhi Nakala ya Collie kwenye simu yako."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "Unaweza kudhibiti au kusasisha Hifadhi Nakala ya Signal kwenye simu yako."
+    "messageformat": "Unaweza kudhibiti au kusasisha Hifadhi Nakala ya Collie kwenye simu yako."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "Unaweza kudhibiti au kuanzisha upya usajili wako wa Hifadhi Nakala ya Signal kwenye simu yako."
+    "messageformat": "Unaweza kudhibiti au kuanzisha upya usajili wako wa Hifadhi Nakala ya Collie kwenye simu yako."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "Nakala ya mwisho"
@@ -7127,7 +7127,7 @@
     "messageformat": "Unda hifadhi nakala iliyosimbwa kwa njia fiche ambayo unaweza kurejesha kwenye simu yako. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "Ili urejeshe nakala iliyohifadhiwa, sakinisha nakala mpya ya Signal kwenye simu yako. Fungua programu kisha gusa &quot;Rejesha au hamisha.&quot; <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
+    "messageformat": "Ili urejeshe nakala iliyohifadhiwa, sakinisha nakala mpya ya Collie kwenye simu yako. Fungua programu kisha gusa &quot;Rejesha au hamisha.&quot; <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Chagua folda"
@@ -7163,7 +7163,7 @@
     "messageformat": "Ufunguo wako wa kurejesha akaunti"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Ufunguo huu unahitajika kurejesha akaunti na data yako. Uhifadhi mahali ambapo ni salama na usimpe mtu yeyote idhini ya kuufikia. Signal haiwezi kukutumia ujumbe kuhusu ufunguo wako wa kurejesha akaunti. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
+    "messageformat": "Ufunguo huu unahitajika kurejesha akaunti na data yako. Uhifadhi mahali ambapo ni salama na usimpe mtu yeyote idhini ya kuufikia. Collie haiwezi kukutumia ujumbe kuhusu ufunguo wako wa kurejesha akaunti. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Usiruhusu ufunguo wa kurejesha akaunti ufikiwe"
@@ -7178,7 +7178,7 @@
     "messageformat": "Usishiriki ufunguo"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Usishiriki ufunguo wa kurejesha akaunti na mtu yeyote. Hii itawawezesha waidhibiti akaunti yako. <strong>Signal haiwezi kukutumia ujumbe</strong>kuhusu ufunguo wako wa kurejesha akaunti. Usijibu gumzo linaloiga kuwa Signal. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
+    "messageformat": "Usishiriki ufunguo wa kurejesha akaunti na mtu yeyote. Hii itawawezesha waidhibiti akaunti yako. <strong>Collie haiwezi kukutumia ujumbe</strong>kuhusu ufunguo wako wa kurejesha akaunti. Usijibu gumzo linaloiga kuwa Collie. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Thibitisha ufunguo wako wa kurejesha akaunti"
@@ -7190,7 +7190,7 @@
     "messageformat": "Ulinde salama ufunguo wako"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Signal haitaweza kukusaidia kurejesha nakala yako ya hifadhi ukipoteza ufunguo wako. Ihifadhi mahali salama, na usiwapatie wengine."
+    "messageformat": "Collie haitaweza kukusaidia kurejesha nakala yako ya hifadhi ukipoteza ufunguo wako. Ihifadhi mahali salama, na usiwapatie wengine."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Endelea"
@@ -7241,7 +7241,7 @@
     "messageformat": "Uthibitishaji unahitajika ili uwezeshe uhifadhi nakala."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Kitendo hiki hakikuweza kukamilishwa kwa sababu imeshindwa kuthibitisha mfumo. Tafadhali jaribu tena au fungua programu ya Signal kwenye kifaa chako cha mkononi kisha uende katika Mipangilio ya Nakala Zilizohifadhiwa kutazama ufunguo wako wa kurejesha akaunti."
+    "messageformat": "Kitendo hiki hakikuweza kukamilishwa kwa sababu imeshindwa kuthibitisha mfumo. Tafadhali jaribu tena au fungua programu ya Collie kwenye kifaa chako cha mkononi kisha uende katika Mipangilio ya Nakala Zilizohifadhiwa kutazama ufunguo wako wa kurejesha akaunti."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Hitilafu imetokea wakati wa kuomba uthibitishaji wa mfumo kwa kitendo hiki."
@@ -7271,7 +7271,7 @@
     "messageformat": "Nambari ya Simu"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Chagua nani anayeweza kuona nambari yako ya simu na kuwasiliana nawe kwenye Signal."
+    "messageformat": "Chagua nani anayeweza kuona nambari yako ya simu na kuwasiliana nawe kwenye Collie."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Nani anaweza kuona nambari yangu"
@@ -7298,10 +7298,10 @@
     "messageformat": "Nani anaweza kunipata kupitia nambari yangu"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Mtu yeyote mwenye nambari yako ya simu ataona kuwa upo Signal na anaweza kuanza gumzo na wewe."
+    "messageformat": "Mtu yeyote mwenye nambari yako ya simu ataona kuwa upo Collie na anaweza kuanza gumzo na wewe."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Hakuna atakayeweza kuona kuwa upo Signal isipokuwa utakapowatumia ujumbe au tayari una gumzo nao."
+    "messageformat": "Hakuna atakayeweza kuona kuwa upo Collie isipokuwa utakapowatumia ujumbe au tayari una gumzo nao."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Kila mtu"
@@ -7313,7 +7313,7 @@
     "messageformat": "Una uhakika?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "Ukibadili \"{settingTitle}\" kuwa \"{nobodyLabel}\" itakuwa ngumu kwa watu kukupata kwenye Signal."
+    "messageformat": "Ukibadili \"{settingTitle}\" kuwa \"{nobodyLabel}\" itakuwa ngumu kwa watu kukupata kwenye Collie."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Kutuma ujumbe"
@@ -7370,7 +7370,7 @@
     "messageformat": "Weka"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Anzisha tena Signal ili kuweka mabadiliko"
+    "messageformat": "Anzisha tena Collie ili kuweka mabadiliko"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Ili kubadili lugha, programu inapaswa kuanzishwa tena."
@@ -7385,13 +7385,13 @@
     "messageformat": "usalama wa skrini"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Zuia picha za skrini za Signal kwenye kompyuta hii kwa faragha zaidi."
+    "messageformat": "Zuia picha za skrini za Collie kwenye kompyuta hii kwa faragha zaidi."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Uzime ulinzi wa skrini?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Ikiwa imezimwa, hii inaweza kuruhusu Microsoft Windows kupiga picha za skrini za Signal na kuzitumia kwenye vipengele ambavyo huenda visiwe na faragha."
+    "messageformat": "Ikiwa imezimwa, hii inaweza kuruhusu Microsoft Windows kupiga picha za skrini za Collie na kuzitumia kwenye vipengele ambavyo huenda visiwe na faragha."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Lemaza"
@@ -7412,19 +7412,19 @@
     "messageformat": "Bofya kuenda kwa App Store"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Fungua Signal kwenye simu yako"
+    "messageformat": "Fungua Collie kwenye simu yako"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Akaunti yako itafutwa hivi karibuni isipokuwa ukifungua Signal kwenye simu yako. Ujumbe huu utaondoka ikiwa umefanya hivyo. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
+    "messageformat": "Akaunti yako itafutwa hivi karibuni isipokuwa ukifungua Collie kwenye simu yako. Ujumbe huu utaondoka ikiwa umefanya hivyo. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Fungua Signal kwenye simu yako ili akaunti yako iendelee kutumika"
+    "messageformat": "Fungua Collie kwenye simu yako ili akaunti yako iendelee kutumika"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Jifunze zaidi"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal inakabiliwa na matatizo ya kiufundi. Tunajitahidi kurejesha huduma haraka iwezekanavyo."
+    "messageformat": "Collie inakabiliwa na matatizo ya kiufundi. Tunajitahidi kurejesha huduma haraka iwezekanavyo."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Sasisho Linahitajika"
@@ -7433,13 +7433,13 @@
     "messageformat": "Inatafuta masasisho"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Inasasisha Signal"
+    "messageformat": "Inasasisha Collie"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "Inapakua {currentBytes} ya {totalBytes} ({percentage,number,percent})..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Ili uendelee, sasisha Signal Desktop."
+    "messageformat": "Ili uendelee, sasisha Collie Desktop."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Sasisha"
@@ -7451,19 +7451,19 @@
     "messageformat": "Sasisho Linahitajika"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Ili kuendelea kutumia Signal, lazima usasishe hadi toleo jipya."
+    "messageformat": "Ili kuendelea kutumia Collie, lazima usasishe hadi toleo jipya."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "Pakua {downloadSize}"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Resta Signal ili kusakinisha sasisho."
+    "messageformat": "Resta Collie ili kusakinisha sasisho."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal Desktop imeshindwa kusasisha, lakini kuna toleo jipya linalopatikana. Nenda kwa {downloadUrl} usakinishe toleo jipya wewe mwenyewe, kisha uwasiliane na Msaada au utume ripoti ya hitilafu kuhusu tatizo hili."
+    "messageformat": "Collie Desktop imeshindwa kusasisha, lakini kuna toleo jipya linalopatikana. Nenda kwa {downloadUrl} usakinishe toleo jipya wewe mwenyewe, kisha uwasiliane na Msaada au utume ripoti ya hitilafu kuhusu tatizo hili."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Nembo ya Signal"
+    "messageformat": "Nembo ya Collie"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Kuwa na faragha kila mahali."
@@ -7478,7 +7478,7 @@
     "messageformat": "Chaguzi zaidi"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal ni shirika lilisilo la faida"
+    "messageformat": "Collie ni shirika lilisilo la faida"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Sera ya Masharti na Usiri"
@@ -7490,10 +7490,10 @@
     "messageformat": "Fungua akaunti mpya"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Fungua akaunti mpya ya Signal ukitumia namba yako ya simu."
+    "messageformat": "Fungua akaunti mpya ya Collie ukitumia namba yako ya simu."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Nembo ya Signal"
+    "messageformat": "Nembo ya Collie"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Rudi nyuma"
@@ -7532,7 +7532,7 @@
     "messageformat": "Ili uendelee, thibitisha kuwa wewe ni binadamu"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Ili kusaidia kuzuia ujumbe taka kwenye Signal, tafadhali kamilisha uthibitishaji. Baada ya kuthibitisha, unaweza kuendelea na usajili."
+    "messageformat": "Ili kusaidia kuzuia ujumbe taka kwenye Collie, tafadhali kamilisha uthibitishaji. Baada ya kuthibitisha, unaweza kuendelea na usajili."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Jaribu tena kuthibitisha"
@@ -7787,7 +7787,7 @@
     "messageformat": "Nenosiri sio sahihi"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "Fursa za kukisia PIN zimekwisha, lakini bado unaweza kufikia akaunti yako ya Signal kwa kuunda PIN mpya. Kwa ajili ya faragha na usalama wako, akaunti yako itarejeshwa bila maelezo au mipangilio ya wasifu iliyohifadhiwa."
+    "messageformat": "Fursa za kukisia PIN zimekwisha, lakini bado unaweza kufikia akaunti yako ya Collie kwa kuunda PIN mpya. Kwa ajili ya faragha na usalama wako, akaunti yako itarejeshwa bila maelezo au mipangilio ya wasifu iliyohifadhiwa."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Unda PIN mpya"
@@ -7817,7 +7817,7 @@
     "messageformat": "Unda Nenosiri lako"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "Nenosiri zinaweza kukusaidia kurejesha akaunti yako na kuhifadhi taarifa zako zikiwa zimesimbwa katika Signal. <learnMore>Jifunze Zaidi</learnMore>"
+    "messageformat": "Nenosiri zinaweza kukusaidia kurejesha akaunti yako na kuhifadhi taarifa zako zikiwa zimesimbwa katika Collie. <learnMore>Jifunze Zaidi</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "Unda Nenosiri lako"
@@ -7841,7 +7841,7 @@
     "messageformat": "Onyo"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "Ukilemaza PIN, utapoteza data yote ukisajili upya Signal. Huwezi kuwasha kipengele cha Lock ya Usajili wakati PIN imelemazwa."
+    "messageformat": "Ukilemaza PIN, utapoteza data yote ukisajili upya Collie. Huwezi kuwasha kipengele cha Lock ya Usajili wakati PIN imelemazwa."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "Lemaza PIN"
@@ -7850,10 +7850,10 @@
     "messageformat": "Ghairi"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Kuhusu PINs za Signal"
+    "messageformat": "Kuhusu PINs za Collie"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN zinahifadhi maelezo yako kwenye Signal kwa kuyasimba fiche ili wewe pekee ndio uyafikie. Wasifu, mipangilio na wawasiliani wako watarejeshwa ukisakinisha upya."
+    "messageformat": "PIN zinahifadhi maelezo yako kwenye Collie kwa kuyasimba fiche ili wewe pekee ndio uyafikie. Wasifu, mipangilio na wawasiliani wako watarejeshwa ukisakinisha upya."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Jifunze zaidi"
@@ -7886,7 +7886,7 @@
     "messageformat": "Sasisho linahitajika"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Ili uendelee kusajili, tafadhali sasisha utumie toleo jipya kabisa la Signal."
+    "messageformat": "Ili uendelee kusajili, tafadhali sasisha utumie toleo jipya kabisa la Collie."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Sasisha"
@@ -7916,7 +7916,7 @@
     "messageformat": "Wasiliana Msaada"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal haiwezi kufungwa.",
+    "messageformat": "Collie haiwezi kufungwa.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Toleo jipya zaidi la Signal tayari limesakinishwa. Una uhakika unataka kuendelea?",
+    "messageformat": "Toleo jipya zaidi la Collie tayari limesakinishwa. Una uhakika unataka kuendelea?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Programu imejizima"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal imeanza baada ya kujizima. Unaweza kuwasilisha ripoti ili kuisaidia Signal kuchunguza suala hili."
+    "messageformat": "Collie imeanza baada ya kujizima. Unaweza kuwasilisha ripoti ili kuisaidia Collie kuchunguza suala hili."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Tuma"
@@ -8030,7 +8030,7 @@
     "messageformat": "9:16"
   },
   "icu:MediaPermissionsModal__title--microphone": {
-    "messageformat": "Ruhusu Signal kufikia maikrofoni yako"
+    "messageformat": "Ruhusu Collie kufikia maikrofoni yako"
   },
   "icu:MediaPermissionsModal__title--camera": {
     "messageformat": "Ruhusu ufikiaji wa kamera yako"
@@ -8048,13 +8048,13 @@
     "messageformat": "Bofya “{buttonName}” hapa chini"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "Washa \"Signal\""
+    "messageformat": "Washa \"Collie\""
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Washa idhini ya kufikia maikrofoni kwa Signal"
+    "messageformat": "Washa idhini ya kufikia maikrofoni kwa Collie"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Washa idhini ya kufikia kamera kwa Signal"
+    "messageformat": "Washa idhini ya kufikia kamera kwa Collie"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Nenda kwenye mipangilio"
@@ -8150,7 +8150,7 @@
     "messageformat": "Jifunze Zaidi"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal Connections"
+    "messageformat": "Collie Connections"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} ni watu ulioamua kuwaamini, ama kwa:"
@@ -8291,7 +8291,7 @@
     "messageformat": "Ficha stori kutoka kwa"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Signal connections wote"
+    "messageformat": "Collie connections wote"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "Wote kasoro..."
@@ -8369,7 +8369,7 @@
     "messageformat": "Faragha ya Stori Yangu"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Chagua Signal Connections wanaoweza kutazama stori zako. Unaweza kubadili hii kwenye mipangilio ya faragha. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
+    "messageformat": "Chagua Collie Connections wanaoweza kutazama stori zako. Unaweza kubadili hii kwenye mipangilio ya faragha. <learnMoreLink>Pata maelezo zaidi.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Futa stori"
@@ -8441,7 +8441,7 @@
     "messageformat": "Vitendo zaidi"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Wezesha read receipts kuona nani ametazama stori zako. Fungua programu ya Signal kwenye kifaa chako cha mkononi nenda kwenye Mipangilio > Stori."
+    "messageformat": "Wezesha read receipts kuona nani ametazama stori zako. Fungua programu ya Collie kwenye kifaa chako cha mkononi nenda kwenye Mipangilio > Stori."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Hakuna majibu bado"
@@ -8630,7 +8630,7 @@
     "messageformat": "Msimbo wako wa QR na kiungo vimewekwa upya mipangilio na jina lako la mtumiaji ni {username}"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Skani code hii a QR kupitia simu yako ili upige gumzo nami kwenye Signal.",
+    "messageformat": "Skani code hii a QR kupitia simu yako ili upige gumzo nami kwenye Collie.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Tupilia mbali"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Thibitisha PINI yako ya Signal"
+    "messageformat": "Thibitisha PINI yako ya Collie"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Mara kwa mara tutakuomba uthibitishe PIN yako ili uikumbuke."
@@ -8718,7 +8718,7 @@
     "messageformat": "Sio sasa"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Ingiza Nenosiri lako ya Signal"
+    "messageformat": "Ingiza Nenosiri lako ya Collie"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "Ili kukusaidia kukumbuka PIN yako, tutakuomba uingize mara kwa mara. Na baada ya muda tutakuomba mara chache."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN ni sahihi. Tutakukumbusha tena baadae."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Badilisha PIN yako ya Signal"
+    "messageformat": "Badilisha PIN yako ya Collie"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Unda PIN yako ya Signal"
+    "messageformat": "Unda PIN yako ya Collie"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Unaweza kubadili PINI mradi tu kifaa hiki kimesajiliwa <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN zinahifadhi maelezo kwenye Signal kwa kuyasimba kwa njia fiche ili wewe pekee ndio uyafikie. Wasifu, mipangilio na wawasiliani wako watarejeshwa ukisakinisha upya. Hutahitaji PIN yako ili ufungue programu. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
+    "messageformat": "PIN zinahifadhi maelezo kwenye Collie kwa kuyasimba kwa njia fiche ili wewe pekee ndio uyafikie. Wasifu, mipangilio na wawasiliani wako watarejeshwa ukisakinisha upya. Hutahitaji PIN yako ili ufungue programu. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Thibitisha PINI yako ya Signal"
+    "messageformat": "Thibitisha PINI yako ya Collie"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Weka PIN uliyotoka kuunda."
@@ -8775,13 +8775,13 @@
     "messageformat": "PIN mpya uliyounda."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Muda si mrefu Signal desktop haitaikubali tena toleo lako la {OS} mfumo wa uendeshaji wa kompyuta yako. Ili kuendelea kutumia Signal, sasisha mfumo wa uendeshaji wa kompyuta kabla ya {expirationDate}. <learnMoreLink>Jifunze zaidi</learnMoreLink>"
+    "messageformat": "Muda si mrefu Collie desktop haitaikubali tena toleo lako la {OS} mfumo wa uendeshaji wa kompyuta yako. Ili kuendelea kutumia Collie, sasisha mfumo wa uendeshaji wa kompyuta kabla ya {expirationDate}. <learnMoreLink>Jifunze zaidi</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal desktop haifanyi tena kazi kwenye kompyuta hii. Ili kutumia Signal desktop tena, sasisha toleo la mfumo wako wa uendeshaji wa {OS}. <learnMoreLink>Jifunze zaidi</learnMoreLink>"
+    "messageformat": "Collie desktop haifanyi tena kazi kwenye kompyuta hii. Ili kutumia Collie desktop tena, sasisha toleo la mfumo wako wa uendeshaji wa {OS}. <learnMoreLink>Jifunze zaidi</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal desktop haifanyi tena kazi kwenye kompyuta hii. Ili kutumia Signal desktop tena, sasisha toleo la mfumo wako wa uendeshaji wa {OS}."
+    "messageformat": "Collie desktop haifanyi tena kazi kwenye kompyuta hii. Ili kutumia Collie desktop tena, sasisha toleo la mfumo wako wa uendeshaji wa {OS}."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Imehaririwa"
@@ -8952,7 +8952,7 @@
     "messageformat": "Nakili kiungo"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Shiriki kiungo kupitia Signal"
+    "messageformat": "Shiriki kiungo kupitia Collie"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Futa kiungo"
@@ -9009,13 +9009,13 @@
     "messageformat": "Ili kubadili mpangilio huu, badili \"Nani anayeona nambari yangu\" kuwa \"Hakuna Yeyote\"."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Majina ya wasifu kwenye Signal yanachaguliwa na mmiliki wa akaunti:"
+    "messageformat": "Majina ya wasifu kwenye Collie yanachaguliwa na mmiliki wa akaunti:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal haiwezi kuthibitisha majina na picha"
+    "messageformat": "Collie haiwezi kuthibitisha majina na picha"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal haiwezi kuwasiliana nawe kwa ajili ya code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti"
+    "messageformat": "Collie haiwezi kuwasiliana nawe kwa ajili ya code yako ya usajili, Nenosiri au ufunguo wa kurejesha akaunti"
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Kuwa makini na akaunti zinazoiga wengine"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Tunajivunia kuwa shirika lisilo la faida"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Changia ili kuunga mkono utumaji ujumbe ulio na faragha. Saidia Signal iendelee kujitegemea bila matangazo. <readMoreLink>Soma zaidi</readMoreLink>"
+    "messageformat": "Changia ili kuunga mkono utumaji ujumbe ulio na faragha. Saidia Collie iendelee kujitegemea bila matangazo. <readMoreLink>Soma zaidi</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Changia"
@@ -9117,7 +9117,7 @@
     "messageformat": "Taarifa zako ni za kibinafsi"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Kama shirika lisilo la faida linalojitegemea, Signal imejikita katika kuhakikisha faragha ya ujumbe na simu. Hakuna matangazo, hakuna vifuatilizi, hakuna ufuatiliaji. Changia leo ili kuiunga mkono Signal."
+    "messageformat": "Kama shirika lisilo la faida linalojitegemea, Collie imejikita katika kuhakikisha faragha ya ujumbe na simu. Hakuna matangazo, hakuna vifuatilizi, hakuna ufuatiliaji. Changia leo ili kuiunga mkono Collie."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Pata beji ya hiari kwenye wasifu wako unapochanga"
@@ -9126,10 +9126,10 @@
     "messageformat": "Faragha yako ni jukumu letu"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal ni shirika lilisilo la faida. Michango inayotolewa Marekani hukatwa kodi."
+    "messageformat": "Collie ni shirika lilisilo la faida. Michango inayotolewa Marekani hukatwa kodi."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Aikoni ya moyo katika mtindo wa nembo ya Signal"
+    "messageformat": "Aikoni ya moyo katika mtindo wa nembo ya Collie"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "Sawa"
@@ -9144,7 +9144,7 @@
     "messageformat": "FAQs za Wafadhili"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Risiti hazisawazishwi kwenye vifaa vyote. Kama umeweka upya Signal, risiti kutoka kwenye michango ya hapo awali hazitapatikana."
+    "messageformat": "Risiti hazisawazishwi kwenye vifaa vyote. Kama umeweka upya Collie, risiti kutoka kwenye michango ya hapo awali hazitapatikana."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Hakuna risiti"
@@ -9174,7 +9174,7 @@
     "messageformat": "Kadi ya mkopo au fedha taslimu"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Weka taarifa za kadi yako ya mikopo. Signal haikusanyi wala kuhifadhi taarifa zako binafsi. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
+    "messageformat": "Weka taarifa za kadi yako ya mikopo. Collie haikusanyi wala kuhifadhi taarifa zako binafsi. <learnMoreLink>Pata maelezo zaidi</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Nambari ya kadi"
@@ -9186,7 +9186,7 @@
     "messageformat": "MM/YY"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Changia {formattedCurrencyAmount} kwa Signal"
+    "messageformat": "Changia {formattedCurrencyAmount} kwa Collie"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Nambari ya kadi si sahihi"
@@ -9204,7 +9204,7 @@
     "messageformat": "Kodi ni fupi sana"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Jipatie Beji ya Mchangiaji ya Signal kwa siku 30"
+    "messageformat": "Jipatie Beji ya Mchangiaji ya Collie kwa siku 30"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Kiwango cha chini unachoweza kuchangia ni {formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "Mara moja"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Asante kwa kuiunga mkono Signal. Mchango wako husaidia kuendelea dhamira ya kulinda uhuru wa kujieleza na kuwezesha mawasiliano salama ya kidunia kwa mamilioni ya watu duniani kote. Kama wewe ni mkazi wa Marekani, tafadhali hifadhi risiti hii kwa rekodi zako za kodi. Signal Technology Foundation ni shirika lisilo la kibiashara lisilotozwa kodi nchini Marekani chini ya kifungu cha 501c3 cha Kanuni ya Mapato ya Ndani. Kitambulisho chetu cha Ushuru wa Shirikisho ni 82-4506840. Signal haijatoa bidhaa wala huduma yoyote kwa kuzingatia mchango huu."
+    "messageformat": "Asante kwa kuiunga mkono Collie. Mchango wako husaidia kuendelea dhamira ya kulinda uhuru wa kujieleza na kuwezesha mawasiliano salama ya kidunia kwa mamilioni ya watu duniani kote. Kama wewe ni mkazi wa Marekani, tafadhali hifadhi risiti hii kwa rekodi zako za kodi. Collie Technology Foundation ni shirika lisilo la kibiashara lisilotozwa kodi nchini Marekani chini ya kifungu cha 501c3 cha Kanuni ya Mapato ya Ndani. Kitambulisho chetu cha Ushuru wa Shirikisho ni 82-4506840. Collie haijatoa bidhaa wala huduma yoyote kwa kuzingatia mchango huu."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Changia sasa"
@@ -9291,7 +9291,7 @@
     "messageformat": "Umefanikiwa kuchangia, lakini tumeshindwa kusasisha mipangilio ya beji yako"
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "Ili usasishe mipangilio yako ya beji kwenye kifaa chako cha mkononi, nenda kwenye Mipangilio → Changia Signal → Beji."
+    "messageformat": "Ili usasishe mipangilio yako ya beji kwenye kifaa chako cha mkononi, nenda kwenye Mipangilio → Changia Collie → Beji."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Mchango umekatishwa"
@@ -9348,7 +9348,7 @@
     "messageformat": "Hitilafu imetokea kwenye mchango wako"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Huenda mchango wako haujachakatwa. Bofya kwenye \"Changia Signal\" kisha \"Risiti za Mchango\" ili ukague risiti zako na uthibitishe."
+    "messageformat": "Huenda mchango wako haujachakatwa. Bofya kwenye \"Changia Collie\" kisha \"Risiti za Mchango\" ili ukague risiti zako na uthibitishe."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Jaribu tena au uwasilishe faili la Rekebisho ili kusaidia kwa msaada wa kukamilisha mchango wako. Kumbukumbu za utatuzi zinatusaidia kutambua na kurekebisha tatizo, na hazina maelezo ya utambulisho."
@@ -9390,19 +9390,19 @@
     "messageformat": "Asante kwa kutuunga mkono!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Umetunukiwa beji kutoka Signal! Ionyeshe kwenye wasifu wako kuonyesha unavyotuunga mkono."
+    "messageformat": "Umetunukiwa beji kutoka Collie! Ionyeshe kwenye wasifu wako kuonyesha unavyotuunga mkono."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Onyesha kwenye Wasifu"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Unaweza kurekebisha hili kwenye kifaa chako cha mkononi katika Mipangilio → Changia Signal → Beji"
+    "messageformat": "Unaweza kurekebisha hili kwenye kifaa chako cha mkononi katika Mipangilio → Changia Collie → Beji"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Hali yako ya utumiaji simu ilikuwaje?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Hii inatusaidia kuboresha simu katika Signal. Hakuna taarifa inayomtambulisha mtu binafsi itahifadhiwa."
+    "messageformat": "Hii inatusaidia kuboresha simu katika Collie. Hakuna taarifa inayomtambulisha mtu binafsi itahifadhiwa."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Ilikuwa na tatizo"
@@ -9456,7 +9456,7 @@
     "messageformat": "Elezea tatizo lako"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Tafadhali jumuisha maelezo yoyote yanayohusiana na tatizo. Chochote unachotuma hapa kitahifadhiwa kwa faragha na kitatumika tu kusaidia kuboresha simu katika Signal."
+    "messageformat": "Tafadhali jumuisha maelezo yoyote yanayohusiana na tatizo. Chochote unachotuma hapa kitahifadhiwa kwa faragha na kitatumika tu kusaidia kuboresha simu katika Collie."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Tafadhali elezea hitilafu inayokukumba"
@@ -9522,7 +9522,7 @@
     "messageformat": "Itabidi uunganishe upya kwa kuchanganua QR code."
   },
   "icu:MaybeTransferModal__media": {
-    "messageformat": "Ikiwa una Nakala Salama Zilizohifadhiwa na Signal, maudhui yako yote yatahifadhiwa. La sivyo, siku 45 za mwisho za picha na video zako hazitajumuishwa."
+    "messageformat": "Ikiwa una Nakala Salama Zilizohifadhiwa na Collie, maudhui yako yote yatahifadhiwa. La sivyo, siku 45 za mwisho za picha na video zako hazitajumuishwa."
   },
   "icu:MaybeTransferModal__transfer": {
     "messageformat": "Hamisha"
@@ -9534,14 +9534,14 @@
     "messageformat": "Futa data yote?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Data yote iliyo kwenye Signal Desktop itafutwa. Kisha unaweza kuchanganua QR code na kuhamisha historia ya jumbe zako kutoka kwenye simu yako."
+    "messageformat": "Data yote iliyo kwenye Collie Desktop itafutwa. Kisha unaweza kuchanganua QR code na kuhamisha historia ya jumbe zako kutoka kwenye simu yako."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Toleo hili lina mabadiliko kidogo na maboresho ya program kuiwezesha Signal kufanya kazi vizuri.",
+    "messageformat": "Toleo hili lina mabadiliko kidogo na maboresho ya program kuiwezesha Collie kufanya kazi vizuri.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "Mabadiliko ya ziada, bug fixes na maboresho ya utendaji. Asante kwa kutumia Signal.",
+    "messageformat": "Mabadiliko ya ziada, bug fixes na maboresho ya utendaji. Asante kwa kutumia Collie.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,11 +9561,11 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Mabadiliko madogo, marekebisho ya bugs na uboreshaji wa utendaji. Asante kwa kutumia Signal!",
+    "messageformat": "Mabadiliko madogo, marekebisho ya bugs na uboreshaji wa utendaji. Asante kwa kutumia Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {
-    "messageformat": "Signal Desktop sasa inaegemeza utumaji wa anwani pia, ili uweze kutazama skrini ya kompyuta yako bila kutazama simu mahiri yako moja kwa moja."
+    "messageformat": "Collie Desktop sasa inaegemeza utumaji wa anwani pia, ili uweze kutazama skrini ya kompyuta yako bila kutazama simu mahiri yako moja kwa moja."
   },
   "icu:WhatsNew__8.34--1": {
     "messageformat": "Ushughulikiaji na utendaji ulioboreshwa kwa vifaa vya sauti vilivyounganishwa."

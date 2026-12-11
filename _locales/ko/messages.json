@@ -111,10 +111,10 @@
     "messageformat": "고품질 미디어는 더 많은 모바일 데이터를 사용할 수 있습니다."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Signal 후원하기"
+    "messageformat": "Collie 후원하기"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>연동 기기</bold> 기능을 사용하면 다른 추가 기기에서도 Signal 계정과 메시지를 안전하게 이용할 수 있습니다."
+    "messageformat": "<bold>연동 기기</bold> 기능을 사용하면 다른 추가 기기에서도 Collie 계정과 메시지를 안전하게 이용할 수 있습니다."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "데스크톱, 태블릿 또는 추가 휴대폰을 연동할 수 있습니다."
@@ -123,7 +123,7 @@
     "messageformat": "연동 기기는 기본 기기에서 관리하며, 최대 5대까지 연동할 수 있습니다."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "계정 설정 및 Signal 안전 백업은 기본 기기에서만 관리할 수 있습니다."
+    "messageformat": "계정 설정 및 Collie 안전 백업은 기본 기기에서만 관리할 수 있습니다."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "기본"
@@ -162,10 +162,10 @@
     "messageformat": "알 수 없는 그룹"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Signal을 열 수 없음"
+    "messageformat": "Collie을 열 수 없음"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "문제를 해결하려면 고객지원 페이지의 복구 가이드를 확인하거나 Signal 고객 지원팀으로 문의해 주세요.\n\n지금 바로 Signal을 사용해야 한다면, 데이터를 삭제하고 이 데스크톱을 다시 연동해 보세요. 원하는 경우 휴대폰의 메시지 기록을 이전할 수 있습니다."
+    "messageformat": "문제를 해결하려면 고객지원 페이지의 복구 가이드를 확인하거나 Collie 고객 지원팀으로 문의해 주세요.\n\n지금 바로 Collie을 사용해야 한다면, 데이터를 삭제하고 이 데스크톱을 다시 연동해 보세요. 원하는 경우 휴대폰의 메시지 기록을 이전할 수 있습니다."
   },
   "icu:databaseError": {
     "messageformat": "데이터베이스 오류"
@@ -177,16 +177,16 @@
     "messageformat": "모든 데이터 영구 삭제"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "이 기기의 모든 메시지 기록과 미디어가 영구적으로 삭제됩니다. 휴대폰에 저장된 데이터는 삭제되지 않습니다.\n\n기기를 다시 연동하면 Signal을 계속 사용할 수 있으며, 원하는 경우 휴대폰의 메시지 기록을 이전할 수 있습니다."
+    "messageformat": "이 기기의 모든 메시지 기록과 미디어가 영구적으로 삭제됩니다. 휴대폰에 저장된 데이터는 삭제되지 않습니다.\n\n기기를 다시 연동하면 Collie을 계속 사용할 수 있으며, 원하는 경우 휴대폰의 메시지 기록을 이전할 수 있습니다."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "데이터베이스 버전이 이 버전의 Signal과 일치하지 않습니다. 컴퓨터에서 최신 버전 Signal을 열었는지 확인하세요."
+    "messageformat": "데이터베이스 버전이 이 버전의 Collie과 일치하지 않습니다. 컴퓨터에서 최신 버전 Collie을 열었는지 확인하세요."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "OS 암호화 키링 백엔드가 {previousBackend}에서 {currentBackend}(으)로 변경되어 데이터베이스 암호화 키에 접근할 수 없습니다. 이 문제는 데스크톱 환경(예: GNOME 및 KDE 간)이 변경될 때 발생할 수 있습니다.\n\n이전 데스크톱 환경으로 전환하세요."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "OS 암호화 키링 백엔드가 {previousBackend}에서 {currentBackend}(으)로 변경되어 데이터베이스 암호화 키에 접근할 수 없습니다. 이 문제는 데스크톱 환경(예: GNOME 및 KDE 간)이 변경될 때 발생할 수 있습니다.\n\n이전 데스크톱 환경으로 전환하거나 --password-store=\"{previousBackendFlag}\" 명령줄 플래그로 Signal을 실행해 보세요."
+    "messageformat": "OS 암호화 키링 백엔드가 {previousBackend}에서 {currentBackend}(으)로 변경되어 데이터베이스 암호화 키에 접근할 수 없습니다. 이 문제는 데스크톱 환경(예: GNOME 및 KDE 간)이 변경될 때 발생할 수 있습니다.\n\n이전 데스크톱 환경으로 전환하거나 --password-store=\"{previousBackendFlag}\" 명령줄 플래그로 Collie을 실행해 보세요."
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "모두 표시"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Signal 종료"
+    "messageformat": "Collie 종료"
   },
   "icu:editMenuUndo": {
     "messageformat": "실행 취소"
@@ -561,10 +561,10 @@
     "messageformat": "{name} 님과의 안전 번호를 다른 기기에서 미인증 상태로 표시했습니다."
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "확인하려는 안전 번호가 변경되었습니다. {name1} 님과의 새 안전 번호를 다시 확인하세요. 누군가 대화를 가로채려 시도 중이거나, {name2} 님이 Signal을 단순히 다시 설치했을 수 있습니다."
+    "messageformat": "확인하려는 안전 번호가 변경되었습니다. {name1} 님과의 새 안전 번호를 다시 확인하세요. 누군가 대화를 가로채려 시도 중이거나, {name2} 님이 Collie을 단순히 다시 설치했을 수 있습니다."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "다음 사용자는 Signal을 다시 설치했거나 기기를 변경했을 수 있습니다. 대화 상대를 클릭하여 새로운 안전 번호를 확인하세요. 이 작업은 선택 사항입니다."
+    "messageformat": "다음 사용자는 Collie을 다시 설치했거나 기기를 변경했을 수 있습니다. 대화 상대를 클릭하여 새로운 안전 번호를 확인하세요. 이 작업은 선택 사항입니다."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "보류 중인 메시지 보내기"
@@ -573,7 +573,7 @@
     "messageformat": "검토"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, other {Signal 친구 중 {count,number}명이 앱을 재설치했거나 기기를 변경했을 수 있습니다. 메시지를 보내기 전 필요에 따라 안전 번호를 확인하실 수 있습니다.}}"
+    "messageformat": "{count, plural, other {Collie 친구 중 {count,number}명이 앱을 재설치했거나 기기를 변경했을 수 있습니다. 메시지를 보내기 전 필요에 따라 안전 번호를 확인하실 수 있습니다.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "모든 친구를 검토했습니다. 전송을 클릭하여 계속하세요."
@@ -681,16 +681,16 @@
     "messageformat": "이 채팅에 대한 암호화가 자동 인증되었습니다 "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "전화번호를 통해 연결된 사용자의 경우, Signal은 키 투명성이라는 프로세스를 사용하여 연결이 안전한지 자동으로 확인할 수 있습니다. 보안을 강화하려면 이전 화면의 숫자를 대조하거나, 상대방 기기의 코드를 스캔하여 종단간 암호화를 수동으로 인증해 주세요."
+    "messageformat": "전화번호를 통해 연결된 사용자의 경우, Collie은 키 투명성이라는 프로세스를 사용하여 연결이 안전한지 자동으로 확인할 수 있습니다. 보안을 강화하려면 이전 화면의 숫자를 대조하거나, 상대방 기기의 코드를 스캔하여 종단간 암호화를 수동으로 인증해 주세요."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "이 채팅에 자동 인증을 사용할 수 없음"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal이 이 채팅의 암호화를 자동으로 인증할 수 없습니다. {name} 님이 전화번호 또는 전화번호 개인정보보호 설정을 변경하여 발생한 문제일 수 있습니다. 이전 화면의 숫자를 대조하거나, 상대방 기기의 코드를 스캔하여 종단간 암호화를 수동으로 인증해 주세요."
+    "messageformat": "Collie이 이 채팅의 암호화를 자동으로 인증할 수 없습니다. {name} 님이 전화번호 또는 전화번호 개인정보보호 설정을 변경하여 발생한 문제일 수 있습니다. 이전 화면의 숫자를 대조하거나, 상대방 기기의 코드를 스캔하여 종단간 암호화를 수동으로 인증해 주세요."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal은 상대방과 전화번호를 통해 연결한 채팅에서만 자동으로 암호화를 인증할 수 있습니다. 사용자 이름이나 공통으로 속한 그룹을 통해 채팅을 시작한 경우, 이전 화면의 숫자를 대조하거나 상대방 기기에 있는 코드를 스캔하여 종단간 암호화를 인증해 주세요."
+    "messageformat": "Collie은 상대방과 전화번호를 통해 연결한 채팅에서만 자동으로 암호화를 인증할 수 있습니다. 사용자 이름이나 공통으로 속한 그룹을 통해 채팅을 시작한 경우, 이전 화면의 숫자를 대조하거나 상대방 기기에 있는 코드를 스캔하여 종단간 암호화를 인증해 주세요."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "메시지를 주고받은 후 상대와의 메시지 보안을 위한 안전 번호가 생성됩니다."
@@ -720,7 +720,7 @@
     "messageformat": "이제 암호화를 자동 인증할 수 있어요"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>전화번호를 통해 연결된 연락처의 경우, Signal은 키 투명성이라는 프로세스를 사용하여 연결이 안전한지 자동으로 확인합니다.</paragraph> <paragraph>더 강력한 보안을 원한다면, QR 코드를 사용하거나 안전 번호를 대조하여 수동으로 연결을 인증하는 것도 가능합니다.</paragraph>"
+    "messageformat": "<paragraph>전화번호를 통해 연결된 연락처의 경우, Collie은 키 투명성이라는 프로세스를 사용하여 연결이 안전한지 자동으로 확인합니다.</paragraph> <paragraph>더 강력한 보안을 원한다면, QR 코드를 사용하거나 안전 번호를 대조하여 수동으로 연결을 인증하는 것도 가능합니다.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "계속"
@@ -888,7 +888,7 @@
     "messageformat": "스티커 팩 제조기"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Signal Desktop 정보"
+    "messageformat": "Collie Desktop 정보"
   },
   "icu:screenShareWindow": {
     "messageformat": "화면 공유 중"
@@ -906,7 +906,7 @@
     "messageformat": "종료"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "검색"
@@ -960,13 +960,13 @@
     "messageformat": "전화번호로 검색"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Signal에 오신 것을 환영합니다"
+    "messageformat": "Collie에 오신 것을 환영합니다"
   },
   "icu:whatsNew": {
     "messageformat": "이 업데이트의 {whatsNew} 보기"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal은 비영리단체입니다"
+    "messageformat": "Collie은 비영리단체입니다"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "새로운 기능"
@@ -1032,16 +1032,16 @@
     "messageformat": "나"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Signal Desktop에서 음성 메시지를 보내려면 마이크 권한이 필요합니다."
+    "messageformat": "Collie Desktop에서 음성 메시지를 보내려면 마이크 권한이 필요합니다."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "통화하려면 Signal Desktop이 마이크에 액세스하도록 허용해야 합니다."
+    "messageformat": "통화하려면 Collie Desktop이 마이크에 액세스하도록 허용해야 합니다."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "영상 통화를 사용하려면 Signal Desktop의 카메라 접근을 허용해야 합니다."
+    "messageformat": "영상 통화를 사용하려면 Collie Desktop의 카메라 접근을 허용해야 합니다."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "권한 허용"
@@ -1068,13 +1068,13 @@
     "messageformat": "알림 꺼짐"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal을 업데이트하지 못했습니다. <retryUpdateButton>업데이트를 다시 시도</retryUpdateButton>하거나 {url} 링크를 방문하여 수동으로 설치하세요. 그런 다음 <contactSupportLink>지원팀</contactSupportLink>에 이 문제에 관해 문의해 주세요."
+    "messageformat": "Collie을 업데이트하지 못했습니다. <retryUpdateButton>업데이트를 다시 시도</retryUpdateButton>하거나 {url} 링크를 방문하여 수동으로 설치하세요. 그런 다음 <contactSupportLink>지원팀</contactSupportLink>에 이 문제에 관해 문의해 주세요."
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal을 업데이트하지 못했습니다. {url} 링크를 방문하여 수동으로 설치하세요. 그런 다음 <contactSupportLink>지원팀</contactSupportLink>에 이 문제에 관해 문의해 주세요."
+    "messageformat": "Collie을 업데이트하지 못했습니다. {url} 링크를 방문하여 수동으로 설치하세요. 그런 다음 <contactSupportLink>지원팀</contactSupportLink>에 이 문제에 관해 문의해 주세요."
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop이 macOS 격리 상태에 있어 자동으로 업데이트할 수 없습니다. Finder를 사용하여 {app} 앱을 {folder} 폴더로 이동해 보세요."
+    "messageformat": "Collie Desktop이 macOS 격리 상태에 있어 자동으로 업데이트할 수 없습니다. Finder를 사용하여 {app} 앱을 {folder} 폴더로 이동해 보세요."
   },
   "icu:ok": {
     "messageformat": "확인"
@@ -1119,7 +1119,7 @@
     "messageformat": "기기에서 이 메시지가 삭제됩니다."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "이 메시지는 최신 Signal을 설치한 모든 멤버에게서 삭제됩니다. 멤버는 내가 메시지를 삭제했다는 것을 확인할 수 있습니다."
+    "messageformat": "이 메시지는 최신 Collie을 설치한 모든 멤버에게서 삭제됩니다. 멤버는 내가 메시지를 삭제했다는 것을 확인할 수 있습니다."
   },
   "icu:from": {
     "messageformat": "보낸 사람:"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname}<muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "해당 이름(''{title}')은 상대방이 Signal에서 직접 설정한 프로필 이름입니다."
+    "messageformat": "해당 이름(''{title}')은 상대방이 Collie에서 직접 설정한 프로필 이름입니다."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "인증 완료"
@@ -1176,7 +1176,7 @@
     "messageformat": "{name} 님과 직접 주고받은 메시지가 없음"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal 친구"
+    "messageformat": "Collie 친구"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} 님이 내 기기 연락처에 있습니다."
@@ -1485,7 +1485,7 @@
     "messageformat": "자세히 알아보기"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal은 종단간 암호화를 사용하며, 때에 따라 대화 세션을 새로고침해야 할 수 있습니다. 이 과정은 보안에 영향을 주지 않지만, 간혹 메시지가 수신되지 않을 수 있습니다. 이런 경우 상대방에게 메시지 재전송을 요청해 주세요."
+    "messageformat": "Collie은 종단간 암호화를 사용하며, 때에 따라 대화 세션을 새로고침해야 할 수 있습니다. 이 과정은 보안에 영향을 주지 않지만, 간혹 메시지가 수신되지 않을 수 있습니다. 이런 경우 상대방에게 메시지 재전송을 요청해 주세요."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "고객 지원에 문의하기"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} 님이 전화번호를 변경했어요"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "연락처에 있는 사용자가 Signal에 가입함"
+    "messageformat": "연락처에 있는 사용자가 Collie에 가입함"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} 님과 {conversationTitle} 님은 같은 계정입니다.두 대화의 메시지 기록을 여기서 확인하세요."
@@ -1605,7 +1605,7 @@
     "messageformat": "미디어를 다운로드할 수 없음"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "데스크톱과 휴대폰의 인터넷 연결 상태를 확인하세요. 휴대폰에서 Signal을 연 다음 다시 다운로드해 보세요."
+    "messageformat": "데스크톱과 휴대폰의 인터넷 연결 상태를 확인하세요. 휴대폰에서 Collie을 연 다음 다시 다운로드해 보세요."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "해당 미디어가 휴대폰에 더 이상 존재하지 않아 다운로드할 수 없습니다."
@@ -1626,10 +1626,10 @@
     "messageformat": "자세히 알아보기"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "휴대전화의 Signal 앱에서 이 코드를 스캔하세요."
+    "messageformat": "휴대전화의 Collie 앱에서 이 코드를 스캔하세요."
   },
   "icu:Install__instructions__1": {
-    "messageformat": "휴대전화에서 Signal을 열어주세요"
+    "messageformat": "휴대전화에서 Collie을 열어주세요"
   },
   "icu:Install__instructions__2": {
     "messageformat": "{settings} 및 {linkedDevices}을(를) 차례로 탭하세요."
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>예기치 못한 오류가 발생했어요.</paragraph><paragraph>다시 시도해 주세요.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal에서 현재 네트워크를 사용하여 이 기기를 연동할 수 없습니다."
+    "messageformat": "Collie에서 현재 네트워크를 사용하여 이 기기를 연동할 수 없습니다."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "재시도"
@@ -1665,7 +1665,7 @@
     "messageformat": "모든 데이터를 삭제할까요?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "이 데스크톱에 연동하려는 Signal 계정이 기존 계정과 다릅니다. 계속 진행할 경우 현재 Signal 데스크톱에 있는 모든 데이터가 삭제됩니다."
+    "messageformat": "이 데스크톱에 연동하려는 Collie 계정이 기존 계정과 다릅니다. 계속 진행할 경우 현재 Collie 데스크톱에 있는 모든 데이터가 삭제됩니다."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "계속"
@@ -1680,7 +1680,7 @@
     "messageformat": "기기 이름"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "이 기기 이름을 변경하려면 휴대폰에서 Signal을 연 다음 설정 > 연동 기기로 이동하세요"
+    "messageformat": "이 기기 이름을 변경하려면 휴대폰에서 Collie을 연 다음 설정 > 연동 기기로 이동하세요"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "이모지 피부색"
@@ -1875,7 +1875,7 @@
     "messageformat": "자동 키 인증"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "이 기능을 활성화하면 Signal이 1:1 대화의 암호화를 자동으로 인증하려고 시도합니다."
+    "messageformat": "이 기능을 활성화하면 Collie이 1:1 대화의 암호화를 자동으로 인증하려고 시도합니다."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "자세히 알아보기"
@@ -1893,7 +1893,7 @@
     "messageformat": "현재 연동 기기 수가 한도에 도달했습니다. 일부 기기를 해제한 후 다시 시도해 주세요."
   },
   "icu:installTooOld": {
-    "messageformat": "휴대전화를 연동하려면 기기에서 Signal을 업데이트하세요."
+    "messageformat": "휴대전화를 연동하려면 기기에서 Collie을 업데이트하세요."
   },
   "icu:installErrorHeader": {
     "messageformat": "오류가 발생했습니다"
@@ -1944,7 +1944,7 @@
     "messageformat": "이 통화 링크는 더 이상 유효하지 않습니다."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal 통화"
+    "messageformat": "Collie 통화"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "링크를 삭제할 수 없습니다. 연결을 확인하고 다시 시도해 주세요."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, other {{count,number}명이 이 통화에 참여 중입니다.}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal에서 {person} 님에게 전화를 겁니다"
+    "messageformat": "Collie에서 {person} 님에게 전화를 겁니다"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal에서 {first} 님과 {second} 님에게 전화를 겁니다"
+    "messageformat": "Collie에서 {first} 님과 {second} 님에게 전화를 겁니다"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal에서 {first} 님, {second} 님, {third} 님에게 전화를 겁니다"
+    "messageformat": "Collie에서 {first} 님, {second} 님, {third} 님에게 전화를 겁니다"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, other {Signal에서 {first} 님, {second} 님 외 {others,number}명에게 전화를 겁니다.}}"
+    "messageformat": "{others, plural, other {Collie에서 {first} 님, {second} 님 외 {others,number}명에게 전화를 겁니다.}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person} 님에게 알림이 갑니다."
@@ -2181,13 +2181,13 @@
     "messageformat": "다시 연결 중…"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "연결이 끊겼습니다. Signal에 다시 연결하는 중입니다."
+    "messageformat": "연결이 끊겼습니다. Collie에 다시 연결하는 중입니다."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal에서 {window} 창을 공유 중입니다."
+    "messageformat": "Collie에서 {window} 창을 공유 중입니다."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Signal 화면 공유를 사용 중입니다."
+    "messageformat": "Collie 화면 공유를 사용 중입니다."
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "다시 연결 중…"
@@ -2208,7 +2208,7 @@
     "messageformat": "권한이 필요합니다"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signal에서 컴퓨터 화면 녹화를 하려면 권한이 필요합니다."
+    "messageformat": "Collie에서 컴퓨터 화면 녹화를 하려면 권한이 필요합니다."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "시스템 환경 설정으로 이동하세요."
@@ -2217,7 +2217,7 @@
     "messageformat": "왼쪽 하단의 자물쇠 아이콘을 클릭하고 컴퓨터의 비밀번호를 입력하세요."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "오른쪽에서 Signal 옆의 체크박스를 선택하세요. 목록에 Signal이 표시되지 않으면 +를 클릭하여 추가하세요."
+    "messageformat": "오른쪽에서 Collie 옆의 체크박스를 선택하세요. 목록에 Collie이 표시되지 않으면 +를 클릭하여 추가하세요."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "시스템 환경 설정 열기"
@@ -2229,7 +2229,7 @@
     "messageformat": "통화 시 항상 서버 경유"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "상대방에게 IP 주소가 노출되지 않도록 모든 통화를 Signal 서버로 경유합니다. 통화 품질이 다소 저하될 수 있습니다."
+    "messageformat": "상대방에게 IP 주소가 노출되지 않도록 모든 통화를 Collie 서버로 경유합니다. 통화 품질이 다소 저하될 수 있습니다."
   },
   "icu:permissions": {
     "messageformat": "권한"
@@ -2247,10 +2247,10 @@
     "messageformat": "선택한 텍스트에 서식 지정 팝업 표시"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "다음에 Signal을 시작할 때 맞춤법 검사가 활성화됩니다."
+    "messageformat": "다음에 Collie을 시작할 때 맞춤법 검사가 활성화됩니다."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "다음에 Signal을 시작할 때 맞춤법 검사가 비활성화됩니다."
+    "messageformat": "다음에 Collie을 시작할 때 맞춤법 검사가 비활성화됩니다."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "시스템 트레이로 최소화"
@@ -2274,7 +2274,7 @@
     "messageformat": "모든 데이터를 삭제할까요?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "이 Signal 데스크톱 버전에서 모든 데이터와 메시지를 삭제할까요? 휴대폰 또는 기타 연동 기기의 Signal 계정과 데이터는 삭제되지 않습니다."
+    "messageformat": "이 Collie 데스크톱 버전에서 모든 데이터와 메시지를 삭제할까요? 휴대폰 또는 기타 연동 기기의 Collie 계정과 데이터는 삭제되지 않습니다."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "연결 해제 및 모든 데이터 삭제 중…"
@@ -2283,7 +2283,7 @@
     "messageformat": "계정 삭제"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "계정 정보와 프로필, 모든 메시지가 삭제되고, 모든 Signal 그룹에서 내보내기 처리됩니다."
+    "messageformat": "계정 정보와 프로필, 모든 메시지가 삭제되고, 모든 Collie 그룹에서 내보내기 처리됩니다."
   },
   "icu:deleteAccountButton": {
     "messageformat": "계정 삭제"
@@ -2292,13 +2292,13 @@
     "messageformat": "계정을 삭제할까요?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "계정 정보와 프로필, 모든 메시지가 삭제되고, 모든 Signal 그룹에서 내보내기 처리됩니다. 이 절차가 완료되면 자동으로 앱이 종료됩니다."
+    "messageformat": "계정 정보와 프로필, 모든 메시지가 삭제되고, 모든 Collie 그룹에서 내보내기 처리됩니다. 이 절차가 완료되면 자동으로 앱이 종료됩니다."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "계정 삭제"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "계정 정보와 프로필, 모든 메시지가 삭제되고, 모든 Signal 그룹에서 내보내기 처리됩니다."
+    "messageformat": "계정 정보와 프로필, 모든 메시지가 삭제되고, 모든 Collie 그룹에서 내보내기 처리됩니다."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "전화번호 확인하기"
@@ -2313,7 +2313,7 @@
     "messageformat": "삭제"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "이전 Signal Desktop 설치 버전의 오래된 데이터가 남아 있습니다. 계속 진행하면 해당 데이터가 삭제되고 처음부터 다시 시작합니다."
+    "messageformat": "이전 Collie Desktop 설치 버전의 오래된 데이터가 남아 있습니다. 계속 진행하면 해당 데이터가 삭제되고 처음부터 다시 시작합니다."
   },
   "icu:deleteOldData": {
     "messageformat": "오래된 데이터 삭제"
@@ -2370,10 +2370,10 @@
     "messageformat": "일부만 삭제됐습니다. 클릭하여 자세히 확인하세요."
   },
   "icu:expiredWarning": {
-    "messageformat": "이 버전의 Signal Desktop이 만료되었습니다. 계속 메시지를 보내려면 최신 버전으로 업데이트하세요."
+    "messageformat": "이 버전의 Collie Desktop이 만료되었습니다. 계속 메시지를 보내려면 최신 버전으로 업데이트하세요."
   },
   "icu:upgrade": {
-    "messageformat": "클릭하여 signal.org/download 링크로 이동"
+    "messageformat": "클릭하여 collie.im 링크로 이동"
   },
   "icu:mediaMessage": {
     "messageformat": "미디어 메시지"
@@ -2382,7 +2382,7 @@
     "messageformat": "연락처 가져오기"
   },
   "icu:syncExplanation": {
-    "messageformat": "모바일 기기의 Signal 그룹과 연락처를 가져옵니다."
+    "messageformat": "모바일 기기의 Collie 그룹과 연락처를 가져옵니다."
   },
   "icu:syncNow": {
     "messageformat": "지금 가져오기"
@@ -2577,13 +2577,13 @@
     "messageformat": "메시지 수정은 발송 시점으로부터 24시간 이내에만 가능합니다."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} 님은 Signal 사용자가 아닙니다. 사용자 이름을 제대로 입력했는지 확인해 주세요."
+    "messageformat": "{atUsername} 님은 Collie 사용자가 아닙니다. 사용자 이름을 제대로 입력했는지 확인해 주세요."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "해당 이름({atUsername})은 올바른 사용자 이름이 아닙니다. 사용자 이름과 일련번호를 차례로 입력했는지 확인하세요."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "사용자를 찾을 수 없습니다. ''{phoneNumber}' 번호는 Signal 사용자가 아닙니다."
+    "messageformat": "사용자를 찾을 수 없습니다. ''{phoneNumber}' 번호는 Collie 사용자가 아닙니다."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "사용자를 찾을 수 없습니다. ''{phoneNumber}' 번호는 올바른 전화번호가 아닙니다."
@@ -2604,13 +2604,13 @@
     "messageformat": "그룹 정원 한도에 도달했어요"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal 그룹은 최대 {max,number}명까지 참여할 수 있습니다."
+    "messageformat": "Collie 그룹은 최대 {max,number}명까지 참여할 수 있습니다."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "권장 멤버 수 한도에 도달했어요"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Signal 그룹은 멤버가 {max,number}명 이하일 때 가장 원활하게 작동합니다. 멤버를 더 추가하면 메시지 송수신이 지연될 수 있습니다."
+    "messageformat": "Collie 그룹은 멤버가 {max,number}명 이하일 때 가장 원활하게 작동합니다. 멤버를 더 추가하면 메시지 송수신이 지연될 수 있습니다."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "그룹 이름을 지정하세요"
@@ -2640,7 +2640,7 @@
     "messageformat": "그룹을 업데이트하지 못했습니다. 연결 상태를 확인하고 다시 시도하세요."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "클릭하여 Signal Desktop을 모바일 기기와 다시 연동하고 메시지 기능을 계속 이용해 보세요."
+    "messageformat": "클릭하여 Collie Desktop을 모바일 기기와 다시 연동하고 메시지 기능을 계속 이용해 보세요."
   },
   "icu:unlinked": {
     "messageformat": "연동 해제됨"
@@ -2658,16 +2658,16 @@
     "messageformat": "업데이트 다시 시도"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "클릭하여 Signal 다시 시작하기"
+    "messageformat": "클릭하여 Collie 다시 시작하기"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "클릭하여 업데이트 다운로드"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signal을 업데이트하지 못했습니다. 클릭하여 다시 시도하세요."
+    "messageformat": "Collie을 업데이트하지 못했습니다. 클릭하여 다시 시도하세요."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Signal 재시작"
+    "messageformat": "Collie 재시작"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "업데이트 무시"
@@ -2799,7 +2799,7 @@
     "messageformat": "일부 첨부 파일이 너무 커서 표시할 수 없습니다."
   },
   "icu:message--call-link-description": {
-    "messageformat": "이 링크를 사용하여 Signal 통화에 참여하세요."
+    "messageformat": "이 링크를 사용하여 Collie 통화에 참여하세요."
   },
   "icu:donation--missing": {
     "messageformat": "후원 관련 정보를 가져오지 못했습니다"
@@ -2811,7 +2811,7 @@
     "messageformat": "후원 내역을 보려면 모바일에서 이 메시지를 탭하세요"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} 님이 나를 대신해 Signal을 후원했어요"
+    "messageformat": "{sender} 님이 나를 대신해 Collie을 후원했어요"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "후원 내용을 열람하려면 휴대전화를 확인하세요."
@@ -2868,7 +2868,7 @@
     "messageformat": "따뜻한 후원에 감사드립니다!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "{name} 님을 대신해 Signal에 후원금을 보냈어요. 해당 사용자는 Signal 후원 사실을 프로필 배지로 표시할 수 있어요."
+    "messageformat": "{name} 님을 대신해 Collie에 후원금을 보냈어요. 해당 사용자는 Collie 후원 사실을 프로필 배지로 표시할 수 있어요."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "스티커 팩을 설치할 수 없음"
@@ -2880,10 +2880,10 @@
     "messageformat": "스티커 추가"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal 아티스트 시리즈"
+    "messageformat": "Collie 아티스트 시리즈"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "이용 가능한 Signal 아티스트 스티커가 없어요"
+    "messageformat": "이용 가능한 Collie 아티스트 스티커가 없어요"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "공유받은 스티커"
@@ -2940,7 +2940,7 @@
     "messageformat": "드래그하여 스티커 팩 순서 바꾸기"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Signal 아티스트 시리즈 스티커 팩"
+    "messageformat": "Collie 아티스트 시리즈 스티커 팩"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "받은 스티커 팩"
@@ -3255,19 +3255,19 @@
     "messageformat": "메시지가 너무 길어 더 표시할 수 없습니다."
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} 님이 전송한 메시지에 새로운 Signal 기능이 적용되어 있어 현재 버전에서 표시할 수 없습니다."
+    "messageformat": "{contact} 님이 전송한 메시지에 새로운 Collie 기능이 적용되어 있어 현재 버전에서 표시할 수 없습니다."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "이제 최신 버전의 Signal을 이용하고 계시네요. {contact} 님에게 다시 메시지를 보내달라고 요청해보세요."
+    "messageformat": "이제 최신 버전의 Collie을 이용하고 계시네요. {contact} 님에게 다시 메시지를 보내달라고 요청해보세요."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "연동된 다른 기기에서 메시지를 보냈으나, Signal의 새 기능을 사용하고 있어 이 기기에서는 표시할 수 없습니다."
+    "messageformat": "연동된 다른 기기에서 메시지를 보냈으나, Collie의 새 기능을 사용하고 있어 이 기기에서는 표시할 수 없습니다."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "최신 버전의 Signal을 사용 중이므로 앞으로는 이와 같은 메시지도 정상적으로 동기화됩니다."
+    "messageformat": "최신 버전의 Collie을 사용 중이므로 앞으로는 이와 같은 메시지도 정상적으로 동기화됩니다."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Signal 업데이트"
+    "messageformat": "Collie 업데이트"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "조회함"
@@ -3537,7 +3537,7 @@
     "messageformat": "대화를 읽지 않음으로 표시"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "스티커 팩 생성기를 사용하려면 휴대전화와 데스크톱에서 Signal을 설치하고 계정을 연결하세요."
+    "messageformat": "스티커 팩 생성기를 사용하려면 휴대전화와 데스크톱에서 Collie을 설치하고 계정을 연결하세요."
   },
   "icu:Reactions--remove": {
     "messageformat": "반응 삭제"
@@ -3558,16 +3558,16 @@
     "messageformat": "안전 팁"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Signal에서 보낸 채팅에 답하지 마세요"
+    "messageformat": "Collie에서 보낸 채팅에 답하지 마세요"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal은 절대 사용자의 등록 코드나 PIN, 복구 키를 요청하는 메시지를 보내지 않습니다. Signal을 사칭하는 채팅에 절대 답장하지 마세요."
+    "messageformat": "Collie은 절대 사용자의 등록 코드나 PIN, 복구 키를 요청하는 메시지를 보내지 않습니다. Collie을 사칭하는 채팅에 절대 답장하지 마세요."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "이름과 사진 검토"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "'이름이 인증되지 않음'과 같은 경고 메시지에 주의하세요. Signal의 프로필 이름은 각 사용자가 직접 설정합니다."
+    "messageformat": "'이름이 인증되지 않음'과 같은 경고 메시지에 주의하세요. Collie의 프로필 이름은 각 사용자가 직접 설정합니다."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "사기 주의"
@@ -3576,16 +3576,16 @@
     "messageformat": "답장을 유도하려는 모호한 메시지에는 응답하지 마시고, 금전 관련 제안이나 의심스러운 웹 링크에 유의하세요."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Signal에서 보낸 채팅에 답하지 마세요"
+    "messageformat": "Collie에서 보낸 채팅에 답하지 마세요"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal은 절대 사용자의 등록 코드나 PIN, 복구 키를 요청하는 메시지를 보내지 않습니다. Signal 또는 Signal 지원팀을 사칭하는 채팅에 답장하지 마세요. 악의적인 사용자가 가짜 이름을 설정해 계정 해킹을 시도할 수 있습니다."
+    "messageformat": "Collie은 절대 사용자의 등록 코드나 PIN, 복구 키를 요청하는 메시지를 보내지 않습니다. Collie 또는 Collie 지원팀을 사칭하는 채팅에 답장하지 마세요. 악의적인 사용자가 가짜 이름을 설정해 계정 해킹을 시도할 수 있습니다."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "이름과 사진 검토"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "'이름이 인증되지 않음'과 같은 경고 메시지에 주의하세요. Signal의 프로필 이름은 각 사용자가 직접 설정합니다. 새 요청을 보낸 사람이 누구인지 확실하지 않다면, 무시하는 편이 더 안전합니다."
+    "messageformat": "'이름이 인증되지 않음'과 같은 경고 메시지에 주의하세요. Collie의 프로필 이름은 각 사용자가 직접 설정합니다. 새 요청을 보낸 사람이 누구인지 확실하지 않다면, 무시하는 편이 더 안전합니다."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "암호화폐 또는 금융 사기"
@@ -3645,7 +3645,7 @@
     "messageformat": "그룹 멤버가 나를 다시 그룹에 추가할 수 있게 됩니다."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Signal의 업데이트와 새로운 소식을 받아보실 수 있습니다."
+    "messageformat": "Collie의 업데이트와 새로운 소식을 받아보실 수 있습니다."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "스팸으로 신고하고 차단했습니다."
@@ -3663,7 +3663,7 @@
     "messageformat": "이제 이 그룹에서 메시지나 업데이트를 받을 수 없으며, 다른 멤버가 다시 나를 그룹에 추가할 수 없습니다."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "더 이상 Signal의 업데이트와 새로운 소식을 받아보실 수 없습니다."
+    "messageformat": "더 이상 Collie의 업데이트와 새로운 소식을 받아보실 수 없습니다."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "신고"
@@ -3672,13 +3672,13 @@
     "messageformat": "스팸으로 신고할까요?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "해당 사용자에 대한 스팸 신고가 Signal에 전달됩니다. Signal은 대화 내용을 확인할 수 없습니다."
+    "messageformat": "해당 사용자에 대한 스팸 신고가 Collie에 전달됩니다. Collie은 대화 내용을 확인할 수 없습니다."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "그룹 초대를 보낸 해당 사용자에 대한 스팸 신고가 Signal에 전달됩니다. Signal은 대화 내용을 확인할 수 없습니다."
+    "messageformat": "그룹 초대를 보낸 해당 사용자에 대한 스팸 신고가 Collie에 전달됩니다. Collie은 대화 내용을 확인할 수 없습니다."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "그룹 초대를 보낸 {name} 님에 대한 스팸 신고가 Signal에 전달됩니다. Signal은 대화 내용을 확인할 수 없습니다."
+    "messageformat": "그룹 초대를 보낸 {name} 님에 대한 스팸 신고가 Collie에 전달됩니다. Collie은 대화 내용을 확인할 수 없습니다."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "스팸 신고"
@@ -3720,7 +3720,7 @@
     "messageformat": "요청을 수락할까요?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "신뢰할 수 있는 사람의 요청만 수락하세요. <bold>Signal은 절대</bold> 등록 코드나 PIN, 복구 키를 요청하는 메시지를 보내지 않습니다."
+    "messageformat": "신뢰할 수 있는 사람의 요청만 수락하세요. <bold>Collie은 절대</bold> 등록 코드나 PIN, 복구 키를 요청하는 메시지를 보내지 않습니다."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "계속"
@@ -3774,16 +3774,16 @@
     "messageformat": "이름이 인증되지 않음"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Signal이 운영하는 유일한 공식 채널입니다."
+    "messageformat": "Collie이 운영하는 유일한 공식 채널입니다."
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "공식 채팅"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Signal이 운영하는 유일한 공식 채널. 최신 소식과 릴리스 노트를 확인하세요."
+    "messageformat": "Collie이 운영하는 유일한 공식 채널. 최신 소식과 릴리스 노트를 확인하세요."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Signal이 운영하는 유일한 공식 채널입니다."
+    "messageformat": "Collie이 운영하는 유일한 공식 채널입니다."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "최신 소식과 릴리스 노트를 확인하세요."
@@ -3849,10 +3849,10 @@
     "messageformat": "미응답 영상 통화"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal이 아직 실행 중입니다."
+    "messageformat": "Collie이 아직 실행 중입니다."
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal이 알림 영역에서 계속 실행됩니다. 이 설정은 Signal 설정에서 변경할 수 있습니다."
+    "messageformat": "Collie이 알림 영역에서 계속 실행됩니다. 이 설정은 Collie 설정에서 변경할 수 있습니다."
   },
   "icu:incomingAudioCall": {
     "messageformat": "음성 통화 수신 중"
@@ -4062,7 +4062,7 @@
     "messageformat": "통화 링크 복사"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Signal을 통해 통화 링크 공유"
+    "messageformat": "Collie을 통해 통화 링크 공유"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "{name} 님을 통화 그룹에서 내보낼까요?"
@@ -4209,7 +4209,7 @@
     "messageformat": "알 수 없는 링크 버전"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "해당 링크는 현재 버전의 Signal Desktop에서 지원하지 않습니다."
+    "messageformat": "해당 링크는 현재 버전의 Collie Desktop에서 지원하지 않습니다."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "그룹에 참가할 수 없음"
@@ -4797,10 +4797,10 @@
     "messageformat": "사용자 데이터를 삭제하고 앱을 초기화하는 중"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Signal 후원하기"
+    "messageformat": "Collie 후원하기"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} 님은 Signal을 후원 중입니다"
+    "messageformat": "{name} 님은 Collie을 후원 중입니다"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "메시지를 동기화하는 중"
@@ -4923,7 +4923,7 @@
     "messageformat": "계정 조치 필요"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "이 계정을 계속 사용하려면 휴대폰에서 Signal을 열어야 합니다. 휴대폰에서 Signal을 열지 않으면 계정이 곧 삭제됩니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "이 계정을 계속 사용하려면 휴대폰에서 Collie을 열어야 합니다. 휴대폰에서 Collie을 열지 않으면 계정이 곧 삭제됩니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "미디어를 복원할 수 없음"
@@ -5010,10 +5010,10 @@
     "messageformat": "첨부 파일 또는 투표 추가"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "상대방이 Signal을 사용하지 않습니다."
+    "messageformat": "상대방이 Collie을 사용하지 않습니다."
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop은 Signal을 사용하지 않는 연락처로 메시지를 보낼 수 없습니다. 더 안전한 대화를 위해 상대방에게 Signal 설치를 요청해 보세요."
+    "messageformat": "Collie Desktop은 Collie을 사용하지 않는 연락처로 메시지를 보낼 수 없습니다. 더 안전한 대화를 위해 상대방에게 Collie 설치를 요청해 보세요."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "연락처 등록 상태 확인 중"
@@ -5268,10 +5268,10 @@
     "messageformat": "차단 해제"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "해당 사용자에 대한 스팸 신고가 Signal에 전달됩니다. Signal은 대화 내용을 확인할 수 없습니다."
+    "messageformat": "해당 사용자에 대한 스팸 신고가 Collie에 전달됩니다. Collie은 대화 내용을 확인할 수 없습니다."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "이 그룹 초대를 보낸 해당 사용자에 대한 스팸 신고가 Signal에 전달됩니다. Signal은 대화 내용을 확인할 수 없습니다."
+    "messageformat": "이 그룹 초대를 보낸 해당 사용자에 대한 스팸 신고가 Collie에 전달됩니다. Collie은 대화 내용을 확인할 수 없습니다."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "스팸 신고"
@@ -5319,7 +5319,7 @@
     "messageformat": "별칭"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "별칭과 메모는 Signal에 종단간 암호화로 저장되며, 나에게만 표시됩니다."
+    "messageformat": "별칭과 메모는 Collie에 종단간 암호화로 저장되며, 나에게만 표시됩니다."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "이름"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, other {Signal 최신 버전을 사용 중인 그룹 멤버에게 내가 해당 메시지를 삭제했다는 메시지가 표시됩니다.}}"
+    "messageformat": "{count, plural, other {Collie 최신 버전을 사용 중인 그룹 멤버에게 내가 해당 메시지를 삭제했다는 메시지가 표시됩니다.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "삭제"
@@ -5725,7 +5725,7 @@
     "messageformat": "빈 메시지나 삭제한 메시지는 전달할 수 없습니다."
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Signal 통화에 참여할 때 사용할 링크: {url}"
+    "messageformat": "Collie 통화에 참여할 때 사용할 링크: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "신중하게 요청을 검토하세요"
@@ -5734,7 +5734,7 @@
     "messageformat": "안전 팁"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "신중하게 요청을 검토하세요. Signal에서 같은 이름을 가진 다른 연락처를 찾았습니다. <reviewRequestLink>요청 검토</reviewRequestLink>"
+    "messageformat": "신중하게 요청을 검토하세요. Collie에서 같은 이름을 가진 다른 연락처를 찾았습니다. <reviewRequestLink>요청 검토</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, other {그룹 멤버 {count,number}명의 이름이 같습니다. <reviewRequestLink>멤버 목록 다시 살펴보기</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "공통된 다른 그룹이 없습니다."
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal 친구"
+    "messageformat": "Collie 친구"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "최근에 프로필 이름을 {oldName}에서 {newName}(으)로 변경했습니다."
@@ -5785,7 +5785,7 @@
     "messageformat": "메시지를 계속 보내려면 인증해 주세요"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Signal 서비스 내 스팸 방지를 위해 인증을 완료해 주세요."
+    "messageformat": "Collie 서비스 내 스팸 방지를 위해 인증을 완료해 주세요."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "인증 완료 후 메시지를 계속 전송할 수 있습니다. 일시 중지된 메시지는 인증 후 자동으로 전송됩니다."
@@ -6172,7 +6172,7 @@
     "messageformat": "변경 사항을 저장하지 말고 삭제할까요?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Signal을 닫고 이 통화를 종료할까요?"
+    "messageformat": "Collie을 닫고 이 통화를 종료할까요?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "나중에"
@@ -6275,7 +6275,7 @@
     "messageformat": "일반"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Signal 후원하기"
+    "messageformat": "Collie 후원하기"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "디자인"
@@ -6356,7 +6356,7 @@
     "messageformat": "연동 기기"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "다른 기기에서도 Signal을 사용해 보세요. 연동된 기기에 메시지가 동기화됩니다. <learnMore>자세히 알아보기</learnMore>"
+    "messageformat": "다른 기기에서도 Collie을 사용해 보세요. 연동된 기기에 메시지가 동기화됩니다. <learnMore>자세히 알아보기</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "새 기기 연동"
@@ -6386,16 +6386,16 @@
     "messageformat": "메시지와 대화 정보는 모든 기기에서 종단간 암호화로 보호됩니다."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "연동 기기에서의 Signal"
+    "messageformat": "연동 기기에서의 Collie"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "연동 기기에서 주고받는 모든 메시지는 안전하게 보호됩니다."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "기기가 연동되면 데스크톱의 Signal 메시지와 자동으로 동기화됩니다."
+    "messageformat": "기기가 연동되면 데스크톱의 Collie 메시지와 자동으로 동기화됩니다."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "다른 기기에서 <linkToSignal>signal.org/download</linkToSignal> 링크를 방문하여 Signal을 설치하세요."
+    "messageformat": "다른 기기에서 <linkToSignal>collie.im</linkToSignal> 링크를 방문하여 Collie을 설치하세요."
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "기기 이름 수정"
@@ -6431,7 +6431,7 @@
     "messageformat": "기기 연동 실패"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Signal이 최신 버전인지 확인한 후, 다른 앱이 아닌 Signal 앱 내에서 QR 코드를 스캔해 주세요."
+    "messageformat": "Collie이 최신 버전인지 확인한 후, 다른 앱이 아닌 Collie 앱 내에서 QR 코드를 스캔해 주세요."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "재시도"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} 완료"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Signal을 닫지 마세요"
+    "messageformat": "Collie을 닫지 마세요"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "기기 연동 중"
@@ -6533,10 +6533,10 @@
     "messageformat": "지원팀에 문의"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Signal Login 정보는 계정을 복구하고 되살리는 데 사용됩니다. 이 키들을 신뢰할 수 있는 비밀번호 관리자에 안전하게 저장하세요. <learnMoreLink>자세히 알아보기</learnMoreLink>."
+    "messageformat": "Collie Login 정보는 계정을 복구하고 되살리는 데 사용됩니다. 이 키들을 신뢰할 수 있는 비밀번호 관리자에 안전하게 저장하세요. <learnMoreLink>자세히 알아보기</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "더 알아보기"
@@ -6548,7 +6548,7 @@
     "messageformat": "키 2개"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "내 Signal Login"
+    "messageformat": "내 Collie Login"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "로그인 정보를 안전하게 보관해 두세요. 계정과 데이터를 복구하려면 로그인 정보가 필요하며, 절대 다른 사람과 공유해서는 안 됩니다."
@@ -6566,7 +6566,7 @@
     "messageformat": "이 기기는 연동 기기입니다"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "계정 설정을 관리하려면 기본 사용 기기에서 Signal을 열어 주세요."
+    "messageformat": "계정 설정을 관리하려면 기본 사용 기기에서 Collie을 열어 주세요."
   },
   "icu:Preferences--zoom": {
     "messageformat": "확대/축소"
@@ -6611,10 +6611,10 @@
     "messageformat": "만들기"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal PIN"
+    "messageformat": "Collie PIN"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN은 Signal에 저장된 정보를 암호화하여 본인만 확인할 수 있도록 안전하게 보호합니다. PIN은 분실 시 복구할 수 없습니다. 앱을 다시 설치해도 PIN을 입력하면 프로필, 설정, 연락처가 그대로 복원됩니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "PIN은 Collie에 저장된 정보를 암호화하여 본인만 확인할 수 있도록 안전하게 보호합니다. PIN은 분실 시 복구할 수 없습니다. 앱을 다시 설치해도 PIN을 입력하면 프로필, 설정, 연락처가 그대로 복원됩니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "PIN 고급 설정"
@@ -6626,7 +6626,7 @@
     "messageformat": "비활성화하기"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "PIN을 비활성화하면 수동으로 백업 및 복원하지 않는 한, Signal 재가입 시 모든 데이터가 삭제됩니다. PIN이 비활성화된 상태에서는 등록 잠금 기능을 사용할 수 없습니다."
+    "messageformat": "PIN을 비활성화하면 수동으로 백업 및 복원하지 않는 한, Collie 재가입 시 모든 데이터가 삭제됩니다. PIN이 비활성화된 상태에서는 등록 잠금 기능을 사용할 수 없습니다."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "등록 잠금으로 인해 PIN 비활성화 실패"
@@ -6656,7 +6656,7 @@
     "messageformat": "등록 잠금"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Signal에 전화번호를 다시 등록할 때 Signal PIN을 입력하도록 설정합니다."
+    "messageformat": "Collie에 전화번호를 다시 등록할 때 Collie PIN을 입력하도록 설정합니다."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "텍스트 입력"
@@ -6782,7 +6782,7 @@
     "messageformat": "대화 기록을 내보낼 수 없음"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Signal은 디스크에 파일을 쓸 권한이 없어 대화 기록을 내보낼 수 없습니다. 디스크 사용 권한을 변경하거나 시스템 설정을 업데이트한 다음 내보내기를 다시 시도해 보세요."
+    "messageformat": "Collie은 디스크에 파일을 쓸 권한이 없어 대화 기록을 내보낼 수 없습니다. 디스크 사용 권한을 변경하거나 시스템 설정을 업데이트한 다음 내보내기를 다시 시도해 보세요."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "백업을 내보내는 중"
@@ -6797,7 +6797,7 @@
     "messageformat": "백업 폴더를 휴대폰 저장 공간으로 이전하세요"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "휴대폰에 Signal을 새로 설치하세요"
+    "messageformat": "휴대폰에 Collie을 새로 설치하세요"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "'복원 또는 이전'을 탭한 다음 '기기 백업'을 선택하세요"
@@ -7067,13 +7067,13 @@
     "messageformat": "검색"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Signal 안전 백업"
+    "messageformat": "Collie 안전 백업"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Signal의 안전한 종단간 암호화 저장 공간 서비스를 이용한 자동 백업. 휴대폰으로 시작해 보세요. <learnMoreLink>자세히 알아보기</learnMoreLink>."
+    "messageformat": "Collie의 안전한 종단간 암호화 저장 공간 서비스를 이용한 자동 백업. 휴대폰으로 시작해 보세요. <learnMoreLink>자세히 알아보기</learnMoreLink>."
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "새 휴대폰을 사용하거나 Signal을 다시 설치할 때 데이터를 잃지 않도록 메시지 기록을 백업하세요."
+    "messageformat": "새 휴대폰을 사용하거나 Collie을 다시 설치할 때 데이터를 잃지 않도록 메시지 기록을 백업하세요."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "백업 세부 정보"
@@ -7103,13 +7103,13 @@
     "messageformat": "구독을 취소했습니다"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "휴대폰에서 Signal 안전 백업 구독을 관리하거나 취소할 수 있습니다."
+    "messageformat": "휴대폰에서 Collie 안전 백업 구독을 관리하거나 취소할 수 있습니다."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "휴대폰에서 Signal 안전 백업을 관리하거나 업그레이드할 수 있습니다."
+    "messageformat": "휴대폰에서 Collie 안전 백업을 관리하거나 업그레이드할 수 있습니다."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "휴대폰에서 Signal 안전 백업 구독을 관리하거나 갱신할 수 있습니다."
+    "messageformat": "휴대폰에서 Collie 안전 백업 구독을 관리하거나 갱신할 수 있습니다."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "마지막 백업"
@@ -7127,7 +7127,7 @@
     "messageformat": "휴대폰에서 복원할 수 있는 종단간 암호화 백업을 만듭니다. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "백업을 복원하려면 휴대폰에 새로운 Signal 복사본을 설치한 다음 앱을 열고 '복원 또는 이전'을 탭하세요. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
+    "messageformat": "백업을 복원하려면 휴대폰에 새로운 Collie 복사본을 설치한 다음 앱을 열고 '복원 또는 이전'을 탭하세요. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "폴더 선택"
@@ -7163,7 +7163,7 @@
     "messageformat": "내 복구 키"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "이 키는 계정과 데이터를 복원하는 데 필요합니다. 안전한 곳에 보관해 두고 다른 사람과 절대 공유하지 마세요. Signal은 사용자에게 복구 키를 요구하는 메시지를 절대 보내지 않습니다. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
+    "messageformat": "이 키는 계정과 데이터를 복원하는 데 필요합니다. 안전한 곳에 보관해 두고 다른 사람과 절대 공유하지 마세요. Collie은 사용자에게 복구 키를 요구하는 메시지를 절대 보내지 않습니다. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "복구 키를 공유하지 마세요"
@@ -7178,7 +7178,7 @@
     "messageformat": "복구 키 공유하지 않기"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "다른 사람과 복구 키를 공유하지 마세요. 복구 키를 공유하면 다른 사람이 내 계정을 탈취할 수 있습니다. Signal은 사용자에게 복구 키를 요구하는 메시지를 <strong>절대</strong> 보내지 않습니다. Signal을 사칭하는 채팅에 절대 답장하지 마세요. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
+    "messageformat": "다른 사람과 복구 키를 공유하지 마세요. 복구 키를 공유하면 다른 사람이 내 계정을 탈취할 수 있습니다. Collie은 사용자에게 복구 키를 요구하는 메시지를 <strong>절대</strong> 보내지 않습니다. Collie을 사칭하는 채팅에 절대 답장하지 마세요. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "복구 키를 확인하세요"
@@ -7190,7 +7190,7 @@
     "messageformat": "키를 안전하게 보관하세요"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "키를 분실할 경우 Signal은 백업을 복원하도록 도와드릴 수 없습니다. 안전한 곳에 키를 보관해 두고, 다른 사람과 공유하지 마세요."
+    "messageformat": "키를 분실할 경우 Collie은 백업을 복원하도록 도와드릴 수 없습니다. 안전한 곳에 키를 보관해 두고, 다른 사람과 공유하지 마세요."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "계속"
@@ -7241,7 +7241,7 @@
     "messageformat": "백업을 활성화하려면 인증이 필요합니다."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "시스템 인증에 실패하여 작업을 완료할 수 없습니다. 다시 시도하거나, 모바일 기기에서 Signal 앱을 열고 '백업 설정'으로 이동하여 복구 키를 확인하세요."
+    "messageformat": "시스템 인증에 실패하여 작업을 완료할 수 없습니다. 다시 시도하거나, 모바일 기기에서 Collie 앱을 열고 '백업 설정'으로 이동하여 복구 키를 확인하세요."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "이 작업에 필요한 시스템 인증을 요청하는 중에 오류가 발생했습니다."
@@ -7271,7 +7271,7 @@
     "messageformat": "전화번호"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Signal에서 내 전화번호를 볼 수 있고, 내 전화번호로 나한테 연락할 수 있는 사람을 선택하세요."
+    "messageformat": "Collie에서 내 전화번호를 볼 수 있고, 내 전화번호로 나한테 연락할 수 있는 사람을 선택하세요."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "내 전화번호를 볼 수 있는 사람"
@@ -7298,10 +7298,10 @@
     "messageformat": "전화번호로 나를 찾을 수 있는 사람"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "내 전화번호가 있는 사람은 내가 Signal을 사용 중임을 알 수 있으며, 나와 대화를 시작할 수 있습니다."
+    "messageformat": "내 전화번호가 있는 사람은 내가 Collie을 사용 중임을 알 수 있으며, 나와 대화를 시작할 수 있습니다."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "내가 메시지를 보내는 사용자 또는 기존 대화 기록이 있는 사용자를 제외하고는 아무도 Signal에서 나를 볼 수 없습니다."
+    "messageformat": "내가 메시지를 보내는 사용자 또는 기존 대화 기록이 있는 사용자를 제외하고는 아무도 Collie에서 나를 볼 수 없습니다."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "모두"
@@ -7313,7 +7313,7 @@
     "messageformat": "계속할까요?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "''{settingTitle}'을 ''{nobodyLabel}'로 변경하면 다른 사람이 Signal에서 나를 찾기가 어려워집니다."
+    "messageformat": "''{settingTitle}'을 ''{nobodyLabel}'로 변경하면 다른 사람이 Collie에서 나를 찾기가 어려워집니다."
   },
   "icu:Preferences--messaging": {
     "messageformat": "메시지"
@@ -7370,7 +7370,7 @@
     "messageformat": "설정"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "적용하려면 Signal을 다시 시작하세요"
+    "messageformat": "적용하려면 Collie을 다시 시작하세요"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "언어를 적용하려면 앱을 다시 시작해야 합니다."
@@ -7385,13 +7385,13 @@
     "messageformat": "화면 보안"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "개인정보 보호를 위해 이 컴퓨터에서 Signal 화면을 캡처할 수 없도록 차단합니다."
+    "messageformat": "개인정보 보호를 위해 이 컴퓨터에서 Collie 화면을 캡처할 수 없도록 차단합니다."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "화면 보안을 비활성화할까요?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "이 옵션을 비활성화하면 Microsoft Windows가 Signal의 스크린샷을 캡처하여 개인정보 보호가 보장되지 않는 기능에 사용할 수 있습니다."
+    "messageformat": "이 옵션을 비활성화하면 Microsoft Windows가 Collie의 스크린샷을 캡처하여 개인정보 보호가 보장되지 않는 기능에 사용할 수 있습니다."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "비활성화하기"
@@ -7412,19 +7412,19 @@
     "messageformat": "App Store로 이동"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "휴대전화에서 Signal을 열어주세요"
+    "messageformat": "휴대전화에서 Collie을 열어주세요"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "휴대폰에서 Signal을 열지 않으면 곧 계정이 삭제됩니다. 정상적으로 완료되면 이 메시지는 자동으로 사라집니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "휴대폰에서 Collie을 열지 않으면 곧 계정이 삭제됩니다. 정상적으로 완료되면 이 메시지는 자동으로 사라집니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "휴대전화에서 Signal을 열어 계정을 활성 상태로 유지하세요."
+    "messageformat": "휴대전화에서 Collie을 열어 계정을 활성 상태로 유지하세요."
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "자세히 알아보기"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "현재 Signal 서비스에 일시적인 장애가 발생했습니다. 빠르게 복구 작업을 진행하고 있으니 잠시만 기다려 주세요."
+    "messageformat": "현재 Collie 서비스에 일시적인 장애가 발생했습니다. 빠르게 복구 작업을 진행하고 있으니 잠시만 기다려 주세요."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "업데이트 필요"
@@ -7433,13 +7433,13 @@
     "messageformat": "업데이트 확인 중"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Signal 업데이트 중"
+    "messageformat": "Collie 업데이트 중"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "{currentBytes}/{totalBytes} 다운로드 중({percentage,number,percent})..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "계속하려면 Signal 데스크톱을 업데이트하세요."
+    "messageformat": "계속하려면 Collie 데스크톱을 업데이트하세요."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "업데이트"
@@ -7451,19 +7451,19 @@
     "messageformat": "업데이트 필요"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Signal을 계속 사용하려면 최신 버전으로 업데이트해야 합니다."
+    "messageformat": "Collie을 계속 사용하려면 최신 버전으로 업데이트해야 합니다."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "다운로드({downloadSize})"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Signal을 다시 시작하여 업데이트를 설치하세요."
+    "messageformat": "Collie을 다시 시작하여 업데이트를 설치하세요."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal 데스크톱을 업데이트하지 못했습니다. 하지만 새 버전을 이용할 수 있습니다. {downloadUrl}(으)로 이동하여 새 버전을 수동으로 설치한 다음 지원 팀에 연락하거나 이 문제에 관한 버그를 신고하세요."
+    "messageformat": "Collie 데스크톱을 업데이트하지 못했습니다. 하지만 새 버전을 이용할 수 있습니다. {downloadUrl}(으)로 이동하여 새 버전을 수동으로 설치한 다음 지원 팀에 연락하거나 이 문제에 관한 버그를 신고하세요."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Signal 로고"
+    "messageformat": "Collie 로고"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "개인정보는 늘 안전하게!"
@@ -7478,7 +7478,7 @@
     "messageformat": "옵션 더 보기"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal은 비영리단체입니다"
+    "messageformat": "Collie은 비영리단체입니다"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "이용약관 및 개인정보처리방침"
@@ -7490,10 +7490,10 @@
     "messageformat": "새 계정 만들기"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "전화번호를 사용하여 새 Signal 계정을 만드세요."
+    "messageformat": "전화번호를 사용하여 새 Collie 계정을 만드세요."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Signal 로고"
+    "messageformat": "Collie 로고"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "뒤로"
@@ -7532,7 +7532,7 @@
     "messageformat": "계속하려면 로봇이 아닌지 확인해 주세요"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Signal 서비스 내 스팸 방지를 위해 인증을 완료해 주세요. 인증을 완료하면 등록을 계속 진행할 수 있습니다."
+    "messageformat": "Collie 서비스 내 스팸 방지를 위해 인증을 완료해 주세요. 인증을 완료하면 등록을 계속 진행할 수 있습니다."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "인증 다시 시도하기"
@@ -7817,7 +7817,7 @@
     "messageformat": "PIN을 생성하세요"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PIN을 사용하면 계정을 간편하게 복원하고, Signal에 저장된 정보를 안전하게 암호화하여 보호할 수 있습니다. <learnMore>자세히 알아보기</learnMore>"
+    "messageformat": "PIN을 사용하면 계정을 간편하게 복원하고, Collie에 저장된 정보를 안전하게 암호화하여 보호할 수 있습니다. <learnMore>자세히 알아보기</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "PIN을 생성하세요"
@@ -7841,7 +7841,7 @@
     "messageformat": "경고"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "PIN을 비활성화하면 Signal 재등록 시 모든 데이터가 삭제됩니다. PIN이 비활성화된 상태에서는 등록 잠금 기능을 사용할 수 없습니다."
+    "messageformat": "PIN을 비활성화하면 Collie 재등록 시 모든 데이터가 삭제됩니다. PIN이 비활성화된 상태에서는 등록 잠금 기능을 사용할 수 없습니다."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "PIN 비활성화"
@@ -7850,10 +7850,10 @@
     "messageformat": "취소"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Signal PIN 정보"
+    "messageformat": "Collie PIN 정보"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN은 Signal에 저장된 정보를 암호화하여 본인만 확인할 수 있도록 안전하게 보호합니다. 다시 설치하면 프로필, 설정, 연락처가 복원됩니다."
+    "messageformat": "PIN은 Collie에 저장된 정보를 암호화하여 본인만 확인할 수 있도록 안전하게 보호합니다. 다시 설치하면 프로필, 설정, 연락처가 복원됩니다."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "더 알아보기"
@@ -7886,7 +7886,7 @@
     "messageformat": "업데이트 필요"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "등록을 계속하려면 최신 버전 Signal로 업데이트해 주세요."
+    "messageformat": "등록을 계속하려면 최신 버전 Collie로 업데이트해 주세요."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "업데이트"
@@ -7916,7 +7916,7 @@
     "messageformat": "지원팀에 문의"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal을 종료하지 못했습니다.",
+    "messageformat": "Collie을 종료하지 못했습니다.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Signal 최신 버전을 이미 설치했습니다. 계속할까요?",
+    "messageformat": "Collie 최신 버전을 이미 설치했습니다. 계속할까요?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "애플리케이션 작동이 중단되었습니다."
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal이 작동 중단 후 다시 실행되었습니다. Signal이 해당 문제를 검토할 수 있도록 작동 중단 보고서를 제출해 주세요."
+    "messageformat": "Collie이 작동 중단 후 다시 실행되었습니다. Collie이 해당 문제를 검토할 수 있도록 작동 중단 보고서를 제출해 주세요."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "전송"
@@ -8048,13 +8048,13 @@
     "messageformat": "아래 ''{buttonName}' 버튼을 클릭하세요"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "'Signal'을 켜세요"
+    "messageformat": "'Collie'을 켜세요"
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Signal의 마이크 접근 권한을 허용하세요"
+    "messageformat": "Collie의 마이크 접근 권한을 허용하세요"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Signal의 카메라 접근 권한을 허용하세요"
+    "messageformat": "Collie의 카메라 접근 권한을 허용하세요"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "설정으로 이동"
@@ -8150,7 +8150,7 @@
     "messageformat": "자세히 알아보기"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal 친구"
+    "messageformat": "Collie 친구"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections}는 다음과 같은 방법을 통해 신뢰하는 사용자로 지정된 사람들입니다."
@@ -8165,7 +8165,7 @@
     "messageformat": "기기 연락처에 포함"
   },
   "icu:SignalConnectionsModal__footer": {
-    "messageformat": "Signal 친구는 내 이름과 사진을 볼 수 있고, 스토리를 따로 숨기지 않는 한 '내 스토리'의 게시물을 볼 수 있습니다."
+    "messageformat": "Collie 친구는 내 이름과 사진을 볼 수 있고, 스토리를 따로 숨기지 않는 한 '내 스토리'의 게시물을 볼 수 있습니다."
   },
   "icu:Stories__title": {
     "messageformat": "스토리"
@@ -8291,7 +8291,7 @@
     "messageformat": "다음 사용자에게서 스토리 숨기기"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "모든 Signal 친구"
+    "messageformat": "모든 Collie 친구"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "일부를 제외한 모든 사용자"
@@ -8369,7 +8369,7 @@
     "messageformat": "내 스토리 개인정보 보호"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "내 스토리를 볼 수 있는 Signal 친구를 선택하세요. 개인정보 보호 설정에서 언제든 이 설정을 변경할 수 있습니다. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
+    "messageformat": "내 스토리를 볼 수 있는 Collie 친구를 선택하세요. 개인정보 보호 설정에서 언제든 이 설정을 변경할 수 있습니다. <learnMoreLink>자세히 알아보기.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "스토리 삭제"
@@ -8441,7 +8441,7 @@
     "messageformat": "옵션 더 보기"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "내 스토리를 본 사람을 확인하려면 열람 확인을 활성화하세요. 모바일 장치에서 Signal 앱을 열고 설정 > 스토리로 이동합니다."
+    "messageformat": "내 스토리를 본 사람을 확인하려면 열람 확인을 활성화하세요. 모바일 장치에서 Collie 앱을 열고 설정 > 스토리로 이동합니다."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "아직 받은 답장이 없어요"
@@ -8630,7 +8630,7 @@
     "messageformat": "QR 코드와 링크를 초기화했으며, 사용자 이름은 {username}입니다."
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "휴대폰으로 이 QR 코드를 스캔하면 Signal에서 저와 대화를 시작하실 수 있어요.",
+    "messageformat": "휴대폰으로 이 QR 코드를 스캔하면 Collie에서 저와 대화를 시작하실 수 있어요.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "닫기"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Signal PIN을 인증하세요"
+    "messageformat": "Collie PIN을 인증하세요"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "PIN을 잊어버리지 않도록 주기적으로 확인을 요청드릴게요."
@@ -8718,7 +8718,7 @@
     "messageformat": "나중에"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Signal PIN을 입력하세요"
+    "messageformat": "Collie PIN을 입력하세요"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "PIN을 잊어버리지 않도록 주기적으로 확인을 요청드릴게요. 시간이 지날수록 확인 횟수는 점점 줄어들어요."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN이 확인되었습니다. 나중에 다시 확인 알림을 보내드릴게요."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Signal PIN 변경하기"
+    "messageformat": "Collie PIN 변경하기"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Signal PIN을 생성하세요"
+    "messageformat": "Collie PIN을 생성하세요"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "이 기기가 등록되어 있는 동안 언제든지 PIN을 변경할 수 있습니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN은 Signal에 저장된 정보를 암호화하여 본인만 확인할 수 있도록 안전하게 보호합니다. 앱을 다시 설치해도 PIN을 입력하면 프로필, 설정, 연락처가 그대로 복원되며, 평소 앱을 열 때는 PIN을 입력하지 않아도 됩니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "PIN은 Collie에 저장된 정보를 암호화하여 본인만 확인할 수 있도록 안전하게 보호합니다. 앱을 다시 설치해도 PIN을 입력하면 프로필, 설정, 연락처가 그대로 복원되며, 평소 앱을 열 때는 PIN을 입력하지 않아도 됩니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Signal PIN을 확인해 주세요"
+    "messageformat": "Collie PIN을 확인해 주세요"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "방금 만든 PIN을 입력하세요."
@@ -8775,13 +8775,13 @@
     "messageformat": "새 PIN이 생성되었습니다."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signal 데스크톱은 곧 이 컴퓨터의 {OS} 버전에 대한 지원을 종료합니다. 계속 사용하려면 {expirationDate}까지 운영 체제를 업데이트해야 합니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "Collie 데스크톱은 곧 이 컴퓨터의 {OS} 버전에 대한 지원을 종료합니다. 계속 사용하려면 {expirationDate}까지 운영 체제를 업데이트해야 합니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal 데스크톱이 이 컴퓨터에서 더 이상 작동하지 않습니다. Signal 데스크톱을 다시 사용하려면 컴퓨터의 {OS} 버전을 업데이트하세요. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "Collie 데스크톱이 이 컴퓨터에서 더 이상 작동하지 않습니다. Collie 데스크톱을 다시 사용하려면 컴퓨터의 {OS} 버전을 업데이트하세요. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal 데스크톱이 이 컴퓨터에서 더 이상 작동하지 않습니다. Signal 데스크톱을 다시 사용하려면 컴퓨터의 {OS} 버전을 업데이트하세요."
+    "messageformat": "Collie 데스크톱이 이 컴퓨터에서 더 이상 작동하지 않습니다. Collie 데스크톱을 다시 사용하려면 컴퓨터의 {OS} 버전을 업데이트하세요."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "수정함"
@@ -8952,7 +8952,7 @@
     "messageformat": "링크 복사"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Signal을 통해 링크 공유"
+    "messageformat": "Collie을 통해 링크 공유"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "링크 삭제"
@@ -9009,13 +9009,13 @@
     "messageformat": "이 설정을 바꾸려면 '내 전화번호를 볼 수 있는 사람'을 '없음'으로 설정하세요."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Signal의 프로필 이름은 해당 계정의 보유자가 선택합니다."
+    "messageformat": "Collie의 프로필 이름은 해당 계정의 보유자가 선택합니다."
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal은 프로필 이름과 사진을 별도로 인증할 수 없습니다."
+    "messageformat": "Collie은 프로필 이름과 사진을 별도로 인증할 수 없습니다."
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal은 사용자에게 먼저 연락하여 등록 코드나 PIN, 복구 키를 요구하지 않습니다."
+    "messageformat": "Collie은 사용자에게 먼저 연락하여 등록 코드나 PIN, 복구 키를 요구하지 않습니다."
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "사칭 계정에 유의하세요"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "비영리의 원칙을 지킵니다"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Signal을 후원해 주시면 개인정보가 보호되는 메시지 서비스와 광고 없는 환경, 독립적인 운영을 지켜나갈 수 있습니다. <readMoreLink>자세히 알아보기</readMoreLink>"
+    "messageformat": "Collie을 후원해 주시면 개인정보가 보호되는 메시지 서비스와 광고 없는 환경, 독립적인 운영을 지켜나갈 수 있습니다. <readMoreLink>자세히 알아보기</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "후원하기"
@@ -9117,19 +9117,19 @@
     "messageformat": "개인정보는 비공개로 유지됩니다."
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Signal은 독립적인 비영리단체로, 메시지와 통화의 프라이버시 보호를 핵심 가치로 삼고 있습니다. 광고도, 추적도, 감시도 없습니다. Signal의 사명을 지지하신다면 지금 후원해 보세요."
+    "messageformat": "Collie은 독립적인 비영리단체로, 메시지와 통화의 프라이버시 보호를 핵심 가치로 삼고 있습니다. 광고도, 추적도, 감시도 없습니다. Collie의 사명을 지지하신다면 지금 후원해 보세요."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "후원하면 프로필에 표시되는 배지를 받을 수 있어요."
   },
   "icu:PreferencesDonations__privacy-modal-list-2": {
-    "messageformat": "개인정보 보호는 Signal의 사명입니다."
+    "messageformat": "개인정보 보호는 Collie의 사명입니다."
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal은 비영리단체입니다."
+    "messageformat": "Collie은 비영리단체입니다."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Signal 로고 스타일의 하트 아이콘"
+    "messageformat": "Collie 로고 스타일의 하트 아이콘"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "확인"
@@ -9144,7 +9144,7 @@
     "messageformat": "후원자 FAQ"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "영수증은 여러 기기에서 동기화되지 않습니다. Signal을 다시 설치했다면 이전 후원 영수증은 사용할 수 없습니다."
+    "messageformat": "영수증은 여러 기기에서 동기화되지 않습니다. Collie을 다시 설치했다면 이전 후원 영수증은 사용할 수 없습니다."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "영수증 없음"
@@ -9174,7 +9174,7 @@
     "messageformat": "신용카드 또는 체크카드"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "신용카드 또는 체크카드 세부 정보를 입력하세요. Signal은 개인 정보를 수집하거나 저장하지 않습니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
+    "messageformat": "신용카드 또는 체크카드 세부 정보를 입력하세요. Collie은 개인 정보를 수집하거나 저장하지 않습니다. <learnMoreLink>자세히 알아보기</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "카드 번호"
@@ -9186,7 +9186,7 @@
     "messageformat": "MM/YY"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Signal에 {formattedCurrencyAmount} 후원하기"
+    "messageformat": "Collie에 {formattedCurrencyAmount} 후원하기"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "잘못된 카드 번호입니다."
@@ -9204,7 +9204,7 @@
     "messageformat": "코드 자릿수 부족"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "30일 동안 Signal 부스트 배지를 표시하세요."
+    "messageformat": "30일 동안 Collie 부스트 배지를 표시하세요."
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "최소 후원 금액은 {formattedCurrencyAmount}입니다."
@@ -9249,7 +9249,7 @@
     "messageformat": "1회"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Signal을 후원해 주셔서 감사합니다. 회원님의 후원금은 오픈소스 프라이버시 기술을 통해 표현의 자유를 보호하고, 안전한 글로벌 커뮤니케이션을 제공하려는 Signal의 사명을 실현하는 데 사용됩니다. 미국 거주자의 경우 세금 신고에 사용할 수 있도록 본 영수증을 보관해 주세요. Signal은 미국 내국세법 501c3조에 의거하여 세금 공제를 받을 수 있는 비영리 기관입니다. Signal 연방세 ID는 82-4506840입니다. Signal은 본 후원금에 대한 대가로 어떠한 물품이나 서비스도 제공하지 않습니다."
+    "messageformat": "Collie을 후원해 주셔서 감사합니다. 회원님의 후원금은 오픈소스 프라이버시 기술을 통해 표현의 자유를 보호하고, 안전한 글로벌 커뮤니케이션을 제공하려는 Collie의 사명을 실현하는 데 사용됩니다. 미국 거주자의 경우 세금 신고에 사용할 수 있도록 본 영수증을 보관해 주세요. Collie은 미국 내국세법 501c3조에 의거하여 세금 공제를 받을 수 있는 비영리 기관입니다. Collie 연방세 ID는 82-4506840입니다. Collie은 본 후원금에 대한 대가로 어떠한 물품이나 서비스도 제공하지 않습니다."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "지금 후원하기"
@@ -9291,7 +9291,7 @@
     "messageformat": "후원은 완료됐지만 배지 설정을 업데이트하지 못했어요."
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "모바일 기기에서 배지 설정을 업데이트하려면, 설정 → Signal 후원하기 → 배지로 이동하세요."
+    "messageformat": "모바일 기기에서 배지 설정을 업데이트하려면, 설정 → Collie 후원하기 → 배지로 이동하세요."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "후원이 중단됐어요"
@@ -9348,7 +9348,7 @@
     "messageformat": "후원 과정에서 오류가 발생했어요"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "내 후원금이 처리되지 않았을 수 있습니다. 'Signal 후원하기'를 클릭한 후 '후원 영수증'을 클릭하여 영수증을 확인하세요."
+    "messageformat": "내 후원금이 처리되지 않았을 수 있습니다. 'Collie 후원하기'를 클릭한 후 '후원 영수증'을 클릭하여 영수증을 확인하세요."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "문제를 해결하려면 다시 시도하거나 지원팀에 디버그 로그를 보내주세요. 디버그 로그는 문제를 진단하고 해결하는 데 도움이 되며, 개인을 식별할 수 있는 정보는 포함되지 않습니다."
@@ -9390,19 +9390,19 @@
     "messageformat": "따뜻한 후원에 감사드립니다!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Signal에서 후원자 배지를 받았어요! 프로필에 표시하여 Signal을 응원하는 마음을 표현해 보세요."
+    "messageformat": "Collie에서 후원자 배지를 받았어요! 프로필에 표시하여 Collie을 응원하는 마음을 표현해 보세요."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "프로필에 표시"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "모바일 앱의 설정 → Signal 후원하기 → 배지에서 조정할 수 있습니다."
+    "messageformat": "모바일 앱의 설정 → Collie 후원하기 → 배지에서 조정할 수 있습니다."
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "통화는 어땠나요?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "피드백을 주시면 Signal의 통화를 개선하는 데 도움이 됩니다. 개인 식별 정보는 저장되지 않습니다."
+    "messageformat": "피드백을 주시면 Collie의 통화를 개선하는 데 도움이 됩니다. 개인 식별 정보는 저장되지 않습니다."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "문제가 있었음"
@@ -9456,7 +9456,7 @@
     "messageformat": "어떤 문제가 있었는지 알려주세요"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "문제와 관련된 모든 세부 정보를 포함해 주세요. 여기에서 공유하는 모든 내용은 비공개로 유지되며 Signal의 통화를 개선하는 데에만 사용됩니다."
+    "messageformat": "문제와 관련된 모든 세부 정보를 포함해 주세요. 여기에서 공유하는 모든 내용은 비공개로 유지되며 Collie의 통화를 개선하는 데에만 사용됩니다."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "어떤 문제가 있었는지 알려주세요."
@@ -9480,7 +9480,7 @@
     "messageformat": "보기"
   },
   "icu:CallQualitySurvey__ConfirmSubmission__PrivacyNote": {
-    "messageformat": "Signal에 공유되는 정보는 앱의 기본적인 사용 정보에 한하며, 통화 내용은 수집되지 않습니다."
+    "messageformat": "Collie에 공유되는 정보는 앱의 기본적인 사용 정보에 한하며, 통화 내용은 수집되지 않습니다."
   },
   "icu:CallDiagnosticWindow__title": {
     "messageformat": "진단 정보"
@@ -9522,7 +9522,7 @@
     "messageformat": "QR 코드를 스캔하여 기기를 다시 연동해야 합니다."
   },
   "icu:MaybeTransferModal__media": {
-    "messageformat": "유료 Signal 안전 백업을 사용하시는 경우 모든 미디어가 이전됩니다. 그렇지 않을 경우, 최근 45일 이내의 미디어 파일만 이전됩니다."
+    "messageformat": "유료 Collie 안전 백업을 사용하시는 경우 모든 미디어가 이전됩니다. 그렇지 않을 경우, 최근 45일 이내의 미디어 파일만 이전됩니다."
   },
   "icu:MaybeTransferModal__transfer": {
     "messageformat": "가져오기"
@@ -9534,14 +9534,14 @@
     "messageformat": "모든 데이터를 삭제할까요?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Signal 데스크톱의 현재 데이터가 모두 삭제됩니다. 이 작업이 완료되면 QR 코드를 스캔하여 휴대폰의 메시지 기록을 가져올 수 있습니다."
+    "messageformat": "Collie 데스크톱의 현재 데이터가 모두 삭제됩니다. 이 작업이 완료되면 QR 코드를 스캔하여 휴대폰의 메시지 기록을 가져올 수 있습니다."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "이 버전에는 Signal의 원활한 실행을 위한 일부 기능 업데이트와 버그 수정이 다수 포함되어 있습니다.",
+    "messageformat": "이 버전에는 Collie의 원활한 실행을 위한 일부 기능 업데이트와 버그 수정이 다수 포함되어 있습니다.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "추가적인 기능 개선 및 버그 수정으로 성능을 최적화했습니다. Signal을 이용해 주셔서 감사합니다!",
+    "messageformat": "추가적인 기능 개선 및 버그 수정으로 성능을 최적화했습니다. Collie을 이용해 주셔서 감사합니다!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "기능을 개선하고 버그를 수정해 성능을 최적화했습니다. Signal을 이용해 주셔서 감사합니다!",
+    "messageformat": "기능을 개선하고 버그를 수정해 성능을 최적화했습니다. Collie을 이용해 주셔서 감사합니다!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {
