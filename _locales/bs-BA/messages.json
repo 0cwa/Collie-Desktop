@@ -111,10 +111,10 @@
     "messageformat": "Slanje visokokvalitetnih zapisa kreirat će veću potrošnju podataka."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Donirajte za Signal"
+    "messageformat": "Donirajte za Collie"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>Povezani uređaji</bold> omogućavaju vam siguran pristup Signal računu i porukama na svim dodatnim uređajima."
+    "messageformat": "<bold>Povezani uređaji</bold> omogućavaju vam siguran pristup Collie računu i porukama na svim dodatnim uređajima."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Možete povezati računar, tablet ili dodatni telefon."
@@ -123,7 +123,7 @@
     "messageformat": "Vaš primarni uređaj upravlja povezanim uređajima. Možete povezati najviše 5 uređaja."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "Postavkama računa i zaštićenim sigurnosnim kopijama Signala može se upravljati samo na primarnom uređaju."
+    "messageformat": "Postavkama računa i zaštićenim sigurnosnim kopijama Colliea može se upravljati samo na primarnom uređaju."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "Standardni"
@@ -162,10 +162,10 @@
     "messageformat": "Nepoznata grupa"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Nije moguće otvoriti Signal"
+    "messageformat": "Nije moguće otvoriti Collie"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Da biste riješili problem, slijedite vodič za oporavak na stranici za podršku ili kontaktirajte podršku Signala da biste riješili problem.\n\nAko trebate odmah koristiti Signal, možete izbrisati svoje podatke i ponovo povezati ovu radnu površinu. Imat ćete opciju prijenosa historije poruka sa svog telefona."
+    "messageformat": "Da biste riješili problem, slijedite vodič za oporavak na stranici za podršku ili kontaktirajte podršku Colliea da biste riješili problem.\n\nAko trebate odmah koristiti Collie, možete izbrisati svoje podatke i ponovo povezati ovu radnu površinu. Imat ćete opciju prijenosa historije poruka sa svog telefona."
   },
   "icu:databaseError": {
     "messageformat": "Greška baze podataka"
@@ -177,16 +177,16 @@
     "messageformat": "Trajno brisanje svih podataka"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Sva vaša historija poruka i mediji će biti trajno izbrisani s ovog uređaja. Ovim se neće izbrisati nikakvi podaci sa vašeg telefona.Moći ćete koristiti Signal na ovom uređaju nakon ponovnog povezivanja. Imat ćete opciju prijenosa historije poruka sa svog telefona."
+    "messageformat": "Sva vaša historija poruka i mediji će biti trajno izbrisani s ovog uređaja. Ovim se neće izbrisati nikakvi podaci sa vašeg telefona.Moći ćete koristiti Collie na ovom uređaju nakon ponovnog povezivanja. Imat ćete opciju prijenosa historije poruka sa svog telefona."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Verzija vaše baze podataka ne odgovara ovoj verziji Signala. Provjerite otvarate li najnoviju verziju Signala na svom računaru."
+    "messageformat": "Verzija vaše baze podataka ne odgovara ovoj verziji Colliea. Provjerite otvarate li najnoviju verziju Colliea na svom računaru."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "Nije moguće pristupiti ključu za šifriranje baze podataka jer je pozadina ključeva za šifriranje OS promijenjena iz {previousBackend} u {currentBackend}. Ovo se može dogoditi ako se promijeni okruženje radne površine, na primjer između GNOME-a i KDE-a.\n\nPrebacite se na prethodno okruženje radne površine."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "Nije moguće pristupiti ključu za šifriranjenje baze podataka jer je pozadina ključeva za šifriranje OS promijenjena iz {previousBackend} u {currentBackend}. Ovo se može dogoditi ako se promijeni okruženje radne površine, na primjer između GNOME-a i KDE-a.\n\nPrebacite se na prethodno okruženje radne površine ili pokušajte pokrenuti Signal s oznakom naredbenog retka --password-store=\"{previousBackendFlag}\""
+    "messageformat": "Nije moguće pristupiti ključu za šifriranjenje baze podataka jer je pozadina ključeva za šifriranje OS promijenjena iz {previousBackend} u {currentBackend}. Ovo se može dogoditi ako se promijeni okruženje radne površine, na primjer između GNOME-a i KDE-a.\n\nPrebacite se na prethodno okruženje radne površine ili pokušajte pokrenuti Collie s oznakom naredbenog retka --password-store=\"{previousBackendFlag}\""
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "Prikaži sve"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Napusti Signal"
+    "messageformat": "Napusti Collie"
   },
   "icu:editMenuUndo": {
     "messageformat": "Vrati"
@@ -561,10 +561,10 @@
     "messageformat": "Sigurnosni broj s kontaktom {name} ste označili kao da nije potvrđen s drugog uređaja"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Sigurnosni broj koji pokušavate potvrditi se promijenio. Pregledajte novi sigurnosni broj s kontaktom {name1}. Nemojte zaboraviti da ova promjena može značiti da neko pokušava presresti vašu komunikaciju ili da je {name2} jednostavno ponovo instalirao/la Signal."
+    "messageformat": "Sigurnosni broj koji pokušavate potvrditi se promijenio. Pregledajte novi sigurnosni broj s kontaktom {name1}. Nemojte zaboraviti da ova promjena može značiti da neko pokušava presresti vašu komunikaciju ili da je {name2} jednostavno ponovo instalirao/la Collie."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Sljedeće osobe su možda ponovo instalirale Signal ili su promijenile uređaje. Kliknite na primaoca da potvrdite njegov novi sigurnosni broj. Ta radnja nije obavezna."
+    "messageformat": "Sljedeće osobe su možda ponovo instalirale Collie ili su promijenile uređaje. Kliknite na primaoca da potvrdite njegov novi sigurnosni broj. Ta radnja nije obavezna."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Pošaljite poruke na čekanju"
@@ -573,7 +573,7 @@
     "messageformat": "Pregled"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {Imate {count,number} kontakt koji je možda ponovo instalirao Signal ili je promijenio uređaj. Možete pregledati sigurnosne brojeve te osobe prije slanja.} few {Imate {count,number} kontakta koja su možda ponovo instalirala Signal ili su promijenila uređaje. Možete pregledati sigurnosne brojeve tih osoba prije slanja.} many {Imate {count,number} kontakata koji su možda ponovo instalirali Signal ili su promijenili uređaje. Možete pregledati sigurnosne brojeve tih osoba prije slanja.} other {Imate {count,number} kontakata koji su možda ponovo instalirali Signal ili su promijenili uređaje. Možete pregledati sigurnosne brojeve tih osoba prije slanja.}}"
+    "messageformat": "{count, plural, one {Imate {count,number} kontakt koji je možda ponovo instalirao Collie ili je promijenio uređaj. Možete pregledati sigurnosne brojeve te osobe prije slanja.} few {Imate {count,number} kontakta koja su možda ponovo instalirala Collie ili su promijenila uređaje. Možete pregledati sigurnosne brojeve tih osoba prije slanja.} many {Imate {count,number} kontakata koji su možda ponovo instalirali Collie ili su promijenili uređaje. Možete pregledati sigurnosne brojeve tih osoba prije slanja.} other {Imate {count,number} kontakata koji su možda ponovo instalirali Collie ili su promijenili uređaje. Možete pregledati sigurnosne brojeve tih osoba prije slanja.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Svi kontakti su pregledani, kliknite \"Pošalji\" da nastavite."
@@ -681,16 +681,16 @@
     "messageformat": "Šifriranje je automatski potvrđeno za ovaj chat "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Za osobe s kojima ste povezani putem telefonskog broja, Signal može automatski potvrditi da li je veza sigurna pomoću procesa koji se naziva transparentnost ključa. Za dodatnu sigurnost, ručno provjerite sveobuhvatno šifriranje upoređivanjem brojeva na prethodnom ekranu ili skeniranjem koda na njihovom uređaju."
+    "messageformat": "Za osobe s kojima ste povezani putem telefonskog broja, Collie može automatski potvrditi da li je veza sigurna pomoću procesa koji se naziva transparentnost ključa. Za dodatnu sigurnost, ručno provjerite sveobuhvatno šifriranje upoređivanjem brojeva na prethodnom ekranu ili skeniranjem koda na njihovom uređaju."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Automatska potvrda nije dostupna za ovaj chat"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal ne može automatski potvrditi šifriranje za ovaj chat. To može biti zato što je {name} promijenio/la broj telefona ili postavke privatnosti svog broja telefona. Ručno provjerite sveobuhvatno šifriranje upoređivanjem brojeva na prethodnom ekranu ili skeniranjem koda na njihovom uređaju."
+    "messageformat": "Collie ne može automatski potvrditi šifriranje za ovaj chat. To može biti zato što je {name} promijenio/la broj telefona ili postavke privatnosti svog broja telefona. Ručno provjerite sveobuhvatno šifriranje upoređivanjem brojeva na prethodnom ekranu ili skeniranjem koda na njihovom uređaju."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal može automatski provjeriti šifriranje samo u chatovima u kojima ste povezani s nekim putem telefonskog broja. Ako je chat započet s korisničkim imenom ili zajedničkom grupom, provjerite sveobuhvatno šifriranje upoređivanjem brojeva na prethodnom ekranu ili skeniranjem koda na njihovom uređaju."
+    "messageformat": "Collie može automatski provjeriti šifriranje samo u chatovima u kojima ste povezani s nekim putem telefonskog broja. Ako je chat započet s korisničkim imenom ili zajedničkom grupom, provjerite sveobuhvatno šifriranje upoređivanjem brojeva na prethodnom ekranu ili skeniranjem koda na njihovom uređaju."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Sa ovom osobom će se kreirati sigurnosni broj nakon što s njom razmijenite poruke."
@@ -717,10 +717,10 @@
     "messageformat": "Ne, hvala"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Signal sada može automatski provjeriti šifriranje"
+    "messageformat": "Collie sada može automatski provjeriti šifriranje"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Za kontakte s kojima ste povezani putem telefonskog broja, Signal može automatski potvrditi da li je veza sigurna pomoću postupka koji se naziva transparentnost ključa.</paragraph> <paragraph>Za dodatnu sigurnost možete i dalje ručno provjeriti veze pomoću QR koda ili poređenjem sigurnosnih brojeva.</paragraph>"
+    "messageformat": "<paragraph>Za kontakte s kojima ste povezani putem telefonskog broja, Collie može automatski potvrditi da li je veza sigurna pomoću postupka koji se naziva transparentnost ključa.</paragraph> <paragraph>Za dodatnu sigurnost možete i dalje ručno provjeriti veze pomoću QR koda ili poređenjem sigurnosnih brojeva.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Nastavi"
@@ -888,7 +888,7 @@
     "messageformat": "Kreator paketa naljepnica"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Informacije o Signal Desktopu"
+    "messageformat": "Informacije o Collie Desktopu"
   },
   "icu:screenShareWindow": {
     "messageformat": "Dijeljenje ekrana"
@@ -906,7 +906,7 @@
     "messageformat": "Odustani"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Traži"
@@ -960,13 +960,13 @@
     "messageformat": "Pronađite po broju telefona"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Welcome to Signal"
+    "messageformat": "Welcome to Collie"
   },
   "icu:whatsNew": {
     "messageformat": "Pogledajte {whatsNew} u ovom ažuriranju"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal je neprofitna organizacija"
+    "messageformat": "Collie je neprofitna organizacija"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "šta je novo"
@@ -1032,16 +1032,16 @@
     "messageformat": "Vi"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Za slanje glasovnih poruka, dozvolite Signal Desktopu da pristupi vašem mikrofonu."
+    "messageformat": "Za slanje glasovnih poruka, dozvolite Collie Desktopu da pristupi vašem mikrofonu."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "Za pozivanje, morate dozvoliti Signal Desktopu da pristupi vašem mikrofonu."
+    "messageformat": "Za pozivanje, morate dozvoliti Collie Desktopu da pristupi vašem mikrofonu."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "Za vidio pozivanje, morate dozvoliti Signal Desktopu da pristupi vašoj kameri."
+    "messageformat": "Za vidio pozivanje, morate dozvoliti Collie Desktopu da pristupi vašoj kameri."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Dozvoli pristup"
@@ -1068,13 +1068,13 @@
     "messageformat": "Zvuk je isključen"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal se nije mogao ažurirati. <retryUpdateButton>Ponovo pokušajte ažurirati</retryUpdateButton> ili posjetite {url} da ga instalirate ručno. Zatim, <contactSupportLink>kontaktirajte podršku</contactSupportLink> u vezi s ovim problemom"
+    "messageformat": "Collie se nije mogao ažurirati. <retryUpdateButton>Ponovo pokušajte ažurirati</retryUpdateButton> ili posjetite {url} da ga instalirate ručno. Zatim, <contactSupportLink>kontaktirajte podršku</contactSupportLink> u vezi s ovim problemom"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal se nije mogao ažurirati. Posjetite {url} da ga instalirate ručno. Zatim, <contactSupportLink>kontaktirajte podršku</contactSupportLink> u vezi s ovim problemom"
+    "messageformat": "Collie se nije mogao ažurirati. Posjetite {url} da ga instalirate ručno. Zatim, <contactSupportLink>kontaktirajte podršku</contactSupportLink> u vezi s ovim problemom"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop je vjerovatno u macOS karanteni i neće se moći automatski ažurirati. Pokušajte premjestiti {app} u {folder}pomoću Istraživača."
+    "messageformat": "Collie Desktop je vjerovatno u macOS karanteni i neće se moći automatski ažurirati. Pokušajte premjestiti {app} u {folder}pomoću Istraživača."
   },
   "icu:ok": {
     "messageformat": "OK"
@@ -1119,7 +1119,7 @@
     "messageformat": "Ova poruka će se izbrisati s ovog uređaja."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Ova će se poruka izbrisati za sve učesnike u chatu ako koriste noviju verziju Signala. Moći će vidjeti da ste vi izbrisali poruku."
+    "messageformat": "Ova će se poruka izbrisati za sve učesnike u chatu ako koriste noviju verziju Colliea. Moći će vidjeti da ste vi izbrisali poruku."
   },
   "icu:from": {
     "messageformat": "Od"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "“{title}” je ime profila koje je ova osoba postavila za sebe u Signalu."
+    "messageformat": "“{title}” je ime profila koje je ova osoba postavila za sebe u Collieu."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Potvrđeno"
@@ -1176,7 +1176,7 @@
     "messageformat": "Nema direktnih poruka sa {name}"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal veza"
+    "messageformat": "Collie veza"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} je u vašim sistemskim kontaktima"
@@ -1485,7 +1485,7 @@
     "messageformat": "Saznaj više"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal koristi sveobuhvatno šifriranje i možda će ponekad morati osvježiti vašu sesiju chata. To neće utjecati na sigurnost chata, ali možda možete propustiti poruku od ovog kontakta i možete zatražiti da je ponovo pošalju."
+    "messageformat": "Collie koristi sveobuhvatno šifriranje i možda će ponekad morati osvježiti vašu sesiju chata. To neće utjecati na sigurnost chata, ali možda možete propustiti poruku od ovog kontakta i možete zatražiti da je ponovo pošalju."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Kontaktirajte podršku"
@@ -1512,7 +1512,7 @@
     "messageformat": "Pošiljaoc {sender} je promijenio broj telefona"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Kontakt je počeo koristiti Signal"
+    "messageformat": "Kontakt je počeo koristiti Collie"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} i {conversationTitle} predstavljaju isti račun. Vaša historija poruka za oba chata je ovdje."
@@ -1605,7 +1605,7 @@
     "messageformat": "Nije moguće preuzeti medijski sadržaj"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Provjerite internetsku vezu vašeg desktopa i telefona. Otvorite Signal na telefonu, a zatim pokušajte ponovo preuzeti."
+    "messageformat": "Provjerite internetsku vezu vašeg desktopa i telefona. Otvorite Collie na telefonu, a zatim pokušajte ponovo preuzeti."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Ovaj medijski sadržaj više nije dostupan na vašem telefonu i ne može se preuzeti."
@@ -1626,10 +1626,10 @@
     "messageformat": "Saznajte više"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Skenirajte ovaj kôd u aplikaciji Signal na telefonu"
+    "messageformat": "Skenirajte ovaj kôd u aplikaciji Collie na telefonu"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Otvorite Signal na telefonu"
+    "messageformat": "Otvorite Collie na telefonu"
   },
   "icu:Install__instructions__2": {
     "messageformat": "Dodirnite {settings}, a zatim {linkedDevices}"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>Pojavila se neočekivana greška.</paragraph> <paragraph>Pokušajte ponovo.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal ne može povezati ovaj uređaj koristeći vašu trenutnu mrežu."
+    "messageformat": "Collie ne može povezati ovaj uređaj koristeći vašu trenutnu mrežu."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Pokušaj"
@@ -1665,7 +1665,7 @@
     "messageformat": "Izbrisati sve podatke?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Pokušavate povezati drugi Signal račun s ovim desktopom. Ako nastavite, svi podaci trenutno pohranjeni u aplikaciji Signal Desktop bit će izbrisani."
+    "messageformat": "Pokušavate povezati drugi Collie račun s ovim desktopom. Ako nastavite, svi podaci trenutno pohranjeni u aplikaciji Collie Desktop bit će izbrisani."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Nastavi"
@@ -1680,7 +1680,7 @@
     "messageformat": "Naziv uređaja"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "Da promijenite naziv ovog uređaja, otvorite Signal na svom telefonu i idite u Postavke > Povezani uređaji"
+    "messageformat": "Da promijenite naziv ovog uređaja, otvorite Collie na svom telefonu i idite u Postavke > Povezani uređaji"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "Ton kože emoji sličice"
@@ -1875,7 +1875,7 @@
     "messageformat": "Automatska verifikacija ključa"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Kada je omogućeno, Signal će pokušati automatski potvrditi šifriranje chatova jedan na jedan."
+    "messageformat": "Kada je omogućeno, Collie će pokušati automatski potvrditi šifriranje chatova jedan na jedan."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Saznaj više"
@@ -1893,7 +1893,7 @@
     "messageformat": "Sorry, you have too many devices linked already. Try removing some."
   },
   "icu:installTooOld": {
-    "messageformat": "Ažurirajte Signal na ovom uređaju da povežete telefon."
+    "messageformat": "Ažurirajte Collie na ovom uređaju da povežete telefon."
   },
   "icu:installErrorHeader": {
     "messageformat": "Nešto nije u redu!"
@@ -1944,7 +1944,7 @@
     "messageformat": "Ovaj link za poziv više nije važeći."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal poziv"
+    "messageformat": "Collie poziv"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Nije moguće izbrisati link. Provjerite vezu i pokušajte ponovno."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {{count,number} osoba u ovom pozivu} few {{count,number} osobe u ovom pozivu} many {{count,number} osoba u ovom pozivu} other {{count,number} osoba u ovom pozivu}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal će pozvati {person}"
+    "messageformat": "Collie će pozvati {person}"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal će pozvati {first} i {second}"
+    "messageformat": "Collie će pozvati {first} i {second}"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal će pozvati {first}, {second} i {third}"
+    "messageformat": "Collie će pozvati {first}, {second} i {third}"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal će pozvati {first}, {second} i još {others,number} osobu} few {Signal će pozvati {first}, {second} i još {others,number} osobe} many {Signal će pozvati {first}, {second} i još {others,number} osoba} other {Signal će pozvati {first}, {second} i još {others,number} osoba}}"
+    "messageformat": "{others, plural, one {Collie će pozvati {first}, {second} i još {others,number} osobu} few {Collie će pozvati {first}, {second} i još {others,number} osobe} many {Collie će pozvati {first}, {second} i još {others,number} osoba} other {Collie će pozvati {first}, {second} i još {others,number} osoba}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person} će primiti obavještenje"
@@ -2181,13 +2181,13 @@
     "messageformat": "Ponovno povezivanje…"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Vaša veza je izgubljena. Signal se ponovo povezuje."
+    "messageformat": "Vaša veza je izgubljena. Collie se ponovo povezuje."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal dijeli {window}."
+    "messageformat": "Collie dijeli {window}."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Dijeljenje ekrana Signala je aktivno"
+    "messageformat": "Dijeljenje ekrana Colliea je aktivno"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Ponovno povezivanje…"
@@ -2208,7 +2208,7 @@
     "messageformat": "Potrebno je odobrenje"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signalu je potrebno odobrenje da pristupi snimku ekrana vašeg računara."
+    "messageformat": "Collieu je potrebno odobrenje da pristupi snimku ekrana vašeg računara."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Idi u postavke sistema."
@@ -2217,7 +2217,7 @@
     "messageformat": "Kliknite na ikonu lokota u donjem lijevom uglu i unesite lozinku računara."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Na desnoj strani, označite okvir pored Signala. Ako ne vidite Signal na listi, kliknite + da ga dodate."
+    "messageformat": "Na desnoj strani, označite okvir pored Colliea. Ako ne vidite Collie na listi, kliknite + da ga dodate."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Otvori postavke sistema"
@@ -2229,7 +2229,7 @@
     "messageformat": "Uvijek preusmjeri pozive"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "Preusmjeri sve pozive na Signal server kako bi Vaša IP adresa bila skrivena od sagovornika. Aktiviranjem ove opcije smanjit će se kvalitet poziva."
+    "messageformat": "Preusmjeri sve pozive na Collie server kako bi Vaša IP adresa bila skrivena od sagovornika. Aktiviranjem ove opcije smanjit će se kvalitet poziva."
   },
   "icu:permissions": {
     "messageformat": "Dopuštenja"
@@ -2247,10 +2247,10 @@
     "messageformat": "Prikaži skočni prozor za oblikovanje teksta kada je tekst odabran"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Provjera pravopisa će se omogućiti sljedeći put kada pokrenete Signal."
+    "messageformat": "Provjera pravopisa će se omogućiti sljedeći put kada pokrenete Collie."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Provjera pravopisa će se onemogućiti sljedeći put kada pokrenete Signal."
+    "messageformat": "Provjera pravopisa će se onemogućiti sljedeći put kada pokrenete Collie."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Minimiziraj sistemsku traku"
@@ -2274,7 +2274,7 @@
     "messageformat": "Izbrisati sve podatke?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Izbrisati sve podatke i poruke iz ove verzije Signal Desktopa? Vaš Signal račun i podaci na vašem telefonu ili drugim povezanim uređajima neće biti izbrisani."
+    "messageformat": "Izbrisati sve podatke i poruke iz ove verzije Collie Desktopa? Vaš Collie račun i podaci na vašem telefonu ili drugim povezanim uređajima neće biti izbrisani."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Prekidanje veze i brisanje svih podataka…"
@@ -2283,7 +2283,7 @@
     "messageformat": "Izbriši račun"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Ovim ćete izbrisati svoje informacije o računu, profil i sve svoje poruke. Također ćete biti uklonjeni iz Signal Grupa."
+    "messageformat": "Ovim ćete izbrisati svoje informacije o računu, profil i sve svoje poruke. Također ćete biti uklonjeni iz Collie Grupa."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Izbriši račun"
@@ -2292,13 +2292,13 @@
     "messageformat": "Izbrisati račun?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Ovim ćete izbrisati svoje informacije o računu, profil i sve svoje poruke. Također ćete biti uklonjeni iz Signal Grupa. Aplikacija će se zatvoriti nakon što se ovaj postupak završi."
+    "messageformat": "Ovim ćete izbrisati svoje informacije o računu, profil i sve svoje poruke. Također ćete biti uklonjeni iz Collie Grupa. Aplikacija će se zatvoriti nakon što se ovaj postupak završi."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Izbriši račun"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Ovim ćete izbrisati svoje informacije o računu, profil i sve svoje poruke. Također ćete biti uklonjeni iz Signal Grupa."
+    "messageformat": "Ovim ćete izbrisati svoje informacije o računu, profil i sve svoje poruke. Također ćete biti uklonjeni iz Collie Grupa."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Potvrdite svoj broj telefona"
@@ -2313,7 +2313,7 @@
     "messageformat": "Izbriši"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Imate zastarjele podatke od ranije instalacije Signal Desktopa. Ako se odlučite nastaviti, izbrisat će se i počet ćete ispočetka."
+    "messageformat": "Imate zastarjele podatke od ranije instalacije Collie Desktopa. Ako se odlučite nastaviti, izbrisat će se i počet ćete ispočetka."
   },
   "icu:deleteOldData": {
     "messageformat": "Izbriši stare podatke"
@@ -2370,10 +2370,10 @@
     "messageformat": "Djelomično izbrisano, kliknite za detalje"
   },
   "icu:expiredWarning": {
-    "messageformat": "This version of Signal Desktop has expired. Please upgrade to the latest version to continue messaging."
+    "messageformat": "This version of Collie Desktop has expired. Please upgrade to the latest version to continue messaging."
   },
   "icu:upgrade": {
-    "messageformat": "Kliknite da posjetite signal.org/download"
+    "messageformat": "Kliknite da posjetite collie.im"
   },
   "icu:mediaMessage": {
     "messageformat": "Medijska poruka"
@@ -2382,7 +2382,7 @@
     "messageformat": "Uvezi kontakte"
   },
   "icu:syncExplanation": {
-    "messageformat": "Import all Signal groups and contacts from your mobile device."
+    "messageformat": "Import all Collie groups and contacts from your mobile device."
   },
   "icu:syncNow": {
     "messageformat": "Import now"
@@ -2415,7 +2415,7 @@
     "messageformat": "Jučer {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Signal možda ne uspijeva obraditi dolaznu poruku."
+    "messageformat": "Collie možda ne uspijeva obraditi dolaznu poruku."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "Tijelo poruke je preveliko."
@@ -2517,7 +2517,7 @@
     "messageformat": "Podsjetnik"
   },
   "icu:noteToSelfHero": {
-    "messageformat": "U ovom chatu možete dodati bilješke za sebe. Ako Signal koristite na više uređaja, ove će bilješke biti sinhronizovane na njima."
+    "messageformat": "U ovom chatu možete dodati bilješke za sebe. Ako Collie koristite na više uređaja, ove će bilješke biti sinhronizovane na njima."
   },
   "icu:notificationDrawAttention": {
     "messageformat": "Privuci pažnju na ovaj prozor kada obavještenje dođe."
@@ -2577,13 +2577,13 @@
     "messageformat": "Izmjene se mogu primijeniti samo u roku od 24 sata od trenutka kada ste poslali ovu poruku."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} ne koristi Signal. Provjerite jeste li unijeli potpuno korisničko ime."
+    "messageformat": "{atUsername} ne koristi Collie. Provjerite jeste li unijeli potpuno korisničko ime."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} nije važeće korisničko ime. Provjerite jeste li unijeli cijelo korisničko ime praćeno njegovim skupom brojki."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Korisnik nije pronađen. \"{phoneNumber}\" nije korisnik/ca Signala."
+    "messageformat": "Korisnik nije pronađen. \"{phoneNumber}\" nije korisnik/ca Colliea."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Korisnik nije pronađen. \"{phoneNumber}\" nije važeći broj telefona."
@@ -2604,13 +2604,13 @@
     "messageformat": "Dostignuta je maksimalna veličina grupe"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal grupe mogu sadržavati najviše sljedeći broj članova: {max,number}."
+    "messageformat": "Collie grupe mogu sadržavati najviše sljedeći broj članova: {max,number}."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Dostignut je preporučljiv broj članova"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Signal grupe najbolje funkcioniraju s manje od sljedećeg broja članova: {max,number}. Ako dodate više članova, prouzrokovat ćete kašnjenja prilikom slanja i primanja poruka."
+    "messageformat": "Collie grupe najbolje funkcioniraju s manje od sljedećeg broja članova: {max,number}. Ako dodate više članova, prouzrokovat ćete kašnjenja prilikom slanja i primanja poruka."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Dodijelite naziv grupi"
@@ -2640,13 +2640,13 @@
     "messageformat": "Ažuriranje grupe nije uspjelo. Provjerite vezu i pokušajte ponovo."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "Kliknite da ponovo povežete Signal Desktop sa svojim mobilnim uređajem i da nastavite razmjenjivati poruke."
+    "messageformat": "Kliknite da ponovo povežete Collie Desktop sa svojim mobilnim uređajem i da nastavite razmjenjivati poruke."
   },
   "icu:unlinked": {
     "messageformat": "Unlinked"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Kliknite da se ponovno registrirate i da nastavite razmjenjivati poruke. Signal Desktop više nije registriran, vjerovatno jer ste registrirali svoj broj telefona sa Signalom na drugom uređaju."
+    "messageformat": "Kliknite da se ponovno registrirate i da nastavite razmjenjivati poruke. Collie Desktop više nije registriran, vjerovatno jer ste registrirali svoj broj telefona sa Collieom na drugom uređaju."
   },
   "icu:unregistered": {
     "messageformat": "Više niste registrirani"
@@ -2658,7 +2658,7 @@
     "messageformat": "Ponovo pokušajte ažurirati"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Kliknite da ponovo pokrenete Signal"
+    "messageformat": "Kliknite da ponovo pokrenete Collie"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Kliknite da preuzmete ažuriranje"
@@ -2667,7 +2667,7 @@
     "messageformat": "Ažuriranje signala nije uspjelo. Kliknite da pokušate ponovo."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Restart Signal"
+    "messageformat": "Restart Collie"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Zanemari ažuriranje"
@@ -2799,7 +2799,7 @@
     "messageformat": "Neki prilozi su preveliki za prikaz."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Koristite ovu poveznicu da se pridružite pozivu na Signalu"
+    "messageformat": "Koristite ovu poveznicu da se pridružite pozivu na Collieu"
   },
   "icu:donation--missing": {
     "messageformat": "Dohvatanje detalja o donaciji nije uspjelo"
@@ -2811,7 +2811,7 @@
     "messageformat": "Dodirnite ovu poruku na mobilnom telefonu da vidite donaciju"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} je donirao/la Signalu u vaše ime"
+    "messageformat": "{sender} je donirao/la Collieu u vaše ime"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Provjerite telefon da otvorite ovu donaciju"
@@ -2868,7 +2868,7 @@
     "messageformat": "Hvala Vam za Vašu podršku!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "Donirali ste Signalu u ime korisnika/ce {name}. Imat će opciju da pokažu svoju podršku na svom profilu."
+    "messageformat": "Donirali ste Collieu u ime korisnika/ce {name}. Imat će opciju da pokažu svoju podršku na svom profilu."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Instaliranje paketa naljepnica nije uspjelo"
@@ -2880,10 +2880,10 @@
     "messageformat": "Dodaj naljepnice"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal umjetnički serijal"
+    "messageformat": "Collie umjetnički serijal"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Nije dostupna nijedna naljepnica Signal umjetnika"
+    "messageformat": "Nije dostupna nijedna naljepnica Collie umjetnika"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Podijeljeno s vama"
@@ -2940,7 +2940,7 @@
     "messageformat": "Prevucite da promijenite redoslijed paketa naljepnica"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Signalovi paketi naljepnica iz umjetničke serije"
+    "messageformat": "Collieovi paketi naljepnica iz umjetničke serije"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Primljeni paketi naljepnica"
@@ -3255,19 +3255,19 @@
     "messageformat": "Poruka je predugačka da se prikaže više"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} vam je poslao/la poruku koja se ne može obraditi niti prikazati jer koristi novu funkciju Signala."
+    "messageformat": "{contact} vam je poslao/la poruku koja se ne može obraditi niti prikazati jer koristi novu funkciju Colliea."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Možete zatražiti da {contact}  ponovo pošalje poruku sada kada koristite ažuriranu verziju Signala."
+    "messageformat": "Možete zatražiti da {contact}  ponovo pošalje poruku sada kada koristite ažuriranu verziju Colliea."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "Jedan od vaših uređaja je poslao poruku koja se ne može obraditi niti prikazati jer koristi novu funkciju Signala."
+    "messageformat": "Jedan od vaših uređaja je poslao poruku koja se ne može obraditi niti prikazati jer koristi novu funkciju Colliea."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Buduće poruke poput ove će se sinhronizirati sada kada koristite ažuriranu verziju Signala."
+    "messageformat": "Buduće poruke poput ove će se sinhronizirati sada kada koristite ažuriranu verziju Colliea."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Ažuriraj Signal"
+    "messageformat": "Ažuriraj Collie"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Viđeno"
@@ -3537,7 +3537,7 @@
     "messageformat": "Chat je označen kao nepročitan"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Postavite Signal na telefonu i računaru da koristite Kreator paketa naljepnica"
+    "messageformat": "Postavite Collie na telefonu i računaru da koristite Kreator paketa naljepnica"
   },
   "icu:Reactions--remove": {
     "messageformat": "Ukloni reakciju"
@@ -3558,16 +3558,16 @@
     "messageformat": "Sigurnosni savjeti"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Ne odgovarajte na poruke koji navodno dolaze od Signala"
+    "messageformat": "Ne odgovarajte na poruke koji navodno dolaze od Colliea"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal vam nikada neće poslati poruku tražeći vaš registracijski kod, PIN ili ključ za oporavak. Ne odgovarajte na razgovore koji navodno dolaze od Signala"
+    "messageformat": "Collie vam nikada neće poslati poruku tražeći vaš registracijski kod, PIN ili ključ za oporavak. Ne odgovarajte na razgovore koji navodno dolaze od Colliea"
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Provjerite imena i fotografije"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "Obratite pažnju na oznaku „Ime nije potvrđeno“. Svako sam postavlja svoje ime profila u Signalu."
+    "messageformat": "Obratite pažnju na oznaku „Ime nije potvrđeno“. Svako sam postavlja svoje ime profila u Collieu."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Obratite pažnju na prevare"
@@ -3576,16 +3576,16 @@
     "messageformat": "Izbjegavajte nejasne poruke koje vas pokušavaju navesti na odgovor. Budite oprezni s finansijskim savjetima i sumnjivim web linkovima."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Ne odgovarajte na razgovore koji navodno dolaze od Signala"
+    "messageformat": "Ne odgovarajte na razgovore koji navodno dolaze od Colliea"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal vam nikada neće poslati poruku tražeći vaš registracijski kod, PIN ili ključ za oporavak. Ne odgovarajte na razgovore koji se predstavljaju kao Signal ili Signal podrška. Zlonamjerni akteri kreiraju lažne razgovore kako bi pokušali preuzeti vaš račun."
+    "messageformat": "Collie vam nikada neće poslati poruku tražeći vaš registracijski kod, PIN ili ključ za oporavak. Ne odgovarajte na razgovore koji se predstavljaju kao Collie ili Collie podrška. Zlonamjerni akteri kreiraju lažne razgovore kako bi pokušali preuzeti vaš račun."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Provjerite imena i fotografije"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "Obratite pažnju na oznaku „Ime nije potvrđeno“. Svako sam postavlja svoje ime i fotografiju profila u Signalu. Ako niste sigurni ko šalje novi zahtjev, sigurnije je da ga ignorišete."
+    "messageformat": "Obratite pažnju na oznaku „Ime nije potvrđeno“. Svako sam postavlja svoje ime i fotografiju profila u Collieu. Ako niste sigurni ko šalje novi zahtjev, sigurnije je da ga ignorišete."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Prevare koje uključuju kriptovalute ili novac"
@@ -3645,7 +3645,7 @@
     "messageformat": "Članovi grupe moći će Vas ponovo uvrstiti u grupu."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Primat ćete ažuriranja i novosti od Signala."
+    "messageformat": "Primat ćete ažuriranja i novosti od Colliea."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "Prijavljeno kao neželjena poruka i blokirano."
@@ -3663,7 +3663,7 @@
     "messageformat": "Nećete više primati poruke ni novosti iz ove grupe, a članovi vas više neće moći dodati u ovu grupu."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Više nećete primati ažuriranja i novosti od Signala."
+    "messageformat": "Više nećete primati ažuriranja i novosti od Colliea."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Prijavi..."
@@ -3672,13 +3672,13 @@
     "messageformat": "Prijaviti kao neželjenu poštu?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal će biti obaviješten da ova osoba možda šalje neželjenu poštu. Signal ne može vidjeti sadržaj nijednog razgovora."
+    "messageformat": "Collie će biti obaviješten da ova osoba možda šalje neželjenu poštu. Collie ne može vidjeti sadržaj nijednog razgovora."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal će biti obaviješten da osoba koja vas je pozvala u ovu grupu možda šalje neželjenu poštu. Signal ne može vidjeti sadržaj nijednog razgovora."
+    "messageformat": "Collie će biti obaviješten da osoba koja vas je pozvala u ovu grupu možda šalje neželjenu poštu. Collie ne može vidjeti sadržaj nijednog razgovora."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal će biti obaviješten da {name}, koji vas je pozvao u ovu grupu, možda šalje neželjenu poštu. Signal ne može vidjeti sadržaj nijednog razgovora."
+    "messageformat": "Collie će biti obaviješten da {name}, koji vas je pozvao u ovu grupu, možda šalje neželjenu poštu. Collie ne može vidjeti sadržaj nijednog razgovora."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Prijavi neželjenu poštu"
@@ -3720,7 +3720,7 @@
     "messageformat": "Prihvatiti zahtjev?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Prihvatite zahtjeve samo od osoba kojima vjerujete. <bold>Signal vam nikada</bold> neće poslati poruku tražeći vaš registracijski kod, PIN ili ključ za oporavak."
+    "messageformat": "Prihvatite zahtjeve samo od osoba kojima vjerujete. <bold>Collie vam nikada</bold> neće poslati poruku tražeći vaš registracijski kod, PIN ili ključ za oporavak."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Nastavi"
@@ -3774,16 +3774,16 @@
     "messageformat": "Ime nije potvrđeno"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Ovo je službeni i jedini chat od Signala"
+    "messageformat": "Ovo je službeni i jedini chat od Colliea"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Zvanični razgovor"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Jedini zvanični chat od Signala. Budite u toku s vijestima i napomenama o izdanjima."
+    "messageformat": "Jedini zvanični chat od Colliea. Budite u toku s vijestima i napomenama o izdanjima."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Jedini zvanični chat od Signala."
+    "messageformat": "Jedini zvanični chat od Colliea."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Budite u toku s vijestima i napomenama o izdanjima."
@@ -3849,10 +3849,10 @@
     "messageformat": "Neodgovoreni video poziv"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal još uvijek radi"
+    "messageformat": "Collie još uvijek radi"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal će nastaviti raditi u području obavještenja. To možete promijeniti u postavkama Signala."
+    "messageformat": "Collie će nastaviti raditi u području obavještenja. To možete promijeniti u postavkama Colliea."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Dolazni glasovni poziv"
@@ -4062,7 +4062,7 @@
     "messageformat": "Kopiraj link za poziv"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Podijelite vezu za poziv putem Signala"
+    "messageformat": "Podijelite vezu za poziv putem Colliea"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "Ukloni {name} iz poziva?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Nepoznata verzija linka"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Ova verzija Signal Desktopa ne podržava ovaj link."
+    "messageformat": "Ova verzija Collie Desktopa ne podržava ovaj link."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Nije se moguće pridružiti grupi"
@@ -4797,10 +4797,10 @@
     "messageformat": "Brišem korisničke podatke i iznova pokrećem aplikaciju"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Donirajte za Signal"
+    "messageformat": "Donirajte za Collie"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} podržava Signal"
+    "messageformat": "{name} podržava Collie"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Sinhroniziranje poruka"
@@ -4923,7 +4923,7 @@
     "messageformat": "Potrebna je radnja na računu"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Morate otvoriti Signal na telefonu da nastavite koristiti ovaj račun. Ako ne otvorite Signal na svom telefonu, vaš račun će uskoro biti izbrisan. <learnMoreLink>Saznajte više</learnMoreLink>"
+    "messageformat": "Morate otvoriti Collie na telefonu da nastavite koristiti ovaj račun. Ako ne otvorite Collie na svom telefonu, vaš račun će uskoro biti izbrisan. <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Nije moguće obnoviti medijske sadržaje"
@@ -5010,10 +5010,10 @@
     "messageformat": "Dodaj prilog ili anketu"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Ova osoba ne koristi Signal"
+    "messageformat": "Ova osoba ne koristi Collie"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop ne podržava slanje poruka kontaktima koji nisu korisnici Signala. Zatražite od te osobe da instalira Signal za sigurnije iskustvo razmjenjivanja poruka."
+    "messageformat": "Collie Desktop ne podržava slanje poruka kontaktima koji nisu korisnici Colliea. Zatražite od te osobe da instalira Collie za sigurnije iskustvo razmjenjivanja poruka."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Provjeravanje statusa registracije kontakta"
@@ -5268,10 +5268,10 @@
     "messageformat": "Odblokiraj"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal će biti obaviješten da ova osoba možda šalje neželjenu poštu. Signal ne može vidjeti sadržaj nijednog razgovora."
+    "messageformat": "Collie će biti obaviješten da ova osoba možda šalje neželjenu poštu. Collie ne može vidjeti sadržaj nijednog razgovora."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Signal će biti obaviješten da osoba koja vas je pozvala u ovu grupu možda šalje neželjenu poštu. Signal ne može vidjeti sadržaj nijednog razgovora."
+    "messageformat": "Collie će biti obaviješten da osoba koja vas je pozvala u ovu grupu možda šalje neželjenu poštu. Collie ne može vidjeti sadržaj nijednog razgovora."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Prijavi neželjenu poštu"
@@ -5319,7 +5319,7 @@
     "messageformat": "Nadimak"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Nadimci i bilješke se pohranjuju sa Signalovim i sveobuhvatnim šifriranjem. Samo ih vi možete vidjeti."
+    "messageformat": "Nadimci i bilješke se pohranjuju sa Collieovim i sveobuhvatnim šifriranjem. Samo ih vi možete vidjeti."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Ime"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Članovi grupe na najnovijoj verziji Signala će vidjeti da ste izbrisali ovu poruku.} few {Članovi grupe na najnovijoj verziji Signala će vidjeti da ste izbrisali ove poruke.} many {Članovi grupe na najnovijoj verziji Signala će vidjeti da ste izbrisali ove poruke.} other {Članovi grupe na najnovijoj verziji Signala će vidjeti da ste izbrisali ove poruke.}}"
+    "messageformat": "{count, plural, one {Članovi grupe na najnovijoj verziji Colliea će vidjeti da ste izbrisali ovu poruku.} few {Članovi grupe na najnovijoj verziji Colliea će vidjeti da ste izbrisali ove poruke.} many {Članovi grupe na najnovijoj verziji Colliea će vidjeti da ste izbrisali ove poruke.} other {Članovi grupe na najnovijoj verziji Colliea će vidjeti da ste izbrisali ove poruke.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Izbriši"
@@ -5725,7 +5725,7 @@
     "messageformat": "Nije moguće proslijediti prazne ili izbrisane poruke"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Koristite ovu poveznicu da se pridružite Signal pozivu: {url}"
+    "messageformat": "Koristite ovu poveznicu da se pridružite Collie pozivu: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "Pažljivo pregledajte zahtjeve"
@@ -5734,7 +5734,7 @@
     "messageformat": "Sigurnosni savjeti"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "Pažljivo pregledajte zahtjeve. Signal je među kontaktima pronašao još jednu osobu s istim imenom. <reviewRequestLink>Pregledajte zahtjev</reviewRequestLink>"
+    "messageformat": "Pažljivo pregledajte zahtjeve. Collie je među kontaktima pronašao još jednu osobu s istim imenom. <reviewRequestLink>Pregledajte zahtjev</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {{count,number} član grupe ima isto ime. <reviewRequestLink>Pregledajte članove</reviewRequestLink>} few {{count,number} člana grupe imaju isto ime. <reviewRequestLink>Pregledajte članove</reviewRequestLink>} many {{count,number} članova grupe imaju isto ime. <reviewRequestLink>Pregledajte članove</reviewRequestLink>} other {{count,number} članova grupe imaju isto ime. <reviewRequestLink>Pregledajte članove</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Nema drugih zajedničkih grupa"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal veza"
+    "messageformat": "Collie veza"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "Nedavno je promijenio/la ime profila sa {oldName} u {newName}"
@@ -5785,7 +5785,7 @@
     "messageformat": "Potvrdite da biste nastavili slanje poruka"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Radi sprečavanja neželjenih poruka na Signalu, molimo dovršite proces verifikacije."
+    "messageformat": "Radi sprečavanja neželjenih poruka na Collieu, molimo dovršite proces verifikacije."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Nakon verifikacije, možete nastaviti sa slanjem poruka. Pauzirane poruke automatski će se poslati."
@@ -6172,7 +6172,7 @@
     "messageformat": "Želite li odbaciti ove promjene?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Zatvoriti Signal i prekinuti poziv?"
+    "messageformat": "Zatvoriti Collie i prekinuti poziv?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Ne sada"
@@ -6275,7 +6275,7 @@
     "messageformat": "Općenito"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Donirajte za Signal"
+    "messageformat": "Donirajte za Collie"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Izgled"
@@ -6356,7 +6356,7 @@
     "messageformat": "Povezani uređaji"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Koristite Signal na drugom uređaju. Vaše poruke će se sinhronizovati sa vašim povezanim uređajima. <learnMore>Saznajte više</learnMore>"
+    "messageformat": "Koristite Collie na drugom uređaju. Vaše poruke će se sinhronizovati sa vašim povezanim uređajima. <learnMore>Saznajte više</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Povežite novi uređaj"
@@ -6386,16 +6386,16 @@
     "messageformat": "Poruke i informacije o chatu su zaštićene sveobuhvatnim šifriranjem na svim uređajima"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Signal na povezanom uređaju"
+    "messageformat": "Collie na povezanom uređaju"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Sve poruke na povezanim uređajima su privatne"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Poruke u Signalu sinhronizuju se sa Signalom na vašem računaru nakon povezivanja."
+    "messageformat": "Poruke u Collieu sinhronizuju se sa Collieom na vašem računaru nakon povezivanja."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Na drugom uređaju posjetite <linkToSignal>signal.org/download</linkToSignal> da biste instalirali Signal"
+    "messageformat": "Na drugom uređaju posjetite <linkToSignal>collie.im</linkToSignal> da biste instalirali Collie"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Uredite naziv uređaja"
@@ -6431,7 +6431,7 @@
     "messageformat": "Uvezivanje uređaja nije uspjelo"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Provjerite koristite li najnoviju verziju Signala i skenirate li QR kod unutar Signala, a ne neke druge aplikacije."
+    "messageformat": "Provjerite koristite li najnoviju verziju Colliea i skenirate li QR kod unutar Colliea, a ne neke druge aplikacije."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Pokušaj ponovo"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} završeno"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Nemojte zatvarati Signal"
+    "messageformat": "Nemojte zatvarati Collie"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Povezujem uređaj"
@@ -6533,10 +6533,10 @@
     "messageformat": "Kontaktirajte podršku"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Vaš Signal Login koristi se za oporavak i obnavljanje računa. Čuvajte ove ključeve na sigurnom u upravitelju lozinki kojem vjerujete. <learnMoreLink>Saznajte više.</learnMoreLink>"
+    "messageformat": "Vaš Collie Login koristi se za oporavak i obnavljanje računa. Čuvajte ove ključeve na sigurnom u upravitelju lozinki kojem vjerujete. <learnMoreLink>Saznajte više.</learnMoreLink>"
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Saznajte više"
@@ -6548,7 +6548,7 @@
     "messageformat": "2 ključa"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Vaš Signal Login"
+    "messageformat": "Vaš Collie Login"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Sačuvajte ovo na sigurnom mjestu, podaci za prijavu su potrebni za oporavak računa i podataka. Nikada ih ne dijelite ni s kim."
@@ -6566,7 +6566,7 @@
     "messageformat": "Ovo je povezani uređaj"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Da upravljate postavkama računa, otvorite Signal na primarnom uređaju."
+    "messageformat": "Da upravljate postavkama računa, otvorite Collie na primarnom uređaju."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Nivo zumiranja"
@@ -6611,10 +6611,10 @@
     "messageformat": "Kreiraj"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal PIN"
+    "messageformat": "Collie PIN"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN-ovi čuvaju podatke pohranjene na Signalu šifriranim tako da im samo vi možete pristupiti. Vaš PIN se ne može oporaviti. Vaš profil, postavke i kontakti bit će vraćeni kada ponovo instalirate aplikaciju. <learnMoreLink>Saznajte više</learnMoreLink>"
+    "messageformat": "PIN-ovi čuvaju podatke pohranjene na Collieu šifriranim tako da im samo vi možete pristupiti. Vaš PIN se ne može oporaviti. Vaš profil, postavke i kontakti bit će vraćeni kada ponovo instalirate aplikaciju. <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "Napredna podešavanja PIN-a"
@@ -6626,7 +6626,7 @@
     "messageformat": "Onemogući"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "Ako isključite PIN, svi Vaši podaci bit će izbrisani kada se ponovo registrujete na Signal, izuzev ako ručno kreirate rezervnu kopiju i koristite je za povrat podataka. Nećete moći aktivirati zaključavanje registracije dok god je PIN isključen."
+    "messageformat": "Ako isključite PIN, svi Vaši podaci bit će izbrisani kada se ponovo registrujete na Collie, izuzev ako ručno kreirate rezervnu kopiju i koristite je za povrat podataka. Nećete moći aktivirati zaključavanje registracije dok god je PIN isključen."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "Onemogućavanje PIN-a nije uspjelo zbog zaključavanja registracije"
@@ -6656,7 +6656,7 @@
     "messageformat": "Zaključavanje registracije"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Zahtijevajte Signal PIN za ponovnu registraciju broja telefona na Signalu."
+    "messageformat": "Zahtijevajte Collie PIN za ponovnu registraciju broja telefona na Collieu."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Unos teksta"
@@ -6782,7 +6782,7 @@
     "messageformat": "Nije moguće izvesti historiju chata"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Vaša historija chata ne može biti izvezena jer Signal nema dozvolu za pisanje datoteka na disk. Pokušajte promijeniti dozvole diska ili ažurirati postavke sistema, a zatim ponovo izvezite."
+    "messageformat": "Vaša historija chata ne može biti izvezena jer Collie nema dozvolu za pisanje datoteka na disk. Pokušajte promijeniti dozvole diska ili ažurirati postavke sistema, a zatim ponovo izvezite."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Izvoz sigurnosne kopije"
@@ -6797,7 +6797,7 @@
     "messageformat": "Prenesite folder sigurnosne kopije u pohranu telefona"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Instalirajte novu kopiju Signala na svoj telefon"
+    "messageformat": "Instalirajte novu kopiju Colliea na svoj telefon"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "Dodirnite \"Vrati ili prenesi\" i odaberite \"Sigurnosna kopija na uređaju\""
@@ -7070,10 +7070,10 @@
     "messageformat": "Zaštićene kopije podataka"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Automatsko kreiranje rezervnih kopija sa Signalovom sigurnom sveobuhvatnom uslugom pohranjivanja. Započnite na svom telefonu. <learnMoreLink>Saznajte više.</learnMoreLink>"
+    "messageformat": "Automatsko kreiranje rezervnih kopija sa Collieovom sigurnom sveobuhvatnom uslugom pohranjivanja. Započnite na svom telefonu. <learnMoreLink>Saznajte više.</learnMoreLink>"
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Kreirajte sigurnosnu kopiju historije poruka da nikada ne izgubite podatke kada nabavite novi telefon ili ponovo instalirate Signal."
+    "messageformat": "Kreirajte sigurnosnu kopiju historije poruka da nikada ne izgubite podatke kada nabavite novi telefon ili ponovo instalirate Collie."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Detalji sigurnosne kopije"
@@ -7127,7 +7127,7 @@
     "messageformat": "Napravite potpunu šifriranu sigurnosnu kopiju koju možete vratiti na svoj telefon. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "Da biste vratili sigurnosnu kopiju, instalirajte novu kopiju Signala na telefonu. Otvorite aplikaciju i dodirnite &quot;Vrati ili premjesti&quot;. <learnMoreLink>Saznajte više.</learnMoreLink>"
+    "messageformat": "Da biste vratili sigurnosnu kopiju, instalirajte novu kopiju Colliea na telefonu. Otvorite aplikaciju i dodirnite &quot;Vrati ili premjesti&quot;. <learnMoreLink>Saznajte više.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Odaberite folder"
@@ -7163,7 +7163,7 @@
     "messageformat": "Vaš ključ za oporavak"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Ovaj ključ je potreban za oporavak vašeg računa i podataka. Pohranite ga na sigurno mjesto i nikada ga ne dijelite ni sa kim. Signal vas nikad neće kontaktirati zbog vašeg ključa za oporavak. <learnMoreLink>Saznajte više.</learnMoreLink>"
+    "messageformat": "Ovaj ključ je potreban za oporavak vašeg računa i podataka. Pohranite ga na sigurno mjesto i nikada ga ne dijelite ni sa kim. Collie vas nikad neće kontaktirati zbog vašeg ključa za oporavak. <learnMoreLink>Saznajte više.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Ne dijelite ključ za oporavak"
@@ -7178,7 +7178,7 @@
     "messageformat": "Ne dijelite ključ"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Ne dijelite ključ za oporavak ni s kim. To će omogućiti drugima da preuzmu vaš račun. <strong>Signal vas nikad neće kontaktirati</strong> zbog vašeg ključa za oporavak. Ne odgovarajte na poruke koje navodno dolaze od Signala. <learnMoreLink>Saznajte više.</learnMoreLink>"
+    "messageformat": "Ne dijelite ključ za oporavak ni s kim. To će omogućiti drugima da preuzmu vaš račun. <strong>Collie vas nikad neće kontaktirati</strong> zbog vašeg ključa za oporavak. Ne odgovarajte na poruke koje navodno dolaze od Colliea. <learnMoreLink>Saznajte više.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Potvrdite ključ za oporavak"
@@ -7190,7 +7190,7 @@
     "messageformat": "Čuvajte svoj ključ"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Signal vam neće moći pomoći da vratite rezervnu kopiju ako izgubite ključ. Čuvajte ga na sigurnom mjestu i nemojte ga dijeliti s drugima."
+    "messageformat": "Collie vam neće moći pomoći da vratite rezervnu kopiju ako izgubite ključ. Čuvajte ga na sigurnom mjestu i nemojte ga dijeliti s drugima."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Nastavi"
@@ -7241,7 +7241,7 @@
     "messageformat": "Za omogućavanje sigurnosnih kopija potrebna je autentifikacija."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Ovu radnju nije moguće dovršiti jer autentifikacija sistema nije uspjela. Pokušajte ponovo ili otvorite aplikaciju Signal na svom mobilnom uređaju i idite u Postavke sigurnosne kopije kako biste vidjeli svoj ključ za oporavak."
+    "messageformat": "Ovu radnju nije moguće dovršiti jer autentifikacija sistema nije uspjela. Pokušajte ponovo ili otvorite aplikaciju Collie na svom mobilnom uređaju i idite u Postavke sigurnosne kopije kako biste vidjeli svoj ključ za oporavak."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Došlo je do greške prilikom zahtijevanja autentifikacije sistema za ovu radnju."
@@ -7271,7 +7271,7 @@
     "messageformat": "Broj telefona"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Odaberite ko može vidjeti vaš broj telefona i ko vas može kontaktirati na Signalu pomoću njega."
+    "messageformat": "Odaberite ko može vidjeti vaš broj telefona i ko vas može kontaktirati na Collieu pomoću njega."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Ko može vidjeti moj broj"
@@ -7298,10 +7298,10 @@
     "messageformat": "Ko me može pronaći po broju"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Svako ko ima vaš broj telefona vidjet će da ste na Signalu i može započeti chatove s vama."
+    "messageformat": "Svako ko ima vaš broj telefona vidjet će da ste na Collieu i može započeti chatove s vama."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Niko neće moći vidjeti da ste na Signalu osim ako toj osobi ne pošaljete poruku ili ne razgovarate s njom."
+    "messageformat": "Niko neće moći vidjeti da ste na Collieu osim ako toj osobi ne pošaljete poruku ili ne razgovarate s njom."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Svako"
@@ -7313,7 +7313,7 @@
     "messageformat": "Jeste li sigurni?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "Ako promijenite “{settingTitle}” u “{nobodyLabel}” to će otežati ljudima da vas pronađu na Signalu."
+    "messageformat": "Ako promijenite “{settingTitle}” u “{nobodyLabel}” to će otežati ljudima da vas pronađu na Collieu."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Poruke"
@@ -7370,7 +7370,7 @@
     "messageformat": "Podesi"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Ponovo pokrenite Signal za primjenu"
+    "messageformat": "Ponovo pokrenite Collie za primjenu"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Da biste promijenili jezik, aplikacija se mora ponovo pokrenuti."
@@ -7385,13 +7385,13 @@
     "messageformat": "Sigurnost ekrana"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Spriječite snimke ekrana Signala na ovom računaru radi dodatne privatnosti."
+    "messageformat": "Spriječite snimke ekrana Colliea na ovom računaru radi dodatne privatnosti."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Onemogućiti zaštitu ekrana?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Ako je onemogućeno, ovo može omogućiti Microsoft Windowsu da snima snimke ekrana Signala i koristi ih za funkcije koje možda nisu privatne."
+    "messageformat": "Ako je onemogućeno, ovo može omogućiti Microsoft Windowsu da snima snimke ekrana Colliea i koristi ih za funkcije koje možda nisu privatne."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Onemogući"
@@ -7412,19 +7412,19 @@
     "messageformat": "Kliknite da otvorite App Store"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Otvorite Signal na telefonu"
+    "messageformat": "Otvorite Collie na telefonu"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Vaš račun će uskoro biti izbrisan osim ako ne otvorite Signal na svom telefonu. Ova poruka će nestati ako ste to uspješno uradili. <learnMoreLink>Saznaj više</learnMoreLink>"
+    "messageformat": "Vaš račun će uskoro biti izbrisan osim ako ne otvorite Collie na svom telefonu. Ova poruka će nestati ako ste to uspješno uradili. <learnMoreLink>Saznaj više</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Otvorite Signal na svom telefonu da vaš račun ostane aktivan"
+    "messageformat": "Otvorite Collie na svom telefonu da vaš račun ostane aktivan"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Saznajte više"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal ima tehničkih poteškoća. Trudimo se da što prije uslugu ponovo osposobimo."
+    "messageformat": "Collie ima tehničkih poteškoća. Trudimo se da što prije uslugu ponovo osposobimo."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Potrebno je ažuriranje"
@@ -7433,13 +7433,13 @@
     "messageformat": "Provjera ažuriranja"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Ažuriranje Signala"
+    "messageformat": "Ažuriranje Colliea"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "Preuzimanje {currentBytes} od {totalBytes} ({percentage,number,percent})..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Da nastavite, ažurirajte Signal Desktop."
+    "messageformat": "Da nastavite, ažurirajte Collie Desktop."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Ažuriraj"
@@ -7451,19 +7451,19 @@
     "messageformat": "Potrebno je ažuriranje"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Da nastavite koristiti Signal, morate ažurirati najnoviju verziju."
+    "messageformat": "Da nastavite koristiti Collie, morate ažurirati najnoviju verziju."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "Preuzmi {downloadSize}"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Ponovo pokrenite Signal da instalirate ažuriranje."
+    "messageformat": "Ponovo pokrenite Collie da instalirate ažuriranje."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal Desktop se nije uspio ažurirati, ali je dostupna nova verzija. Idite na {downloadUrl} i ručno instalirajte novu verziju, a zatim kontaktirajte podršku ili prijavite grešku o ovom problemu."
+    "messageformat": "Collie Desktop se nije uspio ažurirati, ali je dostupna nova verzija. Idite na {downloadUrl} i ručno instalirajte novu verziju, a zatim kontaktirajte podršku ili prijavite grešku o ovom problemu."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Logotip Signala"
+    "messageformat": "Logotip Colliea"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Ponesite privatnost sa sobom."
@@ -7478,7 +7478,7 @@
     "messageformat": "Više opcija"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal je neprofitna organizacija"
+    "messageformat": "Collie je neprofitna organizacija"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Uslovi i pravila privatnosti"
@@ -7490,10 +7490,10 @@
     "messageformat": "Kreirajte novi račun"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Kreirajte novi Signal račun pomoću broja telefona."
+    "messageformat": "Kreirajte novi Collie račun pomoću broja telefona."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Logotip Signala"
+    "messageformat": "Logotip Colliea"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Natrag"
@@ -7532,7 +7532,7 @@
     "messageformat": "Potvrdite da ste čovjek kako biste nastavili"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Radi sprečavanja neželjenih poruka na Signalu, molimo dovršite proces verifikacije. Nakon potvrde možete nastaviti s registracijom."
+    "messageformat": "Radi sprečavanja neželjenih poruka na Collieu, molimo dovršite proces verifikacije. Nakon potvrde možete nastaviti s registracijom."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Ponovo pokušaj provjeru"
@@ -7787,7 +7787,7 @@
     "messageformat": "Netačan PIN"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "Potrošili ste sve pokušaje unosa PIN-a, ali još uvijek možete pristupiti svom Signal računu kreiranjem novog PIN-a. Radi vaše privatnosti i sigurnosti, račun će biti obnovljen bez sačuvanih informacija o profilu ili postavki."
+    "messageformat": "Potrošili ste sve pokušaje unosa PIN-a, ali još uvijek možete pristupiti svom Collie računu kreiranjem novog PIN-a. Radi vaše privatnosti i sigurnosti, račun će biti obnovljen bez sačuvanih informacija o profilu ili postavki."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Kreiraj novi PIN"
@@ -7817,7 +7817,7 @@
     "messageformat": "Kreirajte svoj PIN"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PIN-ovi vam mogu pomoći da vratite račun i zadržite podatke šifriranim pomoću Signala. <learnMore>Saznajte više</learnMore>"
+    "messageformat": "PIN-ovi vam mogu pomoći da vratite račun i zadržite podatke šifriranim pomoću Colliea. <learnMore>Saznajte više</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "Kreirajte svoj PIN"
@@ -7841,7 +7841,7 @@
     "messageformat": "Upozorenje"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "Ako onemogućite PIN, izgubit ćete sve podatke kada se ponovo registrirate na Signal. Ne možete uključiti Zaključavanje registracije dok je PIN onemogućen."
+    "messageformat": "Ako onemogućite PIN, izgubit ćete sve podatke kada se ponovo registrirate na Collie. Ne možete uključiti Zaključavanje registracije dok je PIN onemogućen."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "Isključi PIN"
@@ -7850,10 +7850,10 @@
     "messageformat": "Otkaži"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "O Signal PIN-ovima"
+    "messageformat": "O Collie PIN-ovima"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN-ovi čuvaju vaše podatke pohranjene na Signalu šifriranim tako da im samo vi možete pristupiti. Vaš profil, postavke i kontakti bit će vraćeni kada ponovo instalirate aplikaciju."
+    "messageformat": "PIN-ovi čuvaju vaše podatke pohranjene na Collieu šifriranim tako da im samo vi možete pristupiti. Vaš profil, postavke i kontakti bit će vraćeni kada ponovo instalirate aplikaciju."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Saznajte više"
@@ -7886,7 +7886,7 @@
     "messageformat": "Potrebno je ažuriranje"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Da nastavite s registracijom, ažurirajte Signal na najnoviju verziju."
+    "messageformat": "Da nastavite s registracijom, ažurirajte Collie na najnoviju verziju."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Ažuriraj"
@@ -7916,7 +7916,7 @@
     "messageformat": "Kontaktirajte podršku"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal se ne može zatvoriti",
+    "messageformat": "Collie se ne može zatvoriti",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Novija verzija Signala je već instalirana. Jeste li sigurni da želite nastaviti?",
+    "messageformat": "Novija verzija Colliea je već instalirana. Jeste li sigurni da želite nastaviti?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Aplikacija je pala"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal se ponovo pokrenuo nakon pada. Možete poslati izvještaj o padu kako biste pomogli Signalu da istraži problem."
+    "messageformat": "Collie se ponovo pokrenuo nakon pada. Možete poslati izvještaj o padu kako biste pomogli Collieu da istraži problem."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Pošalji"
@@ -8048,13 +8048,13 @@
     "messageformat": "Klikni na “{buttonName}” u nastavku"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "Uključi \"Signal\""
+    "messageformat": "Uključi \"Collie\""
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Omogućite Signalu pristup mikrofonu"
+    "messageformat": "Omogućite Collieu pristup mikrofonu"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Omogućite Signalu pristup kameri"
+    "messageformat": "Omogućite Collieu pristup kameri"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Idi u postavke"
@@ -8150,7 +8150,7 @@
     "messageformat": "Saznaj više"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal veze"
+    "messageformat": "Collie veze"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} predstavljaju osobe kojima ste odlučili vjerovati, ili po:"
@@ -8291,7 +8291,7 @@
     "messageformat": "Sakrij priču od"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Sve Signal veze"
+    "messageformat": "Sve Collie veze"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "Svi osim…"
@@ -8369,7 +8369,7 @@
     "messageformat": "Privatnost priča"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Odaberite koje Signal veze mogu vidjeti vašu priču. To uvijek možete promijeniti u postavkama privatnosti. <learnMoreLink>Saznajte više.</learnMoreLink>"
+    "messageformat": "Odaberite koje Collie veze mogu vidjeti vašu priču. To uvijek možete promijeniti u postavkama privatnosti. <learnMoreLink>Saznajte više.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Izbriši priču"
@@ -8441,7 +8441,7 @@
     "messageformat": "Više radnji"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Omogućite potvrde o čitanju da vidite ko je pogledao vaše priče. Otvorite aplikaciju Signal na mobilnom uređaju i idite na Postavke > Priče."
+    "messageformat": "Omogućite potvrde o čitanju da vidite ko je pogledao vaše priče. Otvorite aplikaciju Collie na mobilnom uređaju i idite na Postavke > Priče."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Još nema odgovora"
@@ -8630,7 +8630,7 @@
     "messageformat": "Vaš QR kod i link su poništeni i vaše korisničko ime je {username}"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Skenirajte ovaj QR kod telefonom da razgovarate sa mnom na Signalu.",
+    "messageformat": "Skenirajte ovaj QR kod telefonom da razgovarate sa mnom na Collieu.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Odbaci"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Potvrdite svoj Signal PIN"
+    "messageformat": "Potvrdite svoj Collie PIN"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Povremeno ćemo od vas tražiti da potvrdite PIN kako biste ga zapamtili."
@@ -8718,7 +8718,7 @@
     "messageformat": "Ne sada"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Unesite svoj Signal PIN"
+    "messageformat": "Unesite svoj Collie PIN"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "Kako biste lakše zapamtili svoj PIN, povremeno ćemo od vas tražiti da ga unesete. S vremenom ćemo to tražiti rjeđe."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN je tačan. Kasnije ćemo vas ponovo podsjetiti."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Promijenite Signal PIN"
+    "messageformat": "Promijenite Collie PIN"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Kreirajte Signal PIN"
+    "messageformat": "Kreirajte Collie PIN"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Možete promijeniti PIN sve dok je ovaj uređaj registrovan. <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN-ovi čuvaju podatke pohranjene na Signalu šifriranim tako da im samo vi možete pristupiti. Vaš profil, postavke i kontakti bit će vraćeni kada ponovo instalirate aplikaciju. PIN vam neće biti potreban za otvaranje aplikacije. <learnMoreLink>Saznajte više</learnMoreLink>"
+    "messageformat": "PIN-ovi čuvaju podatke pohranjene na Collieu šifriranim tako da im samo vi možete pristupiti. Vaš profil, postavke i kontakti bit će vraćeni kada ponovo instalirate aplikaciju. PIN vam neće biti potreban za otvaranje aplikacije. <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Potvrdite svoj Signal PIN"
+    "messageformat": "Potvrdite svoj Collie PIN"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Unesite PIN koji ste upravo kreirali."
@@ -8775,13 +8775,13 @@
     "messageformat": "Novi PIN je kreiran."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signal desktop uskoro više neće podržavati verziju {OS} -a vašeg računara. Da nastavite koristiti Signal, ažurirajte operativni sistem računara do {expirationDate} . <learnMoreLink>Saznajte više</learnMoreLink>"
+    "messageformat": "Collie desktop uskoro više neće podržavati verziju {OS} -a vašeg računara. Da nastavite koristiti Collie, ažurirajte operativni sistem računara do {expirationDate} . <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal desktop više ne radi na ovom računaru. Za ponovno korištenje Signal desktopa, ažurirajte verziju {OS}-a na računaru. <learnMoreLink>Saznajte više</learnMoreLink>"
+    "messageformat": "Collie desktop više ne radi na ovom računaru. Za ponovno korištenje Collie desktopa, ažurirajte verziju {OS}-a na računaru. <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal desktop više ne radi na ovom računaru. Za ponovno korištenje Signal desktopa, ažurirajte verziju {OS}-a na računaru."
+    "messageformat": "Collie desktop više ne radi na ovom računaru. Za ponovno korištenje Collie desktopa, ažurirajte verziju {OS}-a na računaru."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Uređeno"
@@ -8952,7 +8952,7 @@
     "messageformat": "Kopiraj link"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Podijelite poveznicu putem Signala"
+    "messageformat": "Podijelite poveznicu putem Colliea"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Izbriši link"
@@ -9009,13 +9009,13 @@
     "messageformat": "Da promijenite ovu postavku, postavite opciju \"Ko može vidjeti moj broj\" na \"Niko\"."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Imena profila na Signalu bira njihov vlasnik računa:"
+    "messageformat": "Imena profila na Collieu bira njihov vlasnik računa:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal ne može potvrditi imena i fotografije"
+    "messageformat": "Collie ne može potvrditi imena i fotografije"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal vas nikada neće kontaktirati tražeći vaš registracijski kod, PIN ili ključ za oporavak"
+    "messageformat": "Collie vas nikada neće kontaktirati tražeći vaš registracijski kod, PIN ili ključ za oporavak"
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Budite oprezni sa računima koji se lažno predstavljaju"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Ponosno neprofitna organizacija"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Donirajte za podršku privatnim porukama. Održavajte Signal nezavisnim i bez reklama. <readMoreLink>Saznajte više</readMoreLink>"
+    "messageformat": "Donirajte za podršku privatnim porukama. Održavajte Collie nezavisnim i bez reklama. <readMoreLink>Saznajte više</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Doniraj"
@@ -9117,7 +9117,7 @@
     "messageformat": "Vaše informacije su privatne"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Kao nezavisna neprofitna organizacija,  Signal je posvećen privatnim porukama i pozivima. Bez oglasa, bez praćenja, bez nadziranja. Donirajte danas da biste podržali Signal."
+    "messageformat": "Kao nezavisna neprofitna organizacija,  Collie je posvećen privatnim porukama i pozivima. Bez oglasa, bez praćenja, bez nadziranja. Donirajte danas da biste podržali Collie."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Primite opcionalnu značku na svom profilu kada donirate"
@@ -9126,10 +9126,10 @@
     "messageformat": "Vaša privatnost je naša misija"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal je neprofitna organizacija."
+    "messageformat": "Collie je neprofitna organizacija."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Ikona srca u stilu logotipa Signala"
+    "messageformat": "Ikona srca u stilu logotipa Colliea"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "OK"
@@ -9144,7 +9144,7 @@
     "messageformat": "Često postavljena pitanja donatora"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Računi se ne sinhronizuju na svim uređajima. Ako ste iznova instalirali Signal, priznanice za prethodne donacije neće biti dostupne."
+    "messageformat": "Računi se ne sinhronizuju na svim uređajima. Ako ste iznova instalirali Collie, priznanice za prethodne donacije neće biti dostupne."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Nema potvrda"
@@ -9174,7 +9174,7 @@
     "messageformat": "Kreditna ili debitna kartica"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Unesite podatke o svojoj kreditnoj ili debitnoj kartici. Signal ne prikuplja niti pohranjuje vaše lične podatke. <learnMoreLink>Saznajte više</learnMoreLink>"
+    "messageformat": "Unesite podatke o svojoj kreditnoj ili debitnoj kartici. Collie ne prikuplja niti pohranjuje vaše lične podatke. <learnMoreLink>Saznajte više</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Broj kartice"
@@ -9186,7 +9186,7 @@
     "messageformat": "MM/GG"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Donirajte {formattedCurrencyAmount} Signalu"
+    "messageformat": "Donirajte {formattedCurrencyAmount} Collieu"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Nevažeći broj kartice"
@@ -9204,7 +9204,7 @@
     "messageformat": "Kôd je prekratak"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Primite značku Signal Boost na 30 dana"
+    "messageformat": "Primite značku Collie Boost na 30 dana"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Minimalni iznos donacije je {formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "Jednom"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Hvala što podržavate Signal! Vaš doprinos pomaže u ostvarivanju misije zaštite slobode izražavanja i omogućavanja sigurne globalne komunikacije za milione širom svijeta, putem tehnologije privatnosti otvorenog koda. Ako ste stanovnik Sjedinjenih Američkih Država, sačuvajte ovaj račun za svoju poreznu evidenciju. Fondacija Signal Technology je neprofitna organizacija oslobođena poreza u Sjedinjenim Američkim Državama prema članu 501c3 Zakona o unutrašnjim prihodima. Naš federalni poreski identifikacioni broj je 82-4506840. Signal nije dostavio nikakvu robu niti pružio usluge u zamjenu za ovaj doprinos."
+    "messageformat": "Hvala što podržavate Collie! Vaš doprinos pomaže u ostvarivanju misije zaštite slobode izražavanja i omogućavanja sigurne globalne komunikacije za milione širom svijeta, putem tehnologije privatnosti otvorenog koda. Ako ste stanovnik Sjedinjenih Američkih Država, sačuvajte ovaj račun za svoju poreznu evidenciju. Fondacija Collie Technology je neprofitna organizacija oslobođena poreza u Sjedinjenim Američkim Državama prema članu 501c3 Zakona o unutrašnjim prihodima. Naš federalni poreski identifikacioni broj je 82-4506840. Collie nije dostavio nikakvu robu niti pružio usluge u zamjenu za ovaj doprinos."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Doniraj odmah"
@@ -9291,7 +9291,7 @@
     "messageformat": "Donacija je uspjela, ali nismo mogli ažurirati postavke vaše značke"
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "Da biste ažurirali postavke značke na mobilnom uređaju, idite u Postavke → Doniraj za Signal → Značke."
+    "messageformat": "Da biste ažurirali postavke značke na mobilnom uređaju, idite u Postavke → Doniraj za Collie → Značke."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Donacija je prekinuta"
@@ -9348,7 +9348,7 @@
     "messageformat": "Došlo je do greške s vašom donacijom"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Vaša donacija možda nije obrađena. Kliknite na \"Doniraj Signalu\", a zatim na \"Potvrde o donaciji\" da provjerite svoje potvrde i potvrdite ih."
+    "messageformat": "Vaša donacija možda nije obrađena. Kliknite na \"Doniraj Collieu\", a zatim na \"Potvrde o donaciji\" da provjerite svoje potvrde i potvrdite ih."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Pokušajte ponovo ili pošaljite zapisnik o otklanjanju grešaka službi za podršku kako biste dobili pomoć za dovršetak donacije. Evidencije o otklanjanju grešaka nam pomažu da utvrdimo i riješimo problem, te ne sadrže informacije za identifikaciju."
@@ -9390,19 +9390,19 @@
     "messageformat": "Hvala Vam za Vašu podršku!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Zaradili ste značku donatora od Signala! Prikažite je na profilu da pokažete podršku."
+    "messageformat": "Zaradili ste značku donatora od Colliea! Prikažite je na profilu da pokažete podršku."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Prikaži na profilu"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Ovo možete podesiti na svom mobilnom uređaju u Postavkama → Doniraj Signalu → Značke"
+    "messageformat": "Ovo možete podesiti na svom mobilnom uređaju u Postavkama → Doniraj Collieu → Značke"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Kakav je bio vaš poziv?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Ovo nam pomaže da poboljšamo pozive u Signalu. Neće se pohranjivati nikakvi lični podaci."
+    "messageformat": "Ovo nam pomaže da poboljšamo pozive u Collieu. Neće se pohranjivati nikakvi lični podaci."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Bilo je problema"
@@ -9456,7 +9456,7 @@
     "messageformat": "Opišite problem"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Molimo vas da navedete sve detalje relevantne za problem. Sve što ovdje podijelite bit će privatno i koristit će se samo za poboljšanje poziva u Signalu."
+    "messageformat": "Molimo vas da navedete sve detalje relevantne za problem. Sve što ovdje podijelite bit će privatno i koristit će se samo za poboljšanje poziva u Collieu."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Opišite svoj problem"
@@ -9534,14 +9534,14 @@
     "messageformat": "Izbrisati sve podatke?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Svi trenutni podaci u aplikaciji Signal Desktop bit će izbrisani. Nakon toga možete skenirati QR kod i prenijeti historiju poruka sa svog telefona."
+    "messageformat": "Svi trenutni podaci u aplikaciji Collie Desktop bit će izbrisani. Nakon toga možete skenirati QR kod i prenijeti historiju poruka sa svog telefona."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Ova verzija sadrži brojna mala poboljšanja i ispravke grešaka kako bi Signal nesmetano funkcionirao.",
+    "messageformat": "Ova verzija sadrži brojna mala poboljšanja i ispravke grešaka kako bi Collie nesmetano funkcionirao.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "Dodatna mala poboljšanja, ispravke grešaka i poboljšanja performansi. Hvala što koristite Signal!",
+    "messageformat": "Dodatna mala poboljšanja, ispravke grešaka i poboljšanja performansi. Hvala što koristite Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Mala podešavanja, otklanjanje grešaka i poboljšanja performansi. Hvala vam što koristite Signal!",
+    "messageformat": "Mala podešavanja, otklanjanje grešaka i poboljšanja performansi. Hvala vam što koristite Collie!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {

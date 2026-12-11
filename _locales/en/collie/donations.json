@@ -1,0 +1,22 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Donate to Collie",
+    "description": "Heading shown on the Collie donations settings screen"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie is an independent open-source project supported by community donations. Support ongoing development on Liberapay or GitHub Sponsors.",
+    "description": "Description explaining how to donate to Collie"
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Donate on Liberapay",
+    "description": "Button label to open the Collie Liberapay donation page"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Donate on GitHub Sponsors",
+    "description": "Button label to open the Collie GitHub Sponsors donation page"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Visit collie.im",
+    "description": "Link label to open the Collie website"
+  }
+}

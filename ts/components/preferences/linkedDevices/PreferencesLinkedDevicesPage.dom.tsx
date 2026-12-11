@@ -1567,7 +1567,7 @@ function LearnMoreDialog({
                         return (
                           <a
                             className={tw('no-underline')}
-                            href="https://signal.org/download"
+                            href="https://collie.im"
                           >
                             {parts}
                           </a>

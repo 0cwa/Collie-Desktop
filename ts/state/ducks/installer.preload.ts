@@ -285,7 +285,7 @@ function startInstaller(): AsyncStateThunk<
         });
       } else if (event.kind === ProvisionEventKind.Envelope) {
         const { envelope } = event;
-        const defaultDeviceName = OS.getName() || 'Signal Desktop';
+        const defaultDeviceName = OS.getName() || 'Collie Desktop';
         const deviceName = window.SignalCI?.deviceName ?? defaultDeviceName;
 
         const finishInstallOptions: FinishInstallOptionsType = {

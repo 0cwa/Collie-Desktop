@@ -321,9 +321,7 @@ function DonationsHome({
         <ListBoxItem
           className="PreferencesDonations__list-item"
           onAction={() => {
-            openLinkInWebBrowser(
-              'https://support.signal.org/hc/articles/360031949872-Donor-FAQs'
-            );
+            openLinkInWebBrowser('https://collie.im/');
           }}
         >
           <span className="PreferencesDonations__list-item__icon PreferencesDonations__list-item__icon--faqs" />

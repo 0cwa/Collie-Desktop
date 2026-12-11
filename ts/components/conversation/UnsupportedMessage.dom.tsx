@@ -88,7 +88,7 @@ export function UnsupportedMessage({
           <div>
             <Button
               onClick={() => {
-                openLinkInWebBrowser('https://signal.org/download');
+                openLinkInWebBrowser('https://collie.im');
               }}
               size={ButtonSize.Small}
               variant={ButtonVariant.SystemMessage}

@@ -111,10 +111,10 @@
     "messageformat": "Korkealaatuisen median lähetys kuluttaa enemmän dataa."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Lahjoita Signalille"
+    "messageformat": "Lahjoita Collieille"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>Yhdistetyt laitteet</bold> mahdollistaa pääsyn Signal-tilille ja -viesteihin turvallisesti myös muilta laitteilta."
+    "messageformat": "<bold>Yhdistetyt laitteet</bold> mahdollistaa pääsyn Collie-tilille ja -viesteihin turvallisesti myös muilta laitteilta."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Voit yhdistää pöytäkoneen, tabletin tai toisen puhelimen."
@@ -123,7 +123,7 @@
     "messageformat": "Yhdistettyjä laitteita voi olla korkeintaan viisi, ja niitä hallinnoidaan ensisijaiselta laitteelta."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "Tilin asetuksia ja Signal Secure -varmuuskopioita voi hallinnoida vain ensisijaisella laitteella."
+    "messageformat": "Tilin asetuksia ja Collie Secure -varmuuskopioita voi hallinnoida vain ensisijaisella laitteella."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "Vakio"
@@ -162,10 +162,10 @@
     "messageformat": "Tuntematon ryhmä"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Signalia ei voitu avata"
+    "messageformat": "Collieia ei voitu avata"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Voit korjata ongelman seuraamalla tukisivun palautusopasta tai ottamalla yhteyttä Signal-tukeen ja pyytää apua korjaamisessa.\n\nJos sinun on käytettävä Signalia heti, voit poistaa tietosi ja yhdistää tämän tietokoneen uudelleen. Saat mahdollisuuden siirtää puhelimesi viestihistorian."
+    "messageformat": "Voit korjata ongelman seuraamalla tukisivun palautusopasta tai ottamalla yhteyttä Collie-tukeen ja pyytää apua korjaamisessa.\n\nJos sinun on käytettävä Collieia heti, voit poistaa tietosi ja yhdistää tämän tietokoneen uudelleen. Saat mahdollisuuden siirtää puhelimesi viestihistorian."
   },
   "icu:databaseError": {
     "messageformat": "Tietokantavirhe"
@@ -177,16 +177,16 @@
     "messageformat": "Poista kaikki tiedot pysyvästi"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Kaikki viestihistoriasi ja mediasi poistetaan tältä laitteelta pysyvästi. Tämä ei poista mitään tietoja puhelimestasi.\n\nVoit käyttää Signalia tällä laitteella, kun olet yhdistänyt sen tiliisi uudelleen. Saat mahdollisuuden siirtää puhelimesi viestihistorian."
+    "messageformat": "Kaikki viestihistoriasi ja mediasi poistetaan tältä laitteelta pysyvästi. Tämä ei poista mitään tietoja puhelimestasi.\n\nVoit käyttää Collieia tällä laitteella, kun olet yhdistänyt sen tiliisi uudelleen. Saat mahdollisuuden siirtää puhelimesi viestihistorian."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Tietokantasi versio ei vastaa tätä Signal-versiota. Varmista, että avaat Signalin uusimman version tietokoneellasi."
+    "messageformat": "Tietokantasi versio ei vastaa tätä Collie-versiota. Varmista, että avaat Colliein uusimman version tietokoneellasi."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "Tietokannan salausavainta ei voida käyttää, koska käyttöjärjestelmän salausavainnippu on muuttunut arvosta {previousBackend} arvoon {currentBackend}. Tämä voi tapahtua, jos työpöytäympäristö muuttuu, esimerkiksi GNOME:n ja KDE:n välillä.\n\nVaihda edelliseen työpöytäympäristöön."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "Tietokannan salausavainta ei voida käyttää, koska käyttöjärjestelmän salausavainnippu on muuttunut arvosta {previousBackend} arvoon {currentBackend}. Tämä voi tapahtua, jos työpöytäympäristö muuttuu, esimerkiksi GNOME:n ja KDE:n välillä.\n\nVaihda edelliseen työpöytäympäristöön tai yritä suorittaa Signal komentorivilipulla --password-store=\"{previousBackendFlag}\""
+    "messageformat": "Tietokannan salausavainta ei voida käyttää, koska käyttöjärjestelmän salausavainnippu on muuttunut arvosta {previousBackend} arvoon {currentBackend}. Tämä voi tapahtua, jos työpöytäympäristö muuttuu, esimerkiksi GNOME:n ja KDE:n välillä.\n\nVaihda edelliseen työpöytäympäristöön tai yritä suorittaa Collie komentorivilipulla --password-store=\"{previousBackendFlag}\""
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "Näytä kaikki"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Lopeta Signal"
+    "messageformat": "Lopeta Collie"
   },
   "icu:editMenuUndo": {
     "messageformat": "Kumoa"
@@ -561,10 +561,10 @@
     "messageformat": "Merkitsit turvanumerosi käyttäjän {name} kanssa varmentamattomaksi toisessa laitteessa"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Turvanumero, jota yrität varmentaa on vaihtunut. Yritä varmentaa uusi turvanumerosi yhteystiedon {name1} kanssa. Muista, että tämä muutos voi tarkoittaa joko sitä, että joku yrittää kaapata viestiliikennettänne, tai sitä, että {name2} on asentanut Signalin uudelleen."
+    "messageformat": "Turvanumero, jota yrität varmentaa on vaihtunut. Yritä varmentaa uusi turvanumerosi yhteystiedon {name1} kanssa. Muista, että tämä muutos voi tarkoittaa joko sitä, että joku yrittää kaapata viestiliikennettänne, tai sitä, että {name2} on asentanut Colliein uudelleen."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Seuraavat henkilöt ovat ehkä asentaneet Signalin uudelleen tai vaihtaneet käyttämäänsä laitetta. Vahvista uusi turvanumero napsauttamalla vastaanottajaa. Tämä on valinnainen toiminto."
+    "messageformat": "Seuraavat henkilöt ovat ehkä asentaneet Colliein uudelleen tai vaihtaneet käyttämäänsä laitetta. Vahvista uusi turvanumero napsauttamalla vastaanottajaa. Tämä on valinnainen toiminto."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Lähetä odottavat viestit"
@@ -573,7 +573,7 @@
     "messageformat": "Tarkista"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {Sinulla on {count,number} kontakti, joka on ehkä asentanut Signalin uudelleen tai vaihtanut käyttämäänsä laitetta. Voit halutessasi tarkistaa hänen turvanumeronsa ennen lähettämistä.} other {Sinulla on {count,number} kontaktia, jotka ovat ehkä asentaneet Signalin uudelleen tai vaihtaneet käyttämäänsä laitetta. Voit halutessasi tarkistaa heidän turvanumeronsa ennen lähettämistä.}}"
+    "messageformat": "{count, plural, one {Sinulla on {count,number} kontakti, joka on ehkä asentanut Colliein uudelleen tai vaihtanut käyttämäänsä laitetta. Voit halutessasi tarkistaa hänen turvanumeronsa ennen lähettämistä.} other {Sinulla on {count,number} kontaktia, jotka ovat ehkä asentaneet Colliein uudelleen tai vaihtaneet käyttämäänsä laitetta. Voit halutessasi tarkistaa heidän turvanumeronsa ennen lähettämistä.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Kaikki kontaktit on tarkistettu. Jatka napsauttamalla Lähetä."
@@ -681,16 +681,16 @@
     "messageformat": "Keskustelun salaus vahvistettiin automaattisesti. "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Kun yhteys toiseen henkilöön perustuu puhelinnumeroon, Signal voi vahvistaa yhteyden suojauksen automaattisesti avaimen läpinäkyvyydeksi kutsutulla prosessilla. Saat lisäturvaa varmistamalla päästä päähän -salauksen vertaamalla edellisen näytön numeroita tai skannaamalla käyttäjän laitteen koodin."
+    "messageformat": "Kun yhteys toiseen henkilöön perustuu puhelinnumeroon, Collie voi vahvistaa yhteyden suojauksen automaattisesti avaimen läpinäkyvyydeksi kutsutulla prosessilla. Saat lisäturvaa varmistamalla päästä päähän -salauksen vertaamalla edellisen näytön numeroita tai skannaamalla käyttäjän laitteen koodin."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Automaattinen vahvistus ei ole enää käytettävissä tässä keskustelussa"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal ei voi enää automaattisesti vahvistaa keskustelun salausta. Tämä johtuu todennäköisesti siitä, että {name} on vaihtanut puhelinnumeroaan tai puhelinnumeronsa yksityisyysasetuksia. Varmista päästä päähän -salaus vertaamalla edellisen näytön numeroita tai skannaamalla käyttäjän laitteen koodi."
+    "messageformat": "Collie ei voi enää automaattisesti vahvistaa keskustelun salausta. Tämä johtuu todennäköisesti siitä, että {name} on vaihtanut puhelinnumeroaan tai puhelinnumeronsa yksityisyysasetuksia. Varmista päästä päähän -salaus vertaamalla edellisen näytön numeroita tai skannaamalla käyttäjän laitteen koodi."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal voi automaattisesti tarkistaa salauksen vain keskusteluissa, joissa yhteys on muodostettu puhelinnumeron avulla. Jos keskustelu on aloitettu käyttäjänimen tai yhteisen ryhmän perusteella, varmista päästä päähän -salaus vertaamalla edellisen näytön numeroita tai skannaamalla käyttäjän laitteen koodi."
+    "messageformat": "Collie voi automaattisesti tarkistaa salauksen vain keskusteluissa, joissa yhteys on muodostettu puhelinnumeron avulla. Jos keskustelu on aloitettu käyttäjänimen tai yhteisen ryhmän perusteella, varmista päästä päähän -salaus vertaamalla edellisen näytön numeroita tai skannaamalla käyttäjän laitteen koodi."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Tälle henkilölle luodaan turvanumero, kun olet vaihtanut viestejä hänen kanssaan."
@@ -717,10 +717,10 @@
     "messageformat": "Ei kiitos"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Signal voi nyt tarkistaa avaimen salauksen automaattisesti."
+    "messageformat": "Collie voi nyt tarkistaa avaimen salauksen automaattisesti."
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Kun yhteys toiseen käyttäjään perustuu puhelinnumeroon, Signal voi vahvistaa yhteyden suojauksen automaattisesti avaimen läpinäkyvyydeksi kutsutulla prosessilla.</paragraph><paragraph>Lisäturvan saamiseksi voit edelleen vahvistaa yhteydet manuaalisesti QR-koodilla tai vertaamalla turvanumeroita.</paragraph>"
+    "messageformat": "<paragraph>Kun yhteys toiseen käyttäjään perustuu puhelinnumeroon, Collie voi vahvistaa yhteyden suojauksen automaattisesti avaimen läpinäkyvyydeksi kutsutulla prosessilla.</paragraph><paragraph>Lisäturvan saamiseksi voit edelleen vahvistaa yhteydet manuaalisesti QR-koodilla tai vertaamalla turvanumeroita.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Jatka"
@@ -888,7 +888,7 @@
     "messageformat": "Tarrapaketin luonti"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Tietoja Signal Desktopista"
+    "messageformat": "Tietoja Collie Desktopista"
   },
   "icu:screenShareWindow": {
     "messageformat": "Näytön jakaminen"
@@ -906,7 +906,7 @@
     "messageformat": "Lopeta"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Hae"
@@ -960,13 +960,13 @@
     "messageformat": "Etsi puhelinnumerolla"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Tervetuloa Signaliin"
+    "messageformat": "Tervetuloa Collieiin"
   },
   "icu:whatsNew": {
     "messageformat": "Tutustu tämän version {whatsNew}"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal on voittoa tavoittelematon organisaatio."
+    "messageformat": "Collie on voittoa tavoittelematon organisaatio."
   },
   "icu:viewReleaseNotes": {
     "messageformat": "uusiin ominaisuuksiin"
@@ -1032,16 +1032,16 @@
     "messageformat": "Sinä"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Ääniviestin lähettäminen edellyttää mikrofonin käyttöoikeuden myöntämistä Signal Desktopille."
+    "messageformat": "Ääniviestin lähettäminen edellyttää mikrofonin käyttöoikeuden myöntämistä Collie Desktopille."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "Puhelun soittaminen edellyttää mikrofonin käyttöoikeuden myöntämistä Signal Desktopille."
+    "messageformat": "Puhelun soittaminen edellyttää mikrofonin käyttöoikeuden myöntämistä Collie Desktopille."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "Videopuhelun soittaminen edellyttää kameran käyttöoikeuden myöntämistä Signal Desktopille."
+    "messageformat": "Videopuhelun soittaminen edellyttää kameran käyttöoikeuden myöntämistä Collie Desktopille."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Myönnä käyttöoikeus"
@@ -1068,13 +1068,13 @@
     "messageformat": "Mykistetty"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signalin päivitys ei onnistunut. <retryUpdateButton>Yritä päivittää uudelleen</retryUpdateButton> tai käy osoitteessa {url} ja suorita asennus manuaalisesti. <contactSupportLink>Ota sitten yhteyttä tukeen</contactSupportLink> ongelmaan liittyen"
+    "messageformat": "Colliein päivitys ei onnistunut. <retryUpdateButton>Yritä päivittää uudelleen</retryUpdateButton> tai käy osoitteessa {url} ja suorita asennus manuaalisesti. <contactSupportLink>Ota sitten yhteyttä tukeen</contactSupportLink> ongelmaan liittyen"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signalin päivitys ei onnistunut. Asenna päivitys käsin osoitteesta {url}. <contactSupportLink>Ota sitten yhteyttä tukeen</contactSupportLink> ongelmaan liittyen"
+    "messageformat": "Colliein päivitys ei onnistunut. Asenna päivitys käsin osoitteesta {url}. <contactSupportLink>Ota sitten yhteyttä tukeen</contactSupportLink> ongelmaan liittyen"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop on todennäköisesti macOS-karanteenissa, eikä sitä voi päivittää automaattisesti. Yritä siirtää  {app} -sovellus  {folder} -kansioon Finderin avulla."
+    "messageformat": "Collie Desktop on todennäköisesti macOS-karanteenissa, eikä sitä voi päivittää automaattisesti. Yritä siirtää  {app} -sovellus  {folder} -kansioon Finderin avulla."
   },
   "icu:ok": {
     "messageformat": "OK"
@@ -1119,7 +1119,7 @@
     "messageformat": "Viesti poistetaan tästä laitteesta."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Tämä viesti poistetaan kaikilta keskustelussa olevilta, jos he käyttävät Signalin uusinta versiota. He näkevät, että poistit viestin."
+    "messageformat": "Tämä viesti poistetaan kaikilta keskustelussa olevilta, jos he käyttävät Colliein uusinta versiota. He näkevät, että poistit viestin."
   },
   "icu:from": {
     "messageformat": "Lähettäjä"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "”{title}” on profiilinimi, jonka tämä henkilö on asettanut Signalissa."
+    "messageformat": "”{title}” on profiilinimi, jonka tämä henkilö on asettanut Collieissa."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Vahvistettu"
@@ -1176,7 +1176,7 @@
     "messageformat": "Ei suoria viestejä käyttäjän {name} kanssa"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal-kontaktit"
+    "messageformat": "Collie-kontaktit"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} on järjestelmän yhteystiedoissa"
@@ -1485,7 +1485,7 @@
     "messageformat": "Lue lisää"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signalin sisältö salataan päästä päähän. Tästä syystä keskustelu täytyy joskus päivittää. Tämä ei vaikuta tietoturvaan. Tämän yhteyshenkilön viimeisin viesti ei välttämättä näy. Voit pyytää häntä lähettämään sen uudelleen."
+    "messageformat": "Colliein sisältö salataan päästä päähän. Tästä syystä keskustelu täytyy joskus päivittää. Tämä ei vaikuta tietoturvaan. Tämän yhteyshenkilön viimeisin viesti ei välttämättä näy. Voit pyytää häntä lähettämään sen uudelleen."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Ota yhteyttä tukeen"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} on vaihtanut puhelinnumeronsa"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Yhteystieto liittyi Signaliin"
+    "messageformat": "Yhteystieto liittyi Collieiin"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "Keskusteluissa {obsoleteConversationTitle} ja {conversationTitle} on kyse samasta tilistä. Molempien keskusteluiden viestihistoria on täällä."
@@ -1605,7 +1605,7 @@
     "messageformat": "Mediaa ei voi ladata"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Tarkista tietokoneen ja puhelimen internetyhteys. Avaa Signal puhelimellasi ja yritä sitten ladata uudelleen."
+    "messageformat": "Tarkista tietokoneen ja puhelimen internetyhteys. Avaa Collie puhelimellasi ja yritä sitten ladata uudelleen."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Tämä media ei ole enää saatavilla puhelimessasi, eikä sitä voi ladata."
@@ -1626,10 +1626,10 @@
     "messageformat": "Lue lisää"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Skannaa tämä koodi puhelimesi Signal-sovelluksessa."
+    "messageformat": "Skannaa tämä koodi puhelimesi Collie-sovelluksessa."
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Avaa Signal puhelimessa"
+    "messageformat": "Avaa Collie puhelimessa"
   },
   "icu:Install__instructions__2": {
     "messageformat": "Valitse ensin {settings} ja seuraavaksi {linkedDevices}"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>Tapahtui odottamaton virhe.</paragraph><paragraph>Yritä uudelleen.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal ei voi yhdistää tätä laitetta nykyisessä verkossasi."
+    "messageformat": "Collie ei voi yhdistää tätä laitetta nykyisessä verkossasi."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Yritä uudelleen"
@@ -1665,7 +1665,7 @@
     "messageformat": "Poistetaanko kaikki tiedot?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Yrität yhdistää toisen Signal-tilin tähän tietokoneeseen. Jos jatkat, kaikki Signal Desktopissa tällä hetkellä olevat tiedot poistetaan."
+    "messageformat": "Yrität yhdistää toisen Collie-tilin tähän tietokoneeseen. Jos jatkat, kaikki Collie Desktopissa tällä hetkellä olevat tiedot poistetaan."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Jatka"
@@ -1680,7 +1680,7 @@
     "messageformat": "Laitteen nimi"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "Jos haluat muuttaa laitteen nimeä, avaa Signal puhelimessasi ja siirry kohtaan Asetukset > Yhdistetyt laitteet"
+    "messageformat": "Jos haluat muuttaa laitteen nimeä, avaa Collie puhelimessasi ja siirry kohtaan Asetukset > Yhdistetyt laitteet"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "Emojin ihonväri"
@@ -1875,7 +1875,7 @@
     "messageformat": "Automaattinen avaimen vahvistus"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Kun toiminto on käytössä, Signal yrittää automaattisesti varmistaa henkilökohtaisten keskustelujen salauksen."
+    "messageformat": "Kun toiminto on käytössä, Collie yrittää automaattisesti varmistaa henkilökohtaisten keskustelujen salauksen."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Lue lisää"
@@ -1893,7 +1893,7 @@
     "messageformat": "Valitettavasti sinulla on jo liian monta laitetta yhdistettynä. Kokeile poistaa joitakin."
   },
   "icu:installTooOld": {
-    "messageformat": "Tämän laitteen Signal on päivitettävä ennen puhelimen yhdistämistä."
+    "messageformat": "Tämän laitteen Collie on päivitettävä ennen puhelimen yhdistämistä."
   },
   "icu:installErrorHeader": {
     "messageformat": "Jokin meni pieleen!"
@@ -1944,7 +1944,7 @@
     "messageformat": "Tämä puhelulinkki ei ole enää kelvollinen."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal-puhelu"
+    "messageformat": "Collie-puhelu"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Linkkiä ei voi poistaa. Tarkista verkkoyhteys ja yritä uudelleen."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {{count,number} henkilö on tässä puhelussa} other {{count,number} henkilöä on tässä puhelussa}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal soittaa käyttäjälle {person}"
+    "messageformat": "Collie soittaa käyttäjälle {person}"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal soittaa käyttäjille {first} ja {second}"
+    "messageformat": "Collie soittaa käyttäjille {first} ja {second}"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal soittaa käyttäjille {first}, {second} ja {third}"
+    "messageformat": "Collie soittaa käyttäjille {first}, {second} ja {third}"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal soittaa käyttäjille {first}, {second} ja {others,number} muulle} other {Signal soittaa käyttäjille {first}, {second} ja {others,number} muulle}}"
+    "messageformat": "{others, plural, one {Collie soittaa käyttäjille {first}, {second} ja {others,number} muulle} other {Collie soittaa käyttäjille {first}, {second} ja {others,number} muulle}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "Käyttäjälle {person} ilmoitetaan"
@@ -2181,13 +2181,13 @@
     "messageformat": "Yhdistetään uudelleen…"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Yhteytesi katkesi. Signal yhdistää uudelleen."
+    "messageformat": "Yhteytesi katkesi. Collie yhdistää uudelleen."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal jakaa {window}."
+    "messageformat": "Collie jakaa {window}."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Signalin näytönjako on aktiivinen"
+    "messageformat": "Colliein näytönjako on aktiivinen"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Yhdistetään uudelleen…"
@@ -2208,7 +2208,7 @@
     "messageformat": "Lupa tarvitaan"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signal tarvitsee luvan laitteesi näytön kuvaamiseen."
+    "messageformat": "Collie tarvitsee luvan laitteesi näytön kuvaamiseen."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Mene järjestelmän asetuksiin."
@@ -2217,7 +2217,7 @@
     "messageformat": "Napsauta vasemmassa alakulmassa olevaa lukkokuvaketta ja kirjoita tietokoneen salasana."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Valitse Signal-valintaruutu oikealla. Jos Signal ei näy luettelossa, lisää se napsauttamalla +."
+    "messageformat": "Valitse Collie-valintaruutu oikealla. Jos Collie ei näy luettelossa, lisää se napsauttamalla +."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Avaa järjestelmän asetukset"
@@ -2229,7 +2229,7 @@
     "messageformat": "Välitä aina kaikki puhelut"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "Kaikki puhelut välitetään Signalin palvelimen kautta, jotta IP-osoitteesi ei paljastu yhteystiedollesi. Heikentää puhelun laatua."
+    "messageformat": "Kaikki puhelut välitetään Colliein palvelimen kautta, jotta IP-osoitteesi ei paljastu yhteystiedollesi. Heikentää puhelun laatua."
   },
   "icu:permissions": {
     "messageformat": "Käyttöoikeudet"
@@ -2247,10 +2247,10 @@
     "messageformat": "Näyttää tekstin muotoilun ponnahdusikkunan, kun teksti on valittuna"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Oikeinkirjoituksen tarkistus otetaan käyttöön seuraavan kerran, kun Signal käynnistyy."
+    "messageformat": "Oikeinkirjoituksen tarkistus otetaan käyttöön seuraavan kerran, kun Collie käynnistyy."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Oikeinkirjoituksen tarkistus poistetaan käytöstä seuraavan kerran, kun Signal käynnistyy."
+    "messageformat": "Oikeinkirjoituksen tarkistus poistetaan käytöstä seuraavan kerran, kun Collie käynnistyy."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Pienennä tehtäväpalkkiin"
@@ -2274,7 +2274,7 @@
     "messageformat": "Poistetaanko kaikki tiedot?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Poista kaikki tiedot ja viestit tästä Signal Desktop -versiosta? Signal-tiliäsi ja puhelimesi tai muiden yhdistettyjen laitteiden tietoja ei poisteta."
+    "messageformat": "Poista kaikki tiedot ja viestit tästä Collie Desktop -versiosta? Collie-tiliäsi ja puhelimesi tai muiden yhdistettyjen laitteiden tietoja ei poisteta."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Katkaistaan yhteyttä ja poistetaan kaikki tiedot…"
@@ -2283,7 +2283,7 @@
     "messageformat": "Poista tili"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Tilin tiedot, profiili ja kaikki viestit poistetaan. Sinut poistetaan myös kaikista Signal-ryhmistä."
+    "messageformat": "Tilin tiedot, profiili ja kaikki viestit poistetaan. Sinut poistetaan myös kaikista Collie-ryhmistä."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Poista tili"
@@ -2292,13 +2292,13 @@
     "messageformat": "Poistetaanko tili?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Tilin tiedot, profiili ja kaikki viestit poistetaan. Sinut poistetaan myös kaikista Signal-ryhmistä. Sovellus sulkeutuu, kun prosessi on valmis."
+    "messageformat": "Tilin tiedot, profiili ja kaikki viestit poistetaan. Sinut poistetaan myös kaikista Collie-ryhmistä. Sovellus sulkeutuu, kun prosessi on valmis."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Poista tili"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Tilin tiedot, profiili ja kaikki viestit poistetaan. Sinut poistetaan myös kaikista Signal-ryhmistä."
+    "messageformat": "Tilin tiedot, profiili ja kaikki viestit poistetaan. Sinut poistetaan myös kaikista Collie-ryhmistä."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Vahvista puhelinnumero"
@@ -2313,7 +2313,7 @@
     "messageformat": "Poista"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Sinulla on vanhentuneita tietoja aiemmasta Signal Desktopin asennuksesta. Jos päätät jatkaa, tiedot poistetaan ja aloitat alusta."
+    "messageformat": "Sinulla on vanhentuneita tietoja aiemmasta Collie Desktopin asennuksesta. Jos päätät jatkaa, tiedot poistetaan ja aloitat alusta."
   },
   "icu:deleteOldData": {
     "messageformat": "Poista vanhat tiedot"
@@ -2370,10 +2370,10 @@
     "messageformat": "Viesti osittain poistettu. Saat lisätietoja napsauttamalla."
   },
   "icu:expiredWarning": {
-    "messageformat": "Käyttämäsi versio Signal Desktopista on vanhentunut. Voit lähettää ja vastaanottaa viestejä päivittämällä uusimpaan versioon."
+    "messageformat": "Käyttämäsi versio Collie Desktopista on vanhentunut. Voit lähettää ja vastaanottaa viestejä päivittämällä uusimpaan versioon."
   },
   "icu:upgrade": {
-    "messageformat": "Siirry lataussivulle signal.org/download napsauttamalla"
+    "messageformat": "Siirry lataussivulle collie.im napsauttamalla"
   },
   "icu:mediaMessage": {
     "messageformat": "Mediaviesti"
@@ -2382,7 +2382,7 @@
     "messageformat": "Tuo yhteystiedot"
   },
   "icu:syncExplanation": {
-    "messageformat": "Tuo kaikkien Signal-yhteystietojen ja -ryhmien tiedot puhelimesta."
+    "messageformat": "Tuo kaikkien Collie-yhteystietojen ja -ryhmien tiedot puhelimesta."
   },
   "icu:syncNow": {
     "messageformat": "Tuo nyt"
@@ -2415,7 +2415,7 @@
     "messageformat": "Eilen {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Signal ei ehkä pysty käsittelemään saapuvaa viestiä."
+    "messageformat": "Collie ei ehkä pysty käsittelemään saapuvaa viestiä."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "Viestin teksti on liian pitkä."
@@ -2520,7 +2520,7 @@
     "messageformat": "Voit lisätä itsellesi muistiinpanoja tähän keskusteluun. Jos tililläsi on yhdistettyjä laitteita, uudet muistiinpanot synkronoidaan."
   },
   "icu:notificationDrawAttention": {
-    "messageformat": "Kohdista Signal-ikkunaan ilmoituksen saapuessa"
+    "messageformat": "Kohdista Collie-ikkunaan ilmoituksen saapuessa"
   },
   "icu:hideMenuBar": {
     "messageformat": "Piilota valikkopalkki"
@@ -2577,13 +2577,13 @@
     "messageformat": "Muokkauksia voidaan tehdä vain 24 tunnin kuluessa tämän viestin lähettämisestä."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} ei ole Signalin käyttäjä. Varmista, että olet syöttänyt koko käyttäjänimen."
+    "messageformat": "{atUsername} ei ole Colliein käyttäjä. Varmista, että olet syöttänyt koko käyttäjänimen."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} ei ole kelvollinen käyttäjänimi. Varmista, että olet syöttänyt koko käyttäjänimen ja sen numerosarjan."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Käyttäjää ei löydy. {phoneNumber} ei ole Signal-käyttäjä."
+    "messageformat": "Käyttäjää ei löydy. {phoneNumber} ei ole Collie-käyttäjä."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Käyttäjää ei löydy. \"{phoneNumber}\" ei ole kelvollinen puhelinnumero."
@@ -2604,13 +2604,13 @@
     "messageformat": "Ryhmän enimmäiskoko saavutettu"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal-ryhmissä voi olla enintään {max,number} jäsentä."
+    "messageformat": "Collie-ryhmissä voi olla enintään {max,number} jäsentä."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Suositeltu jäsenmäärä saavutettu"
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Signal-ryhmät toimivat parhaiten enintään {max,number} jäsenellä. Korkeampi jäsenmäärä viivästyttää viestien kulkua."
+    "messageformat": "Collie-ryhmät toimivat parhaiten enintään {max,number} jäsenellä. Korkeampi jäsenmäärä viivästyttää viestien kulkua."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Nimeä tämä ryhmä"
@@ -2646,7 +2646,7 @@
     "messageformat": "Ei yhdistetty"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Napsauta tästä ja rekisteröidy uudelleen, jotta pääset taas viestimään. Signal Desktop ei ole rekisteröity todennäköisesti siksi, että olet rekisteröinyt puhelinnumerosi Signaliin toisella laitteella."
+    "messageformat": "Napsauta tästä ja rekisteröidy uudelleen, jotta pääset taas viestimään. Collie Desktop ei ole rekisteröity todennäköisesti siksi, että olet rekisteröinyt puhelinnumerosi Collieiin toisella laitteella."
   },
   "icu:unregistered": {
     "messageformat": "Ei enää rekisteröity"
@@ -2658,16 +2658,16 @@
     "messageformat": "Yritä päivitystä uudelleen"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Käynnistä Signal uudelleen napsauttamalla"
+    "messageformat": "Käynnistä Collie uudelleen napsauttamalla"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Lataa päivitys napsauttamalla"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signalin päivitys ei onnistunut. Yritä uudelleen napsauttamalla."
+    "messageformat": "Colliein päivitys ei onnistunut. Yritä uudelleen napsauttamalla."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Käynnistä Signal uudelleen"
+    "messageformat": "Käynnistä Collie uudelleen"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Ohita päivitys"
@@ -2799,7 +2799,7 @@
     "messageformat": "Jotkin liitetiedostot ovat liian suuria näytettäviksi."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Liity Signal-puheluun tämän linkin avulla"
+    "messageformat": "Liity Collie-puheluun tämän linkin avulla"
   },
   "icu:donation--missing": {
     "messageformat": "Lahjoituksen tietoja ei voitu noutaa"
@@ -2811,7 +2811,7 @@
     "messageformat": "Katso lahjoituksen tiedot napauttamalla tätä viestiä puhelimellasi"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} lahjoitti Signalille puolestasi"
+    "messageformat": "{sender} lahjoitti Collieille puolestasi"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Tarkista puhelimesi avataksesi tämän lahjoituksen"
@@ -2868,7 +2868,7 @@
     "messageformat": "Kiitos tuestasi!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "Olet tehnyt lahjoituksen Signalille henkilön {name} puolesta. Hän saa mahdollisuuden näyttää omassa profiilissaan, että hän tukee Signalia."
+    "messageformat": "Olet tehnyt lahjoituksen Collieille henkilön {name} puolesta. Hän saa mahdollisuuden näyttää omassa profiilissaan, että hän tukee Collieia."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Tarrapakettia ei voitu asentaa"
@@ -2880,10 +2880,10 @@
     "messageformat": "Lisää tarroja"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal Artist -sarja"
+    "messageformat": "Collie Artist -sarja"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Signal Artist -tarroja ei ole saatavilla"
+    "messageformat": "Collie Artist -tarroja ei ole saatavilla"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Jaettu sinulle"
@@ -2940,7 +2940,7 @@
     "messageformat": "Järjestele tarrapakettia vetämällä"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Signal Artist -sarjan tarrapaketit"
+    "messageformat": "Collie Artist -sarjan tarrapaketit"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Saadut tarrapaketit"
@@ -3255,19 +3255,19 @@
     "messageformat": "Viesti on liian pitkä, jotta siitä voisi näyttää enemmän"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} lähetti sinulle viestin, jota ei voida käsitellä tai näyttää, koska se käyttää uutta Signal-ominaisuutta."
+    "messageformat": "{contact} lähetti sinulle viestin, jota ei voida käsitellä tai näyttää, koska se käyttää uutta Collie-ominaisuutta."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Voit pyytää käyttäjää {contact} lähettämään tämän viestin uudelleen, nyt kun käytät ajantasaista Signal-versiota."
+    "messageformat": "Voit pyytää käyttäjää {contact} lähettämään tämän viestin uudelleen, nyt kun käytät ajantasaista Collie-versiota."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "Yksi laitteistasi lähetti viestin, jota ei voida käsitellä tai näyttää, koska se käyttää uutta Signal-ominaisuutta."
+    "messageformat": "Yksi laitteistasi lähetti viestin, jota ei voida käsitellä tai näyttää, koska se käyttää uutta Collie-ominaisuutta."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Tulevaisuudessa vastaavat viestit synkronoidaan, kun käytät ajantasaista Signal-versiota."
+    "messageformat": "Tulevaisuudessa vastaavat viestit synkronoidaan, kun käytät ajantasaista Collie-versiota."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Päivitä Signal"
+    "messageformat": "Päivitä Collie"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Katsottu"
@@ -3537,7 +3537,7 @@
     "messageformat": "Keskustelu merkitty lukemattomaksi"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Asenna Signal puhelimeesi ja tietokoneelle, jotta voit käyttää tarrapakettityökalua"
+    "messageformat": "Asenna Collie puhelimeesi ja tietokoneelle, jotta voit käyttää tarrapakettityökalua"
   },
   "icu:Reactions--remove": {
     "messageformat": "Poista reaktio"
@@ -3558,16 +3558,16 @@
     "messageformat": "Turvallisuusvinkkejä"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Älä vastaa keskusteluihin, joiden lähettäjänä on Signal"
+    "messageformat": "Älä vastaa keskusteluihin, joiden lähettäjänä on Collie"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal ei koskaan lähetä viestejä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta. Älä vastaa keskusteluihin, joissa lähettäjä esittää edustavansa Signalia."
+    "messageformat": "Collie ei koskaan lähetä viestejä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta. Älä vastaa keskusteluihin, joissa lähettäjä esittää edustavansa Collieia."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Tarkista nimet ja kuvat"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "Kiinnitä huomiota ilmoitukseen ”Nimeä ei ole vahvistettu”. Jokainen asettaa itse profiilinsa nimen ja kuvan Signalissa."
+    "messageformat": "Kiinnitä huomiota ilmoitukseen ”Nimeä ei ole vahvistettu”. Jokainen asettaa itse profiilinsa nimen ja kuvan Collieissa."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Varo huijauksia"
@@ -3576,16 +3576,16 @@
     "messageformat": "Vältä epämääräisiä viestejä, joilla yritetään saada sinut vastaamaan. Varo taloudellisia vinkkejä ja epäilyttäviä verkkolinkkejä."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Älä vastaa keskusteluihin, joiden lähettäjänä on Signal"
+    "messageformat": "Älä vastaa keskusteluihin, joiden lähettäjänä on Collie"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal ei koskaan lähetä viestejä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta. Älä vastaa keskusteluihin, joissa lähettäjä esittää edustavansa Signalia tai Signal-tukea. Huijarit aloittavat väärennettyjä keskusteluja tarkoituksenaan kaapata tilisi."
+    "messageformat": "Collie ei koskaan lähetä viestejä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta. Älä vastaa keskusteluihin, joissa lähettäjä esittää edustavansa Collieia tai Collie-tukea. Huijarit aloittavat väärennettyjä keskusteluja tarkoituksenaan kaapata tilisi."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Tarkista nimet ja kuvat"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "Kiinnitä huomiota ilmoitukseen ”Nimeä ei ole vahvistettu”. Jokainen asettaa Signalissa profiilinsa nimen ja kuvan itse. Jos et ole varma, keneltä uusi pyyntö on peräisin, on turvallisinta jättää se huomiotta."
+    "messageformat": "Kiinnitä huomiota ilmoitukseen ”Nimeä ei ole vahvistettu”. Jokainen asettaa Collieissa profiilinsa nimen ja kuvan itse. Jos et ole varma, keneltä uusi pyyntö on peräisin, on turvallisinta jättää se huomiotta."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Kryptovaluutta- tai muut rahahuijaukset"
@@ -3645,7 +3645,7 @@
     "messageformat": "Ryhmän jäsenet voivat lisätä sinut takaisin tähän ryhmään."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Saat edelleen Signalin päivityksiä ja uutisia."
+    "messageformat": "Saat edelleen Colliein päivityksiä ja uutisia."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "Ilmoitettu roskapostista ja estetty."
@@ -3663,7 +3663,7 @@
     "messageformat": "Et enää saa viestejä tai päivityksiä tältä ryhmältä, eivätkä ryhmän jäsenet voi lisätä sinua takaisin ryhmään."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Et enää saa Signalin päivityksiä ja uutisia."
+    "messageformat": "Et enää saa Colliein päivityksiä ja uutisia."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Ilmoita…"
@@ -3672,13 +3672,13 @@
     "messageformat": "Ilmoita roskapostista?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal saa ilmoituksen, että tämä henkilö saattaa lähettää roskapostia. Signal ei näe keskustelujen sisältöä."
+    "messageformat": "Collie saa ilmoituksen, että tämä henkilö saattaa lähettää roskapostia. Collie ei näe keskustelujen sisältöä."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal saa ilmoituksen, että sinut tähän ryhmään kutsunut henkilö saattaa lähettää roskapostia. Signal ei näe keskustelujen sisältöä."
+    "messageformat": "Collie saa ilmoituksen, että sinut tähän ryhmään kutsunut henkilö saattaa lähettää roskapostia. Collie ei näe keskustelujen sisältöä."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal saa ilmoituksen, että sinut tähän ryhmään kutsunut {name} saattaa lähettää roskapostia. Signal ei näe keskustelujen sisältöä."
+    "messageformat": "Collie saa ilmoituksen, että sinut tähän ryhmään kutsunut {name} saattaa lähettää roskapostia. Collie ei näe keskustelujen sisältöä."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Ilmoita roskapostista"
@@ -3720,7 +3720,7 @@
     "messageformat": "Hyväksytäänkö pyyntö?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Hyväksy pyynnöt vain luotettavilta henkilöiltä. <bold>Signal ei koskaan</bold> lähetä viestejä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta."
+    "messageformat": "Hyväksy pyynnöt vain luotettavilta henkilöiltä. <bold>Collie ei koskaan</bold> lähetä viestejä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Jatka"
@@ -3774,16 +3774,16 @@
     "messageformat": "Nimeä ei ole vahvistettu"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Tämä on ainoa virallinen Signal-keskustelu"
+    "messageformat": "Tämä on ainoa virallinen Collie-keskustelu"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Virallinen keskustelu"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Ainoa virallinen Signal-keskustelu. Pysy ajan tasalla uutisista ja julkaisutiedotteista."
+    "messageformat": "Ainoa virallinen Collie-keskustelu. Pysy ajan tasalla uutisista ja julkaisutiedotteista."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Ainoa virallinen Signal-keskustelu."
+    "messageformat": "Ainoa virallinen Collie-keskustelu."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Pysy ajan tasalla uutisista ja julkaisutiedotteista."
@@ -3849,10 +3849,10 @@
     "messageformat": "Vastaamaton videopuhelu"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal on yhä käynnissä"
+    "messageformat": "Collie on yhä käynnissä"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal pysyy käynnissä ilmoitusalueella. Voit muuttaa tämän Signalin asetuksissa."
+    "messageformat": "Collie pysyy käynnissä ilmoitusalueella. Voit muuttaa tämän Colliein asetuksissa."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Saapuva äänipuhelu"
@@ -4062,7 +4062,7 @@
     "messageformat": "Kopioi puhelulinkki"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Jaa puhelulinkki Signalissa"
+    "messageformat": "Jaa puhelulinkki Collieissa"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "Poistetaanko {name} puhelusta?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Tuntematon linkin versio"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Tätä linkkiä ei tueta tässä Signal Desktopin versiossa."
+    "messageformat": "Tätä linkkiä ei tueta tässä Collie Desktopin versiossa."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Ryhmään liittyminen epäonnistui"
@@ -4797,10 +4797,10 @@
     "messageformat": "Poistetaan käyttäjätietoja ja palautetaan sovelluksen oletuksia"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Lahjoita Signalille"
+    "messageformat": "Lahjoita Collieille"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} tukee Signalia"
+    "messageformat": "{name} tukee Collieia"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Synkronoidaan viestejä"
@@ -4923,7 +4923,7 @@
     "messageformat": "Tiliin liittyviä toimenpiteitä vaaditaan"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Sinun on avattava Signal puhelimessasi, jotta voit jatkaa tilin käyttöä. Jos et avaa Signalia puhelimellasi, tilisi poistetaan pian. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "Sinun on avattava Collie puhelimessasi, jotta voit jatkaa tilin käyttöä. Jos et avaa Collieia puhelimellasi, tilisi poistetaan pian. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Mediaa ei voi palauttaa"
@@ -5010,10 +5010,10 @@
     "messageformat": "Lisää liite tai kysely"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Tämä henkilö ei käytä Signalia."
+    "messageformat": "Tämä henkilö ei käytä Collieia."
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal-työpöytäsovellus ei tue viestejä käyttäjille, jotka eivät käytä Signalia. Pyydä tätä henkilöä asentamaan Signal, jotta viestintä olisi turvallisempi."
+    "messageformat": "Collie-työpöytäsovellus ei tue viestejä käyttäjille, jotka eivät käytä Collieia. Pyydä tätä henkilöä asentamaan Collie, jotta viestintä olisi turvallisempi."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Tarkistetaan yhteystietojen rekisteröityminen"
@@ -5268,10 +5268,10 @@
     "messageformat": "Poista esto"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal saa ilmoituksen, että tämä henkilö saattaa lähettää roskapostia. Signal ei näe keskustelujen sisältöä."
+    "messageformat": "Collie saa ilmoituksen, että tämä henkilö saattaa lähettää roskapostia. Collie ei näe keskustelujen sisältöä."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Signal saa ilmoituksen, että sinut ryhmään kutsunut henkilö saattaa lähettää roskapostia. Signal ei näe keskustelujen sisältöä."
+    "messageformat": "Collie saa ilmoituksen, että sinut ryhmään kutsunut henkilö saattaa lähettää roskapostia. Collie ei näe keskustelujen sisältöä."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Ilmoita roskapostista"
@@ -5319,7 +5319,7 @@
     "messageformat": "Lempinimi"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Lempinimet ja huomautukset tallennetaan Signalin päästä päähän salattua tallennuspalvelua käyttäen. Ne näkyvät vain sinulle."
+    "messageformat": "Lempinimet ja huomautukset tallennetaan Colliein päästä päähän salattua tallennuspalvelua käyttäen. Ne näkyvät vain sinulle."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Etunimi"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Uusimpia Signal-versioita käyttävät ryhmän jäsenet näkevät, että poistit viestin.} other {Uusimpia Signal-versioita käyttävät ryhmän jäsenet näkevät, että poistit viestit.}}"
+    "messageformat": "{count, plural, one {Uusimpia Collie-versioita käyttävät ryhmän jäsenet näkevät, että poistit viestin.} other {Uusimpia Collie-versioita käyttävät ryhmän jäsenet näkevät, että poistit viestit.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Poista"
@@ -5725,7 +5725,7 @@
     "messageformat": "Tyhjiä tai poistettuja viestejä ei voi välittää"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Liity Signal-puheluun tämän linkin avulla: {url}"
+    "messageformat": "Liity Collie-puheluun tämän linkin avulla: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "Tarkista pyynnöt huolellisesti"
@@ -5734,7 +5734,7 @@
     "messageformat": "Turvallisuusvinkkejä"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "Tarkista pyynnöt huolellisesti. Signal löysi toisen yhteystiedon samalla nimellä. <reviewRequestLink>Tarkista pyyntö</reviewRequestLink>"
+    "messageformat": "Tarkista pyynnöt huolellisesti. Collie löysi toisen yhteystiedon samalla nimellä. <reviewRequestLink>Tarkista pyyntö</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {{count,number} ryhmän jäsenellä on sama nimi. <reviewRequestLink>Tarkista jäsenet</reviewRequestLink>} other {{count,number} ryhmän jäsenellä on sama nimi. <reviewRequestLink>Tarkista jäsenet</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Ei muita yhteisiä ryhmiä"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal-kontaktit"
+    "messageformat": "Collie-kontaktit"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "{oldName} on äskettäin vaihtanut profiilinsa nimeksi {newName}"
@@ -5785,7 +5785,7 @@
     "messageformat": "Vahvista jatkaaksesi viestintää"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Auta vähentämään roskapostia Signalissa ja suorita vahvistaminen."
+    "messageformat": "Auta vähentämään roskapostia Collieissa ja suorita vahvistaminen."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Voit jatkaa viestintää vahvistamisen jälkeen. Kaikki odottavat viestit lähetetään automaattisesti."
@@ -6172,7 +6172,7 @@
     "messageformat": "Hylätäänkö nämä muutokset?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Suljetaanko Signal ja lopetetaan puhelu?"
+    "messageformat": "Suljetaanko Collie ja lopetetaan puhelu?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Ei nyt"
@@ -6275,7 +6275,7 @@
     "messageformat": "Yleiset"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Lahjoita Signalille"
+    "messageformat": "Lahjoita Collieille"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Ulkonäkö"
@@ -6356,7 +6356,7 @@
     "messageformat": "Yhdistetyt laitteet"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Käytä Signalia toisella laitteella. Viestisi synkronoidaan yhdistettyihin laitteisiin. <learnMore>Lue lisää</learnMore>"
+    "messageformat": "Käytä Collieia toisella laitteella. Viestisi synkronoidaan yhdistettyihin laitteisiin. <learnMore>Lue lisää</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Yhdistä uusi laite"
@@ -6386,16 +6386,16 @@
     "messageformat": "Viestit ja keskustelujen tiedot on suojattu päästä päähän -salauksella kaikilla laitteilla"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Signal yhdistetyllä laitteella"
+    "messageformat": "Collie yhdistetyllä laitteella"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Kaikki viestit yhdistetyillä laitteilla ovat yksityisiä"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Signalin viestit synkronoidaan tietokoneen Signal-sovelluksen kanssa, kun laite on yhdistetty."
+    "messageformat": "Colliein viestit synkronoidaan tietokoneen Collie-sovelluksen kanssa, kun laite on yhdistetty."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Asenna Signal toiselle laitteelle käymällä osoitteessa <linkToSignal>signal.org/download</linkToSignal>"
+    "messageformat": "Asenna Collie toiselle laitteelle käymällä osoitteessa <linkToSignal>collie.im</linkToSignal>"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Muokkaa laitteen nimeä"
@@ -6431,7 +6431,7 @@
     "messageformat": "Laitteen yhdistäminen epäonnistui"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Varmista, että käytössäsi on uusin Signal-versio ja skannaa QR-koodi Signalista, ei toisesta sovelluksesta."
+    "messageformat": "Varmista, että käytössäsi on uusin Collie-versio ja skannaa QR-koodi Collieista, ei toisesta sovelluksesta."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Yritä uudelleen"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} valmis"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Älä sulje Signalia"
+    "messageformat": "Älä sulje Collieia"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Yhdistetään laitetta"
@@ -6533,10 +6533,10 @@
     "messageformat": "Ota yhteyttä tukeen"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Signal Login -kirjautumisen avulla voit palauttaa tilisi. Säilytä näitä avaimia turvallisesti salasananhallintaohjelmassa, johon luotat. <learnMoreLink>Lue lisää</learnMoreLink>."
+    "messageformat": "Collie Login -kirjautumisen avulla voit palauttaa tilisi. Säilytä näitä avaimia turvallisesti salasananhallintaohjelmassa, johon luotat. <learnMoreLink>Lue lisää</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Lue lisää"
@@ -6548,7 +6548,7 @@
     "messageformat": "Kaksi avainta"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Signal Login -kirjautuminen"
+    "messageformat": "Collie Login -kirjautuminen"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Talleta tieto turvallisesti. Kirjautumistietoa tarvitaan, jos tilisi ja tietosi täytyy palauttaa. Älä jaa sitä kenellekään."
@@ -6566,7 +6566,7 @@
     "messageformat": "Tämä on yhdistetty laite"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Avaa Signal ensisijaisella laitteellasi, niin pääset hallinnoimaan tiliasetuksia."
+    "messageformat": "Avaa Collie ensisijaisella laitteellasi, niin pääset hallinnoimaan tiliasetuksia."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Suurennustaso"
@@ -6611,10 +6611,10 @@
     "messageformat": "Luo"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal-tunnusluku"
+    "messageformat": "Collie-tunnusluku"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN-koodin avulla salataan Signaliin tallennetut tiedot, jotta vain sinulla on pääsy niihin. PIN-koodia ei voi palauttaa. Profiili, asetukset ja yhteystiedot palautetaan, jos Signal asennetaan uudelleen. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "PIN-koodin avulla salataan Collieiin tallennetut tiedot, jotta vain sinulla on pääsy niihin. PIN-koodia ei voi palauttaa. Profiili, asetukset ja yhteystiedot palautetaan, jos Collie asennetaan uudelleen. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "Tunnusluvun lisäasetukset"
@@ -6626,7 +6626,7 @@
     "messageformat": "Poista käytöstä"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "Jos poistat tunnusluvun käytöstä, menetät kaikki tietosi rekisteröityessäsi Signaliin uudelleen, ellet varmuuskopioi tietojasi käsin. Et voi myöskään ottaa rekisteröintiestoa käyttöön, jos tunnusluku on pois päältä."
+    "messageformat": "Jos poistat tunnusluvun käytöstä, menetät kaikki tietosi rekisteröityessäsi Collieiin uudelleen, ellet varmuuskopioi tietojasi käsin. Et voi myöskään ottaa rekisteröintiestoa käyttöön, jos tunnusluku on pois päältä."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "PIN-koodin poiskytkeminen epäonnistui rekisteröintiestosta johtuen"
@@ -6656,7 +6656,7 @@
     "messageformat": "Rekisteröintiesto"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Vaadi Signal-tunnuslukua aina, kun tällä puhelinnumerolla rekisteröidytään Signaliin."
+    "messageformat": "Vaadi Collie-tunnuslukua aina, kun tällä puhelinnumerolla rekisteröidytään Collieiin."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Tekstin syöttö"
@@ -6782,7 +6782,7 @@
     "messageformat": "Keskusteluhistoriaa ei voi viedä"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Keskusteluhistoriaa ei voida viedä, koska Signalilla ei ole oikeutta kirjoittaa tiedostoja levylle. Kokeile muuttaa levyn käyttöoikeuksia tai päivitä järjestelmäasetukset ja vie sitten uudelleen."
+    "messageformat": "Keskusteluhistoriaa ei voida viedä, koska Collieilla ei ole oikeutta kirjoittaa tiedostoja levylle. Kokeile muuttaa levyn käyttöoikeuksia tai päivitä järjestelmäasetukset ja vie sitten uudelleen."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Viedään varmuuskopiota"
@@ -6797,7 +6797,7 @@
     "messageformat": "Siirrä varmuuskopiokansio puhelimesi tallennustilaan"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Asenna puhelimeesi uusi kopio Signalista"
+    "messageformat": "Asenna puhelimeesi uusi kopio Collieista"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "Napauta ”Palauta tai siirrä” ja valitse ”Varmuuskopio laitteessa”."
@@ -7067,13 +7067,13 @@
     "messageformat": "Hae"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Signal Secure -varmuuskopiointi"
+    "messageformat": "Collie Secure -varmuuskopiointi"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Automaattiset varmuuskopiot Signalin turvallisella, päästä päähän salatulla tallennuspalvelulla. Aloita puhelimellasi. <learnMoreLink>Lue lisää</learnMoreLink>."
+    "messageformat": "Automaattiset varmuuskopiot Colliein turvallisella, päästä päähän salatulla tallennuspalvelulla. Aloita puhelimellasi. <learnMoreLink>Lue lisää</learnMoreLink>."
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Varmuuskopioi viestihistoriasi, jotta et koskaan menetä tietoja, kun hankit uuden puhelimen tai asennat Signalin uudelleen."
+    "messageformat": "Varmuuskopioi viestihistoriasi, jotta et koskaan menetä tietoja, kun hankit uuden puhelimen tai asennat Colliein uudelleen."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Varmuuskopion tiedot"
@@ -7103,13 +7103,13 @@
     "messageformat": "Tilaus on peruttu"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "Signal Secure -varmuuskopioinnin tilausta voi hallinnoida tai sen voi peruuttaa puhelimella."
+    "messageformat": "Collie Secure -varmuuskopioinnin tilausta voi hallinnoida tai sen voi peruuttaa puhelimella."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "Signal Secure -varmuuskopiointia voi hallinnoida tai päivittää puhelimella."
+    "messageformat": "Collie Secure -varmuuskopiointia voi hallinnoida tai päivittää puhelimella."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "Signal Secure -varmuuskopioinnin tilausta voi hallinnoida tai sen voi uusia puhelimella."
+    "messageformat": "Collie Secure -varmuuskopioinnin tilausta voi hallinnoida tai sen voi uusia puhelimella."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "Viimeisin varmuuskopio"
@@ -7127,7 +7127,7 @@
     "messageformat": "Luo päästä päähän salattu varmuuskopio, jonka voit palauttaa puhelimeesi. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "Palauta varmuuskopio asentamalla uusi kopio Signalista puhelimeesi. Avaa sovellus, napauta Palauta tai siirrä. <learnMoreLink>Lue lisää.</learnMoreLink>"
+    "messageformat": "Palauta varmuuskopio asentamalla uusi kopio Collieista puhelimeesi. Avaa sovellus, napauta Palauta tai siirrä. <learnMoreLink>Lue lisää.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Valitse kansio"
@@ -7163,7 +7163,7 @@
     "messageformat": "Palautusavaimesi"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Tätä avainta tarvitaan tilisi ja tietojesi palauttamiseen. Säilytä sitä turvallisessa paikassa, äläkä koskaan jaa sitä kenellekään. Signal ei koskaan lähetä viestejä pyytääkseen palautusavainta. <learnMoreLink>Lue lisää.</learnMoreLink>"
+    "messageformat": "Tätä avainta tarvitaan tilisi ja tietojesi palauttamiseen. Säilytä sitä turvallisessa paikassa, äläkä koskaan jaa sitä kenellekään. Collie ei koskaan lähetä viestejä pyytääkseen palautusavainta. <learnMoreLink>Lue lisää.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Älä jaa palautusavainta"
@@ -7178,7 +7178,7 @@
     "messageformat": "Älä jaa avainta"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Älä koskaan jaa palautusavaintasi kenellekään. Palautusavaimen avulla toinen voi ottaa tilisi hallintaansa. <strong>Signal ei koskaan lähetä viestejä</strong> pyytääkseen palautusavainta. Älä vastaa keskusteluihin, joissa lähettäjä esittää edustavansa Signalia. <learnMoreLink>Lue lisää.</learnMoreLink>"
+    "messageformat": "Älä koskaan jaa palautusavaintasi kenellekään. Palautusavaimen avulla toinen voi ottaa tilisi hallintaansa. <strong>Collie ei koskaan lähetä viestejä</strong> pyytääkseen palautusavainta. Älä vastaa keskusteluihin, joissa lähettäjä esittää edustavansa Collieia. <learnMoreLink>Lue lisää.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Vahvista palautusavain"
@@ -7190,7 +7190,7 @@
     "messageformat": "Pidä avain turvassa"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Signal ei voi auttaa sinua palauttamaan varmuuskopiota, jos kadotat avaimesi. Säilytä avain turvallisessa paikassa äläkä jaa sitä muiden kanssa."
+    "messageformat": "Collie ei voi auttaa sinua palauttamaan varmuuskopiota, jos kadotat avaimesi. Säilytä avain turvallisessa paikassa äläkä jaa sitä muiden kanssa."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Jatka"
@@ -7241,7 +7241,7 @@
     "messageformat": "Todentaminen vaaditaan varmuuskopioiden käyttöönottamiseksi."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Tätä toimintoa ei voitu suorittaa, koska järjestelmän todennus epäonnistui. Yritä uudelleen tai avaa Signal-sovellus mobiililaitteellasi ja avaa varmuuskopiointiasetukset nähdäksesi palautusavaimesi."
+    "messageformat": "Tätä toimintoa ei voitu suorittaa, koska järjestelmän todennus epäonnistui. Yritä uudelleen tai avaa Collie-sovellus mobiililaitteellasi ja avaa varmuuskopiointiasetukset nähdäksesi palautusavaimesi."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Toiminnon järjestelmätodennusta pyydettäessä tapahtui virhe."
@@ -7271,7 +7271,7 @@
     "messageformat": "Puhelinnumero"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Valitse, kuka voi nähdä puhelinnumerosi ja kuka voi ottaa sinuun yhteyttä Signalissa sen avulla."
+    "messageformat": "Valitse, kuka voi nähdä puhelinnumerosi ja kuka voi ottaa sinuun yhteyttä Collieissa sen avulla."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Kuka voi nähdä numeroni"
@@ -7298,10 +7298,10 @@
     "messageformat": "Kuka voi löytää minut puhelinnumerolla"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Kuka tahansa, jolla on puhelinnumerosi, näkee, että olet Signalissa, ja voi aloittaa keskustelut kanssasi."
+    "messageformat": "Kuka tahansa, jolla on puhelinnumerosi, näkee, että olet Collieissa, ja voi aloittaa keskustelut kanssasi."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Kukaan ei näe, että olet Signalissa, ellet lähetä heille viestiä tai keskustele heidän kanssaan."
+    "messageformat": "Kukaan ei näe, että olet Collieissa, ellet lähetä heille viestiä tai keskustele heidän kanssaan."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Kaikki"
@@ -7313,7 +7313,7 @@
     "messageformat": "Oletko varma?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "Jos määrität asetuksen ”{settingTitle}” tilaan ”{nobodyLabel}”, sinua on vaikea löytää Signalissa."
+    "messageformat": "Jos määrität asetuksen ”{settingTitle}” tilaan ”{nobodyLabel}”, sinua on vaikea löytää Collieissa."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Viestintä"
@@ -7370,7 +7370,7 @@
     "messageformat": "Aseta"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Ota käyttöön käynnistämällä Signal uudelleen"
+    "messageformat": "Ota käyttöön käynnistämällä Collie uudelleen"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Jos haluat vaihtaa kielen, sovellus on käynnistettävä uudelleen."
@@ -7385,13 +7385,13 @@
     "messageformat": "Näytön suojaus"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Estä kuvakaappaukset Signalista tällä tietokoneella yksityisyyden parantamiseksi."
+    "messageformat": "Estä kuvakaappaukset Collieista tällä tietokoneella yksityisyyden parantamiseksi."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Poistetaanko näytön suojaus käytöstä?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Jos se on poistettu käytöstä, Microsoft Windows voi ehkä ottaa kuvakaappauksia Signalista ja käyttää niitä ominaisuuksiin, jotka eivät välttämättä ole yksityisiä."
+    "messageformat": "Jos se on poistettu käytöstä, Microsoft Windows voi ehkä ottaa kuvakaappauksia Collieista ja käyttää niitä ominaisuuksiin, jotka eivät välttämättä ole yksityisiä."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Poista käytöstä"
@@ -7412,19 +7412,19 @@
     "messageformat": "Siirry App Storeen"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Avaa Signal puhelimessa"
+    "messageformat": "Avaa Collie puhelimessa"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Tilisi poistetaan pian, ellet avaa Signalia puhelimellasi. Tämä viesti poistuu, jos olet tehnyt sen onnistuneesti. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "Tilisi poistetaan pian, ellet avaa Collieia puhelimellasi. Tämä viesti poistuu, jos olet tehnyt sen onnistuneesti. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Avaa Signal puhelimessasi, jotta tilisi pysyy aktiivisena"
+    "messageformat": "Avaa Collie puhelimessasi, jotta tilisi pysyy aktiivisena"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Lue lisää"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signalissa ilmenee tällä hetkellä teknisiä ongelmia. Työskentelemme parhaillaan palvelun palauttamiseksi."
+    "messageformat": "Collieissa ilmenee tällä hetkellä teknisiä ongelmia. Työskentelemme parhaillaan palvelun palauttamiseksi."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Päivitys vaaditaan"
@@ -7433,13 +7433,13 @@
     "messageformat": "Tarkistetaan päivityksiä"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Päivitetään Signalia"
+    "messageformat": "Päivitetään Collieia"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "Ladataan {currentBytes} / {totalBytes} ({percentage,number,percent})..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Voit jatkaa päivittämällä Signal Desktop -sovelluksen."
+    "messageformat": "Voit jatkaa päivittämällä Collie Desktop -sovelluksen."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Päivitä"
@@ -7451,19 +7451,19 @@
     "messageformat": "Päivitys vaaditaan"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Päivitä uusimpaan versioon, jotta voit jatkaa Signalin käyttöä."
+    "messageformat": "Päivitä uusimpaan versioon, jotta voit jatkaa Colliein käyttöä."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "Lataa {downloadSize}"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Asenna päivitys käynnistämällä Signal uudelleen."
+    "messageformat": "Asenna päivitys käynnistämällä Collie uudelleen."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal Desktopin päivitys epäonnistui, mutta saatavilla on uusi versio. Siirry osoitteeseen {downloadUrl} ja asenna uusi versio manuaalisesti, ja ota sen jälkeen yhteys tukeen tai ilmoita tätä ongelmaa koskevasta virheestä."
+    "messageformat": "Collie Desktopin päivitys epäonnistui, mutta saatavilla on uusi versio. Siirry osoitteeseen {downloadUrl} ja asenna uusi versio manuaalisesti, ja ota sen jälkeen yhteys tukeen tai ilmoita tätä ongelmaa koskevasta virheestä."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Signal-logo"
+    "messageformat": "Collie-logo"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Yksityisyys aina mukana."
@@ -7478,7 +7478,7 @@
     "messageformat": "Lisää valintoja"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal on voittoa tavoittelematon organisaatio."
+    "messageformat": "Collie on voittoa tavoittelematon organisaatio."
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Käyttöehdot ja tietosuoja"
@@ -7490,10 +7490,10 @@
     "messageformat": "Luo uusi tili"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Luo uusi Signal-tili puhelinnumerolla."
+    "messageformat": "Luo uusi Collie-tili puhelinnumerolla."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Signal-logo"
+    "messageformat": "Collie-logo"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Takaisin"
@@ -7532,7 +7532,7 @@
     "messageformat": "Jatka vahvistamalla, että olet ihminen"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Auta vähentämään roskapostia Signalissa ja suorita vahvistaminen. Voit jatkaa rekisteröintiä vahvistamisen jälkeen."
+    "messageformat": "Auta vähentämään roskapostia Collieissa ja suorita vahvistaminen. Voit jatkaa rekisteröintiä vahvistamisen jälkeen."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Yritä vahvistusta uudelleen"
@@ -7787,7 +7787,7 @@
     "messageformat": "Väärä tunnusluku"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "Tunnuslukuyritykset ovat loppuneet, mutta voit silti käyttää Signal-tiliäsi luomalla uuden tunnusluvun. Yksityisyys- ja tietoturvasyistä tili palautetaan ilman tallennettuja profiilitietoja tai asetuksia."
+    "messageformat": "Tunnuslukuyritykset ovat loppuneet, mutta voit silti käyttää Collie-tiliäsi luomalla uuden tunnusluvun. Yksityisyys- ja tietoturvasyistä tili palautetaan ilman tallennettuja profiilitietoja tai asetuksia."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Luo uusi tunnusluku"
@@ -7817,7 +7817,7 @@
     "messageformat": "Valitse tunnusluku"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PIN-koodien avulla voit palauttaa tilisi ja pitää tietosi salattuna Signalissa. <learnMore>Lue lisää</learnMore>"
+    "messageformat": "PIN-koodien avulla voit palauttaa tilisi ja pitää tietosi salattuna Collieissa. <learnMore>Lue lisää</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "Valitse tunnusluku"
@@ -7841,7 +7841,7 @@
     "messageformat": "Varoitus"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "Jos poistat PIN-koodin käytöstä, menetät kaikki tietosi rekisteröityessäsi Signaliin uudelleen. Et voi myöskään ottaa rekisteröintiestoa käyttöön, jos PIN-koodi on pois päältä."
+    "messageformat": "Jos poistat PIN-koodin käytöstä, menetät kaikki tietosi rekisteröityessäsi Collieiin uudelleen. Et voi myöskään ottaa rekisteröintiestoa käyttöön, jos PIN-koodi on pois päältä."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "Poista tunnusluku käytöstä"
@@ -7850,10 +7850,10 @@
     "messageformat": "Peruuta"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Tietoja Signal-PIN-koodeista"
+    "messageformat": "Tietoja Collie-PIN-koodeista"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN-koodin avulla salataan Signaliin tallennetut tietosi, jotta vain sinulla on pääsy niihin. Profiilitiedot, asetukset ja yhteystiedot palautetaan, jos Signal asennetaan uudelleen."
+    "messageformat": "PIN-koodin avulla salataan Collieiin tallennetut tietosi, jotta vain sinulla on pääsy niihin. Profiilitiedot, asetukset ja yhteystiedot palautetaan, jos Collie asennetaan uudelleen."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Lue lisää"
@@ -7886,7 +7886,7 @@
     "messageformat": "Päivitys vaaditaan"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Jatka rekisteröintiä päivittämällä Signalin uusimpaan versioon."
+    "messageformat": "Jatka rekisteröintiä päivittämällä Colliein uusimpaan versioon."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Päivitä"
@@ -7916,7 +7916,7 @@
     "messageformat": "Ota yhteyttä tukeen"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signalia ei voi sulkea.",
+    "messageformat": "Collieia ei voi sulkea.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Signalin uudempi versio on jo asennettu. Haluatko varmasti jatkaa?",
+    "messageformat": "Colliein uudempi versio on jo asennettu. Haluatko varmasti jatkaa?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Sovellus kaatui"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal käynnistettiin uudelleen virheen jälkeen. Voit lähettää virheraportin Signalille. Tämä auttaa ohjelmistovirheen tutkimisessa ja korjaamisessa."
+    "messageformat": "Collie käynnistettiin uudelleen virheen jälkeen. Voit lähettää virheraportin Collieille. Tämä auttaa ohjelmistovirheen tutkimisessa ja korjaamisessa."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Lähetä"
@@ -8048,13 +8048,13 @@
     "messageformat": "Napsauta painiketta {buttonName} alla"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "Käynnistä Signal"
+    "messageformat": "Käynnistä Collie"
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Salli Signalille mikrofonin käyttö"
+    "messageformat": "Salli Collieille mikrofonin käyttö"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Salli Signalille kameran käyttö"
+    "messageformat": "Salli Collieille kameran käyttö"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Siirry asetuksiin"
@@ -8150,7 +8150,7 @@
     "messageformat": "Lue lisää"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal-kontaktit"
+    "messageformat": "Collie-kontaktit"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} ovat henkilöitä, jotka olet valinnut luotetuiksi jollakin seuraavista tavoista:"
@@ -8291,7 +8291,7 @@
     "messageformat": "Piilota tarina seuraavilta"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Kaikki Signal-kontaktit"
+    "messageformat": "Kaikki Collie-kontaktit"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "Kaikki, paitsi…"
@@ -8369,7 +8369,7 @@
     "messageformat": "Oman tarinan yksityisyys"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Valitse Signal-kontaktit, jotka voivat nähdä tarinasi. Voit halutessasi muuttaa tätä valintaa yksityisyysasetuksissa. <learnMoreLink>Lue lisää.</learnMoreLink>"
+    "messageformat": "Valitse Collie-kontaktit, jotka voivat nähdä tarinasi. Voit halutessasi muuttaa tätä valintaa yksityisyysasetuksissa. <learnMoreLink>Lue lisää.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Poista tarina"
@@ -8441,7 +8441,7 @@
     "messageformat": "Lisätoimintoja"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Ota katselukuittaukset käyttöön nähdäksesi, kuka on katsellut tarinoitasi. Avaa Signal-sovellus mobiililaitteellasi ja siirry kohtaan Asetukset > Tarinat."
+    "messageformat": "Ota katselukuittaukset käyttöön nähdäksesi, kuka on katsellut tarinoitasi. Avaa Collie-sovellus mobiililaitteellasi ja siirry kohtaan Asetukset > Tarinat."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Ei vastauksia vielä"
@@ -8630,7 +8630,7 @@
     "messageformat": "QR-koodisi ja linkkisi on palautettu oletusasetukseen ja käyttäjänimesi on {username}"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Skannaa tämä QR-koodi puhelimellasi, niin voit keskustella kanssani Signalissa.",
+    "messageformat": "Skannaa tämä QR-koodi puhelimellasi, niin voit keskustella kanssani Collieissa.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Hylkää"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Varmenna Signal-tunnuslukusi"
+    "messageformat": "Varmenna Collie-tunnuslukusi"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Tulemme toisinaan pyytämään sinua varmentamaan tunnusluvun, jotta muistat sen."
@@ -8718,7 +8718,7 @@
     "messageformat": "Ei nyt"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Syötä Signal-tunnuslukusi"
+    "messageformat": "Syötä Collie-tunnuslukusi"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "Pyydämme tunnuslukua ajoittain sen muistamisen helpottamiseksi. Pyynnöt harvenevat ajan myötä."
@@ -8739,19 +8739,19 @@
     "messageformat": "Oikea PIN-koodi. Muistutamme sinua jälleen myöhemmin."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Vaihda Signal-PIN"
+    "messageformat": "Vaihda Collie-PIN"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Luo PIN-koodi Signaliin"
+    "messageformat": "Luo PIN-koodi Collieiin"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Tunnusluvun voi vaihtaa vain laitteella, joka on rekisteröity. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN-koodin avulla salataan Signaliin tallennetut tiedot, jotta vain sinulla on pääsy niihin. Profiilitiedot, asetukset ja yhteystiedot palautetaan, jos Signal asennetaan uudelleen. PIN-koodia ei tarvita sovelluksen avaamiseen. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "PIN-koodin avulla salataan Collieiin tallennetut tiedot, jotta vain sinulla on pääsy niihin. Profiilitiedot, asetukset ja yhteystiedot palautetaan, jos Collie asennetaan uudelleen. PIN-koodia ei tarvita sovelluksen avaamiseen. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Vahvista Signal-tunnuslukusi"
+    "messageformat": "Vahvista Collie-tunnuslukusi"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Syötä äsken luomasi tunnusluku uudelleen"
@@ -8775,13 +8775,13 @@
     "messageformat": "Uusi PIN-koodi luotu."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signalin työpöytäsovelluksen tuki tietokoneesi {OS}-versiolle päättyy pian. Jos haluat jatkaa Signalin käyttöä, päivitä tietokoneesi käyttöjärjestelmä {expirationDate} mennessä. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "Colliein työpöytäsovelluksen tuki tietokoneesi {OS}-versiolle päättyy pian. Jos haluat jatkaa Colliein käyttöä, päivitä tietokoneesi käyttöjärjestelmä {expirationDate} mennessä. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signalin työpöytäsovellus ei enää toimi tässä tietokoneessa. Jos haluat käyttää Signalin työpöytäsovellusta uudelleen, päivitä tietokoneesi {OS}-versio. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "Colliein työpöytäsovellus ei enää toimi tässä tietokoneessa. Jos haluat käyttää Colliein työpöytäsovellusta uudelleen, päivitä tietokoneesi {OS}-versio. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signalin työpöytäsovellus ei enää toimi tässä tietokoneessa. Jos haluat käyttää Signalin työpöytäsovellusta uudelleen, päivitä tietokoneesi {OS}-versio."
+    "messageformat": "Colliein työpöytäsovellus ei enää toimi tässä tietokoneessa. Jos haluat käyttää Colliein työpöytäsovellusta uudelleen, päivitä tietokoneesi {OS}-versio."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Muokattu"
@@ -8952,7 +8952,7 @@
     "messageformat": "Kopioi linkki"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Jaa linkki Signalissa"
+    "messageformat": "Jaa linkki Collieissa"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Poista linkki"
@@ -9009,13 +9009,13 @@
     "messageformat": "Jos haluat muuttaa tätä asetusta, määritä Kuka näkee numeroni -asetukseksi Ei kukaan."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Signalissa profiilin nimi on tilin haltijan valittavissa:"
+    "messageformat": "Collieissa profiilin nimi on tilin haltijan valittavissa:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal ei voi vahvistaa nimien tai kuvien oikeellisuutta."
+    "messageformat": "Collie ei voi vahvistaa nimien tai kuvien oikeellisuutta."
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal ei koskaan ota sinuun yhteyttä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta."
+    "messageformat": "Collie ei koskaan ota sinuun yhteyttä pyytääkseen rekisteröintikoodia, PIN-koodia tai palautusavainta."
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Varo tilejä, jotka esittävät toista käyttäjää."
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Voittoa tavoittelematon ja ylpeä siitä"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Lahjoita tukeaksesi yksityistä viestinvaihtoa. Auta pitämään Signal itsenäisenä ja mainoksettomana. <readMoreLink>Lue lisää</readMoreLink>"
+    "messageformat": "Lahjoita tukeaksesi yksityistä viestinvaihtoa. Auta pitämään Collie itsenäisenä ja mainoksettomana. <readMoreLink>Lue lisää</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Lahjoita"
@@ -9117,7 +9117,7 @@
     "messageformat": "Tietosi ovat yksityisiä"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Itsenäisenä, voittoa tavoittelemattomana organisaationa Signal on sitoutunut yksityiseen viestintään ja puheluihin. Ei mainoksia, seurantaevästeitä tai valvontaa. Tue Signalia lahjoittamalla."
+    "messageformat": "Itsenäisenä, voittoa tavoittelemattomana organisaationa Collie on sitoutunut yksityiseen viestintään ja puheluihin. Ei mainoksia, seurantaevästeitä tai valvontaa. Tue Collieia lahjoittamalla."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Saat lahjoituksen yhteydessä merkin, jonka voit halutessasi liittää profiiliisi."
@@ -9126,10 +9126,10 @@
     "messageformat": "Sinun yksityisyytesi on tärkein tehtävämme"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal on voittoa tavoittelematon organisaatio."
+    "messageformat": "Collie on voittoa tavoittelematon organisaatio."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Signal-logon tyylinen sydänkuvake"
+    "messageformat": "Collie-logon tyylinen sydänkuvake"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "OK"
@@ -9144,7 +9144,7 @@
     "messageformat": "Usein kysyttyä lahjoituksista"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Kuitit eivät synkronoidu laitteiden välillä. Jos olet asentanut Signalin uudelleen, kuitit vanhemmista lahjoituksista eivät näy."
+    "messageformat": "Kuitit eivät synkronoidu laitteiden välillä. Jos olet asentanut Colliein uudelleen, kuitit vanhemmista lahjoituksista eivät näy."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Ei kuitteja"
@@ -9162,7 +9162,7 @@
     "messageformat": "Tee kertalahjoitus"
   },
   "icu:DonateFlow__desktop-one-time-only-notice": {
-    "messageformat": "Signal Desktopissa voi tehdä vain kertalahjoituksia. Kuukausittaiset lahjoitukset voi tehdä mobiililaitteella."
+    "messageformat": "Collie Desktopissa voi tehdä vain kertalahjoituksia. Kuukausittaiset lahjoitukset voi tehdä mobiililaitteella."
   },
   "icu:DonateFlow__having-issues-contact-support": {
     "messageformat": "Ongelmia? <contactSupportLink>Ota yhteyttä tukeen</contactSupportLink>"
@@ -9174,7 +9174,7 @@
     "messageformat": "Luotto- tai pankkikortti"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Anna pankki- tai luottokortin tiedot. Signal ei kerää tai tallenna henkilötietojasi. <learnMoreLink>Lue lisää</learnMoreLink>"
+    "messageformat": "Anna pankki- tai luottokortin tiedot. Collie ei kerää tai tallenna henkilötietojasi. <learnMoreLink>Lue lisää</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Kortin numero"
@@ -9186,7 +9186,7 @@
     "messageformat": "KK/VV"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Lahjoita Signalille {formattedCurrencyAmount}"
+    "messageformat": "Lahjoita Collieille {formattedCurrencyAmount}"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Virheellinen kortin numero"
@@ -9204,7 +9204,7 @@
     "messageformat": "Koodi on liian lyhyt"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "Hanki Signal Boost -merkki 30 päiväksi"
+    "messageformat": "Hanki Collie Boost -merkki 30 päiväksi"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Lahjoituksen minimisumma on {formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "Kerran"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Kiitos, että tuet Signalia. Lahjoituksesi auttaa edistämään tavoitettamme suojata sananvapautta ja mahdollistaa turvallinen maailmanlaajuinen viestintä miljoonille käyttäjille ympäri maailmaa avoimen lähdekoodin tietosuojateknologialla. Jos asut Yhdysvalloissa, säilytä tämä kuitti verotusta varten. Signal Technology Foundation on verovapaa voittoa tavoittelematon organisaatio Yhdysvaltojen Internal Revenue Code -pykälän 501c3 mukaisesti. Liittovaltion verotunnuksemme on 82-4506840. Signal ei ole tarjonnut lahjoituksesta tavaroita tai palveluja vastineeksi."
+    "messageformat": "Kiitos, että tuet Collieia. Lahjoituksesi auttaa edistämään tavoitettamme suojata sananvapautta ja mahdollistaa turvallinen maailmanlaajuinen viestintä miljoonille käyttäjille ympäri maailmaa avoimen lähdekoodin tietosuojateknologialla. Jos asut Yhdysvalloissa, säilytä tämä kuitti verotusta varten. Collie Technology Foundation on verovapaa voittoa tavoittelematon organisaatio Yhdysvaltojen Internal Revenue Code -pykälän 501c3 mukaisesti. Liittovaltion verotunnuksemme on 82-4506840. Collie ei ole tarjonnut lahjoituksesta tavaroita tai palveluja vastineeksi."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Lahjoita nyt"
@@ -9291,7 +9291,7 @@
     "messageformat": "Lahjoitus onnistui, mutta merkin asetusten päivitys ei onnistunut."
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "Päivitä merkkien asetukset mobiililaitteellasi valitsemalla Asetukset → Lahjoita Signalille → Merkit."
+    "messageformat": "Päivitä merkkien asetukset mobiililaitteellasi valitsemalla Asetukset → Lahjoita Collieille → Merkit."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Lahjoitus keskeytetty"
@@ -9348,7 +9348,7 @@
     "messageformat": "Lahjoituksen kanssa tapahtui virhe"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Lahjoitusta ei ehkä ole käsitelty. Tarkista kuitti napsauttamalla Lahjoita Signalille ja sitten Lahjoituskuitit."
+    "messageformat": "Lahjoitusta ei ehkä ole käsitelty. Tarkista kuitti napsauttamalla Lahjoita Collieille ja sitten Lahjoituskuitit."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Yritä uudelleen tai lähetä vianetsintäloki tukeen, jotta saat apua lahjoituksesi loppuun saattamiseen. Vianetsintälokit auttavat meitä diagnosoimaan ja korjaamaan ongelman, eivätkä ne sisällä tunnistetietoja."
@@ -9390,19 +9390,19 @@
     "messageformat": "Kiitos tuestasi!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Olet ansainnut lahjoittajamerkin Signalilta! Näytä se profiilissasi osoittaaksesi, että tuet Signalia."
+    "messageformat": "Olet ansainnut lahjoittajamerkin Collieilta! Näytä se profiilissasi osoittaaksesi, että tuet Collieia."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Näytä profiilissa"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Voit säätää tätä mobiililaitteellasi kohdassa Asetukset → Lahjoita Signalille → Merkit"
+    "messageformat": "Voit säätää tätä mobiililaitteellasi kohdassa Asetukset → Lahjoita Collieille → Merkit"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Millainen oli puhelun laatu?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Palaute auttaa meitä parantamaan puheluita Signalissa. Henkilökohtaisesti tunnistettavia tietoja ei tallenneta."
+    "messageformat": "Palaute auttaa meitä parantamaan puheluita Collieissa. Henkilökohtaisesti tunnistettavia tietoja ei tallenneta."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Puhelussa oli ongelmia"
@@ -9456,7 +9456,7 @@
     "messageformat": "Kuvaile ongelmaa"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Liitä mukaan kaikki asiaan liittyvät oleelliset tiedot. Kaikki täällä jakamasi tiedot pidetään yksityisinä ja niitä käytetään vain Signal-puheluiden parantamiseen."
+    "messageformat": "Liitä mukaan kaikki asiaan liittyvät oleelliset tiedot. Kaikki täällä jakamasi tiedot pidetään yksityisinä ja niitä käytetään vain Collie-puheluiden parantamiseen."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Kuvaile ongelmaa"
@@ -9522,7 +9522,7 @@
     "messageformat": "Sinun on yhdistettävä laite uudelleen skannaamalla QR-koodi."
   },
   "icu:MaybeTransferModal__media": {
-    "messageformat": "Jos sinulla on maksullinen Signal Secure-varmuuskopiointi -tilaus, kaikki mediasisältö siirretään. Muussa tapauksessa mediasisältö sisällytetään vain viimeisten 45 päivän ajalta."
+    "messageformat": "Jos sinulla on maksullinen Collie Secure-varmuuskopiointi -tilaus, kaikki mediasisältö siirretään. Muussa tapauksessa mediasisältö sisällytetään vain viimeisten 45 päivän ajalta."
   },
   "icu:MaybeTransferModal__transfer": {
     "messageformat": "Siirrä"
@@ -9534,14 +9534,14 @@
     "messageformat": "Poistetaanko kaikki tiedot?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Kaikki Signal Desktopin sisältämät tiedot poistetaan. Sen jälkeen voit skannata QR-koodin ja siirtää viestihistorian puhelimeltasi."
+    "messageformat": "Kaikki Collie Desktopin sisältämät tiedot poistetaan. Sen jälkeen voit skannata QR-koodin ja siirtää viestihistorian puhelimeltasi."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Tämä versio sisältää useita pieniä parannuksia ja virhekorjauksia, jotka pitävät Signalin toiminnan sujuvana.",
+    "messageformat": "Tämä versio sisältää useita pieniä parannuksia ja virhekorjauksia, jotka pitävät Colliein toiminnan sujuvana.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "Muita pieniä lisäsäätöjä, virheenkorjauksia ja suorituskykyparannuksia. Kiitos, että käytät Signalia!",
+    "messageformat": "Muita pieniä lisäsäätöjä, virheenkorjauksia ja suorituskykyparannuksia. Kiitos, että käytät Collieia!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Pieniä säätöjä, virheenkorjauksia ja suorituskykyparannuksia. Kiitos, että käytät Signalia!",
+    "messageformat": "Pieniä säätöjä, virheenkorjauksia ja suorituskykyparannuksia. Kiitos, että käytät Collieia!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {

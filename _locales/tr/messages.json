@@ -111,10 +111,10 @@
     "messageformat": "Yüksek kalitede içerik göndermek daha fazla veri kullanacaktır."
   },
   "icu:Preferences__DonateTitle": {
-    "messageformat": "Signal'e Bağış Yap"
+    "messageformat": "Collie'e Bağış Yap"
   },
   "icu:LinkedDevicesOnboardingDialog__description": {
-    "messageformat": "<bold>Bağlı Cihazlar</bold>, eklediğin diğer cihazlardan Signal hesabına ve mesajlarına güvenli bir şekilde erişmeni sağlar."
+    "messageformat": "<bold>Bağlı Cihazlar</bold>, eklediğin diğer cihazlardan Collie hesabına ve mesajlarına güvenli bir şekilde erişmeni sağlar."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--1": {
     "messageformat": "Bir masaüstü, tablet veya ilave telefon bağlayabilirsin."
@@ -123,7 +123,7 @@
     "messageformat": "Ana cihazın, bağlı cihazları yönetir ve en fazla 5 cihaz bağlayabilirsin."
   },
   "icu:LinkedDevicesOnboardingDialog__bullet--3--2": {
-    "messageformat": "Hesap ayarları ve Signal Güvenli Yedeklemeler yalnızca ana cihazından yönetilebilir."
+    "messageformat": "Hesap ayarları ve Collie Güvenli Yedeklemeler yalnızca ana cihazından yönetilebilir."
   },
   "icu:sentMediaQualityStandard": {
     "messageformat": "Standart"
@@ -162,10 +162,10 @@
     "messageformat": "Bilinmeyen grup"
   },
   "icu:cantOpenSignalError": {
-    "messageformat": "Signal Açılamıyor"
+    "messageformat": "Collie Açılamıyor"
   },
   "icu:cantOpenSignalError__detail": {
-    "messageformat": "Sorunu çözmeye yardımcı olması için destek sayfasındaki kurtarma kılavuzunu takip et ya da Signal destek ile iletişime geç.\n\nSignal'i hemen kullanman gerekiyorsa, verilerini silebilir ve bu masaüstünü yeniden bağlayabilirsin. Telefonundan mesaj geçmişini aktarma seçeneğin bulunacaktır."
+    "messageformat": "Sorunu çözmeye yardımcı olması için destek sayfasındaki kurtarma kılavuzunu takip et ya da Collie destek ile iletişime geç.\n\nCollie'i hemen kullanman gerekiyorsa, verilerini silebilir ve bu masaüstünü yeniden bağlayabilirsin. Telefonundan mesaj geçmişini aktarma seçeneğin bulunacaktır."
   },
   "icu:databaseError": {
     "messageformat": "Veritabanı hatası"
@@ -177,16 +177,16 @@
     "messageformat": "Tüm Verileri Kalıcı Olarak Sil"
   },
   "icu:databaseError__deleteDataConfirmation__detail": {
-    "messageformat": "Tüm mesaj geçmişin ve medyan bu cihazdan kalıcı olarak silinecektir. Bu işlem telefonundaki hiçbir veriyi silmez.\n\nSignal'i yeniden bağladıktan sonra bu cihazda kullanabileceksin. Telefonundan mesaj geçmişini aktarma seçeneğin bulunacaktır."
+    "messageformat": "Tüm mesaj geçmişin ve medyan bu cihazdan kalıcı olarak silinecektir. Bu işlem telefonundaki hiçbir veriyi silmez.\n\nCollie'i yeniden bağladıktan sonra bu cihazda kullanabileceksin. Telefonundan mesaj geçmişini aktarma seçeneğin bulunacaktır."
   },
   "icu:databaseError__startOldVersion": {
-    "messageformat": "Veri tabanının sürümü Signal'in bu sürümüyle eşleşmiyor. Bilgisayarında Signal'in en son sürümünü açtığından emin ol."
+    "messageformat": "Veri tabanının sürümü Collie'in bu sürümüyle eşleşmiyor. Bilgisayarında Collie'in en son sürümünü açtığından emin ol."
   },
   "icu:databaseError__safeStorageBackendChange": {
     "messageformat": "İşletim sistemi şifreleme anahtarı arka ucunu {previousBackend} değerinden {currentBackend} değerine değiştirdiği için veritabanı şifreleme anahtarına erişilemiyor. Bu durum, örneğin GNOME ve KDE arasında masaüstü ortamı değiştiğinde meydana gelebilir.\n\nLütfen önceki masaüstü ortamına geç."
   },
   "icu:databaseError__safeStorageBackendChangeWithPreviousFlag": {
-    "messageformat": "İşletim sistemi şifreleme anahtarının arka ucu {previousBackend} değerinden {currentBackend} değerine değiştirildiği için veritabanı şifreleme anahtarına erişilemiyor. Bu durum, örneğin GNOME ve KDE arasında masaüstü ortamı değiştiğinde meydana gelebilir.\n\nLütfen önceki masaüstü ortamına geç ya da Signal'i --password-store=\"{previousBackendFlag}\" komut satırı işareti ile çalıştırmayı dene."
+    "messageformat": "İşletim sistemi şifreleme anahtarının arka ucu {previousBackend} değerinden {currentBackend} değerine değiştirildiği için veritabanı şifreleme anahtarına erişilemiyor. Bu durum, örneğin GNOME ve KDE arasında masaüstü ortamı değiştiğinde meydana gelebilir.\n\nLütfen önceki masaüstü ortamına geç ya da Collie'i --password-store=\"{previousBackendFlag}\" komut satırı işareti ile çalıştırmayı dene."
   },
   "icu:systemEncryptionError": {
     "messageformat": "System encryption error"
@@ -231,7 +231,7 @@
     "messageformat": "Hepsini Göster"
   },
   "icu:appMenuQuit": {
-    "messageformat": "Signal'den Çık"
+    "messageformat": "Collie'den Çık"
   },
   "icu:editMenuUndo": {
     "messageformat": "Geri al"
@@ -561,10 +561,10 @@
     "messageformat": "{name} ile olan Güvenlik Numaranızı başka bir cihazdan doğrulanmamış olarak işaretlediniz"
   },
   "icu:changedRightAfterVerify": {
-    "messageformat": "Doğrulamaya çalıştığınız güvenlik numarası değişti. Lütfen {name1} ile olan yeni güvenlik numaranızı gözden geçirin. Unutmayın, bu değişiklik birisinin iletişiminizi kesmeye çalıştığı ya da {name2} Signal'i yeniden yüklemiş olduğu anlamına gelebilir."
+    "messageformat": "Doğrulamaya çalıştığınız güvenlik numarası değişti. Lütfen {name1} ile olan yeni güvenlik numaranızı gözden geçirin. Unutmayın, bu değişiklik birisinin iletişiminizi kesmeye çalıştığı ya da {name2} Collie'i yeniden yüklemiş olduğu anlamına gelebilir."
   },
   "icu:safetyNumberChangeDialog__message": {
-    "messageformat": "Aşağıdaki kişiler Signal'i yeniden yüklemiş veya cihazlarını değiştirmiş olabilirler. Yeni güvenlik numarasını onaylamak için kişilerden birine tıkla. Bu işlem isteğe bağlıdır."
+    "messageformat": "Aşağıdaki kişiler Collie'i yeniden yüklemiş veya cihazlarını değiştirmiş olabilirler. Yeni güvenlik numarasını onaylamak için kişilerden birine tıkla. Bu işlem isteğe bağlıdır."
   },
   "icu:safetyNumberChangeDialog__pending-messages": {
     "messageformat": "Bekleyen iletileri gönder"
@@ -573,7 +573,7 @@
     "messageformat": "İnceleme"
   },
   "icu:safetyNumberChangeDialog__many-contacts": {
-    "messageformat": "{count, plural, one {Signal'i yeniden yüklemiş veya cihazını değiştirmiş olabilecek {count,number} bağlantın var. İsteğe bağlı olarak, göndermeden önce güvenlik numarasını inceleyebilirsin.} other {Signal'i yeniden yüklemiş veya cihazlarını değiştirmiş olabilecek {count,number} bağlantın var. İsteğe bağlı olarak, göndermeden önce güvenlik numaralarını inceleyebilirsin.}}"
+    "messageformat": "{count, plural, one {Collie'i yeniden yüklemiş veya cihazını değiştirmiş olabilecek {count,number} bağlantın var. İsteğe bağlı olarak, göndermeden önce güvenlik numarasını inceleyebilirsin.} other {Collie'i yeniden yüklemiş veya cihazlarını değiştirmiş olabilecek {count,number} bağlantın var. İsteğe bağlı olarak, göndermeden önce güvenlik numaralarını inceleyebilirsin.}}"
   },
   "icu:safetyNumberChangeDialog__post-review": {
     "messageformat": "Tüm bağlantılar gözden geçirildi, devam etmek için gönder butonuna tıkla."
@@ -681,16 +681,16 @@
     "messageformat": "Şifreleme bu sohbet için otomatik olarak doğrulandı "
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--ok__body-2": {
-    "messageformat": "Telefon numarasıyla bağlandığın kişiler için Signal, anahtar şeffaflığı adı verilen bir süreç kullanarak bağlantının güvenli olup olmadığını otomatik olarak onaylayabilir. İlave güvenlik için önceki ekrandaki numaraları karşılaştırarak veya karşı tarafın cihazındaki kodu tarayarak uçtan uca şifrelemeyi manuel olarak doğrula."
+    "messageformat": "Telefon numarasıyla bağlandığın kişiler için Collie, anahtar şeffaflığı adı verilen bir süreç kullanarak bağlantının güvenli olup olmadığını otomatik olarak onaylayabilir. İlave güvenlik için önceki ekrandaki numaraları karşılaştırarak veya karşı tarafın cihazındaki kodu tarayarak uçtan uca şifrelemeyi manuel olarak doğrula."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__title-2": {
     "messageformat": "Bu sohbet için otomatik doğrulama kullanılamıyor"
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--fail__body-2": {
-    "messageformat": "Signal bu sohbet için şifrelemeyi otomatik olarak doğrulayamıyor. Bunun sebebi muhtemelen {name} kişisinin telefon numarasını veya telefon numarası gizlilik ayarlarını değiştirmiş olmasıdır. Önceki ekrandaki numaraları karşılaştırarak veya karşı tarafın cihazındaki kodu tarayarak uçtan uca şifrelemeyi manuel olarak doğrula."
+    "messageformat": "Collie bu sohbet için şifrelemeyi otomatik olarak doğrulayamıyor. Bunun sebebi muhtemelen {name} kişisinin telefon numarasını veya telefon numarası gizlilik ayarlarını değiştirmiş olmasıdır. Önceki ekrandaki numaraları karşılaştırarak veya karşı tarafın cihazındaki kodu tarayarak uçtan uca şifrelemeyi manuel olarak doğrula."
   },
   "icu:SafetyNumberViewer__KeyTransparency__popup--unavailable__body": {
-    "messageformat": "Signal, sadece telefon numarası ile bağlı olduğun sohbetlerdeki şifrelemeyi otomatik olarak doğrulayabilir. Sohbet bir kullanıcı adı veya ortak bir grupla başlatılmışsa, önceki ekrandaki rakamları karşılaştırarak veya cihazındaki kodu tarayarak uçtan uca şifrelemeyi doğrula."
+    "messageformat": "Collie, sadece telefon numarası ile bağlı olduğun sohbetlerdeki şifrelemeyi otomatik olarak doğrulayabilir. Sohbet bir kullanıcı adı veya ortak bir grupla başlatılmışsa, önceki ekrandaki rakamları karşılaştırarak veya cihazındaki kodu tarayarak uçtan uca şifrelemeyi doğrula."
   },
   "icu:SafetyNumberNotReady__body": {
     "messageformat": "Bu kişiyle mesaj alışverişinde bulunmanın ardından, bu kişi için bir güvenlik numarası oluşturulacaktır."
@@ -717,10 +717,10 @@
     "messageformat": "Hayır teşekkürler"
   },
   "icu:KeyTransparencyOnboardingDialog__Title": {
-    "messageformat": "Signal artık şifrelemeyi otomatik olarak doğrulayabiliyor"
+    "messageformat": "Collie artık şifrelemeyi otomatik olarak doğrulayabiliyor"
   },
   "icu:KeyTransparencyOnboardingDialog__Description-v2": {
-    "messageformat": "<paragraph>Telefon numarasıyla bağlandığın kişiler için Signal, anahtar şeffaflığı adı verilen bir süreç kullanarak bağlantının güvenli olup olmadığını otomatik olarak doğrulayabilir.</paragraph><paragraph>İlave güvenlik için karekod kullanarak veya güvenlik numaralarını karşılaştırarak bağlantıları manuel olarak doğrulamaya devam edebilirsin.</paragraph>"
+    "messageformat": "<paragraph>Telefon numarasıyla bağlandığın kişiler için Collie, anahtar şeffaflığı adı verilen bir süreç kullanarak bağlantının güvenli olup olmadığını otomatik olarak doğrulayabilir.</paragraph><paragraph>İlave güvenlik için karekod kullanarak veya güvenlik numaralarını karşılaştırarak bağlantıları manuel olarak doğrulamaya devam edebilirsin.</paragraph>"
   },
   "icu:KeyTransparencyOnboardingDialog__Continue": {
     "messageformat": "Devam"
@@ -888,7 +888,7 @@
     "messageformat": "Çıkartma paketi oluşturucu"
   },
   "icu:aboutSignalDesktop": {
-    "messageformat": "Signal Desktop Hakkında"
+    "messageformat": "Collie Desktop Hakkında"
   },
   "icu:screenShareWindow": {
     "messageformat": "Ekran paylaşımı"
@@ -906,7 +906,7 @@
     "messageformat": "Çıkış Yap"
   },
   "icu:signalDesktop": {
-    "messageformat": "Signal Desktop"
+    "messageformat": "Collie Desktop"
   },
   "icu:search": {
     "messageformat": "Ara"
@@ -960,13 +960,13 @@
     "messageformat": "Telefon numarasına göre bul"
   },
   "icu:welcomeToSignal": {
-    "messageformat": "Signal'e Hoşgeldin"
+    "messageformat": "Collie'e Hoşgeldin"
   },
   "icu:whatsNew": {
     "messageformat": "Bu güncellemede {whatsNew} olduğunu görün"
   },
   "icu:signalNonProfit": {
-    "messageformat": "Signal kâr amacı gütmeyen bir kuruluştur"
+    "messageformat": "Collie kâr amacı gütmeyen bir kuruluştur"
   },
   "icu:viewReleaseNotes": {
     "messageformat": "nelerin yeni"
@@ -1032,16 +1032,16 @@
     "messageformat": "Siz"
   },
   "icu:audioPermissionNeeded": {
-    "messageformat": "Sesli iletiler göndermek için Signal Desktop'ın mikrofonuna erişmesine izin ver."
+    "messageformat": "Sesli iletiler göndermek için Collie Desktop'ın mikrofonuna erişmesine izin ver."
   },
   "icu:audioCallingPermissionNeeded": {
-    "messageformat": "Aramalar için, Signal Desktop'ın mikrofonunuza erişimine izin vermelisiniz."
+    "messageformat": "Aramalar için, Collie Desktop'ın mikrofonunuza erişimine izin vermelisiniz."
   },
   "icu:videoCallingPermissionNeeded": {
-    "messageformat": "Görüntülü aramalar için, Signal Desktop'ın kameranıza erişimine izin vermelisiniz."
+    "messageformat": "Görüntülü aramalar için, Collie Desktop'ın kameranıza erişimine izin vermelisiniz."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Signal Desktop to access your camera."
+    "messageformat": "Allow Collie Desktop to access your camera."
   },
   "icu:allowAccess": {
     "messageformat": "Erişimine İzin Ver"
@@ -1068,13 +1068,13 @@
     "messageformat": "Sessize alındı"
   },
   "icu:cannotUpdateDetail-v2": {
-    "messageformat": "Signal güncellenemedi. <retryUpdateButton>Güncellemeyi yeniden dene</retryUpdateButton> ya da el ile kurmak için {url} adresini ziyaret et. Ardından bu sorun hakkında <contactSupportLink>destek ile iletişime geç</contactSupportLink>"
+    "messageformat": "Collie güncellenemedi. <retryUpdateButton>Güncellemeyi yeniden dene</retryUpdateButton> ya da el ile kurmak için {url} adresini ziyaret et. Ardından bu sorun hakkında <contactSupportLink>destek ile iletişime geç</contactSupportLink>"
   },
   "icu:cannotUpdateRequireManualDetail-v2": {
-    "messageformat": "Signal güncellenemedi. El ile kurmak için {url} adresini ziyaret et. Ardından bu sorun hakkında <contactSupportLink>destek ile iletişime geç</contactSupportLink>"
+    "messageformat": "Collie güncellenemedi. El ile kurmak için {url} adresini ziyaret et. Ardından bu sorun hakkında <contactSupportLink>destek ile iletişime geç</contactSupportLink>"
   },
   "icu:readOnlyVolume": {
-    "messageformat": "Signal Desktop muhtemelen macOS karantinasında ve otomatik güncellenemeyecek. Lütfen Bulucu ile  {app} uygulamasını  {folder} klasörüne taşıyın."
+    "messageformat": "Collie Desktop muhtemelen macOS karantinasında ve otomatik güncellenemeyecek. Lütfen Bulucu ile  {app} uygulamasını  {folder} klasörüne taşıyın."
   },
   "icu:ok": {
     "messageformat": "TAMAM"
@@ -1119,7 +1119,7 @@
     "messageformat": "Bu ileti bu cihazdan silinecektir."
   },
   "icu:deleteForEveryoneWarning": {
-    "messageformat": "Bu mesaj sohbette güncel bir Signal sürümü kullanan herkesten silinecek. Üyeler bir mesaj sildiğini görebilir."
+    "messageformat": "Bu mesaj sohbette güncel bir Collie sürümü kullanan herkesten silinecek. Üyeler bir mesaj sildiğini görebilir."
   },
   "icu:from": {
     "messageformat": "Gönderen"
@@ -1161,7 +1161,7 @@
     "messageformat": "{nickname} <muted>({titleNoNickname})</muted>"
   },
   "icu:AboutContactModal__TitleWithoutNickname__Tooltip": {
-    "messageformat": "\"{title}\" bu kişinin Signal'de kendisi için belirlediği profil adıdır."
+    "messageformat": "\"{title}\" bu kişinin Collie'de kendisi için belirlediği profil adıdır."
   },
   "icu:AboutContactModal__verified": {
     "messageformat": "Doğrulandı"
@@ -1176,7 +1176,7 @@
     "messageformat": "{name} kişisinden doğrudan mesaj yok"
   },
   "icu:AboutContactModal__signal-connection": {
-    "messageformat": "Signal Kişisi"
+    "messageformat": "Collie Kişisi"
   },
   "icu:AboutContactModal__system-contact": {
     "messageformat": "{name} sistem kişilerin arasında"
@@ -1485,7 +1485,7 @@
     "messageformat": "Daha Fazlasını Öğren"
   },
   "icu:ChatRefresh--summary": {
-    "messageformat": "Signal uçtan uca şifreleme kullanır ve bazen sohbet oturumunu yenilemesi gerekebilir. Bu, sohbetinin güvenliğini etkilemez ancak bu kişiden gelen bir mesajı kaçırmış olabilirsin ve ondan tekrar göndermesini isteyebilirsin."
+    "messageformat": "Collie uçtan uca şifreleme kullanır ve bazen sohbet oturumunu yenilemesi gerekebilir. Bu, sohbetinin güvenliğini etkilemez ancak bu kişiden gelen bir mesajı kaçırmış olabilirsin ve ondan tekrar göndermesini isteyebilirsin."
   },
   "icu:ChatRefresh--contactSupport": {
     "messageformat": "Destekle İletişime Geçin"
@@ -1512,7 +1512,7 @@
     "messageformat": "{sender} telefon numarasını değiştirdi"
   },
   "icu:JoinedSignal--notification": {
-    "messageformat": "Kontaklarınızdan biri Signal'e katıldı"
+    "messageformat": "Kontaklarınızdan biri Collie'e katıldı"
   },
   "icu:ConversationMerge--notification": {
     "messageformat": "{obsoleteConversationTitle} ve {conversationTitle} aynı hesap. Her iki sohbetin mesaj geçmişi burada."
@@ -1605,7 +1605,7 @@
     "messageformat": "Medya indirilemiyor"
   },
   "icu:BackfillFailureModal__body--timeout": {
-    "messageformat": "Masaüstünün ve telefonunun internet bağlantısını kontrol et. Telefonunda Signal'i aç, ardından yeniden indirmeyi dene."
+    "messageformat": "Masaüstünün ve telefonunun internet bağlantısını kontrol et. Telefonunda Collie'i aç, ardından yeniden indirmeyi dene."
   },
   "icu:BackfillFailureModal__body--not-found": {
     "messageformat": "Bu medya artık telefonunda mevcut değil ve indirilemez."
@@ -1626,10 +1626,10 @@
     "messageformat": "Dahasını öğrenin"
   },
   "icu:Install__scan-this-code": {
-    "messageformat": "Bu kodu telefonunuzdaki Signal uygulamasıyla tarayın"
+    "messageformat": "Bu kodu telefonunuzdaki Collie uygulamasıyla tarayın"
   },
   "icu:Install__instructions__1": {
-    "messageformat": "Signal'ı telefonunda aç"
+    "messageformat": "Collie'ı telefonunda aç"
   },
   "icu:Install__instructions__2": {
     "messageformat": "{settings}'a basın, sonra da {linkedDevices}'a tıklayın"
@@ -1647,7 +1647,7 @@
     "messageformat": "<paragraph>Beklenmeyen bir hata oluştu.</paragraph> <paragraph>Lütfen tekrar dene.</paragraph>"
   },
   "icu:Install__qr-failed-load__error--network": {
-    "messageformat": "Signal, mevcut ağını kullanarak bu cihazı bağlayamıyor."
+    "messageformat": "Collie, mevcut ağını kullanarak bu cihazı bağlayamıyor."
   },
   "icu:Install__qr-failed-load__retry": {
     "messageformat": "Tekrar dene"
@@ -1665,7 +1665,7 @@
     "messageformat": "Tüm veri silinsin mi?"
   },
   "icu:Install__confirm-data-deletion__body": {
-    "messageformat": "Bu masaüstüne farklı bir Signal hesabı bağlamaya çalışıyorsun. Devam edersen, şu anda Signal Desktop'ta bulunan tüm veriler silinecektir."
+    "messageformat": "Bu masaüstüne farklı bir Collie hesabı bağlamaya çalışıyorsun. Devam edersen, şu anda Collie Desktop'ta bulunan tüm veriler silinecektir."
   },
   "icu:Install__confirm-data-deletion__continue": {
     "messageformat": "Devam"
@@ -1680,7 +1680,7 @@
     "messageformat": "Cihaz adı"
   },
   "icu:Preferences--device-name__description": {
-    "messageformat": "Bu cihazın adını değiştirmek için telefonunda Signal'i aç ve Ayarlar > Bağlı Cihazlar bölümüne git"
+    "messageformat": "Bu cihazın adını değiştirmek için telefonunda Collie'i aç ve Ayarlar > Bağlı Cihazlar bölümüne git"
   },
   "icu:Preferences__EmojiSkinToneDefaultSetting__Label": {
     "messageformat": "Emoji ten rengi"
@@ -1875,7 +1875,7 @@
     "messageformat": "Otomatik anahtar doğrulama"
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__Description": {
-    "messageformat": "Etkinleştirildiğinde, Signal bire bir sohbetlerin şifrelemesini otomatik olarak doğrulamaya çalışacaktır."
+    "messageformat": "Etkinleştirildiğinde, Collie bire bir sohbetlerin şifrelemesini otomatik olarak doğrulamaya çalışacaktır."
   },
   "icu:Preferences__PrivacyPage__KeyTransparency__LearnMore": {
     "messageformat": "Daha Fazlasını Öğren"
@@ -1893,7 +1893,7 @@
     "messageformat": "Üzgünüz, halihazırda bağlı olan çok fazla cihazınız var. Bazılarını kaldırmayı deneyin."
   },
   "icu:installTooOld": {
-    "messageformat": "Bu cihazı telefonunuza bağlamak için bu cihazdaki Signal'i güncelleyin."
+    "messageformat": "Bu cihazı telefonunuza bağlamak için bu cihazdaki Collie'i güncelleyin."
   },
   "icu:installErrorHeader": {
     "messageformat": "Bir şeyler ters gitti!"
@@ -1944,7 +1944,7 @@
     "messageformat": "Bu arama bağlantısı artık geçerli değil."
   },
   "icu:calling__call-link-default-title": {
-    "messageformat": "Signal Araması"
+    "messageformat": "Collie Araması"
   },
   "icu:calling__call-link-delete-failed": {
     "messageformat": "Bağlantı silinemiyor. Bağlantını kontrol edip tekrar dene."
@@ -2118,16 +2118,16 @@
     "messageformat": "{count, plural, one {{count,number} kişi bu aramada} other {{count,number} kişi bu aramada}}"
   },
   "icu:calling__pre-call-info--will-ring-1": {
-    "messageformat": "Signal {person} kişisini arayacak"
+    "messageformat": "Collie {person} kişisini arayacak"
   },
   "icu:calling__pre-call-info--will-ring-2": {
-    "messageformat": "Signal {first} ve {second} kişilerini arayacak"
+    "messageformat": "Collie {first} ve {second} kişilerini arayacak"
   },
   "icu:calling__pre-call-info--will-ring-3": {
-    "messageformat": "Signal {first}, {second} ve {third} kişilerini arayacak"
+    "messageformat": "Collie {first}, {second} ve {third} kişilerini arayacak"
   },
   "icu:calling__pre-call-info--will-ring-many": {
-    "messageformat": "{others, plural, one {Signal {first}, {second} ve {others,number} diğer kişiyi arayacak} other {Signal {first}, {second} ve diğer {others,number} kişiyi arayacak}}"
+    "messageformat": "{others, plural, one {Collie {first}, {second} ve {others,number} diğer kişiyi arayacak} other {Collie {first}, {second} ve diğer {others,number} kişiyi arayacak}}"
   },
   "icu:calling__pre-call-info--will-notify-1": {
     "messageformat": "{person} bildirim alacak"
@@ -2181,13 +2181,13 @@
     "messageformat": "Yeniden bağlanıyor…"
   },
   "icu:calling__presenting--reconnecting--notification-body": {
-    "messageformat": "Bağlantın kesildi. Signal yeniden bağlanıyor."
+    "messageformat": "Bağlantın kesildi. Collie yeniden bağlanıyor."
   },
   "icu:calling__presenting--info": {
-    "messageformat": "Signal {window} penceresini paylaşıyor."
+    "messageformat": "Collie {window} penceresini paylaşıyor."
   },
   "icu:calling__presenting--info--unknown": {
-    "messageformat": "Signal ekran paylaşımı etkin"
+    "messageformat": "Collie ekran paylaşımı etkin"
   },
   "icu:calling__presenting--reconnecting": {
     "messageformat": "Yeniden bağlanıyor…"
@@ -2208,7 +2208,7 @@
     "messageformat": "İzin gerekiyor"
   },
   "icu:calling__presenting--macos-permission-description": {
-    "messageformat": "Signal'in bilgisayarınızın ekran kaydına ulaşmak için izne ihtiyacı var."
+    "messageformat": "Collie'in bilgisayarınızın ekran kaydına ulaşmak için izne ihtiyacı var."
   },
   "icu:calling__presenting--permission-instruction-step1": {
     "messageformat": "Sistem Özelliklerine gidin."
@@ -2217,7 +2217,7 @@
     "messageformat": "Sol alttaki kilit simgesine tıklayın ve bilgisayarınızın parolasını girin."
   },
   "icu:calling__presenting--permission-instruction-step3": {
-    "messageformat": "Sağ tarafta, Signal'in yanındaki kutuyu seçin. Eğer listede Signal'i göremiyorsanız + düğmesine tıklayarak onu ekleyin."
+    "messageformat": "Sağ tarafta, Collie'in yanındaki kutuyu seçin. Eğer listede Collie'i göremiyorsanız + düğmesine tıklayarak onu ekleyin."
   },
   "icu:calling__presenting--permission-open": {
     "messageformat": "Sistem Özelliklerini Aç"
@@ -2229,7 +2229,7 @@
     "messageformat": "Aramaları her zaman aktar"
   },
   "icu:alwaysRelayCallsDetail": {
-    "messageformat": "IP adresinizi kişinize göstermekten kaçınmak için tüm aramaları Signal sunucusundan aktarın. Etkinleştirildiğinde arama kalitesi düşecektir."
+    "messageformat": "IP adresinizi kişinize göstermekten kaçınmak için tüm aramaları Collie sunucusundan aktarın. Etkinleştirildiğinde arama kalitesi düşecektir."
   },
   "icu:permissions": {
     "messageformat": "İzinler"
@@ -2247,10 +2247,10 @@
     "messageformat": "Metin seçildiğinde metin biçimlendirme açılır penceresini göster"
   },
   "icu:spellCheckWillBeEnabled": {
-    "messageformat": "Yazım denetimi bir sonraki Signal başlangıcında etkin olacaktır."
+    "messageformat": "Yazım denetimi bir sonraki Collie başlangıcında etkin olacaktır."
   },
   "icu:spellCheckWillBeDisabled": {
-    "messageformat": "Yazım denetimi bir sonraki Signal başlangıcında devre dışı olacaktır."
+    "messageformat": "Yazım denetimi bir sonraki Collie başlangıcında devre dışı olacaktır."
   },
   "icu:SystemTraySetting__minimize-to-system-tray": {
     "messageformat": "Sistem çubuğuna küçült"
@@ -2274,7 +2274,7 @@
     "messageformat": "Tüm veri silinsin mi?"
   },
   "icu:deleteAllDataBody": {
-    "messageformat": "Signal Desktop'ın bu sürümündeki tüm veriler ve mesajlar silinsin mi? Signal hesabın ve telefonundaki veya diğer bağlı cihazlarındaki veriler silinmez."
+    "messageformat": "Collie Desktop'ın bu sürümündeki tüm veriler ve mesajlar silinsin mi? Collie hesabın ve telefonundaki veya diğer bağlı cihazlarındaki veriler silinmez."
   },
   "icu:deleteAllDataProgress": {
     "messageformat": "Bağlantı kesiliyor ve tüm veriler siliniyor…"
@@ -2283,7 +2283,7 @@
     "messageformat": "Hesabı sil"
   },
   "icu:deleteAccountExplanation": {
-    "messageformat": "Bu işlem hesap bilgini, profilini ve tüm mesajlarını silecektir. Tüm Signal gruplarından da çıkarılacaksın."
+    "messageformat": "Bu işlem hesap bilgini, profilini ve tüm mesajlarını silecektir. Tüm Collie gruplarından da çıkarılacaksın."
   },
   "icu:deleteAccountButton": {
     "messageformat": "Hesabı sil"
@@ -2292,13 +2292,13 @@
     "messageformat": "Hesap Silinsin mi?"
   },
   "icu:deleteAccountDialogBody": {
-    "messageformat": "Bu işlem hesap bilgini, profilini ve tüm mesajlarını silecektir. Tüm Signal gruplarından da çıkarılacaksın. Bu işlem tamamlandıktan sonra uygulama kapanacaktır."
+    "messageformat": "Bu işlem hesap bilgini, profilini ve tüm mesajlarını silecektir. Tüm Collie gruplarından da çıkarılacaksın. Bu işlem tamamlandıktan sonra uygulama kapanacaktır."
   },
   "icu:DeleteAccountConfirmDialog--Title": {
     "messageformat": "Hesabı sil"
   },
   "icu:DeleteAccountConfirmDialog--Description": {
-    "messageformat": "Bu işlem hesap bilgini, profilini ve tüm mesajlarını silecektir. Tüm Signal gruplarından da çıkarılacaksın."
+    "messageformat": "Bu işlem hesap bilgini, profilini ve tüm mesajlarını silecektir. Tüm Collie gruplarından da çıkarılacaksın."
   },
   "icu:DeleteAccountConfirmDialog--ConfirmNumber": {
     "messageformat": "Telefon numaranı onayla"
@@ -2313,7 +2313,7 @@
     "messageformat": "Sil"
   },
   "icu:deleteOldIndexedDBData": {
-    "messageformat": "Daha önceki Signal Masaüstü kurulumundan kalma eski verilerin var. Eğer devam etmeyi seçersen bu veriler silinecek ve sıfırdan başlayacaksın."
+    "messageformat": "Daha önceki Collie Masaüstü kurulumundan kalma eski verilerin var. Eğer devam etmeyi seçersen bu veriler silinecek ve sıfırdan başlayacaksın."
   },
   "icu:deleteOldData": {
     "messageformat": "Eski Verileri Sil"
@@ -2370,10 +2370,10 @@
     "messageformat": "Kısmen silindi, ayrıntılar için tıkla"
   },
   "icu:expiredWarning": {
-    "messageformat": "Signal Desktop'ın bu sürümü kullanım dışı kaldı. İletişime devam etmek için lütfen en son sürüme yükseltin."
+    "messageformat": "Collie Desktop'ın bu sürümü kullanım dışı kaldı. İletişime devam etmek için lütfen en son sürüme yükseltin."
   },
   "icu:upgrade": {
-    "messageformat": "signal.org/download adresine gitmek için tıklayın"
+    "messageformat": "collie.im adresine gitmek için tıklayın"
   },
   "icu:mediaMessage": {
     "messageformat": "İçerik İletisi"
@@ -2382,7 +2382,7 @@
     "messageformat": "Kişileri içe aktar"
   },
   "icu:syncExplanation": {
-    "messageformat": "Tüm Signal gruplarını ve kişileri mobil cihazınızdan buraya aktarın."
+    "messageformat": "Tüm Collie gruplarını ve kişileri mobil cihazınızdan buraya aktarın."
   },
   "icu:syncNow": {
     "messageformat": "Şimdi içe aktar"
@@ -2415,7 +2415,7 @@
     "messageformat": "Dün {time}"
   },
   "icu:messageLoop": {
-    "messageformat": "Signal gelen bir mesajı işleyemiyor olabilir."
+    "messageformat": "Collie gelen bir mesajı işleyemiyor olabilir."
   },
   "icu:messageBodyTooLong": {
     "messageformat": "İleti metni çok uzun."
@@ -2577,13 +2577,13 @@
     "messageformat": "Düzenlemeler yalnızca bu mesajı gönderdikten sonraki 24 saat içinde uygulanabilir."
   },
   "icu:startConversation--username-not-found": {
-    "messageformat": "{atUsername} bir Signal kullanıcısı değil. Kullanıcı adını tam olarak girdiğinden emin ol."
+    "messageformat": "{atUsername} bir Collie kullanıcısı değil. Kullanıcı adını tam olarak girdiğinden emin ol."
   },
   "icu:startConversation--username-not-valid": {
     "messageformat": "{atUsername} geçerli bir kullanıcı adı değildir. Tam kullanıcı adını ve ardından basamak grubunu girdiğinden emin ol."
   },
   "icu:startConversation--phone-number-not-found": {
-    "messageformat": "Kullanıcı bulunamadı. \"{phoneNumber}\" bir Signal kullanıcısı değil."
+    "messageformat": "Kullanıcı bulunamadı. \"{phoneNumber}\" bir Collie kullanıcısı değil."
   },
   "icu:startConversation--phone-number-not-valid": {
     "messageformat": "Kullanıcı bulunamadı. \"{phoneNumber}\" geçerli bir telefon numarası değil."
@@ -2604,13 +2604,13 @@
     "messageformat": "Grup üye sınırına ulaşıldı"
   },
   "icu:chooseGroupMembers__maximum-group-size__body": {
-    "messageformat": "Signal grupları en fazla {max,number} üyeye sahip olabilir."
+    "messageformat": "Collie grupları en fazla {max,number} üyeye sahip olabilir."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__title": {
     "messageformat": "Önerilen üye sınırına ulaşıldı."
   },
   "icu:chooseGroupMembers__maximum-recommended-group-size__body": {
-    "messageformat": "Signal grupları en iyi {max,number} veya daha az üyeyle çalışır. Daha fazla üye eklenmesi iletilerin alımı ve gönderiminde gecikmelere yol açabilir."
+    "messageformat": "Collie grupları en iyi {max,number} veya daha az üyeyle çalışır. Daha fazla üye eklenmesi iletilerin alımı ve gönderiminde gecikmelere yol açabilir."
   },
   "icu:setGroupMetadata__title": {
     "messageformat": "Bu grubu adlandır"
@@ -2640,13 +2640,13 @@
     "messageformat": "Grup güncellenemedi. Bağlantınızı kontrol edip tekrar deneyin."
   },
   "icu:unlinkedWarning": {
-    "messageformat": "Mesajlaşmaya devam etmek için tıklayarak Signal Desktop'ı mobil cihazınıza yeniden bağlayın."
+    "messageformat": "Mesajlaşmaya devam etmek için tıklayarak Collie Desktop'ı mobil cihazınıza yeniden bağlayın."
   },
   "icu:unlinked": {
     "messageformat": "Bağlantı koparıldı"
   },
   "icu:unregisteredWarning": {
-    "messageformat": "Yeniden kaydolmak ve mesajlaşmaya devam etmek için tıkla. Signal Desktop'ın kaydedilmemiş olmasının nedeni büyük olasılıkla telefon numaranın farklı bir cihazda Signal'a kaydedilmiş olmasıdır."
+    "messageformat": "Yeniden kaydolmak ve mesajlaşmaya devam etmek için tıkla. Collie Desktop'ın kaydedilmemiş olmasının nedeni büyük olasılıkla telefon numaranın farklı bir cihazda Collie'a kaydedilmiş olmasıdır."
   },
   "icu:unregistered": {
     "messageformat": "Artık kayıtlı değil"
@@ -2658,16 +2658,16 @@
     "messageformat": "Güncellemeyi yeniden dene"
   },
   "icu:autoUpdateNewVersionMessage": {
-    "messageformat": "Signal'i yeniden başlatmak için tıklayın"
+    "messageformat": "Collie'i yeniden başlatmak için tıklayın"
   },
   "icu:downloadNewVersionMessage": {
     "messageformat": "Güncellemeyi indirmek için tıklayın"
   },
   "icu:downloadFullNewVersionMessage": {
-    "messageformat": "Signal güncellenemedi. Tekrar denemek için tıklayın."
+    "messageformat": "Collie güncellenemedi. Tekrar denemek için tıklayın."
   },
   "icu:autoUpdateRestartButtonLabel": {
-    "messageformat": "Signal'i Yeniden Başlat"
+    "messageformat": "Collie'i Yeniden Başlat"
   },
   "icu:autoUpdateIgnoreButtonLabel": {
     "messageformat": "Güncellemeyi yoksay"
@@ -2799,7 +2799,7 @@
     "messageformat": "Bazı ekler görüntülenemeyecek kadar büyük."
   },
   "icu:message--call-link-description": {
-    "messageformat": "Bir Signal Aramasına katılmak için bu bağlantıyı kullan"
+    "messageformat": "Bir Collie Aramasına katılmak için bu bağlantıyı kullan"
   },
   "icu:donation--missing": {
     "messageformat": "Bağış ayrıntıları getirilemiyor"
@@ -2811,7 +2811,7 @@
     "messageformat": "Bağışını görüntülemek için cep telefonunda bu mesaja dokun"
   },
   "icu:message--donation--unopened--label": {
-    "messageformat": "{sender} senin adına Signal'e bağış yaptı"
+    "messageformat": "{sender} senin adına Collie'e bağış yaptı"
   },
   "icu:message--donation--unopened--toast--incoming": {
     "messageformat": "Bu bağışı açmak için telefonunu kontrol et"
@@ -2868,7 +2868,7 @@
     "messageformat": "Desteğin için teşekkürler!"
   },
   "icu:modal--donation--description": {
-    "messageformat": "{name} adına Signal'e bağış yaptın. Böylece Signal'e olan desteklerini profillerinde gösterebilecekler."
+    "messageformat": "{name} adına Collie'e bağış yaptın. Böylece Collie'e olan desteklerini profillerinde gösterebilecekler."
   },
   "icu:stickers--toast--InstallFailed": {
     "messageformat": "Çıkartma paketi yüklenemedi"
@@ -2880,10 +2880,10 @@
     "messageformat": "Çıkartma ekle"
   },
   "icu:stickers--StickerManager--BlessedPacks": {
-    "messageformat": "Signal Tarafından"
+    "messageformat": "Collie Tarafından"
   },
   "icu:stickers--StickerManager--BlessedPacks--Empty": {
-    "messageformat": "Signal çıkartmaları mevcut değil"
+    "messageformat": "Collie çıkartmaları mevcut değil"
   },
   "icu:stickers--StickerManager--ReceivedPacks2": {
     "messageformat": "Seninle Paylaşıldı"
@@ -2940,7 +2940,7 @@
     "messageformat": "Çıkartma paketini yeniden sipariş etmek için sürükle"
   },
   "icu:stickers--StickerManagerBlessedPacksList--Label": {
-    "messageformat": "Signal Sanatçı Serisi çıkartma paketleri"
+    "messageformat": "Collie Sanatçı Serisi çıkartma paketleri"
   },
   "icu:stickers--StickerManagerReceivedPacksList--Label": {
     "messageformat": "Çıkartma paketleri alındı"
@@ -3255,19 +3255,19 @@
     "messageformat": "Mesaj, daha fazlasını görüntüleyemeyecek kadar uzun"
   },
   "icu:Message--unsupported-message": {
-    "messageformat": "{contact} size Signal'in yeni özelliğini kullanan bir ileti gönderdiği için işlenemiyor veya görüntülenemiyor."
+    "messageformat": "{contact} size Collie'in yeni özelliğini kullanan bir ileti gönderdiği için işlenemiyor veya görüntülenemiyor."
   },
   "icu:Message--unsupported-message-ask-to-resend": {
-    "messageformat": "Signal'in güncel sürümünü kullandığınıza göre {contact} kişisinin iletiyi tekrar göndermesini isteyebilirsiniz."
+    "messageformat": "Collie'in güncel sürümünü kullandığınıza göre {contact} kişisinin iletiyi tekrar göndermesini isteyebilirsiniz."
   },
   "icu:Message--from-me-unsupported-message": {
-    "messageformat": "Cihazlarınızdan biri Signal'in yeni özelliğini kullanan bir ileti gönderdiği için işlenemiyor veya görüntülenemiyor."
+    "messageformat": "Cihazlarınızdan biri Collie'in yeni özelliğini kullanan bir ileti gönderdiği için işlenemiyor veya görüntülenemiyor."
   },
   "icu:Message--from-me-unsupported-message-ask-to-resend": {
-    "messageformat": "Signal'in güncel sürümünü kullandığınıza göre gelecekteki buna benzer iletiler artık eşitlenecektir."
+    "messageformat": "Collie'in güncel sürümünü kullandığınıza göre gelecekteki buna benzer iletiler artık eşitlenecektir."
   },
   "icu:Message--update-signal": {
-    "messageformat": "Signal'i Güncelle"
+    "messageformat": "Collie'i Güncelle"
   },
   "icu:Message--tap-to-view--viewed": {
     "messageformat": "Görüldü"
@@ -3537,7 +3537,7 @@
     "messageformat": "Sohbet okunmadı olarak işaretlendi"
   },
   "icu:ArtCreator--Authentication--error": {
-    "messageformat": "Çıkartma Paketi Oluşturucu'yu kullanmak için lütfen Signal'i telefonunda ve bilgisayarında kur"
+    "messageformat": "Çıkartma Paketi Oluşturucu'yu kullanmak için lütfen Collie'i telefonunda ve bilgisayarında kur"
   },
   "icu:Reactions--remove": {
     "messageformat": "Tepkiyi kaldır"
@@ -3558,16 +3558,16 @@
     "messageformat": "Güvenlik ipuçları"
   },
   "icu:SafetyTipsModal__TipTitle--SignalChat": {
-    "messageformat": "Signal'dan gelen sohbetleri yanıtlama"
+    "messageformat": "Collie'dan gelen sohbetleri yanıtlama"
   },
   "icu:SafetyTipsModal__TipDescription--SignalChat": {
-    "messageformat": "Signal hiçbir zaman kayıt kodun, PIN kodun veya kurtarma anahtarın için sana mesaj atmaz. Signal olduğunu iddia eden bir sohbeti hiçbir zaman yanıtlama."
+    "messageformat": "Collie hiçbir zaman kayıt kodun, PIN kodun veya kurtarma anahtarın için sana mesaj atmaz. Collie olduğunu iddia eden bir sohbeti hiçbir zaman yanıtlama."
   },
   "icu:SafetyTipsModal__TipTitle--NamesAndPhotos": {
     "messageformat": "Adları ve fotoğrafları incele"
   },
   "icu:SafetyTipsModal__TipDescription--NamesAndPhotos": {
-    "messageformat": "\"Ad doğrulanmadı\" bildirimini ara. Herkes Signal'da kendi profil adını ayarlar."
+    "messageformat": "\"Ad doğrulanmadı\" bildirimini ara. Herkes Collie'da kendi profil adını ayarlar."
   },
   "icu:SafetyTipsModal__TipTitle--Scams": {
     "messageformat": "Dolandırıcılıklara dikkat et"
@@ -3576,16 +3576,16 @@
     "messageformat": "Yanıtlamanı sağlamaya çalışan belirsiz mesajlardan kaçın. Finansal ipuçları ve şüpheli web bağlantılarına karşı dikkatli ol."
   },
   "icu:SafetyTipsModal__TipTitle--DontRespond": {
-    "messageformat": "Signal'dan gelen sohbetleri yanıtlama"
+    "messageformat": "Collie'dan gelen sohbetleri yanıtlama"
   },
   "icu:SafetyTipsModal__TipDescription--DontRespond": {
-    "messageformat": "Signal hiçbir zaman kayıt kodun, PIN kodun veya kurtarma anahtarın için sana mesaj atmaz. Signal veya Signal Destek olduğunu iddia eden sohbetleri yanıtlama. Kötü niyetli kişiler hesabını ele geçirmek için sahte adlar oluşturabilir."
+    "messageformat": "Collie hiçbir zaman kayıt kodun, PIN kodun veya kurtarma anahtarın için sana mesaj atmaz. Collie veya Collie Destek olduğunu iddia eden sohbetleri yanıtlama. Kötü niyetli kişiler hesabını ele geçirmek için sahte adlar oluşturabilir."
   },
   "icu:SafetyTipsModal__TipTitle--ReviewNames": {
     "messageformat": "Adları ve fotoğrafları incele"
   },
   "icu:SafetyTipsModal__TipDescription--ReviewNames": {
-    "messageformat": "\"Ad doğrulanmadı\" bildirimini ara. Herkes Signal'da kendi profil adını ve fotoğrafını ayarlar. Yeni bir isteğin kimden geldiğinden emin değilsen, isteği yok saymak daha güvenlidir."
+    "messageformat": "\"Ad doğrulanmadı\" bildirimini ara. Herkes Collie'da kendi profil adını ve fotoğrafını ayarlar. Yeni bir isteğin kimden geldiğinden emin değilsen, isteği yok saymak daha güvenlidir."
   },
   "icu:SafetyTipsModal__TipTitle--Crypto": {
     "messageformat": "Kripto veya para dolandırıcılıkları"
@@ -3645,7 +3645,7 @@
     "messageformat": "Grup üyeleri sizi bu gruba tekrar ekleyebilecekler."
   },
   "icu:MessageRequests--unblock-signal-confirm-body": {
-    "messageformat": "Signal güncellemeleri ve haberleri alacaksın."
+    "messageformat": "Collie güncellemeleri ve haberleri alacaksın."
   },
   "icu:MessageRequests--block-and-report-spam-success-toast": {
     "messageformat": "İstenmeyen ileti olarak bildirildi ve engellendi."
@@ -3663,7 +3663,7 @@
     "messageformat": "Bu grubun iletilerini veya güncellemelerini artık almayacaksınız ve üyeleri sizi bu gruba tekrar ekleyemeyecekler."
   },
   "icu:MessageRequests--block-signal-confirm-body": {
-    "messageformat": "Artık Signal güncellemeleri ve haberleri almayacaksın."
+    "messageformat": "Artık Collie güncellemeleri ve haberleri almayacaksın."
   },
   "icu:MessageRequests--reportAndMaybeBlock": {
     "messageformat": "Bildir..."
@@ -3672,13 +3672,13 @@
     "messageformat": "Spam olarak bildirilsin mi?"
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--direct": {
-    "messageformat": "Signal, bu kişinin spam gönderiyor olabileceği konusunda bilgilendirilecektir. Signal hiçbir sohbetin içeriğini göremiyor."
+    "messageformat": "Collie, bu kişinin spam gönderiyor olabileceği konusunda bilgilendirilecektir. Collie hiçbir sohbetin içeriğini göremiyor."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group--unknown-contact": {
-    "messageformat": "Signal, bu gruba davet eden kişinin spam gönderiyor olabileceği konusunda seni bilgilendirilecektir. Signal hiçbir sohbetin içeriğini göremiyor."
+    "messageformat": "Collie, bu gruba davet eden kişinin spam gönderiyor olabileceği konusunda seni bilgilendirilecektir. Collie hiçbir sohbetin içeriğini göremiyor."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-body--group": {
-    "messageformat": "Signal, bu gruba davet eden {name} adlı kişinin spam gönderiyor olabileceği konusunda seni bilgilendirilecektir. Signal hiçbir sohbetin içeriğini göremiyor."
+    "messageformat": "Collie, bu gruba davet eden {name} adlı kişinin spam gönderiyor olabileceği konusunda seni bilgilendirilecektir. Collie hiçbir sohbetin içeriğini göremiyor."
   },
   "icu:MessageRequests--ReportAndMaybeBlockModal-report": {
     "messageformat": "Spam bildir"
@@ -3720,7 +3720,7 @@
     "messageformat": "İstek kabul edilsin mi?"
   },
   "icu:MessageRequests--accept-confirm-body-v2": {
-    "messageformat": "Yalnızca güvendiğin insanların isteklerini kabul et. Signal kayıt kodun, PIN kodun veya kurtarma anahtarın için sana <bold>hiçbir zaman</bold> mesaj atmaz."
+    "messageformat": "Yalnızca güvendiğin insanların isteklerini kabul et. Collie kayıt kodun, PIN kodun veya kurtarma anahtarın için sana <bold>hiçbir zaman</bold> mesaj atmaz."
   },
   "icu:MessageRequests--continue": {
     "messageformat": "Devam"
@@ -3774,16 +3774,16 @@
     "messageformat": "Ad doğrulanmadı"
   },
   "icu:ConversationHero--signal-official-chat": {
-    "messageformat": "Bu, Signal'in resmi ve tek sohbetidir"
+    "messageformat": "Bu, Collie'in resmi ve tek sohbetidir"
   },
   "icu:ConversationHero--signal-official-chat-title": {
     "messageformat": "Resmi sohbet"
   },
   "icu:ConversationHero--signal-official-account--description": {
-    "messageformat": "Signal'dan gelen tek resmi sohbet. Haberler ve sürüm notları ile güncel bilgilere eriş."
+    "messageformat": "Collie'dan gelen tek resmi sohbet. Haberler ve sürüm notları ile güncel bilgilere eriş."
   },
   "icu:Timeline--signal-official-chat--chip": {
-    "messageformat": "Signal'dan gelen tek resmi sohbet."
+    "messageformat": "Collie'dan gelen tek resmi sohbet."
   },
   "icu:ConversationHero--release-notes": {
     "messageformat": "Haberler ve sürüm notları ile güncel bilgilere eriş."
@@ -3849,10 +3849,10 @@
     "messageformat": "Cevaplanmamış görüntülü arama"
   },
   "icu:minimizeToTrayNotification--title": {
-    "messageformat": "Signal hâlâ çalışıyor"
+    "messageformat": "Collie hâlâ çalışıyor"
   },
   "icu:minimizeToTrayNotification--body": {
-    "messageformat": "Signal, bildirim alanında çalışmaya devam edecek. Bunu Signal ayarlarından değiştirebilirsin."
+    "messageformat": "Collie, bildirim alanında çalışmaya devam edecek. Bunu Collie ayarlarından değiştirebilirsin."
   },
   "icu:incomingAudioCall": {
     "messageformat": "Gelen sesli arama"
@@ -4062,7 +4062,7 @@
     "messageformat": "Arama bağlantısını kopyala"
   },
   "icu:CallingAdhocCallInfo__ShareViaSignal": {
-    "messageformat": "Arama bağlantısını Signal ile paylaş"
+    "messageformat": "Arama bağlantısını Collie ile paylaş"
   },
   "icu:CallingAdhocCallInfo__RemoveClientDialogBody": {
     "messageformat": "{name} aramadan çıkarılsın mı?"
@@ -4209,7 +4209,7 @@
     "messageformat": "Bilinmeyen bağlantı sürümü"
   },
   "icu:GroupV2--join--unknown-link-version": {
-    "messageformat": "Bu bağlantı Signal Desktop'un bu sürümünde desteklenmiyor."
+    "messageformat": "Bu bağlantı Collie Desktop'un bu sürümünde desteklenmiyor."
   },
   "icu:GroupV2--join--link-revoked--title": {
     "messageformat": "Gruba Katılınamadı"
@@ -4797,10 +4797,10 @@
     "messageformat": "Kullanıcı verilerini silme ve uygulamayı sıfırlama"
   },
   "icu:BadgeDialog__become-a-sustainer-button": {
-    "messageformat": "Signal'e Bağış Yap"
+    "messageformat": "Collie'e Bağış Yap"
   },
   "icu:BadgeDialog__name-supports-signal": {
-    "messageformat": "{name} Signal'ı destekliyor"
+    "messageformat": "{name} Collie'ı destekliyor"
   },
   "icu:BackupImportScreen__title": {
     "messageformat": "Mesajlar senkronize ediliyor"
@@ -4923,7 +4923,7 @@
     "messageformat": "Hesap işlemi gerekli"
   },
   "icu:CriticalIdlePrimaryDeviceModal__description": {
-    "messageformat": "Bu hesabı kullanmaya devam etmek için telefonunda Signal'ı açman gerekiyor. Telefonunda Signal'ı açmazsan, hesabın kısa süre içinde silinecektir. <learnMoreLink>Dahasını öğren</learnMoreLink>"
+    "messageformat": "Bu hesabı kullanmaya devam etmek için telefonunda Collie'ı açman gerekiyor. Telefonunda Collie'ı açmazsan, hesabın kısa süre içinde silinecektir. <learnMoreLink>Dahasını öğren</learnMoreLink>"
   },
   "icu:LowDiskSpaceBackupImportModal__title": {
     "messageformat": "Medya geri yüklenemiyor"
@@ -5010,10 +5010,10 @@
     "messageformat": "Eklenti veya anket ekle"
   },
   "icu:CompositionArea--sms-only__title": {
-    "messageformat": "Bu kişi Signal kullanmıyor"
+    "messageformat": "Bu kişi Collie kullanmıyor"
   },
   "icu:CompositionArea--sms-only__body": {
-    "messageformat": "Signal Desktop Signal olmayan kişilerle ileti alışverişini desteklemiyor. Bu kişiye daha güvenli ileti deneyimi için Signal kurmasını söyleyin."
+    "messageformat": "Collie Desktop Collie olmayan kişilerle ileti alışverişini desteklemiyor. Bu kişiye daha güvenli ileti deneyimi için Collie kurmasını söyleyin."
   },
   "icu:CompositionArea--sms-only__spinner-label": {
     "messageformat": "Kişinin kayıt durumu denetleniyor"
@@ -5268,10 +5268,10 @@
     "messageformat": "Engeli kaldır"
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-direct": {
-    "messageformat": "Signal, bu kişinin spam gönderiyor olabileceği konusunda bilgilendirilecektir. Signal hiçbir sohbetin içeriğini göremez."
+    "messageformat": "Collie, bu kişinin spam gönderiyor olabileceği konusunda bilgilendirilecektir. Collie hiçbir sohbetin içeriğini göremez."
   },
   "icu:ConversationDetailsActions--report-spam-modal-content-group": {
-    "messageformat": "Signal, seni bu gruba davet eden kişinin spam gönderiyor olabileceği konusunda bilgilendirilecektir. Signal hiçbir sohbetin içeriğini göremez."
+    "messageformat": "Collie, seni bu gruba davet eden kişinin spam gönderiyor olabileceği konusunda bilgilendirilecektir. Collie hiçbir sohbetin içeriğini göremez."
   },
   "icu:ConversationDetailsActions--report-spam-modal-report-spam": {
     "messageformat": "Spam bildir"
@@ -5319,7 +5319,7 @@
     "messageformat": "Takma ad"
   },
   "icu:EditNicknameAndNoteModal__Description": {
-    "messageformat": "Takma adlar ve notlar, Signal ile saklanır ve uçtan uca şifrelenir. Bunlar yalnızca senin tarafından görülebilir."
+    "messageformat": "Takma adlar ve notlar, Collie ile saklanır ve uçtan uca şifrelenir. Bunlar yalnızca senin tarafından görülebilir."
   },
   "icu:EditNicknameAndNoteModal__FirstName__Label": {
     "messageformat": "Ad"
@@ -5602,7 +5602,7 @@
     "ignoreUnused": true
   },
   "icu:DeleteMessagesModal--adminDeleteConfirmation--description__rollout": {
-    "messageformat": "{count, plural, one {Signal'ın en güncel sürümlerinde grup üyeleri, bu mesajı senin sildiğini görecektir.} other {Signal'ın en güncel sürümlerinde grup üyeleri, bu mesajları senin sildiğini görecektir.}}"
+    "messageformat": "{count, plural, one {Collie'ın en güncel sürümlerinde grup üyeleri, bu mesajı senin sildiğini görecektir.} other {Collie'ın en güncel sürümlerinde grup üyeleri, bu mesajları senin sildiğini görecektir.}}"
   },
   "icu:DeleteMessagesModal--noteToSelf--deleteSync": {
     "messageformat": "Sil"
@@ -5725,7 +5725,7 @@
     "messageformat": "Boş veya silinmiş mesajlar iletilemez"
   },
   "icu:ShareCallLinkViaSignal__DraftMessageText": {
-    "messageformat": "Bir Signal Aramasına katılmak için bu bağlantıyı kullan: {url}"
+    "messageformat": "Bir Collie Aramasına katılmak için bu bağlantıyı kullan: {url}"
   },
   "icu:MessageRequestWarning__review-carefully": {
     "messageformat": "İstekleri dikkatlice incele"
@@ -5734,7 +5734,7 @@
     "messageformat": "Güvenlik ipuçları"
   },
   "icu:ContactSpoofing__same-name--link": {
-    "messageformat": "İstekleri dikkatlice incele. Signal aynı ada sahip başka bir kişi buldu. <reviewRequestLink>İsteği incele</reviewRequestLink>"
+    "messageformat": "İstekleri dikkatlice incele. Collie aynı ada sahip başka bir kişi buldu. <reviewRequestLink>İsteği incele</reviewRequestLink>"
   },
   "icu:ContactSpoofing__same-name-in-group--link": {
     "messageformat": "{count, plural, one {{count,number} grup üyesi aynı ada sahip. <reviewRequestLink>Üyeleri incele</reviewRequestLink>} other {{count,number} grup üyesi aynı ada sahip. <reviewRequestLink>Üyeleri incele</reviewRequestLink>}}"
@@ -5767,7 +5767,7 @@
     "messageformat": "Başka ortak grup yok"
   },
   "icu:ContactSpoofingReviewDialog__signal-connection": {
-    "messageformat": "Signal Kişisi"
+    "messageformat": "Collie Kişisi"
   },
   "icu:ContactSpoofingReviewDialog__group__name-change-info": {
     "messageformat": "Yakın zamanda {oldName} profil adını {newName} şeklinde değiştirdi"
@@ -5785,7 +5785,7 @@
     "messageformat": "İleti göndermeyi sürdürmek için doğrulayın"
   },
   "icu:CaptchaDialog__first-paragraph": {
-    "messageformat": "Signal'de istenmeyen iletileri önlemek için, lütfen doğrulamayı tamamlayın."
+    "messageformat": "Collie'de istenmeyen iletileri önlemek için, lütfen doğrulamayı tamamlayın."
   },
   "icu:CaptchaDialog__second-paragraph": {
     "messageformat": "Doğrulamadan sonra, ileti göndermeye devam edebilirsiniz. Tüm duraklatılmış iletiler otomatik olarak gönderilecektir."
@@ -6172,7 +6172,7 @@
     "messageformat": "Bu değişiklerden vazgeçmek ister misiniz?"
   },
   "icu:ConfirmationDialog__Title--in-call-close-requested": {
-    "messageformat": "Signal kapatılıp arama sonlandırılsın mı?"
+    "messageformat": "Collie kapatılıp arama sonlandırılsın mı?"
   },
   "icu:ConfirmationDialog__Title--close-requested-not-now": {
     "messageformat": "Şimdi Değil"
@@ -6275,7 +6275,7 @@
     "messageformat": "Genel"
   },
   "icu:Preferences__button--donate": {
-    "messageformat": "Signal'e Bağış Yap"
+    "messageformat": "Collie'e Bağış Yap"
   },
   "icu:Preferences__button--appearance": {
     "messageformat": "Görünüm"
@@ -6356,7 +6356,7 @@
     "messageformat": "Bağlı cihazlar"
   },
   "icu:Preferences--LinkedDevices--description": {
-    "messageformat": "Signal'ı başka bir cihazda kullan. Mesajların bağlı cihazlarınla senkronize edilir. <learnMore>Daha fazlasını öğren</learnMore>"
+    "messageformat": "Collie'ı başka bir cihazda kullan. Mesajların bağlı cihazlarınla senkronize edilir. <learnMore>Daha fazlasını öğren</learnMore>"
   },
   "icu:Preferences--LinkedDevices--button": {
     "messageformat": "Yeni bir cihaz bağla"
@@ -6386,16 +6386,16 @@
     "messageformat": "Mesajlar ve sohbet bilgileri tüm cihazlarda uçtan uca şifreleme ile korunmaktadır"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--title": {
-    "messageformat": "Bağlı cihazda Signal"
+    "messageformat": "Bağlı cihazda Collie"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet1": {
     "messageformat": "Bağlı cihazlardaki tüm mesajlaşmalar gizlidir"
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet2": {
-    "messageformat": "Signal mesajları, bağlandıktan sonra masaüstündeki Signal ile senkronize edilir."
+    "messageformat": "Collie mesajları, bağlandıktan sonra masaüstündeki Collie ile senkronize edilir."
   },
   "icu:Preferences--LinkedDevices--LearnMoreDialog--bullet3": {
-    "messageformat": "Diğer cihazında Signal'ı yüklemek için <linkToSignal>signal.org/download</linkToSignal> adresini ziyaret et"
+    "messageformat": "Diğer cihazında Collie'ı yüklemek için <linkToSignal>collie.im</linkToSignal> adresini ziyaret et"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--title": {
     "messageformat": "Cihaz adını düzenle"
@@ -6431,7 +6431,7 @@
     "messageformat": "Cihaz bağlanması başarısız oldu"
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--description": {
-    "messageformat": "Signal'ın son sürümünde olduğundan ve diğer bir uygulamadan değil, Signal'ın içinden bir karekod taradığından emin ol."
+    "messageformat": "Collie'ın son sürümünde olduğundan ve diğer bir uygulamadan değil, Collie'ın içinden bir karekod taradığından emin ol."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--ErrorDialog--retry-button": {
     "messageformat": "Tekrar dene"
@@ -6458,7 +6458,7 @@
     "messageformat": "{percentage,number,percent} tamamlandı"
   },
   "icu:Preferences--LinkedDevices--TransferringMessagesDialog--do-not-close": {
-    "messageformat": "Signal'ı kapatma"
+    "messageformat": "Collie'ı kapatma"
   },
   "icu:Preferences--LinkedDevices--LinkingDeviceDialog--title": {
     "messageformat": "Cihaz bağlanıyor"
@@ -6533,10 +6533,10 @@
     "messageformat": "Destek ile iletişime geç"
   },
   "icu:Preferences--signal-login": {
-    "messageformat": "Signal Login"
+    "messageformat": "Collie Login"
   },
   "icu:Preferences--signal-login-description": {
-    "messageformat": "Hesabını kurtarmak ve geri yüklemek için Signal Login'in kullanılır. Bu anahtarları güvendiğin bir parola yöneticisinde sakla. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>."
+    "messageformat": "Hesabını kurtarmak ve geri yüklemek için Collie Login'in kullanılır. Bu anahtarları güvendiğin bir parola yöneticisinde sakla. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>."
   },
   "icu:Preferences--signal-login-description--learn-more": {
     "messageformat": "Daha fazla bilgi"
@@ -6548,7 +6548,7 @@
     "messageformat": "2 anahtar"
   },
   "icu:Preferences__SignalAccountKeys__Title": {
-    "messageformat": "Signal Login'in"
+    "messageformat": "Collie Login'in"
   },
   "icu:Preferences__SignalAccountKeys__Description": {
     "messageformat": "Bunu güvenli bir yerde sakla; hesabını ve verilerini kurtarman için giriş bilgilerin gerekir. Kimseyle paylaşma."
@@ -6566,7 +6566,7 @@
     "messageformat": "Bu bir bağlı cihazdır"
   },
   "icu:Preferences__Account__LinkedDevice__description": {
-    "messageformat": "Hesap ayarlarını yönetmek için ana cihazında Signal'ı aç."
+    "messageformat": "Hesap ayarlarını yönetmek için ana cihazında Collie'ı aç."
   },
   "icu:Preferences--zoom": {
     "messageformat": "Yakınlaştırma seviyesi"
@@ -6611,10 +6611,10 @@
     "messageformat": "Oluştur"
   },
   "icu:Preferences--signal-pin": {
-    "messageformat": "Signal PIN'i"
+    "messageformat": "Collie PIN'i"
   },
   "icu:Preferences--signal-pin__footer": {
-    "messageformat": "PIN'ler, Signal'da saklanan bilgilerini yalnızca senin erişebileceğin şekilde şifrelenmiş halde tutar. PIN'in kurtarılamaz. Signal'ı yeniden yüklediğinde; profilin, ayarların ve kişilerin geri yüklenir. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
+    "messageformat": "PIN'ler, Collie'da saklanan bilgilerini yalnızca senin erişebileceğin şekilde şifrelenmiş halde tutar. PIN'in kurtarılamaz. Collie'ı yeniden yüklediğinde; profilin, ayarların ve kişilerin geri yüklenir. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
   },
   "icu:Preferences--signal-pin-advanced-settings": {
     "messageformat": "Gelişmiş PIN ayarları"
@@ -6626,7 +6626,7 @@
     "messageformat": "Devre dışı bırak"
   },
   "icu:Preferences--disable-signal-pin--footer": {
-    "messageformat": "PIN'i devre dışı bırakırsan, elle yedekleyip geri yüklemediğin sürece Signal'ı yeniden kaydettiğinde tüm verilerini kaybedersin. PIN devre dışıyken Kaydolma Kilidini açamazsın."
+    "messageformat": "PIN'i devre dışı bırakırsan, elle yedekleyip geri yüklemediğin sürece Collie'ı yeniden kaydettiğinde tüm verilerini kaybedersin. PIN devre dışıyken Kaydolma Kilidini açamazsın."
   },
   "icu:DisableSignalPinErrorDialog--reg-lock--title": {
     "messageformat": "PIN'i devre dışı bırakma işlemi kaydolma kilidi nedeniyle başarısız oldu"
@@ -6656,7 +6656,7 @@
     "messageformat": "Kaydolma Kilidi"
   },
   "icu:Preferences--registration-lock__footer": {
-    "messageformat": "Telefon numaranı Signal ile tekrar kaydetmek için Signal PIN'i istensin."
+    "messageformat": "Telefon numaranı Collie ile tekrar kaydetmek için Collie PIN'i istensin."
   },
   "icu:Preferences__Chats__TextInputSection__Title": {
     "messageformat": "Metin girişi"
@@ -6782,7 +6782,7 @@
     "messageformat": "Sohbet geçmişi dışa aktarılamıyor"
   },
   "icu:PlaintextExport--Error--DiskPermssions--Detail": {
-    "messageformat": "Signal'ın diske dosya yazma izni olmadığı için sohbet geçmişin dışa aktarılamıyor. Diskinin izinlerini değiştirmeyi veya sistem ayarlarını güncellemeyi dene ve ardından tekrar dışa aktar."
+    "messageformat": "Collie'ın diske dosya yazma izni olmadığı için sohbet geçmişin dışa aktarılamıyor. Diskinin izinlerini değiştirmeyi veya sistem ayarlarını güncellemeyi dene ve ardından tekrar dışa aktar."
   },
   "icu:LocalBackupExport--ProgressDialog--Header": {
     "messageformat": "Yedekleme dışa aktarılıyor"
@@ -6797,7 +6797,7 @@
     "messageformat": "Yedekleme klasörünü telefonunun depolama alanına aktar"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsInstall": {
-    "messageformat": "Telefonuna Signal'ın yeni bir kopyasını yükle"
+    "messageformat": "Telefonuna Collie'ın yeni bir kopyasını yükle"
   },
   "icu:LocalBackupExport--CompleteDialog--RestoreInstructionsRestore": {
     "messageformat": "\"Geri Yükle veya Aktar\"a dokun ve \"Cihazda Yedekleme\"yi seç"
@@ -7067,13 +7067,13 @@
     "messageformat": "Ara"
   },
   "icu:Preferences--signal-backups": {
-    "messageformat": "Signal Güvenli Yedeklemeler"
+    "messageformat": "Collie Güvenli Yedeklemeler"
   },
   "icu:Preferences--signal-backups-off-description": {
-    "messageformat": "Signal'ın uçtan uca şifrelenmiş güvenli depolama hizmeti ile otomatik yedeklemeler. Telefonunla başla. <learnMoreLink>Dahasını öğren</learnMoreLink>."
+    "messageformat": "Collie'ın uçtan uca şifrelenmiş güvenli depolama hizmeti ile otomatik yedeklemeler. Telefonunla başla. <learnMoreLink>Dahasını öğren</learnMoreLink>."
   },
   "icu:Preferences--backup-section-description": {
-    "messageformat": "Mesaj geçmişini yedekle böylece yeni bir telefon aldığında veya Signal'i yeniden yüklediğinde asla veri kaybetmezsin."
+    "messageformat": "Mesaj geçmişini yedekle böylece yeni bir telefon aldığında veya Collie'i yeniden yüklediğinde asla veri kaybetmezsin."
   },
   "icu:Preferences--backup-details__header": {
     "messageformat": "Yedekleme detayları"
@@ -7103,13 +7103,13 @@
     "messageformat": "Abonelik iptal edildi"
   },
   "icu:Preferences--backup-media-plan__note": {
-    "messageformat": "Signal Güvenli Yedeklemeler aboneliğini telefonundan yönetebilir veya iptal edebilirsin."
+    "messageformat": "Collie Güvenli Yedeklemeler aboneliğini telefonundan yönetebilir veya iptal edebilirsin."
   },
   "icu:Preferences--backup-messages-plan__note": {
-    "messageformat": "Signal Güvenli Yedeklemeleri telefonundan yönetebilir veya yükseltebilirsin."
+    "messageformat": "Collie Güvenli Yedeklemeleri telefonundan yönetebilir veya yükseltebilirsin."
   },
   "icu:Preferences--backup-plan__not-found__note": {
-    "messageformat": "Signal Güvenli Yedeklemeler aboneliğini telefonundan yönetebilir veya yenileyebilirsin."
+    "messageformat": "Collie Güvenli Yedeklemeler aboneliğini telefonundan yönetebilir veya yenileyebilirsin."
   },
   "icu:Preferences--backup-created-at__label": {
     "messageformat": "Son yedekleme"
@@ -7127,7 +7127,7 @@
     "messageformat": "Telefonuna geri yükleyebileceğin uçtan uca şifrelenmiş bir yedekleme oluştur. "
   },
   "icu:Preferences--local-backups-restore-info": {
-    "messageformat": "Bir yedeklemeyi geri yüklemek için telefonuna Signal'ın yeni bir kopyasını yükle. Uygulamayı aç ve &quot;Geri yükle veya aktar&quot;a dokun. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
+    "messageformat": "Bir yedeklemeyi geri yüklemek için telefonuna Collie'ın yeni bir kopyasını yükle. Uygulamayı aç ve &quot;Geri yükle veya aktar&quot;a dokun. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-setup-folder": {
     "messageformat": "Klasör seç"
@@ -7163,7 +7163,7 @@
     "messageformat": "Kurtarma anahtarın"
   },
   "icu:Preferences--local-backups-recovery-key--description": {
-    "messageformat": "Hesabını ve verilerini kurtarmak için bu anahtar gereklidir. Güvenli bir yerde sakla ve hiçbir zaman kimseyle paylaşma. Signal kurtarma anahtarın için sana hiçbir zaman mesaj atmaz. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
+    "messageformat": "Hesabını ve verilerini kurtarmak için bu anahtar gereklidir. Güvenli bir yerde sakla ve hiçbir zaman kimseyle paylaşma. Collie kurtarma anahtarın için sana hiçbir zaman mesaj atmaz. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
   },
   "icu:Preferences__recovery-key__do-not-share-title": {
     "messageformat": "Kurtarma anahtarı paylaşma"
@@ -7178,7 +7178,7 @@
     "messageformat": "Anahtarı paylaşma"
   },
   "icu:CompositionInput__recovery-key-warning--description": {
-    "messageformat": "Kurtarma anahtarını kimseyle paylaşma. Hesabını ele geçirmelerine izin verme. Signal kurtarma anahtarın için <strong>sana hiçbir zaman mesaj atmaz</strong>. Signal olduğunu iddia eden bir sohbeti hiçbir zaman yanıtlama. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
+    "messageformat": "Kurtarma anahtarını kimseyle paylaşma. Hesabını ele geçirmelerine izin verme. Collie kurtarma anahtarın için <strong>sana hiçbir zaman mesaj atmaz</strong>. Collie olduğunu iddia eden bir sohbeti hiçbir zaman yanıtlama. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
   },
   "icu:Preferences--local-backups-confirm-recovery-key": {
     "messageformat": "Kurtarma anahtarını onayla"
@@ -7190,7 +7190,7 @@
     "messageformat": "Anahtarını güvende tut"
   },
   "icu:Preferences__local-backups-confirm-key-modal-body": {
-    "messageformat": "Anahtarını kaybedersen Signal yedeklemeni geri yüklemene yardımcı olamaz. Güvenli ve emniyetli bir yerde sakla ve başkalarıyla paylaşma."
+    "messageformat": "Anahtarını kaybedersen Collie yedeklemeni geri yüklemene yardımcı olamaz. Güvenli ve emniyetli bir yerde sakla ve başkalarıyla paylaşma."
   },
   "icu:Preferences__local-backups-confirm-key-modal-continue": {
     "messageformat": "Devam"
@@ -7241,7 +7241,7 @@
     "messageformat": "Yedeklemeleri etkinleştirmek için kimlik doğrulaması gerekir."
   },
   "icu:Preferences__local-backups-auth-error--unauthorized": {
-    "messageformat": "Bu eylem tamamlanamadı çünkü sistem doğrulaması başarısız oldu. Lütfen tekrar dene ya da mobil cihazındaki Signal uygulamasını açıp kurtarma anahtarını görüntülemek için Yedekleme Ayarları'na git."
+    "messageformat": "Bu eylem tamamlanamadı çünkü sistem doğrulaması başarısız oldu. Lütfen tekrar dene ya da mobil cihazındaki Collie uygulamasını açıp kurtarma anahtarını görüntülemek için Yedekleme Ayarları'na git."
   },
   "icu:Preferences__local-backups-auth-error--unknown-error": {
     "messageformat": "Bu işlem için sistem kimlik doğrulaması istenirken bir hata oluştu."
@@ -7271,7 +7271,7 @@
     "messageformat": "Telefon Numarası"
   },
   "icu:Preferences__pnp__row--body": {
-    "messageformat": "Telefon numaranı kimlerin görebileceğini ve seninle kimlerin Signal üzerinden iletişim kurabileceğini seç."
+    "messageformat": "Telefon numaranı kimlerin görebileceğini ve seninle kimlerin Collie üzerinden iletişim kurabileceğini seç."
   },
   "icu:Preferences__pnp__sharing--title": {
     "messageformat": "Numaramı kimler görebilir?"
@@ -7298,10 +7298,10 @@
     "messageformat": "Kimler beni numaram ile bulabilir?"
   },
   "icu:Preferences__pnp__discoverability--description--everyone": {
-    "messageformat": "Telefon numaranı bilen herkes Signal'de olduğunu görecek ve seninle sohbet başlatabilecektir."
+    "messageformat": "Telefon numaranı bilen herkes Collie'de olduğunu görecek ve seninle sohbet başlatabilecektir."
   },
   "icu:Preferences__pnp__discoverability--description--nobody": {
-    "messageformat": "Ona mesaj göndermediğin veya mevcut bir sohbetin olmadığı sürece kimse Signal'de olduğunu göremez."
+    "messageformat": "Ona mesaj göndermediğin veya mevcut bir sohbetin olmadığı sürece kimse Collie'de olduğunu göremez."
   },
   "icu:Preferences__pnp__discoverability__everyone": {
     "messageformat": "Herkes"
@@ -7313,7 +7313,7 @@
     "messageformat": "Emin misin?"
   },
   "icu:Preferences__pnp__discoverability__nobody__confirmModal__description": {
-    "messageformat": "\"{settingTitle}\" seçeneğini \"{nobodyLabel}\" olarak değiştirirsen insanların seni Signal'de bulmasını zorlaşır."
+    "messageformat": "\"{settingTitle}\" seçeneğini \"{nobodyLabel}\" olarak değiştirirsen insanların seni Collie'de bulmasını zorlaşır."
   },
   "icu:Preferences--messaging": {
     "messageformat": "Yazışma"
@@ -7370,7 +7370,7 @@
     "messageformat": "Ayarla"
   },
   "icu:Preferences__LanguageModal__Restart__Title": {
-    "messageformat": "Uygulamak için Signal'i yeniden başlat"
+    "messageformat": "Uygulamak için Collie'i yeniden başlat"
   },
   "icu:Preferences__LanguageModal__Restart__Description": {
     "messageformat": "Dili değiştirmek için uygulamanın yeniden başlatılması gerekiyor."
@@ -7385,13 +7385,13 @@
     "messageformat": "Ekran güvenliği"
   },
   "icu:Preferences__content-protection--description": {
-    "messageformat": "Ek gizlilik için bu bilgisayarda Signal'ın ekran görüntülerini engelle."
+    "messageformat": "Ek gizlilik için bu bilgisayarda Collie'ın ekran görüntülerini engelle."
   },
   "icu:Preferences__content-protection__modal--title": {
     "messageformat": "Ekran güvenliği devre dışı bırakılsın mı?"
   },
   "icu:Preferences__content-protection__modal--body": {
-    "messageformat": "Devre dışı bırakılırsa, Microsoft Windows Signal'ın ekran görüntülerini yakalayabilir ve gizliliği olmayabilecek özellikler için kullanabilir."
+    "messageformat": "Devre dışı bırakılırsa, Microsoft Windows Collie'ın ekran görüntülerini yakalayabilir ve gizliliği olmayabilecek özellikler için kullanabilir."
   },
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Devre dışı bırak"
@@ -7412,19 +7412,19 @@
     "messageformat": "App Store'a gitmek için tıkla"
   },
   "icu:CriticalIdlePrimaryDevice__title": {
-    "messageformat": "Signal'ı telefonunda aç"
+    "messageformat": "Collie'ı telefonunda aç"
   },
   "icu:CriticalIdlePrimaryDevice__body": {
-    "messageformat": "Signal'i telefonunda açmazsan hesabın yakında silinecek. Bunu başarılı bir şekilde gerçekleştirdiysen bu mesaj kaybolur. <learnMoreLink>Dahasını öğren</learnMoreLink>"
+    "messageformat": "Collie'i telefonunda açmazsan hesabın yakında silinecek. Bunu başarılı bir şekilde gerçekleştirdiysen bu mesaj kaybolur. <learnMoreLink>Dahasını öğren</learnMoreLink>"
   },
   "icu:IdlePrimaryDevice__body": {
-    "messageformat": "Hesabını aktif tutmak için telefonunda Signal'i aç"
+    "messageformat": "Hesabını aktif tutmak için telefonunda Collie'i aç"
   },
   "icu:IdlePrimaryDevice__learnMore": {
     "messageformat": "Daha fazla bilgi"
   },
   "icu:DialogNetworkStatus__outage": {
-    "messageformat": "Signal teknik sorunlar yaşıyor. Hizmeti olabildiğince çabuk düzeltmek için sıkı çalışıyoruz."
+    "messageformat": "Collie teknik sorunlar yaşıyor. Hizmeti olabildiğince çabuk düzeltmek için sıkı çalışıyoruz."
   },
   "icu:InstallScreenUpdateDialog--update-required__title": {
     "messageformat": "Güncelleme Gerekli"
@@ -7433,13 +7433,13 @@
     "messageformat": "Güncelleme aranıyor"
   },
   "icu:InstallScreenUpdateDialog--updating-signal": {
-    "messageformat": "Signal güncelleniyor"
+    "messageformat": "Collie güncelleniyor"
   },
   "icu:InstallScreenUpdateDialog--download-progress": {
     "messageformat": "{currentBytes} / {totalBytes} ({percentage,number,percent}) indiriliyor..."
   },
   "icu:InstallScreenUpdateDialog--update-required__body": {
-    "messageformat": "Devam etmek için Signal Desktop'ı güncelle."
+    "messageformat": "Devam etmek için Collie Desktop'ı güncelle."
   },
   "icu:InstallScreenUpdateDialog--update-required__action-update": {
     "messageformat": "Güncelle"
@@ -7451,19 +7451,19 @@
     "messageformat": "Güncelleme Gerekli"
   },
   "icu:InstallScreenUpdateDialog--auto-update__body": {
-    "messageformat": "Signal'i kullanmaya devam etmek için en son sürüme güncellemen gerekir."
+    "messageformat": "Collie'i kullanmaya devam etmek için en son sürüme güncellemen gerekir."
   },
   "icu:InstallScreenUpdateDialog--manual-update__action": {
     "messageformat": "{downloadSize} indir"
   },
   "icu:InstallScreenUpdateDialog--downloaded__body": {
-    "messageformat": "Güncellemeyi yüklemek için Signal'i yeniden başlat."
+    "messageformat": "Güncellemeyi yüklemek için Collie'i yeniden başlat."
   },
   "icu:InstallScreenUpdateDialog--cannot-update__body": {
-    "messageformat": "Signal Desktop güncellenemedi ancak yeni bir sürümü mevcuttur. {downloadUrl} adresine giderek yeni sürümü manuel olarak kur, ardından destekle iletişime geç ya da bu sorunla ilgili bir hata bildir."
+    "messageformat": "Collie Desktop güncellenemedi ancak yeni bir sürümü mevcuttur. {downloadUrl} adresine giderek yeni sürümü manuel olarak kur, ardından destekle iletişime geç ya da bu sorunla ilgili bir hata bildir."
   },
   "icu:EntryPoint--signal-logo": {
-    "messageformat": "Signal Logosu"
+    "messageformat": "Collie Logosu"
   },
   "icu:EntryPoint--Title--Line1": {
     "messageformat": "Gizliliği yanında taşı."
@@ -7478,7 +7478,7 @@
     "messageformat": "Daha fazla seçenek"
   },
   "icu:EntryPoint--nonprofit": {
-    "messageformat": "Signal kâr amacı gütmeyen bir kuruluştur"
+    "messageformat": "Collie kâr amacı gütmeyen bir kuruluştur"
   },
   "icu:EntryPoint--terms": {
     "messageformat": "Şartlar ve Gizlilik İlkesi"
@@ -7490,10 +7490,10 @@
     "messageformat": "Yeni bir hesap oluştur"
   },
   "icu:EntryPoint--MoreOptions--RegistrationButton--Description": {
-    "messageformat": "Telefon numaranı kullanarak yeni bir Signal hesabı oluştur."
+    "messageformat": "Telefon numaranı kullanarak yeni bir Collie hesabı oluştur."
   },
   "icu:StandaloneRegistration--signal-logo": {
-    "messageformat": "Signal Logosu"
+    "messageformat": "Collie Logosu"
   },
   "icu:StandaloneRegistration--back": {
     "messageformat": "Geri"
@@ -7532,7 +7532,7 @@
     "messageformat": "Devam etmek için insan olduğunu doğrula"
   },
   "icu:StandaloneRegistration--Captcha--description": {
-    "messageformat": "Signal'da istenmeyen mesajları önlemek için lütfen doğrulamayı tamamla. Doğrulama sonrasında kayıt işlemine devam edebilirsin."
+    "messageformat": "Collie'da istenmeyen mesajları önlemek için lütfen doğrulamayı tamamla. Doğrulama sonrasında kayıt işlemine devam edebilirsin."
   },
   "icu:StandaloneRegistration--Captcha--retry-button": {
     "messageformat": "Yeniden doğrulamayı dene"
@@ -7787,7 +7787,7 @@
     "messageformat": "Hatalı PIN"
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--description": {
-    "messageformat": "PIN deneme hakkın bitti, ancak yeni bir PIN oluşturarak Signal hesabına erişebilirsin. Gizliliğini ve güvenliğini korumak için hesabın, kayıtlı profil bilgilerin ve ayarların olmadan geri yüklenir."
+    "messageformat": "PIN deneme hakkın bitti, ancak yeni bir PIN oluşturarak Collie hesabına erişebilirsin. Gizliliğini ve güvenliğini korumak için hesabın, kayıtlı profil bilgilerin ve ayarların olmadan geri yüklenir."
   },
   "icu:StandaloneRegistration--VerifyPIN--NoRemainingTries--create-new-pin": {
     "messageformat": "Yeni PIN oluştur"
@@ -7817,7 +7817,7 @@
     "messageformat": "PIN'ini oluştur"
   },
   "icu:StandaloneRegistration--CreatePIN--description": {
-    "messageformat": "PIN'ler, hesabını geri yüklemene ve bilgilerini Signal ile şifrelenmiş hâlde tutmana yardımcı olabilir. <learnMore>Daha Fazlasını Öğren</learnMore>"
+    "messageformat": "PIN'ler, hesabını geri yüklemene ve bilgilerini Collie ile şifrelenmiş hâlde tutmana yardımcı olabilir. <learnMore>Daha Fazlasını Öğren</learnMore>"
   },
   "icu:StandaloneRegistration--CreatePIN--placeholder": {
     "messageformat": "PIN'ini oluştur"
@@ -7841,7 +7841,7 @@
     "messageformat": "Uyarı"
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--description": {
-    "messageformat": "PIN'i devre dışı bırakırsan, Signal'a yeniden kaydolduğunda tüm verileri kaybedersin. PIN devre dışı kaldığında, Kaydolma Kilidini açamazsın."
+    "messageformat": "PIN'i devre dışı bırakırsan, Collie'a yeniden kaydolduğunda tüm verileri kaybedersin. PIN devre dışı kaldığında, Kaydolma Kilidini açamazsın."
   },
   "icu:StandaloneRegistration--CreatePIN--DisableWarning--disable-button": {
     "messageformat": "PIN'i devre dışı bırak"
@@ -7850,10 +7850,10 @@
     "messageformat": "İptal"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--header": {
-    "messageformat": "Signal PIN'leri Hakkında"
+    "messageformat": "Collie PIN'leri Hakkında"
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--description": {
-    "messageformat": "PIN'ler, yalnızca senin erişebilmen için bilgilerini Signal ile şifrelenmiş olarak saklar. Yeniden yüklediğinde profilin, ayarların ve kişilerin geri yüklenir."
+    "messageformat": "PIN'ler, yalnızca senin erişebilmen için bilgilerini Collie ile şifrelenmiş olarak saklar. Yeniden yüklediğinde profilin, ayarların ve kişilerin geri yüklenir."
   },
   "icu:StandaloneRegistration--CreatePIN--AboutPINs--learn-more-button": {
     "messageformat": "Daha fazla bilgi"
@@ -7886,7 +7886,7 @@
     "messageformat": "Güncelleme gerekli"
   },
   "icu:StandaloneRegistration--UpdateRequired--description": {
-    "messageformat": "Kayıt işlemine devam etmek için lütfen Signal'ın en son sürümüne güncelle."
+    "messageformat": "Kayıt işlemine devam etmek için lütfen Collie'ın en son sürümüne güncelle."
   },
   "icu:StandaloneRegistration--UpdateRequired--update": {
     "messageformat": "Güncelle"
@@ -7916,7 +7916,7 @@
     "messageformat": "Destek ile iletişime geç"
   },
   "icu:NSIS__retry-dialog--first-line": {
-    "messageformat": "Signal kapatılamaz.",
+    "messageformat": "Collie kapatılamaz.",
     "ignoreUnused": true
   },
   "icu:NSIS__retry-dialog--second-line": {
@@ -7936,14 +7936,14 @@
     "ignoreUnused": true
   },
   "icu:NSIS__semver-downgrade": {
-    "messageformat": "Signal'in daha yeni bir sürümü zaten kurulu. Devam etmek istediğine emin misin?",
+    "messageformat": "Collie'in daha yeni bir sürümü zaten kurulu. Devam etmek istediğine emin misin?",
     "ignoreUnused": true
   },
   "icu:CrashReportDialog__title": {
     "messageformat": "Uygulama çöktü"
   },
   "icu:CrashReportDialog__body": {
-    "messageformat": "Signal bir hata sonrası yeniden başlatıldı. Bir hata raporu göndererek Signal'in sorunu incelemesine yardımcı olabilirsin."
+    "messageformat": "Collie bir hata sonrası yeniden başlatıldı. Bir hata raporu göndererek Collie'in sorunu incelemesine yardımcı olabilirsin."
   },
   "icu:CrashReportDialog__submit": {
     "messageformat": "Gönder"
@@ -8048,13 +8048,13 @@
     "messageformat": "Aşağıdaki \"{buttonName}\" düğmesine tıkla"
   },
   "icu:MediaPermissionsModal__step-2": {
-    "messageformat": "\"Signal\"i aç"
+    "messageformat": "\"Collie\"i aç"
   },
   "icu:MediaPermissionsModal__step-2--windows--microphone": {
-    "messageformat": "Signal için mikrofon erişimini etkinleştir"
+    "messageformat": "Collie için mikrofon erişimini etkinleştir"
   },
   "icu:MediaPermissionsModal__step-2--windows--camera": {
-    "messageformat": "Signal için kamera erişimini etkinleştir"
+    "messageformat": "Collie için kamera erişimini etkinleştir"
   },
   "icu:MediaPermissionsModal__open": {
     "messageformat": "Ayarlara git"
@@ -8150,7 +8150,7 @@
     "messageformat": "Daha Fazlasını Öğren"
   },
   "icu:SignalConnectionsModal__title": {
-    "messageformat": "Signal Kişileri"
+    "messageformat": "Collie Kişileri"
   },
   "icu:SignalConnectionsModal__header": {
     "messageformat": "{connections} aşağıdakilerden birine göre güvenmeyi seçtiğin kişilerdir."
@@ -8291,7 +8291,7 @@
     "messageformat": "Hikayeyi gizle"
   },
   "icu:StoriesSettings__mine__all--label": {
-    "messageformat": "Tüm Signal kişileri"
+    "messageformat": "Tüm Collie kişileri"
   },
   "icu:StoriesSettings__mine__exclude--label": {
     "messageformat": "…hariç herkes"
@@ -8369,7 +8369,7 @@
     "messageformat": "Hikaye gizliliğim"
   },
   "icu:SendStoryModal__privacy-disclaimer--link": {
-    "messageformat": "Hikayeni hangi Signal kişilerinin görüntüleyebileceğini seç. Bunu her zaman gizlilik ayarlarından değiştirebilirsin. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
+    "messageformat": "Hikayeni hangi Collie kişilerinin görüntüleyebileceğini seç. Bunu her zaman gizlilik ayarlarından değiştirebilirsin. <learnMoreLink>Dahasını öğren.</learnMoreLink>"
   },
   "icu:SendStoryModal__delete-story": {
     "messageformat": "Hikayeyi sil"
@@ -8441,7 +8441,7 @@
     "messageformat": "Diğer eylemler"
   },
   "icu:StoryViewsNRepliesModal__read-receipts-off": {
-    "messageformat": "Hikayelerini kimlerin görüntülediğini görmek için okundu bilgisini etkinleştir. Mobil cihazında Signal uygulamasını aç ve Ayarlar > Hikayeler'e git."
+    "messageformat": "Hikayelerini kimlerin görüntülediğini görmek için okundu bilgisini etkinleştir. Mobil cihazında Collie uygulamasını aç ve Ayarlar > Hikayeler'e git."
   },
   "icu:StoryViewsNRepliesModal__no-replies": {
     "messageformat": "Henüz yanıt yok"
@@ -8630,7 +8630,7 @@
     "messageformat": "Kare kodun ve bağlantın sıfırlandı ve kullanıcı adın {username}"
   },
   "icu:UsernameLinkModalBody__hint": {
-    "messageformat": "Benimle Signal'de sohbet etmek için telefonunla bu kare kodu tara.",
+    "messageformat": "Benimle Collie'de sohbet etmek için telefonunla bu kare kodu tara.",
     "descrption": "Text of the hint displayed below generated QR code on the printable image."
   },
   "icu:UsernameLinkModalBody__save": {
@@ -8706,7 +8706,7 @@
     "messageformat": "Kapat"
   },
   "icu:PinReminderMegaphone__title": {
-    "messageformat": "Signal PIN'ini doğrula"
+    "messageformat": "Collie PIN'ini doğrula"
   },
   "icu:PinReminderMegaphone__body": {
     "messageformat": "Hatırlamanız için arada sırada PIN'inizi doğrulamanızı isteyeceğiz."
@@ -8718,7 +8718,7 @@
     "messageformat": "Şimdi değil"
   },
   "icu:PinReminderModal__title": {
-    "messageformat": "Signal PIN'ini gir"
+    "messageformat": "Collie PIN'ini gir"
   },
   "icu:PinReminderModal__body": {
     "messageformat": "PIN'inizi hatırlamanıza yardımcı olmak için, arada sırada girmenizi isteyeceğiz. Zaman geçtikçe daha az soracağız."
@@ -8739,19 +8739,19 @@
     "messageformat": "PIN doğru. Sana sonra tekrar hatırlatacağız."
   },
   "icu:PinChangeModal__title--create": {
-    "messageformat": "Signal PIN'ini değiştir"
+    "messageformat": "Collie PIN'ini değiştir"
   },
   "icu:PinChangeModal__title--create--without-pin": {
-    "messageformat": "Signal PIN'ini oluştur"
+    "messageformat": "Collie PIN'ini oluştur"
   },
   "icu:PinChangeModal__body--create": {
     "messageformat": "Bu cihaz kayıtlı olduğu sürece PIN'ini değiştirebilirsin. <learnMoreLink>Dahasını öğren</learnMoreLink>"
   },
   "icu:PinChangeModal__body--create--without-pin": {
-    "messageformat": "PIN'ler, Signal'da saklanan bilgilerini yalnızca senin erişebileceğin şekilde şifrelenmiş halde tutar. Yeniden yüklediğinde; profilin, ayarların ve kişilerin geri yüklenir. Uygulamayı açmak için PIN'e ihtiyaç duymazsın. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
+    "messageformat": "PIN'ler, Collie'da saklanan bilgilerini yalnızca senin erişebileceğin şekilde şifrelenmiş halde tutar. Yeniden yüklediğinde; profilin, ayarların ve kişilerin geri yüklenir. Uygulamayı açmak için PIN'e ihtiyaç duymazsın. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
   },
   "icu:PinChangeModal__title--confirm": {
-    "messageformat": "Signal PIN'ini onayla"
+    "messageformat": "Collie PIN'ini onayla"
   },
   "icu:PinChangeModal__body--confirm": {
     "messageformat": "Az önce oluşturduğun PIN'i gir."
@@ -8775,13 +8775,13 @@
     "messageformat": "Yeni PIN oluşturuldu."
   },
   "icu:UnsupportedOSWarningDialog__body": {
-    "messageformat": "Signal Desktop, yakında bilgisayarının {OS} sürümünü artık desteklemeyecek. Signal'ı kullanmaya devam etmek için {expirationDate} tarihine kadar bilgisayarının işletim sistemini güncelle. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
+    "messageformat": "Collie Desktop, yakında bilgisayarının {OS} sürümünü artık desteklemeyecek. Collie'ı kullanmaya devam etmek için {expirationDate} tarihine kadar bilgisayarının işletim sistemini güncelle. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorDialog__body": {
-    "messageformat": "Signal Desktop artık bu bilgisayarda çalışmıyor. Signal Desktop'ı tekrar kullanmak için bilgisayarının {OS} sürümünü güncelle. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
+    "messageformat": "Collie Desktop artık bu bilgisayarda çalışmıyor. Collie Desktop'ı tekrar kullanmak için bilgisayarının {OS} sürümünü güncelle. <learnMoreLink>Daha fazlasını öğren</learnMoreLink>"
   },
   "icu:UnsupportedOSErrorToast": {
-    "messageformat": "Signal Desktop artık bu bilgisayarda çalışmıyor. Signal Desktop'ı tekrar kullanmak için bilgisayarının {OS} sürümünü güncelle."
+    "messageformat": "Collie Desktop artık bu bilgisayarda çalışmıyor. Collie Desktop'ı tekrar kullanmak için bilgisayarının {OS} sürümünü güncelle."
   },
   "icu:MessageMetadata__edited": {
     "messageformat": "Düzenlendi"
@@ -8952,7 +8952,7 @@
     "messageformat": "Bağlantıyı kopyala"
   },
   "icu:CallLinkDetails__ShareLinkViaSignal": {
-    "messageformat": "Bağlantıyı Signal ile paylaş"
+    "messageformat": "Bağlantıyı Collie ile paylaş"
   },
   "icu:CallLinkDetails__DeleteLink": {
     "messageformat": "Bağlantıyı sil"
@@ -9009,13 +9009,13 @@
     "messageformat": "Bu ayarı değiştirmek için \"Numaramı kimler görebilir\" seçeneğini \"Hiç kimse\" olarak ayarla."
   },
   "icu:ProfileNameWarningModal__description--direct": {
-    "messageformat": "Signal'deki profil adları, hesap sahibi tarafından seçilir:"
+    "messageformat": "Collie'deki profil adları, hesap sahibi tarafından seçilir:"
   },
   "icu:ProfileNameWarningModal__warning--signal-cant-verify": {
-    "messageformat": "Signal adları ve fotoğrafları doğrulayamaz"
+    "messageformat": "Collie adları ve fotoğrafları doğrulayamaz"
   },
   "icu:ProfileNameWarningModal__warning--signal-wont-contact": {
-    "messageformat": "Signal hiçbir zaman kayıt kodun, PIN kodun veya kurtarma anahtarın için seninle iletişime geçmez"
+    "messageformat": "Collie hiçbir zaman kayıt kodun, PIN kodun veya kurtarma anahtarın için seninle iletişime geçmez"
   },
   "icu:ProfileNameWarningModal__warning--be-cautious": {
     "messageformat": "Başkalarını taklit eden hesaplara karşı dikkatli ol"
@@ -9081,7 +9081,7 @@
     "messageformat": "Reply privately"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Signal that does not support direct replies"
+    "messageformat": "This person is on a version of Collie that does not support direct replies"
   },
   "icu:MessageContextMenu__reply-directly": {
     "messageformat": "Reply directly"
@@ -9093,7 +9093,7 @@
     "messageformat": "Gururla Kâr Amacı Gütmeyen"
   },
   "icu:PreferencesDonations__description-v2": {
-    "messageformat": "Özel mesajlaşmayı desteklemek için bağış yap. Signal'ı bağımsız ve reklamsız tut. <readMoreLink>Devamını oku</readMoreLink>"
+    "messageformat": "Özel mesajlaşmayı desteklemek için bağış yap. Collie'ı bağımsız ve reklamsız tut. <readMoreLink>Devamını oku</readMoreLink>"
   },
   "icu:PreferencesDonations__donate-button": {
     "messageformat": "Bağış yap"
@@ -9117,7 +9117,7 @@
     "messageformat": "Bilgilerin gizlidir"
   },
   "icu:PreferencesDonations__privacy-modal-intro": {
-    "messageformat": "Kâr amacı gütmeyen, bağımsız bir kuruluş olan Signal, özel mesajlaşma ve aramalara önem verir. Reklam yok, takip yok, gözetleme yok. Signal'ı desteklemek için bugün bağış yap."
+    "messageformat": "Kâr amacı gütmeyen, bağımsız bir kuruluş olan Collie, özel mesajlaşma ve aramalara önem verir. Reklam yok, takip yok, gözetleme yok. Collie'ı desteklemek için bugün bağış yap."
   },
   "icu:PreferencesDonations__privacy-modal-list-1": {
     "messageformat": "Bağış yaptığında profilinde isteğe bağlı bir rozet al"
@@ -9126,10 +9126,10 @@
     "messageformat": "Gizliliğin görevimizdir"
   },
   "icu:PreferencesDonations__privacy-modal-list-3": {
-    "messageformat": "Signal kâr amacı gütmeyen bir kuruluştur."
+    "messageformat": "Collie kâr amacı gütmeyen bir kuruluştur."
   },
   "icu:PreferencesDonations__privacy-modal-icon-accessibility-label": {
-    "messageformat": "Signal logosu tarzında kalp simgesi"
+    "messageformat": "Collie logosu tarzında kalp simgesi"
   },
   "icu:PreferencesDonations__privacy-modal-ok": {
     "messageformat": "TAMAM"
@@ -9144,7 +9144,7 @@
     "messageformat": "Bağışçılar için SSS"
   },
   "icu:PreferencesDonations--receiptList__info": {
-    "messageformat": "Makbuzlar cihazlar arasında senkronize edilmez. Signal'ı yeniden yüklediysen, önceki bağışların makbuzları mevcut olmayacaktır."
+    "messageformat": "Makbuzlar cihazlar arasında senkronize edilmez. Collie'ı yeniden yüklediysen, önceki bağışların makbuzları mevcut olmayacaktır."
   },
   "icu:PreferencesDonations--receiptList__empty-title": {
     "messageformat": "Alıcı yok"
@@ -9174,7 +9174,7 @@
     "messageformat": "Kredi veya banka kartı"
   },
   "icu:DonateFlow__card-form-instructions": {
-    "messageformat": "Kredi veya banka kartı bilgilerini gir. Signal, kişisel bilgilerini toplamaz veya saklamaz. <learnMoreLink>Dahasını öğren</learnMoreLink>"
+    "messageformat": "Kredi veya banka kartı bilgilerini gir. Collie, kişisel bilgilerini toplamaz veya saklamaz. <learnMoreLink>Dahasını öğren</learnMoreLink>"
   },
   "icu:DonateFlow__card-form-card-number": {
     "messageformat": "Kart numarası"
@@ -9186,7 +9186,7 @@
     "messageformat": "AA/YY"
   },
   "icu:DonateFlow__card-form-title-donate-with-amount": {
-    "messageformat": "Signal'e {formattedCurrencyAmount} bağış yap"
+    "messageformat": "Collie'e {formattedCurrencyAmount} bağış yap"
   },
   "icu:DonateFlow__card-form-error-invalid-card-number": {
     "messageformat": "Geçersiz kart numarası"
@@ -9204,7 +9204,7 @@
     "messageformat": "Kod çok kısa"
   },
   "icu:DonateFlow__one-time-donation-boost-badge-info": {
-    "messageformat": "30 gün boyunca Signal Öne Çıkarma Rozetini kazan"
+    "messageformat": "30 gün boyunca Collie Öne Çıkarma Rozetini kazan"
   },
   "icu:DonateFlow__custom-amount-below-minimum-error": {
     "messageformat": "Minimum bağış tutarı {formattedCurrencyAmount}"
@@ -9249,7 +9249,7 @@
     "messageformat": "Bir kez"
   },
   "icu:DonationReceipt__footer-text-v2": {
-    "messageformat": "Signal'ı desteklediğin için teşekkürler. Katkın açık kaynak gizlilik teknolojisi aracılığıyla, ifade özgürlüğünü koruma ve dünya çapında milyonlarca kişi için güvenli küresel iletişim sağlama misyonunu desteklemeye yardımcı olur. Amerika Birleşik Devletleri'nde ikamet ediyorsan, lütfen bu makbuzu vergi kayıtların için sakla. Signal Technology Foundation, Amerika Birleşik Devletleri'nde İç Gelir Yasası'nın 501c3 numaralı bölümü kapsamında vergiden muaf, kar amacı gütmeyen bir kuruluştur. Federal Vergi Kimlik Numaramız 82-4506840'tır. Signal bu katkı karşılığında herhangi bir mal veya hizmet sağlamamıştır."
+    "messageformat": "Collie'ı desteklediğin için teşekkürler. Katkın açık kaynak gizlilik teknolojisi aracılığıyla, ifade özgürlüğünü koruma ve dünya çapında milyonlarca kişi için güvenli küresel iletişim sağlama misyonunu desteklemeye yardımcı olur. Amerika Birleşik Devletleri'nde ikamet ediyorsan, lütfen bu makbuzu vergi kayıtların için sakla. Collie Technology Foundation, Amerika Birleşik Devletleri'nde İç Gelir Yasası'nın 501c3 numaralı bölümü kapsamında vergiden muaf, kar amacı gütmeyen bir kuruluştur. Federal Vergi Kimlik Numaramız 82-4506840'tır. Collie bu katkı karşılığında herhangi bir mal veya hizmet sağlamamıştır."
   },
   "icu:MessageCta__Donate": {
     "messageformat": "Şimdi Bağış Yap"
@@ -9291,7 +9291,7 @@
     "messageformat": "Bağış başarılı oldu ancak rozet ayarlarını güncelleyemedik"
   },
   "icu:Donations__BadgeApplicationFailed__Description": {
-    "messageformat": "Mobil cihazında rozet ayarlarını güncellemek için Ayarlar → Signal'a Bağış Yap → Rozetler bölümüne git."
+    "messageformat": "Mobil cihazında rozet ayarlarını güncellemek için Ayarlar → Collie'a Bağış Yap → Rozetler bölümüne git."
   },
   "icu:Donations__DonationInterrupted": {
     "messageformat": "Bağış kesildi"
@@ -9348,7 +9348,7 @@
     "messageformat": "Bağışınla ilgili bir hata oluştu"
   },
   "icu:Donations__GenericError__Description": {
-    "messageformat": "Bağışın işleme alınmamış olabilir. Makbuzlarını kontrol etmek ve onaylamak için \"Signal'a Bağış Yap\" seçeneğine, ardından \"Bağış Makbuzları\"na tıkla."
+    "messageformat": "Bağışın işleme alınmamış olabilir. Makbuzlarını kontrol etmek ve onaylamak için \"Collie'a Bağış Yap\" seçeneğine, ardından \"Bağış Makbuzları\"na tıkla."
   },
   "icu:DonationsErrorBoundary__DonationUnexpectedError": {
     "messageformat": "Tekrar dene veya bağışını tamamlamana yardımcı olması için Destek bölümüne bir hata ayıklama günlüğü gönder. Hata ayıklama günlükleri, sorunu teşhis etmemize ve düzeltmemize yardımcı olur ve tanımlayıcı bilgiler içermezler."
@@ -9390,19 +9390,19 @@
     "messageformat": "Desteğin için teşekkürler!"
   },
   "icu:Donations__badge-modal--description": {
-    "messageformat": "Signal'dan bir bağışçı rozeti kazandın! Desteğini göstermek için rozeti profilinde sergile."
+    "messageformat": "Collie'dan bir bağışçı rozeti kazandın! Desteğini göstermek için rozeti profilinde sergile."
   },
   "icu:Donations__badge-modal--display-on-profile": {
     "messageformat": "Profilde göster"
   },
   "icu:Donations__badge-modal--help-text": {
-    "messageformat": "Bunu mobil cihazında Ayarlar → Signal'a Bağış Yap → Rozetler bölümünden ayarlayabilirsin"
+    "messageformat": "Bunu mobil cihazında Ayarlar → Collie'a Bağış Yap → Rozetler bölümünden ayarlayabilirsin"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageTitle": {
     "messageformat": "Araman nasıldı?"
   },
   "icu:CallQualitySurvey__HowWasYourCall__PageDescription": {
-    "messageformat": "Bu, Signal'daki aramaları iyileştirmemize yardımcı olur. Kişisel olarak tanımlanabilir hiçbir bilgi saklanmaz."
+    "messageformat": "Bu, Collie'daki aramaları iyileştirmemize yardımcı olur. Kişisel olarak tanımlanabilir hiçbir bilgi saklanmaz."
   },
   "icu:CallQualitySurvey__HowWasYourCall__Response__HadIssues": {
     "messageformat": "Sorunlar yaşadım"
@@ -9456,7 +9456,7 @@
     "messageformat": "Problemi açıkla"
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__HelpText": {
-    "messageformat": "Lütfen konuyla ilgili tüm ayrıntıları ekle. Burada paylaştığın her şey gizli tutulacak ve yalnızca Signal'daki aramaların iyileştirilmesine yardımcı olmak için kullanılacaktır."
+    "messageformat": "Lütfen konuyla ilgili tüm ayrıntıları ekle. Burada paylaştığın her şey gizli tutulacak ve yalnızca Collie'daki aramaların iyileştirilmesine yardımcı olmak için kullanılacaktır."
   },
   "icu:CallQualitySurvey__WhatIssuesDidYouHave__SomethingElse__TextArea__ErrorText": {
     "messageformat": "Lütfen problemini açıkla"
@@ -9522,7 +9522,7 @@
     "messageformat": "Bir kare kod tarayarak yeniden bağlaman gerekecektir."
   },
   "icu:MaybeTransferModal__media": {
-    "messageformat": "Ücretli Signal Güvenli Yedeklemeler'i kullanıyorsan, medyanın tamamı aktarılacaktır. Aksi takdirde son 45 günlük medyan dahil edilecektir."
+    "messageformat": "Ücretli Collie Güvenli Yedeklemeler'i kullanıyorsan, medyanın tamamı aktarılacaktır. Aksi takdirde son 45 günlük medyan dahil edilecektir."
   },
   "icu:MaybeTransferModal__transfer": {
     "messageformat": "Aktar"
@@ -9534,14 +9534,14 @@
     "messageformat": "Tüm veri silinsin mi?"
   },
   "icu:DeleteDataAndRelinkConfirmationDialog__body": {
-    "messageformat": "Signal Desktop'taki tüm güncel veriler silinecektir. Ardından bir kare kod tarayabilir ve mesaj geçmişini telefonundan aktarabilirsin."
+    "messageformat": "Collie Desktop'taki tüm güncel veriler silinecektir. Ardından bir kare kod tarayabilir ve mesaj geçmişini telefonundan aktarabilirsin."
   },
   "icu:WhatsNew__bugfixes": {
-    "messageformat": "Bu sürüm Signal'in sorunsuz çalışması için gereken bir takım küçük düzeltme ve hata gidermelerini içerir.",
+    "messageformat": "Bu sürüm Collie'in sorunsuz çalışması için gereken bir takım küçük düzeltme ve hata gidermelerini içerir.",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--1": {
-    "messageformat": "İlave ince ayarlar, hata düzeltmeleri ve performans geliştirmeleri. Signal'i kullandığın için teşekkürler!",
+    "messageformat": "İlave ince ayarlar, hata düzeltmeleri ve performans geliştirmeleri. Collie'i kullandığın için teşekkürler!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--2": {
@@ -9561,7 +9561,7 @@
     "ignoreUnused": true
   },
   "icu:WhatsNew__bugfixes--6": {
-    "messageformat": "Küçük ince ayarlar, hata düzeltmeleri ve performans geliştirmeleri yaptık. Signal'i kullandığın için teşekkürler!",
+    "messageformat": "Küçük ince ayarlar, hata düzeltmeleri ve performans geliştirmeleri yaptık. Collie'i kullandığın için teşekkürler!",
     "ignoreUnused": true
   },
   "icu:WhatsNew__8.34--0": {
