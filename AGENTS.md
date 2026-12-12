@@ -14,6 +14,11 @@ pnpm versions. `pnpm run` lists the available scripts.
   PRs.
 - Slice work by feature: one feature or cohesive design fix per PR, with its
   tests and docs in the same PR. A second unrelated feature goes in a second PR.
+- Register each feature in [`tooling/layers.toml`](tooling/layers.toml) with its
+  files, using the same name as `tooling/layers.toml` in `collieim-android` when
+  Android has the feature. Update the entry when files move. Check it with
+  `python3 tooling/ci/check_layers.py --base origin/main`. To see what is missing
+  on either app, run `tools/parity/report.py` in `0cwa/collie-release-engineering`.
 - Use a dedicated worktree per feature lane (based on `origin/main` unless
   explicitly stacked on a local prerequisite branch). Avoid `.patch` or
   `GIT_INDEX_FILE` staging across a dirty checkout.

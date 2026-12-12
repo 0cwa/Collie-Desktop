@@ -1,0 +1,391 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# The features Collie Desktop adds to Signal Desktop, and the files that belong
+# to each. Use the same name as `tooling/layers.toml` in collieim-android for the
+# same feature: the parity report in collie-release-engineering compares the two.
+#
+# kind = "feature"   behavior that ships in the app
+# kind = "infra"     CI, tooling, docs, packaging and release machinery
+# kind = "upstream"  Signal Desktop merges and ports
+# paths              Collie-owned files. `*` matches within a directory, `**` any depth.
+# marker             for a feature that lives inside an upstream file: that file
+#                    and a piece of text that disappears if the feature does
+#
+# A feature needs paths, a marker, or both. List a file under every feature that
+# owns part of it. `Layer: <name>` commit trailers are optional; use one when the
+# files alone do not show which feature a commit belongs to.
+# Checked by tooling/ci/check_layers.py.
+
+# Appearance
+
+[layers.user-theming]
+kind = "feature"
+about = "App color palettes, the System palette and Pure Black"
+paths = [
+  "ts/axo/_tailwind-theme/appearance-palettes.css",
+  "ts/components/AppearancePalettePicker.dom.tsx",
+  "ts/util/appearancePalette.std.ts",
+  "ts/windows/applyAppearancePalette.dom.ts",
+  "_locales/en/collie/theming.json",
+]
+
+[layers.custom-appearance-color]
+kind = "feature"
+about = "Custom hex color for the app palette"
+paths = ["ts/components/CustomAppearanceColorDialog.dom.tsx"]
+
+[layers.system-chat-color]
+kind = "feature"
+about = "System accent chat bubble color"
+paths = ["ts/util/systemChatColor.std.ts"]
+
+[layers.composer-text-size]
+kind = "feature"
+about = "Text size settings for the message composer and message bodies"
+marker = { file = "ts/types/StorageKeys.std.ts", text = "composerTextSize" }
+
+[layers.branding]
+kind = "feature"
+about = "Collie names, icons and artwork in the app"
+paths = [
+  "images/collie-foreground.svg",
+  "tooling/rebrand-locales*.mjs",
+  "tooling/packaging/prepare-branding*.mjs",
+]
+
+# Settings
+
+[layers.collie-settings]
+kind = "feature"
+about = "The Collie settings screen and the italic title for Collie settings elsewhere"
+paths = [
+  "ts/components/CollieSettingTitle.dom.tsx",
+  "ts/components/preferences/CollieSettings.dom.tsx",
+  "ts/components/preferences/SettingsPane.dom.tsx",
+  "_locales/en/collie/settings.json",
+]
+
+[layers.donations]
+kind = "feature"
+about = "Support Collie and donation entry points"
+paths = [
+  "ts/components/collie/CollieDonations.dom.tsx",
+  "_locales/en/collie/donations.json",
+]
+
+[layers.signal-donation-removal]
+kind = "feature"
+about = "Keep Signal's donation checkout out of Settings"
+marker = { file = "ts/state/smart/PreferencesDonations.preload.tsx", text = "return <CollieDonations" }
+
+[layers.mask-settings-phone-number]
+kind = "feature"
+about = "Mask the account phone number in Settings until revealed"
+marker = { file = "ts/components/Preferences.dom.tsx", text = "phoneNumberRevealed" }
+
+[layers.confirm-phone-number-exposure]
+kind = "feature"
+about = "Confirm before making the phone number more visible or discoverable"
+paths = ["ts/components/PreferencesPhoneNumber.dom.tsx"]
+
+[layers.generate-username-nickname]
+kind = "feature"
+about = "Generate a random nickname in username setup"
+paths = ["ts/util/generateUsernameNickname.std.ts"]
+
+# Chat list and search
+
+[layers.smart-chat-tabs]
+kind = "feature"
+about = "Rule-based chat folder tabs and the optional catch-all tab"
+paths = [
+  "ts/components/preferences/chatFolders/ChatFolderRuleControls.dom.tsx",
+  "ts/components/preferences/chatFolders/PreferencesCatchAllTabPage.dom.tsx",
+  "ts/types/SmartChatFolders.std.ts",
+  "ts/util/criteria/ChatFolderCriteria.std.ts",
+]
+
+[layers.collie-criteria-engine]
+kind = "feature"
+about = "Shared device-local rule engine and rule builder"
+paths = [
+  "ts/components/criteria/**",
+  "ts/util/criteria/CollieCriteria.std.ts",
+  "ts/test-node/fixtures/criteria/**",
+  "_locales/en/collie/criteria.json",
+]
+
+[layers.group-hubs]
+kind = "feature"
+about = "Device-local group hubs and shared group directories"
+paths = [
+  "ts/components/GroupHub*.tsx",
+  "ts/services/publishedGroupHub*.ts",
+  "ts/state/smart/GroupHubs.preload.tsx",
+  "ts/state/smart/PublishedGroupHubPanel.preload.tsx",
+  "ts/util/getGroupHubDirectoryOptions.std.ts",
+  "ts/util/groupHub*.ts",
+  "ts/util/publishedGroupHubDirectory.node.ts",
+  "_locales/en/collie/group-hubs-and-selection.json",
+]
+
+[layers.bulk-chat-selection]
+kind = "feature"
+about = "Select several chats to archive or mark unread"
+paths = [
+  "ts/components/leftPane/ChatListSelectionBar.dom.tsx",
+  "ts/components/leftPane/useChatListSelection.std.ts",
+  "_locales/en/collie/group-hubs-and-selection.json",
+]
+
+[layers.search-filter-chips]
+kind = "feature"
+about = "Sender and date filters for message search"
+paths = [
+  "ts/components/collie/SearchMessageFilters.dom.tsx",
+  "_locales/en/collie/search-filters.json",
+]
+
+# Conversation
+
+[layers.conversation-history-scrubber]
+kind = "feature"
+about = "Fast scrubbing through long conversation histories"
+paths = [
+  "ts/components/conversation/ConversationHistoryScrubber.dom.tsx",
+  "ts/sql/migrations/1900-conversation-history-scrubber.std.ts",
+]
+
+[layers.jump-to-date]
+kind = "feature"
+about = "Jump to a chosen date in a conversation"
+paths = [
+  "ts/components/conversation/JumpToDateDialog.dom.tsx",
+  "ts/util/jumpToDateActivity.std.ts",
+]
+
+[layers.starred-messages]
+kind = "feature"
+about = "Star messages and find them later"
+paths = [
+  "ts/components/StarredMessagesPanel.dom.tsx",
+  "ts/services/starredMessages*.ts",
+  "ts/sql/migrations/1910-starred-messages.std.ts",
+  "ts/sql/server/starredMessages.std.ts",
+  "ts/state/smart/StarredMessages*.tsx",
+  "_locales/en/collie/starredMessages.json",
+]
+
+[layers.text-filters]
+kind = "feature"
+about = "Device-local text filters and reversible conversation display"
+paths = [
+  "ts/components/MessageTextFiltersRow.dom.tsx",
+  "ts/components/conversation/FilteredTimelineMessage.dom.tsx",
+  "ts/state/smart/MessageTextFiltersRow.dom.tsx",
+  "ts/util/messageTextFilters.std.ts",
+]
+
+[layers.selected-message-translation]
+kind = "feature"
+about = "Offline translation of selected messages"
+paths = [
+  "app/collie/localTranslation.main.ts",
+  "app/localTranslation*.ts",
+  "tooling/local-translation-worker/**",
+  "ts/components/conversation/MessageTranslation.dom.tsx",
+  "ts/services/localTranslation.dom.ts",
+  "ts/util/localTranslation.std.ts",
+]
+
+[layers.voice-note-recording-pause]
+kind = "feature"
+about = "Pause and resume voice note recordings"
+marker = { file = "ts/services/audioRecorder.dom.ts", text = "type: 'paused'" }
+
+[layers.reaction-overlay-accessibility]
+kind = "feature"
+about = "Accessible names for quick reaction actions"
+marker = { file = "ts/components/ReactionPickerPicker.dom.tsx", text = "aria-label={label ?? emoji}" }
+
+[layers.reaction-notification-channel]
+kind = "feature"
+about = "Choose whether reaction notifications make a sound"
+marker = { file = "ts/types/StorageKeys.std.ts", text = "reaction-notification-sound" }
+
+[layers.message-source-provenance]
+kind = "feature"
+about = "Keep and show the authenticated sending device of each message"
+paths = ["ts/sql/migrations/1920-source-device-provenance.std.ts"]
+marker = { file = "ts/components/conversation/MessageDetail.dom.tsx", text = "MessageDetail__sending-device-id" }
+
+# Media and links
+
+[layers.attachment-removal]
+kind = "feature"
+about = "Remove local attachments while keeping messages and text"
+paths = [
+  "ts/util/localAttachmentRemoval.std.ts",
+  "ts/util/removeLocalAttachment.preload.ts",
+]
+
+[layers.shared-links]
+kind = "feature"
+about = "Message links in Shared Media with or without stored previews"
+paths = ["ts/util/getSharedMediaLinks.std.ts"]
+
+[layers.web-link-preview-images]
+kind = "feature"
+about = "Text-only web link previews"
+marker = { file = "ts/types/StorageKeys.std.ts", text = "webLinkPreviewImages" }
+
+[layers.image-preview-isolation]
+kind = "feature"
+about = "Decode incoming image previews in an isolated process"
+paths = [
+  "app/conversationImagePreview.main.ts",
+  "ts/util/captureConversationImagePreview.std.ts",
+  "ts/util/conversationImagePreview.std.ts",
+  "ts/windows/conversation-preview/**",
+]
+
+# Privacy and safety
+
+[layers.call-safety]
+kind = "feature"
+about = "Incoming call permissions and turning calling off on this device"
+paths = [
+  "ts/state/smart/IncomingCallPermissionItem.dom.tsx",
+  "ts/util/callPermissions*.ts",
+  "ts/util/groupCallAdmission.preload.ts",
+  "ts/util/groupCallSfuScope.preload.ts",
+  "protos/RingRTCGroupContext.proto",
+]
+
+[layers.background-call-controls]
+kind = "feature"
+about = "Keep audio call controls available while using the rest of the app"
+paths = [
+  "ts/calling/getCallDisplayModeForNavigation.std.ts",
+  "ts/components/CallingBackgroundBar.dom.tsx",
+]
+
+[layers.group-admission-policy]
+kind = "feature"
+about = "Device-local group invitation policy and explicit admission"
+paths = [
+  "ts/util/groupAdmission*.ts",
+  "ts/util/groupCallAdmission.preload.ts",
+  "ts/util/groupSelfRemoval.preload.ts",
+  "ts/util/groupSendAdmission.preload.ts",
+]
+
+[layers.chat-privacy]
+kind = "feature"
+about = "Read receipt and typing indicator choices for each chat"
+paths = [
+  "ts/state/smart/ChatPrivacySettings.preload.tsx",
+  "ts/util/chatPrivacyPolicy.std.ts",
+  "ts/util/chatReadReceipts.dom.ts",
+  "ts/util/chatTypingIndicators.preload.ts",
+]
+
+[layers.unknown-sender-discard]
+kind = "feature"
+about = "Optionally discard first direct messages from unknown senders"
+marker = { file = "ts/types/StorageKeys.std.ts", text = "discardUnknownDirectMessagesAfter" }
+
+[layers.custom-message-retention]
+kind = "feature"
+about = "Device-local maximum message age in days"
+paths = [
+  "ts/services/backups/showLocalBackupAgeLimitDialog.dom.tsx",
+  "ts/sql/migrations/1930-message-age-limit.std.ts",
+  "ts/state/smart/MessageAgeLimitSettings.preload.tsx",
+  "ts/util/messageAgeLimit.std.ts",
+]
+
+[layers.passphrase]
+kind = "feature"
+about = "Passphrase lock for the local database"
+paths = [
+  "passphrase_lock.html",
+  "ts/components/preferences/PassphraseLockSettings*.tsx",
+  "ts/passphraseLock/**",
+]
+
+[layers.logging]
+kind = "feature"
+about = "Local debug log export and the save-to-disk preference"
+paths = ["app/collie/debugLogExport.main.ts"]
+
+[layers.account-storage]
+kind = "feature"
+about = "Bind storage access and IPC to the signed-in account"
+paths = [
+  "app/accountStorage*.ts",
+  "app/mainWindowIpcSender.std.ts",
+]
+
+[layers.linked-device-data-deletion]
+kind = "feature"
+about = "Delete this device's data only for the account that was confirmed"
+marker = { file = "ts/components/Preferences.dom.tsx", text = "prepareDeleteData" }
+
+# Backup
+
+[layers.backup-media-selection]
+kind = "feature"
+about = "Choose media categories for each local backup"
+marker = { file = "ts/services/backups/types.std.ts", text = "LOCAL_BACKUP_MEDIA_CATEGORIES" }
+
+[layers.backup-security]
+kind = "feature"
+about = "Authenticate before showing the local backup recovery key"
+marker = { file = "ts/components/PreferencesLocalBackups.dom.tsx", text = "promptOSAuth" }
+
+# Infrastructure
+
+[layers.app-shell]
+kind = "infra"
+about = "Where Collie main-process modules and strings plug into the app"
+paths = [
+  "app/collie/README.md",
+  "app/collie/index.main.ts",
+  "app/collie/localeShards.node.ts",
+  "scripts/utils/load-english-messages.mjs",
+  "_locales/en/collie/app_shell_ui.json",
+  "_locales/en/collie/conversationDetails.json",
+  "_locales/en/collie/timeline-surfaces.json",
+]
+
+[layers.ci]
+kind = "infra"
+about = "GitHub Actions workflows and CI scripts"
+paths = [".github/workflows/collie-*.yml", "tooling/ci/**"]
+
+[layers.tooling]
+kind = "infra"
+about = "Developer tooling under tooling/"
+
+[layers.testing]
+kind = "infra"
+about = "Shared test infrastructure and fixtures"
+
+[layers.docs]
+kind = "infra"
+about = "Documentation and agent instructions"
+paths = ["docs/**", "AGENTS.md"]
+
+[layers.distribution]
+kind = "infra"
+about = "Packaging, Flatpak publication and releases"
+paths = ["tooling/flatpak/**", "tooling/packaging/**"]
+
+# Upstream
+
+[layers.upgrade]
+kind = "upstream"
+about = "Merging a Signal Desktop release"
+paths = ["tooling/upstream/**"]
