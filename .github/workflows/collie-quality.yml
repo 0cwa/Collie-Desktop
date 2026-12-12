@@ -16,6 +16,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  layers:
+    name: Layer catalog
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Check the layer catalog
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          python3 -m unittest discover -s tooling/ci -p 'test_check_layers.py' -v
+          if [[ -n "$BASE_SHA" ]]; then
+            git fetch --no-tags --filter=blob:none "$BASE_REPOSITORY" "$BASE_SHA"
+            python3 tooling/ci/check_layers.py --base "$BASE_SHA"
+          else
+            python3 tooling/ci/check_layers.py
+          fi
+
   quality:
     name: Linux quality
     if: github.repository == '0cwa/Collie-Desktop'
