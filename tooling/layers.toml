@@ -74,6 +74,11 @@ paths = [
   "_locales/en/collie/donations.json",
 ]
 
+[layers.signal-donation-removal]
+kind = "feature"
+about = "Keep Signal's donation checkout out of Settings"
+marker = { file = "ts/state/smart/PreferencesDonations.preload.tsx", text = "return <CollieDonations" }
+
 [layers.mask-settings-phone-number]
 kind = "feature"
 about = "Mask the account phone number in Settings until revealed"
