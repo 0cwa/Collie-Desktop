@@ -3,7 +3,7 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { describe, expect, test, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { Provider } from 'react-redux';
 import type { Store } from 'redux';
 import { renderAxo } from '../../axo/_test-helpers/render.dom.tsx';
@@ -73,6 +73,48 @@ describe('timeline surfaces', () => {
       new KeyboardEvent('keyup', { key: 'Home', bubbles: true })
     );
     expect(onSeek).toHaveBeenCalledWith(Date.UTC(2025, 0, 1));
+  });
+
+  test('scrubber only catches mouse input over the visible thumb', async () => {
+    await commands.resetPointer();
+    const scrollEl = document.createElement('div');
+    await renderAxo(
+      <div
+        className="module-timeline"
+        style={{ height: '400px', width: '320px' }}
+      >
+        <div data-testid="conversation" style={{ width: '100%' }} />
+        <ConversationHistoryScrubber
+          i18n={i18n}
+          getSentAtForMessage={() => undefined}
+          metrics={{
+            count: 80,
+            oldestSentAt: Date.UTC(2025, 0, 1),
+            newestSentAt: Date.UTC(2026, 0, 1),
+          }}
+          onSeek={vi.fn()}
+          scrollElementRef={{ current: scrollEl }}
+          formatSeekDate={ts => new Date(ts).toISOString().slice(0, 10)}
+        />
+      </div>
+    );
+
+    const conversation = page.getByTestId('conversation').element();
+    const slider = page.getByRole('slider').element();
+    const thumb = slider.firstElementChild;
+    if (!thumb) {
+      throw new Error('Expected the slider thumb');
+    }
+    const { left, width, top, height } = thumb.getBoundingClientRect();
+    const y = top + height / 2;
+
+    expect(document.elementFromPoint(left + width / 2, y)).toBe(conversation);
+
+    await page.getByTestId('conversation').hover();
+    await expect
+      .poll(() => document.elementFromPoint(left + width / 2, y))
+      .toBe(thumb);
+    expect(document.elementFromPoint(left - 20, y)).toBe(conversation);
   });
 
   test('jump to date calendar submits and shows alert', async () => {
