@@ -4945,16 +4945,24 @@ button.module-calling-participants-list__contact {
   width: 44px;
   height: 56px;
   border-radius: 12px;
-  pointer-events: auto;
   touch-action: none;
   cursor: grab;
   opacity: 0;
   transition: opacity 150ms ease-out;
 
   .module-timeline__history-scrubber--visible &,
-  &:hover,
   &:focus-visible {
     opacity: 1;
+
+    @media (pointer: coarse) {
+      pointer-events: auto;
+    }
+  }
+
+  @media (hover: hover) {
+    .module-timeline:hover & {
+      opacity: 1;
+    }
   }
 
   .module-timeline__history-scrubber--dragging & {
@@ -4982,6 +4990,17 @@ button.module-calling-participants-list__contact {
   transition:
     width 150ms ease-out,
     background-color 150ms ease-out;
+
+  .module-timeline__history-scrubber--visible &,
+  .module-timeline__history-scrubber__handle:focus-visible & {
+    pointer-events: auto;
+  }
+
+  @media (hover: hover) {
+    .module-timeline:hover & {
+      pointer-events: auto;
+    }
+  }
 
   .module-timeline__history-scrubber__handle:hover &,
   .module-timeline__history-scrubber__handle:focus-visible &,
