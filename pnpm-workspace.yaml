@@ -80,6 +80,10 @@ auditConfig:
     - GHSA-ph3c-p786-j4rp # tar (dev scenarios only)
     - GHSA-xm6h-2993-3ch9 # tar (dev scenarios only)
     - GHSA-9hmx-4f52-v64x # tar (dev scenarios only)
+    - GHSA-9239-v992-p74f # tar (dev scenarios only)
+    - GHSA-5qxq-cgm8-6j7r # tar (dev scenarios only)
+    - GHSA-343g-5v7x-x325 # tar (dev scenarios only)
+    - GHSA-p96f-8xj2-g85p # tar (dev scenarios only)
 
 overrides:
   '@electron/rebuild>node-gyp': '13.1.0'
@@ -123,6 +127,7 @@ overrides:
   minimatch@>=7.4.0 <=11.0.7: ^11.0.8
   terser@>=5.0.0 <5.51.3: ^5.51.3
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  unzipper@<=0.12.3: ^0.12.4
 
 allowUnusedPatches: false
 patchedDependencies:
@@ -194,6 +199,7 @@ allowedDeprecatedVersions:
   '@humanwhocodes/object-schema': '2.0.3'
   'boolean': '3.2.0'
   'deep-diff': '0.3.8'
+  'dts-resolver': '3.0.0'
   'eslint': '8.38.0'
   'expect-playwright': '0.8.0'
   'glob': '7.2.3'
