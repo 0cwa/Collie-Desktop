@@ -50,8 +50,9 @@ jobs:
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
+      actions: read
       contents: read
     outputs:
       source_sha: ${{ steps.meta.outputs.source_sha }}
@@ -138,6 +139,29 @@ jobs:
             printf 'is_prerelease=%s\n' "$is_prerelease"
             printf 'is_draft=%s\n' "$is_draft"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Require passing tests on the release commit
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.meta.outputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # A tag often follows its merge within minutes, so wait for tests that are still running.
+          for _ in {1..70}; do
+            result="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/collie-quality.yml/runs" \
+              -f head_sha="$SOURCE_SHA" -f branch=main -f event=push \
+              --jq '.workflow_runs[0] | if . == null then "missing" elif .status == "completed" then .conclusion else "running" end')"
+            case "$result" in
+              success) echo "Collie Desktop Quality passed on $SOURCE_SHA"; exit 0 ;;
+              running) sleep 30 ;;
+              *) break ;;
+            esac
+          done
+          echo "Collie Desktop Quality on main is '$result' for $SOURCE_SHA. Run it again for that commit, then rerun this job." >&2
+          exit 1
 
   build-linux-packages:
     name: Build Linux packages (${{ matrix.arch }})
