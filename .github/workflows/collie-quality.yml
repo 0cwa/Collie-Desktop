@@ -95,6 +95,7 @@ jobs:
         run: |
           pnpm --dir .github/scripts/min-os-version install --frozen-lockfile
           pnpm run oxlint:ci
+          pnpm run test-oxlint
 
       - name: Run tests and verify result counts
         shell: bash
