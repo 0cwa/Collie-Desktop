@@ -1,6 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 // @ts-check
+import { collieNoRawHtmlControls } from './rules/collieNoRawHtmlControls.mjs';
 import { enforceArrayBuffer } from './rules/enforceArrayBuffer.mjs';
 import { enforceClassNameHasStyles } from './rules/enforceClassNameHasStyles.mjs';
 import { enforceFileSuffix } from './rules/enforceFileSuffix.mjs';
@@ -22,6 +23,7 @@ const plugin = {
     version: '0.0.0',
   },
   rules: {
+    'collie-no-raw-html-controls': collieNoRawHtmlControls,
     'enforce-array-buffer': enforceArrayBuffer,
     'enforce-class-name-has-styles': enforceClassNameHasStyles,
     'enforce-file-suffix': enforceFileSuffix,

@@ -36,6 +36,8 @@
     // Local Rules
     // ------------------------------------------------------------------------
 
+    // [local]
+    "signal-desktop/collie-no-raw-html-controls": "error",
     // [local] (🛠️ autofix)
     "signal-desktop/enforce-array-buffer": "error",
     // [local]
@@ -82,6 +84,16 @@
             "from": ["ts/**", "app/**", "packages/**", "scripts/**"],
             "except": ["ts/axo/**"],
             "message": "Axo must not import from outside ts/axo"
+          },
+          {
+            "target": ["app/collie/**"],
+            "from": ["ts/components/**", "**/*.dom.*"],
+            "message": "Collie main-process modules must not import renderer/DOM modules"
+          },
+          {
+            "target": ["ts/components/collie/**"],
+            "from": ["app/**", "**/*.main.*", "**/*.node.*"],
+            "message": "Collie renderer components must not import main-process or Node modules"
           }
         ]
       }
