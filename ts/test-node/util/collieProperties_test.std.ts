@@ -20,27 +20,27 @@ import {
   type SortSpec,
 } from '../../util/criteria/CollieCriteria.std.ts';
 
-class SplitMix64 {
+class SeededRng {
   private state: bigint;
 
   constructor(seed: bigint) {
-    this.state = seed & 0xffffffffffffffffn;
+    this.state = BigInt.asUintN(64, seed);
   }
 
-  nextU64(): bigint {
-    this.state = (this.state + 0x9e3779b97f4a7c15n) & 0xffffffffffffffffn;
-    let z = this.state;
-    z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & 0xffffffffffffffffn;
-    z = ((z ^ (z >> 27n)) * 0x94d049bb133111ebn) & 0xffffffffffffffffn;
-    return (z ^ (z >> 31n)) & 0xffffffffffffffffn;
+  nextU48(): bigint {
+    this.state = BigInt.asUintN(
+      64,
+      this.state * 6364136223846793005n + 1442695040888963407n
+    );
+    return this.state / 65536n;
   }
 
   nextInt(bound: number): number {
-    return Number(this.nextU64() % BigInt(bound));
+    return Number(this.nextU48() % BigInt(bound));
   }
 
   nextBool(): boolean {
-    return (this.nextU64() & 1n) === 1n;
+    return this.nextInt(2) === 1;
   }
 
   pick<T>(items: ReadonlyArray<T>): T {
@@ -64,7 +64,7 @@ function propertyConfig(): { seed: bigint; runs: number } {
 const HEX_LOWER = '0123456789abcdef';
 const HEX_MIXED = '0123456789abcdefABCDEF';
 
-function randomHex(rng: SplitMix64, length: number, alphabet = HEX_MIXED): string {
+function randomHex(rng: SeededRng, length: number, alphabet = HEX_MIXED): string {
   let out = '';
   for (let i = 0; i < length; i += 1) {
     out += alphabet.charAt(rng.nextInt(alphabet.length));
@@ -72,7 +72,7 @@ function randomHex(rng: SplitMix64, length: number, alphabet = HEX_MIXED): strin
   return out;
 }
 
-function genChatItem(rng: SplitMix64, id: string): CriteriaItem {
+function genChatItem(rng: SeededRng, id: string): CriteriaItem {
   const titles = ['Alice', 'Bob', 'Collie Team', 'Design', 'Ops', 'Zed'];
   const folders = ['work', 'family', 'news', 'muted'];
   const inFolder = folders.filter(() => rng.nextBool());
@@ -95,7 +95,7 @@ function genChatItem(rng: SplitMix64, id: string): CriteriaItem {
   };
 }
 
-function genChatCondition(rng: SplitMix64): Condition {
+function genChatCondition(rng: SeededRng): Condition {
   switch (rng.nextInt(5)) {
     case 0:
       return {
@@ -132,7 +132,7 @@ function genChatCondition(rng: SplitMix64): Condition {
 describe('collieProperties', () => {
   it('normalizes valid hex appearance colors and fails closed on malformed inputs', () => {
     const { seed, runs } = propertyConfig();
-    const rng = new SplitMix64(seed);
+    const rng = new SeededRng(seed);
 
     for (let i = 0; i < runs; i += 1) {
       const hex6 = randomHex(rng, 6);
@@ -163,12 +163,14 @@ describe('collieProperties', () => {
 
       // Malformed strings (wrong length, non-hex char, or leading/trailing whitespace) rejected.
       const badLen = rng.pick([0, 1, 3, 5, 7, 8, 9]);
-      const bad =
-        i % 3 === 0
-          ? `#${randomHex(rng, badLen, HEX_LOWER)}`
-          : i % 3 === 1
-            ? ` #${hex6} `
-            : `#${hex6.slice(0, 5)}z`;
+      let bad: string;
+      if (i % 3 === 0) {
+        bad = `#${randomHex(rng, badLen, HEX_LOWER)}`;
+      } else if (i % 3 === 1) {
+        bad = ` #${hex6} `;
+      } else {
+        bad = `#${hex6.slice(0, 5)}z`;
+      }
       assert.isUndefined(
         parseCustomAppearanceColor(bad),
         `seed=${seed} case=${i} bad=${bad}`
@@ -185,7 +187,7 @@ describe('collieProperties', () => {
 
   it('keeps matchesCriteria consistent with explainCriteria and compareCriteriaItems strictly ordered', () => {
     const { seed, runs } = propertyConfig();
-    const rng = new SplitMix64(seed + 1n);
+    const rng = new SeededRng(seed + 1n);
 
     for (let i = 0; i < runs; i += 1) {
       const ids = ['c1', 'c2', 'c3'] as const;
