@@ -1,4 +1,4 @@
-// Copyright 2026 Collie Desktop contributors
+// Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 // @ts-check
 import { collieNoRawHtmlControls } from './collieNoRawHtmlControls.mjs';
