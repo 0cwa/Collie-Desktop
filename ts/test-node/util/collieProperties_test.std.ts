@@ -44,7 +44,11 @@ class SplitMix64 {
   }
 
   pick<T>(items: ReadonlyArray<T>): T {
-    return items[this.nextInt(items.length)];
+    const item = items[this.nextInt(items.length)];
+    if (item === undefined) {
+      throw new Error('Cannot pick from an empty array');
+    }
+    return item;
   }
 }
 
@@ -63,7 +67,7 @@ const HEX_MIXED = '0123456789abcdefABCDEF';
 function randomHex(rng: SplitMix64, length: number, alphabet = HEX_MIXED): string {
   let out = '';
   for (let i = 0; i < length; i += 1) {
-    out += alphabet[rng.nextInt(alphabet.length)];
+    out += alphabet.charAt(rng.nextInt(alphabet.length));
   }
   return out;
 }
@@ -184,8 +188,11 @@ describe('collieProperties', () => {
     const rng = new SplitMix64(seed + 1n);
 
     for (let i = 0; i < runs; i += 1) {
-      const ids = ['c1', 'c2', 'c3'];
-      const items = ids.map(id => genChatItem(rng, id));
+      const ids = ['c1', 'c2', 'c3'] as const;
+      const a = genChatItem(rng, 'c1');
+      const b = genChatItem(rng, 'c2');
+      const c = genChatItem(rng, 'c3');
+      const items: ReadonlyArray<CriteriaItem> = [a, b, c];
       const sort: SortSpec = {
         primary: rng.pick(SORT_FIELDS.chat),
         direction: rng.pick(['asc', 'desc']),
@@ -219,7 +226,6 @@ describe('collieProperties', () => {
       }
 
       // Verify strict weak ordering (irreflexive, antisymmetric, transitive) across triple.
-      const [a, b, c] = items;
       assert.strictEqual(compareCriteriaItems(a, a, sort), 0);
       const ab = Math.sign(compareCriteriaItems(a, b, sort));
       const ba = Math.sign(compareCriteriaItems(b, a, sort));
