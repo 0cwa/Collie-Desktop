@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Collie Desktop Nightly Properties
+
+on:
+  schedule:
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: collie-desktop-nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly-properties:
+    name: Nightly property verification
+    if: github.repository == '0cwa/Collie-Desktop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Check whether main changed in the last 25 hours
+        id: gate
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last_commit=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          age=$(( now - last_commit ))
+          if (( age <= 90000 )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No commit in the last 25h (age=${age}s); skipping scheduled nightly."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node and pnpm
+        if: steps.gate.outputs.run == 'true'
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          cache: true
+          install: false
+
+      - name: Install locked dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Run fresh-seed property tests
+        if: steps.gate.outputs.run == 'true'
+        env:
+          COLLIE_PROPERTY_RUNS: '5000'
+        run: |
+          set -euo pipefail
+          seed=$(date +%s)
+          echo "Using COLLIE_PROPERTY_SEED=$seed COLLIE_PROPERTY_RUNS=$COLLIE_PROPERTY_RUNS"
+          COLLIE_PROPERTY_SEED="$seed" ./node_modules/.bin/mocha --fail-zero \
+            ts/test-node/util/collieProperties_test.std.ts
+
+      - name: Report nightly failure in single tracking issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Nightly property verification failure"
+          body="Scheduled nightly run failed on commit \`${{ github.sha }}\`: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          existing=$(gh issue list --repo "${{ github.repository }}" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --repo "${{ github.repository }}" --body "$body"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$title" --body "$body"
+          fi
