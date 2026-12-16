@@ -66,12 +66,18 @@ def check_catalog(layers, files, read):
 def check_branch(layers, files, added, trailers):
     """Return the problems in what a branch adds."""
     patterns = [pattern for layer in layers.values() for pattern in layer.get("paths", [])]
+    added_present = sorted(set(added) & set(files))
     problems = [
         f"{path}: add it to the paths of its layer in {CATALOG}, or add a layer"
-        for path in sorted(set(added) & set(files))
+        for path in added_present
         if path.startswith(SOURCE)
         and not TEST.search(path)
         and not any(matches(path, pattern) for pattern in patterns)
+    ]
+    problems += [
+        f"{path}: add nothing new to the repository root; place files under docs/, tooling/, or .github/"
+        for path in added_present
+        if "/" not in path
     ]
     problems += [f"Layer: {name} is not in {CATALOG}" for name in sorted(set(trailers) - set(layers))]
     return problems
