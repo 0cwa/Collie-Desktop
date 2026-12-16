@@ -93,6 +93,13 @@ class CheckLayersTest(unittest.TestCase):
         self.git("merge", "-q", "--no-ff", "-m", "Merge Signal Desktop", "upstream")
         self.assertEqual(self.run_check(), (0, ""))
 
+    def test_rejects_new_top_level_file_at_repo_root(self):
+        self.write("STRAY_NOTES.md", "stray")
+        self.commit("Add stray root file\n\nLayer: hubs")
+        status, errors = self.run_check()
+        self.assertEqual(status, 1)
+        self.assertIn("STRAY_NOTES.md: add nothing new to the repository root", errors)
+
 
 if __name__ == "__main__":
     unittest.main()
