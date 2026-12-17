@@ -19,6 +19,8 @@ on:
         type: string
 jobs:
   metadata:
+    # Reproduces Signal's releases from Signal's tags, which forks do not carry.
+    if: ${{ startsWith(github.repository, 'signalapp/') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
