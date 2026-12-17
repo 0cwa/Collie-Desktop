@@ -31,8 +31,9 @@ Run the Git fixture tests with `node --test tooling/upstream/preview_test.node.m
 **Collie upstream status** runs daily at 06:43 UTC. Dispatch it manually on
 `main` to check immediately. The job summary records the fetched Collie and
 Signal main SHAs and counts commits unique to each. Any Signal-only commit
-fails the job with a lag message. Fetch and ancestry errors report which
-operation failed. The check fetches commit history into a temporary repository
+adds a lag message to the summary and a warning to the run, and the job still
+passes. Fetch and ancestry errors fail the job and report which operation
+failed. The check fetches commit history into a temporary repository
 and never builds Desktop.
 
 Run the same check locally with `bash tooling/upstream/status.sh`. Exit status
