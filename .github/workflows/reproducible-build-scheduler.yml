@@ -14,6 +14,8 @@ on:
     - cron: '0 12 * * *'
 jobs:
   linux:
+    # Reproduces Signal's releases from Signal's tags, which forks do not carry.
+    if: ${{ startsWith(github.repository, 'signalapp/') }}
     strategy:
       matrix:
         package: ['signal-desktop', 'signal-desktop-beta']
