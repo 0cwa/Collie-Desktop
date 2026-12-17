@@ -26,4 +26,12 @@ jobs:
 
       - name: Report upstream lag
         shell: bash
-        run: bash tooling/upstream/status.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          status=0
+          bash tooling/upstream/status.sh | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          # Exit 1 means lag, which is expected between integration reviews.
+          if (( status == 1 )); then
+            echo '::warning title=Behind Signal::Collie main is missing Signal commits. See the job summary.'
+          else
+            exit "$status"
+          fi
