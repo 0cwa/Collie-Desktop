@@ -13,6 +13,10 @@
     top: 0;
     width: 100%;
     z-index: variables.$z-index-popup-overlay;
+
+    .StoryViewer--repost-preview-enabled & {
+      position: fixed;
+    }
   }
 
   &__content {
@@ -29,6 +33,10 @@
     top: 0;
     width: 100%;
     z-index: variables.$z-index-popup-overlay;
+
+    .StoryViewer--repost-preview-enabled & {
+      position: fixed;
+    }
   }
 
   &__close-button {
@@ -81,6 +89,12 @@
     padding-inline: 16px;
     width: clamp(0vh, 56.25vh, 100vw);
     z-index: variables.$z-index-story-meta;
+
+    .StoryViewer--repost-preview-enabled & {
+      box-sizing: border-box;
+      min-width: min(284px, 100%);
+      width: min(56.25vh, 100%);
+    }
 
     &__list {
       @include mixins.font-body-2;
@@ -159,6 +173,11 @@
     justify-content: center;
     min-height: 60px;
 
+    .StoryViewer--repost-preview-enabled & {
+      flex-wrap: wrap;
+      column-gap: 20px;
+    }
+
     &__failed {
       @include mixins.button-reset;
       & {
@@ -179,6 +198,19 @@
           variables.$color-accent-red
         );
       }
+    }
+  }
+
+  &__repost {
+    @include mixins.button-reset;
+    & {
+      color: variables.$color-gray-05;
+      min-height: 44px;
+      padding-inline: 8px;
+    }
+
+    &:focus-visible {
+      @include mixins.axo-focus-ring;
     }
   }
 
@@ -439,4 +471,12 @@
       margin-inline: 0 12px;
     }
   }
+}
+
+.axo-dialog-host:has(.StoryViewer__repost-preview) {
+  position: fixed;
+}
+
+.StoryViewer__repost-preview p {
+  margin-block-start: 8px;
 }

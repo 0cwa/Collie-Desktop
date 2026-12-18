@@ -57,6 +57,7 @@ import { StoryProgressSegment } from './StoryProgressSegment.dom.tsx';
 import type { FunEmojiSelection } from './fun/panels/FunPanelEmojis.dom.tsx';
 import type { ContactModalStateType } from '../types/globalModals.std.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
+import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
 import { AxoDropdownMenu } from '../axo/menus/AxoDropdownMenu.dom.tsx';
 import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
@@ -116,6 +117,8 @@ export type PropsType = {
   preferredReactionEmoji: ReadonlyArray<Emoji.Variant>;
   queueStoryDownload: (storyId: string) => unknown;
   replyState?: ReplyStateType;
+  repostPreference?: 'REQUEST_NOT_TO';
+  repostPreviewEnabled?: boolean;
   retryMessageSend: (messageId: string) => unknown;
   saveAttachment: SaveAttachmentActionCreatorType;
   setHasAllStoriesUnmuted: (isUnmuted: boolean) => unknown;
@@ -169,6 +172,8 @@ export function StoryViewer({
   preferredReactionEmoji,
   queueStoryDownload,
   replyState,
+  repostPreference,
+  repostPreviewEnabled = false,
   retryMessageSend,
   saveAttachment,
   setHasAllStoriesUnmuted,
@@ -182,6 +187,7 @@ export function StoryViewer({
 }: PropsType): JSX.Element {
   const [isShowingContextMenu, setIsShowingContextMenu] =
     useState<boolean>(false);
+  const [previewStoryId, setPreviewStoryId] = useState<string>();
   const [storyDuration, setStoryDuration] = useState<number | undefined>();
   const [hasConfirmHideStory, setHasConfirmHideStory] = useState(false);
   const [reactionEmoji, setReactionEmoji] = useState<
@@ -207,6 +213,14 @@ export function StoryViewer({
   const conversationId = group?.id || story.sender.id;
 
   const sendStatus = sendState ? resolveStorySendStatus(sendState) : undefined;
+  const canRepost =
+    repostPreviewEnabled &&
+    Boolean(attachment) &&
+    !isSignalConversation &&
+    !group?.left &&
+    !group?.terminated &&
+    (sendState ? sendStatus === ResolvedSendStatus.Sent : !isMe);
+  const isRepostPreviewOpen = canRepost && previewStoryId === messageId;
   const { hasAlert, renderAlert, setWasManuallyRetried, wasManuallyRetried } =
     useRetryStorySend(i18n, sendStatus);
 
@@ -233,7 +247,7 @@ export function StoryViewer({
     }
   }, [currentViewTarget, onClose]);
 
-  useEscapeHandling(onEscape);
+  useEscapeHandling(isRepostPreviewOpen ? undefined : onEscape);
 
   // Caption related hooks
   const [hasExpandedCaption, setHasExpandedCaption] = useState<boolean>(false);
@@ -335,6 +349,7 @@ export function StoryViewer({
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     setConfirmDeleteStory(undefined);
+    setPreviewStoryId(undefined);
     setHasConfirmHideStory(false);
     setHasExpandedCaption(false);
     setIsSpoilerExpanded({});
@@ -351,6 +366,7 @@ export function StoryViewer({
   const shouldPauseViewing =
     storyDuration == null ||
     hasAlert ||
+    isRepostPreviewOpen ||
     Boolean(confirmDeleteStory) ||
     currentViewTarget != null ||
     hasActiveCall ||
@@ -386,7 +402,7 @@ export function StoryViewer({
     canNavigateInDirection: boolean,
     viewDirection: StoryViewDirectionType
   ) {
-    if (currentViewTarget != null) {
+    if (currentViewTarget != null || isRepostPreviewOpen) {
       return;
     }
 
@@ -593,10 +609,19 @@ export function StoryViewer({
   };
 
   return (
-    // Untrapped while the legacy replies modal (not a Radix layer) is open
-    <FocusScope.Root asChild trapped={currentViewTarget == null} loop>
+    // Give the active dialog control of focus.
+    <FocusScope.Root
+      asChild
+      trapped={currentViewTarget == null && !isRepostPreviewOpen}
+      loop
+    >
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
+        className={
+          repostPreviewEnabled
+            ? 'StoryViewer--repost-preview-enabled'
+            : undefined
+        }
         tabIndex={0}
         onMouseDown={event => {
           if (isDescendentEvent(event)) {
@@ -943,6 +968,47 @@ export function StoryViewer({
                     </span>
                   )}
                 </button>
+              )}
+              {canRepost && (
+                <AxoDialog.Root
+                  open={isRepostPreviewOpen}
+                  onOpenChange={open =>
+                    setPreviewStoryId(open ? messageId : undefined)
+                  }
+                >
+                  <AxoDialog.Trigger asChild>
+                    <button className="StoryViewer__repost" type="button">
+                      {i18n('icu:StoryViewer__repost')}
+                    </button>
+                  </AxoDialog.Trigger>
+                  <AxoDialog.Content size="sm" escape="cancel-is-noop">
+                    <AxoDialog.Header>
+                      <AxoDialog.Title>
+                        {i18n('icu:StoryViewer__repost-preview')}
+                      </AxoDialog.Title>
+                    </AxoDialog.Header>
+                    <AxoDialog.StaticBody>
+                      <div className="StoryViewer__repost-preview">
+                        <AxoDialog.Description>
+                          {i18n('icu:StoryViewer__repost-description')}
+                        </AxoDialog.Description>
+                        {repostPreference === 'REQUEST_NOT_TO' && (
+                          <p>{i18n('icu:StoryViewer__repost-caution')}</p>
+                        )}
+                      </div>
+                    </AxoDialog.StaticBody>
+                    <AxoDialog.Footer>
+                      <AxoDialog.Actions>
+                        <AxoDialog.Action
+                          variant="subtle-secondary"
+                          onClick={() => setPreviewStoryId(undefined)}
+                        >
+                          {i18n('icu:cancel')}
+                        </AxoDialog.Action>
+                      </AxoDialog.Actions>
+                    </AxoDialog.Footer>
+                  </AxoDialog.Content>
+                </AxoDialog.Root>
               )}
             </div>
           </div>
