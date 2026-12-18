@@ -1,6 +1,10 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { expect } from 'playwright/test';
+import { SignalService as CollieProto } from '../../protobuf/index.std.ts';
 import createDebug from 'debug';
 import {
   Proto,
@@ -128,15 +132,9 @@ describe('story/messaging', function (this: Mocha.Suite) {
     await bootstrap.teardown();
   });
 
-  it('allows replies on multiple distribution lists', async () => {
+  async function sendListStory(sentAt: number): Promise<void> {
     const { phone, desktop, contacts } = bootstrap;
     const [first, second] = contacts as [PrimaryDevice, PrimaryDevice];
-
-    const window = await app.getWindow();
-    const sentAt = Date.now();
-
-    debug('waiting for storage service sync to complete');
-    await app.waitForStorageService();
 
     debug('sending story sync message');
     await phone.sendRaw(
@@ -198,7 +196,72 @@ describe('story/messaging', function (this: Mocha.Suite) {
       },
       { timestamp: sentAt }
     );
+  }
 
+  it('stores encrypted Collie interactions once without adding chat messages', async () => {
+    await app.waitForStorageService();
+    const [friend] = bootstrap.contacts as [PrimaryDevice];
+    const sentAt = Date.now();
+    await sendListStory(sentAt);
+    async function readTarget() {
+      const messages = await app.getMessagesInDBBySentAt(sentAt);
+      return messages.find(
+        story => story.storyDistributionListId === DISTRIBUTION1
+      );
+    }
+    await expect.poll(async () => Boolean(await readTarget())).toBe(true);
+    const target = await readTarget();
+    assert.ok(target);
+    const sendInteraction = async (
+      timestamp: number,
+      comment: string,
+      storyTimestamp = sentAt
+    ) => {
+      const sidecar = CollieProto.CollieContentOverlay.encode({
+        collieStoryInteraction: {
+          version: 1,
+          storyAuthorAci: bootstrap.phone.device.aciRawUuid,
+          storySentTimestamp: BigInt(storyTimestamp),
+          interactionTimestamp: BigInt(timestamp),
+          postId: null,
+          action: { comment },
+        },
+      });
+      await friend.sendRaw(
+        bootstrap.desktop,
+        {
+          content: { nullMessage: { padding: randomBytes(256) } },
+          pniSignatureMessage: null,
+          senderKeyDistributionMessage: null,
+          $unknown: [sidecar],
+        },
+        { timestamp, sealed: true, urgent: false }
+      );
+    };
+    await sendInteraction(sentAt + 1, 'first');
+    await sendInteraction(sentAt + 1, 'first');
+    await sendInteraction(sentAt + 2, 'missing target', sentAt - durations.DAY);
+    await sendInteraction(sentAt + 3, 'completed');
+    const script = `(async () => {
+      const bodies = await window.IPC.sqlChannels.ipcInvoke('read', 'getCollieStoryInteractionBodies', [${JSON.stringify(target.id)}]);
+      if (JSON.stringify(bodies) !== '["first","completed"]') throw new Error('Unexpected interaction bodies: '+JSON.stringify(bodies));
+    })()`;
+    await expect(async () => app.executeInPreload(script)).toPass({
+      timeout: 20000,
+    });
+    const rows = await Promise.all(
+      [1, 2, 3].map(offset => app.getMessagesInDBBySentAt(sentAt + offset))
+    );
+    assert.deepEqual(rows, [[], [], []]);
+  });
+
+  it('allows replies on multiple distribution lists', async () => {
+    const { phone, desktop, contacts } = bootstrap;
+    const [first, second] = contacts as [PrimaryDevice, PrimaryDevice];
+    const window = await app.getWindow();
+    const sentAt = Date.now();
+    await app.waitForStorageService();
+    await sendListStory(sentAt);
     debug('sending story replies');
     await first.sendRaw(
       desktop,

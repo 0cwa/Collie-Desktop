@@ -483,6 +483,81 @@ message TypingMessage {
   optional bytes groupId = 3;
 }
 
+// Draft receive-only schema. Numeric assignments require cross-client agreement.
+// Decode these wrappers from the same bytes as Content and StoryMessage. This
+// keeps provisional fields out of the stock send constructors. Field 1000 is
+// not a shipping allocation and must remain gated until it is agreed.
+message CollieContentOverlay {
+  optional CollieStoryInteraction collieStoryInteraction = 1000;
+}
+
+message CollieStoryMessageOverlay {
+  optional CollieStoryExtension collieStoryExtension = 1000;
+}
+
+message CollieStoryInteraction {
+  message Reaction {
+    optional string emoji = 1;
+    optional bool remove = 2;
+  }
+  optional uint32 version = 1;
+  optional bytes storyAuthorAci = 2;
+  optional uint64 storySentTimestamp = 3;
+  optional bytes postId = 4;
+  optional uint64 interactionTimestamp = 5;
+  oneof action {
+    Reaction reaction = 6;
+    string comment = 7;
+  }
+}
+
+message CollieStoryExtension {
+  enum SharingPreference {
+    UNSPECIFIED = 0;
+    ALLOW = 1;
+    REQUEST_NOT_TO = 2;
+  }
+  message NoticeSpan {
+    optional uint32 startUtf16 = 1;
+    optional uint32 lengthUtf16 = 2;
+  }
+  message Location {
+    enum BearingMeaning {
+      BEARING_UNSPECIFIED = 0;
+      POINTING_TOWARD = 1;
+      LOOKING_TOWARD = 2;
+      MOVING_TOWARD = 3;
+    }
+    // Signed WGS-84 degrees multiplied by 10^7.
+    optional sint32 latitudeE7 = 1;
+    optional sint32 longitudeE7 = 2;
+    optional uint32 radiusMeters = 3;
+    // Clockwise degrees from north, 0 through 359.
+    optional uint32 bearingDegrees = 4;
+    // Absent means the meaning is unspecified.
+    optional BearingMeaning bearingMeaning = 5;
+    // Unix epoch milliseconds; absence means the observation time is unknown.
+    optional uint64 observationTimeMs = 6;
+  }
+  optional uint32 version = 1;
+  optional bytes postId = 2;
+  optional bytes contentNonce = 3;
+  optional bytes originalContentDigest = 4;
+  optional uint64 originalExpiresAtMs = 5;
+  repeated string originalTags = 6;
+  repeated string immediateSenderTags = 7;
+  repeated string inheritedTags = 8;
+  optional SharingPreference originalPreference = 9;
+  optional SharingPreference reposterPreference = 10;
+  optional uint32 hop = 11;
+  optional uint32 maxHops = 12;
+  optional bytes sourceLabel = 13;
+  optional NoticeSpan noticeSpan = 14;
+  optional Location location = 15;
+  // Absent means no repost note.
+  optional string repostNote = 16;
+}
+
 message StoryMessage {
   optional bytes profileKey = 1;
   optional GroupContextV2 group = 2;

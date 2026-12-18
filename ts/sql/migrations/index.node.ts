@@ -169,6 +169,7 @@ import updateToSchemaVersion1890 from './1890-hidden-sticker-packs.std.ts';
 import updateToSchemaVersion1900 from './1900-conversation-history-scrubber.std.ts';
 import updateToSchemaVersion1910 from './1910-starred-messages.std.ts';
 import updateToSchemaVersion1920 from './1920-source-device-provenance.std.ts';
+import updateToSchemaVersion1940 from './1940-story-interactions.std.ts';
 import updateToSchemaVersion1930 from './1930-message-age-limit.std.ts';
 
 import { DataWriter } from '../Server.node.ts';
@@ -1705,6 +1706,7 @@ export const SCHEMA_VERSIONS: ReadonlyArray<SchemaUpdateType> = [
   { version: 1910, update: updateToSchemaVersion1910 },
   { version: 1920, update: updateToSchemaVersion1920 },
   { version: 1930, update: updateToSchemaVersion1930 },
+  { version: 1940, update: updateToSchemaVersion1940 },
 ];
 
 class DBVersionFromFutureError extends Error {

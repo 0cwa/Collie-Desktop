@@ -174,6 +174,7 @@ export type Config = Readonly<{
 }>;
 
 export type EncryptOptions = Readonly<{
+  urgent?: boolean;
   timestamp?: number;
   sealed?: boolean;
   serviceIdKind?: ServiceIdKind;
@@ -2160,6 +2161,7 @@ export class PrimaryDevice {
     {
       timestamp = Date.now(),
       sealed = false,
+      urgent,
       serviceIdKind = ServiceIdKind.ACI,
       updatedPni,
       distributionId,
@@ -2279,7 +2281,7 @@ export class PrimaryDevice {
         content,
         serverGuid: null,
         ephemeral: null,
-        urgent: null,
+        urgent: urgent ?? null,
         story: null,
         reportSpamToken: null,
         serverGuidBinary: null,

@@ -531,6 +531,44 @@ CREATE INDEX chatFolders_by_position on chatFolders (position)
 </details>
 
 <details>
+<summary>Table: collieStoryInteractions</summary>
+
+```sql
+CREATE TABLE collieStoryInteractions (
+  storyId TEXT NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
+  senderAci TEXT NOT NULL,
+  interactionTimestamp INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK (
+    kind IN (
+      'comment',
+      'reaction',
+      'remove'
+    )
+  ),
+  body TEXT NOT NULL,
+  PRIMARY KEY (
+    storyId,
+    senderAci,
+    interactionTimestamp
+  )
+) STRICT,
+WITHOUT ROWID
+```
+
+<details>
+<summary>Index: collieStoryInteractions → sqlite_autoindex_collieStoryInteractions_1</summary>
+
+```text
+(404: SQL Not Found)
+```
+
+</details>
+
+---
+
+</details>
+
+<details>
 <summary>Table: conversations</summary>
 
 ```sql
@@ -2119,6 +2157,26 @@ WHERE
 
 ```text
 (404: SQL Not Found)
+```
+
+</details>
+
+<details>
+<summary>Trigger: messages → collieStoryInteractions_erase</summary>
+
+```sql
+CREATE TRIGGER collieStoryInteractions_erase AFTER
+UPDATE OF isErased,
+json ON messages WHEN NEW.isErased IS 1
+OR json_extract(
+  NEW.json,
+  '$.deletedForEveryone'
+) IS 1 BEGIN
+DELETE FROM collieStoryInteractions
+WHERE
+  storyId = NEW.id;
+
+END
 ```
 
 </details>
