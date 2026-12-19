@@ -227,6 +227,34 @@ describe('both/state/ducks/conversations', () => {
       assert.equal(showSaveDialogStub.callCount, 1);
     });
 
+    it('can retry after the selected destination denies writing', async () => {
+      const bytes = new Uint8Array([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01,
+      ]);
+      const avatar = await createLocalAvatar(bytes);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+
+      const deniedPath = path.join(
+        exportDirectory,
+        'missing-directory',
+        'photo.png'
+      );
+      const retryPath = path.join(exportDirectory, 'retry.png');
+      showSaveDialogStub
+        .onCall(0)
+        .resolves({ canceled: false, filePath: deniedPath })
+        .onCall(1)
+        .resolves({ canceled: false, filePath: retryPath });
+
+      await assert.isRejected(saveDisplayedAvatar(identity));
+      await saveDisplayedAvatar(identity);
+
+      assert.deepEqual(await readFile(retryPath), bytes);
+      assert.equal(showSaveDialogStub.callCount, 2);
+    });
+
     it('refuses to export if the displayed avatar changes while saving', async () => {
       const bytes = new Uint8Array([
         0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
