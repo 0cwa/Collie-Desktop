@@ -59,6 +59,7 @@ import {
 } from './user.std.ts';
 import {
   getBadgeCountMutedConversations,
+  getChatReadReceiptsEnabled,
   getGlobalNotifyWhileMuted,
   getPinnedConversationIds,
   getStoriesEnabled,
@@ -449,6 +450,7 @@ type GetLeftPaneListsProps = Readonly<{
   pinnedConversationIds: ReadonlyArray<string> | null;
   selectedChatFolder: ChatFolder | null;
   stableSelectedConversationIdInChatFolder: string | null;
+  showReadReceipts?: boolean;
   matchChatFolder?: ChatFolderMatcher;
   folderSort?: SortSpec;
 }>;
@@ -460,6 +462,7 @@ export const _getLeftPaneLists = ({
   pinnedConversationIds,
   selectedChatFolder,
   stableSelectedConversationIdInChatFolder,
+  showReadReceipts,
   matchChatFolder = isConversationInChatFolder,
   folderSort,
 }: GetLeftPaneListsProps): LeftPaneLists => {
@@ -469,6 +472,19 @@ export const _getLeftPaneLists = ({
   const pinnedConversationIdsSet = new Set(pinnedConversationIds);
 
   for (let conversation of Object.values(conversationLookup)) {
+    const { lastMessage } = conversation;
+    if (
+      !showReadReceipts &&
+      !conversation.isMe &&
+      lastMessage &&
+      !lastMessage.deletedForEveryone &&
+      (lastMessage.status === 'read' || lastMessage.status === 'viewed')
+    ) {
+      conversation = {
+        ...conversation,
+        lastMessage: { ...lastMessage, status: 'delivered' },
+      };
+    }
     const isSelected = selectedConversationId === conversation.id;
 
     if (isSelected) {
@@ -542,6 +558,7 @@ export const getLeftPaneLists = createSelector(
   getStableSelectedConversationIdInChatFolder,
   getChatFolderMatcher,
   getSelectedChatFolderSort,
+  getChatReadReceiptsEnabled,
   (
     conversationLookup,
     conversationComparator,
@@ -550,7 +567,8 @@ export const getLeftPaneLists = createSelector(
     selectedChatFolder,
     stableSelectedConversationIdInChatFolder,
     matchChatFolder,
-    folderSort
+    folderSort,
+    showReadReceipts
   ) => {
     return _getLeftPaneLists({
       conversationLookup,
@@ -561,6 +579,7 @@ export const getLeftPaneLists = createSelector(
       stableSelectedConversationIdInChatFolder,
       matchChatFolder,
       folderSort,
+      showReadReceipts,
     });
   }
 );

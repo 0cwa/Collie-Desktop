@@ -263,6 +263,30 @@ describe('Group V2 admission receipts', () => {
     }
   });
 
+  it('applies local opt-in to chat views without suppressing story views', async () => {
+    await admit(100);
+    sandbox
+      .stub(itemStorage, 'get')
+      .callThrough()
+      .withArgs('read-receipt-setting')
+      .returns(true);
+    sandbox
+      .stub(itemStorage, 'getChatSetting')
+      .withArgs('read-receipt-setting')
+      .returns(false);
+    const viewed = sandbox.stub(messageSender, 'sendViewedReceipt').resolves({
+      dataMessage: undefined,
+      editMessage: undefined,
+    });
+    await sendReceipts({
+      log,
+      receipts: [receipt, { ...receipt, timestamp: 46, isStory: true }],
+      type: ReceiptType.Viewed,
+    });
+    sinon.assert.calledOnce(viewed);
+    assert.deepEqual(viewed.firstCall.args[0].timestamps, [46]);
+  });
+
   it('only replays a saved receipt with verified direct origin when policy is enabled', async () => {
     const messaging = sandbox.createStubInstance(MessageSender);
     messaging.sendMessageProtoAndWait.resolves({

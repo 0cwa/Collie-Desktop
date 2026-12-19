@@ -477,7 +477,7 @@ function markStoryRead(
           type: conversationQueueJobEnum.enum.Receipts,
           conversationId,
           receiptsType: ReceiptType.Viewed,
-          receipts: [{ ...viewedReceipt, groupAdmissionAt }],
+          receipts: [{ ...viewedReceipt, groupAdmissionAt, isStory: true }],
         })
       );
     }

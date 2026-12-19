@@ -152,6 +152,14 @@ export const getHasSetMyStoriesPrivacy = createSelector(
   (state: ItemsStateType): boolean => Boolean(state.hasSetMyStoriesPrivacy)
 );
 
+export const getChatReadReceiptsEnabled = (state: StateType): boolean =>
+  state.items['read-receipt-setting'] === true &&
+  !state.items.chatPrivacyOptInsRequired?.includes('read-receipt-setting');
+
+export const getChatTypingIndicatorsEnabled = (state: StateType): boolean =>
+  state.items.typingIndicators === true &&
+  !state.items.chatPrivacyOptInsRequired?.includes('typingIndicators');
+
 export const getHasStoryViewReceiptSetting = createSelector(
   getItems,
   (state: ItemsStateType): boolean =>

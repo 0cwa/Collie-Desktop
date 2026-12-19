@@ -153,6 +153,9 @@ export async function sendReceipts({
         }
         return receiptsForSender.filter(
           receipt =>
+            (type !== ReceiptType.Viewed ||
+              receipt.isStory ||
+              itemStorage.getChatSetting('read-receipt-setting')) &&
             receipt.groupAdmissionAt !== false &&
             (!approval || receipt.groupAdmissionAt === approval.approvedAt)
         );

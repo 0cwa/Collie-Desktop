@@ -2463,7 +2463,7 @@ async function startApp(): Promise<void> {
     const { groupV2Id, started } = typing || {};
 
     // We don't do anything with incoming typing messages if the setting is disabled
-    if (!itemStorage.get('typingIndicators')) {
+    if (!itemStorage.getChatSetting('typingIndicators')) {
       return;
     }
 

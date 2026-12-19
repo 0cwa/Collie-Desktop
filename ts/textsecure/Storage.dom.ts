@@ -121,9 +121,14 @@ export class Storage implements StorageInterface {
     return item;
   }
 
-  public async put<K extends keyof Access>(
+  public put<K extends keyof Access>(key: K, value: Access[K]): Promise<void> {
+    return this.#put(key, value, false);
+  }
+
+  async #put<K extends keyof Access>(
     key: K,
-    value: Access[K]
+    value: Access[K],
+    localOptIn: boolean
   ): Promise<void> {
     if (!this.#ready) {
       log.error('Called storage.put before storage is ready. key:', key);
@@ -132,19 +137,10 @@ export class Storage implements StorageInterface {
       throw new Error('Call fetch() first');
     }
 
-    // A linked-device sync must not silently restore sending on upgrade.
-    if (
-      value === true &&
-      (key === 'typingIndicators' || key === 'read-receipt-setting') &&
-      this.#needsOptIn.has(key)
-    ) {
-      return;
-    }
-
     if (
       key === 'typingIndicators' &&
       typeof value === 'boolean' &&
-      value !== (this.#items.typingIndicators ?? false)
+      (localOptIn || value !== (this.#items.typingIndicators ?? false))
     ) {
       this.#typingIndicatorGeneration += 1;
       if (!value) {
@@ -158,7 +154,7 @@ export class Storage implements StorageInterface {
     const readReceiptSettingChanged =
       key === 'read-receipt-setting' &&
       typeof value === 'boolean' &&
-      value !== (this.#items['read-receipt-setting'] ?? false);
+      (localOptIn || value !== (this.#items['read-receipt-setting'] ?? false));
     if (readReceiptSettingChanged) {
       const generation = (this.#items.readReceiptGlobalSendGeneration ?? 0) + 1;
       this.#items.readReceiptGlobalSendGeneration = generation;
@@ -364,17 +360,36 @@ export class Storage implements StorageInterface {
     return this.#sql.DataWriter;
   }
 
+  #publishChatRestrictions(): void {
+    window.reduxActions?.items.putItemExternal('chatPrivacyOptInsRequired', [
+      ...this.#needsOptIn,
+    ]);
+  }
+
+  // Account sync and story defaults use the unmodified settings. Only
+  // Desktop chat behavior needs the additional consent check.
+  public getChatSetting(key: PrivacySetting): boolean {
+    return !this.#needsOptIn.has(key) && this.get(key, false);
+  }
+
   public async setPrivacySettingFromPreferences(
     key: PrivacySetting,
     enabled: boolean
   ): Promise<void> {
     if (enabled && this.#needsOptIn.has(key)) {
       const items = this.#items;
+      // Rotate the send generation even if sync already enabled the setting.
+      await this.#put(key, true, true);
+      if (items !== this.#items) {
+        return;
+      }
       await this.#getDataWriter().removeItemById(legacyRestrictions[key]);
       if (items !== this.#items) {
         return;
       }
       this.#needsOptIn.delete(key);
+      this.#publishChatRestrictions();
+      return;
     }
     await this.put(key, enabled);
   }
@@ -385,7 +400,7 @@ export class Storage implements StorageInterface {
 
   // A settings change invalidates queued reads even if sending resumes.
   public getReadReceiptSendToken(): string | undefined {
-    if (!this.get('read-receipt-setting', false)) {
+    if (!this.getChatSetting('read-receipt-setting')) {
       return undefined;
     }
     return `global:${this.get('readReceiptGlobalSendGeneration', 0)}`;
@@ -411,12 +426,12 @@ export class Storage implements StorageInterface {
       const legacy = legacyRestrictions[key];
       if (needsLocalOptIn(this.#items[legacy])) {
         this.#needsOptIn.add(key);
-        this.#items[key] = false;
       }
       delete this.#items[legacy];
     }
 
     this.#ready = true;
+    this.#publishChatRestrictions();
 
     const chatFolderRules = this.#items.collieChatFolderRules;
     if (chatFolderRules === undefined) {
@@ -471,6 +486,7 @@ export class Storage implements StorageInterface {
       state[key] = items[key];
     }
 
+    state.chatPrivacyOptInsRequired = [...this.#needsOptIn];
     return state;
   }
 

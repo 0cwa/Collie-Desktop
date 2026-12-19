@@ -24,7 +24,7 @@ import {
   getUserACI,
   getUserPNI,
 } from './user.std.ts';
-import { getHasMediaBackups } from './items.dom.ts';
+import { getChatReadReceiptsEnabled, getHasMediaBackups } from './items.dom.ts';
 import { getBubbleColorResolver } from './chatColors.std.ts';
 import { getActiveCall, getCallSelector } from './calling.std.ts';
 import {
@@ -51,7 +51,7 @@ import { getIsFavoriteStickerSelector } from './stickers.std.ts';
 // dependency on the stories slice
 const noStoryReplyAttachment = () => undefined;
 
-const getTimelineItem = (
+export const getTimelineItem = (
   state: StateType,
   messageId: string | undefined,
   contactNameColors: Map<string, ContactNameColorType>
@@ -87,6 +87,7 @@ const getTimelineItem = (
   const getIsFavoriteSticker = getIsFavoriteStickerSelector(state);
 
   return getPropsForBubble(message, {
+    showReadReceipts: getChatReadReceiptsEnabled(state),
     conversationSelector,
     resolveSharedContact,
     ourConversationId,

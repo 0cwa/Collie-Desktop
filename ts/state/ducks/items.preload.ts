@@ -19,6 +19,10 @@ const { omit } = lodash;
 export type ItemsStateType = ReadonlyDeep<
   {
     [key: string]: unknown;
+    // In-memory upgrade restrictions, separate from synced account values.
+    chatPrivacyOptInsRequired?: ReadonlyArray<
+      'read-receipt-setting' | 'typingIndicators'
+    >;
     remoteConfig?: RemoteConfigType;
     serverTimeSkew?: number;
   } & Partial<StorageAccessType>

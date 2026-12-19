@@ -400,12 +400,12 @@ const shouldDropReceipt = (
     case messageReceiptTypeSchema.enum.Delivery:
       return false;
     case messageReceiptTypeSchema.enum.Read:
-      return !itemStorage.get('read-receipt-setting');
+      return !itemStorage.getChatSetting('read-receipt-setting');
     case messageReceiptTypeSchema.enum.View:
       if (isStory(message)) {
         return !areStoryViewReceiptsEnabled();
       }
-      return !itemStorage.get('read-receipt-setting');
+      return !itemStorage.getChatSetting('read-receipt-setting');
     default:
       throw missingCaseError(type);
   }
@@ -416,7 +416,7 @@ export function shouldDropAllReceiptsOfType(type: MessageReceiptType): boolean {
   if (type === messageReceiptTypeSchema.enum.Delivery) {
     return false;
   }
-  if (itemStorage.get('read-receipt-setting')) {
+  if (itemStorage.getChatSetting('read-receipt-setting')) {
     return false;
   }
   if (type === messageReceiptTypeSchema.enum.Read) {

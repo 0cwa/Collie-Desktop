@@ -1339,7 +1339,7 @@ export class ConversationModel {
   }
 
   getTypingSendToken(): string | undefined {
-    if (!itemStorage.get('typingIndicators', false)) {
+    if (!itemStorage.getChatSetting('typingIndicators')) {
       return undefined;
     }
     const approval = getGroupSendApproval(this.id);

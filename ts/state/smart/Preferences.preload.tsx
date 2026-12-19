@@ -21,6 +21,8 @@ import {
 } from '../selectors/conversations.dom.ts';
 import {
   getBackupKey,
+  getChatReadReceiptsEnabled,
+  getChatTypingIndicatorsEnabled,
   getGlobalNotifyWhileMuted,
   getGlobalShowUnreadReminders,
   getHasRegistrationLock,
@@ -812,8 +814,8 @@ export function SmartPreferences(): JSX.Element | null {
     );
   };
 
-  const hasReadReceipts = items['read-receipt-setting'] ?? false;
-  const hasTypingIndicators = items.typingIndicators ?? false;
+  const hasReadReceipts = useSelector(getChatReadReceiptsEnabled);
+  const hasTypingIndicators = useSelector(getChatTypingIndicatorsEnabled);
   async function changePrivacySetting(
     key: 'read-receipt-setting' | 'typingIndicators',
     enabled: boolean
