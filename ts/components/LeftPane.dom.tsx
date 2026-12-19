@@ -3,6 +3,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useCallback,
   useMemo,
   useRef,
@@ -352,6 +353,18 @@ export function LeftPane({
   renderGroupHubsView,
 }: PropsType): JSX.Element {
   const selection = useChatListSelection();
+  const moreActionsRef = useRef<HTMLButtonElement>(null);
+  const wasSelecting = useRef(false);
+  useLayoutEffect(() => {
+    if (
+      wasSelecting.current &&
+      !selection.isSelecting &&
+      document.activeElement === document.body
+    ) {
+      moreActionsRef.current?.focus();
+    }
+    wasSelecting.current = selection.isSelecting;
+  }, [selection.isSelecting]);
   const [showGroupHubs, setShowGroupHubs] = useState(false);
   const [isAddingGroupHub, setIsAddingGroupHub] = useState(false);
   const canBulkSelect =
@@ -1085,6 +1098,7 @@ export function LeftPane({
               <AxoIconButton.Root
                 variant="implied-secondary"
                 size="sm"
+                ref={moreActionsRef}
                 symbol="more"
                 label={i18n('icu:LeftPane__MoreActionsLabel')}
               />

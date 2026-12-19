@@ -4,6 +4,15 @@
 @use '../mixins';
 @use '../variables';
 
+// Reserve the drag handle inside the space left by the navigation rail.
+#LeftPane {
+  max-inline-size: calc(100% - 8px);
+
+  .NavSidebar {
+    max-inline-size: 100%;
+  }
+}
+
 .NavSidebar {
   position: relative;
   // Note: Intentionally no z-index here so drag handle is above other content
