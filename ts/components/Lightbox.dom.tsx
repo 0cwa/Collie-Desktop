@@ -744,7 +744,7 @@ export function Lightbox({
                     <div />
                   )}
                   <div className="Lightbox__controls">
-                    {savePhotoAction ? (
+                    {media.length === 0 && savePhotoAction ? (
                       <div className="Lightbox__save-photo-control">
                         {savePhotoAction}
                       </div>

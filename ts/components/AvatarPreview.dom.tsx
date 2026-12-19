@@ -30,6 +30,7 @@ export type PropsType = {
   isGroup?: boolean;
   noteToSelf?: boolean;
   onAvatarLoaded?: (avatarBuffer: Uint8Array<ArrayBuffer>) => unknown;
+  onImageLoad?: () => void;
   onClear?: () => unknown;
   onClick?: () => unknown;
   showUploadButton?: boolean;
@@ -62,6 +63,7 @@ export function AvatarPreview({
   isGroup,
   noteToSelf,
   onAvatarLoaded,
+  onImageLoad,
   onClear,
   onClick,
   showUploadButton,
@@ -241,7 +243,7 @@ export function AvatarPreview({
         )}
         {...clickProps}
         style={
-          imageStatus === ImageStatus.HasImage && encodedPath
+          imageStatus === ImageStatus.HasImage && encodedPath && !onImageLoad
             ? {
                 ...componentStyle,
                 backgroundImage: `url('${encodedPath}')`,
@@ -249,6 +251,22 @@ export function AvatarPreview({
             : componentStyle
         }
       >
+        {onImageLoad && encodedPath && (
+          <img
+            alt=""
+            draggable={false}
+            src={encodedPath}
+            onLoad={onImageLoad}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              borderRadius: 'inherit',
+            }}
+          />
+        )}
         {isLoading && (
           <Spinner size="70px" svgSize="normal" direction="on-avatar" />
         )}

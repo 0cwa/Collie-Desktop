@@ -27,7 +27,21 @@ export type PropsType = {
   onClose: () => unknown;
 };
 
-export function AvatarLightbox({
+export function AvatarLightbox(props: PropsType): JSX.Element {
+  // A replacement must load its own image before it can be exported.
+  return (
+    <AvatarLightboxContent
+      key={JSON.stringify([
+        props.avatarUrl,
+        props.avatarExportIdentity,
+        props.noteToSelf,
+      ])}
+      {...props}
+    />
+  );
+}
+
+function AvatarLightboxContent({
   avatarPlaceholderGradient,
   avatarColor,
   avatarUrl,
@@ -40,10 +54,16 @@ export function AvatarLightbox({
   onSavePhoto,
   onClose,
 }: PropsType): JSX.Element {
+  const [loaded, setLoaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
   const canSavePhoto = Boolean(
-    !noteToSelf && hasAvatar && avatarUrl && avatarExportIdentity && onSavePhoto
+    loaded &&
+    !noteToSelf &&
+    hasAvatar &&
+    avatarUrl &&
+    avatarExportIdentity &&
+    onSavePhoto
   );
 
   return (
@@ -99,12 +119,13 @@ export function AvatarLightbox({
         i18n={i18n}
         isGroup={isGroup}
         noteToSelf={noteToSelf}
+        onImageLoad={() => setLoaded(true)}
         style={{
           fontSize: '16em',
           width: 'auto',
           minHeight: '64px',
           height: '100%',
-          maxHeight: `min(512px, 100%)`,
+          maxHeight: `min(512px, 100%, 100vw)`,
           aspectRatio: '1 / 1',
         }}
       />
