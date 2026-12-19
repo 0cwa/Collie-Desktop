@@ -25,6 +25,11 @@ import { AddNewLines } from './AddNewLines.dom.tsx';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import type { FunJumboEmojiSize } from '../fun/FunEmoji.dom.tsx';
 import { Emoji } from '../../axo/emoji.std.ts';
+import {
+  extractGeoLinks,
+  mergeGeoAndWebLinks,
+} from '../../util/geoLink.std.ts';
+import { showConfirmationDialog } from '../../util/showConfirmationDialog.dom.tsx';
 
 const { sortBy } = lodash;
 
@@ -85,10 +90,6 @@ export function MessageTextRenderer({
   originalMessageText,
 }: Props): JSX.Element {
   const finalNodes = useMemo(() => {
-    const links = disableLinks
-      ? []
-      : extractLinks(originalMessageText, textLength);
-
     // We need mentions to come last; they can't have children for proper rendering
     const sortedRanges = sortBy(bodyRanges, range =>
       BodyRange.isMention(range) ? 1 : 0
@@ -109,6 +110,15 @@ export function MessageTextRenderer({
       }
     }
 
+    // A visible fragment must never activate the hidden part of a geo URI.
+    const links = disableLinks
+      ? []
+      : extractLinks(
+          originalMessageText,
+          textLength,
+          preparedRanges,
+          isSpoilerExpanded
+        );
     const nodes = collapseRangesToDisplayNodes(messageText, [
       ...links,
       ...preparedRanges,
@@ -116,7 +126,14 @@ export function MessageTextRenderer({
 
     // Group all contigusous spoilers to create one parent spoiler element in the DOM
     return groupContiguousSpoilers(nodes);
-  }, [bodyRanges, disableLinks, messageText, originalMessageText, textLength]);
+  }, [
+    bodyRanges,
+    disableLinks,
+    isSpoilerExpanded,
+    messageText,
+    originalMessageText,
+    textLength,
+  ]);
 
   return (
     <>
@@ -136,6 +153,25 @@ export function MessageTextRenderer({
       )}
     </>
   );
+}
+
+async function openGeoLink(url: string, i18n: LocalizerType): Promise<void> {
+  try {
+    if (await window.IPC.openGeoLink(url)) {
+      return;
+    }
+  } catch {
+    // IPC failures use the same local fallback as OS refusals.
+  }
+  showConfirmationDialog({
+    title: i18n('icu:GeoLink--open-failed-title'),
+    description: i18n('icu:GeoLink--open-failed-description'),
+    cancelText: i18n('icu:close'),
+    okText: i18n('icu:GeoLink--copy'),
+    resolve: () => {
+      void window.navigator.clipboard.writeText(url);
+    },
+  });
 }
 
 function renderNode({
@@ -272,6 +308,25 @@ function renderNode({
       : null,
     isInvisible ? 'MessageTextRenderer__formatting--invisible' : null
   );
+
+  const { url } = node;
+  if (url && !isInvisible && isGeoLink(url)) {
+    return (
+      <a
+        key={key}
+        className={formattingClasses}
+        href={url}
+        data-monospace={node.isMonospace ? true : undefined}
+        onClick={event => {
+          event.preventDefault();
+          event.stopPropagation();
+          void openGeoLink(url, i18n);
+        }}
+      >
+        {content}
+      </a>
+    );
+  }
 
   if (
     node.url &&
@@ -448,24 +503,39 @@ function renderText({
 /** @testexport */
 export function extractLinks(
   originalMessageText: string,
-  displayedTextLength: number
+  displayedTextLength: number,
+  bodyRanges: BodyRangesForDisplayType = [],
+  isSpoilerExpanded: Record<number, boolean> = {}
 ): ReadonlyArray<BodyRange<{ url: string }>> {
   // to support emojis immediately before links
   // we replace emojis with a space for each byte
+  const searchText = Emoji.replaceEmojiWithSpaces(originalMessageText);
   const matches = linkify
-    .match(Emoji.replaceEmojiWithSpaces(originalMessageText))
+    .match(searchText)
     // Only linkify links that are fully visible
     ?.filter(match => match.lastIndex <= displayedTextLength);
 
-  if (matches == null) {
-    return [];
-  }
+  const webLinks = (matches ?? []).map(match => ({
+    start: match.index,
+    length: match.lastIndex - match.index,
+    url: match.url,
+  }));
+  const geoLinks = extractGeoLinks(searchText).filter(
+    match =>
+      match.start + match.length <= displayedTextLength &&
+      !bodyRanges.some(
+        range =>
+          (BodyRange.isMention(range) ||
+            (BodyRange.isFormatting(range) &&
+              range.style === BodyRange.Style.SPOILER &&
+              !isSpoilerExpanded[range.spoilerId ?? 0])) &&
+          match.start < range.start + range.length &&
+          range.start < match.start + match.length
+      )
+  );
+  return mergeGeoAndWebLinks(geoLinks, webLinks);
+}
 
-  return matches.map(match => {
-    return {
-      start: match.index,
-      length: match.lastIndex - match.index,
-      url: match.url,
-    };
-  });
+function isGeoLink(url: string): boolean {
+  return /^geo:/i.test(url);
 }
