@@ -33,6 +33,10 @@ export type Props = {
   membersCount: number | null;
   onNavigateToDonate: () => void;
   pendingAvatarDownload: boolean;
+  saveDisplayedAvatar?: (
+    conversationId: string,
+    avatarIdentity: string
+  ) => unknown;
   startAvatarDownload: () => void;
   startEditing: (isGroupTitle: boolean) => void;
   toggleAboutContactModal: (options: ContactModalStateType) => void;
@@ -56,6 +60,7 @@ export function ConversationDetailsHeader({
   membersCount,
   onNavigateToDonate,
   pendingAvatarDownload,
+  saveDisplayedAvatar,
   startAvatarDownload,
   startEditing,
   toggleAboutContactModal,
@@ -98,6 +103,7 @@ export function ConversationDetailsHeader({
 
   const shouldShowClickToView =
     !conversation.avatarUrl && !isMe && conversation.hasAvatar;
+  const avatarExportIdentity = conversation.avatarExportIdentity;
   const avatarBlur = shouldShowClickToView
     ? AvatarBlur.BlurPictureWithClickToView
     : AvatarBlur.NoBlur;
@@ -138,9 +144,15 @@ export function ConversationDetailsHeader({
           avatarPlaceholderGradient={conversation.avatarPlaceholderGradient}
           avatarColor={conversation.color}
           avatarUrl={conversation.avatarUrl}
+          avatarExportIdentity={avatarExportIdentity}
           conversationTitle={conversation.title}
           hasAvatar={conversation.hasAvatar}
           i18n={i18n}
+          onSavePhoto={
+            saveDisplayedAvatar && avatarExportIdentity
+              ? () => saveDisplayedAvatar(conversation.id, avatarExportIdentity)
+              : undefined
+          }
           isGroup={isGroup}
           noteToSelf={isMe}
           onClose={() => {

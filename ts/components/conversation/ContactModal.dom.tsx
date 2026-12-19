@@ -85,6 +85,10 @@ type PropsActionType = {
   minimizeCallForNavigation: () => void;
   toggleSafetyNumberModal: (conversationId: string) => unknown;
   viewUserStories: ViewUserStoriesActionCreatorType;
+  saveDisplayedAvatar: (
+    conversationId: string,
+    avatarIdentity: string
+  ) => unknown;
 };
 
 export type PropsType = PropsDataType & PropsActionType;
@@ -133,6 +137,7 @@ export function ContactModal({
   onOutgoingVideoCallInConversation,
   removeClientFromCall,
   removeMemberFromGroup,
+  saveDisplayedAvatar,
   sendRemoteMute,
   showConversation,
   startAvatarDownload,
@@ -693,9 +698,15 @@ export function ContactModal({
           avatarPlaceholderGradient={contact.avatarPlaceholderGradient}
           avatarColor={contact.color}
           avatarUrl={contact.avatarUrl}
+          avatarExportIdentity={contact.avatarExportIdentity}
           conversationTitle={contact.title}
           hasAvatar={contact.hasAvatar}
           i18n={i18n}
+          onSavePhoto={() =>
+            contact.avatarExportIdentity
+              ? saveDisplayedAvatar(contact.id, contact.avatarExportIdentity)
+              : undefined
+          }
           onClose={() => setView(ContactModalView.Default)}
         />
       );

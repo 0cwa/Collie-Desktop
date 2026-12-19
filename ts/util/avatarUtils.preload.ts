@@ -38,6 +38,15 @@ export function getAvatar(
   return avatar || undefined;
 }
 
+export function getAvatarExportIdentity(
+  avatar: ContactAvatarType | undefined
+): string | undefined {
+  if (avatar?.hash) {
+    return `hash:${avatar.hash}`;
+  }
+  return avatar?.url ? `url:${avatar.url}` : undefined;
+}
+
 export function getLocalAvatarUrl(
   conversationAttrs: ConversationAttributesType
 ): string | undefined {

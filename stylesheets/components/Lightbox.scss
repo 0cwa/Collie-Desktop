@@ -309,6 +309,11 @@
     gap: 32px;
   }
 
+  &__save-photo-control > button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
   &__button {
     @include mixins.button-reset;
     & {

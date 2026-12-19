@@ -97,6 +97,7 @@ export const SmartContactModal = memo(function SmartContactModal() {
 
   const {
     removeMemberFromGroup,
+    saveDisplayedAvatar,
     showConversation,
     toggleAdmin,
     blockConversation,
@@ -165,6 +166,7 @@ export const SmartContactModal = memo(function SmartContactModal() {
       onOutgoingAudioCallInConversation={onOutgoingAudioCallInConversation}
       onOutgoingVideoCallInConversation={onOutgoingVideoCallInConversation}
       removeClientFromCall={removeClientFromCall}
+      saveDisplayedAvatar={saveDisplayedAvatar}
       removeMemberFromGroup={removeMemberFromGroup}
       sendRemoteMute={sendRemoteMute}
       showConversation={showConversation}

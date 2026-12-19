@@ -146,6 +146,10 @@ type ActionProps = {
   replaceAvatar: ReplaceAvatarActionType;
   reportSpam: (id: string) => void;
   saveAvatarToDisk: SaveAvatarToDiskActionType;
+  saveDisplayedAvatar?: (
+    conversationId: string,
+    avatarIdentity: string
+  ) => unknown;
   searchInConversation: (id: string) => unknown;
   setDisappearingMessages: (id: string, seconds: DurationInSeconds) => void;
   setMuteExpiration: (
@@ -231,6 +235,7 @@ export function ConversationDetails({
   replaceAvatar,
   reportSpam,
   saveAvatarToDisk,
+  saveDisplayedAvatar,
   searchInConversation,
   selectedNavTab,
   setDisappearingMessages,
@@ -419,6 +424,7 @@ export function ConversationDetails({
         membersCount={conversation.membersCount ?? null}
         onNavigateToDonate={onNavigateToDonate}
         pendingAvatarDownload={pendingAvatarDownload ?? false}
+        saveDisplayedAvatar={saveDisplayedAvatar}
         startAvatarDownload={startAvatarDownload}
         startEditing={(isGroupTitle: boolean) => {
           setModalState(
