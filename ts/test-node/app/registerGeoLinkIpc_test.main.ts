@@ -18,6 +18,7 @@ const CHANNEL = 'collie:open-geo-link';
 
 describe('geo link IPC', () => {
   const sandbox = createSandbox();
+  let shutdown: AbortController;
   let directory: string;
   let owner: BrowserWindow;
   let documentUrl: string;
@@ -42,11 +43,13 @@ describe('geo link IPC', () => {
         sandbox: true,
       },
     });
+    shutdown = new AbortController();
     registerGeoLinkIpc(
       createMainWindowIpcHandler(
         () => owner,
         () => documentUrl
-      )
+      ),
+      shutdown.signal
     );
     await owner.loadFile(document);
   });
@@ -94,6 +97,49 @@ describe('geo link IPC', () => {
       assert.isTrue(spawn.calledOnceWith('gio', ['open', uri]));
       assert.isFalse(open.called);
     });
+  });
+
+  it('terminates a pending Linux opener when shutdown begins', async () => {
+    sandbox.stub(process, 'platform').value('linux');
+    const open = sandbox.stub(shell, 'openExternal').resolves();
+    const realSpawn = childProcess.spawn;
+    let child: childProcess.ChildProcess | undefined;
+    let signalSpawned!: () => void;
+    const spawned = new Promise<void>(resolve => {
+      signalSpawned = resolve;
+    });
+    const spawn = sandbox
+      .stub(childProcess, 'spawn')
+      .callsFake((_command, _args, options) => {
+        // Use a harmless pending process instead of asking the desktop to open
+        // a real map. The production call still supplies the shutdown signal.
+        child = realSpawn('/bin/sleep', ['120'], options);
+        signalSpawned();
+        return child;
+      });
+
+    const pending = owner.webContents.executeJavaScript(
+      `window.openGeoLink('geo:0,0?q=Shutdown+test')`
+    );
+    await spawned;
+    assert.isDefined(child);
+    const runningChild = child;
+    if (!runningChild) {
+      throw new Error('Expected the harmless opener process to start');
+    }
+    const exited = new Promise<NodeJS.Signals | null>(resolve => {
+      runningChild.once('exit', (_code, signal) => resolve(signal));
+    });
+
+    shutdown.abort();
+
+    assert.isFalse(await pending);
+    assert.strictEqual(await exited, 'SIGTERM');
+    assert.isTrue(
+      spawn.calledOnceWith('gio', ['open', 'geo:0,0?q=Shutdown+test'])
+    );
+    assert.strictEqual(spawn.firstCall.args[2]?.signal, shutdown.signal);
+    assert.isFalse(open.called);
   });
 
   it('rejects invalid URIs without invoking the OS', async () => {

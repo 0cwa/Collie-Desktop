@@ -670,7 +670,9 @@ const withMainWindowIpcSender = createMainWindowIpcHandler(
   getMainWindow,
   getMainDocumentUrl
 );
-registerGeoLinkIpc(withMainWindowIpcSender);
+const geoLinkShutdown = new AbortController();
+app.once('quit', () => geoLinkShutdown.abort());
+registerGeoLinkIpc(withMainWindowIpcSender, geoLinkShutdown.signal);
 const accountStorageIpc = new AccountStorageIpc(
   getMainWindow,
   getMainDocumentUrl

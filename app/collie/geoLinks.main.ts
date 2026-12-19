@@ -11,7 +11,8 @@ import { strictAssert } from '../../ts/util/assert.std.ts';
 import type { MainWindowIpcHandler } from '../mainWindowIpcSender.std.ts';
 
 export function registerGeoLinkIpc(
-  withMainWindowIpcSender: MainWindowIpcHandler
+  withMainWindowIpcSender: MainWindowIpcHandler,
+  shutdownSignal: AbortSignal
 ): void {
   ipcMain.handle(
     'collie:open-geo-link',
@@ -26,6 +27,7 @@ export function registerGeoLinkIpc(
           // the launch result, including the portal's Response in Flatpak.
           const opener = childProcess.spawn('gio', ['open', rawUri], {
             stdio: 'ignore',
+            signal: shutdownSignal,
             timeout: 120_000,
           });
           const [code] = await once(opener, 'exit');
