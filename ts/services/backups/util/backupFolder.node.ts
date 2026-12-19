@@ -230,6 +230,11 @@ export async function ensureBackupSubdirectory(
           const file = await open(join(held, marker), 'wx', 0o600);
           await file.close();
           await checkStage();
+          const entries = await readdir(held);
+          if (entries.length !== 1 || entries[0] !== marker) {
+            throw new Error('Unexpected backup staging contents');
+          }
+          await checkMarker(held, marker);
           try {
             renameDirectoryExclusive(stage, destination);
           } catch (error) {

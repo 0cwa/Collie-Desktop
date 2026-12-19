@@ -3,7 +3,13 @@
 
 import { assert } from 'chai';
 import path from 'node:path';
-import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  unlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import {
   chmod,
@@ -479,6 +485,32 @@ describe('localBackup/prepareBackupFolder', () => {
     await assert.isRejected(ensureBackupSubdirectory(files, check), /Unowned/);
     assert.deepEqual(await readdir(files), []);
     assert.sameMembers(await readdir(parent), ['new', 'SignalBackups']);
+  });
+
+  it('keeps the destination available if the stage loses its marker', async () => {
+    const root = {
+      ...(await identifyBackupRoot(previous)),
+      marker: '.collie-11111111-1111-4111-8111-111111111111',
+    };
+    const files = path.join(previous, 'files');
+    const check = createBackupDirectoryCheck(root, [], () => {
+      const stage = readdirSync(parent).find(name =>
+        name.startsWith('.collie-stage-')
+      );
+      if (stage && existsSync(path.join(parent, stage, root.marker))) {
+        unlinkSync(path.join(parent, stage, root.marker));
+      }
+    });
+    await assert.isRejected(
+      ensureBackupSubdirectory(files, check),
+      /staging contents/
+    );
+    assert.isFalse(existsSync(files));
+    await ensureBackupSubdirectory(
+      files,
+      createBackupDirectoryCheck(root, [], () => undefined)
+    );
+    assert.deepEqual(await readdir(files), [root.marker]);
   });
 
   it('leaves a replacement stage unmarked', async () => {
