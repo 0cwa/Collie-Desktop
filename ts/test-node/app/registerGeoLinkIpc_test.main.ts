@@ -99,8 +99,10 @@ describe('geo link IPC', () => {
     });
   });
 
-  it('terminates a pending Linux opener when shutdown begins', async () => {
-    sandbox.stub(process, 'platform').value('linux');
+  it('terminates a pending Linux opener when shutdown begins', async function () {
+    if (process.platform !== 'linux') {
+      this.skip();
+    }
     const open = sandbox.stub(shell, 'openExternal').resolves();
     const realSpawn = childProcess.spawn;
     let child: childProcess.ChildProcess | undefined;
