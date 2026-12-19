@@ -27,7 +27,13 @@ import {
 } from '../helpers.node.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
-import { IMAGE_JPEG, IMAGE_PNG, VIDEO_MP4 } from '../../types/MIME.std.ts';
+import {
+  IMAGE_BMP,
+  IMAGE_JPEG,
+  IMAGE_PNG,
+  IMAGE_WEBP,
+  VIDEO_MP4,
+} from '../../types/MIME.std.ts';
 import { toBase64 } from '../../Bytes.std.ts';
 
 export const debug = createDebug('mock:test:attachments');
@@ -243,50 +249,56 @@ describe('attachments', function (this: Mocha.Suite) {
     assert.strictEqual(incomingAttachment?.digest, sentAttachment?.digest);
   });
 
-  it('shows local JPEG and PNG thumbnails in the timeline', async () => {
+  it('shows separate JPEG, PNG, WebP and BMP previews in the timeline', async () => {
     const page = await app.getWindow();
     const { desktop } = bootstrap;
     await page.getByTestId(pinned.device.aci).click();
 
     const timestamp = bootstrap.getTimestamp();
-    const jpeg = join(__dirname, '..', '..', '..', 'fixtures', 'snow.jpg');
-    const attachments = await Promise.all([
-      bootstrap.encryptAndStoreAttachmentOnCDN(
-        await readFile(jpeg),
-        IMAGE_JPEG
-      ),
-      bootstrap.encryptAndStoreAttachmentOnCDN(
-        await readFile(CAT_PATH),
-        IMAGE_PNG
-      ),
-    ]);
+    const fixtures = join(__dirname, '..', '..', '..', 'fixtures');
+    const photos = [
+      ['snow.jpg', IMAGE_JPEG],
+      ['cat-screenshot.png', IMAGE_PNG],
+      ['512x515-thumbs-up-lincoln.webp', IMAGE_WEBP],
+      ['2x2.bmp', IMAGE_BMP],
+    ] as const;
+    const attachments = await Promise.all(
+      photos.map(async ([name, type]) =>
+        bootstrap.encryptAndStoreAttachmentOnCDN(
+          await readFile(join(fixtures, name)),
+          type
+        )
+      )
+    );
     await sendTextMessage({
       from: pinned,
       to: desktop,
       desktop,
-      text: 'Two sandboxed previews',
+      text: 'Sandboxed previews',
       attachments,
       timestamp,
     });
 
     const message = getMessageInTimelineByTimestamp(page, timestamp);
     const images = getLoadedImagesInside(message);
-    await expect(images).toHaveCount(2);
+    await expect(images).toHaveCount(photos.length);
 
     const [downloaded] = await app.getMessagesInDBBySentAt(timestamp);
-    const [first, second] = downloaded?.attachments ?? [];
-    strictAssert(first?.thumbnail?.path, 'JPEG has a stored thumbnail');
-    strictAssert(second?.thumbnail?.path, 'PNG has a stored thumbnail');
-    assert.notEqual(first.thumbnail.path, first.path);
-    assert.notEqual(second.thumbnail.path, second.path);
-    assert.include(
-      await images.nth(0).getAttribute('src'),
-      first.thumbnail.path.replaceAll('\\', '/')
+    const sources = await images.evaluateAll(elements =>
+      elements.map(element => element.getAttribute('src'))
     );
-    assert.include(
-      await images.nth(1).getAttribute('src'),
-      second.thumbnail.path.replaceAll('\\', '/')
-    );
+    for (const [index, [, type]] of photos.entries()) {
+      const photo = downloaded?.attachments?.[index];
+      strictAssert(photo?.path, 'original exists');
+      strictAssert(photo.thumbnail?.path, 'thumbnail exists');
+      assert.equal(photo.contentType, type);
+      assert.equal(photo.thumbnail.contentType, IMAGE_PNG);
+      assert.notEqual(photo.thumbnail.path, photo.path);
+      assert.include(
+        sources[index],
+        photo.thumbnail.path.replaceAll('\\', '/')
+      );
+    }
   });
 
   it('keeps a placeholder and the conversation usable when a preview is refused', async () => {

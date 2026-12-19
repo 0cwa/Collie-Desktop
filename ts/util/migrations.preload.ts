@@ -55,7 +55,7 @@ import { getExistingAttachmentDataForReuse } from './attachments/deduplicateAtta
 import { getPlaintextHashForInMemoryAttachment } from '../AttachmentCrypto.node.ts';
 import { getLocalAttachmentUrl } from './getLocalAttachmentUrl.std.ts';
 import { captureConversationImagePreview } from './captureConversationImagePreview.std.ts';
-import { isConversationPreviewImage } from './conversationImagePreview.std.ts';
+import { getConversationPreviewType } from './conversationImagePreview.std.ts';
 
 const logger = createLogger('migrations');
 
@@ -212,16 +212,19 @@ export const processNewAttachment = (
   attachmentType: MessageAttachmentType,
   { incoming = false }: { incoming?: boolean } = {}
 ): ReturnType<typeof doProcessNewAttachment> => {
-  if (
-    incoming &&
-    attachmentType === 'attachment' &&
-    isConversationPreviewImage(attachment.contentType)
-  ) {
-    return captureConversationImagePreview(attachment, {
-      read: readAttachmentData,
-      decode: window.IPC.createConversationImagePreview,
-      write: writeNewAttachmentData,
-    });
+  if (incoming && attachmentType === 'attachment') {
+    const contentType = getConversationPreviewType(attachment.contentType);
+    if (contentType) {
+      // Only normalize aliases on incoming photos, including the fallback path.
+      return captureConversationImagePreview(
+        { ...attachment, contentType },
+        {
+          read: readAttachmentData,
+          decode: window.IPC.createConversationImagePreview,
+          write: writeNewAttachmentData,
+        }
+      );
+    }
   }
   return doProcessNewAttachment(attachment, attachmentType, {
     writeNewAttachmentData,
