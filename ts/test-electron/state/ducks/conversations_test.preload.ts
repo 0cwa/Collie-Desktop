@@ -154,12 +154,10 @@ describe('both/state/ducks/conversations', () => {
     let showSaveDialogStub: sinon.SinonStub;
 
     beforeEach(async () => {
-      const tempDirectory = process.env.TMPDIR;
-      strictAssert(tempDirectory, 'TMPDIR is set');
-      exportDirectory = await mkdtemp(
-        path.join(tempDirectory, 'collie-avatar-export-')
-      );
       sandbox = sinon.createSandbox();
+      exportDirectory = await mkdtemp(
+        path.join(window.SignalContext.config.tempPath, 'collie-avatar-export-')
+      );
       sandbox
         .stub(window.ConversationController, 'getOurConversation')
         .returns(undefined);
@@ -173,7 +171,9 @@ describe('both/state/ducks/conversations', () => {
       sandbox.restore();
       await Registration.remove();
       await itemStorage.remove('chromiumRegistrationDoneEver');
-      await rm(exportDirectory, { recursive: true, force: true });
+      if (exportDirectory) {
+        await rm(exportDirectory, { recursive: true, force: true });
+      }
     });
 
     async function createLocalAvatar(
