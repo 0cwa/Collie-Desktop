@@ -1,7 +1,6 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { act } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { AvatarLightbox } from './AvatarLightbox.dom.tsx';
@@ -13,13 +12,21 @@ import photoExportMessages from '../../_locales/en/collie/avatar-photo-export.js
 const i18n = setupI18n('en', { ...messages, ...photoExportMessages });
 
 describe('AvatarLightbox photo export', () => {
+  window.SignalContext = {
+    getResolvedMessagesLocaleDirection: () => 'ltr',
+  } as typeof window.SignalContext;
+
   test('shows an accessible save action for a local photo and prevents repeats', async () => {
     const savePhotoResult = Promise.withResolvers<void>();
-    const onSavePhoto = vi.fn(() => savePhotoResult.promise);
+    const retryResult = Promise.withResolvers<void>();
+    const onSavePhoto = vi
+      .fn()
+      .mockImplementationOnce(() => savePhotoResult.promise)
+      .mockImplementationOnce(() => retryResult.promise);
 
     await renderAxo(
       <AvatarLightbox
-        avatarUrl="attachment://v2/avatar"
+        avatarUrl="/fixtures/kitten-1-64-64.jpg"
         avatarExportIdentity="hash:avatar-hash"
         hasAvatar
         i18n={i18n}
@@ -29,20 +36,45 @@ describe('AvatarLightbox photo export', () => {
     );
 
     const saveButton = page.getByRole('button', { name: 'Save photo' });
-    const saveControl = page.locator('.Lightbox__save-photo-control button');
     await expect.element(saveButton).toBeVisible();
-    await userEvent.tab();
-    await expect.element(saveButton).toHaveFocus();
-    await userEvent.keyboard('{Enter}');
-    await saveControl.click({ force: true });
+    await expect
+      .element(page.getByRole('button', { name: 'Forward message' }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole('button', { name: 'Save', exact: true }))
+      .not.toBeInTheDocument();
+    saveButton.element().focus();
+    await userEvent.keyboard('{Enter}{Enter}');
+    await expect
+      .element(page.getByRole('button', { name: 'Pending' }))
+      .toBeDisabled();
     expect(onSavePhoto).toHaveBeenCalledTimes(1);
 
-    await act(async () => savePhotoResult.resolve());
+    savePhotoResult.reject(new Error('save failed'));
+    await expect.element(saveButton).toBeEnabled();
+    saveButton.element().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onSavePhoto).toHaveBeenCalledTimes(2);
+    retryResult.resolve();
+    await expect.element(saveButton).toBeVisible();
   });
 
   test('does not offer saving for placeholders or the note icon', async () => {
     await renderAxo(
       <AvatarLightbox i18n={i18n} onClose={vi.fn()} hasAvatar={false} />
+    );
+    await expect
+      .element(page.getByRole('button', { name: 'Save photo' }))
+      .not.toBeInTheDocument();
+
+    await renderAxo(
+      <AvatarLightbox
+        avatarUrl="attachment://v2/avatar"
+        hasAvatar
+        i18n={i18n}
+        onClose={vi.fn()}
+        onSavePhoto={vi.fn()}
+      />
     );
     await expect
       .element(page.getByRole('button', { name: 'Save photo' }))

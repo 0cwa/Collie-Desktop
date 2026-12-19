@@ -5,6 +5,8 @@ import { assert } from 'chai';
 import * as sinon from 'sinon';
 import { v4 as generateUuid } from 'uuid';
 import lodash from 'lodash';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import path from 'node:path';
 import type { ReadonlyDeep } from 'type-fest';
 
 import { reducer as rootReducer } from '../../../state/reducer.preload.ts';
@@ -64,6 +66,8 @@ import { MY_STORY_ID } from '../../../types/Stories.std.ts';
 import type { ReadonlyMessageAttributesType } from '../../../model-types.std.ts';
 import { strictAssert } from '../../../util/assert.std.ts';
 import { getConversationCallMode } from '../../../util/getConversationCallMode.std.ts';
+import { writeNewAttachmentData } from '../../../util/migrations.preload.ts';
+import { getAvatarExportIdentity } from '../../../util/avatarUtils.preload.ts';
 import {
   generateAci,
   getAciFromPrefix,
@@ -125,6 +129,130 @@ describe('both/state/ducks/conversations', () => {
     rootReducer(undefined, noopAction('getEmptyRootState'));
 
   let createGroupStub: sinon.SinonStub;
+
+  describe('saveDisplayedAvatar', () => {
+    const conversationId = 'avatar-export-test';
+    let exportDirectory: string;
+    let getConversationStub: sinon.SinonStub;
+    let showSaveDialogStub: sinon.SinonStub;
+
+    beforeEach(async () => {
+      const tempDirectory = process.env.TMPDIR;
+      strictAssert(tempDirectory, 'TMPDIR is set');
+      exportDirectory = await mkdtemp(
+        path.join(tempDirectory, 'collie-avatar-export-')
+      );
+      getConversationStub = sinon.stub(window.ConversationController, 'get');
+      showSaveDialogStub = sinon.stub(window.IPC, 'showSaveDialog');
+    });
+
+    afterEach(async () => {
+      getConversationStub.restore();
+      showSaveDialogStub.restore();
+      await rm(exportDirectory, { recursive: true, force: true });
+    });
+
+    async function createLocalAvatar(
+      bytes: Uint8Array<ArrayBuffer>,
+      url = 'attachment://avatar-export-test'
+    ) {
+      const attachment = await writeNewAttachmentData(bytes);
+      return {
+        ...attachment,
+        url,
+      };
+    }
+
+    function setDisplayedAvatar(
+      avatar: unknown,
+      kind: 'contact' | 'group' = 'contact'
+    ): void {
+      getConversationStub.withArgs(conversationId).returns({
+        attributes: {
+          id: conversationId,
+          avatar,
+          type: kind === 'group' ? 'group' : 'private',
+        },
+      });
+    }
+
+    async function saveDisplayedAvatar(identity: string): Promise<void> {
+      await actions.saveDisplayedAvatar(conversationId, identity)(
+        () => undefined,
+        () => getEmptyRootState()
+      );
+    }
+
+    it('exports the exact bytes for contact and group avatar images', async () => {
+      const bytes = new Uint8Array([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02, 0x03,
+      ]);
+      const avatar = await createLocalAvatar(bytes);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+
+      const kinds = ['contact', 'group'] as const;
+      for (const [index, kind] of kinds.entries()) {
+        setDisplayedAvatar(avatar, kind);
+        const filePath = path.join(exportDirectory, `${kind}.png`);
+        showSaveDialogStub.onCall(index).resolves({
+          canceled: false,
+          filePath,
+        });
+        // oxlint-disable-next-line no-await-in-loop
+        await saveDisplayedAvatar(identity);
+        // oxlint-disable-next-line no-await-in-loop
+        assert.deepEqual(await readFile(filePath), bytes);
+      }
+    });
+
+    it('does not save when the dialog is canceled or the avatar is unlinked', async () => {
+      const bytes = new Uint8Array([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      ]);
+      const avatar = await createLocalAvatar(bytes);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      showSaveDialogStub.resolves({ canceled: true, filePath: undefined });
+
+      await saveDisplayedAvatar(identity);
+      assert.equal(showSaveDialogStub.callCount, 1);
+
+      getConversationStub.resetBehavior();
+      setDisplayedAvatar({ url: 'https://example.invalid/avatar' });
+      await assert.isRejected(
+        saveDisplayedAvatar('url:https://example.invalid/avatar')
+      );
+      assert.equal(showSaveDialogStub.callCount, 1);
+    });
+
+    it('refuses to export if the displayed avatar changes while saving', async () => {
+      const bytes = new Uint8Array([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      ]);
+      const avatar = await createLocalAvatar(bytes);
+      const changedAvatar = await createLocalAvatar(
+        new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]),
+        'attachment://changed-avatar'
+      );
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      getConversationStub
+        .onCall(0)
+        .returns({ attributes: { id: conversationId, avatar } })
+        .onCall(1)
+        .returns({ attributes: { id: conversationId, avatar } })
+        .onCall(2)
+        .returns({ attributes: { id: conversationId, avatar: changedAvatar } });
+      const filePath = path.join(exportDirectory, 'stale.png');
+      showSaveDialogStub.resolves({ canceled: false, filePath });
+
+      await assert.isRejected(saveDisplayedAvatar(identity));
+      assert.equal(showSaveDialogStub.callCount, 1);
+      await assert.isRejected(readFile(filePath));
+    });
+  });
 
   beforeEach(async () => {
     await window.ConversationController.load();
