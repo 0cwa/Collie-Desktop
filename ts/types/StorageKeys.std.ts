@@ -108,6 +108,9 @@ export type StorageAccessType = {
   'reaction-notification-sound': boolean;
   'read-receipt-setting': boolean;
   readReceiptGlobalSendGeneration: number;
+  // Upgrade only. Never write new conversation preferences.
+  chatReadReceiptPolicies: unknown;
+  chatTypingPolicies: unknown;
   discardUnknownDirectMessagesAfter: number | null;
   'sent-media-quality': SentMediaQualitySettingType;
   audioMessage: boolean;
@@ -547,6 +550,8 @@ export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 const STORAGE_KEYS_TO_REMOVE_AFTER_UNLINK = [
+  'chatReadReceiptPolicies',
+  'chatTypingPolicies',
   'discardUnknownDirectMessagesAfter',
   'readReceiptGlobalSendGeneration',
   'messageTextFilters',

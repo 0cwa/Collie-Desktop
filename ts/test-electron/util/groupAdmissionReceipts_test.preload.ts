@@ -6,12 +6,13 @@ import * as sinon from 'sinon';
 import { ContentHint } from '@signalapp/libsignal-client';
 
 import { toBase64 } from '../../Bytes.std.ts';
+import { conversationJobQueue } from '../../jobs/conversationJobQueue.preload.ts';
 import { sendSavedProto } from '../../jobs/helpers/sendSavedProto.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
-import { DataWriter } from '../../sql/Client.dom.ts';
+import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import OutgoingMessage from '../../textsecure/OutgoingMessage.preload.ts';
@@ -37,6 +38,7 @@ describe('Group V2 admission receipts', () => {
     groupAdmissionAt: 100,
   };
   let sandbox: sinon.SinonSandbox;
+  let group: ConversationModel;
   let sender: ConversationModel;
   let senderBlocked: sinon.SinonStub;
   let sendDeliveryReceipt: sinon.SinonStub<
@@ -62,7 +64,7 @@ describe('Group V2 admission receipts', () => {
   beforeEach(() => {
     sandbox = sinon.createSandbox();
     sandbox.stub(itemStorage.user, 'getAci').returns(ownerAci);
-    const group = new ConversationModel({
+    group = new ConversationModel({
       id: receipt.conversationId,
       type: 'group',
       version: 2,
@@ -170,6 +172,44 @@ describe('Group V2 admission receipts', () => {
     assert.doesNotThrow(options.beforeSend);
   });
 
+  it('binds reads from accepted requests to both the current setting and admission', async () => {
+    await admit(100);
+    const key = 'read-receipt-setting';
+    const previous = itemStorage.get(key);
+    const add = sandbox.stub(conversationJobQueue, 'add').resolves();
+    const older = sandbox.stub(DataReader, 'getOlderMessagesByConversation');
+    older.onFirstCall().resolves([
+      {
+        id: receipt.messageId,
+        conversationId: group.id,
+        type: 'incoming',
+        sourceServiceId: senderAci,
+        sent_at: 45,
+        received_at: 45,
+        timestamp: 45,
+      },
+    ]);
+    older.onSecondCall().resolves([]);
+    try {
+      await itemStorage.put(key, true);
+      await group.handleReadAndDownloadAttachments({ isLocalAction: true });
+      sinon.assert.calledOnce(add);
+      assert.deepInclude(add.firstCall.args[0], {
+        receiptsType: ReceiptType.Read,
+        readReceiptSendToken: itemStorage.getReadReceiptSendToken(),
+      });
+      sinon.assert.calledWithMatch(add, {
+        receipts: [sinon.match({ groupAdmissionAt: 100 })],
+      });
+    } finally {
+      if (previous == null) {
+        await itemStorage.remove(key);
+      } else {
+        await itemStorage.put(key, previous);
+      }
+    }
+  });
+
   it('holds read and viewed receipts while keeping their admitted path', async () => {
     const key = 'read-receipt-setting';
     const previous = itemStorage.get(key);
@@ -201,6 +241,16 @@ describe('Group V2 admission receipts', () => {
       sinon.assert.notCalled(read);
       sinon.assert.notCalled(viewed);
       await admit(100);
+      for (const readReceiptSendToken of [undefined, '0:0', '1:custom']) {
+        // oxlint-disable-next-line no-await-in-loop
+        await sendReceipts({
+          log,
+          receipts: [receipt],
+          type: ReceiptType.Read,
+          readReceiptSendToken,
+        });
+      }
+      sinon.assert.notCalled(read);
       await send();
       sinon.assert.calledOnce(read);
       sinon.assert.calledOnce(viewed);

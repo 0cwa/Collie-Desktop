@@ -812,22 +812,16 @@ export function SmartPreferences(): JSX.Element | null {
     );
   };
 
-  const [hasReadReceipts, onReadReceiptsChange] = createItemsAccess(
-    'read-receipt-setting',
-    false,
-    () => {
-      const account = window.ConversationController.getOurConversationOrThrow();
-      account.captureChange('read-receipt-setting');
-    }
-  );
-  const [hasTypingIndicators, onTypingIndicatorsChange] = createItemsAccess(
-    'typingIndicators',
-    false,
-    () => {
-      const account = window.ConversationController.getOurConversationOrThrow();
-      account.captureChange('typingIndicators');
-    }
-  );
+  const hasReadReceipts = items['read-receipt-setting'] ?? false;
+  const hasTypingIndicators = items.typingIndicators ?? false;
+  async function changePrivacySetting(
+    key: 'read-receipt-setting' | 'typingIndicators',
+    enabled: boolean
+  ): Promise<void> {
+    const account = window.ConversationController.getOurConversationOrThrow();
+    await itemStorage.setPrivacySettingFromPreferences(key, enabled);
+    account.captureChange(key);
+  }
   const [hasSealedSenderIndicators, onSealedSenderIndicatorsChange] =
     createItemsAccess('sealedSenderIndicators', false, () => {
       const account = window.ConversationController.getOurConversationOrThrow();
@@ -1403,7 +1397,9 @@ export function SmartPreferences(): JSX.Element | null {
         onPreferContactAvatarsChange={onPreferContactAvatarsChange}
         onReactionNotificationsChange={onReactionNotificationsChange}
         onReactionNotificationSoundChange={onReactionNotificationSoundChange}
-        onReadReceiptsChange={onReadReceiptsChange}
+        onReadReceiptsChange={enabled =>
+          drop(changePrivacySetting('read-receipt-setting', enabled))
+        }
         onRegistrationLockChange={onRegistrationLockChange}
         onAudioOnlyCallPipChange={onAudioOnlyCallPipChange}
         onRelayCallsChange={onRelayCallsChange}
@@ -1425,7 +1421,9 @@ export function SmartPreferences(): JSX.Element | null {
         onPureBlackChange={onPureBlackChange}
         pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}
-        onTypingIndicatorsChange={onTypingIndicatorsChange}
+        onTypingIndicatorsChange={enabled =>
+          drop(changePrivacySetting('typingIndicators', enabled))
+        }
         onUniversalExpireTimerChange={onUniversalExpireTimerChange}
         onUnreadCountBadgeTypeChange={onUnreadCountBadgeTypeChange}
         onUnreadRemindersChange={onUnreadRemindersChange}

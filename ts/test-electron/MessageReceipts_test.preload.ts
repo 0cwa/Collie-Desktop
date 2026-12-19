@@ -35,6 +35,60 @@ describe('MessageReceipts', () => {
     await itemStorage.fetch({ DataReader, DataWriter });
   });
 
+  it('requires local opt-in after restrictive settings even across sync and restart', async () => {
+    await DataWriter.createOrUpdateItem({
+      id: 'chatReadReceiptPolicies',
+      value: { a: { custom: { send: false, show: true }, sendGeneration: 1 } },
+    });
+    await DataWriter.createOrUpdateItem({
+      id: 'chatTypingPolicies',
+      value: { a: { custom: { send: true, show: false }, sendGeneration: 0 } },
+    });
+    await itemStorage.put('typingIndicators', true);
+    await itemStorage.fetch({ DataReader, DataWriter });
+    await itemStorage.put('read-receipt-setting', true);
+    await itemStorage.put('typingIndicators', true);
+    assert.isUndefined(itemStorage.getReadReceiptSendToken());
+    assert.isFalse(itemStorage.get('typingIndicators'));
+    assert.notProperty(itemStorage.getItemsState(), 'chatReadReceiptPolicies');
+
+    await itemStorage.setPrivacySettingFromPreferences(
+      'read-receipt-setting',
+      true
+    );
+    const token = itemStorage.getReadReceiptSendToken();
+    assert.isDefined(token);
+    await itemStorage.fetch({ DataReader, DataWriter });
+    assert.strictEqual(itemStorage.getReadReceiptSendToken(), token);
+    assert.isFalse(itemStorage.get('typingIndicators'));
+    await itemStorage.setPrivacySettingFromPreferences(
+      'typingIndicators',
+      true
+    );
+    await itemStorage.fetch({ DataReader, DataWriter });
+    assert.isTrue(itemStorage.get('typingIndicators'));
+    await itemStorage.put('read-receipt-setting', false);
+    await itemStorage.put('read-receipt-setting', true);
+    assert.notEqual(itemStorage.getReadReceiptSendToken(), token);
+  });
+
+  it('keeps global choices for inherited and unrestricted settings', async () => {
+    await DataWriter.createOrUpdateItem({
+      id: 'chatReadReceiptPolicies',
+      value: { a: { sendGeneration: 2 } },
+    });
+    await DataWriter.createOrUpdateItem({
+      id: 'chatTypingPolicies',
+      value: { a: { custom: { send: true, show: true }, sendGeneration: 1 } },
+    });
+    await itemStorage.put('typingIndicators', false);
+    await itemStorage.fetch({ DataReader, DataWriter });
+    assert.isDefined(itemStorage.getReadReceiptSendToken());
+    assert.isFalse(itemStorage.get('typingIndicators'));
+    await itemStorage.put('typingIndicators', true);
+    assert.isTrue(itemStorage.get('typingIndicators'));
+  });
+
   function generateReceipt(
     sourceConversationId: string,
     messageSentAt: number,

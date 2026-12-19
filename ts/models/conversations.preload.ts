@@ -2573,6 +2573,7 @@ export class ConversationModel {
     options: { isLocalAction?: boolean } = {}
   ): Promise<void> {
     const { isLocalAction } = options;
+    const readReceiptSendToken = itemStorage.getReadReceiptSendToken();
     const groupAdmissionAt = getGroupReceiptApprovalTime(this.attributes);
 
     let messages: Array<MessageAttributesType> | undefined;
@@ -2596,14 +2597,19 @@ export class ConversationModel {
 
       const readMessages = messages.filter(m => !hasErrors(m) && isIncoming(m));
 
-      if (isLocalAction) {
+      if (
+        isLocalAction &&
+        readReceiptSendToken !== undefined &&
+        readReceiptSendToken === itemStorage.getReadReceiptSendToken()
+      ) {
         const conversationId = this.get('id');
 
         // oxlint-disable-next-line no-await-in-loop
         await conversationJobQueue.add({
           type: conversationQueueJobEnum.enum.Receipts,
-          conversationId: this.get('id'),
+          conversationId,
           receiptsType: ReceiptType.Read,
+          readReceiptSendToken,
           receipts: readMessages.map(m => {
             const { sourceServiceId: senderAci } = m;
             strictAssert(isAciString(senderAci), "Can't send receipt to PNI");

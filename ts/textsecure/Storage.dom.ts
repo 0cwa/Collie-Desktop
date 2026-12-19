@@ -42,6 +42,33 @@ type FetchOptionsType = Readonly<{
   >;
 }>;
 
+const legacyRestrictions = {
+  'read-receipt-setting': 'chatReadReceiptPolicies',
+  typingIndicators: 'chatTypingPolicies',
+} as const;
+
+type PrivacySetting = keyof typeof legacyRestrictions;
+
+// Older builds could suppress either direction independently. Fall back to
+// off if any choice was restrictive or cannot be interpreted safely.
+function needsLocalOptIn(value: unknown): boolean {
+  if (value === undefined) {
+    return false;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return true;
+  }
+  return Object.values(value).some(entry => {
+    if (!entry || typeof entry !== 'object') {
+      return true;
+    }
+    const { custom } = entry;
+    return custom === undefined
+      ? !Number.isSafeInteger(entry.sendGeneration)
+      : custom?.send !== true || custom?.show !== true;
+  });
+}
+
 export class Storage implements StorageInterface {
   public readonly user: User;
 
@@ -58,6 +85,7 @@ export class Storage implements StorageInterface {
       allowIncomingGroupCalls: 0,
     };
   #typingIndicatorGeneration = 0;
+  readonly #needsOptIn = new Set<PrivacySetting>();
   #readyCallbacks: Array<() => void> = [];
   #items: Partial<Access> = Object.create(null);
 
@@ -102,6 +130,15 @@ export class Storage implements StorageInterface {
     }
     if (this.#sql == null) {
       throw new Error('Call fetch() first');
+    }
+
+    // A linked-device sync must not silently restore sending on upgrade.
+    if (
+      value === true &&
+      (key === 'typingIndicators' || key === 'read-receipt-setting') &&
+      this.#needsOptIn.has(key)
+    ) {
+      return;
     }
 
     if (
@@ -327,6 +364,21 @@ export class Storage implements StorageInterface {
     return this.#sql.DataWriter;
   }
 
+  public async setPrivacySettingFromPreferences(
+    key: PrivacySetting,
+    enabled: boolean
+  ): Promise<void> {
+    if (enabled && this.#needsOptIn.has(key)) {
+      const items = this.#items;
+      await this.#getDataWriter().removeItemById(legacyRestrictions[key]);
+      if (items !== this.#items) {
+        return;
+      }
+      this.#needsOptIn.delete(key);
+    }
+    await this.put(key, enabled);
+  }
+
   public getTypingIndicatorGeneration(): number {
     return this.#typingIndicatorGeneration;
   }
@@ -352,6 +404,17 @@ export class Storage implements StorageInterface {
     this.reset();
 
     Object.assign(this.#items, await options.DataReader.getAllItems());
+
+    // Keep only an opt-in flag in memory. The original record on disk keeps
+    // this protection across restarts until the user enables the global switch.
+    for (const key of ['read-receipt-setting', 'typingIndicators'] as const) {
+      const legacy = legacyRestrictions[key];
+      if (needsLocalOptIn(this.#items[legacy])) {
+        this.#needsOptIn.add(key);
+        this.#items[key] = false;
+      }
+      delete this.#items[legacy];
+    }
 
     this.#ready = true;
 
@@ -381,6 +444,7 @@ export class Storage implements StorageInterface {
 
   public reset(): void {
     this.#ready = false;
+    this.#needsOptIn.clear();
     if (this.#items.collieChatFolderRules !== undefined) {
       window.reduxActions?.items.removeItemExternal('collieChatFolderRules');
     }
