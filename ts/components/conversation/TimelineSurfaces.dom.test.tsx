@@ -208,36 +208,41 @@ describe('timeline surfaces', () => {
     await expect.element(page.getByText('Secret filtered body')).toBeVisible();
   });
 
-  test('image grid shows tap-to-view fallback', async () => {
-    const attachment: AttachmentForUIType = {
-      contentType: 'image/jpeg' as MIMEType,
-      fileName: 'photo.jpg',
-      path: 'ab/photo.jpg',
-      url: 'asset://ab/photo.jpg',
-      width: 300,
-      height: 220,
-      size: 12000,
-      isPermanentlyUndownloadable: false,
-    };
-    const showVisualAttachment = vi.fn<() => void>();
+  test.each(['image/jpeg', 'image/png', 'image/webp', 'image/bmp'])(
+    'image grid shows tap-to-view fallback for %s',
+    async contentType => {
+      const attachment: AttachmentForUIType = {
+        contentType: contentType as MIMEType,
+        fileName: 'photo.jpg',
+        path: 'ab/photo.jpg',
+        url: 'asset://ab/photo.jpg',
+        width: 300,
+        height: 220,
+        size: 12000,
+        isPermanentlyUndownloadable: false,
+      };
+      const showVisualAttachment = vi.fn<() => void>();
 
-    await renderAxo(
-      <ImageGrid
-        attachments={[attachment]}
-        direction="incoming"
-        i18n={i18n}
-        useConversationImagePreviews
-        showVisualAttachment={showVisualAttachment}
-        showMediaNoLongerAvailableToast={vi.fn<() => void>()}
-        cancelDownload={vi.fn<() => void>()}
-        startDownload={vi.fn<() => void>()}
-      />
-    );
+      await renderAxo(
+        <ImageGrid
+          attachments={[attachment]}
+          direction="incoming"
+          i18n={i18n}
+          useConversationImagePreviews
+          showVisualAttachment={showVisualAttachment}
+          showMediaNoLongerAvailableToast={vi.fn<() => void>()}
+          cancelDownload={vi.fn<() => void>()}
+          startDownload={vi.fn<() => void>()}
+        />
+      );
 
-    await expect.element(page.getByText('View photo')).toBeVisible();
-    await page.getByRole('button', { name: i18n('icu:imageOpenAlt') }).click();
-    expect(showVisualAttachment).toHaveBeenCalledTimes(1);
-  });
+      await expect.element(page.getByText('View photo')).toBeVisible();
+      await page
+        .getByRole('button', { name: i18n('icu:imageOpenAlt') })
+        .click();
+      expect(showVisualAttachment).toHaveBeenCalledWith(attachment);
+    }
+  );
 
   test('media gallery and link preview fit 360px cleanly', async () => {
     await page.viewport(360, 720);

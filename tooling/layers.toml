@@ -222,6 +222,18 @@ marker = { file = "ts/components/conversation/MessageDetail.dom.tsx", text = "Me
 
 # Media and links
 
+[layers.geo-links]
+kind = "feature"
+about = "Open validated geo links from conversation text with the OS map handler"
+paths = [
+  "app/collie/geoLinks.main.ts",
+  "ts/util/geoLink.std.ts",
+  "ts/components/conversation/MessageTextRenderer.dom.tsx",
+  "ts/windows/main/phase0-sandbox.sandbox.ts",
+  "ts/window.d.ts",
+  "_locales/en/collie/geo-links.json",
+]
+
 [layers.attachment-removal]
 kind = "feature"
 about = "Remove local attachments while keeping messages and text"

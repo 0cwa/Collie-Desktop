@@ -162,6 +162,7 @@ import {
 } from '../ts/util/appearancePalette.std.ts';
 import type { UnlockedKeyType } from '../ts/passphraseLock/controller.main.ts';
 import { createMainWindowIpcHandler } from './mainWindowIpcSender.std.ts';
+import { registerGeoLinkIpc } from './collie/geoLinks.main.ts';
 
 const { chmod, realpath } = fsExtra;
 const { get, pick, isNumber, isBoolean, some, debounce, noop } = lodash;
@@ -669,6 +670,9 @@ const withMainWindowIpcSender = createMainWindowIpcHandler(
   getMainWindow,
   getMainDocumentUrl
 );
+const geoLinkShutdown = new AbortController();
+app.once('quit', () => geoLinkShutdown.abort());
+registerGeoLinkIpc(withMainWindowIpcSender, geoLinkShutdown.signal);
 const accountStorageIpc = new AccountStorageIpc(
   getMainWindow,
   getMainDocumentUrl
