@@ -112,12 +112,13 @@ const IPC: IPCType = {
   deleteAllLogs: () => ipc.invoke('delete-all-logs'),
   promptOSAuth,
   showSaveDialog: (
-    defaultPath: string
+    defaultPath: string,
+    keepSelectedName = false
   ): Promise<{
     canceled: boolean;
     filePath?: string;
   }> => {
-    return ipc.invoke('show-save-dialog', { defaultPath });
+    return ipc.invoke('show-save-dialog', { defaultPath, keepSelectedName });
   },
   saveHeapSnapshot: () => ipc.invoke('save-heap-snapshot'),
   showOpenFolderDialog: ({

@@ -1,7 +1,7 @@
 // Copyright 2017 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { join, normalize, extname, dirname, basename } from 'node:path';
+import { join, normalize } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as os from 'node:os';
 import fsExtra from 'fs-extra';
@@ -112,6 +112,7 @@ import {
 import * as ephemeralConfig from './ephemeral_config.main.ts';
 import * as mainProcessLogging from '../ts/logging/main_process_logging.main.ts';
 import { MainSQL } from '../ts/sql/main.main.ts';
+import { registerShowSaveDialog } from './saveDialog.main.ts';
 import * as sqlChannels from './sql_channel.main.ts';
 import * as windowState from './window_state.std.ts';
 import type { CreateTemplateOptionsType } from './menu.std.ts';
@@ -3463,46 +3464,7 @@ ipc.on('show-item-in-folder', (_event, folder) => {
   shell.showItemInFolder(folder);
 });
 
-async function showSaveDialog(defaultPath: string): Promise<{
-  canceled: boolean;
-  filePath?: string;
-}> {
-  if (!mainWindow) {
-    log.warn('showSaveDialog: no main window');
-
-    return { canceled: true };
-  }
-
-  // Workaround KDE portal file dialog default path issue
-  const osDefaultPath = OS.isLinuxUsingKDE() ? `~/${defaultPath}` : defaultPath;
-
-  const { canceled, filePath: selectedFilePath } = await dialog.showSaveDialog(
-    mainWindow,
-    {
-      defaultPath: osDefaultPath,
-      showsTagField: false,
-    }
-  );
-  if (canceled || selectedFilePath == null) {
-    return { canceled: true };
-  }
-
-  // On Windows, if you change the path from the default, the extension is
-  // removed. We want to make sure the extension is always there.
-  if (extname(selectedFilePath) !== '') {
-    return { canceled: false, filePath: selectedFilePath };
-  }
-  const defaultExt = extname(defaultPath);
-  const finalDirname = dirname(selectedFilePath);
-  const finalBasename = basename(selectedFilePath, defaultExt);
-  const finalFilePath = join(finalDirname, `${finalBasename}${defaultExt}`);
-
-  return { canceled: false, filePath: finalFilePath };
-}
-
-ipc.handle('show-save-dialog', (_event, { defaultPath }) => {
-  return showSaveDialog(defaultPath);
-});
+const showSaveDialog = registerShowSaveDialog(() => mainWindow ?? null);
 
 ipc.handle('save-heap-snapshot', async event => {
   const { canceled, filePath } = await showSaveDialog(

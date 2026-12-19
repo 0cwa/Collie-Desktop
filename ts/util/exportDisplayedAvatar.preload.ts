@@ -92,7 +92,8 @@ export async function exportDisplayedAvatar(
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   requireCurrentAvatar();
   const { canceled, filePath } = await window.IPC.showSaveDialog(
-    `photo-${timestamp}.${extension}`
+    `photo-${timestamp}.${extension}`,
+    true
   );
   if (canceled) {
     return;

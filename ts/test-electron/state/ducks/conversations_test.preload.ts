@@ -228,6 +228,9 @@ describe('both/state/ducks/conversations', () => {
         // oxlint-disable-next-line no-await-in-loop
         assert.deepEqual(await readFile(filePath), bytes);
       }
+      assert.isTrue(
+        showSaveDialogStub.alwaysCalledWith(sinon.match.string, true)
+      );
     });
 
     it('does not save when the dialog is canceled or the avatar is unlinked', async () => {

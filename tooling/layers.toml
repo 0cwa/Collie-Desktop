@@ -354,6 +354,9 @@ paths = [
   "ts/util/getConversation.preload.ts",
   "ts/util/avatarUtils.preload.ts",
   "ts/util/exportDisplayedAvatar.preload.ts",
+  "app/saveDialog.main.ts",
+  "ts/test-node/app/saveDialog_test.main.ts",
+  "ts/test-electron/state/ducks/conversations_test.preload.ts",
 ]
 
 # Infrastructure
