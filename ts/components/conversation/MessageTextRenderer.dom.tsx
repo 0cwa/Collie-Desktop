@@ -25,6 +25,11 @@ import { AddNewLines } from './AddNewLines.dom.tsx';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import type { FunJumboEmojiSize } from '../fun/FunEmoji.dom.tsx';
 import { Emoji } from '../../axo/emoji.std.ts';
+import {
+  extractGeoLinks,
+  mergeGeoAndWebLinks,
+} from '../../util/geoLink.std.ts';
+import { showConfirmationDialog } from '../../util/showConfirmationDialog.dom.tsx';
 
 const { sortBy } = lodash;
 
@@ -87,7 +92,7 @@ export function MessageTextRenderer({
   const finalNodes = useMemo(() => {
     const links = disableLinks
       ? []
-      : extractLinks(originalMessageText, textLength);
+      : extractLinks(originalMessageText, textLength, bodyRanges);
 
     // We need mentions to come last; they can't have children for proper rendering
     const sortedRanges = sortBy(bodyRanges, range =>
@@ -273,6 +278,40 @@ function renderNode({
     isInvisible ? 'MessageTextRenderer__formatting--invisible' : null
   );
 
+  if (node.url && !isInvisible && isGeoLink(node.url)) {
+    return (
+      <a
+        key={key}
+        className={formattingClasses}
+        href={node.url}
+        data-monospace={node.isMonospace ? true : undefined}
+        onClick={event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const showUnavailableDialog = () => {
+            const { i18n } = window.SignalContext;
+            showConfirmationDialog({
+              title: i18n('icu:GeoLink--open-failed-title'),
+              description: i18n('icu:GeoLink--open-failed-description'),
+              cancelText: i18n('icu:close'),
+              okText: i18n('icu:GeoLink--copy'),
+              resolve: () => {
+                void window.navigator.clipboard.writeText(node.url!);
+              },
+            });
+          };
+          void window.IPC.openGeoLink(node.url!).then(opened => {
+            if (!opened) {
+              showUnavailableDialog();
+            }
+          }, showUnavailableDialog);
+        }}
+      >
+        {content}
+      </a>
+    );
+  }
+
   if (
     node.url &&
     SUPPORTED_PROTOCOLS.test(node.url) &&
@@ -448,24 +487,35 @@ function renderText({
 /** @testexport */
 export function extractLinks(
   originalMessageText: string,
-  displayedTextLength: number
+  displayedTextLength: number,
+  bodyRanges: BodyRangesForDisplayType = []
 ): ReadonlyArray<BodyRange<{ url: string }>> {
   // to support emojis immediately before links
   // we replace emojis with a space for each byte
+  const searchText = Emoji.replaceEmojiWithSpaces(originalMessageText);
   const matches = linkify
-    .match(Emoji.replaceEmojiWithSpaces(originalMessageText))
+    .match(searchText)
     // Only linkify links that are fully visible
     ?.filter(match => match.lastIndex <= displayedTextLength);
 
-  if (matches == null) {
-    return [];
-  }
+  const webLinks = (matches ?? []).map(match => ({
+    start: match.index,
+    length: match.lastIndex - match.index,
+    url: match.url,
+  }));
+  const geoLinks = extractGeoLinks(searchText).filter(
+    match =>
+      match.start + match.length <= displayedTextLength &&
+      !bodyRanges.some(
+        range =>
+          BodyRange.isMention(range) &&
+          match.start < range.start + range.length &&
+          range.start < match.start + match.length
+      )
+  );
+  return mergeGeoAndWebLinks(geoLinks, webLinks);
+}
 
-  return matches.map(match => {
-    return {
-      start: match.index,
-      length: match.lastIndex - match.index,
-      url: match.url,
-    };
-  });
+function isGeoLink(url: string): boolean {
+  return /^geo:/i.test(url);
 }

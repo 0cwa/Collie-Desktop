@@ -75,6 +75,7 @@ function addIpcListener(
 }
 
 const IPC: IPCType = {
+  openGeoLink: uri => ipc.invoke('collie:open-geo-link', uri),
   passphraseLock: passphraseLockApi,
   localTranslation: {
     status: conversationId =>

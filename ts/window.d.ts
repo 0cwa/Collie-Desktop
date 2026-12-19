@@ -46,6 +46,7 @@ import type { ConversationImagePreview } from './util/conversationImagePreview.s
 
 export type IPCType = {
   passphraseLock: PassphraseLockApiType;
+  openGeoLink: (uri: string) => Promise<boolean>;
   addSetupMenuItems: () => void;
   clearAllWindowsNotifications: () => Promise<void>;
   closeAbout: () => void;
