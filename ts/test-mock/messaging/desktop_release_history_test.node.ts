@@ -58,7 +58,7 @@ describe('Desktop release history', function (this: Mocha.Suite) {
       name: 'Desktop release history',
     });
     await expect(dialog).toContainText(
-      'Release notes are not available for this version.'
+      'This is a development build. Its release notes are not published yet.'
     );
     await expect(dialog).toContainText('2026');
     await dialog.getByRole('button', { name: /8\.40\.0-alpha\.3/ }).click();
