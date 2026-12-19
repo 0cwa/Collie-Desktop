@@ -187,6 +187,12 @@ async function writeWithAttributes(
     throw error;
   }
 
+  await setAttachmentDownloadAttributes(target);
+}
+
+export async function setAttachmentDownloadAttributes(
+  target: string
+): Promise<void> {
   if (process.platform === 'darwin') {
     const xattr = await import('fs-xattr');
 

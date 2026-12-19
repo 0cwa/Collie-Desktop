@@ -353,6 +353,7 @@ paths = [
   "ts/state/smart/ConversationDetails.preload.tsx",
   "ts/util/getConversation.preload.ts",
   "ts/util/avatarUtils.preload.ts",
+  "ts/util/exportDisplayedAvatar.preload.ts",
 ]
 
 # Infrastructure

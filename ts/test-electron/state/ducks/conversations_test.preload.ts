@@ -5,7 +5,16 @@ import { assert } from 'chai';
 import * as sinon from 'sinon';
 import { v4 as generateUuid } from 'uuid';
 import lodash from 'lodash';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import {
+  type FileHandle,
+  mkdtemp,
+  open,
+  readdir,
+  readFile,
+  rm,
+  truncate,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import type { ReadonlyDeep } from 'type-fest';
 
@@ -66,7 +75,12 @@ import { MY_STORY_ID } from '../../../types/Stories.std.ts';
 import type { ReadonlyMessageAttributesType } from '../../../model-types.std.ts';
 import { strictAssert } from '../../../util/assert.std.ts';
 import { getConversationCallMode } from '../../../util/getConversationCallMode.std.ts';
-import { writeNewAttachmentData } from '../../../util/migrations.preload.ts';
+import { itemStorage } from '../../../textsecure/Storage.dom.ts';
+import * as Registration from '../../../util/registration.dom.ts';
+import {
+  getAbsoluteAttachmentPath,
+  writeNewAttachmentData,
+} from '../../../util/migrations.preload.ts';
 import { getAvatarExportIdentity } from '../../../util/avatarUtils.preload.ts';
 import {
   generateAci,
@@ -133,6 +147,9 @@ describe('both/state/ducks/conversations', () => {
   describe('saveDisplayedAvatar', () => {
     const conversationId = 'avatar-export-test';
     let exportDirectory: string;
+    let sandbox: sinon.SinonSandbox;
+    let owner: sinon.SinonStub;
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0x01]);
     let getConversationStub: sinon.SinonStub;
     let showSaveDialogStub: sinon.SinonStub;
 
@@ -142,13 +159,20 @@ describe('both/state/ducks/conversations', () => {
       exportDirectory = await mkdtemp(
         path.join(tempDirectory, 'collie-avatar-export-')
       );
-      getConversationStub = sinon.stub(window.ConversationController, 'get');
-      showSaveDialogStub = sinon.stub(window.IPC, 'showSaveDialog');
+      sandbox = sinon.createSandbox();
+      sandbox
+        .stub(window.ConversationController, 'getOurConversation')
+        .returns(undefined);
+      owner = sandbox.stub(itemStorage.user, 'getAci').returns(generateAci());
+      await Registration.markDone();
+      getConversationStub = sandbox.stub(window.ConversationController, 'get');
+      showSaveDialogStub = sandbox.stub(window.IPC, 'showSaveDialog');
     });
 
     afterEach(async () => {
-      getConversationStub.restore();
-      showSaveDialogStub.restore();
+      sandbox.restore();
+      await Registration.remove();
+      await itemStorage.remove('chromiumRegistrationDoneEver');
       await rm(exportDirectory, { recursive: true, force: true });
     });
 
@@ -255,30 +279,126 @@ describe('both/state/ducks/conversations', () => {
       assert.equal(showSaveDialogStub.callCount, 2);
     });
 
-    it('refuses to export if the displayed avatar changes while saving', async () => {
-      const bytes = new Uint8Array([
-        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-      ]);
-      const avatar = await createLocalAvatar(bytes);
-      const changedAvatar = await createLocalAvatar(
-        new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]),
-        'attachment://changed-avatar'
-      );
+    it('rejects a replacement downloaded from the same URL', async () => {
+      const avatar = await createLocalAvatar(jpeg);
+      const replacement = await createLocalAvatar(jpeg);
       const identity = getAvatarExportIdentity(avatar);
       strictAssert(identity, 'avatar identity exists');
-      getConversationStub
-        .onCall(0)
-        .returns({ attributes: { id: conversationId, avatar } })
-        .onCall(1)
-        .returns({ attributes: { id: conversationId, avatar } })
-        .onCall(2)
-        .returns({ attributes: { id: conversationId, avatar: changedAvatar } });
-      const filePath = path.join(exportDirectory, 'stale.png');
-      showSaveDialogStub.resolves({ canceled: false, filePath });
+      assert.notEqual(getAvatarExportIdentity(replacement), identity);
+      setDisplayedAvatar(avatar);
+      showSaveDialogStub.callsFake(async () => {
+        setDisplayedAvatar(replacement);
+        return {
+          canceled: false,
+          filePath: path.join(exportDirectory, 'stale.jpg'),
+        };
+      });
 
       await assert.isRejected(saveDisplayedAvatar(identity));
+      await assert.isRejected(saveDisplayedAvatar(identity));
       assert.equal(showSaveDialogStub.callCount, 1);
-      await assert.isRejected(readFile(filePath));
+      assert.isEmpty(await readdir(exportDirectory));
+    });
+
+    it('ignores a second activation while a chooser is pending and permits retry', async () => {
+      const avatar = await createLocalAvatar(jpeg);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      const opened = Promise.withResolvers<void>();
+      const close = Promise.withResolvers<void>();
+      showSaveDialogStub.callsFake(async () => {
+        opened.resolve();
+        await close.promise;
+        return { canceled: true };
+      });
+      const first = saveDisplayedAvatar(identity);
+      await Promise.race([opened.promise, first]);
+      await saveDisplayedAvatar(identity);
+      assert.equal(showSaveDialogStub.callCount, 1);
+      close.resolve();
+      await first;
+      await saveDisplayedAvatar(identity);
+      assert.equal(showSaveDialogStub.callCount, 2);
+    });
+
+    it('rejects unlink and relink even with the same account and retained avatar', async () => {
+      const avatar = await createLocalAvatar(jpeg);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      const filePath = path.join(exportDirectory, 'photo.jpg');
+      showSaveDialogStub.callsFake(async () => {
+        await Registration.remove();
+        await Registration.markDone();
+        return { canceled: false, filePath };
+      });
+      await assert.isRejected(saveDisplayedAvatar(identity));
+      await Registration.remove();
+      await assert.isRejected(saveDisplayedAvatar(identity));
+      assert.equal(showSaveDialogStub.callCount, 1);
+      assert.isEmpty(await readdir(exportDirectory));
+    });
+
+    it('preserves the selected file on partial write failure or account change before rename', async () => {
+      const avatar = await createLocalAvatar(jpeg);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      const filePath = path.join(exportDirectory, 'photo.jpg');
+      await writeFile(filePath, 'original');
+      showSaveDialogStub.resolves({ canceled: false, filePath });
+      const handle = await open(filePath);
+      const prototype: FileHandle = Object.getPrototypeOf(handle);
+      await handle.close();
+      const write = sandbox.stub(prototype, 'writeFile');
+      write.onFirstCall().callsFake(async function (this: FileHandle) {
+        await this.write('partial');
+        throw new Error('injected write failure');
+      });
+      write.onSecondCall().callsFake(async function (this: FileHandle) {
+        await this.write(jpeg);
+        owner.returns(generateAci());
+      });
+
+      await assert.isRejected(
+        saveDisplayedAvatar(identity),
+        'injected write failure'
+      );
+      assert.equal(await readFile(filePath, 'utf8'), 'original');
+      await assert.isRejected(
+        saveDisplayedAvatar(identity),
+        'no longer available'
+      );
+      assert.equal(await readFile(filePath, 'utf8'), 'original');
+      assert.deepEqual(await readdir(exportDirectory), ['photo.jpg']);
+      write.restore();
+      await saveDisplayedAvatar(identity);
+      assert.deepEqual(await readFile(filePath), jpeg);
+    });
+
+    it('bounds legacy plaintext even without a size and exports a small file', async () => {
+      const avatar = { path: generateUuid() };
+      const absolute = getAbsoluteAttachmentPath(avatar.path);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      const filePath = path.join(exportDirectory, 'legacy.jpg');
+      showSaveDialogStub.resolves({ canceled: false, filePath });
+      await writeFile(absolute, jpeg);
+      try {
+        await truncate(absolute, 5 * 1024 * 1024 + 1);
+        await assert.isRejected(
+          saveDisplayedAvatar(identity),
+          'Invalid avatar size'
+        );
+        assert.equal(showSaveDialogStub.callCount, 0);
+        await truncate(absolute, jpeg.length);
+        await saveDisplayedAvatar(identity);
+        assert.deepEqual(await readFile(filePath), jpeg);
+      } finally {
+        await rm(absolute);
+      }
     });
   });
 

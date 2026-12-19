@@ -3,7 +3,6 @@
 
 import lodash from 'lodash';
 import { type PhoneNumber } from 'google-libphonenumber';
-import { basename, dirname } from 'node:path';
 
 import type { ReadonlyDeep, SetOptional } from 'type-fest';
 import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
@@ -24,8 +23,6 @@ import { lookupOrCreateConversationIdForSharedContact } from '../../util/sharedC
 import type { EmbeddedContactForUIType } from '../../types/EmbeddedContact.std.ts';
 import {
   deleteAvatar,
-  readAttachmentData,
-  saveAttachmentToDisk,
   writeNewAvatarData,
 } from '../../util/migrations.preload.ts';
 import type { DurationInSeconds } from '../../util/durations/index.std.ts';
@@ -114,10 +111,7 @@ import {
 import { getIntl } from '../selectors/user.std.ts';
 import { getDefaultAvatars } from '../../types/Avatar.std.ts';
 import { getAvatarData } from '../../util/getAvatarData.dom.ts';
-import {
-  getAvatar,
-  getAvatarExportIdentity,
-} from '../../util/avatarUtils.preload.ts';
+import { exportDisplayedAvatar } from '../../util/exportDisplayedAvatar.preload.ts';
 import { isSameAvatarData } from '../../util/isSameAvatarData.std.ts';
 import { longRunningTaskWrapper } from '../../util/longRunningTaskWrapper.dom.tsx';
 import {
@@ -2438,99 +2432,24 @@ function saveAvatarToDisk(
   };
 }
 
-const MAX_EXPORTED_AVATAR_BYTES = 5 * 1024 * 1024;
-
-function getAvatarImageExtension(bytes: Uint8Array<ArrayBuffer>): string {
-  if (
-    bytes.length >= 3 &&
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff
-  ) {
-    return 'jpg';
-  }
-  if (
-    bytes.length >= 8 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47 &&
-    bytes[4] === 0x0d &&
-    bytes[5] === 0x0a &&
-    bytes[6] === 0x1a &&
-    bytes[7] === 0x0a
-  ) {
-    return 'png';
-  }
-  const signature = new TextDecoder().decode(bytes.subarray(0, 6));
-  if (signature === 'GIF87a' || signature === 'GIF89a') {
-    return 'gif';
-  }
-  if (
-    bytes.length >= 12 &&
-    new TextDecoder().decode(bytes.subarray(0, 4)) === 'RIFF' &&
-    new TextDecoder().decode(bytes.subarray(8, 12)) === 'WEBP'
-  ) {
-    return 'webp';
-  }
-  throw new Error('Unsupported avatar image format');
-}
+// A chooser can outlive the lightbox that opened it.
+let savingDisplayedAvatar = false;
 
 function saveDisplayedAvatar(
   conversationId: string,
   displayedAvatarIdentity: string
 ): AsyncStateThunk<NoopActionType> {
   return async dispatch => {
-    const getCurrentAvatar = (): ContactAvatarType | undefined => {
-      const conversation = window.ConversationController.get(conversationId);
-      return conversation ? getAvatar(conversation.attributes) : undefined;
-    };
-    const isDisplayedAvatarCurrent = (
-      avatar: ContactAvatarType | undefined
-    ): avatar is Extract<ContactAvatarType, { path: string }> =>
-      Boolean(
-        avatar?.path &&
-        getAvatarExportIdentity(avatar) === displayedAvatarIdentity
-      );
-
-    const currentAvatar = getCurrentAvatar();
-    if (!isDisplayedAvatarCurrent(currentAvatar)) {
-      throw new Error('Displayed avatar is no longer available');
-    }
-    if (
-      currentAvatar.size != null &&
-      currentAvatar.size > MAX_EXPORTED_AVATAR_BYTES
-    ) {
-      throw new Error('Avatar is too large to export');
-    }
-
-    const bytes = await readAttachmentData(currentAvatar);
-    if (
-      bytes.byteLength === 0 ||
-      bytes.byteLength > MAX_EXPORTED_AVATAR_BYTES ||
-      !isDisplayedAvatarCurrent(getCurrentAvatar())
-    ) {
-      throw new Error('Displayed avatar is no longer available');
-    }
-
-    const extension = getAvatarImageExtension(bytes);
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const fileName = `photo-${timestamp}.${extension}`;
-    const { canceled, filePath } = await window.IPC.showSaveDialog(fileName);
-    if (canceled) {
-      dispatch(noopAction('saveDisplayedAvatar'));
+    if (savingDisplayedAvatar) {
       return;
     }
-    if (!filePath || !isDisplayedAvatarCurrent(getCurrentAvatar())) {
-      throw new Error('Displayed avatar is no longer available');
+    savingDisplayedAvatar = true;
+    try {
+      await exportDisplayedAvatar(conversationId, displayedAvatarIdentity);
+      dispatch(noopAction('saveDisplayedAvatar'));
+    } finally {
+      savingDisplayedAvatar = false;
     }
-
-    await saveAttachmentToDisk({
-      data: { type: 'bytes', bytes: [bytes] },
-      name: basename(filePath) || fileName,
-      baseDir: dirname(filePath),
-    });
-    dispatch(noopAction('saveDisplayedAvatar'));
   };
 }
 

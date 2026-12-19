@@ -1,6 +1,8 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { computeHash } from '../Crypto.node.ts';
+import { fromString } from '../Bytes.std.ts';
 import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { ContactAvatarType } from '../types/Avatar.std.ts';
 import { isMe } from './whatTypeOfConversation.dom.ts';
@@ -41,10 +43,23 @@ export function getAvatar(
 export function getAvatarExportIdentity(
   avatar: ContactAvatarType | undefined
 ): string | undefined {
-  if (avatar?.hash) {
-    return `hash:${avatar.hash}`;
+  if (!avatar?.path) {
+    return undefined;
   }
-  return avatar?.url ? `url:${avatar.url}` : undefined;
+  // The same remote URL can be downloaded again to a different local file.
+  // Keep the attachment key out of the exported identifier.
+  return computeHash(
+    fromString(
+      JSON.stringify([
+        avatar.path,
+        avatar.version,
+        avatar.localKey,
+        avatar.size,
+        avatar.hash,
+        avatar.url,
+      ])
+    )
+  );
 }
 
 export function getLocalAvatarUrl(

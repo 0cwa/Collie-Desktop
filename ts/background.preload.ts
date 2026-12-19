@@ -3635,6 +3635,7 @@ async function startApp(): Promise<void> {
   }
 
   async function unlinkAndDisconnect(): Promise<void> {
+    Registration.invalidateRegistrationSession();
     log.warn(
       'unlinkAndDisconnect: Client is no longer authorized; ' +
         'deleting local configuration'
