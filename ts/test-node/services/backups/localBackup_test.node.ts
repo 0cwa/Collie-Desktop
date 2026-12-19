@@ -3,7 +3,7 @@
 
 import { assert } from 'chai';
 import path from 'node:path';
-import { readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import {
   chmod,
@@ -35,6 +35,7 @@ import {
   openBackupFile,
   pruneLocalBackups,
   removeBackupFile,
+  removeBackupSnapshot,
   writeLocalBackupFilesList,
 } from '../../../services/backups/util/localBackup.node.ts';
 
@@ -405,6 +406,163 @@ describe('localBackup/prepareBackupFolder', () => {
       () => undefined
     );
     assert.deepEqual(await readdir(next), []);
+  });
+
+  async function interruptDirectoryCreation(marked: boolean): Promise<void> {
+    const root = {
+      ...(await identifyBackupRoot(previous)),
+      marker: '.collie-11111111-1111-4111-8111-111111111111',
+    };
+    const files = path.join(previous, 'files');
+    let abandoned: string | undefined;
+    const interrupt = createBackupDirectoryCheck(root, [], () => {
+      const stage = readdirSync(parent).find(name =>
+        name.startsWith('.collie-stage-')
+      );
+      if (
+        stage &&
+        existsSync(path.join(parent, stage, root.marker)) === marked
+      ) {
+        abandoned = path.join(parent, stage);
+        throw new Error('Interrupted before publish');
+      }
+    });
+    await assert.isRejected(
+      ensureBackupSubdirectory(files, interrupt),
+      /Interrupted before publish/
+    );
+    if (!abandoned) {
+      throw new Error('Expected interrupted stage');
+    }
+    const expected = marked ? [root.marker] : [];
+    assert.deepEqual(await readdir(abandoned), expected);
+    assert.deepEqual(await readdir(previous), []);
+    const freshCheck = createBackupDirectoryCheck(root, [], () => undefined);
+    await ensureBackupSubdirectory(files, freshCheck);
+    assert.deepEqual(await readdir(files), [root.marker]);
+    await deleteBackupFolder(
+      root,
+      [],
+      rejectUnexpectedSnapshot,
+      () => undefined
+    );
+    assert.isFalse(await exists(previous));
+    assert.deepEqual(await readdir(abandoned), expected);
+  }
+
+  it('retries creation and turns off after interruption between mkdir and marker creation', async () => {
+    await interruptDirectoryCreation(false);
+  });
+
+  it('retries creation and turns off after interruption between marking and publication', async () => {
+    await interruptDirectoryCreation(true);
+  });
+
+  it('preserves an empty destination installed just before exclusive publication', async () => {
+    const root = {
+      ...(await identifyBackupRoot(previous)),
+      marker: '.collie-11111111-1111-4111-8111-111111111111',
+    };
+    const files = path.join(previous, 'files');
+    const check = createBackupDirectoryCheck(root, [], () => {
+      const stage = readdirSync(parent).find(name =>
+        name.startsWith('.collie-stage-')
+      );
+      if (
+        stage &&
+        existsSync(path.join(parent, stage, root.marker)) &&
+        !existsSync(files)
+      ) {
+        mkdirSync(files);
+      }
+    });
+    await assert.isRejected(ensureBackupSubdirectory(files, check), /Unowned/);
+    assert.deepEqual(await readdir(files), []);
+    assert.sameMembers(await readdir(parent), ['new', 'SignalBackups']);
+  });
+
+  it('leaves a replacement stage unmarked', async () => {
+    const root = {
+      ...(await identifyBackupRoot(previous)),
+      marker: '.collie-11111111-1111-4111-8111-111111111111',
+    };
+    const files = path.join(previous, 'files');
+    let replacement: string | undefined;
+    const check = createBackupDirectoryCheck(root, [], () => {
+      const stage = readdirSync(parent).find(name =>
+        name.startsWith('.collie-stage-')
+      );
+      if (stage && !replacement) {
+        replacement = path.join(parent, stage);
+        renameSync(replacement, path.join(parent, 'detached'));
+        mkdirSync(replacement);
+      }
+    });
+    await assert.isRejected(
+      ensureBackupSubdirectory(files, check),
+      /directory changed/
+    );
+    if (!replacement) {
+      throw new Error('Expected to replace stage');
+    }
+    assert.deepEqual(await readdir(replacement), []);
+    assert.deepEqual(await readdir(previous), []);
+  });
+
+  async function interruptDirectoryRemoval(replace: boolean): Promise<void> {
+    const root = {
+      ...(await identifyBackupRoot(previous)),
+      marker: '.collie-11111111-1111-4111-8111-111111111111',
+    };
+    const pathToSnapshot = path.join(
+      previous,
+      'signal-backup-2026-03-08-12-00-01'
+    );
+    const check = () => createBackupDirectoryCheck(root, [], () => undefined);
+    await ensureBackupSubdirectory(pathToSnapshot, check(), true);
+    let retired: string | undefined;
+    const interrupt = createBackupDirectoryCheck(root, [], () => {
+      const name = readdirSync(previous).find(entry =>
+        entry.startsWith(`${root.marker}.remove-`)
+      );
+      if (name && !existsSync(path.join(previous, name, root.marker))) {
+        retired = path.join(previous, name);
+        throw new Error('Interrupted after marker unlink');
+      }
+    });
+    await assert.isRejected(
+      removeBackupSnapshot(pathToSnapshot, interrupt),
+      /Interrupted after marker unlink/
+    );
+    if (!retired) {
+      throw new Error('Expected to interrupt after unlink');
+    }
+    assert.deepEqual(await readdir(retired), []);
+    if (replace) {
+      await rename(retired, path.join(parent, 'detached'));
+      await mkdir(retired);
+      await assert.isRejected(
+        deleteBackupFolder(root, [], rejectUnexpectedSnapshot, () => undefined),
+        /directory changed/
+      );
+      assert.deepEqual(await readdir(retired), []);
+      return;
+    }
+    await deleteBackupFolder(
+      root,
+      [],
+      rejectUnexpectedSnapshot,
+      () => undefined
+    );
+    assert.isFalse(await exists(previous));
+  }
+
+  it('finishes a retired directory after interruption between marker unlink and rmdir', async () => {
+    await interruptDirectoryRemoval(false);
+  });
+
+  it('preserves an unmarked replacement at the retired directory name', async () => {
+    await interruptDirectoryRemoval(true);
   });
 
   it('rechecks a snapshot replaced after ownership verification before Turn off', async () => {

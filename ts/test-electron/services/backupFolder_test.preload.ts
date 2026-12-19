@@ -359,7 +359,7 @@ describe('local backup folder change', () => {
             },
           },
           folder,
-          Object.assign(async (dir: string, creating?: boolean) => {
+          Object.assign(async (dir: string) => {
             const temp =
               !moved &&
               dir === bucket &&
@@ -369,7 +369,7 @@ describe('local backup folder change', () => {
               await rename(folder, detached);
               await mkdir(bucket, { recursive: true });
             }
-            await check(dir, creating);
+            await check(dir);
           }, check)
         ),
         /directory changed/

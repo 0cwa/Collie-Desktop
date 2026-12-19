@@ -2,8 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
+import { renameDirectoryExclusive } from '@signalapp/clonefile';
 import { randomUUID } from 'node:crypto';
-import { lstat, mkdir, open, readdir, realpath, stat } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  realpath,
+  rmdir,
+  stat,
+  unlink,
+} from 'node:fs/promises';
 import { basename, dirname, join, relative, sep, isAbsolute } from 'node:path';
 import { isValidUuid } from '../../../util/isValidUuid.std.ts';
 import type {
@@ -12,6 +22,8 @@ import type {
 } from '../../../types/LocalExport.std.ts';
 import {
   type CheckBackupDirectory,
+  checkRetiredDirectory,
+  finishRetiredDirectory,
   isBackupMediaFile,
   openBackupFile,
   removeBackupFile,
@@ -71,7 +83,7 @@ export function createBackupDirectoryCheck(
   }
   const forbidden = new Set(excluded);
   const seen = new Map<string, string>();
-  const check = async (directory: string, creating = false) => {
+  const check = async (directory: string) => {
     if (!contains(root.path, directory) || forbidden.has(root.identity)) {
       throw new Error('Unexpected backup destination');
     }
@@ -93,7 +105,7 @@ export function createBackupDirectoryCheck(
       seen.set(path, id);
       // A moved directory may have an entirely new filesystem ID. Only
       // directories we created for this selection may contain its backups.
-      if (root.marker && !(creating && path === directory)) {
+      if (root.marker) {
         // oxlint-disable-next-line no-await-in-loop
         await checkMarker(path, root.marker);
       }
@@ -101,6 +113,7 @@ export function createBackupDirectoryCheck(
     checkCurrent();
   };
   return Object.assign(check, {
+    rootPath: root.path,
     marker: root.marker,
     stagingId: root.stagingId,
   });
@@ -165,35 +178,80 @@ export async function ensureBackupSubdirectory(
   check: CheckBackupDirectory,
   exclusive = false
 ): Promise<void> {
-  const created = await withBackupDirectory(
-    dirname(path),
-    check,
-    async parent => {
+  const { marker, rootPath } = check;
+  const parentPath = dirname(path);
+  await withBackupDirectory(parentPath, check, async parent => {
+    const destination = join(parent, basename(path));
+    if (!marker) {
       try {
-        await mkdir(join(parent, basename(path)), { mode: 0o700 });
-        return true;
+        await mkdir(destination, { mode: 0o700 });
       } catch (error) {
         if (exclusive || error.code !== 'EEXIST') {
           throw error;
         }
-        return false;
+      }
+      return;
+    }
+    // Existing buckets are shared by concurrent attachment jobs. Check their
+    // ownership even when we did not need to publish a new directory.
+    if (!exclusive) {
+      try {
+        await lstat(destination);
+        return;
+      } catch (error) {
+        if (error.code !== 'ENOENT') {
+          throw error;
+        }
       }
     }
-  );
-  const { marker } = check;
-  if (created && marker) {
+    if (!rootPath) {
+      throw new Error('Missing backup staging location');
+    }
+    // Stage alongside the selected root, never inside the backup format.
+    // After termination a private stage without a recorded identity cannot
+    // safely be reclaimed. A new process never opens an old stage.
     await withBackupDirectory(
-      path,
-      dir => check(dir, true),
-      async directory => {
-        if ((await readdir(directory)).length) {
-          throw new Error('Expected an empty backup directory');
-        }
-        const file = await open(join(directory, marker), 'wx', 0o600);
-        await file.close();
+      dirname(rootPath),
+      () => check(rootPath),
+      async volume => {
+        const stage = join(volume, `.collie-stage-${randomUUID()}`);
+        await mkdir(stage, { mode: 0o700 });
+        const identity = await directoryIdentity(stage, false);
+        const checkStage = async () => {
+          await check(parentPath);
+          if ((await directoryIdentity(stage, false)) !== identity) {
+            throw new Error('Backup staging directory changed');
+          }
+        };
+        await withBackupDirectory(stage, checkStage, async held => {
+          if ((await readdir(held)).length) {
+            throw new Error('Expected an empty backup stage');
+          }
+          const file = await open(join(held, marker), 'wx', 0o600);
+          await file.close();
+          await checkStage();
+          try {
+            renameDirectoryExclusive(stage, destination);
+          } catch (error) {
+            // A second job may have published the same bucket first. Remove
+            // only our own marker and the directory bound to this attempt.
+            await checkStage();
+            await checkMarker(held, marker);
+            await unlink(join(held, marker));
+            await checkStage();
+            await rmdir(stage);
+            if (exclusive || error.code !== 'EEXIST') {
+              throw error;
+            }
+            return;
+          }
+          if ((await directoryIdentity(destination, false)) !== identity) {
+            throw new Error('Published backup directory changed');
+          }
+        });
       }
     );
-  }
+  });
   await check(path);
 }
 
@@ -239,7 +297,19 @@ export async function checkBackupContents(
   readForDeletion?: typeof readDirectory
 ): Promise<void> {
   const read = async (dir: string) => {
-    const entries = await (readForDeletion ?? readDirectory)(dir);
+    const allEntries = await (readForDeletion ?? readDirectory)(dir);
+    const entries = [];
+    for (const entry of allEntries) {
+      if (
+        ownership?.marker &&
+        entry.name.startsWith(`${ownership.marker}.remove-`)
+      ) {
+        // oxlint-disable-next-line no-await-in-loop
+        await checkRetiredDirectory(join(dir, entry.name), ownership.marker);
+      } else {
+        entries.push(entry);
+      }
+    }
     if (!ownership?.marker || dir === path) {
       return entries;
     }
@@ -309,7 +379,11 @@ export async function deleteBackupFolder(
   checkCurrent: () => void
 ): Promise<void> {
   const check = createBackupDirectoryCheck(root, excluded, checkCurrent, false);
-  const directories = new Array<{ path: string; names: Array<string> }>();
+  const directories = new Array<{
+    path: string;
+    names: Array<string>;
+    retired: Array<string>;
+  }>();
   await checkBackupContents(root.path, verify, root, async path => {
     await check(path);
     const entries = await readDirectory(path);
@@ -322,11 +396,20 @@ export async function deleteBackupFolder(
       names.splice(metadata, 1);
       names.push('metadata');
     }
-    directories.push({ path, names });
+    const retired = entries
+      .filter(
+        entry => root.marker && entry.name.startsWith(`${root.marker}.remove-`)
+      )
+      .map(entry => entry.name);
+    directories.push({ path, names, retired });
     return entries;
   });
 
-  for (const { path, names } of directories.reverse()) {
+  for (const { path, names, retired } of directories.reverse()) {
+    for (const name of retired) {
+      // oxlint-disable-next-line no-await-in-loop
+      await finishRetiredDirectory(join(path, name), check);
+    }
     // oxlint-disable-next-line no-await-in-loop
     await removeBackupDirectory(path, names, check);
   }

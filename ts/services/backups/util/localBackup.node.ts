@@ -1,6 +1,7 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { renameDirectoryExclusive } from '@signalapp/clonefile';
 import { randomBytes } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import {
@@ -59,7 +60,8 @@ export function getLocalBackupFilesDirectory({
 }
 
 export type CheckBackupDirectory = {
-  (directory: string, creating?: boolean): Promise<void>;
+  (directory: string): Promise<void>;
+  rootPath?: string;
   marker?: string;
   stagingId?: string;
 };
@@ -156,27 +158,96 @@ export async function removeBackupFile(
   });
 }
 
+// Once a marked directory has been retired, its name carries the identity
+// verified before the rename. A fresh process can finish rmdir even if the
+// in-directory marker has already been unlinked.
+async function retiredName(directory: string, marker: string): Promise<string> {
+  const entry = await lstat(directory, { bigint: true });
+  if (!entry.isDirectory() || !entry.ino || !entry.birthtimeNs) {
+    throw new Error('Cannot identify retiring backup directory');
+  }
+  return `${marker}.remove-${entry.dev}-${entry.ino}-${entry.birthtimeNs}`;
+}
+
+export async function checkRetiredDirectory(
+  path: string,
+  marker: string
+): Promise<void> {
+  if ((await retiredName(path, marker)) !== basename(path)) {
+    throw new Error('Retired backup directory changed');
+  }
+  const entries = await readdir(path);
+  if (entries.length) {
+    const file = await lstat(join(path, marker));
+    if (entries.length !== 1 || !file.isFile() || file.size !== 0) {
+      throw new Error('Unexpected retired backup contents');
+    }
+  }
+}
+
+export async function finishRetiredDirectory(
+  path: string,
+  check: CheckBackupDirectory
+): Promise<void> {
+  const { marker } = check;
+  strictAssert(marker, 'Missing backup marker');
+  await withBackupDirectory(dirname(path), check, async parent => {
+    const retired = join(parent, basename(path));
+    await withBackupDirectory(
+      retired,
+      async () => checkRetiredDirectory(retired, marker),
+      async directory => {
+        await unlink(join(directory, marker)).catch(error => {
+          if (error.code !== 'ENOENT') {
+            throw error;
+          }
+        });
+      }
+    );
+    await check(dirname(path));
+    await checkRetiredDirectory(retired, marker);
+    await rmdir(retired);
+  });
+}
+
 export async function removeBackupDirectory(
   path: string,
   names: ReadonlyArray<string>,
   check: CheckBackupDirectory
 ): Promise<void> {
+  const marker =
+    basename(path) === LOCAL_BACKUP_DIR_NAME ? undefined : check.marker;
+  // Refuse an unsupported directory identity before removing its contents.
+  const retiredBase = marker ? await retiredName(path, marker) : undefined;
   for (const name of names) {
     // oxlint-disable-next-line no-await-in-loop
     await removeBackupFile(join(path, name), check);
   }
-  const marker = check.marker;
-  await withBackupDirectory(
+  const retired = await withBackupDirectory(
     dirname(path),
     () => check(path),
     async parent => {
       const directory = join(parent, basename(path));
-      if (marker && basename(path) !== LOCAL_BACKUP_DIR_NAME) {
-        await removeBackupFile(join(path, marker), check);
+      if (retiredBase && marker) {
+        const entries = await readdir(directory);
+        if (
+          entries.length !== 1 ||
+          entries[0] !== marker ||
+          (await retiredName(directory, marker)) !== retiredBase
+        ) {
+          throw new Error('Backup directory changed before removal');
+        }
+        await check(path);
+        renameDirectoryExclusive(directory, join(parent, retiredBase));
+        return join(dirname(path), retiredBase);
       }
       await rmdir(directory);
+      return undefined;
     }
   );
+  if (retired) {
+    await finishRetiredDirectory(retired, check);
+  }
 }
 
 export async function removeBackupSnapshot(
@@ -274,6 +345,17 @@ export async function pruneLocalBackups({
   const fnLog = log.child('pruneLocalBackups');
 
   await checkDestination(backupsBaseDir);
+  if (checkDestination.marker) {
+    for (const entry of await readdir(backupsBaseDir)) {
+      if (entry.startsWith(`${checkDestination.marker}.remove-`)) {
+        // oxlint-disable-next-line no-await-in-loop
+        await finishRetiredDirectory(
+          join(backupsBaseDir, entry),
+          checkDestination
+        );
+      }
+    }
+  }
   const snapshotDirs = await getSortedLocalBackupSnapshotDirs({
     backupsBaseDir,
   });
