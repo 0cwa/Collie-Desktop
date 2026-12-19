@@ -1,0 +1,6 @@
+{
+  "icu:AvatarLightbox__savePhoto": {
+    "messageformat": "Save photo",
+    "description": "Accessible label for saving the photo shown in the expanded contact or conversation avatar viewer"
+  }
+}

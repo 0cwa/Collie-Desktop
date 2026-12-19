@@ -54,6 +54,7 @@ const log = createLogger('Lightbox');
 
 export type PropsType = {
   children?: ReactNode;
+  savePhotoAction?: JSX.Element;
   closeLightbox: () => unknown;
   getConversation?: (id: string) => ConversationType;
   i18n: LocalizerType;
@@ -104,6 +105,7 @@ const THUMBNAIL_FULL_WIDTH = THUMBNAIL_WIDTH + THUMBNAIL_PADDING;
 
 export function Lightbox({
   children,
+  savePhotoAction,
   closeLightbox,
   getConversation,
   media,
@@ -742,6 +744,11 @@ export function Lightbox({
                     <div />
                   )}
                   <div className="Lightbox__controls">
+                    {media.length === 0 && savePhotoAction ? (
+                      <div className="Lightbox__save-photo-control">
+                        {savePhotoAction}
+                      </div>
+                    ) : null}
                     {!isViewOnce ? (
                       <button
                         aria-label={i18n('icu:forwardMessage')}

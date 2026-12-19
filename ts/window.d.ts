@@ -126,7 +126,10 @@ export type IPCType = {
   setMenuBarVisibility: (value: boolean) => void;
   showDebugLog: () => void;
   showCallDiagnostic: () => void;
-  showSaveDialog: (defaultPath: string) => Promise<{
+  showSaveDialog: (
+    defaultPath: string,
+    keepSelectedName?: boolean
+  ) => Promise<{
     canceled: boolean;
     filePath?: string;
   }>;

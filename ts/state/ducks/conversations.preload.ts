@@ -111,6 +111,7 @@ import {
 import { getIntl } from '../selectors/user.std.ts';
 import { getDefaultAvatars } from '../../types/Avatar.std.ts';
 import { getAvatarData } from '../../util/getAvatarData.dom.ts';
+import { exportDisplayedAvatar } from '../../util/exportDisplayedAvatar.preload.ts';
 import { isSameAvatarData } from '../../util/isSameAvatarData.std.ts';
 import { longRunningTaskWrapper } from '../../util/longRunningTaskWrapper.dom.tsx';
 import {
@@ -373,6 +374,7 @@ export type ConversationType = ReadonlyDeep<
     aboutEmoji?: Emoji.Variant;
     avatars?: ReadonlyArray<AvatarDataType>;
     avatarUrl?: string;
+    avatarExportIdentity?: string;
     rawAvatarPath?: string;
     avatarHash?: string;
     avatarPlaceholderGradient?: Readonly<[string, string]>;
@@ -1265,6 +1267,7 @@ export const actions = {
   saveAttachments,
   saveAttachmentFromMessage,
   saveAvatarToDisk,
+  saveDisplayedAvatar,
   scrollToMessage,
   scrollToOldestUnreadMention,
   sendPollVote,
@@ -2426,6 +2429,27 @@ function saveAvatarToDisk(
         avatars,
       },
     });
+  };
+}
+
+// A chooser can outlive the lightbox that opened it.
+let savingDisplayedAvatar = false;
+
+function saveDisplayedAvatar(
+  conversationId: string,
+  displayedAvatarIdentity: string
+): AsyncStateThunk<NoopActionType> {
+  return async dispatch => {
+    if (savingDisplayedAvatar) {
+      return;
+    }
+    savingDisplayedAvatar = true;
+    try {
+      await exportDisplayedAvatar(conversationId, displayedAvatarIdentity);
+      dispatch(noopAction('saveDisplayedAvatar'));
+    } finally {
+      savingDisplayedAvatar = false;
+    }
   };
 }
 

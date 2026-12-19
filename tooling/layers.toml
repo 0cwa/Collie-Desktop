@@ -371,6 +371,30 @@ kind = "feature"
 about = "Authenticate before showing the local backup recovery key"
 marker = { file = "ts/components/PreferencesLocalBackups.dom.tsx", text = "promptOSAuth" }
 
+[layers.avatar-photo-export]
+kind = "feature"
+about = "Save the exact displayed local avatar photo"
+paths = [
+  "_locales/en/collie/avatar-photo-export.json",
+  "ts/components/AvatarLightbox.dom.tsx",
+  "ts/components/AvatarLightbox.dom.test.tsx",
+  "vitest.config.mts",
+  "ts/components/Lightbox.dom.tsx",
+  "stylesheets/components/Lightbox.scss",
+  "ts/components/conversation/ContactModal.dom.tsx",
+  "ts/components/conversation/conversation-details/ConversationDetails.dom.tsx",
+  "ts/components/conversation/conversation-details/ConversationDetailsHeader.dom.tsx",
+  "ts/state/ducks/conversations.preload.ts",
+  "ts/state/smart/ContactModal.preload.tsx",
+  "ts/state/smart/ConversationDetails.preload.tsx",
+  "ts/util/getConversation.preload.ts",
+  "ts/util/avatarUtils.preload.ts",
+  "ts/util/exportDisplayedAvatar.preload.ts",
+  "app/saveDialog.main.ts",
+  "ts/test-node/app/saveDialog_test.main.ts",
+  "ts/test-electron/state/ducks/conversations_test.preload.ts",
+]
+
 # Infrastructure
 
 [layers.project-log]

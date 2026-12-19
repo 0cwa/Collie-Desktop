@@ -18,6 +18,8 @@ import { dropNull } from './dropNull.std.ts';
 import { getAboutText } from './getAboutText.dom.ts';
 import {
   getAvatarHash,
+  getAvatar,
+  getAvatarExportIdentity,
   getLocalAvatarUrl,
   getLocalProfileAvatarUrl,
   getRawAvatarPath,
@@ -180,6 +182,7 @@ export function getConversation(model: ConversationModel): ConversationType {
     canEditGroupInfo: canEditGroupInfo(attributes),
     canAddNewMembers: canAddNewMembers(attributes),
     avatarUrl: getLocalAvatarUrl(attributes),
+    avatarExportIdentity: getAvatarExportIdentity(getAvatar(attributes)),
     rawAvatarPath: getRawAvatarPath(attributes),
     avatarHash: getAvatarHash(attributes),
     profileAvatarUrl: getLocalProfileAvatarUrl(attributes),

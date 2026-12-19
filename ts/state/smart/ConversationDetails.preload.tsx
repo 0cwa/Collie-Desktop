@@ -144,6 +144,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
     replaceAvatar,
     reportSpam,
     saveAvatarToDisk,
+    saveDisplayedAvatar,
     setDisappearingMessages,
     setMuteExpiration,
     showConversation,
@@ -392,6 +393,7 @@ export const SmartConversationDetails = memo(function SmartConversationDetails({
       replaceAvatar={replaceAvatar}
       reportSpam={reportSpam}
       saveAvatarToDisk={saveAvatarToDisk}
+      saveDisplayedAvatar={saveDisplayedAvatar}
       searchInConversation={searchInConversation}
       selectedNavTab={selectedNavTab}
       setDisappearingMessages={setDisappearingMessages}
