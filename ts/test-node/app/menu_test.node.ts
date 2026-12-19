@@ -26,6 +26,7 @@ const setupAsStandalone = stub();
 const showAbout = stub();
 const showDebugLog = stub();
 const showKeyboardShortcuts = stub();
+const showReleaseHistory = stub();
 const showSettings = stub();
 const showWindow = stub();
 const stageLocalBackupForImport = stub();
@@ -90,6 +91,7 @@ const getExpectedHelpMenu = (
       click: showKeyboardShortcuts,
     },
     { type: 'separator' },
+    { label: 'Show release history', click: showReleaseHistory },
     { label: 'Contact Us', click: openContactUs },
     { label: 'Go to Release Notes', click: openReleaseNotes },
     { label: 'Go to Forums', click: openForums },
@@ -237,6 +239,7 @@ describe('createTemplate', () => {
     showAbout,
     showDebugLog,
     showKeyboardShortcuts,
+    showReleaseHistory,
     showSettings,
     showWindow,
     stageLocalBackupForImport,
