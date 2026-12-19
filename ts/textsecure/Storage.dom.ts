@@ -1,6 +1,7 @@
 // Copyright 2020 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { LocalBackupFolders } from '../types/LocalExport.std.ts';
 import PQueue from 'p-queue';
 import type {
   StorageAccessType as Access,
@@ -232,10 +233,10 @@ export class Storage implements StorageInterface {
   // the durable write with account reset, and publish after SQLite succeeds.
   public async updateLocalBackupFolder(
     select: (
-      previous: string | undefined,
+      previous: Access['localBackupFolder'],
       checkCurrent: () => void
-    ) => Promise<string | undefined>
-  ): Promise<string | undefined> {
+    ) => Promise<LocalBackupFolders | undefined>
+  ): Promise<LocalBackupFolders | undefined> {
     const items = this.#items;
     const previous = items.localBackupFolder;
     const aci = this.user.getCheckedAci();

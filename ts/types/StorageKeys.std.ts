@@ -21,7 +21,10 @@ import type { GroupAdmissionDocument } from '../util/groupAdmission.std.ts';
 import type { RegisteredChallengeType } from '../challenge.dom.ts';
 import type { NotificationProfileOverride } from './NotificationProfile.std.ts';
 import type { PhoneNumberSharingMode } from './PhoneNumberSharingMode.std.ts';
-import type { LocalBackupExportMetadata } from './LocalExport.std.ts';
+import type {
+  LocalBackupExportMetadata,
+  LocalBackupFolders,
+} from './LocalExport.std.ts';
 import type { ServerAlertsType } from './ServerAlert.std.ts';
 import type { AssertSameMembers } from './Util.std.ts';
 import type { Emoji } from '../axo/emoji.std.ts';
@@ -321,7 +324,7 @@ export type StorageAccessType = {
   backupSubscriptionStatus: BackupsSubscriptionType | undefined;
 
   lastLocalBackup: LocalBackupExportMetadata;
-  localBackupFolder: string | undefined;
+  localBackupFolder: string | LocalBackupFolders | undefined;
   backupKeyViewedHash: string | undefined;
 
   // If true Desktop message history was restored from backup

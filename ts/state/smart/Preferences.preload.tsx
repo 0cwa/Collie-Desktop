@@ -1,6 +1,7 @@
 // Copyright 2024 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getLocalBackupFolder } from '../../types/LocalExport.std.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { v4 as generateGuid } from 'uuid';
@@ -1342,7 +1343,7 @@ export function SmartPreferences(): JSX.Element | null {
         isInternalUser={isInternalUser}
         lastLocalBackup={lastLocalBackup}
         lastSyncTime={lastSyncTime}
-        localBackupFolder={localBackupFolder}
+        localBackupFolder={getLocalBackupFolder(localBackupFolder)}
         localeOverride={localeOverride}
         makeSyncRequest={makeSyncRequest}
         me={me}

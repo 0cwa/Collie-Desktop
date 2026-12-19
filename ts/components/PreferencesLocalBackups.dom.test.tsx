@@ -178,4 +178,16 @@ test('changing folders preserves key access, handles rejection and scopes the la
   expect(disable).not.toHaveBeenCalled();
   expect(viewed).not.toHaveBeenCalled();
   expect(prompt).not.toHaveBeenCalled();
+
+  await page.getByRole('button', { name: 'Turn off', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect
+    .element(dialog.getByText(i18n('icu:LocalBackups__turn-off-description')))
+    .toBeVisible();
+  await dialog
+    .getByRole('checkbox', { name: 'Delete all backups in the current folder' })
+    .click();
+  await dialog.getByRole('button', { name: 'Turn off', exact: true }).click();
+  await expect.poll(() => disable.mock.calls.length).toBe(1);
+  expect(disable).toHaveBeenCalledWith({ deleteExistingBackups: false });
 });

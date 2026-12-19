@@ -19,6 +19,8 @@ import {
   getLocalBackupDirectoryForMediaName,
   getLocalBackupPathForMediaName,
 } from '../services/backups/util/localBackup.node.ts';
+import { ensureBackupSubdirectory } from '../services/backups/util/backupFolder.node.ts';
+import { strictAssert } from '../util/assert.std.ts';
 import { redactGenericText } from '../util/privacy.node.ts';
 import { getRandomBytes } from '../Crypto.node.ts';
 import * as Bytes from '../Bytes.std.ts';
@@ -41,6 +43,7 @@ export function getJobIdForLogging(
 export async function runAttachmentBackupJob(
   job: CoreAttachmentLocalBackupJobType,
   backupsBaseDir: string,
+  checkDestination: (() => Promise<void>) | undefined,
   dependencies: RunAttachmentBackupJobDependenciesType = {
     getAbsoluteAttachmentPath: doGetAbsoluteAttachmentPath,
     decryptAttachmentV2ToSink,
@@ -63,8 +66,6 @@ export async function runAttachmentBackupJob(
     mediaName,
   });
 
-  await mkdir(localBackupFileDir, { recursive: true });
-
   const sourceAttachmentPath = dependencies.getAbsoluteAttachmentPath(path);
   const destinationLocalBackupFilePath = getLocalBackupPathForMediaName({
     backupsBaseDir,
@@ -72,6 +73,7 @@ export async function runAttachmentBackupJob(
   });
 
   if (isPlaintextExport) {
+    await mkdir(localBackupFileDir, { recursive: true });
     const extension = getExtension(contentType, fileName);
     const outPath = extension
       ? `${destinationLocalBackupFilePath}.${extension}`
@@ -88,6 +90,9 @@ export async function runAttachmentBackupJob(
       outFileStream
     );
   } else {
+    strictAssert(checkDestination, 'Missing backup destination check');
+    await checkDestination();
+    await ensureBackupSubdirectory(localBackupFileDir);
     if (await exists(destinationLocalBackupFilePath)) {
       // File already backed up
       return;
@@ -101,8 +106,10 @@ export async function runAttachmentBackupJob(
 
     try {
       await clonefile(sourceAttachmentPath, tempPath);
+      await checkDestination();
       await rename(tempPath, destinationLocalBackupFilePath);
     } catch (error) {
+      await checkDestination();
       await safeUnlink(tempPath);
       throw error;
     }

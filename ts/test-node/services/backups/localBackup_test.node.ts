@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import {
   chmod,
   realpath,
+  rename,
   stat,
   symlink,
   mkdir,
@@ -17,7 +18,11 @@ import {
 } from 'node:fs/promises';
 import { exists } from 'fs-extra';
 
-import { prepareBackupFolder } from '../../../services/backups/util/backupFolder.node.ts';
+import {
+  checkBackupRoot,
+  identifyBackupRoot,
+  prepareBackupFolder,
+} from '../../../services/backups/util/backupFolder.node.ts';
 
 import {
   getLocalBackupFilesDirectory,
@@ -110,7 +115,9 @@ describe('localBackup/pruneLocalBackups', () => {
       'ee-orphan',
     ]);
 
+    const root = await identifyBackupRoot(backupsBaseDir);
     await pruneLocalBackups({
+      checkDestination: () => checkBackupRoot(root),
       backupsBaseDir,
       numSnapshotsToKeep: 2,
     });
@@ -125,6 +132,48 @@ describe('localBackup/pruneLocalBackups', () => {
       'dd-shared',
     ]);
   });
+
+  ['snapshot', 'media'].forEach(kind => {
+    it(`rechecks before deleting a ${kind} on a replacement volume`, async () => {
+      const snapshotName = 'signal-backup-2026-03-08-12-00-01';
+      await createSnapshot({
+        backupsBaseDir,
+        snapshotName,
+        mediaNames: ['aa-old'],
+      });
+      const root = await identifyBackupRoot(backupsBaseDir);
+      const old = `${backupsBaseDir}-old`;
+      const orphan = path.join(backupsBaseDir, 'files', 'orphan');
+      await writeFile(orphan, 'old');
+      let checked = false;
+      try {
+        await assert.isRejected(
+          pruneLocalBackups({
+            backupsBaseDir,
+            numSnapshotsToKeep: kind === 'media' ? 1 : 0,
+            checkDestination: async () => {
+              if (checked) {
+                await rename(backupsBaseDir, old);
+                await createSnapshot({
+                  backupsBaseDir,
+                  snapshotName,
+                  mediaNames: ['aa-other'],
+                });
+                await writeFile(orphan, 'other');
+              }
+              checked = true;
+              await checkBackupRoot(root);
+            },
+          }),
+          /directory changed/
+        );
+        assert.isTrue(await exists(path.join(backupsBaseDir, snapshotName)));
+        assert.isTrue(await exists(orphan));
+      } finally {
+        await rm(old, { recursive: true, force: true });
+      }
+    });
+  });
 });
 
 describe('localBackup/prepareBackupFolder', () => {
@@ -132,6 +181,19 @@ describe('localBackup/prepareBackupFolder', () => {
   let previous: string;
   let next: string;
   let target: string;
+
+  async function rejectUnexpectedSnapshot(): Promise<void> {
+    throw new Error('Unexpected snapshot');
+  }
+
+  async function choose(dir: string, current: string) {
+    const folders = await prepareBackupFolder(
+      dir,
+      { current: await identifyBackupRoot(current), excluded: [] },
+      rejectUnexpectedSnapshot
+    );
+    return folders?.current?.path;
+  }
 
   beforeEach(async () => {
     parent = await mkdtemp(path.join(tmpdir(), 'backup-folders-'));
@@ -149,11 +211,8 @@ describe('localBackup/prepareBackupFolder', () => {
   it('probes a fresh child and leaves no probe or changes to the old root', async () => {
     await writeFile(path.join(previous, 'snapshot'), 'old');
     const before = await stat(previous);
-    assert.isUndefined(await prepareBackupFolder(parent, previous));
-    assert.equal(
-      await prepareBackupFolder(next, previous),
-      await realpath(target)
-    );
+    assert.isUndefined(await choose(parent, previous));
+    assert.equal(await choose(next, previous), await realpath(target));
     assert.deepEqual(await readdir(target), []);
     assert.deepEqual(await readdir(previous), ['snapshot']);
     assert.equal((await stat(previous)).mtimeMs, before.mtimeMs);
@@ -162,8 +221,8 @@ describe('localBackup/prepareBackupFolder', () => {
   it('rejects both nesting directions before creating anything', async () => {
     const nested = path.join(previous, 'files');
     await mkdir(nested);
-    await assert.isRejected(prepareBackupFolder(nested, previous));
-    await assert.isRejected(prepareBackupFolder(parent, nested));
+    await assert.isRejected(choose(nested, previous));
+    await assert.isRejected(choose(parent, nested));
     assert.deepEqual(await readdir(nested), []);
   });
 
@@ -171,26 +230,57 @@ describe('localBackup/prepareBackupFolder', () => {
     await mkdir(target);
     const files = path.join(previous, 'files');
     await mkdir(files);
-    await assert.isRejected(prepareBackupFolder(files, target));
+    await assert.isRejected(choose(files, target));
     assert.deepEqual(await readdir(files), []);
   });
 
   it('rejects an alias into the old folder and a symlink child', async () => {
     const alias = path.join(next, 'alias');
     await symlink(previous, alias, 'junction');
-    await assert.isRejected(prepareBackupFolder(alias, previous));
+    await assert.isRejected(choose(alias, previous));
     await symlink(previous, target, 'junction');
-    await assert.isRejected(prepareBackupFolder(next, previous));
+    await assert.isRejected(choose(next, previous));
     assert.deepEqual(await readdir(previous), []);
+  });
+
+  it('remembers a legacy symlink target and a separately exposed descendant after switching', async () => {
+    const actual = path.join(parent, 'archive');
+    await rename(previous, actual);
+    await symlink(actual, previous, 'junction');
+    const child = path.join(actual, 'files', 'ab');
+    await mkdir(child, { recursive: true });
+    const switched = await prepareBackupFolder(
+      next,
+      {
+        current: await identifyBackupRoot(previous),
+        excluded: [],
+      },
+      rejectUnexpectedSnapshot
+    );
+    assert.isDefined(switched);
+    await assert.isRejected(
+      prepareBackupFolder(actual, switched, rejectUnexpectedSnapshot),
+      /Nested/
+    );
+    // Present the same directory identity with none of the original ancestors,
+    // as when a subdirectory is bind-mounted elsewhere.
+    const alias = path.join(parent, 'mounted');
+    await rename(child, alias);
+    await assert.isRejected(
+      prepareBackupFolder(alias, switched, rejectUnexpectedSnapshot),
+      /Nested/
+    );
+    assert.deepEqual(await readdir(alias), []);
+    assert.deepEqual(await readdir(actual), ['files']);
   });
 
   it('refuses a file or a nonempty backup directory', async () => {
     await writeFile(target, 'file');
-    await assert.isRejected(prepareBackupFolder(next, previous));
+    await assert.isRejected(choose(next, previous));
     await rm(target);
     await mkdir(target);
     await writeFile(path.join(target, 'foreign'), 'foreign');
-    await assert.isRejected(prepareBackupFolder(next, previous));
+    await assert.isRejected(choose(next, previous));
     assert.deepEqual(await readdir(target), ['foreign']);
   });
 
@@ -199,11 +289,8 @@ describe('localBackup/prepareBackupFolder', () => {
       this.skip();
     }
     await mkdir(target, { mode: 0o500 });
-    await assert.isRejected(prepareBackupFolder(next, previous));
+    await assert.isRejected(choose(next, previous));
     await chmod(target, 0o700);
-    assert.equal(
-      await prepareBackupFolder(next, previous),
-      await realpath(target)
-    );
+    assert.equal(await choose(next, previous), await realpath(target));
   });
 });

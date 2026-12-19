@@ -677,7 +677,7 @@ function DisableLocalBackupsDialog({
         <AxoDialog.Body>
           <AxoDialog.Description>
             <p className={tw('mb-2.5')}>
-              {i18n('icu:Preferences__local-backups-turn-off-confirmation')}
+              {i18n('icu:LocalBackups__turn-off-description')}
             </p>
           </AxoDialog.Description>
 
@@ -692,7 +692,7 @@ function DisableLocalBackupsDialog({
               disabled={isPending}
               onCheckedChange={setDeleteExistingBackups}
             />
-            {i18n('icu:Preferences__local-backups-turn-off-delete')}
+            {i18n('icu:LocalBackups__delete-current')}
           </label>
         </AxoDialog.Body>
         <AxoDialog.Footer>

@@ -12,6 +12,7 @@ import { backupsService } from '../../services/backups/index.preload.ts';
 import {
   NotEnoughStorageError,
   LocalExportErrors,
+  getLocalBackupFolder,
   PlaintextExportSteps,
   RanOutOfStorageError,
   StoragePermissionsError,
@@ -126,7 +127,9 @@ function startLocalBackupExport(
       return;
     }
 
-    const localBackupFolder = itemStorage.get('localBackupFolder');
+    const localBackupFolder = getLocalBackupFolder(
+      itemStorage.get('localBackupFolder')
+    );
     if (!localBackupFolder) {
       log.error('startLocalBackupExport: Cannot start, no backup folder set');
       return;

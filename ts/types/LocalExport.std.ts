@@ -66,6 +66,22 @@ export enum LocalBackupExportSteps {
   Error = 'Error',
 }
 
+export type LocalBackupRoot = Readonly<{ path: string; identity: string }>;
+
+export type LocalBackupFolders = Readonly<{
+  current?: LocalBackupRoot;
+  // Retain filesystem identities only, never a history of private paths.
+  excluded: ReadonlyArray<string>;
+  resume?: string;
+}>;
+
+// Older installations stored just the configured path.
+export function getLocalBackupFolder(
+  value: string | LocalBackupFolders | undefined
+): string | undefined {
+  return typeof value === 'string' ? value : value?.current?.path;
+}
+
 export type LocalBackupExportMetadata = {
   timestamp: number;
   backupsFolder: string;

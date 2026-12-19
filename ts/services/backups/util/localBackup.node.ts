@@ -26,7 +26,7 @@ import { isPathInside } from '../../../util/isPathInside.node.ts';
 const log = createLogger('localBackup');
 
 const LOCAL_BACKUP_SNAPSHOT_DIR_PREFIX = 'signal-backup-';
-const LOCAL_BACKUP_SNAPSHOT_DIR_PATTERN =
+export const LOCAL_BACKUP_SNAPSHOT_DIR_PATTERN =
   /^signal-backup-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/;
 
 export const LOCAL_BACKUP_DIR_NAME = 'SignalBackups';
@@ -98,12 +98,15 @@ async function getSortedLocalBackupSnapshotDirs({
 export async function pruneLocalBackups({
   backupsBaseDir,
   numSnapshotsToKeep,
+  checkDestination,
 }: {
   backupsBaseDir: string;
   numSnapshotsToKeep: number;
+  checkDestination: () => Promise<void>;
 }): Promise<void> {
   const fnLog = log.child('pruneLocalBackups');
 
+  await checkDestination();
   const snapshotDirs = await getSortedLocalBackupSnapshotDirs({
     backupsBaseDir,
   });
@@ -119,11 +122,12 @@ export async function pruneLocalBackups({
     }
 
     await Promise.all(
-      snapshotDirsToDelete.map(snapshotDir => {
+      snapshotDirsToDelete.map(async snapshotDir => {
         strictAssert(
           isPathInside(snapshotDir, backupsBaseDir),
           'ensure snapshot dir inside backups dir'
         );
+        await checkDestination();
         return rm(snapshotDir, { recursive: true, force: true });
       })
     );
@@ -152,11 +156,12 @@ export async function pruneLocalBackups({
     );
     const filesDirectory = getLocalBackupFilesDirectory({ backupsBaseDir });
     await Promise.all(
-      mediaPathsToDelete.map(mediaPath => {
+      mediaPathsToDelete.map(async mediaPath => {
         strictAssert(
           isPathInside(mediaPath, filesDirectory),
           'ensure mediaPath inside backup files dir'
         );
+        await checkDestination();
         return rm(mediaPath, { force: true });
       })
     );
