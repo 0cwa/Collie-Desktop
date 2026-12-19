@@ -4,8 +4,20 @@
 import { assert } from 'chai';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { mkdir, mkdtemp, rm, readdir, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  realpath,
+  stat,
+  symlink,
+  mkdir,
+  mkdtemp,
+  rm,
+  readdir,
+  writeFile,
+} from 'node:fs/promises';
 import { exists } from 'fs-extra';
+
+import { prepareBackupFolder } from '../../../services/backups/util/backupFolder.node.ts';
 
 import {
   getLocalBackupFilesDirectory,
@@ -112,5 +124,86 @@ describe('localBackup/pruneLocalBackups', () => {
       'cc-newest',
       'dd-shared',
     ]);
+  });
+});
+
+describe('localBackup/prepareBackupFolder', () => {
+  let parent: string;
+  let previous: string;
+  let next: string;
+  let target: string;
+
+  beforeEach(async () => {
+    parent = await mkdtemp(path.join(tmpdir(), 'backup-folders-'));
+    previous = path.join(parent, 'SignalBackups');
+    next = path.join(parent, 'new');
+    target = path.join(next, 'SignalBackups');
+    await mkdir(previous);
+    await mkdir(next);
+  });
+
+  afterEach(async () => {
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it('probes a fresh child and leaves no probe or changes to the old root', async () => {
+    await writeFile(path.join(previous, 'snapshot'), 'old');
+    const before = await stat(previous);
+    assert.isUndefined(await prepareBackupFolder(parent, previous));
+    assert.equal(
+      await prepareBackupFolder(next, previous),
+      await realpath(target)
+    );
+    assert.deepEqual(await readdir(target), []);
+    assert.deepEqual(await readdir(previous), ['snapshot']);
+    assert.equal((await stat(previous)).mtimeMs, before.mtimeMs);
+  });
+
+  it('rejects both nesting directions before creating anything', async () => {
+    const nested = path.join(previous, 'files');
+    await mkdir(nested);
+    await assert.isRejected(prepareBackupFolder(nested, previous));
+    await assert.isRejected(prepareBackupFolder(parent, nested));
+    assert.deepEqual(await readdir(nested), []);
+  });
+
+  it('keeps older backup trees off limits after another switch', async () => {
+    await mkdir(target);
+    const files = path.join(previous, 'files');
+    await mkdir(files);
+    await assert.isRejected(prepareBackupFolder(files, target));
+    assert.deepEqual(await readdir(files), []);
+  });
+
+  it('rejects an alias into the old folder and a symlink child', async () => {
+    const alias = path.join(next, 'alias');
+    await symlink(previous, alias, 'junction');
+    await assert.isRejected(prepareBackupFolder(alias, previous));
+    await symlink(previous, target, 'junction');
+    await assert.isRejected(prepareBackupFolder(next, previous));
+    assert.deepEqual(await readdir(previous), []);
+  });
+
+  it('refuses a file or a nonempty backup directory', async () => {
+    await writeFile(target, 'file');
+    await assert.isRejected(prepareBackupFolder(next, previous));
+    await rm(target);
+    await mkdir(target);
+    await writeFile(path.join(target, 'foreign'), 'foreign');
+    await assert.isRejected(prepareBackupFolder(next, previous));
+    assert.deepEqual(await readdir(target), ['foreign']);
+  });
+
+  it('requires write access even if the directory already exists', async function () {
+    if (process.platform === 'win32' || process.getuid?.() === 0) {
+      this.skip();
+    }
+    await mkdir(target, { mode: 0o500 });
+    await assert.isRejected(prepareBackupFolder(next, previous));
+    await chmod(target, 0o700);
+    assert.equal(
+      await prepareBackupFolder(next, previous),
+      await realpath(target)
+    );
   });
 });

@@ -1263,7 +1263,9 @@ export function SmartPreferences(): JSX.Element | null {
         discardUnknownDirectMessages={discardUnknownDirectMessagesAfter != null}
         groupAdmissionEnabled={isGroupAdmissionEnabled()}
         groupAdmissionSaving={groupAdmissionSaving}
-        disableLocalBackups={backupsService.disableLocalBackups}
+        disableLocalBackups={options =>
+          backupsService.disableLocalBackups(options)
+        }
         disableSignalPin={disableSignalPin}
         emojiSkinToneDefault={emojiSkinToneDefault}
         e164={e164}

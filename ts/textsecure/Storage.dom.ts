@@ -78,6 +78,7 @@ export class Storage implements StorageInterface {
   #ready = false;
   readonly #callPermissionWrites = new PQueue({ concurrency: 1 });
   readonly #publishedGroupHubWrites = new PQueue({ concurrency: 1 });
+  readonly #backupFolderWrites = new PQueue({ concurrency: 1 });
   readonly #chatFolderRuleWrites = new PQueue({ concurrency: 1 });
   readonly #callPermissionGenerations: Record<LocalCallPermissionKey, number> =
     {
@@ -221,8 +222,55 @@ export class Storage implements StorageInterface {
     clearStorage: () => Promise<void>
   ): Promise<void> {
     await this.#publishedGroupHubWrites.add(async () => {
-      await this.#chatFolderRuleWrites.add(clearStorage);
+      await this.#chatFolderRuleWrites.add(() =>
+        this.#backupFolderWrites.add(clearStorage)
+      );
     });
+  }
+
+  // Do not hold up unlink while the native chooser is open. Only serialize
+  // the durable write with account reset, and publish after SQLite succeeds.
+  public async updateLocalBackupFolder(
+    select: (
+      previous: string | undefined,
+      checkCurrent: () => void
+    ) => Promise<string | undefined>
+  ): Promise<string | undefined> {
+    const items = this.#items;
+    const previous = items.localBackupFolder;
+    const aci = this.user.getCheckedAci();
+    // Desktop preserves local backups when unlinked. Reject transitions
+    // during selection without changing access for a stable offline account.
+    const linked = items.chromiumRegistrationDone;
+    const registration = items.registrationIdMap?.[aci];
+    const checkCurrent = () => {
+      if (
+        items !== this.#items ||
+        items.chromiumRegistrationDone !== linked ||
+        this.user.getAci() !== aci ||
+        items.registrationIdMap?.[aci] !== registration ||
+        items.localBackupFolder !== previous
+      ) {
+        throw new Error('Local backup configuration changed');
+      }
+    };
+    checkCurrent();
+    const value = await select(previous, checkCurrent);
+    if (!value || value === previous) {
+      return undefined;
+    }
+    await this.#backupFolderWrites.add(async () => {
+      checkCurrent();
+      await this.#getDataWriter().createOrUpdateItem({
+        id: 'localBackupFolder',
+        value,
+      });
+      if (items === this.#items) {
+        items.localBackupFolder = value;
+        window.reduxActions?.items.putItemExternal('localBackupFolder', value);
+      }
+    });
+    return value;
   }
 
   public async updateChatFolderRules(

@@ -95,6 +95,7 @@ import {
 import { FileStream } from './util/FileStream.node.ts';
 import { ToastType } from '../../types/Toast.std.ts';
 import { isAdhoc, isNightly } from '../../util/version.std.ts';
+import { prepareBackupFolder } from './util/backupFolder.node.ts';
 import type { ValidateLocalBackupStructureResultType } from './util/localBackup.node.ts';
 import {
   writeLocalBackupMetadata,
@@ -184,6 +185,13 @@ export type ValidationResultType = Readonly<
       error: string;
     }
 >;
+
+type LocalExportOptions = {
+  backupsBaseDir: string;
+  abortSignal: AbortSignal;
+  onProgress: OnProgressCallback;
+  mediaSelection?: LocalBackupMediaSelection;
+};
 
 export class BackupsService {
   #isStarted = false;
@@ -310,12 +318,39 @@ export class BackupsService {
     }
   }
 
-  public async exportLocalBackup(options: {
-    backupsBaseDir: string;
-    abortSignal: AbortSignal;
-    onProgress: OnProgressCallback;
-    mediaSelection?: LocalBackupMediaSelection;
-  }): Promise<LocalBackupExportResultType> {
+  // Reject overlapping requests instead of queueing a destructive action
+  // that could otherwise execute against a different folder.
+  #localBackupBusy = false;
+
+  async #withLocalBackupLock<T>(run: () => Promise<T>): Promise<T> {
+    if (this.#localBackupBusy) {
+      throw new Error('Local backup operation already in progress');
+    }
+    this.#localBackupBusy = true;
+    try {
+      return await run();
+    } finally {
+      this.#localBackupBusy = false;
+    }
+  }
+
+  public async exportLocalBackup(
+    options: LocalExportOptions & {
+      onSuccess?: (snapshotDir: string) => Promise<void>;
+    }
+  ): Promise<LocalBackupExportResultType> {
+    return this.#withLocalBackupLock(async () => {
+      const result = await this.#exportLocalBackup(options);
+      if (!options.abortSignal.aborted) {
+        await options.onSuccess?.(result.snapshotDir);
+      }
+      return result;
+    });
+  }
+
+  async #exportLocalBackup(
+    options: LocalExportOptions
+  ): Promise<LocalBackupExportResultType> {
     const fnLog = log.child('exportLocalBackup');
     fnLog.info('starting...');
 
@@ -1061,19 +1096,22 @@ export class BackupsService {
   }
 
   async pickLocalBackupFolder(): Promise<string | undefined> {
-    const { canceled, dirPath: backupsParentDir } =
-      await window.IPC.showOpenFolderDialog();
-    if (canceled || !backupsParentDir) {
-      return;
-    }
-
-    const localBackupsBaseDir = join(backupsParentDir, LOCAL_BACKUP_DIR_NAME);
-
-    await mkdir(localBackupsBaseDir, { recursive: true });
-
-    await itemStorage.put('localBackupFolder', localBackupsBaseDir);
-    addSensitivePath(localBackupsBaseDir);
-    return localBackupsBaseDir;
+    return this.#withLocalBackupLock(() =>
+      itemStorage.updateLocalBackupFolder(async (previous, checkCurrent) => {
+        const { canceled, dirPath } = await window.IPC.showOpenFolderDialog({
+          useMainWindow: true,
+        });
+        if (canceled || !dirPath) {
+          return undefined;
+        }
+        checkCurrent();
+        const folder = await prepareBackupFolder(dirPath, previous);
+        if (folder) {
+          addSensitivePath(folder);
+        }
+        return folder;
+      })
+    );
   }
 
   async disableLocalBackups({
@@ -1081,6 +1119,12 @@ export class BackupsService {
   }: {
     deleteExistingBackups: boolean;
   }): Promise<void> {
+    return this.#withLocalBackupLock(() =>
+      this.#disableLocalBackups(deleteExistingBackups)
+    );
+  }
+
+  async #disableLocalBackups(deleteExistingBackups: boolean): Promise<void> {
     const backupsBaseDir = itemStorage.get('localBackupFolder');
 
     await Promise.all([
