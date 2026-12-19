@@ -65,6 +65,7 @@ paths = [
   "ts/test-electron/updateCapability_test.dom.ts",
   "ts/components/installScreen/InstallScreenUpdateDialog.dom.test.tsx",
   "ts/test-mock/settings/update_controls_test.node.ts",
+  "ts/test-mock/settings/packagedAppImage.main.mjs",
 ]
 marker = { file = "ts/components/Preferences.dom.tsx", text = "isAutoDownloadUpdatesSupported" }
 

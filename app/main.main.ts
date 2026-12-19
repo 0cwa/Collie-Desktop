@@ -1366,6 +1366,7 @@ async function readyForUpdates() {
 
 function isUpdaterAvailable(): boolean {
   return hasConfiguredUpdater({
+    version: packageJson.version,
     isPackaged: app.isPackaged,
     updatesEnabled: config.get<boolean>('updatesEnabled'),
     platform: process.platform,

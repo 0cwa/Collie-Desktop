@@ -9,6 +9,7 @@ import { hasConfiguredUpdater } from '../../util/updateCapability.std.ts';
 
 describe('update capability', () => {
   const packagedWindows = {
+    version: '8.0.0',
     isPackaged: true,
     updatesEnabled: true,
     platform: 'win32' as NodeJS.Platform,
@@ -101,12 +102,11 @@ describe('update capability', () => {
     assert.isFalse(
       hasConfiguredUpdater({ ...packagedWindows, isPackaged: false })
     );
-    // Ad hoc macOS builds are not packaged updater builds.
     assert.isFalse(
       hasConfiguredUpdater({
         ...packagedWindows,
         platform: 'darwin',
-        isPackaged: false,
+        version: '8.0.0-adhoc.1',
       })
     );
     assert.isFalse(
