@@ -148,20 +148,29 @@ describe('storage service', function (this: Mocha.Suite) {
     await leftPane
       .locator(`[data-testid="${unaffectedContact.device.aci}"]`)
       .waitFor();
-    const selectButton = leftPane.getByRole('button', {
+    const moreActions = leftPane.getByRole('button', {
+      name: 'More actions',
+      exact: true,
+    });
+    const selectChats = window.getByRole('menuitem', {
       name: 'Select chats',
       exact: true,
     });
-    await selectButton.focus();
-    await selectButton.press('Enter');
+    async function enterSelection(): Promise<void> {
+      await moreActions.press('Enter');
+      await selectChats.press('Enter');
+    }
+    await enterSelection();
 
-    const checkbox = firstRow.locator('input[type="checkbox"]');
+    const checkbox = firstRow.getByRole('checkbox');
     await checkbox.waitFor();
     await checkbox.focus();
     await checkbox.press('Space');
     assert.isTrue(await checkbox.isChecked());
-    await leftPane.getByText('1 chat selected', { exact: true }).waitFor();
-    const groupCheckbox = groupRow.locator('input[type="checkbox"]');
+    await leftPane
+      .getByRole('heading', { name: '1 chat selected', exact: true })
+      .waitFor();
+    const groupCheckbox = groupRow.getByRole('checkbox');
     await groupCheckbox.focus();
     await groupCheckbox.press('Space');
     assert.isTrue(await groupCheckbox.isChecked());
@@ -179,7 +188,9 @@ describe('storage service', function (this: Mocha.Suite) {
     );
     await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
     await app.waitForManifestVersion(reordered.version);
-    await leftPane.getByText('2 chats selected', { exact: true }).waitFor();
+    await leftPane
+      .getByRole('heading', { name: '2 chats selected', exact: true })
+      .waitFor();
     assert.isTrue(await checkbox.isChecked());
     assert.isTrue(await groupCheckbox.isChecked());
     const rowOrderAfter = await leftPane
@@ -202,7 +213,9 @@ describe('storage service', function (this: Mocha.Suite) {
     );
     await phone.sendFetchStorage({ timestamp: bootstrap.getTimestamp() });
     await app.waitForManifestVersion(visible.version);
-    await leftPane.getByText('2 chats selected', { exact: true }).waitFor();
+    await leftPane
+      .getByRole('heading', { name: '2 chats selected', exact: true })
+      .waitFor();
 
     const archiveButton = leftPane.getByRole('button', {
       name: 'Archive',
@@ -234,13 +247,11 @@ describe('storage service', function (this: Mocha.Suite) {
 
     // Archive the same two IDs again, then return them through Archived.
     await firstRow.waitFor();
-    await selectButton.waitFor();
-    await selectButton.focus();
-    await selectButton.press('Enter');
-    const restoredCheckbox = firstRow.locator('input[type="checkbox"]');
+    await enterSelection();
+    const restoredCheckbox = firstRow.getByRole('checkbox');
     await restoredCheckbox.focus();
     await restoredCheckbox.press('Space');
-    const restoredGroupCheckbox = groupRow.locator('input[type="checkbox"]');
+    const restoredGroupCheckbox = groupRow.getByRole('checkbox');
     await restoredGroupCheckbox.focus();
     await restoredGroupCheckbox.press('Space');
     const archiveAgainButton = leftPane.getByRole('button', {
@@ -267,18 +278,11 @@ describe('storage service', function (this: Mocha.Suite) {
     const archivedGroupRow = leftPane.locator(`[data-testid="${group.id}"]`);
     await archivedRow.waitFor();
     await archivedGroupRow.waitFor();
-    const archiveSelectButton = leftPane.getByRole('button', {
-      name: 'Select chats',
-      exact: true,
-    });
-    await archiveSelectButton.focus();
-    await archiveSelectButton.press('Enter');
-    const archivedCheckbox = archivedRow.locator('input[type="checkbox"]');
-    await archivedCheckbox.focus();
-    await archivedCheckbox.press('Space');
-    const archivedGroupCheckbox = archivedGroupRow.locator(
-      'input[type="checkbox"]'
-    );
+    await archivedRow.press('Control+Shift+F10');
+    await selectChats.press('Enter');
+    const archivedCheckbox = archivedRow.getByRole('checkbox');
+    assert.isTrue(await archivedCheckbox.isChecked());
+    const archivedGroupCheckbox = archivedGroupRow.getByRole('checkbox');
     await archivedGroupCheckbox.focus();
     await archivedGroupCheckbox.press('Space');
     const moveToInboxButton = leftPane.getByRole('button', {
@@ -295,30 +299,30 @@ describe('storage service', function (this: Mocha.Suite) {
     });
     assert.isFalse(finalState.getGroup(group)?.archived);
     assert.isFalse(finalState.getContact(unaffectedContact)?.archived);
-    await leftPane
-      .getByRole('button', { name: 'Select chats', exact: true })
-      .waitFor();
-
     await leftPane.getByRole('button', { name: 'Back to inbox' }).click();
     await firstRow.waitFor();
-    // Escape exits selection mode and returns focus to the entry control.
-    await leftPane
-      .getByRole('button', { name: 'Select chats', exact: true })
-      .focus();
-    await leftPane
-      .getByRole('button', { name: 'Select chats', exact: true })
-      .press('Enter');
-    const finalCheckbox = firstRow.locator('input[type="checkbox"]');
-    await finalCheckbox.waitFor();
-    await finalCheckbox.focus();
+    await enterSelection();
+    const finalCheckbox = firstRow.getByRole('checkbox');
+    await finalCheckbox.press('Space');
+    assert.isTrue(await finalCheckbox.isChecked());
     await finalCheckbox.press('Escape');
-    await leftPane
-      .getByRole('button', { name: 'Select chats', exact: true })
-      .waitFor();
+    await moreActions.waitFor();
     assert.isTrue(
-      await leftPane
-        .getByRole('button', { name: 'Select chats', exact: true })
-        .evaluate(element => element === element.ownerDocument.activeElement)
+      await moreActions.evaluate(
+        element => element === element.ownerDocument.activeElement
+      )
     );
+
+    for (const width of [360, 390, 420]) {
+      // oxlint-disable-next-line no-await-in-loop -- Resize the same window in sequence.
+      await window.setViewportSize({ width, height: 844 });
+      // oxlint-disable-next-line no-await-in-loop -- Measure before the next resize.
+      const bounds = await leftPane.getByRole('separator').evaluate(handle => ({
+        documentWidth: handle.ownerDocument.documentElement.scrollWidth,
+        right: handle.getBoundingClientRect().right,
+      }));
+      assert.strictEqual(bounds.documentWidth, width);
+      assert.isAtMost(bounds.right, width);
+    }
   });
 });
