@@ -128,6 +128,7 @@ import { ChallengeMainHandler } from '../ts/main/challengeMain.main.ts';
 import { NativeThemeNotifier } from '../ts/main/NativeThemeNotifier.main.ts';
 import { PowerChannel } from '../ts/main/powerChannel.main.ts';
 import { SettingsChannel } from '../ts/main/settingsChannel.main.ts';
+import { hasConfiguredUpdater } from '../ts/util/updateCapability.std.ts';
 import { PDFWindowPropsSchema } from '../ts/windows/pdf/types.std.ts';
 import '../ts/main/clipboardMain.main.ts';
 import { maybeParseUrl, setUrlSearchParams } from '../ts/util/url.std.ts';
@@ -1367,7 +1368,22 @@ async function readyForUpdates() {
   }
 }
 
+function isUpdaterAvailable(): boolean {
+  return hasConfiguredUpdater({
+    version: packageJson.version,
+    isPackaged: app.isPackaged,
+    updatesEnabled: config.get<boolean>('updatesEnabled'),
+    platform: process.platform,
+    isAppImage: process.env.APPIMAGE != null,
+    isMacAppStore: process.mas ?? false,
+  });
+}
+
 async function forceUpdate() {
+  if (!isUpdaterAvailable()) {
+    return;
+  }
+
   try {
     updaterLog.info('starting force update');
     await updater.force();
@@ -2689,6 +2705,7 @@ function setupMenu(options?: Partial<CreateTemplateOptionsType>) {
     // options
     development,
     devTools: defaultWebPrefs.devTools,
+    hasConfiguredUpdater: isUpdaterAvailable(),
     includeSetup: false,
     isNightly: isNightly(version),
     isProduction: isProduction(version),
@@ -2736,6 +2753,7 @@ function setupMenu(options?: Partial<CreateTemplateOptionsType>) {
     development: menuOptions.development,
     devTools: menuOptions.devTools,
     includeSetup: menuOptions.includeSetup,
+    hasConfiguredUpdater: menuOptions.hasConfiguredUpdater,
     isNightly: menuOptions.isNightly,
     isProduction: menuOptions.isProduction,
     platform: menuOptions.platform,
@@ -3171,6 +3189,7 @@ ipc.on('get-config', async event => {
         ? Environment.PackagedApp
         : getEnvironment(),
     isMockTestEnvironment: Boolean(process.env.MOCK_TEST),
+    hasConfiguredUpdater: isUpdaterAvailable(),
     ciMode,
     ciForceUnprocessed: config.get<boolean>('ciForceUnprocessed'),
     devTools: defaultWebPrefs.devTools,
@@ -3640,6 +3659,7 @@ ipc.handle('getMenuOptions', async () => {
     development: menuOptions?.development ?? false,
     devTools: menuOptions?.devTools ?? false,
     includeSetup: menuOptions?.includeSetup ?? false,
+    hasConfiguredUpdater: menuOptions?.hasConfiguredUpdater ?? false,
     isNightly: menuOptions?.isNightly ?? false,
     isProduction: menuOptions?.isProduction ?? true,
     platform: menuOptions?.platform ?? 'unknown',

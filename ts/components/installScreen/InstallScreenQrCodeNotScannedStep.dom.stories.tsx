@@ -37,6 +37,7 @@ const DEFAULT_PROPS: Omit<PropsType, 'provisioningUrl'> = {
   startUpdate: action('startUpdate'),
   forceCheck: action('forceCheck'),
   currentVersion: 'v6.0.0',
+  hasConfiguredUpdater: true,
   retryGetQrCode: action('retryGetQrCode'),
   isConfirmingDataDeletion: false,
   isStandaloneFeatureEnabled: false,

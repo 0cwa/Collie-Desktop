@@ -402,7 +402,8 @@ export function SmartPreferences(): JSX.Element | null {
   // Settings - these capabilities are unchanging
 
   const isAutoDownloadUpdatesSupported =
-    Settings.isAutoDownloadUpdatesSupported(OS, version);
+    Settings.isAutoDownloadUpdatesSupported(OS, version) &&
+    window.SignalContext.config.hasConfiguredUpdater;
   const isAutoLaunchSupported = Settings.isAutoLaunchSupported(OS);
   const isHideMenuBarSupported = Settings.isHideMenuBarSupported(OS);
   const isMinimizeToAndStartInSystemTraySupported =

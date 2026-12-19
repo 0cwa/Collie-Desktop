@@ -32,6 +32,7 @@ const Template: StoryFn<PropsType> = (args: PropsType) => {
       i18n={i18n}
       updates={updates}
       currentVersion="v6.0.0"
+      hasConfiguredUpdater
       OS="macOS"
       startUpdate={action('startUpdate')}
       forceCheck={action('forceCheck')}
@@ -67,6 +68,7 @@ export function FullFlow(): JSX.Element {
       i18n={i18n}
       updates={updates}
       currentVersion="v6.0.0"
+      hasConfiguredUpdater
       OS="macOS"
       startUpdate={action('startUpdate')}
       forceCheck={action('forceCheck')}

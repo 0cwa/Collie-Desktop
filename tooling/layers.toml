@@ -56,6 +56,19 @@ paths = [
 
 # Settings
 
+[layers.app-updates]
+kind = "feature"
+about = "Show updater controls only when the packaged app has a supported updater"
+paths = [
+  "ts/util/updateCapability.std.ts",
+  "ts/test-node/util/updateCapability_test.node.ts",
+  "ts/test-electron/updateCapability_test.dom.ts",
+  "ts/components/installScreen/InstallScreenUpdateDialog.dom.test.tsx",
+  "ts/test-mock/settings/update_controls_test.node.ts",
+  "ts/test-mock/settings/packagedAppImage.main.mjs",
+]
+marker = { file = "ts/components/Preferences.dom.tsx", text = "isAutoDownloadUpdatesSupported" }
+
 [layers.collie-settings]
 kind = "feature"
 about = "The Collie settings screen and the italic title for Collie settings elsewhere"

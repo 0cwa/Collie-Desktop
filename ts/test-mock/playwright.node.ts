@@ -335,6 +335,24 @@ export class App extends EventEmitter {
     }
   }
 
+  public async useViewMenuItem(label: string, click = false): Promise<boolean> {
+    return this.#app.evaluate(
+      ({ Menu, BrowserWindow }, options) => {
+        const view = Menu.getApplicationMenu()?.items.find(
+          item => item.label.replace('&', '') === 'View'
+        );
+        const item = view?.submenu?.items.find(
+          entry => entry.label === options.label
+        );
+        if (item && options.click) {
+          item.click(undefined, BrowserWindow.getFocusedWindow(), undefined);
+        }
+        return item != null;
+      },
+      { label, click }
+    );
+  }
+
   public async getUserDataPath(): Promise<string> {
     return this.#app.evaluate(({ app }) => app.getPath('userData'));
   }

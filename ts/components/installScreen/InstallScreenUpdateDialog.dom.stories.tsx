@@ -27,6 +27,7 @@ function getDefaultProps(): PropsType {
     forceCheck: action('forceCheck'),
     startUpdate: action('startUpdate'),
     currentVersion: 'v1.0.0',
+    hasConfiguredUpdater: true,
     OS: 'macos',
   };
 }

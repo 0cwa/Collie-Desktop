@@ -29,6 +29,7 @@ export type PropsType = UpdatesStateType &
     forceCheck: () => void;
     startUpdate: () => void;
     currentVersion: string;
+    hasConfiguredUpdater: boolean;
     OS: string;
     onClose?: () => void;
   }>;
@@ -42,6 +43,7 @@ export function InstallScreenUpdateDialog({
   forceCheck,
   startUpdate,
   currentVersion,
+  hasConfiguredUpdater,
   OS,
   onClose = () => null,
 }: PropsType): JSX.Element | null {
@@ -71,7 +73,7 @@ export function InstallScreenUpdateDialog({
           isMas={false}
           i18n={i18n}
           onClose={onClose}
-          onAction={forceCheck}
+          onAction={hasConfiguredUpdater ? forceCheck : undefined}
         />
       );
     }
@@ -187,7 +189,7 @@ function UpdateRequiredModal(props: {
   isMas: boolean;
   i18n: LocalizerType;
   onClose: () => void;
-  onAction: () => void;
+  onAction?: () => void;
 }): ReactNode {
   const { i18n } = props;
   return (
@@ -197,18 +199,20 @@ function UpdateRequiredModal(props: {
       title={i18n('icu:InstallScreenUpdateDialog--update-required__title')}
       description={i18n('icu:InstallScreenUpdateDialog--update-required__body')}
     >
-      <AxoConfirmDialog.Action
-        variant="strong-primary"
-        onClick={props.onAction}
-      >
-        {props.isMas
-          ? i18n(
-              'icu:InstallScreenUpdateDialog--update-required__action-update__mas'
-            )
-          : i18n(
-              'icu:InstallScreenUpdateDialog--update-required__action-update'
-            )}
-      </AxoConfirmDialog.Action>
+      {props.onAction ? (
+        <AxoConfirmDialog.Action
+          variant="strong-primary"
+          onClick={props.onAction}
+        >
+          {props.isMas
+            ? i18n(
+                'icu:InstallScreenUpdateDialog--update-required__action-update__mas'
+              )
+            : i18n(
+                'icu:InstallScreenUpdateDialog--update-required__action-update'
+              )}
+        </AxoConfirmDialog.Action>
+      ) : undefined}
     </AxoConfirmDialog.Root>
   );
 }
