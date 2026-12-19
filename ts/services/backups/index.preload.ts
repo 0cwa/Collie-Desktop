@@ -7,7 +7,7 @@ import type { Readable, Writable } from 'node:stream';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { lstat, mkdir, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import fsExtra from 'fs-extra';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { createGunzip } from 'node:zlib';
 import { createCipheriv, createHmac, randomBytes } from 'node:crypto';
 import lodash from 'lodash';
@@ -97,7 +97,8 @@ import { ToastType } from '../../types/Toast.std.ts';
 import { isAdhoc, isNightly } from '../../util/version.std.ts';
 import {
   checkBackupContents,
-  checkBackupRoot,
+  createBackupDirectoryCheck,
+  deleteBackupFolder,
   ensureBackupSubdirectory,
   identifyBackupRoot,
   prepareBackupFolder,
@@ -110,6 +111,8 @@ import {
   writeLocalBackupFilesList,
   readLocalBackupFilesList,
   pruneLocalBackups,
+  removeBackupSnapshot,
+  type CheckBackupDirectory,
   validateLocalBackupStructure,
   getLocalBackupFilesDirectory,
   getLocalBackupSnapshotDirectory,
@@ -400,16 +403,19 @@ export class BackupsService {
             return legacy;
           })
         : configured;
-    const root = folders?.current;
-    strictAssert(root, 'Missing backup directory identity');
-    const checkDestination = async () => {
-      strictAssert(
-        itemStorage.get('localBackupFolder') === folders,
-        'Backup configuration changed'
-      );
-      await checkBackupRoot(root);
-    };
-    await checkDestination();
+    strictAssert(folders?.current, 'Missing backup directory identity');
+    const root = folders.current;
+    const checkDestination = createBackupDirectoryCheck(
+      root,
+      folders.excluded,
+      () => {
+        strictAssert(
+          itemStorage.get('localBackupFolder') === folders,
+          'Backup configuration changed'
+        );
+      }
+    );
+    await checkDestination(root.path);
 
     const freeSpaceBytes = await getFreeDiskSpace(options.backupsBaseDir);
     const bytesNeeded = MIMINUM_DISK_SPACE_FOR_LOCAL_EXPORT - freeSpaceBytes;
@@ -423,8 +429,9 @@ export class BackupsService {
       backupsBaseDir: options.backupsBaseDir,
     });
 
-    await checkDestination();
+    await checkDestination(root.path);
     await ensureBackupSubdirectory(filesDir);
+    await checkDestination(filesDir);
 
     const snapshotDir = getLocalBackupSnapshotDirectory(
       options.backupsBaseDir,
@@ -432,14 +439,15 @@ export class BackupsService {
     );
 
     // Never clean up a snapshot we did not create.
-    await checkDestination();
+    await checkDestination(root.path);
     await mkdir(snapshotDir, { mode: 0o700 });
+    await checkDestination(snapshotDir);
     try {
       const messageAgeLimitDays = await window.IPC.getMessageAgeLimitDays();
-      await checkDestination();
       const exportResult = await this.#runExclusiveExport(() =>
         this.#exportEncryptedAndValidate({
           path: join(snapshotDir, 'main'),
+          checkDestination,
           policy: getBackupContentPolicy({
             type: 'local-encrypted',
             mediaSelection: options.mediaSelection,
@@ -455,8 +463,8 @@ export class BackupsService {
         })
       );
 
-      await checkDestination();
       fnLog.info('writing local backup files list');
+      await checkDestination(snapshotDir);
       const filesWritten = await writeLocalBackupFilesList({
         snapshotDir,
         mediaNames: exportResult.mediaNames,
@@ -473,7 +481,7 @@ export class BackupsService {
         backupId: getBackupId(),
         metadataKey: getLocalBackupMetadataKey(),
       };
-      await checkDestination();
+      await checkDestination(snapshotDir);
       await writeLocalBackupMetadata(metadataArgs);
       await verifyLocalBackupMetadata(metadataArgs);
 
@@ -498,7 +506,7 @@ export class BackupsService {
         );
       }
 
-      await checkDestination();
+      await checkDestination(snapshotDir);
       return { ...exportResult, snapshotDir };
     } catch (e) {
       if (options.abortSignal.aborted) {
@@ -508,8 +516,7 @@ export class BackupsService {
       }
 
       fnLog.info('Deleting just-created snapshot directory');
-      await checkDestination();
-      await rm(snapshotDir, { recursive: true, force: true });
+      await removeBackupSnapshot(snapshotDir, checkDestination);
       fnLog.info('Deleted just-created directory');
 
       // Prune to remove any files which may have been written before the error occurred
@@ -1191,7 +1198,8 @@ export class BackupsService {
         strictAssert(root, 'No backup folder selected');
         if (!deleteExistingBackups) {
           return {
-            excluded: await rememberBackupTree(folders),
+            excluded: folders.excluded,
+            resumeTree: await rememberBackupTree(folders),
             resume: root.identity,
           };
         }
@@ -1201,11 +1209,12 @@ export class BackupsService {
             (await lstat(root.path)).isDirectory(),
           'Unexpected backup directory'
         );
-        await checkBackupRoot(root);
-        await checkBackupContents(root.path, verifySnapshotOwner);
-        checkCurrent();
-        await checkBackupRoot(root);
-        await rm(root.path, { recursive: true });
+        await deleteBackupFolder(
+          root,
+          folders.excluded,
+          verifySnapshotOwner,
+          checkCurrent
+        );
         return { excluded: folders.excluded };
       }
     );
@@ -1322,20 +1331,26 @@ export class BackupsService {
 
   async #exportEncryptedAndValidate({
     path,
+    checkDestination,
     policy,
     encoding,
     abortSignal,
   }: {
     path: string;
+    checkDestination?: CheckBackupDirectory;
     policy: BackupContentPolicy;
     encoding: EncryptedExportEncodingType;
     abortSignal: AbortSignal;
   }): Promise<ExportResultType> {
+    // The exclusive export drains attachment jobs before reaching this point.
+    if (checkDestination) {
+      await checkDestination(dirname(path));
+    }
     const exportResult = await this.#runExport({
       policy,
       encoding,
       abortSignal,
-      sink: createWriteStream(path),
+      sink: createWriteStream(path, { flags: checkDestination ? 'wx' : 'w' }),
     });
 
     await validateBackup(
@@ -1459,7 +1474,7 @@ export class BackupsService {
   }: {
     attachmentBackupJobs: ExportResultType['attachmentBackupJobs'];
     baseDir: string;
-    checkDestination?: () => Promise<void>;
+    checkDestination?: CheckBackupDirectory;
     onProgress: OnProgressCallback;
     abortSignal: AbortSignal;
   }) {

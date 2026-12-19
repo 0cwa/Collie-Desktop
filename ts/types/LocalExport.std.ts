@@ -73,6 +73,8 @@ export type LocalBackupFolders = Readonly<{
   // Retain filesystem identities only, never a history of private paths.
   excluded: ReadonlyArray<string>;
   resume?: string;
+  // Only the kept tree can become writable again on a same-root resume.
+  resumeTree?: ReadonlyArray<string>;
 }>;
 
 // Older installations stored just the configured path.

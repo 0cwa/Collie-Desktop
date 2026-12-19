@@ -8,6 +8,7 @@ import {
   mkdir,
   mkdtemp,
   readdir,
+  readFile,
   realpath,
   rename,
   rm,
@@ -21,6 +22,17 @@ import {
   getLocalBackupMetadataKey,
 } from '../../services/backups/crypto.preload.ts';
 import { writeLocalBackupMetadata } from '../../services/backups/util/localBackup.node.ts';
+import { AttachmentBackupManager } from '../../jobs/AttachmentBackupManager.preload.ts';
+import { runAttachmentBackupJob } from '../../jobs/AttachmentLocalBackupManager.preload.ts';
+import {
+  getAbsoluteAttachmentPath,
+  writeNewAttachmentData,
+} from '../../util/migrations.preload.ts';
+import { IMAGE_JPEG } from '../../types/MIME.std.ts';
+import {
+  checkBackupRoot,
+  identifyBackupRoot,
+} from '../../services/backups/util/backupFolder.node.ts';
 import { TEMP_PATH } from '../../util/basePaths.preload.ts';
 import { backupsService } from '../../services/backups/index.preload.ts';
 import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
@@ -195,8 +207,104 @@ describe('local backup folder change', () => {
     assert.lengthOf(await readdir(folder, { recursive: true }), 2);
   });
 
-  it('resumes a kept same-key folder, then deletes only that folder', async () => {
+  it('refuses the earlier root exposed as the active files directory', async () => {
     const folder = await switchFolder();
+    await rename(previous, join(folder, 'files'));
+    await assert.isRejected(exportFrom(folder), /earlier backup/);
+    assert.deepEqual(await readdir(folder, { recursive: true }), ['files']);
+  });
+
+  it('does not clean up an earlier directory substituted for the new snapshot', async () => {
+    const earlier = join(previous, 'archive');
+    await mkdir(earlier);
+    await writeFile(join(earlier, 'main'), 'keep');
+    const folder = await switchFolder();
+    const alias = join(parent, 'detached');
+    sandbox.stub(window.IPC, 'getMessageAgeLimitDays').callsFake(async () => {
+      const snapshot = (await readdir(folder)).find(name =>
+        name.startsWith('signal-backup-')
+      );
+      assert.isDefined(snapshot);
+      await rename(join(folder, snapshot), alias);
+      await rename(earlier, join(folder, snapshot));
+      throw new Error('Synthetic export failure');
+    });
+    await assert.isRejected(exportFrom(folder), /earlier backup/);
+    const snapshot = (await readdir(folder)).find(name =>
+      name.startsWith('signal-backup-')
+    );
+    assert.isDefined(snapshot);
+    assert.equal(
+      await readFile(join(folder, snapshot, 'main'), 'utf8'),
+      'keep'
+    );
+  });
+
+  it('checks again after draining jobs before opening main', async () => {
+    const folder = await switchFolder();
+    await itemStorage.put('accountEntropyPool', AccountEntropyPool.generate());
+    const controller = new AbortController();
+    sandbox.stub(AttachmentBackupManager, 'start').resolves();
+    sandbox.stub(AttachmentBackupManager, 'stop').callsFake(async () => {
+      const snapshot = (await readdir(folder)).find(name =>
+        name.startsWith('signal-backup-')
+      );
+      assert.isDefined(snapshot);
+      await rename(folder, join(parent, 'detached'));
+      await mkdir(join(folder, snapshot), { recursive: true });
+      controller.abort();
+    });
+    await assert.isRejected(
+      backupsService.exportLocalBackup({
+        backupsBaseDir: folder,
+        abortSignal: controller.signal,
+        onProgress: () => undefined,
+      }),
+      /directory changed/
+    );
+    assert.lengthOf(await readdir(folder, { recursive: true }), 1);
+  });
+
+  it('checks the destination after preparing a media bucket before copying', async () => {
+    const folder = await switchFolder();
+    const root = await identifyBackupRoot(folder);
+    const bucket = join(folder, 'files', 'ab');
+    await mkdir(bucket, { recursive: true });
+    const attachment = await writeNewAttachmentData(new Uint8Array([1, 2, 3]));
+    let swapped = false;
+    try {
+      await assert.isRejected(
+        runAttachmentBackupJob(
+          {
+            type: 'local',
+            isPlaintextExport: false,
+            mediaName: 'ab'.repeat(32),
+            data: {
+              ...attachment,
+              size: 3,
+              fileName: undefined,
+              contentType: IMAGE_JPEG,
+            },
+          },
+          folder,
+          async () => {
+            await checkBackupRoot(root);
+            if (!swapped) {
+              swapped = true;
+              await rename(folder, join(parent, 'detached'));
+              await mkdir(bucket, { recursive: true });
+            }
+          }
+        ),
+        /directory changed/
+      );
+      assert.deepEqual(await readdir(bucket), []);
+    } finally {
+      await rm(getAbsoluteAttachmentPath(attachment.path), { force: true });
+    }
+  });
+
+  async function addSnapshot(folder: string) {
     await itemStorage.put('accountEntropyPool', AccountEntropyPool.generate());
     const snapshotDir = join(folder, 'signal-backup-2026-03-08-12-00-01');
     await mkdir(snapshotDir);
@@ -207,6 +315,39 @@ describe('local backup folder change', () => {
       backupId: getBackupId(),
       metadataKey: getLocalBackupMetadataKey(),
     });
+    return snapshotDir;
+  }
+
+  it('refuses an earlier media bucket before deletion and allows retry after detaching it', async () => {
+    const old = join(previous, 'files', 'ab');
+    const name = 'ab'.repeat(32);
+    await mkdir(old, { recursive: true });
+    await writeFile(join(old, name), 'earlier');
+    const folder = await switchFolder();
+    const snapshot = await addSnapshot(folder);
+    await mkdir(join(folder, 'files'));
+    const alias = join(folder, 'files', 'ab');
+    await rename(old, alias);
+    await assert.isRejected(
+      backupsService.disableLocalBackups({ deleteExistingBackups: true }),
+      /earlier backup/
+    );
+    assert.equal(await readFile(join(alias, name), 'utf8'), 'earlier');
+    assert.equal(await readFile(join(snapshot, 'main'), 'utf8'), 'fixture');
+    await itemStorage.fetch({ DataReader, DataWriter });
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      folder
+    );
+    await rename(alias, old);
+    await backupsService.disableLocalBackups({ deleteExistingBackups: true });
+    assert.deepEqual(await readdir(next), []);
+    assert.equal(await readFile(join(old, name), 'utf8'), 'earlier');
+  });
+
+  it('resumes a kept same-key folder, then deletes only that folder', async () => {
+    const folder = await switchFolder();
+    await addSnapshot(folder);
     await backupsService.disableLocalBackups({ deleteExistingBackups: false });
     await itemStorage.fetch({ DataReader, DataWriter });
     const key = itemStorage.get('accountEntropyPool');

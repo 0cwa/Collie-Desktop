@@ -18,6 +18,7 @@ import type {
   LocalBackupRoot,
 } from '../../../types/LocalExport.std.ts';
 import {
+  removeBackupDirectory,
   LOCAL_BACKUP_DIR_NAME,
   LOCAL_BACKUP_SNAPSHOT_DIR_PATTERN,
 } from './localBackup.node.ts';
@@ -29,8 +30,8 @@ function contains(parent: string, child: string): boolean {
 
 // Keep the full-width Windows file index and Unix inode across JSON storage.
 // Creation time distinguishes reused inodes on filesystems which expose it.
-async function directoryIdentity(path: string): Promise<string> {
-  const entry = await stat(path, { bigint: true });
+async function directoryIdentity(path: string, follow = true): Promise<string> {
+  const entry = await (follow ? stat : lstat)(path, { bigint: true });
   if (!entry.isDirectory() || !entry.ino) {
     throw new Error('Cannot identify backup directory');
   }
@@ -43,10 +44,48 @@ export async function identifyBackupRoot(
   return { path, identity: await directoryIdentity(path) };
 }
 
-export async function checkBackupRoot(root: LocalBackupRoot): Promise<void> {
-  if ((await directoryIdentity(root.path)) !== root.identity) {
+export async function checkBackupRoot(
+  root: LocalBackupRoot,
+  follow = true
+): Promise<void> {
+  if ((await directoryIdentity(root.path, follow)) !== root.identity) {
     throw new Error('Backup directory changed');
   }
+}
+
+// Remember each directory seen during this operation, including the path to a
+// bucket. A child can be replaced without changing the root's identity.
+export function createBackupDirectoryCheck(
+  root: LocalBackupRoot,
+  excluded: ReadonlyArray<string>,
+  checkCurrent: () => void,
+  followRoot = true
+): (directory: string) => Promise<void> {
+  const forbidden = new Set(excluded);
+  const seen = new Map<string, string>();
+  return async directory => {
+    if (!contains(root.path, directory) || forbidden.has(root.identity)) {
+      throw new Error('Unexpected backup destination');
+    }
+    await checkBackupRoot(root, followRoot);
+    let path = root.path;
+    for (const part of relative(root.path, directory).split(sep)) {
+      if (!part) {
+        break;
+      }
+      path = join(path, part);
+      // oxlint-disable-next-line no-await-in-loop
+      const id = await directoryIdentity(path, false);
+      if (forbidden.has(id)) {
+        throw new Error('Directory belongs to an earlier backup');
+      }
+      if (seen.has(path) && seen.get(path) !== id) {
+        throw new Error('Backup directory changed');
+      }
+      seen.set(path, id);
+    }
+    checkCurrent();
+  };
 }
 
 // A bind mount can expose just files/ab, with neither the original root nor
@@ -80,7 +119,7 @@ export async function rememberBackupTree(
     }
     await checkBackupRoot(current);
   }
-  return Array.from(new Set([...folders.excluded, ...ids]));
+  return Array.from(ids);
 }
 
 // Never follow a symlink in place of files/ or a media subdirectory, or
@@ -95,18 +134,23 @@ export async function ensureBackupSubdirectory(path: string): Promise<void> {
   }
 }
 
+function readDirectory(path: string) {
+  return readdir(path, { withFileTypes: true });
+}
+
 // A valid snapshot must not turn a mixed-use directory into a deletion
 // target. Local media names are hexadecimal hashes in two-digit buckets.
-async function checkMediaDirectory(path: string): Promise<void> {
-  const buckets = await readdir(path, { withFileTypes: true });
+async function checkMediaDirectory(
+  path: string,
+  read: typeof readDirectory
+): Promise<void> {
+  const buckets = await read(path);
   for (const bucket of buckets) {
     if (!bucket.isDirectory() || !/^[a-f0-9]{2}$/.test(bucket.name)) {
       throw new Error('Unexpected backup media directory');
     }
     // oxlint-disable-next-line no-await-in-loop
-    const files = await readdir(join(path, bucket.name), {
-      withFileTypes: true,
-    });
+    const files = await read(join(path, bucket.name));
     if (
       files.some(
         file =>
@@ -127,20 +171,22 @@ type VerifySnapshot = (snapshotDir: string) => Promise<void>;
 // nonempty storage. Never infer ownership from a name or a files directory.
 export async function checkBackupContents(
   path: string,
-  verify: VerifySnapshot
+  verify: VerifySnapshot,
+  readForDeletion?: typeof readDirectory
 ): Promise<void> {
-  const entries = await readdir(path, { withFileTypes: true });
+  const read = readForDeletion ?? readDirectory;
+  const entries = await read(path);
   if (!entries.length) {
     return;
   }
   let hasSnapshot = false;
+  let hasMedia = false;
   for (const entry of entries) {
     if (!entry.isDirectory()) {
       throw new Error('Unexpected backup entry');
     }
     if (entry.name === 'files') {
-      // oxlint-disable-next-line no-await-in-loop
-      await checkMediaDirectory(join(path, entry.name));
+      hasMedia = true;
       continue;
     }
     if (!LOCAL_BACKUP_SNAPSHOT_DIR_PATTERN.test(entry.name)) {
@@ -148,9 +194,16 @@ export async function checkBackupContents(
     }
     const snapshot = join(path, entry.name);
     // oxlint-disable-next-line no-await-in-loop
-    const files = await readdir(snapshot, { withFileTypes: true });
+    const files = await read(snapshot);
+    // An interrupted Turn off can leave an empty directory or a partial
+    // snapshot. Require authenticated metadata for every remaining file.
+    // Setup and legacy adoption still require all three files.
+    if (readForDeletion && !files.length) {
+      continue;
+    }
     if (
-      files.length !== 3 ||
+      (!readForDeletion && files.length !== 3) ||
+      !files.some(file => file.name === 'metadata') ||
       !files.every(
         file =>
           file.isFile() && ['main', 'metadata', 'files'].includes(file.name)
@@ -162,8 +215,45 @@ export async function checkBackupContents(
     await verify(snapshot);
     hasSnapshot = true;
   }
-  if (!hasSnapshot) {
+  if (!hasSnapshot && (hasMedia || !readForDeletion)) {
     throw new Error('Cannot verify backup ownership');
+  }
+  // Visit media last so deletion in reverse order leaves the authenticated
+  // snapshots available for a retry if a bucket disappears or changes.
+  if (hasMedia) {
+    await checkMediaDirectory(join(path, 'files'), read);
+  }
+}
+
+// Validate the whole tree before touching it. Only remove the entries we
+// validated, children first. New or unexpected entries prevent rmdir.
+export async function deleteBackupFolder(
+  root: LocalBackupRoot,
+  excluded: ReadonlyArray<string>,
+  verify: VerifySnapshot,
+  checkCurrent: () => void
+): Promise<void> {
+  const check = createBackupDirectoryCheck(root, excluded, checkCurrent, false);
+  const directories = new Array<{ path: string; names: Array<string> }>();
+  await checkBackupContents(root.path, verify, async path => {
+    await check(path);
+    const entries = await readDirectory(path);
+    const names = entries
+      .filter(entry => entry.isFile())
+      .map(entry => entry.name);
+    // Keep proof of ownership until the last unlink in each snapshot.
+    const metadata = names.indexOf('metadata');
+    if (metadata !== -1) {
+      names.splice(metadata, 1);
+      names.push('metadata');
+    }
+    directories.push({ path, names });
+    return entries;
+  });
+
+  for (const { path, names } of directories.reverse()) {
+    // oxlint-disable-next-line no-await-in-loop
+    await removeBackupDirectory(path, names, check);
   }
 }
 
@@ -186,7 +276,11 @@ export async function prepareBackupFolder(
     }
   }
 
-  const excluded = new Set(await rememberBackupTree(folders));
+  const excluded = new Set([
+    ...folders.excluded,
+    ...(folders.resumeTree ?? []),
+    ...(await rememberBackupTree(folders)),
+  ]);
   if (parent.split(sep).includes(LOCAL_BACKUP_DIR_NAME)) {
     throw new Error('Cannot nest backup directories');
   }
@@ -243,6 +337,13 @@ export async function prepareBackupFolder(
     throw new Error('Backup directory changed during validation');
   }
   await checkBackupRoot(root);
-  excluded.delete(root.identity);
+  if (resume) {
+    // Older exclusions still apply even if an earlier tree was mounted
+    // inside this one when backups were turned off.
+    return {
+      current: root,
+      excluded: folders.excluded.filter(id => id !== root.identity),
+    };
+  }
   return { current: root, excluded: Array.from(excluded) };
 }

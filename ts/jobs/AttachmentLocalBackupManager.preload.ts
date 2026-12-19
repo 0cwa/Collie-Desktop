@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createWriteStream } from 'node:fs';
-import { extname } from 'pathe';
+import { extname, dirname } from 'node:path';
 import { mkdir, rename } from 'node:fs/promises';
 import { exists } from 'fs-extra';
 import { clonefile } from '@signalapp/clonefile';
@@ -16,6 +16,7 @@ import {
   safeUnlink,
 } from '../AttachmentCrypto.node.ts';
 import {
+  type CheckBackupDirectory,
   getLocalBackupDirectoryForMediaName,
   getLocalBackupPathForMediaName,
 } from '../services/backups/util/localBackup.node.ts';
@@ -43,7 +44,7 @@ export function getJobIdForLogging(
 export async function runAttachmentBackupJob(
   job: CoreAttachmentLocalBackupJobType,
   backupsBaseDir: string,
-  checkDestination: (() => Promise<void>) | undefined,
+  checkDestination: CheckBackupDirectory | undefined,
   dependencies: RunAttachmentBackupJobDependenciesType = {
     getAbsoluteAttachmentPath: doGetAbsoluteAttachmentPath,
     decryptAttachmentV2ToSink,
@@ -91,8 +92,9 @@ export async function runAttachmentBackupJob(
     );
   } else {
     strictAssert(checkDestination, 'Missing backup destination check');
-    await checkDestination();
+    await checkDestination(dirname(localBackupFileDir));
     await ensureBackupSubdirectory(localBackupFileDir);
+    await checkDestination(localBackupFileDir);
     if (await exists(destinationLocalBackupFilePath)) {
       // File already backed up
       return;
@@ -104,12 +106,13 @@ export async function runAttachmentBackupJob(
     // temp dir, and rename only works within a single filesystem.
     const tempPath = `${destinationLocalBackupFilePath}.tmp-${Bytes.toHex(getRandomBytes(8))}`;
 
+    await checkDestination(localBackupFileDir);
     try {
       await clonefile(sourceAttachmentPath, tempPath);
-      await checkDestination();
+      await checkDestination(localBackupFileDir);
       await rename(tempPath, destinationLocalBackupFilePath);
     } catch (error) {
-      await checkDestination();
+      await checkDestination(localBackupFileDir);
       await safeUnlink(tempPath);
       throw error;
     }
