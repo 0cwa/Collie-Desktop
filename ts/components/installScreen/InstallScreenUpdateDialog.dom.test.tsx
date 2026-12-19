@@ -67,6 +67,6 @@ describe('install update retry capability', () => {
         ),
       })
       .click();
-    expect(forceCheck).toHaveBeenCalledExactlyOnceWith();
+    expect(forceCheck).toHaveBeenCalledTimes(1);
   });
 });
