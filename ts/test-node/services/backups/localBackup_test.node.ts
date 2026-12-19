@@ -24,6 +24,7 @@ import {
   checkBackupRoot,
   createBackupDirectoryCheck,
   deleteBackupFolder,
+  ensureBackupSubdirectory,
   identifyBackupRoot,
   prepareBackupFolder,
 } from '../../../services/backups/util/backupFolder.node.ts';
@@ -31,7 +32,9 @@ import {
 import {
   getLocalBackupFilesDirectory,
   getLocalBackupPathForMediaName,
+  openBackupFile,
   pruneLocalBackups,
+  removeBackupFile,
   writeLocalBackupFilesList,
 } from '../../../services/backups/util/localBackup.node.ts';
 
@@ -90,33 +93,33 @@ describe('localBackup/pruneLocalBackups', () => {
     const snapshotOld = await createSnapshot({
       backupsBaseDir,
       snapshotName: 'signal-backup-2026-03-08-12-00-01',
-      mediaNames: ['aa-old', 'dd-shared'],
+      mediaNames: ['aa'.repeat(32), 'dd'.repeat(32)],
     });
     const snapshotMiddle = await createSnapshot({
       backupsBaseDir,
       snapshotName: 'signal-backup-2026-03-08-12-00-02',
-      mediaNames: ['bb-middle', 'dd-shared'],
+      mediaNames: ['bb'.repeat(32), 'dd'.repeat(32)],
     });
     const snapshotNewest = await createSnapshot({
       backupsBaseDir,
       snapshotName: 'signal-backup-2026-03-08-12-00-03',
-      mediaNames: ['cc-newest', 'dd-shared'],
+      mediaNames: ['cc'.repeat(32), 'dd'.repeat(32)],
     });
 
     const orphanMediaPath = getLocalBackupPathForMediaName({
       backupsBaseDir,
-      mediaName: 'ee-orphan',
+      mediaName: 'ee'.repeat(32),
     });
 
     await mkdir(path.dirname(orphanMediaPath), { recursive: true });
     await writeFile(orphanMediaPath, 'orphan');
 
     assert.sameDeepMembers(await listFiles(), [
-      'aa-old',
-      'bb-middle',
-      'cc-newest',
-      'dd-shared',
-      'ee-orphan',
+      'aa'.repeat(32),
+      'bb'.repeat(32),
+      'cc'.repeat(32),
+      'dd'.repeat(32),
+      'ee'.repeat(32),
     ]);
 
     const root = await identifyBackupRoot(backupsBaseDir);
@@ -131,10 +134,35 @@ describe('localBackup/pruneLocalBackups', () => {
     assert.isFalse(await exists(snapshotOld));
 
     assert.sameDeepMembers(await listFiles(), [
-      'bb-middle',
-      'cc-newest',
-      'dd-shared',
+      'bb'.repeat(32),
+      'cc'.repeat(32),
+      'dd'.repeat(32),
     ]);
+  });
+
+  it('prunes only media and staging owned by this selection', async () => {
+    const root = await identifyBackupRoot(backupsBaseDir);
+    const bucket = path.join(backupsBaseDir, 'files', 'aa');
+    await mkdir(bucket, { recursive: true });
+    const hash = 'aa'.repeat(32);
+    const unrelated = [
+      'notes',
+      'bb'.repeat(32),
+      hash + '.tmp-0123456789abcdef',
+      hash + '.tmp-' + root.stagingId + '-short',
+    ];
+    const staged = hash + '.tmp-' + root.stagingId + '-0123456789abcdef';
+    await Promise.all(
+      [...unrelated, staged].map(name =>
+        writeFile(path.join(bucket, name), 'data')
+      )
+    );
+    await pruneLocalBackups({
+      backupsBaseDir,
+      numSnapshotsToKeep: 2,
+      checkDestination: createBackupDirectoryCheck(root, [], () => undefined),
+    });
+    assert.sameMembers(await readdir(bucket), unrelated);
   });
 
   it('does not follow a symlink in place of files during pruning', async () => {
@@ -223,7 +251,7 @@ describe('localBackup/pruneLocalBackups', () => {
       await createSnapshot({
         backupsBaseDir,
         snapshotName,
-        mediaNames: ['aa-old'],
+        mediaNames: ['aa'.repeat(32)],
       });
       const root = await identifyBackupRoot(backupsBaseDir);
       const old = `${backupsBaseDir}-old`;
@@ -241,7 +269,7 @@ describe('localBackup/pruneLocalBackups', () => {
                 await createSnapshot({
                   backupsBaseDir,
                   snapshotName,
-                  mediaNames: ['aa-other'],
+                  mediaNames: ['af'.repeat(32)],
                 });
                 await writeFile(orphan, 'other');
               }
@@ -290,6 +318,93 @@ describe('localBackup/prepareBackupFolder', () => {
 
   afterEach(async () => {
     await rm(parent, { recursive: true, force: true });
+  });
+
+  it('rejects a replaced directory between validation and file creation or removal', async () => {
+    const root = await identifyBackupRoot(previous);
+    const file = path.join(previous, 'main');
+    const detached = path.join(parent, 'detached');
+    const replaceAfterCheck = async () => {
+      await checkBackupRoot(root);
+      await rename(previous, detached);
+      await rename(next, previous);
+    };
+    await assert.isRejected(
+      openBackupFile(file, replaceAfterCheck),
+      /directory changed/
+    );
+    assert.deepEqual(await readdir(previous), []);
+    await rename(previous, next);
+    await rename(detached, previous);
+    await writeFile(file, 'original');
+    await writeFile(path.join(next, 'main'), 'other');
+    await assert.isRejected(
+      removeBackupFile(file, replaceAfterCheck),
+      /directory changed/
+    );
+    assert.deepEqual(await readdir(previous), ['main']);
+    assert.deepEqual(await readdir(detached), ['main']);
+  });
+
+  it('rejects an earlier bucket with a new filesystem ID before writing, pruning or deleting', async () => {
+    const old = path.join(previous, 'files', 'ab');
+    const name = 'ab'.repeat(32);
+    await mkdir(old, { recursive: true });
+    await writeFile(path.join(old, name), 'earlier');
+    const switched = await prepareBackupFolder(
+      next,
+      {
+        current: await identifyBackupRoot(previous),
+        excluded: [],
+      },
+      rejectUnexpectedSnapshot
+    );
+    if (!switched?.current) {
+      throw new Error('Expected to switch folders');
+    }
+    const root = switched.current;
+    const check = createBackupDirectoryCheck(
+      root,
+      switched.excluded,
+      () => undefined
+    );
+    const files = path.join(root.path, 'files');
+    await ensureBackupSubdirectory(files, check);
+    const bucket = path.join(files, 'ab');
+    // Recreate the bucket so the old directory ID cannot identify it.
+    await mkdir(bucket);
+    await rename(path.join(old, name), path.join(bucket, name));
+    assert.notInclude(
+      switched.excluded,
+      (await identifyBackupRoot(bucket)).identity
+    );
+    await assert.isRejected(ensureBackupSubdirectory(bucket, check), /Unowned/);
+    await assert.isRejected(
+      pruneLocalBackups({
+        backupsBaseDir: root.path,
+        numSnapshotsToKeep: 2,
+        checkDestination: check,
+      }),
+      /Unowned/
+    );
+    await assert.isRejected(
+      deleteBackupFolder(
+        root,
+        switched.excluded,
+        rejectUnexpectedSnapshot,
+        () => undefined
+      ),
+      /Unowned/
+    );
+    assert.deepEqual(await readdir(bucket), [name]);
+    await rename(bucket, path.join(parent, 'earlier'));
+    await deleteBackupFolder(
+      root,
+      switched.excluded,
+      rejectUnexpectedSnapshot,
+      () => undefined
+    );
+    assert.deepEqual(await readdir(next), []);
   });
 
   it('rechecks a snapshot replaced after ownership verification before Turn off', async () => {

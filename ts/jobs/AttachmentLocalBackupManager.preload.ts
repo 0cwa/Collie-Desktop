@@ -1,22 +1,22 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { createWriteStream } from 'node:fs';
-import { extname, dirname } from 'node:path';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { extname, join } from 'node:path';
 import { mkdir, rename } from 'node:fs/promises';
 import { exists } from 'fs-extra';
-import { clonefile } from '@signalapp/clonefile';
+import { pipeline } from 'node:stream/promises';
 
 import {
   doesAttachmentExist,
   getAbsoluteAttachmentPath as doGetAbsoluteAttachmentPath,
 } from '../util/migrations.preload.ts';
-import {
-  decryptAttachmentV2ToSink,
-  safeUnlink,
-} from '../AttachmentCrypto.node.ts';
+import { decryptAttachmentV2ToSink } from '../AttachmentCrypto.node.ts';
 import {
   type CheckBackupDirectory,
+  openBackupFile,
+  removeBackupFile,
+  withBackupDirectory,
   getLocalBackupDirectoryForMediaName,
   getLocalBackupPathForMediaName,
 } from '../services/backups/util/localBackup.node.ts';
@@ -92,28 +92,34 @@ export async function runAttachmentBackupJob(
     );
   } else {
     strictAssert(checkDestination, 'Missing backup destination check');
-    await checkDestination(dirname(localBackupFileDir));
-    await ensureBackupSubdirectory(localBackupFileDir);
-    await checkDestination(localBackupFileDir);
+    strictAssert(/^[a-f0-9]{64}$/.test(mediaName), 'Invalid local media name');
+    await ensureBackupSubdirectory(localBackupFileDir, checkDestination);
     if (await exists(destinationLocalBackupFilePath)) {
       // File already backed up
       return;
     }
 
-    // File is already encrypted with localKey, so we just copy it to the backup dir.
-    // The temp file must be a sibling of the destination so that rename stays on the
-    // same filesystem — the backup dir may be on a different partition than the app's
-    // temp dir, and rename only works within a single filesystem.
-    const tempPath = `${destinationLocalBackupFilePath}.tmp-${Bytes.toHex(getRandomBytes(8))}`;
-
-    await checkDestination(localBackupFileDir);
+    // Keep staging on the destination volume. Its random folder ID survives
+    // restart, while a fresh suffix lets a retry proceed before pruning.
+    const { stagingId } = checkDestination;
+    strictAssert(stagingId, 'Missing backup staging identity');
+    const tempName = `${mediaName}.tmp-${stagingId}-${Bytes.toHex(getRandomBytes(8))}`;
+    const tempPath = join(localBackupFileDir, tempName);
+    const file = await openBackupFile(tempPath, checkDestination);
     try {
-      await clonefile(sourceAttachmentPath, tempPath);
-      await checkDestination(localBackupFileDir);
-      await rename(tempPath, destinationLocalBackupFilePath);
+      await pipeline(
+        createReadStream(sourceAttachmentPath),
+        file.createWriteStream()
+      );
+      await withBackupDirectory(
+        localBackupFileDir,
+        checkDestination,
+        async directory => {
+          await rename(join(directory, tempName), join(directory, mediaName));
+        }
+      );
     } catch (error) {
-      await checkDestination(localBackupFileDir);
-      await safeUnlink(tempPath);
+      await removeBackupFile(tempPath, checkDestination);
       throw error;
     }
   }

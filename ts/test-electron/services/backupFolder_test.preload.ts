@@ -11,6 +11,7 @@ import {
   readFile,
   realpath,
   rename,
+  stat,
   rm,
   writeFile,
 } from 'node:fs/promises';
@@ -31,6 +32,8 @@ import {
 import { IMAGE_JPEG } from '../../types/MIME.std.ts';
 import {
   checkBackupRoot,
+  createBackupDirectoryCheck,
+  ensureBackupSubdirectory,
   identifyBackupRoot,
 } from '../../services/backups/util/backupFolder.node.ts';
 import { TEMP_PATH } from '../../util/basePaths.preload.ts';
@@ -304,10 +307,22 @@ describe('local backup folder change', () => {
     }
   });
 
+  function getDestinationCheck() {
+    const folders = itemStorage.get('localBackupFolder');
+    if (!folders || typeof folders === 'string' || !folders.current) {
+      throw new Error('Expected a tracked folder');
+    }
+    return createBackupDirectoryCheck(
+      folders.current,
+      folders.excluded,
+      () => undefined
+    );
+  }
+
   async function addSnapshot(folder: string) {
     await itemStorage.put('accountEntropyPool', AccountEntropyPool.generate());
     const snapshotDir = join(folder, 'signal-backup-2026-03-08-12-00-01');
-    await mkdir(snapshotDir);
+    await ensureBackupSubdirectory(snapshotDir, getDestinationCheck(), true);
     await writeFile(join(snapshotDir, 'main'), 'fixture');
     await writeFile(join(snapshotDir, 'files'), '');
     await writeLocalBackupMetadata({
@@ -318,6 +333,92 @@ describe('local backup folder change', () => {
     return snapshotDir;
   }
 
+  it('retries Turn off after a copy loses its destination, leaving unrelated staging alone', async () => {
+    const folder = await switchFolder();
+    const check = getDestinationCheck();
+    await addSnapshot(folder);
+    const files = join(folder, 'files');
+    await ensureBackupSubdirectory(files, check);
+    const bucket = join(files, 'ab');
+    const detached = join(parent, 'detached');
+    const mediaName = 'ab'.repeat(32);
+    const attachment = await writeNewAttachmentData(new Uint8Array([1, 2, 3]));
+    let moved = false;
+    try {
+      await assert.isRejected(
+        runAttachmentBackupJob(
+          {
+            type: 'local',
+            isPlaintextExport: false,
+            mediaName,
+            data: {
+              ...attachment,
+              size: 3,
+              fileName: undefined,
+              contentType: IMAGE_JPEG,
+            },
+          },
+          folder,
+          Object.assign(async (dir: string, creating?: boolean) => {
+            const temp =
+              !moved &&
+              dir === bucket &&
+              (await readdir(bucket)).find(name => name.includes('.tmp-'));
+            if (temp && (await stat(join(bucket, temp))).size > 0) {
+              moved = true;
+              await rename(folder, detached);
+              await mkdir(bucket, { recursive: true });
+            }
+            await check(dir, creating);
+          }, check)
+        ),
+        /directory changed/
+      );
+      assert.isTrue(moved);
+      assert.deepEqual(await readdir(bucket), []);
+      await rename(folder, join(parent, 'replacement'));
+      await rename(detached, folder);
+      await itemStorage.fetch({ DataReader, DataWriter });
+      const leftover = (await readdir(bucket)).find(name =>
+        name.includes('.tmp-')
+      );
+      assert.isDefined(leftover);
+      const foreign = join(
+        bucket,
+        mediaName + '.tmp-00000000-0000-4000-8000-000000000000-0123456789abcdef'
+      );
+      await writeFile(foreign, 'keep');
+      await assert.isRejected(
+        backupsService.disableLocalBackups({ deleteExistingBackups: true }),
+        /Unexpected backup media file/
+      );
+      assert.equal(await readFile(foreign, 'utf8'), 'keep');
+      await rm(foreign);
+      await backupsService.disableLocalBackups({ deleteExistingBackups: true });
+      assert.deepEqual(await readdir(next), []);
+    } finally {
+      await rm(getAbsoluteAttachmentPath(attachment.path), { force: true });
+    }
+  });
+
+  it('keeps an unmarked switched folder read-only even with a known root ID', async () => {
+    const folder = await switchFolder();
+    const snapshot = await addSnapshot(folder);
+    const { path, identity } = await identifyBackupRoot(folder);
+    const earlier = await identifyBackupRoot(previous);
+    await itemStorage.put('localBackupFolder', {
+      current: { path, identity },
+      excluded: [earlier.identity],
+    });
+    await assert.isRejected(exportFrom(folder), /Unowned/);
+    await assert.isRejected(
+      backupsService.disableLocalBackups({ deleteExistingBackups: true }),
+      /Unowned/
+    );
+    assert.equal(await readFile(join(snapshot, 'main'), 'utf8'), 'fixture');
+    await backupsService.disableLocalBackups({ deleteExistingBackups: false });
+  });
+
   it('refuses an earlier media bucket before deletion and allows retry after detaching it', async () => {
     const old = join(previous, 'files', 'ab');
     const name = 'ab'.repeat(32);
@@ -325,7 +426,10 @@ describe('local backup folder change', () => {
     await writeFile(join(old, name), 'earlier');
     const folder = await switchFolder();
     const snapshot = await addSnapshot(folder);
-    await mkdir(join(folder, 'files'));
+    await ensureBackupSubdirectory(
+      join(folder, 'files'),
+      getDestinationCheck()
+    );
     const alias = join(folder, 'files', 'ab');
     await rename(old, alias);
     await assert.isRejected(
@@ -358,14 +462,18 @@ describe('local backup folder change', () => {
     assert.equal(await backupsService.pickLocalBackupFolder(), folder);
     assert.isUndefined(itemStorage.get('backupKeyViewedHash'));
     const media = join(folder, 'files', 'ab');
-    await mkdir(media, { recursive: true });
+    await ensureBackupSubdirectory(
+      join(folder, 'files'),
+      getDestinationCheck()
+    );
+    await ensureBackupSubdirectory(media, getDestinationCheck());
     const foreign = join(media, 'unrelated');
     await writeFile(foreign, 'keep');
     await assert.isRejected(
       backupsService.disableLocalBackups({ deleteExistingBackups: true }),
       /Unexpected backup media file/
     );
-    assert.deepEqual(await readdir(media), ['unrelated']);
+    assert.equal(await readFile(foreign, 'utf8'), 'keep');
     await rm(foreign);
     await backupsService.disableLocalBackups({ deleteExistingBackups: true });
     assert.deepEqual(await readdir(next), []);

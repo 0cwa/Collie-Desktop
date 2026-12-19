@@ -5,14 +5,15 @@ import { randomBytes } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import {
   lstat,
+  open,
+  type FileHandle,
   readdir,
   readFile,
   rmdir,
   stat,
   unlink,
-  writeFile,
 } from 'node:fs/promises';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { constants, createReadStream } from 'node:fs';
 import { Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createLogger } from '../../../logging/log.std.ts';
@@ -57,17 +58,102 @@ export function getLocalBackupFilesDirectory({
   return join(backupsBaseDir, 'files');
 }
 
-export type CheckBackupDirectory = (directory: string) => Promise<void>;
+export type CheckBackupDirectory = {
+  (directory: string, creating?: boolean): Promise<void>;
+  marker?: string;
+  stagingId?: string;
+};
 
-async function removeBackupFile(
+// Open before checking so a subsequent rename cannot redirect the operation.
+// Node has no portable directory-relative unlink/rename. Linux exposes the
+// held directory via procfs. Elsewhere we still check the path and bind new
+// file contents to an exclusively opened handle before writing any bytes.
+export async function withBackupDirectory<T>(
+  path: string,
+  check: CheckBackupDirectory,
+  run: (directory: string) => Promise<T>
+): Promise<T> {
+  const handle =
+    process.platform === 'linux'
+      ? await open(path, constants.O_DIRECTORY)
+      : undefined;
+  try {
+    const bound = handle ? `/proc/self/fd/${handle.fd}` : path;
+    const held = await stat(bound, { bigint: true });
+    await check(path);
+    const current = await stat(path, { bigint: true });
+    if (
+      !held.isDirectory() ||
+      held.dev !== current.dev ||
+      held.ino !== current.ino
+    ) {
+      throw new Error('Backup directory changed');
+    }
+    return await run(bound);
+  } finally {
+    await handle?.close();
+  }
+}
+
+export async function openBackupFile(
+  path: string,
+  check?: CheckBackupDirectory
+): Promise<FileHandle> {
+  if (!check) {
+    return open(path, 'wx', 0o600);
+  }
+  const parent = dirname(path);
+  return withBackupDirectory(parent, check, async directory => {
+    const file = await open(join(directory, basename(path)), 'wx', 0o600);
+    try {
+      await check(parent);
+      const [held, current] = await Promise.all([
+        file.stat({ bigint: true }),
+        lstat(path, { bigint: true }),
+      ]);
+      if (
+        !current.isFile() ||
+        !held.ino ||
+        held.dev !== current.dev ||
+        held.ino !== current.ino
+      ) {
+        throw new Error('Backup file changed');
+      }
+      return file;
+    } catch (error) {
+      await file.close();
+      throw error;
+    }
+  });
+}
+
+export function isBackupMediaFile(
+  name: string,
+  bucket: string,
+  stagingId?: string
+): boolean {
+  const hash = name.slice(0, 64);
+  return (
+    hash.startsWith(bucket) &&
+    /^[a-f0-9]{64}$/.test(hash) &&
+    (name === hash ||
+      (stagingId != null &&
+        name.slice(0, -16) === `${hash}.tmp-${stagingId}-` &&
+        /^[a-f0-9]{16}$/.test(name.slice(-16))))
+  );
+}
+
+export async function removeBackupFile(
   path: string,
   check: CheckBackupDirectory
 ): Promise<void> {
-  if (!(await lstat(path)).isFile()) {
-    throw new Error('Expected a regular backup file');
-  }
-  await check(dirname(path));
-  await unlink(path);
+  await withBackupDirectory(dirname(path), check, async directory => {
+    const file = join(directory, basename(path));
+    if (!(await lstat(file)).isFile()) {
+      throw new Error('Expected a regular backup file');
+    }
+    await unlink(file);
+  });
 }
 
 export async function removeBackupDirectory(
@@ -79,8 +165,18 @@ export async function removeBackupDirectory(
     // oxlint-disable-next-line no-await-in-loop
     await removeBackupFile(join(path, name), check);
   }
-  await check(path);
-  await rmdir(path);
+  const marker = check.marker;
+  await withBackupDirectory(
+    dirname(path),
+    () => check(path),
+    async parent => {
+      const directory = join(parent, basename(path));
+      if (marker && basename(path) !== LOCAL_BACKUP_DIR_NAME) {
+        await removeBackupFile(join(path, marker), check);
+      }
+      await rmdir(directory);
+    }
+  );
 }
 
 export async function removeBackupSnapshot(
@@ -91,14 +187,17 @@ export async function removeBackupSnapshot(
   const files = await readdir(path, { withFileTypes: true });
   if (
     !files.every(
-      file => file.isFile() && ['main', 'metadata', 'files'].includes(file.name)
+      file =>
+        file.isFile() &&
+        (file.name === check.marker ||
+          ['main', 'metadata', 'files'].includes(file.name))
     )
   ) {
     throw new Error('Unexpected snapshot contents');
   }
   await removeBackupDirectory(
     path,
-    files.map(file => file.name),
+    files.map(file => file.name).filter(name => name !== check.marker),
     check
   );
 }
@@ -128,7 +227,10 @@ async function getAllPathsInLocalBackupFilesDirectory(
     await check(path);
     // oxlint-disable-next-line no-await-in-loop
     for (const file of await readdir(path, { withFileTypes: true })) {
-      if (file.isFile()) {
+      if (
+        file.isFile() &&
+        isBackupMediaFile(file.name, bucket.name, check.stagingId)
+      ) {
         paths.push(join(path, file.name));
       }
     }
@@ -293,7 +395,10 @@ export async function writeLocalBackupMetadata({
   snapshotDir,
   backupId,
   metadataKey,
-}: LocalBackupMetadataVerificationType): Promise<void> {
+  checkDestination,
+}: LocalBackupMetadataVerificationType & {
+  checkDestination?: CheckBackupDirectory;
+}): Promise<void> {
   const iv = randomBytes(LOCAL_BACKUP_BACKUP_ID_IV_LENGTH);
   const encryptedId = encryptAesCtr(
     metadataKey,
@@ -310,7 +415,12 @@ export async function writeLocalBackupMetadata({
   });
 
   const metadataPath = join(snapshotDir, 'metadata');
-  await writeFile(metadataPath, metadataSerialized, { flag: 'wx' });
+  const file = await openBackupFile(metadataPath, checkDestination);
+  try {
+    await file.writeFile(metadataSerialized);
+  } finally {
+    await file.close();
+  }
 }
 
 export async function verifyLocalBackupMetadata({
@@ -354,12 +464,15 @@ export async function verifyLocalBackupMetadata({
 export async function writeLocalBackupFilesList({
   snapshotDir,
   mediaNames,
+  checkDestination,
 }: {
+  checkDestination?: CheckBackupDirectory;
   snapshotDir: string;
   mediaNames: Array<string>;
 }): Promise<ReadonlyArray<string>> {
   const filesListPath = join(snapshotDir, 'files');
-  const writeStream = createWriteStream(filesListPath, { flags: 'wx' });
+  const file = await openBackupFile(filesListPath, checkDestination);
+  const writeStream = file.createWriteStream();
 
   const files: Array<string> = [];
 

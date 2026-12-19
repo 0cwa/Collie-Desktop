@@ -66,13 +66,20 @@ export enum LocalBackupExportSteps {
   Error = 'Error',
 }
 
-export type LocalBackupRoot = Readonly<{ path: string; identity: string }>;
+export type LocalBackupRoot = Readonly<{
+  path: string;
+  identity: string;
+  // Random per selection, retained across restarts and same-folder resume.
+  stagingId?: string;
+  marker?: string;
+}>;
 
 export type LocalBackupFolders = Readonly<{
   current?: LocalBackupRoot;
   // Retain filesystem identities only, never a history of private paths.
   excluded: ReadonlyArray<string>;
   resume?: string;
+  resumeOwnership?: Pick<LocalBackupRoot, 'stagingId' | 'marker'>;
   // Only the kept tree can become writable again on a same-root resume.
   resumeTree?: ReadonlyArray<string>;
 }>;
