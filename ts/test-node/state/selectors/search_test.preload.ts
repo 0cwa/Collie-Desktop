@@ -503,6 +503,196 @@ describe('both/state/selectors/search', () => {
       });
     });
 
+    it('masks cached read and viewed receipts in unread results when disabled', () => {
+      const conversations = [
+        getDefaultConversation({
+          id: 'read',
+          unreadCount: 1,
+          activeAt: 1,
+          lastMessage: {
+            deletedForEveryone: false,
+            status: 'read',
+            text: 'read message',
+          },
+        }),
+        getDefaultConversation({
+          id: 'viewed',
+          unreadCount: 1,
+          activeAt: 1,
+          lastMessage: {
+            deletedForEveryone: false,
+            status: 'viewed',
+            text: 'viewed message',
+          },
+        }),
+        getDefaultConversation({
+          id: 'me',
+          isMe: true,
+          unreadCount: 1,
+          activeAt: 1,
+          lastMessage: {
+            deletedForEveryone: false,
+            status: 'read',
+            text: 'note to self',
+          },
+        }),
+      ];
+      const state: StateType = {
+        ...getEmptyRootState(),
+        conversations: {
+          ...getEmptyConversationState(),
+          conversationLookup: makeLookup(conversations, 'id'),
+        },
+        search: {
+          ...getEmptySearchState(),
+          query: '',
+          filterByUnread: true,
+        },
+        items: {
+          ...getEmptyRootState().items,
+          'read-receipt-setting': false,
+        },
+      };
+
+      const results = getSearchResults(state).conversationResults;
+      assert.isFalse(results.isLoading);
+      if (!results.isLoading) {
+        assert.deepEqual(
+          results.results
+            .map(
+              ({ id, lastMessage }) =>
+                [
+                  id,
+                  lastMessage?.deletedForEveryone === false
+                    ? lastMessage.status
+                    : undefined,
+                ] as const
+            )
+            .sort(([leftId], [rightId]) => leftId.localeCompare(rightId)),
+          [
+            ['me', 'read'],
+            ['read', 'delivered'],
+            ['viewed', 'delivered'],
+          ]
+        );
+      }
+    });
+
+    it('respects receipt setting in left-pane text search results', () => {
+      const conversations = [
+        getDefaultConversation({
+          id: 'conversation',
+          lastMessage: {
+            deletedForEveryone: false,
+            status: 'read',
+            text: 'read message',
+          },
+        }),
+        getDefaultConversation({
+          id: 'contact',
+          lastMessage: {
+            deletedForEveryone: false,
+            status: 'viewed',
+            text: 'viewed message',
+          },
+        }),
+        getDefaultConversation({
+          id: 'me',
+          isMe: true,
+          lastMessage: {
+            deletedForEveryone: false,
+            status: 'read',
+            text: 'note to self',
+          },
+        }),
+      ];
+      const state: StateType = {
+        ...getEmptyRootState(),
+        conversations: {
+          ...getEmptyConversationState(),
+          conversationLookup: makeLookup(conversations, 'id'),
+        },
+        search: {
+          ...getEmptySearchState(),
+          query: 'message',
+          conversationIds: ['conversation'],
+          contactIds: ['contact', 'me'],
+          discussionsLoading: false,
+        },
+        items: {
+          ...getEmptyRootState().items,
+          'read-receipt-setting': true,
+        },
+      };
+
+      const results = getSearchResults(state);
+      assert.isFalse(results.conversationResults.isLoading);
+      assert.isFalse(results.contactResults.isLoading);
+      if (!results.conversationResults.isLoading) {
+        assert.deepEqual(
+          results.conversationResults.results.map(({ id, lastMessage }) => [
+            id,
+            lastMessage?.deletedForEveryone === false
+              ? lastMessage.status
+              : undefined,
+          ]),
+          [['conversation', 'read']]
+        );
+      }
+      if (!results.contactResults.isLoading) {
+        assert.deepEqual(
+          results.contactResults.results.map(({ id, lastMessage }) => [
+            id,
+            lastMessage?.deletedForEveryone === false
+              ? lastMessage.status
+              : undefined,
+          ]),
+          [
+            ['contact', 'viewed'],
+            ['me', 'read'],
+          ]
+        );
+      }
+
+      const disabledState: StateType = {
+        ...state,
+        items: {
+          ...state.items,
+          'read-receipt-setting': false,
+        },
+      };
+      const disabledResults = getSearchResults(disabledState);
+      assert.isFalse(disabledResults.conversationResults.isLoading);
+      assert.isFalse(disabledResults.contactResults.isLoading);
+      if (!disabledResults.conversationResults.isLoading) {
+        assert.deepEqual(
+          disabledResults.conversationResults.results.map(
+            ({ id, lastMessage }) => [
+              id,
+              lastMessage?.deletedForEveryone === false
+                ? lastMessage.status
+                : undefined,
+            ]
+          ),
+          [['conversation', 'delivered']]
+        );
+      }
+      if (!disabledResults.contactResults.isLoading) {
+        assert.deepEqual(
+          disabledResults.contactResults.results.map(({ id, lastMessage }) => [
+            id,
+            lastMessage?.deletedForEveryone === false
+              ? lastMessage.status
+              : undefined,
+          ]),
+          [
+            ['contact', 'delivered'],
+            ['me', 'read'],
+          ]
+        );
+      }
+    });
+
     it('adds isSelected flag to conversations when filterByUnread is true', () => {
       const conversations = [
         getDefaultConversation({ id: '1' }),

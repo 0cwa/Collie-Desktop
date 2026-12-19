@@ -25,6 +25,7 @@ import { getIntl, getUserConversationId, getRegionCode } from './user.std.ts';
 import type { GetConversationByIdType } from './conversations.dom.ts';
 import {
   getConversationLookup,
+  getConversationForList,
   getConversationSelector,
   getAllConversations,
 } from './conversations.dom.ts';
@@ -40,6 +41,7 @@ import type { RawBodyRange } from '../../types/BodyRange.std.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import { getOwn } from '../../util/getOwn.std.ts';
 import type { MessageAttributesType } from '../../model-types.std.ts';
+import { getChatReadReceiptsEnabled } from './items.dom.ts';
 import { getSelectedConversationId } from './nav.std.ts';
 import type { SortSpec } from '../../util/criteria/CollieCriteria.std.ts';
 import { sortChatsByCriteria } from '../../util/criteria/ChatFolderCriteria.std.ts';
@@ -161,6 +163,7 @@ export const getSearchResults = createSelector(
     getChatFolderMatcher,
     getSelectedChatFolderSort,
     getRegionCode,
+    getChatReadReceiptsEnabled,
   ],
   (
     state: SearchStateType,
@@ -172,7 +175,8 @@ export const getSearchResults = createSelector(
     stableSelectedConversationIdInChatFolder: string | null,
     match: ChatFolderMatcher,
     folderSort: SortSpec | undefined,
-    regionCode: string | undefined
+    regionCode: string | undefined,
+    showReadReceipts: boolean
   ): Pick<
     LeftPaneSearchPropsType,
     | 'conversationResults'
@@ -206,7 +210,7 @@ export const getSearchResults = createSelector(
         conversationResults: {
           isLoading: false,
           results: sorted.map(conversation => ({
-            ...conversation,
+            ...getConversationForList(conversation, showReadReceipts),
             isSelected: selectedConversationId === conversation.id,
           })),
         },
@@ -238,13 +242,17 @@ export const getSearchResults = createSelector(
         ? { isLoading: true }
         : {
             isLoading: false,
-            results: deconstructLookup(conversationLookup, conversationIds),
+            results: deconstructLookup(conversationLookup, conversationIds).map(
+              conversation => getConversationForList(conversation, showReadReceipts)
+            ),
           },
       contactResults: discussionsLoading
         ? { isLoading: true }
         : {
             isLoading: false,
-            results: deconstructLookup(conversationLookup, contactIds),
+            results: deconstructLookup(conversationLookup, contactIds).map(
+              conversation => getConversationForList(conversation, showReadReceipts)
+            ),
           },
       messageResults: messagesLoading
         ? { isLoading: true }

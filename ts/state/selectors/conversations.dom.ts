@@ -440,6 +440,26 @@ function _shouldIncludeInChatFolder(
   return false;
 }
 
+export function getConversationForList(
+  conversation: ConversationType,
+  showReadReceipts: boolean | undefined
+): ConversationType {
+  const { lastMessage } = conversation;
+  if (
+    !showReadReceipts &&
+    !conversation.isMe &&
+    lastMessage &&
+    !lastMessage.deletedForEveryone &&
+    (lastMessage.status === 'read' || lastMessage.status === 'viewed')
+  ) {
+    return {
+      ...conversation,
+      lastMessage: { ...lastMessage, status: 'delivered' },
+    };
+  }
+  return conversation;
+}
+
 type GetLeftPaneListsProps = Readonly<{
   conversationLookup: ConversationLookupType;
   conversationComparator: (
@@ -472,19 +492,7 @@ export const _getLeftPaneLists = ({
   const pinnedConversationIdsSet = new Set(pinnedConversationIds);
 
   for (let conversation of Object.values(conversationLookup)) {
-    const { lastMessage } = conversation;
-    if (
-      !showReadReceipts &&
-      !conversation.isMe &&
-      lastMessage &&
-      !lastMessage.deletedForEveryone &&
-      (lastMessage.status === 'read' || lastMessage.status === 'viewed')
-    ) {
-      conversation = {
-        ...conversation,
-        lastMessage: { ...lastMessage, status: 'delivered' },
-      };
-    }
+    conversation = getConversationForList(conversation, showReadReceipts);
     const isSelected = selectedConversationId === conversation.id;
 
     if (isSelected) {
