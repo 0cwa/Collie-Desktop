@@ -231,7 +231,7 @@ paths = [
   "ts/components/conversation/MessageTextRenderer.dom.tsx",
   "ts/windows/main/phase0-sandbox.sandbox.ts",
   "ts/window.d.ts",
-  "_locales/en/messages.json",
+  "_locales/en/collie/geo-links.json",
 ]
 
 [layers.attachment-removal]

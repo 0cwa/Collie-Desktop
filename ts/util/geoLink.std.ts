@@ -30,7 +30,7 @@ function trimGeoPunctuation(candidate: string): string {
 }
 
 export function isValidGeoUri(value: string): boolean {
-  if (value.length > 2048 || /[\u0000-\u001f\u007f]/u.test(value)) {
+  if (value.length > 2048 || /[\p{Cc}\p{Cf}]/u.test(value)) {
     return false;
   }
   const match = GEO_COORDINATES.exec(value);
@@ -61,7 +61,10 @@ export function isValidGeoUri(value: string): boolean {
       return false;
     }
     try {
-      decodeURIComponent(query.replace(/\+/gu, '%20'));
+      // Decode only for validation. Hand off the original spelling, including + and % escapes.
+      if (/[\p{Cc}\p{Cf}]/u.test(decodeURIComponent(query))) {
+        return false;
+      }
     } catch {
       return false;
     }
@@ -78,7 +81,7 @@ export function extractGeoLinks(text: string): ReadonlyArray<GeoLinkRange> {
       continue;
     }
     const url = trimGeoPunctuation(raw);
-    if (!isValidGeoUri(url)) {
+    if (!isValidGeoUri(url) || /\p{Cf}/u.test(text[start + url.length] ?? '')) {
       continue;
     }
     result.push({ start, length: url.length, url });
@@ -94,10 +97,7 @@ function hasGeoBoundary(text: string, start: number): boolean {
   if (previous == null) {
     return false;
   }
-  return (
-    !/[\p{L}\p{N}_@]/u.test(previous) &&
-    !/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u.test(previous)
-  );
+  return !/[\p{L}\p{N}\p{Cf}_@]/u.test(previous);
 }
 
 export function mergeGeoAndWebLinks(

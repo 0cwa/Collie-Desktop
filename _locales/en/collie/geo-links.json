@@ -1,0 +1,14 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Couldn’t open this location",
+    "description": "Title shown when the operating system has no app to open a geo link"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "No maps app accepted this link. You can copy it and open it in another app.",
+    "description": "Explain that the geo link could not be handed to an operating system map app"
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Copy link",
+    "description": "Button to copy a geo link after no maps app accepts it"
+  }
+}

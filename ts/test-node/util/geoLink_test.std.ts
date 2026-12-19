@@ -30,6 +30,12 @@ describe('geo links', () => {
       'geo:1e2,0',
       'geo:0,0;u=-1',
       'geo:0,0?q=%XX',
+      'geo:0,0?q=%00',
+      'geo:0,0?q=%09',
+      'geo:0,0?q=%0d%0A',
+      'geo:0,0?q=%7F',
+      'geo:0,0?q=%C2%85',
+      'geo:0,0?q=%E2%80%AE',
       'https://example.com/geo:0,0',
       'geo:0,0\nhttps://example.com',
     ]) {
@@ -60,6 +66,46 @@ describe('geo links', () => {
     ]) {
       assert.deepEqual(extractGeoLinks(text), [], text);
     }
+  });
+
+  it('rejects formatting controls at either boundary', () => {
+    for (const control of [
+      '\u200b',
+      '\u200c',
+      '\u200d',
+      '\ufeff',
+      '\u202e',
+      '\u2066',
+      '\u2069',
+    ]) {
+      assert.isEmpty(extractGeoLinks(`${control}geo:1,2`));
+      assert.isEmpty(extractGeoLinks(`geo:1,2${control}`));
+      assert.isEmpty(extractGeoLinks(`geo:1,2?q=a${control}`));
+    }
+  });
+
+  it('preserves Android labels, encoded queries and offsets after emoji', () => {
+    const uris = [
+      'GEO:-33.86,151.21',
+      'geo:0,0?q=37.78,-122.4(Treasure%20Island)',
+      'geo:0,0?q=Eiffel+Tower',
+      'geo:48.2,16.3,123;u=40?z=12',
+      'geo:90,180',
+      'geo:-90,-180',
+    ];
+    const text = `📍${uris.join(', ')}.`;
+    assert.deepEqual(
+      extractGeoLinks(text),
+      uris.map(url => ({
+        start: text.indexOf(url),
+        length: url.length,
+        url,
+      }))
+    );
+    assert.deepEqual(
+      extractGeoLinks('(see geo:0,0?q=foo)').map(link => link.url),
+      ['geo:0,0?q=foo']
+    );
   });
 
   it('keeps merged web and geo ranges ordered and non-overlapping', () => {

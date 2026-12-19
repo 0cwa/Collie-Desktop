@@ -3,6 +3,8 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { ipcMain, shell } from 'electron';
+import childProcess from 'node:child_process';
+import { once } from 'node:events';
 
 import { isValidGeoUri } from '../../ts/util/geoLink.std.ts';
 import { strictAssert } from '../../ts/util/assert.std.ts';
@@ -19,6 +21,16 @@ export function registerGeoLinkIpc(
         'Invalid geo URI'
       );
       try {
+        if (process.platform === 'linux') {
+          // Electron can resolve as soon as the opener starts. GIO waits for
+          // the launch result, including the portal's Response in Flatpak.
+          const opener = childProcess.spawn('gio', ['open', rawUri], {
+            stdio: 'ignore',
+            timeout: 120_000,
+          });
+          const [code] = await once(opener, 'exit');
+          return code === 0;
+        }
         await shell.openExternal(rawUri);
         return true;
       } catch {

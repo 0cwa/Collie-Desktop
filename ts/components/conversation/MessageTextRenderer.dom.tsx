@@ -90,10 +90,6 @@ export function MessageTextRenderer({
   originalMessageText,
 }: Props): JSX.Element {
   const finalNodes = useMemo(() => {
-    const links = disableLinks
-      ? []
-      : extractLinks(originalMessageText, textLength, bodyRanges);
-
     // We need mentions to come last; they can't have children for proper rendering
     const sortedRanges = sortBy(bodyRanges, range =>
       BodyRange.isMention(range) ? 1 : 0
@@ -114,6 +110,15 @@ export function MessageTextRenderer({
       }
     }
 
+    // A visible fragment must never activate the hidden part of a geo URI.
+    const links = disableLinks
+      ? []
+      : extractLinks(
+          originalMessageText,
+          textLength,
+          preparedRanges,
+          isSpoilerExpanded
+        );
     const nodes = collapseRangesToDisplayNodes(messageText, [
       ...links,
       ...preparedRanges,
@@ -121,7 +126,14 @@ export function MessageTextRenderer({
 
     // Group all contigusous spoilers to create one parent spoiler element in the DOM
     return groupContiguousSpoilers(nodes);
-  }, [bodyRanges, disableLinks, messageText, originalMessageText, textLength]);
+  }, [
+    bodyRanges,
+    disableLinks,
+    isSpoilerExpanded,
+    messageText,
+    originalMessageText,
+    textLength,
+  ]);
 
   return (
     <>
@@ -141,6 +153,25 @@ export function MessageTextRenderer({
       )}
     </>
   );
+}
+
+async function openGeoLink(url: string, i18n: LocalizerType): Promise<void> {
+  try {
+    if (await window.IPC.openGeoLink(url)) {
+      return;
+    }
+  } catch {
+    // IPC failures use the same local fallback as OS refusals.
+  }
+  showConfirmationDialog({
+    title: i18n('icu:GeoLink--open-failed-title'),
+    description: i18n('icu:GeoLink--open-failed-description'),
+    cancelText: i18n('icu:close'),
+    okText: i18n('icu:GeoLink--copy'),
+    resolve: () => {
+      void window.navigator.clipboard.writeText(url);
+    },
+  });
 }
 
 function renderNode({
@@ -278,33 +309,18 @@ function renderNode({
     isInvisible ? 'MessageTextRenderer__formatting--invisible' : null
   );
 
-  if (node.url && !isInvisible && isGeoLink(node.url)) {
+  const { url } = node;
+  if (url && !isInvisible && isGeoLink(url)) {
     return (
       <a
         key={key}
         className={formattingClasses}
-        href={node.url}
+        href={url}
         data-monospace={node.isMonospace ? true : undefined}
         onClick={event => {
           event.preventDefault();
           event.stopPropagation();
-          const showUnavailableDialog = () => {
-            const { i18n } = window.SignalContext;
-            showConfirmationDialog({
-              title: i18n('icu:GeoLink--open-failed-title'),
-              description: i18n('icu:GeoLink--open-failed-description'),
-              cancelText: i18n('icu:close'),
-              okText: i18n('icu:GeoLink--copy'),
-              resolve: () => {
-                void window.navigator.clipboard.writeText(node.url!);
-              },
-            });
-          };
-          void window.IPC.openGeoLink(node.url!).then(opened => {
-            if (!opened) {
-              showUnavailableDialog();
-            }
-          }, showUnavailableDialog);
+          void openGeoLink(url, i18n);
         }}
       >
         {content}
@@ -488,7 +504,8 @@ function renderText({
 export function extractLinks(
   originalMessageText: string,
   displayedTextLength: number,
-  bodyRanges: BodyRangesForDisplayType = []
+  bodyRanges: BodyRangesForDisplayType = [],
+  isSpoilerExpanded: Record<number, boolean> = {}
 ): ReadonlyArray<BodyRange<{ url: string }>> {
   // to support emojis immediately before links
   // we replace emojis with a space for each byte
@@ -508,7 +525,10 @@ export function extractLinks(
       match.start + match.length <= displayedTextLength &&
       !bodyRanges.some(
         range =>
-          BodyRange.isMention(range) &&
+          (BodyRange.isMention(range) ||
+            (BodyRange.isFormatting(range) &&
+              range.style === BodyRange.Style.SPOILER &&
+              !isSpoilerExpanded[range.spoilerId ?? 0])) &&
           match.start < range.start + range.length &&
           range.start < match.start + match.length
       )

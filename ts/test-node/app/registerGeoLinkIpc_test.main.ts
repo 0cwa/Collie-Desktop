@@ -4,6 +4,7 @@
 
 import { assert } from 'chai';
 import { BrowserWindow, ipcMain, shell } from 'electron';
+import childProcess from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,6 +59,7 @@ describe('geo link IPC', () => {
   });
 
   it('opens only a validated URI on deliberate IPC invocation', async () => {
+    sandbox.stub(process, 'platform').value('darwin');
     const open = sandbox.stub(shell, 'openExternal').resolves();
     const result = await owner.webContents.executeJavaScript(
       `window.openGeoLink('geo:-33.86,151.21?z=12')`
@@ -67,6 +69,7 @@ describe('geo link IPC', () => {
   });
 
   it('returns a recoverable refusal when no OS handler accepts the URI', async () => {
+    sandbox.stub(process, 'platform').value('win32');
     sandbox.stub(shell, 'openExternal').rejects(new Error('no handler'));
     const result = await owner.webContents.executeJavaScript(
       `window.openGeoLink('geo:0,0?q=Eiffel+Tower')`
@@ -74,13 +77,35 @@ describe('geo link IPC', () => {
     assert.isFalse(result);
   });
 
+  [0, 2, null].forEach(code => {
+    it(`reports the Linux opener's exit status (${code}) without retrying`, async () => {
+      sandbox.stub(process, 'platform').value('linux');
+      const open = sandbox.stub(shell, 'openExternal').resolves();
+      const child = new childProcess.ChildProcess();
+      const spawn = sandbox.stub(childProcess, 'spawn').callsFake(() => {
+        queueMicrotask(() => child.emit('exit', code));
+        return child;
+      });
+      const uri = 'GEO:0,0?q=Treasure%20Island+Pier&z=12';
+      const result = await owner.webContents.executeJavaScript(
+        `window.openGeoLink('${uri}')`
+      );
+      assert.strictEqual(result, code === 0);
+      assert.isTrue(spawn.calledOnceWith('gio', ['open', uri]));
+      assert.isFalse(open.called);
+    });
+  });
+
   it('rejects invalid URIs without invoking the OS', async () => {
     const open = sandbox.stub(shell, 'openExternal').resolves();
+    const spawn = sandbox.stub(childProcess, 'spawn');
     const rejected = await owner.webContents.executeJavaScript(
-      `window.openGeoLink('geo:90.1,0').then(() => false, () => true)`
+      `Promise.all(['geo:90.1,0', 'geo:0,0?q=%0A'].map(uri =>
+        window.openGeoLink(uri).then(() => false, () => true)))`
     );
-    assert.isTrue(rejected);
+    assert.deepEqual(rejected, [true, true]);
     assert.isFalse(open.called);
+    assert.isFalse(spawn.called);
   });
 
   it('rejects IPC from a different window', async () => {
