@@ -334,6 +334,26 @@ infrastructure doesn't kick in while you're developing.
 production servers will _unregister_ your mobile device! All messages from your contacts
 will go to your new development desktop app instead of your phone.
 
+## Preparing Collie Desktop release notes
+
+Update `ts/components/desktopReleaseHistory.data.std.ts` before building the
+release. Match the package version exactly, including its prerelease suffix,
+and use the release date in YYYY-MM-DD format. Check each user-visible change
+against the release notes and merged Desktop PRs for that version. Choose an
+existing topic and, when linking a Desktop PR, enter its numeric ID. Use an empty
+entries array for a release confirmed to have no notes. Leave unknown versions
+out of the catalog.
+
+Run the bundled catalog validation and version-selection tests from the project
+root after installing dependencies:
+
+```sh
+node --import=tsx node_modules/mocha/bin/mocha.js --no-config --fail-zero ts/test-node/components/desktopReleaseHistory_test.std.ts
+```
+
+Open Help in the packaged app and check that the release history shows the
+notes for the installed version offline.
+
 ## Testing Production Builds
 
 To test changes to the build system, build a release using
