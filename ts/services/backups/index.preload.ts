@@ -5,11 +5,16 @@ import { pipeline } from 'node:stream/promises';
 import { PassThrough } from 'node:stream';
 import type { Readable, Writable } from 'node:stream';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import fsExtra from 'fs-extra';
 import { basename, join } from 'node:path';
 import { createGunzip } from 'node:zlib';
-import { createCipheriv, createHmac, randomBytes } from 'node:crypto';
+import {
+  createCipheriv,
+  createHmac,
+  randomBytes,
+  randomUUID,
+} from 'node:crypto';
 import lodash from 'lodash';
 import { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
 import { BackupKey } from '@signalapp/libsignal-client/dist/AccountKeys.js';
@@ -95,13 +100,25 @@ import {
 import { FileStream } from './util/FileStream.node.ts';
 import { ToastType } from '../../types/Toast.std.ts';
 import { isAdhoc, isNightly } from '../../util/version.std.ts';
+import {
+  checkBackupContents,
+  createBackupDirectoryCheck,
+  deleteBackupFolder,
+  ensureBackupSubdirectory,
+  identifyBackupRoot,
+  prepareBackupFolder,
+  rememberBackupTree,
+} from './util/backupFolder.node.ts';
 import type { ValidateLocalBackupStructureResultType } from './util/localBackup.node.ts';
 import {
+  openBackupFile,
   writeLocalBackupMetadata,
   verifyLocalBackupMetadata,
   writeLocalBackupFilesList,
   readLocalBackupFilesList,
   pruneLocalBackups,
+  removeBackupSnapshot,
+  type CheckBackupDirectory,
   validateLocalBackupStructure,
   getLocalBackupFilesDirectory,
   getLocalBackupSnapshotDirectory,
@@ -125,6 +142,8 @@ import { LOCAL_BACKUP_VERSION } from './constants.std.ts';
 import { getTimestampForFolder } from '../../util/timestamp.std.ts';
 import { MEBIBYTE } from '../../types/AttachmentSize.std.ts';
 import {
+  getLocalBackupFolder,
+  type LocalBackupFolders,
   NotEnoughStorageError,
   RanOutOfStorageError,
   StoragePermissionsError,
@@ -132,7 +151,36 @@ import {
 import { getFreeDiskSpace } from '../../util/getFreeDiskSpace.node.ts';
 import { Purpose } from '@signalapp/libsignal-client/dist/MessageBackup.js';
 
-const { ensureFile, exists } = fsExtra;
+async function verifySnapshotOwner(snapshotDir: string): Promise<void> {
+  await verifyLocalBackupMetadata({
+    snapshotDir,
+    backupId: getBackupId(),
+    metadataKey: getLocalBackupMetadataKey(),
+  });
+}
+
+async function readBackupFolders(
+  value: string | LocalBackupFolders | undefined
+): Promise<LocalBackupFolders> {
+  if (typeof value !== 'string') {
+    return value ?? { excluded: [] };
+  }
+  return { current: await identifyBackupRoot(value), excluded: [] };
+}
+
+// An intermediate configuration may remember exclusions without having
+// recorded positive ownership. It can still be kept or switched away from.
+function requireWritableBackupRoot(folders: LocalBackupFolders) {
+  const root = folders.current;
+  strictAssert(root, 'Missing backup directory identity');
+  strictAssert(
+    !folders.excluded.length || root.marker,
+    'Unowned backup directory'
+  );
+  return root;
+}
+
+const { ensureFile } = fsExtra;
 
 type EncryptedExportEncodingType = {
   type: 'encrypted';
@@ -184,6 +232,13 @@ export type ValidationResultType = Readonly<
       error: string;
     }
 >;
+
+type LocalExportOptions = {
+  backupsBaseDir: string;
+  abortSignal: AbortSignal;
+  onProgress: OnProgressCallback;
+  mediaSelection?: LocalBackupMediaSelection;
+};
 
 export class BackupsService {
   #isStarted = false;
@@ -310,12 +365,39 @@ export class BackupsService {
     }
   }
 
-  public async exportLocalBackup(options: {
-    backupsBaseDir: string;
-    abortSignal: AbortSignal;
-    onProgress: OnProgressCallback;
-    mediaSelection?: LocalBackupMediaSelection;
-  }): Promise<LocalBackupExportResultType> {
+  // Reject overlapping requests instead of queueing a destructive action
+  // that could otherwise execute against a different folder.
+  #localBackupBusy = false;
+
+  async #withLocalBackupLock<T>(run: () => Promise<T>): Promise<T> {
+    if (this.#localBackupBusy) {
+      throw new Error('Local backup operation already in progress');
+    }
+    this.#localBackupBusy = true;
+    try {
+      return await run();
+    } finally {
+      this.#localBackupBusy = false;
+    }
+  }
+
+  public async exportLocalBackup(
+    options: LocalExportOptions & {
+      onSuccess?: (snapshotDir: string) => Promise<void>;
+    }
+  ): Promise<LocalBackupExportResultType> {
+    return this.#withLocalBackupLock(async () => {
+      const result = await this.#exportLocalBackup(options);
+      if (!options.abortSignal.aborted) {
+        await options.onSuccess?.(result.snapshotDir);
+      }
+      return result;
+    });
+  }
+
+  async #exportLocalBackup(
+    options: LocalExportOptions
+  ): Promise<LocalBackupExportResultType> {
     const fnLog = log.child('exportLocalBackup');
     fnLog.info('starting...');
 
@@ -325,8 +407,44 @@ export class BackupsService {
       fnLog.info('offline; skipping wait for empty queues');
     }
 
-    // Just in case it's been deleted, ensure the backup dir exists
-    await mkdir(options.backupsBaseDir, { recursive: true });
+    const configured = itemStorage.get('localBackupFolder');
+    strictAssert(
+      getLocalBackupFolder(configured) === options.backupsBaseDir,
+      'Unexpected backup folder'
+    );
+    // Bind legacy paths before the first write. Never re-create a missing mount.
+    const folders =
+      typeof configured === 'string' || !configured?.current?.stagingId
+        ? await itemStorage.updateLocalBackupFolder(async previous => {
+            const legacy = await readBackupFolders(previous);
+            const current = requireWritableBackupRoot(legacy);
+            await checkBackupContents(
+              current.path,
+              verifySnapshotOwner,
+              current
+            );
+            return {
+              ...legacy,
+              current: {
+                ...current,
+                stagingId: current.stagingId ?? randomUUID(),
+              },
+            };
+          })
+        : configured;
+    strictAssert(folders, 'Missing backup folder configuration');
+    const root = requireWritableBackupRoot(folders);
+    const checkDestination = createBackupDirectoryCheck(
+      root,
+      folders.excluded,
+      () => {
+        strictAssert(
+          itemStorage.get('localBackupFolder') === folders,
+          'Backup configuration changed'
+        );
+      }
+    );
+    await checkDestination(root.path);
 
     const freeSpaceBytes = await getFreeDiskSpace(options.backupsBaseDir);
     const bytesNeeded = MIMINUM_DISK_SPACE_FOR_LOCAL_EXPORT - freeSpaceBytes;
@@ -340,24 +458,21 @@ export class BackupsService {
       backupsBaseDir: options.backupsBaseDir,
     });
 
-    await mkdir(filesDir, { recursive: true });
+    await ensureBackupSubdirectory(filesDir, checkDestination);
 
     const snapshotDir = getLocalBackupSnapshotDirectory(
       options.backupsBaseDir,
       Date.now()
     );
 
-    if (await exists(snapshotDir)) {
-      throw new Error('snapshotDir already exists');
-    }
-
+    // Never clean up a snapshot we did not create.
+    await ensureBackupSubdirectory(snapshotDir, checkDestination, true);
     try {
-      await mkdir(snapshotDir, { recursive: true });
-
       const messageAgeLimitDays = await window.IPC.getMessageAgeLimitDays();
       const exportResult = await this.#runExclusiveExport(() =>
         this.#exportEncryptedAndValidate({
           path: join(snapshotDir, 'main'),
+          checkDestination,
           policy: getBackupContentPolicy({
             type: 'local-encrypted',
             mediaSelection: options.mediaSelection,
@@ -376,6 +491,7 @@ export class BackupsService {
       fnLog.info('writing local backup files list');
       const filesWritten = await writeLocalBackupFilesList({
         snapshotDir,
+        checkDestination,
         mediaNames: exportResult.mediaNames,
       });
       const filesRead = await readLocalBackupFilesList(snapshotDir);
@@ -390,12 +506,13 @@ export class BackupsService {
         backupId: getBackupId(),
         metadataKey: getLocalBackupMetadataKey(),
       };
-      await writeLocalBackupMetadata(metadataArgs);
+      await writeLocalBackupMetadata({ ...metadataArgs, checkDestination });
       await verifyLocalBackupMetadata(metadataArgs);
 
       await this.#runLocalAttachmentBackupJobs({
         attachmentBackupJobs: exportResult.attachmentBackupJobs,
         baseDir: options.backupsBaseDir,
+        checkDestination,
         onProgress: options.onProgress,
         abortSignal: options.abortSignal,
       });
@@ -404,6 +521,7 @@ export class BackupsService {
         await pruneLocalBackups({
           backupsBaseDir: options.backupsBaseDir,
           numSnapshotsToKeep: LOCAL_BACKUP_SNAPSHOTS_TO_KEEP,
+          checkDestination,
         });
       } catch (error) {
         fnLog.warn(
@@ -412,6 +530,7 @@ export class BackupsService {
         );
       }
 
+      await checkDestination(snapshotDir);
       return { ...exportResult, snapshotDir };
     } catch (e) {
       if (options.abortSignal.aborted) {
@@ -421,7 +540,7 @@ export class BackupsService {
       }
 
       fnLog.info('Deleting just-created snapshot directory');
-      await rm(snapshotDir, { recursive: true, force: true });
+      await removeBackupSnapshot(snapshotDir, checkDestination);
       fnLog.info('Deleted just-created directory');
 
       // Prune to remove any files which may have been written before the error occurred
@@ -429,6 +548,7 @@ export class BackupsService {
         await pruneLocalBackups({
           backupsBaseDir: options.backupsBaseDir,
           numSnapshotsToKeep: LOCAL_BACKUP_SNAPSHOTS_TO_KEEP,
+          checkDestination,
         });
       } catch (error) {
         fnLog.warn(
@@ -1061,19 +1181,27 @@ export class BackupsService {
   }
 
   async pickLocalBackupFolder(): Promise<string | undefined> {
-    const { canceled, dirPath: backupsParentDir } =
-      await window.IPC.showOpenFolderDialog();
-    if (canceled || !backupsParentDir) {
-      return;
-    }
-
-    const localBackupsBaseDir = join(backupsParentDir, LOCAL_BACKUP_DIR_NAME);
-
-    await mkdir(localBackupsBaseDir, { recursive: true });
-
-    await itemStorage.put('localBackupFolder', localBackupsBaseDir);
-    addSensitivePath(localBackupsBaseDir);
-    return localBackupsBaseDir;
+    const selected = await this.#withLocalBackupLock(() =>
+      itemStorage.updateLocalBackupFolder(async (previous, checkCurrent) => {
+        const { canceled, dirPath } = await window.IPC.showOpenFolderDialog({
+          useMainWindow: true,
+        });
+        if (canceled || !dirPath) {
+          return undefined;
+        }
+        checkCurrent();
+        const folders = await prepareBackupFolder(
+          dirPath,
+          await readBackupFolders(previous),
+          verifySnapshotOwner
+        );
+        if (folders?.current) {
+          addSensitivePath(folders.current.path);
+        }
+        return folders;
+      })
+    );
+    return selected?.current?.path;
   }
 
   async disableLocalBackups({
@@ -1081,34 +1209,44 @@ export class BackupsService {
   }: {
     deleteExistingBackups: boolean;
   }): Promise<void> {
-    const backupsBaseDir = itemStorage.get('localBackupFolder');
+    return this.#withLocalBackupLock(() =>
+      this.#disableLocalBackups(deleteExistingBackups)
+    );
+  }
 
+  async #disableLocalBackups(deleteExistingBackups: boolean): Promise<void> {
+    await itemStorage.updateLocalBackupFolder(
+      async (previous, checkCurrent) => {
+        const folders = await readBackupFolders(previous);
+        const root = folders.current;
+        strictAssert(root, 'No backup folder selected');
+        if (!deleteExistingBackups) {
+          return {
+            excluded: folders.excluded,
+            resumeTree: await rememberBackupTree(folders),
+            resume: root.identity,
+            resumeOwnership: { marker: root.marker, stagingId: root.stagingId },
+          };
+        }
+
+        strictAssert(
+          basename(root.path) === LOCAL_BACKUP_DIR_NAME &&
+            (await lstat(root.path)).isDirectory(),
+          'Unexpected backup directory'
+        );
+        await deleteBackupFolder(
+          requireWritableBackupRoot(folders),
+          folders.excluded,
+          verifySnapshotOwner,
+          checkCurrent
+        );
+        return { excluded: folders.excluded };
+      }
+    );
     await Promise.all([
       itemStorage.remove('lastLocalBackup'),
-      itemStorage.remove('localBackupFolder'),
       itemStorage.remove('backupKeyViewedHash'),
     ]);
-
-    if (deleteExistingBackups) {
-      if (!backupsBaseDir) {
-        log.error('disableLocalBackups: backups dir not set');
-        return;
-      }
-
-      if (basename(backupsBaseDir) !== LOCAL_BACKUP_DIR_NAME) {
-        log.warn(
-          'disableLocalBackups: backups dir does not have expected name, bailing on deleting backups'
-        );
-        return;
-      }
-
-      await rm(backupsBaseDir, {
-        force: true,
-        recursive: true,
-        maxRetries: 10,
-      });
-      log.info('disableLocalBackups: deleted backups directory');
-    }
   }
 
   // Test harness
@@ -1218,20 +1356,26 @@ export class BackupsService {
 
   async #exportEncryptedAndValidate({
     path,
+    checkDestination,
     policy,
     encoding,
     abortSignal,
   }: {
     path: string;
+    checkDestination?: CheckBackupDirectory;
     policy: BackupContentPolicy;
     encoding: EncryptedExportEncodingType;
     abortSignal: AbortSignal;
   }): Promise<ExportResultType> {
+    // The exclusive export drains attachment jobs before reaching this point.
+    const sink = checkDestination
+      ? (await openBackupFile(path, checkDestination)).createWriteStream()
+      : createWriteStream(path);
     const exportResult = await this.#runExport({
       policy,
       encoding,
       abortSignal,
-      sink: createWriteStream(path),
+      sink,
     });
 
     await validateBackup(
@@ -1349,11 +1493,13 @@ export class BackupsService {
   async #runLocalAttachmentBackupJobs({
     attachmentBackupJobs,
     baseDir,
+    checkDestination,
     onProgress,
     abortSignal,
   }: {
     attachmentBackupJobs: ExportResultType['attachmentBackupJobs'];
     baseDir: string;
+    checkDestination?: CheckBackupDirectory;
     onProgress: OnProgressCallback;
     abortSignal: AbortSignal;
   }) {
@@ -1392,7 +1538,7 @@ export class BackupsService {
 
       try {
         // oxlint-disable-next-line no-await-in-loop
-        await runAttachmentBackupJob(job, baseDir);
+        await runAttachmentBackupJob(job, baseDir, checkDestination);
 
         currentBytes += job.data.size;
         onProgress(currentBytes, totalAttachmentBytes);
@@ -1733,7 +1879,9 @@ export class BackupsService {
 export const backupsService = new BackupsService();
 
 itemStorage.onready(() => {
-  const localBackupFolder = itemStorage.get('localBackupFolder');
+  const localBackupFolder = getLocalBackupFolder(
+    itemStorage.get('localBackupFolder')
+  );
   if (localBackupFolder) {
     addSensitivePath(localBackupFolder);
   }

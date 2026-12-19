@@ -2,3 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 export function clonefile(src: string, dst: string): Promise<void>;
+
+export function renameDirectoryExclusive(
+  source: string,
+  destination: string
+): void;

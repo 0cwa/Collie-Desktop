@@ -337,6 +337,17 @@ marker = { file = "ts/components/Preferences.dom.tsx", text = "prepareDeleteData
 
 # Backup
 
+[layers.backup-folder-change]
+kind = "feature"
+about = "Change the destination for future local backups"
+paths = [
+  "_locales/en/collie/backup-folder-change.json",
+  "docs/BACKUP-DIRECTORY-LIFECYCLE.md",
+  "packages/clonefile/backup_directory.cc",
+  "ts/services/backups/util/backupFolder.node.ts",
+  "ts/test-electron/services/backupFolder_test.preload.ts",
+]
+
 [layers.backup-media-selection]
 kind = "feature"
 about = "Choose media categories for each local backup"

@@ -40,6 +40,7 @@ import { AxoAlertDialog } from '../axo/dialogs/AxoAlertDialog.dom.tsx';
 import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
 import { LocalBackupsConfirmKeyDialog } from './LocalBackupsConfirmKeyDialog.dom.tsx';
 import { LocalBackupsSetupIcon } from './LocalBackupsSetupIcon.dom.tsx';
+import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import {
   LOCAL_BACKUP_MEDIA_CATEGORIES,
@@ -98,20 +99,47 @@ export function PreferencesLocalBackups({
     useState<boolean>(false);
   const [isSelectingMedia, setIsSelectingMedia] = useState(false);
 
+  const folderLabelId = useId();
+  const [choosing, setChoosing] = useState(false);
+  const [folderError, setFolderError] = useState(false);
+
+  async function chooseFolder() {
+    setChoosing(true);
+    setFolderError(false);
+    let folder: string | undefined;
+    try {
+      folder = await pickLocalBackupFolder();
+    } catch {
+      // File system errors can contain private paths.
+      setFolderError(true);
+    }
+    setChoosing(false);
+    return folder;
+  }
+
+  const errorMessage = folderError ? (
+    <span role="alert" className={tw('block type-body-small text-destructive')}>
+      {i18n('icu:LocalBackups__folder-error')}
+    </span>
+  ) : null;
+
   if (settingsLocation.page === SettingsPage.LocalBackupsSetupFolder) {
     if (localBackupFolder) {
       setSettingsLocation({ page: SettingsPage.LocalBackups });
     }
     return (
-      <LocalBackupsSetupFolderPicker
-        i18n={i18n}
-        pickLocalBackupFolder={async () => {
-          const folder = await pickLocalBackupFolder();
-          if (folder) {
-            setSettingsLocation({ page: SettingsPage.LocalBackupsSetupKey });
-          }
-        }}
-      />
+      <>
+        <LocalBackupsSetupFolderPicker
+          i18n={i18n}
+          pickLocalBackupFolder={async () => {
+            const folder = await chooseFolder();
+            if (folder) {
+              setSettingsLocation({ page: SettingsPage.LocalBackupsSetupKey });
+            }
+          }}
+        />
+        {errorMessage}
+      </>
     );
   }
 
@@ -171,12 +199,13 @@ export function PreferencesLocalBackups({
     </a>
   );
 
-  const lastBackupText = lastLocalBackup
-    ? formatTimestamp(lastLocalBackup.timestamp, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      })
-    : i18n('icu:Preferences__local-backups-last-backup-never');
+  const lastBackupText =
+    lastLocalBackup && lastLocalBackup.backupsFolder === localBackupFolder
+      ? formatTimestamp(lastLocalBackup.timestamp, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })
+      : i18n('icu:LocalBackups__empty-folder');
 
   let showInFolderText = i18n(
     'icu:PlaintextExport--CompleteDialog--ShowFiles--Windows'
@@ -253,6 +282,27 @@ export function PreferencesLocalBackups({
                   {showInFolderText}
                 </AxoItem.Action>
               </AxoItem.Accessory>
+            </AxoItem.Content>
+          </AxoItem.Root>
+
+          <AxoItem.Root disabled={choosing}>
+            <AxoItem.Content>
+              <AxoItem.Label id={folderLabelId}>
+                <CollieSettingTitle>
+                  {i18n('icu:LocalBackups__change-folder')}
+                </CollieSettingTitle>
+              </AxoItem.Label>
+              <AxoItem.Description>
+                {i18n('icu:LocalBackups__change-folder-description')}
+                {errorMessage}
+              </AxoItem.Description>
+              <AxoItem.HiddenTrigger
+                labelledby={folderLabelId}
+                onClick={chooseFolder}
+              />
+              <AxoItem.Trailing>
+                <AxoItem.Arrow />
+              </AxoItem.Trailing>
             </AxoItem.Content>
           </AxoItem.Root>
 
@@ -627,7 +677,7 @@ function DisableLocalBackupsDialog({
         <AxoDialog.Body>
           <AxoDialog.Description>
             <p className={tw('mb-2.5')}>
-              {i18n('icu:Preferences__local-backups-turn-off-confirmation')}
+              {i18n('icu:LocalBackups__turn-off-description')}
             </p>
           </AxoDialog.Description>
 
@@ -642,7 +692,7 @@ function DisableLocalBackupsDialog({
               disabled={isPending}
               onCheckedChange={setDeleteExistingBackups}
             />
-            {i18n('icu:Preferences__local-backups-turn-off-delete')}
+            {i18n('icu:LocalBackups__delete-current')}
           </label>
         </AxoDialog.Body>
         <AxoDialog.Footer>

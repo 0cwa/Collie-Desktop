@@ -1,0 +1,26 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Change folder",
+    "description": "Action on the local backup management screen"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Future backups will go to the new folder. Earlier backups will stay where they are.",
+    "description": "Changing folders does not move existing backups"
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Couldn’t use this folder. Choose a writable location outside existing backups.",
+    "description": "A local backup folder could not be selected or saved"
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "No backup here yet",
+    "description": "There is no completed backup in the selected folder"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "You’ll need to turn backups back on to create new ones. Backups in earlier folders will stay where they are.",
+    "description": "Turning off local backups leaves earlier folders untouched"
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Delete all backups in the current folder",
+    "description": "Checkbox to delete only the current local backup folder"
+  }
+}

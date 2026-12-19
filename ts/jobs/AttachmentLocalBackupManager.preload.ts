@@ -1,24 +1,27 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { createWriteStream } from 'node:fs';
-import { extname } from 'pathe';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { extname, join } from 'node:path';
 import { mkdir, rename } from 'node:fs/promises';
 import { exists } from 'fs-extra';
-import { clonefile } from '@signalapp/clonefile';
+import { pipeline } from 'node:stream/promises';
 
 import {
   doesAttachmentExist,
   getAbsoluteAttachmentPath as doGetAbsoluteAttachmentPath,
 } from '../util/migrations.preload.ts';
+import { decryptAttachmentV2ToSink } from '../AttachmentCrypto.node.ts';
 import {
-  decryptAttachmentV2ToSink,
-  safeUnlink,
-} from '../AttachmentCrypto.node.ts';
-import {
+  type CheckBackupDirectory,
+  openBackupFile,
+  removeBackupFile,
+  withBackupDirectory,
   getLocalBackupDirectoryForMediaName,
   getLocalBackupPathForMediaName,
 } from '../services/backups/util/localBackup.node.ts';
+import { ensureBackupSubdirectory } from '../services/backups/util/backupFolder.node.ts';
+import { strictAssert } from '../util/assert.std.ts';
 import { redactGenericText } from '../util/privacy.node.ts';
 import { getRandomBytes } from '../Crypto.node.ts';
 import * as Bytes from '../Bytes.std.ts';
@@ -41,6 +44,7 @@ export function getJobIdForLogging(
 export async function runAttachmentBackupJob(
   job: CoreAttachmentLocalBackupJobType,
   backupsBaseDir: string,
+  checkDestination: CheckBackupDirectory | undefined,
   dependencies: RunAttachmentBackupJobDependenciesType = {
     getAbsoluteAttachmentPath: doGetAbsoluteAttachmentPath,
     decryptAttachmentV2ToSink,
@@ -63,8 +67,6 @@ export async function runAttachmentBackupJob(
     mediaName,
   });
 
-  await mkdir(localBackupFileDir, { recursive: true });
-
   const sourceAttachmentPath = dependencies.getAbsoluteAttachmentPath(path);
   const destinationLocalBackupFilePath = getLocalBackupPathForMediaName({
     backupsBaseDir,
@@ -72,6 +74,7 @@ export async function runAttachmentBackupJob(
   });
 
   if (isPlaintextExport) {
+    await mkdir(localBackupFileDir, { recursive: true });
     const extension = getExtension(contentType, fileName);
     const outPath = extension
       ? `${destinationLocalBackupFilePath}.${extension}`
@@ -88,22 +91,35 @@ export async function runAttachmentBackupJob(
       outFileStream
     );
   } else {
+    strictAssert(checkDestination, 'Missing backup destination check');
+    strictAssert(/^[a-f0-9]{64}$/.test(mediaName), 'Invalid local media name');
+    await ensureBackupSubdirectory(localBackupFileDir, checkDestination);
     if (await exists(destinationLocalBackupFilePath)) {
       // File already backed up
       return;
     }
 
-    // File is already encrypted with localKey, so we just copy it to the backup dir.
-    // The temp file must be a sibling of the destination so that rename stays on the
-    // same filesystem — the backup dir may be on a different partition than the app's
-    // temp dir, and rename only works within a single filesystem.
-    const tempPath = `${destinationLocalBackupFilePath}.tmp-${Bytes.toHex(getRandomBytes(8))}`;
-
+    // Keep staging on the destination volume. Its random folder ID survives
+    // restart, while a fresh suffix lets a retry proceed before pruning.
+    const { stagingId } = checkDestination;
+    strictAssert(stagingId, 'Missing backup staging identity');
+    const tempName = `${mediaName}.tmp-${stagingId}-${Bytes.toHex(getRandomBytes(8))}`;
+    const tempPath = join(localBackupFileDir, tempName);
+    const file = await openBackupFile(tempPath, checkDestination);
     try {
-      await clonefile(sourceAttachmentPath, tempPath);
-      await rename(tempPath, destinationLocalBackupFilePath);
+      await pipeline(
+        createReadStream(sourceAttachmentPath),
+        file.createWriteStream()
+      );
+      await withBackupDirectory(
+        localBackupFileDir,
+        checkDestination,
+        async directory => {
+          await rename(join(directory, tempName), join(directory, mediaName));
+        }
+      );
     } catch (error) {
-      await safeUnlink(tempPath);
+      await removeBackupFile(tempPath, checkDestination);
       throw error;
     }
   }

@@ -12,6 +12,7 @@ import { backupsService } from '../../services/backups/index.preload.ts';
 import {
   NotEnoughStorageError,
   LocalExportErrors,
+  getLocalBackupFolder,
   PlaintextExportSteps,
   RanOutOfStorageError,
   StoragePermissionsError,
@@ -126,7 +127,9 @@ function startLocalBackupExport(
       return;
     }
 
-    const localBackupFolder = itemStorage.get('localBackupFolder');
+    const localBackupFolder = getLocalBackupFolder(
+      itemStorage.get('localBackupFolder')
+    );
     if (!localBackupFolder) {
       log.error('startLocalBackupExport: Cannot start, no backup folder set');
       return;
@@ -176,25 +179,25 @@ function startLocalBackupExport(
         { leading: true, trailing: true }
       );
 
-      const { snapshotDir } = await backupsService.exportLocalBackup({
+      await backupsService.exportLocalBackup({
         backupsBaseDir: localBackupFolder,
         abortSignal: abortController.signal,
         onProgress,
         mediaSelection,
+        onSuccess: snapshotDir => {
+          complete = true;
+          return itemStorage.put('lastLocalBackup', {
+            timestamp: Date.now(),
+            backupsFolder: localBackupFolder,
+            snapshotDir,
+          });
+        },
       });
-
-      complete = true;
 
       if (abortController.signal.aborted) {
         dispatch(clearWorkflow());
         return;
       }
-
-      await itemStorage.put('lastLocalBackup', {
-        timestamp: Date.now(),
-        backupsFolder: localBackupFolder,
-        snapshotDir,
-      });
 
       dispatch({
         type: SET_WORKFLOW,

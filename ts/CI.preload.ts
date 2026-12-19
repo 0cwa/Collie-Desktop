@@ -277,6 +277,7 @@ export function getCI({
   }
 
   async function exportLocalBackup(backupsBaseDir: string): Promise<string> {
+    await configureLocalBackup(backupsBaseDir);
     const { snapshotDir } = await backupsService.exportLocalBackup({
       backupsBaseDir,
       onProgress: () => null,

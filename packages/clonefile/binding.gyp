@@ -1,4 +1,11 @@
 {
+  "targets": [{
+    "target_name": "backup_directory",
+    "dependencies": [
+      "<!(node -p \"require('node-addon-api').targets\"):node_addon_api",
+    ],
+    "sources": ["backup_directory.cc"],
+  }],
   "conditions": [
     ["OS=='mac'", {
       "targets": [{
