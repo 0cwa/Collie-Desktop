@@ -41,6 +41,7 @@ export const createTemplate = (
     showAbout,
     showDebugLog,
     showKeyboardShortcuts,
+    showReleaseHistory,
     showSettings,
     openArtCreator,
     zoomIn,
@@ -187,6 +188,10 @@ export const createTemplate = (
         },
         {
           type: 'separator',
+        },
+        {
+          label: i18n('icu:desktopReleaseHistoryHelpLabel'),
+          click: showReleaseHistory,
         },
         {
           label: i18n('icu:contactUs'),

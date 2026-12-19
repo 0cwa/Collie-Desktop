@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Desktop release history"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Show release history"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Release notes are bundled with Desktop and available offline. Links open only when selected."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Highlights"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Releases"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Features"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privacy"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Appearance"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Reliability"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Packaging"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "This is a development build. Its release notes are not published yet."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Release notes are not available for this version."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "This version was released without additional notes."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Show release notes"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Hide release notes"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Desktop pull request {number}"
+  }
+}

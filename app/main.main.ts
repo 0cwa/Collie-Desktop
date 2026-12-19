@@ -1421,6 +1421,11 @@ function openReleaseNotes() {
   );
 }
 
+function showReleaseHistory() {
+  mainWindow?.show();
+  mainWindow?.webContents.send('show-release-notes');
+}
+
 function openSupportPage() {
   // If we omit the language, the site will detect the language and redirect
   drop(
@@ -2725,6 +2730,7 @@ function setupMenu(options?: Partial<CreateTemplateOptionsType>) {
     showAbout,
     showDebugLog: showDebugLogWindow,
     showKeyboardShortcuts,
+    showReleaseHistory,
     showSettings: () => {
       if (!settingsChannel) {
         log.warn(

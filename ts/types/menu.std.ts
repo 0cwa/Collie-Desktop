@@ -28,6 +28,7 @@ export type MenuActionsType = Readonly<{
   showAbout: () => unknown;
   showDebugLog: () => unknown;
   showKeyboardShortcuts: () => unknown;
+  showReleaseHistory: () => unknown;
   showSettings: () => unknown;
   showWindow: () => unknown;
   stageLocalBackupForImport: () => unknown;

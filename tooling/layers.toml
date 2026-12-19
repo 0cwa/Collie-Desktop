@@ -373,6 +373,22 @@ marker = { file = "ts/components/PreferencesLocalBackups.dom.tsx", text = "promp
 
 # Infrastructure
 
+[layers.project-log]
+kind = "feature"
+about = "Show bundled Desktop release history from What's New and Help"
+paths = [
+  "app/menu.std.ts",
+  "ts/components/WhatsNewModal.dom.tsx",
+  "ts/components/desktopReleaseHistory.data.std.ts",
+  "ts/components/desktopReleaseHistory.std.ts",
+  "ts/test-node/components/desktopReleaseHistory_test.std.ts",
+  "ts/test-node/app/menu_test.node.ts",
+  "ts/test-mock/messaging/desktop_release_history_test.node.ts",
+  "ts/types/menu.std.ts",
+  "_locales/en/collie/desktop-release-history.json",
+]
+marker = { file = "app/main.main.ts", text = "showReleaseHistory" }
+
 [layers.app-shell]
 kind = "infra"
 about = "Where Collie main-process modules and strings plug into the app"
