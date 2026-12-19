@@ -61,6 +61,8 @@ export const SmartInstallScreen = memo(function SmartInstallScreen() {
           hasExpired,
           updates,
           currentVersion: window.getVersion(),
+          hasConfiguredUpdater:
+            window.SignalContext.config.hasConfiguredUpdater,
           startUpdate,
           forceCheck,
           retryGetQrCode: startInstaller,
@@ -90,6 +92,8 @@ export const SmartInstallScreen = memo(function SmartInstallScreen() {
           onRetry: retryBackupImport,
           updates,
           currentVersion: window.getVersion(),
+          hasConfiguredUpdater:
+            window.SignalContext.config.hasConfiguredUpdater,
           forceCheck,
           startUpdate,
           OS: OS.getName(),

@@ -252,6 +252,7 @@ describe('createTemplate', () => {
           development: false,
           devTools: true,
           includeSetup: false,
+          hasConfiguredUpdater: true,
           isNightly: false,
           isProduction: true,
           platform,
@@ -267,6 +268,7 @@ describe('createTemplate', () => {
           development: false,
           devTools: true,
           includeSetup: true,
+          hasConfiguredUpdater: true,
           isNightly: false,
           isProduction: true,
           platform,
@@ -289,6 +291,23 @@ describe('createTemplate', () => {
 
         const actual = createTemplate(options, i18n);
         assert.deepEqual(actual, expected);
+      });
+
+      it('does not expose the force update action without an updater', () => {
+        const options: CreateTemplateOptionsType = {
+          development: false,
+          devTools: true,
+          includeSetup: false,
+          hasConfiguredUpdater: false,
+          isNightly: false,
+          isProduction: true,
+          platform,
+          ...actions,
+        };
+
+        const actual = createTemplate(options, i18n);
+        const menuText = JSON.stringify(actual);
+        assert.notInclude(menuText, i18n('icu:forceUpdate'));
       });
     });
   });

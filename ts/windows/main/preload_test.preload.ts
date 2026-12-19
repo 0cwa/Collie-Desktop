@@ -108,6 +108,7 @@ window.testUtilities = {
         development: false,
         devTools: false,
         includeSetup: false,
+        hasConfiguredUpdater: false,
         isNightly: false,
         isProduction: false,
         platform: 'test',

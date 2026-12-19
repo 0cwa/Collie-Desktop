@@ -9,6 +9,7 @@ export type MenuOptionsType = Readonly<{
   development: boolean;
   devTools: boolean;
   includeSetup: boolean;
+  hasConfiguredUpdater: boolean;
   isNightly: boolean;
   isProduction: boolean;
   platform: string;

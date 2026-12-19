@@ -94,6 +94,7 @@ export type PropsType = Readonly<{
 
   // Updates
   currentVersion: string;
+  hasConfiguredUpdater: boolean;
   forceCheck: () => unknown;
   kickOffForcedUpgrade: () => unknown;
   OS: string;
@@ -136,6 +137,7 @@ export function StandaloneRegistration({
 
   // Updates
   currentVersion,
+  hasConfiguredUpdater,
   forceCheck,
   kickOffForcedUpgrade,
   OS,
@@ -263,6 +265,7 @@ export function StandaloneRegistration({
       <InstallScreenUpdateDialog
         i18n={i18n}
         currentVersion={currentVersion}
+        hasConfiguredUpdater={hasConfiguredUpdater}
         forceCheck={forceCheck}
         OS={OS}
         startUpdate={startUpdate}
@@ -338,12 +341,14 @@ export function StandaloneRegistration({
         >
           {i18n('icu:StandaloneRegistration--UpdateRequired--cancel')}
         </AxoConfirmDialog.Action>
-        <AxoConfirmDialog.Action
-          variant="strong-primary"
-          onClick={() => kickOffForcedUpgrade()}
-        >
-          {i18n('icu:StandaloneRegistration--UpdateRequired--update')}
-        </AxoConfirmDialog.Action>
+        {hasConfiguredUpdater ? (
+          <AxoConfirmDialog.Action
+            variant="strong-primary"
+            onClick={() => kickOffForcedUpgrade()}
+          >
+            {i18n('icu:StandaloneRegistration--UpdateRequired--update')}
+          </AxoConfirmDialog.Action>
+        ) : undefined}
       </AxoConfirmDialog.Root>
       <AxoConfirmDialog.Root
         open={connectivityErrorDialogOpen}

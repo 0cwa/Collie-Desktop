@@ -113,6 +113,7 @@ export const SmartStandaloneRegistration = memo(
         workflow={workflow}
         // Updates
         currentVersion={currentVersion}
+        hasConfiguredUpdater={window.SignalContext.config.hasConfiguredUpdater}
         forceCheck={forceCheck}
         kickOffForcedUpgrade={kickOffForcedUpgrade}
         OS={OS.getName()}

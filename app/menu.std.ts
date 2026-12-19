@@ -37,6 +37,7 @@ export const createTemplate = (
     setupAsStandalone,
     stageLocalBackupForImport,
     forceUpdate,
+    hasConfiguredUpdater,
     showAbout,
     showDebugLog,
     showKeyboardShortcuts,
@@ -152,7 +153,10 @@ export const createTemplate = (
               },
             ]
           : []),
-        ...(devTools && platform !== 'linux' && !process.mas
+        ...(devTools &&
+        hasConfiguredUpdater &&
+        platform !== 'linux' &&
+        !process.mas
           ? [
               {
                 label: i18n('icu:forceUpdate'),

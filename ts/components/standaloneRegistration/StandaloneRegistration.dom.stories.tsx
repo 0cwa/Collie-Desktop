@@ -103,6 +103,7 @@ const useProps = (): PropsType => ({
 
   // Updates
   currentVersion: 'v1.0.0',
+  hasConfiguredUpdater: true,
   forceCheck: action('forceCheck'),
   kickOffForcedUpgrade: action('kickOffForcedUpgrade'),
   OS: 'windows',

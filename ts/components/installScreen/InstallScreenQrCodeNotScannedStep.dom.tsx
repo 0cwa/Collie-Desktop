@@ -39,6 +39,7 @@ export type PropsType = Readonly<{
   hasExpired?: boolean;
   updates: UpdatesStateType;
   currentVersion: string;
+  hasConfiguredUpdater: boolean;
   OS: string;
   isStaging: boolean;
   retryGetQrCode: () => void;
@@ -53,6 +54,7 @@ export type PropsType = Readonly<{
 
 export function InstallScreenQrCodeNotScannedStep({
   currentVersion,
+  hasConfiguredUpdater,
   hasExpired,
   i18n,
   isStaging,
@@ -76,6 +78,7 @@ export function InstallScreenQrCodeNotScannedStep({
         startUpdate={startUpdate}
         forceCheck={forceCheck}
         currentVersion={currentVersion}
+        hasConfiguredUpdater={hasConfiguredUpdater}
         OS={OS}
       />
     );

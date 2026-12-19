@@ -34,6 +34,7 @@ export type PropsType = Readonly<
     // Updater UI
     updates: UpdatesStateType;
     currentVersion: string;
+    hasConfiguredUpdater: boolean;
     OS: string;
     startUpdate: () => void;
     forceCheck: () => void;
@@ -60,6 +61,7 @@ export function InstallScreenBackupImportStep(props: PropsType): JSX.Element {
     onRetry,
     updates,
     currentVersion,
+    hasConfiguredUpdater,
     OS,
     startUpdate,
     forceCheck,
@@ -98,6 +100,7 @@ export function InstallScreenBackupImportStep(props: PropsType): JSX.Element {
         startUpdate={startUpdate}
         forceCheck={forceCheck}
         currentVersion={currentVersion}
+        hasConfiguredUpdater={hasConfiguredUpdater}
         onClose={confirmCancel}
         OS={OS}
       />
