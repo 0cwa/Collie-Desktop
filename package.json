@@ -361,7 +361,7 @@
     "unicode-number": "1.1.0",
     "url": "0.11.4",
     "uuid": "13.0.2",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "vitest": "5.0.5",
     "vitest-browser-react": "2.3.0",
     "wait-on": "9.0.5",

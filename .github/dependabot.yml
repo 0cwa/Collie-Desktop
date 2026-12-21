@@ -19,3 +19,14 @@ updates:
     interval: daily
   allow:
     - dependency-name: electron
+
+- package-ecosystem: npm
+  directories:
+    - "/"
+    - "/sticker-creator"
+  schedule:
+    interval: weekly
+  allow:
+    - dependency-name: vite
+    - dependency-name: esbuild
+    - dependency-name: playwright
