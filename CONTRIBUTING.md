@@ -52,7 +52,7 @@ more [guidelines on pull requests](#pull-requests).
 ## Developer Setup
 
 First, you'll need [Node.js](https://nodejs.org/) which matches our current version.
-You can check [`.nvmrc` in the `main` branch](https://github.com/signalapp/Signal-Desktop/blob/main/.nvmrc)
+You can check [`.nvmrc` in the `main` branch](https://github.com/0cwa/Collie-Desktop/blob/main/.nvmrc)
 to see what the current version is. If you have [nvm](https://github.com/creationix/nvm)
 you can just run `nvm use` in the project directory and it will switch to the project's
 desired Node.js version. [nvm for windows](https://github.com/coreybutler/nvm-windows) is
@@ -82,8 +82,8 @@ Install the [Xcode Command-Line Tools](http://osxdaily.com/2014/02/12/install-co
 Now, run these commands in your preferred terminal in a good directory for development:
 
 ```
-git clone https://github.com/signalapp/Signal-Desktop.git
-cd Signal-Desktop
+git clone https://github.com/0cwa/Collie-Desktop.git
+cd Collie-Desktop
 npm install -g pnpm
 pnpm install       # Install and build dependencies (this will take a while)
 pnpm run generate  # Generate final JS and CSS assets
@@ -287,7 +287,7 @@ More guidelines:
   for some tips on formatting. As far as content, try to include the following in your
   summary:
   1.  What you changed
-  2.  Why this change was made. If there is a relevant [GitHub Issue](https://github.com/signalapp/Signal-Desktop/issues), please include the Issue number.
+  2.  Why this change was made. If there is a relevant [GitHub Issue](https://github.com/0cwa/Collie-Desktop/issues), please include the Issue number.
   3.  Any relevant technical details or motivations for your implementation
       choices that may be helpful to someone reviewing or auditing the commit
       history in the future. When in doubt, err on the side of a longer
