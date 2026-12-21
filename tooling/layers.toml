@@ -371,7 +371,7 @@ kind = "feature"
 about = "Authenticate before showing the local backup recovery key"
 marker = { file = "ts/components/PreferencesLocalBackups.dom.tsx", text = "promptOSAuth" }
 
-[layers.avatar-photo-export]
+[layers.save-profile-photos]
 kind = "feature"
 about = "Save the exact displayed local avatar photo"
 paths = [
@@ -394,6 +394,9 @@ paths = [
   "ts/test-node/app/saveDialog_test.main.ts",
   "ts/test-electron/state/ducks/conversations_test.preload.ts",
 ]
+
+[layers.avatar-photo-export]
+alias_of = "save-profile-photos"
 
 # Infrastructure
 

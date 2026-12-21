@@ -100,6 +100,17 @@ class CheckLayersTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("STRAY_NOTES.md: add nothing new to the repository root", errors)
 
+    def test_accepts_valid_alias_and_rejects_dangling_alias(self):
+        self.write("tooling/layers.toml", CATALOG + '\n[layers.old-hubs]\nalias_of = "hubs"\n')
+        self.commit("Add alias\n\nLayer: old-hubs")
+        self.assertEqual(self.run_check(), (0, ""))
+
+        self.write("tooling/layers.toml", CATALOG + '\n[layers.bad-alias]\nalias_of = "missing"\n')
+        self.commit("Break alias")
+        status, errors = self.run_check()
+        self.assertEqual(status, 1)
+        self.assertIn("bad-alias: alias_of must point to a non-alias layer", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -46,6 +46,11 @@ def check_catalog(layers, files, read):
     for name, layer in layers.items():
         if not NAME.fullmatch(name):
             problems.append(f"{name}: use lowercase letters, digits and hyphens")
+        if "alias_of" in layer:
+            target = layer["alias_of"]
+            if target not in layers or "alias_of" in layers[target]:
+                problems.append(f"{name}: alias_of must point to a non-alias layer")
+            continue
         if layer.get("kind") not in KINDS or not layer.get("about"):
             problems.append(f"{name}: needs about and a kind ({', '.join(sorted(KINDS))})")
         paths, marker = layer.get("paths", []), layer.get("marker")
@@ -102,7 +107,7 @@ def main(argv=None):
     for problem in problems:
         print(problem, file=sys.stderr)
     if not problems:
-        features = sum(layer["kind"] == "feature" for layer in layers.values())
+        features = sum(layer.get("kind") == "feature" for layer in layers.values())
         print(f"{CATALOG}: {features} features and {len(layers) - features} other layers match the source.")
     return 1 if problems else 0
 
