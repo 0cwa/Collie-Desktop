@@ -38,11 +38,10 @@ describe('Desktop release history', () => {
 
   it('distinguishes known empty, development, and unavailable notes', () => {
     const withKnownEmpty = [
-      ...releases,
-      { version: '8.40.0-alpha.4', publishedAt: '2026-12-13', entries: [] },
+      { version: '2.0.0-alpha.9', publishedAt: '2026-12-13', entries: [] },
     ];
     assert.equal(
-      selectDesktopRelease('8.40.0-alpha.4', false, withKnownEmpty).kind,
+      selectDesktopRelease('2.0.0-alpha.9', false, withKnownEmpty).kind,
       'empty'
     );
     assert.equal(
