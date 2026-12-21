@@ -3,21 +3,15 @@
 
 blank_issues_enabled: false
 contact_links:
-  - name: ✨ Feature request
-    url: https://community.signalusers.org/c/feature-requests/
-    about: Missing something in Signal? Let us know.
-  - name: 📚 Translation feedback
-    url: https://community.signalusers.org/c/translation-feedback/
-    about: Share feedback on translations
-  - name: 📃 User documentation
-    url: https://support.signal.org/
-    about: Search for any questions you have about Signal
-  - name: 💬 Community support
-    url: https://community.signalusers.org/c/support/
-    about: Feel free to ask anything
+  - name: 💬 Matrix community
+    url: https://matrix.to/#/#collieim:worldethicaldataforum.org
+    about: Ask questions and chat with Collie users and contributors on Matrix.
+  - name: ✨ Feature requests and Q&A
+    url: https://github.com/0cwa/collieim-android/discussions
+    about: Share ideas, feature requests, and questions in Collie Discussions.
+  - name: 🔒 Security advisories
+    url: https://github.com/0cwa/Collie-Desktop/security/advisories/new
+    about: Report a security vulnerability privately to the Collie maintainers.
   - name: 📖 Contribution instructions
-    url: https://github.com/signalapp/Signal-Desktop/blob/main/CONTRIBUTING.md
-    about: Want to contribute to Signal Desktop? Start here.
-  - name: ❓ Other issue?
-    url: https://community.signalusers.org/
-    about: Search on the community forums
+    url: https://github.com/0cwa/Collie-Desktop/blob/main/CONTRIBUTING.md
+    about: Want to contribute to Collie Desktop? Start here.
