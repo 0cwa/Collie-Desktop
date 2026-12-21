@@ -4,9 +4,40 @@
 
 import type { DesktopReleaseHistoryReleaseType } from './desktopReleaseHistory.std.ts';
 
-// Dates and entries come from published GitHub release metadata for these tags.
+// Keep the bundled notes in sync with each release.
 export const desktopReleaseHistory: ReadonlyArray<DesktopReleaseHistoryReleaseType> =
   [
+    {
+      version: '8.40.0-alpha.4',
+      publishedAt: '2026-12-21',
+      entries: [
+        {
+          topic: 'features',
+          text: 'Choose a different folder for local backups.',
+          pullRequest: 137,
+        },
+        {
+          topic: 'features',
+          text: 'Open location links from messages in a maps app.',
+          pullRequest: 136,
+        },
+        {
+          topic: 'features',
+          text: 'Save an expanded chat photo to your computer.',
+          pullRequest: 135,
+        },
+        {
+          topic: 'packaging',
+          text: 'Update controls now reflect how you installed Desktop.',
+          pullRequest: 138,
+        },
+        {
+          topic: 'features',
+          text: 'Read release notes in Desktop even when offline.',
+          pullRequest: 140,
+        },
+      ],
+    },
     {
       version: '8.40.0-alpha.3',
       publishedAt: '2026-12-12',
