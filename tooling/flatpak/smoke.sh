@@ -9,7 +9,7 @@ set -euo pipefail
 artifact=$(realpath -- "$1")
 scratch=$(mktemp -d "$(realpath -- "$2")/collie-smoke.XXXXXXXX")
 launcher_pid=
-cleanup() {
+stop_collie() {
   if [[ -s $scratch/instance ]]; then
     flatpak kill "$(cat "$scratch/instance")" 2>/dev/null || true
   fi
@@ -17,6 +17,10 @@ cleanup() {
     kill "$launcher_pid" 2>/dev/null || true
     wait "$launcher_pid" 2>/dev/null || true
   fi
+  launcher_pid=
+}
+cleanup() {
+  stop_collie
   rm -rf -- "$scratch"
 }
 trap cleanup EXIT
@@ -39,10 +43,16 @@ installed_commit=$(flatpak info --user --show-commit "$app_id//$branch")
 [[ "$installed_commit" == "$expected_commit" ]]
 printf 'Installed app/%s/x86_64/%s at %s\n' "$app_id" "$branch" "$installed_commit"
 
-flatpak run --user --arch=x86_64 --branch="$branch" --instance-id-fd=3 \
-  --unshare=network --nosocket=wayland --socket=x11 "$app_id" \
-  --ozone-platform=x11 --disable-gpu 3>"$scratch/instance" >"$scratch/launch.log" 2>&1 &
-launcher_pid=$!
+# Chromium only uses a portal that the bus can start itself.
+services="$XDG_RUNTIME_DIR/dbus-1/services"
+mkdir -p -- "$services"
+cp -- "$(dirname -- "$0")/fake-secret-portal.py" "$scratch/"
+printf '[D-BUS Service]\nName=org.freedesktop.portal.Desktop\nExec=/usr/bin/python3 %s\n' \
+  "$scratch/fake-secret-portal.py" >"$services/org.freedesktop.portal.Desktop.service"
+dbus-send --session --print-reply --dest=org.freedesktop.DBus / \
+  org.freedesktop.DBus.ReloadConfig >/dev/null
+
+profile="$HOME/.var/app/$app_id/config/Collie Desktop"
 
 window_ids() {
   if command -v xwininfo >/dev/null 2>&1; then
@@ -65,15 +75,43 @@ show_collie_window() {
   return 1
 }
 
-for ((i = 0; i < 75; i++)); do
-  if [[ -s "$HOME/.var/app/$app_id/config/Collie Desktop/sql/db.sqlite" ]] &&
-    show_collie_window; then
-    printf 'Collie Desktop opened its own window and initialized an isolated SQL profile.\n'
-    exit 0
-  fi
-  kill -0 "$launcher_pid" 2>/dev/null || break
-  sleep 1
-done
-cat "$scratch/launch.log" >&2
-echo 'Expected the Collie Desktop window and private database' >&2
-exit 1
+config_is() {
+  jq -e "$1" "$profile/config.json" >/dev/null 2>&1
+}
+
+opened_databases() {
+  cat "$profile"/logs/main.log* 2>/dev/null | grep -c 'MainSQL: updateSchema' || true
+}
+
+# launch <what this start proves> <jq test for config.json>
+launch() {
+  local before i
+  before=$(opened_databases)
+  : >"$scratch/instance"
+  flatpak run --user --arch=x86_64 --branch="$branch" --instance-id-fd=3 \
+    --unshare=network --nosocket=wayland --socket=x11 "$app_id" \
+    --ozone-platform=x11 --disable-gpu 3>"$scratch/instance" >"$scratch/launch.log" 2>&1 &
+  launcher_pid=$!
+  for ((i = 0; i < 75; i++)); do
+    if (($(opened_databases) > before)) && config_is "$2" && show_collie_window; then
+      printf '%s\n' "$1"
+      stop_collie
+      return 0
+    fi
+    kill -0 "$launcher_pid" 2>/dev/null || break
+    sleep 1
+  done
+  cat "$scratch/launch.log" >&2
+  jq 'map_values(type)' "$profile/config.json" >&2 || true
+  echo "Failed: $1" >&2
+  exit 1
+}
+
+portal_key='.safeStorageBackend == "secret_portal" and (.encryptedKey | startswith("763132"))'
+launch 'Collie Desktop opened its own window and an isolated database, and encrypted the key with the portal.' \
+  "$portal_key and (.key | type) == \"string\""
+
+jq '.portalKeyBootId = "an earlier boot"' "$profile/config.json" >"$scratch/config.json"
+cp -- "$scratch/config.json" "$profile/config.json"
+launch 'After a reboot, Collie Desktop removed the plain key.' "$portal_key and has(\"key\") == false"
+launch 'Collie Desktop opened the database with only the portal key.' "$portal_key and has(\"key\") == false"

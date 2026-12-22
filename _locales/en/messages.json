@@ -10394,7 +10394,7 @@
     "description": "Loading text for the local database passphrase lock row"
   },
   "icu:Preferences__passphrase-lock__unavailable": {
-    "messageformat": "Available only on Linux when KWallet 6 is available.",
+    "messageformat": "Available only on Linux, when your desktop’s keyring can store Collie’s key.",
     "description": "Explanation when local database passphrase lock is not supported on this platform or key storage backend"
   },
   "icu:Preferences__passphrase-lock__enable-button": {
@@ -10434,7 +10434,7 @@
     "description": "Description of the change local database passphrase dialog"
   },
   "icu:Preferences__passphrase-lock__disable-description": {
-    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key in KWallet 6.",
+    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key with your desktop’s keyring.",
     "description": "Description of the disable local database passphrase dialog"
   },
   "icu:Preferences__passphrase-lock__current-label": {
@@ -10530,8 +10530,8 @@
     "description": "Button to restart after staging a local database passphrase change"
   },
   "icu:Preferences__passphrase-lock__wallet-needed": {
-    "messageformat": "The passphrase is required at startup. To turn it off, make KWallet 6 available.",
-    "description": "Settings row text when the passphrase is enabled but KWallet 6 cannot be used to disable it"
+    "messageformat": "The passphrase is required at startup. To turn it off, make your desktop’s keyring available and restart Collie.",
+    "description": "Settings row text when the passphrase is enabled but no keyring can be used to disable it"
   },
   "icu:Preferences__passphrase-lock__busy": {
     "messageformat": "A passphrase update is in progress. Try again when it finishes.",

@@ -330,6 +330,15 @@ paths = [
   "ts/passphraseLock/**",
 ]
 
+[layers.portal-database-key]
+kind = "feature"
+about = "Encrypt the Flatpak's database key with the desktop's secret portal"
+paths = [
+  "app/collie/portalDatabaseKey.node.ts",
+  "ts/test-node/app/portalDatabaseKey_test.node.ts",
+  "ts/types/PortalKeyUnavailableError.std.ts",
+]
+
 [layers.logging]
 kind = "feature"
 about = "Local debug log export and the save-to-disk preference"
