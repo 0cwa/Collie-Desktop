@@ -43,10 +43,28 @@ export function useSizeObserver<T extends Element = Element>(
     // This means you don't need to wrap `onSizeChange` with `useCallback()`
     onSizeChangeRef.current = onSizeChange;
   }, [onSizeChange]);
+  const observedRef = useRef<{
+    element: T | null;
+    observer: ResizeObserver | null;
+  } | null>(null);
+  // This runs after every render because the ref can move to a new element while
+  // the component stays mounted.
   useEffect(() => {
+    const element = ref.current;
+    const observed = observedRef.current;
+    if (observed != null) {
+      if (observed.element === element) {
+        return;
+      }
+      observed.observer?.disconnect();
+      if (element == null) {
+        observedRef.current = { element: null, observer: null };
+        return;
+      }
+    }
     const observer = new ResizeObserver(entries => {
       // It's possible that ResizeObserver emit entries after disconnect()
-      if (ref.current == null) {
+      if (ref.current !== element) {
         return;
       }
       // We're only ever observing one element, and `ResizeObserver` for some
@@ -70,16 +88,20 @@ export function useSizeObserver<T extends Element = Element>(
       }
     });
     strictAssert(
-      ref.current instanceof Element,
+      element instanceof Element,
       'ref must be assigned to an element'
     );
-    observer.observe(ref.current, {
+    observer.observe(element, {
       box: 'border-box',
     });
+    observedRef.current = { element, observer };
+  });
+  useEffect(() => {
     return () => {
-      observer.disconnect();
+      observedRef.current?.observer?.disconnect();
+      observedRef.current = null;
     };
-  }, [ref]);
+  }, []);
   return size;
 }
 

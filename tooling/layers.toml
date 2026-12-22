@@ -136,6 +136,7 @@ paths = [
   "ts/components/GroupHub*.tsx",
   "ts/services/publishedGroupHub*.ts",
   "ts/state/smart/GroupHubs.preload.tsx",
+  "ts/test-mock/groups/group_hubs_sidebar_width_test.node.ts",
   "ts/state/smart/PublishedGroupHubPanel.preload.tsx",
   "ts/util/getGroupHubDirectoryOptions.std.ts",
   "ts/util/groupHub*.ts",
