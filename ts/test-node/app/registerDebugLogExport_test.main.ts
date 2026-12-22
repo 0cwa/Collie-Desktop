@@ -5,6 +5,7 @@
 import { assert } from 'chai';
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import type { SaveDialogReturnValue } from 'electron';
+import fs from 'node:fs';
 import {
   mkdir,
   mkdtemp,
@@ -202,6 +203,27 @@ describe('Debug log export IPC', () => {
     choice.resolve({ canceled: false, filePath });
     await rejected;
     assert.notInclude(await readdir(directory), 'stale.txt');
+  });
+
+  it('reports lost file access and saves once access is back', async () => {
+    const filePath = join(directory, 'portal.txt');
+    sandbox
+      .stub(dialog, 'showSaveDialog')
+      .resolves({ canceled: false, filePath });
+    const open = sandbox.stub(fs, 'open').yields(
+      Object.assign(new Error('ENOTCONN: transport endpoint'), {
+        code: 'ENOTCONN',
+      })
+    );
+    assert.strictEqual(
+      await invoke(owner, 'debug-log:save'),
+      'file-access-lost'
+    );
+    assert.strictEqual(await invoke(owner, 'debug-log:saved-path'), undefined);
+    open.restore();
+
+    assert.isTrue(await invoke(owner, 'debug-log:save'));
+    assert.strictEqual(await readFile(filePath, 'utf8'), preparedText);
   });
 
   it('prepares available logs before a main window exists', async () => {

@@ -12,14 +12,17 @@ import { useEscapeHandling } from '../hooks/useEscapeHandling.dom.ts';
 
 type ActionError =
   | 'icu:debugLogSaveFailed'
+  | 'icu:debugLogFileAccessLost'
   | 'icu:debugLogRevealFailed'
   | 'icu:debugLogSupportFailed';
+
+export type SaveLogResult = boolean | 'file-access-lost';
 
 export type PropsType = {
   closeWindow: () => unknown;
   i18n: LocalizerType;
   fetchLogs: () => Promise<string>;
-  saveLog: () => Promise<boolean>;
+  saveLog: () => Promise<SaveLogResult>;
   getSavedPath?: () => Promise<string | undefined>;
   revealSavedFile: () => Promise<void>;
   openSupport: () => Promise<void>;
@@ -85,7 +88,10 @@ export function DebugLogWindow({
     setActionError(undefined);
     setCopiedPath(false);
     try {
-      if (await saveLog()) {
+      const result = await saveLog();
+      if (result === 'file-access-lost') {
+        setActionError('icu:debugLogFileAccessLost');
+      } else if (result) {
         setSaved(true);
         const path = await getSavedPath?.().catch(() => undefined);
         setSavedPath(path);

@@ -31,6 +31,7 @@ import type { CIType } from './CI.preload.ts';
 import type { IPCEventsType } from './util/createIPCEvents.preload.ts';
 import type { promptOSAuth } from './util/promptOSAuth.sandbox.ts';
 import type { SignalContextType } from './windows/context.sandbox.ts';
+import type { SaveLogResult } from './components/DebugLogWindow.dom.tsx';
 import type { PropsPreloadType as PreferencesPropsType } from './components/Preferences.dom.tsx';
 import type { WindowsNotificationData } from './services/notifications.dom.ts';
 import type { QueryStatsOptions } from './sql/main.main.ts';
@@ -210,7 +211,7 @@ type AboutWindowPropsType = {
 
 type DebugLogWindowPropsType = {
   fetchLogs: () => Promise<string>;
-  saveLog: () => Promise<boolean>;
+  saveLog: () => Promise<SaveLogResult>;
   getSavedPath?: () => Promise<string | undefined>;
   revealSavedFile: () => Promise<void>;
   openSupport: () => Promise<void>;

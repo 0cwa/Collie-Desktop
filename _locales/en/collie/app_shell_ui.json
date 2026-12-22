@@ -68,6 +68,9 @@
   "icu:debugLogCopyPath": {
     "messageformat": "Copy path"
   },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie lost access to your files. Restart Collie, then save the debug log again."
+  },
   "icu:debugLogPathCopied": {
     "messageformat": "Path copied"
   },

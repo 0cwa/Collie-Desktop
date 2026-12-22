@@ -8,9 +8,12 @@ import { extname } from 'node:path';
 import writeFileAtomic from 'write-file-atomic';
 
 import { COLLIE_SUPPORT_URL } from '../../ts/types/support.std.ts';
+import { createLogger } from '../../ts/logging/log.std.ts';
 import { strictAssert } from '../../ts/util/assert.std.ts';
 import OS from '../../ts/util/os/osMain.node.ts';
 import { createMainWindowIpcHandler } from '../mainWindowIpcSender.std.ts';
+
+const log = createLogger('debugLogExport');
 
 type ExportState = {
   logText?: Promise<string>;
@@ -87,6 +90,16 @@ export function registerDebugLogExport(
       });
       state.savedPath = filePath;
       return true;
+    } catch (error) {
+      const { code } = error as NodeJS.ErrnoException;
+      // Leave out the message because it can contain the chosen path.
+      log.warn(`saving failed: ${code ?? 'no error code'}`);
+      // A Flatpak loses its access to chosen files when the desktop's document
+      // portal restarts, and only gets it back when the app restarts.
+      if (code === 'ENOTCONN') {
+        return 'file-access-lost';
+      }
+      throw error;
     } finally {
       state.saving = false;
     }
