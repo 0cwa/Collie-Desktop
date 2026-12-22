@@ -31,10 +31,12 @@ XML = """<node>
 
 def call(bus, sender, _path, _interface, _method, parameters, invocation):
     handle, options = parameters.unpack()
-    fd = invocation.get_message().get_unix_fd_list().get(handle)
+    # Chromium reads until every copy of the pipe is closed.
+    fds = invocation.get_message().get_unix_fd_list().steal_fds()
     time.sleep(5)
-    os.write(fd, b"synthetic secret for tests only " * 2)
-    os.close(fd)
+    os.write(fds[handle], b"synthetic secret for tests only " * 2)
+    for fd in fds:
+        os.close(fd)
     owner = sender[1:].replace(".", "_")
     request = f"{PATH}/request/{owner}/{options['handle_token']}"
     invocation.return_value(GLib.Variant("(o)", (request,)))

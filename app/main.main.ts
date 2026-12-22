@@ -1975,6 +1975,10 @@ async function getSQLKey(): Promise<string> {
     typeof previousBackend === 'string' &&
     previousBackend !== safeStorageBackend
   ) {
+    if (typeof legacyKeyValue === 'string') {
+      log.warn('getSQLKey: safeStorage backend changed, using legacy key');
+      return legacyKeyValue;
+    }
     // oxlint-disable-next-line no-console
     console.error(
       `Detected change in safeStorage backend, can't decrypt DB key (previous: ${previousBackend}, current: ${safeStorageBackend})`
@@ -1993,7 +1997,15 @@ async function getSQLKey(): Promise<string> {
 
     log.info('getSQLKey: decrypting key');
     const encrypted = Buffer.from(modernKeyValue, 'hex');
-    key = safeStorage.decryptString(encrypted);
+    try {
+      key = safeStorage.decryptString(encrypted);
+    } catch (error) {
+      if (typeof legacyKeyValue !== 'string') {
+        throw error;
+      }
+      log.warn('getSQLKey: failed to decrypt modern key, using legacy key');
+      return legacyKeyValue;
+    }
 
     if (typeof legacyKeyValue === 'string') {
       if (key === legacyKeyValue) {
