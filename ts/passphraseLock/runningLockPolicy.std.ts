@@ -14,12 +14,15 @@ export type RunningLockSettingsType = Readonly<{
   idleMinutes: (typeof IDLE_MINUTES)[number];
   // Lock when the computer sleeps or its screen locks.
   withComputer: boolean;
+  // Let an enrolled finger show a hidden Collie again.
+  fingerprint: boolean;
 }>;
 
 export const DEFAULT_RUNNING_LOCK_SETTINGS: RunningLockSettingsType = {
   mode: 'cover',
   idleMinutes: 0,
   withComputer: false,
+  fingerprint: false,
 };
 
 export type LockTriggerType = 'user' | 'idle' | 'computer' | 'call-ended';
@@ -32,7 +35,10 @@ export function parseRunningLockSettings(
   if (typeof value !== 'object' || value == null) {
     return undefined;
   }
-  const { mode, idleMinutes, withComputer } = value as Record<string, unknown>;
+  const { mode, idleMinutes, withComputer, fingerprint } = value as Record<
+    string,
+    unknown
+  >;
   const minutes = IDLE_MINUTES.find(option => option === idleMinutes);
   if (
     (mode !== 'cover' && mode !== 'close') ||
@@ -41,7 +47,13 @@ export function parseRunningLockSettings(
   ) {
     return undefined;
   }
-  return { mode, idleMinutes: minutes, withComputer };
+  return {
+    mode,
+    idleMinutes: minutes,
+    withComputer,
+    // Settings saved by earlier versions don't have it.
+    fingerprint: fingerprint === true,
+  };
 }
 
 export function decideLock({

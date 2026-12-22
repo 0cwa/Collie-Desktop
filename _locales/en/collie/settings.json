@@ -70,6 +70,27 @@
   "icu:PassphraseLock__computer-sleep-description": {
     "messageformat": "Lock when the computer sleeps."
   },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Unlock with a fingerprint"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Any finger enrolled on this computer can show a hidden Collie. Starting Collie still needs your passphrase."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Enter your passphrase. After that, anyone with a finger enrolled on this computer can unlock Collie while it’s hidden."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Or touch the fingerprint reader."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "The reader couldn’t read that finger. Try again."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "That finger didn’t match. Try again."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Too many tries. Enter your passphrase."
+  },
   "icu:PassphraseLock__now-description": {
     "messageformat": "Press {shortcut} to lock Collie from any chat."
   },

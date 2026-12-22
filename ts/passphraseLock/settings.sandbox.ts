@@ -28,6 +28,8 @@ export const passphraseLockApi: PassphraseLockApiType = {
   disable: current => ipcRenderer.invoke(PassphraseLockIpc.disable, current),
   setRunning: settings =>
     ipcRenderer.invoke(PassphraseLockIpc.setRunning, settings),
+  turnOnFingerprint: current =>
+    ipcRenderer.invoke(PassphraseLockIpc.turnOnFingerprint, current),
   lockNow: () => ipcRenderer.invoke(PassphraseLockIpc.lockNow),
   isLocked: () => isLocked,
 };

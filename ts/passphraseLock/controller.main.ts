@@ -23,6 +23,7 @@ import {
   type RunningLockSettingsType,
 } from './runningLockPolicy.std.ts';
 import { STARTED_LOCKED_FLAG } from '../util/relaunch.main.ts';
+import { hasEnrolledFinger } from './fingerprint.node.ts';
 import { unwrapKey, wrapKey } from './keyWrap.node.ts';
 import {
   PASSPHRASE_LOCK_CONFIG_KEY,
@@ -55,6 +56,11 @@ type OptionsType = LockWindowOptionsType &
     withMainWindowIpcSender: MainWindowIpcHandler;
   }>;
 
+type RunningLockType = Readonly<{
+  lock: (trigger: 'user') => void;
+  noticesScreenLock: boolean;
+}>;
+
 export type UnlockedKeyType = Readonly<{
   key: string;
   previousKey?: string;
@@ -86,7 +92,7 @@ export class PassphraseLockController {
 
   #updating = false;
   #wasUnlockedAtStartup = false;
-  #lockNow: (() => void) | undefined;
+  #runningLock: RunningLockType | undefined;
 
   constructor(options: OptionsType) {
     this.#options = options;
@@ -101,8 +107,8 @@ export class PassphraseLockController {
     return this.#wasUnlockedAtStartup;
   }
 
-  onLockRequest(lockNow: () => void): void {
-    this.#lockNow = lockNow;
+  setRunningLock(runningLock: RunningLockType): void {
+    this.#runningLock = runningLock;
   }
 
   getRunningSettings(): RunningLockSettingsType {
@@ -293,9 +299,12 @@ export class PassphraseLockController {
     );
     handle(PassphraseLockIpc.disable, current => this.#disable(current));
     handle(PassphraseLockIpc.setRunning, value => this.#setRunning(value));
+    handle(PassphraseLockIpc.turnOnFingerprint, current =>
+      this.#turnOnFingerprint(current)
+    );
     ipcMain.handle(
       PassphraseLockIpc.lockNow,
-      withMainWindowIpcSender(() => this.#lockNow?.())
+      withMainWindowIpcSender(() => this.#runningLock?.lock('user'))
     );
   }
 
@@ -320,12 +329,18 @@ export class PassphraseLockController {
   }
 
   async #getStatus(): Promise<PassphraseLockStatusType> {
+    const enabled = this.isEnabled();
+    const [available, hasFingerprint] = await Promise.all([
+      this.#options.isKeychainAvailable(),
+      enabled && hasEnrolledFinger(),
+    ]);
     return {
-      enabled: this.isEnabled(),
-      available: await this.#options.isKeychainAvailable(),
+      enabled,
+      available,
+      hasFingerprint,
       pending: this.#readState()?.previous !== undefined,
       running: this.getRunningSettings(),
-      noticesScreenLock: process.platform !== 'linux',
+      noticesScreenLock: this.#runningLock?.noticesScreenLock ?? false,
     };
   }
 
@@ -351,8 +366,30 @@ export class PassphraseLockController {
     if (!settings) {
       return failure('failed');
     }
-    this.#options.config.setMany({ [RUNNING_LOCK_CONFIG_KEY]: settings });
+    this.#writeRunningSettings({
+      ...settings,
+      // Only the passphrase turns this on.
+      fingerprint:
+        settings.fingerprint && this.getRunningSettings().fingerprint,
+    });
     return this.#ok();
+  }
+
+  async #turnOnFingerprint(
+    current: unknown
+  ): Promise<PassphraseLockResultType> {
+    if (!(await this.checkPassphrase(current))) {
+      return failure('wrong-passphrase');
+    }
+    this.#writeRunningSettings({
+      ...this.getRunningSettings(),
+      fingerprint: true,
+    });
+    return this.#ok();
+  }
+
+  #writeRunningSettings(settings: RunningLockSettingsType): void {
+    this.#options.config.setMany({ [RUNNING_LOCK_CONFIG_KEY]: settings });
   }
 
   async #enable(value: unknown): Promise<PassphraseLockResultType> {
@@ -419,6 +456,10 @@ export class PassphraseLockController {
     this.#options.config.setMany({
       ...keychain,
       [PASSPHRASE_LOCK_CONFIG_KEY]: undefined,
+      [RUNNING_LOCK_CONFIG_KEY]: {
+        ...this.getRunningSettings(),
+        fingerprint: false,
+      },
     });
     return this.#ok();
   }

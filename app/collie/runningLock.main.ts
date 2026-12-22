@@ -31,6 +31,6 @@ export function createRunningLock({
       app.quit();
     },
   });
-  passphraseLock.onLockRequest(() => runningLock.lock('user'));
+  passphraseLock.setRunningLock(runningLock);
   return runningLock;
 }

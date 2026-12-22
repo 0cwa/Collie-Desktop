@@ -12,6 +12,7 @@ import type { LocalizerType } from '../types/I18N.std.ts';
 import OS from '../util/os/osMain.node.ts';
 import {
   PassphraseLockIpc,
+  type FingerprintStateType,
   type PassphraseUnlockResultType,
 } from './types.std.ts';
 
@@ -30,6 +31,7 @@ export type LockWindowOptionsType = Readonly<{
 type HandlersType = Readonly<{
   unlock: (value: unknown) => Promise<PassphraseUnlockResultType>;
   quit: (window: BrowserWindow) => void;
+  getFingerprintState?: () => FingerprintStateType;
 }>;
 
 export type LockWindowType = Readonly<{
@@ -132,6 +134,13 @@ export async function openLockWindow(
       hide: i18n('icu:Preferences__passphrase-lock__hide'),
       quit: i18n('icu:Preferences__passphrase-lock__quit'),
       retry: i18n('icu:Preferences__passphrase-lock__retry'),
+      fingerprint: {
+        waiting: i18n('icu:PassphraseLock__fingerprint-waiting'),
+        retry: i18n('icu:PassphraseLock__fingerprint-retry'),
+        'no-match': i18n('icu:PassphraseLock__fingerprint-no-match'),
+        'too-many': i18n('icu:PassphraseLock__fingerprint-too-many'),
+      },
+      fingerprintState: handlers.getFingerprintState?.() ?? 'off',
     }))
   );
   ipcMain.handle(

@@ -3,7 +3,10 @@
 
 // Adapted from Wren (Cole Munz, AGPL-3.0-only), commit ccedc99259ae5142.
 
-import type { PassphraseLockWindowApiType } from '../types.std.ts';
+import type {
+  FingerprintStateType,
+  PassphraseLockWindowApiType,
+} from '../types.std.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -34,7 +37,18 @@ async function start(): Promise<void> {
   const retryButton = byId<HTMLButtonElement>('retry');
   const quitButton = byId<HTMLButtonElement>('quit');
 
+  const fingerprint = byId<HTMLElement>('fingerprint');
+
+  let newerState: FingerprintStateType | undefined;
+  let showFingerprintState = (state: FingerprintStateType) => {
+    newerState = state;
+  };
+  api.onFingerprintState(state => showFingerprintState(state));
   const strings = await api.getInfo();
+  showFingerprintState = state => {
+    fingerprint.textContent = state === 'off' ? '' : strings.fingerprint[state];
+  };
+  showFingerprintState(newerState ?? strings.fingerprintState);
   const docEl = document.documentElement;
   docEl.lang = strings.locale || 'en';
   docEl.dir = strings.direction || 'ltr';

@@ -16,6 +16,8 @@ export type PassphraseLockStatusType = Readonly<{
   running: RunningLockSettingsType;
   // Whether the system tells Collie that its screen locks, not only sleeps.
   noticesScreenLock: boolean;
+  // Whether there is a fingerprint reader with an enrolled finger.
+  hasFingerprint: boolean;
 }>;
 
 export type PassphraseLockErrorType =
@@ -52,10 +54,19 @@ export type PassphraseLockApiType = Readonly<{
   setRunning: (
     settings: RunningLockSettingsType
   ) => Promise<PassphraseLockResultType>;
+  turnOnFingerprint: (current: string) => Promise<PassphraseLockResultType>;
   lockNow: () => Promise<void>;
   // Whether Collie is locked while it runs.
   isLocked: () => boolean;
 }>;
+
+// `off`: there is nothing to say about fingerprints.
+export type FingerprintStateType =
+  | 'off'
+  | 'waiting'
+  | 'retry'
+  | 'no-match'
+  | 'too-many';
 
 export type PassphraseLockWindowApiType = Readonly<{
   getInfo: () => Promise<
@@ -77,8 +88,13 @@ export type PassphraseLockWindowApiType = Readonly<{
       hide: string;
       quit: string;
       retry: string;
+      fingerprint: Readonly<
+        Record<Exclude<FingerprintStateType, 'off'>, string>
+      >;
+      fingerprintState: FingerprintStateType;
     }>
   >;
+  onFingerprintState: (callback: (state: FingerprintStateType) => void) => void;
   unlock: (passphrase: string) => Promise<PassphraseUnlockResultType>;
   quit: () => Promise<void>;
 }>;
@@ -92,9 +108,11 @@ export const PassphraseLockIpc = {
   change: 'passphrase-lock:change',
   disable: 'passphrase-lock:disable',
   setRunning: 'passphrase-lock:set-running',
+  turnOnFingerprint: 'passphrase-lock:turn-on-fingerprint',
   lockNow: 'passphrase-lock:lock-now',
   locked: 'passphrase-lock:locked',
   windowInfo: 'passphrase-lock:window-info',
+  fingerprintState: 'passphrase-lock:fingerprint-state',
   unlock: 'passphrase-lock:unlock',
   quit: 'passphrase-lock:quit',
 } as const;

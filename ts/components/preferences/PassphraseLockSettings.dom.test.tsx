@@ -25,16 +25,21 @@ type PassphraseLockIPC = typeof window.IPC.passphraseLock;
 const RUNNING = {
   running: DEFAULT_RUNNING_LOCK_SETTINGS,
   noticesScreenLock: true,
+  hasFingerprint: false,
 };
 
 function mockPassphraseLockIPC(
-  ipc: Omit<PassphraseLockIPC, 'setRunning' | 'lockNow' | 'isLocked'> &
+  ipc: Omit<
+    PassphraseLockIPC,
+    'setRunning' | 'turnOnFingerprint' | 'lockNow' | 'isLocked'
+  > &
     Partial<PassphraseLockIPC>
 ): void {
   vi.stubGlobal('IPC', {
     ...window.IPC,
     passphraseLock: {
       setRunning: vi.fn(),
+      turnOnFingerprint: vi.fn(),
       lockNow: vi.fn(),
       isLocked: () => false,
       ...ipc,

@@ -30,7 +30,7 @@ import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
 import { drop } from '../../util/drop.std.ts';
 import { tw } from '../../axo/tw.dom.tsx';
 
-type ModeType = 'enable' | 'change' | 'disable';
+type ModeType = 'enable' | 'change' | 'disable' | 'fingerprint';
 
 type PropsType = Readonly<{
   i18n: LocalizerType;
@@ -42,6 +42,7 @@ const EMPTY_STATUS: PassphraseLockStatusType = {
   pending: false,
   running: DEFAULT_RUNNING_LOCK_SETTINGS,
   noticesScreenLock: false,
+  hasFingerprint: false,
 };
 
 const ERROR_MESSAGES: Record<
@@ -125,7 +126,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
   } else if (mode === 'change') {
     canSubmit =
       current.length > 0 && next.length > 0 && confirmation.length > 0;
-  } else if (mode === 'disable') {
+  } else if (mode === 'disable' || mode === 'fingerprint') {
     canSubmit = current.length > 0;
   }
 
@@ -136,7 +137,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
     if (!canSubmit) {
       return;
     }
-    if (mode !== 'disable' && next !== confirmation) {
+    if ((mode === 'enable' || mode === 'change') && next !== confirmation) {
       setError(i18n('icu:Preferences__passphrase-lock__mismatch'));
       return;
     }
@@ -149,6 +150,8 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
         result = await window.IPC.passphraseLock.enable(next);
       } else if (mode === 'change') {
         result = await window.IPC.passphraseLock.change(current, next);
+      } else if (mode === 'fingerprint') {
+        result = await window.IPC.passphraseLock.turnOnFingerprint(current);
       } else {
         result = await window.IPC.passphraseLock.disable(current);
       }
@@ -169,6 +172,8 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
     title = i18n('icu:Preferences__passphrase-lock__enable-title');
   } else if (mode === 'change') {
     title = i18n('icu:Preferences__passphrase-lock__change-title');
+  } else if (mode === 'fingerprint') {
+    title = i18n('icu:PassphraseLock__fingerprint-label');
   }
 
   const renderPassword = (
@@ -256,7 +261,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
   }
 
   let submitLabel = i18n('icu:Preferences__passphrase-lock__disable-button');
-  if (mode === 'enable') {
+  if (mode === 'enable' || mode === 'fingerprint') {
     submitLabel = i18n('icu:Preferences__passphrase-lock__enable-button');
   } else if (mode === 'change') {
     submitLabel = i18n('icu:Preferences__passphrase-lock__save-button');
@@ -281,6 +286,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
           i18n={i18n}
           status={status}
           onStatusChange={setStatus}
+          onTurnOnFingerprint={() => open('fingerprint')}
         />
       )}
 
@@ -350,6 +356,11 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                     )}
                   </AxoDialog.Description>
                 )}
+                {mode === 'fingerprint' && (
+                  <AxoDialog.Description>
+                    {i18n('icu:PassphraseLock__fingerprint-confirm')}
+                  </AxoDialog.Description>
+                )}
                 {mode !== 'enable' &&
                   renderPassword(
                     currentId,
@@ -359,7 +370,7 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
                     'current-password',
                     true
                   )}
-                {mode !== 'disable' && (
+                {(mode === 'enable' || mode === 'change') && (
                   <>
                     {renderPassword(
                       nextId,
@@ -421,10 +432,12 @@ function RunningLockSettings({
   i18n,
   status,
   onStatusChange,
+  onTurnOnFingerprint,
 }: Readonly<{
   i18n: LocalizerType;
   status: PassphraseLockStatusType;
   onStatusChange: (status: PassphraseLockStatusType) => void;
+  onTurnOnFingerprint: () => void;
 }>): JSX.Element {
   const [error, setError] = useState<string>();
   const { running } = status;
@@ -496,6 +509,21 @@ function RunningLockSettings({
         checked={running.withComputer}
         onCheckedChange={withComputer => drop(change({ withComputer }))}
       />
+      {running.mode === 'cover' &&
+        (status.hasFingerprint || running.fingerprint) && (
+          <AxoSwitchItem.Root
+            label={i18n('icu:PassphraseLock__fingerprint-label')}
+            description={i18n('icu:PassphraseLock__fingerprint-description')}
+            checked={running.fingerprint}
+            onCheckedChange={checked => {
+              if (checked) {
+                onTurnOnFingerprint();
+              } else {
+                drop(change({ fingerprint: false }));
+              }
+            }}
+          />
+        )}
       <AxoItem.Root>
         <AxoItem.Content>
           <AxoItem.Label>{i18n('icu:PassphraseLock__lock-now')}</AxoItem.Label>

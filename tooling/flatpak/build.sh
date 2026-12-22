@@ -79,6 +79,7 @@ install -Dm644 LICENSE "$files/share/licenses/collie-desktop/LICENSE"
 flatpak build-finish --no-inherit-permissions --command=collie-desktop \
   --share=ipc --share=network --socket=wayland --socket=fallback-x11 \
   --socket=pulseaudio --device=dri --env=GTK_USE_PORTAL=1 \
+  --system-talk-name=net.reactivated.Fprint \
   "$work/app"
 flatpak build-export --arch="$arch" --timestamp="@$SOURCE_DATE_EPOCH" \
   --subject="Collie Desktop $version ($source_sha)" "$work/repo" "$work/app" "$branch"

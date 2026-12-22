@@ -8,6 +8,7 @@ import type { LoggerType } from '../types/Logging.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import { drop } from '../util/drop.std.ts';
 import { MINUTE, SECOND } from '../util/durations/index.std.ts';
+import { FingerprintUnlock } from './fingerprintUnlock.node.ts';
 import {
   openLockWindow,
   type LockWindowOptionsType,
@@ -18,6 +19,7 @@ import {
   type LockTriggerType,
   type RunningLockSettingsType,
 } from './runningLockPolicy.std.ts';
+import { watchScreenLock } from './screenLock.node.ts';
 import {
   PassphraseLockIpc,
   type PassphraseUnlockResultType,
@@ -58,18 +60,40 @@ export class RunningLock {
   #lockWindow: LockWindowType | undefined;
   #opening: Promise<void> | undefined;
   #afterUnlock: (() => void) | undefined;
+  #noticesScreenLock = process.platform !== 'linux';
+  readonly #fingerprint: FingerprintUnlock;
 
   constructor(options: OptionsType) {
     this.#options = options;
+    this.#fingerprint = new FingerprintUnlock({
+      log: options.log,
+      isAllowed: () => {
+        const { mode, fingerprint } = options.getSettings();
+        return (
+          this.#isLocked &&
+          !this.#isRestarting &&
+          mode === 'cover' &&
+          fingerprint
+        );
+      },
+      onMatch: () => this.#uncover(),
+    });
+  }
+
+  get noticesScreenLock(): boolean {
+    return this.#noticesScreenLock;
   }
 
   start(): void {
     app.on('before-quit', () => {
       this.#isQuitting = true;
     });
-    // `lock-screen` does not exist on Linux.
     powerMonitor.on('suspend', () => this.lock('computer'));
     powerMonitor.on('lock-screen', () => this.lock('computer'));
+    // `lock-screen` does not exist on Linux.
+    if (process.platform === 'linux') {
+      drop(this.#watchScreenLock());
+    }
     app.on('web-contents-created', (_event, contents) => {
       contents.on('input-event', () => this.#noteUse());
     });
@@ -179,6 +203,28 @@ export class RunningLock {
     return true;
   }
 
+  async #watchScreenLock(): Promise<void> {
+    try {
+      await watchScreenLock({
+        onReady: isReady => {
+          this.#noticesScreenLock = isReady;
+        },
+        onChange: isScreenLocked => {
+          // First: the system's own lock screen may need the reader.
+          this.#fingerprint.setScreenLocked(isScreenLocked);
+          if (isScreenLocked) {
+            this.lock('computer');
+          }
+        },
+      });
+    } catch (error) {
+      this.#options.log.warn(
+        'running-lock: this desktop does not report a locked screen',
+        Errors.toLogFormat(error)
+      );
+    }
+  }
+
   #check(): void {
     const now = Date.now();
     const hasSlept = now - this.#lastCheck > SLEEP_GAP;
@@ -238,6 +284,7 @@ export class RunningLock {
 
   #close(mainWindow: BrowserWindow, focus: boolean): void {
     this.#isRestarting = true;
+    this.#fingerprint.reset();
     this.#hideChats(mainWindow);
     this.#options.setTrayWindow(undefined);
     this.#options.restart({ focus });
@@ -266,10 +313,12 @@ export class RunningLock {
     const lockWindow = await openLockWindow(this.#options.window, {
       unlock: value => this.#unlock(value),
       quit: () => app.quit(),
+      getFingerprintState: () => this.#fingerprint.state,
     });
     const { window } = lockWindow;
     this.#lockWindow = lockWindow;
     this.#options.setTrayWindow(window);
+    this.#fingerprint.attach(window);
 
     window.on('close', event => {
       if (this.#isQuitting || !this.#isLocked) {
@@ -327,18 +376,26 @@ export class RunningLock {
     } finally {
       this.#isChecking = false;
     }
+    if (!this.#isLocked) {
+      // A finger was faster.
+      return { status: 'unlocked' };
+    }
     // Let the window receive the answer before it goes away.
     setImmediate(() => this.#uncover());
     return { status: 'unlocked' };
   }
 
   #uncover(): void {
+    if (!this.#isLocked) {
+      return;
+    }
     const mainWindow = this.#options.getMainWindow();
     const lockWindow = this.#lockWindow;
     const afterUnlock = this.#afterUnlock;
     this.#isLocked = false;
     this.#lockWindow = undefined;
     this.#afterUnlock = undefined;
+    this.#fingerprint.reset();
     this.#noteUse();
 
     this.#options.setTrayWindow(mainWindow);
