@@ -8,6 +8,7 @@ import { renderAxo } from '../../axo/_test-helpers/render.dom.tsx';
 import { AxoList } from '../../axo/items/AxoList.dom.tsx';
 import { PreferencesList } from './PreferencesList.dom.tsx';
 import { PassphraseLockSettings } from './PassphraseLockSettings.dom.tsx';
+import { DEFAULT_RUNNING_LOCK_SETTINGS } from '../../passphraseLock/runningLockPolicy.std.ts';
 import type {
   PassphraseLockResultType,
   PassphraseLockStatusType,
@@ -21,10 +22,23 @@ const i18n = setupI18n('en', messages);
 
 type PassphraseLockIPC = typeof window.IPC.passphraseLock;
 
-function mockPassphraseLockIPC(ipc: PassphraseLockIPC): void {
+const RUNNING = {
+  running: DEFAULT_RUNNING_LOCK_SETTINGS,
+  noticesScreenLock: true,
+};
+
+function mockPassphraseLockIPC(
+  ipc: Omit<PassphraseLockIPC, 'setRunning' | 'lockNow' | 'isLocked'> &
+    Partial<PassphraseLockIPC>
+): void {
   vi.stubGlobal('IPC', {
     ...window.IPC,
-    passphraseLock: ipc,
+    passphraseLock: {
+      setRunning: vi.fn(),
+      lockNow: vi.fn(),
+      isLocked: () => false,
+      ...ipc,
+    },
   });
 }
 
@@ -43,6 +57,7 @@ describe('PassphraseLockSettings', () => {
       available: true,
       enabled: false,
       pending: false,
+      ...RUNNING,
     };
     mockPassphraseLockIPC({
       getStatus: vi
@@ -101,7 +116,7 @@ describe('PassphraseLockSettings', () => {
 
     resolveEnable?.({
       ok: true,
-      status: { available: true, enabled: true, pending: true },
+      status: { available: true, enabled: true, pending: true, ...RUNNING },
     });
     await expect.element(dialog).not.toBeInTheDocument();
     await expect
@@ -114,7 +129,7 @@ describe('PassphraseLockSettings', () => {
       .fn<(passphrase: string) => Promise<PassphraseLockResultType>>()
       .mockResolvedValue({
         ok: true,
-        status: { available: true, enabled: false, pending: false },
+        status: { available: true, enabled: false, pending: false, ...RUNNING },
       });
     mockPassphraseLockIPC({
       getStatus: vi
@@ -123,6 +138,7 @@ describe('PassphraseLockSettings', () => {
           available: true,
           enabled: true,
           pending: false,
+          ...RUNNING,
         }),
       enable: vi.fn(),
       change: vi.fn(),
@@ -160,5 +176,47 @@ describe('PassphraseLockSettings', () => {
 
     expect(disable).toHaveBeenCalledExactlyOnceWith('current secret phrase');
     await expect.element(dialog).not.toBeInTheDocument();
+  });
+
+  test('changes how the running app locks', async () => {
+    const enabled = { available: true, enabled: true, pending: false };
+    const setRunning = vi
+      .fn<PassphraseLockIPC['setRunning']>()
+      .mockImplementation(async running => ({
+        ok: true,
+        status: { ...enabled, ...RUNNING, running },
+      }));
+    const lockNow = vi.fn<PassphraseLockIPC['lockNow']>();
+    mockPassphraseLockIPC({
+      getStatus: async () => ({ ...enabled, ...RUNNING }),
+      enable: vi.fn(),
+      change: vi.fn(),
+      disable: vi.fn(),
+      setRunning,
+      lockNow,
+    });
+    await renderAxo(
+      <AxoList.Group>
+        <PreferencesList>
+          <PassphraseLockSettings i18n={i18n} />
+        </PreferencesList>
+      </AxoList.Group>
+    );
+
+    await page.getByRole('switch', { name: 'Lock with the computer' }).click();
+    expect(setRunning).toHaveBeenLastCalledWith({
+      mode: 'cover',
+      idleMinutes: 0,
+      withComputer: true,
+    });
+    await page.getByRole('combobox', { name: 'When Collie locks' }).click();
+    await page.getByRole('option', { name: 'Close chats' }).click();
+    expect(setRunning).toHaveBeenLastCalledWith({
+      mode: 'close',
+      idleMinutes: 0,
+      withComputer: true,
+    });
+    await page.getByRole('button', { name: 'Lock now' }).click();
+    expect(lockNow).toHaveBeenCalledOnce();
   });
 });

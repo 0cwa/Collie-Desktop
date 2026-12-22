@@ -3,6 +3,8 @@
 
 // Adapted from Wren (Cole Munz, AGPL-3.0-only), commit ccedc99259ae5142.
 
+import type { RunningLockSettingsType } from './runningLockPolicy.std.ts';
+
 export const MIN_PASSPHRASE_GRAPHEMES = 12;
 export const MAX_PASSPHRASE_GRAPHEMES = 1024;
 export const MAX_PASSPHRASE_BYTES = 4096;
@@ -11,6 +13,9 @@ export type PassphraseLockStatusType = Readonly<{
   available: boolean;
   enabled: boolean;
   pending: boolean;
+  running: RunningLockSettingsType;
+  // Whether the system tells Collie that its screen locks, not only sleeps.
+  noticesScreenLock: boolean;
 }>;
 
 export type PassphraseLockErrorType =
@@ -44,6 +49,12 @@ export type PassphraseLockApiType = Readonly<{
   enable: (passphrase: string) => Promise<PassphraseLockResultType>;
   change: (current: string, next: string) => Promise<PassphraseLockResultType>;
   disable: (current: string) => Promise<PassphraseLockResultType>;
+  setRunning: (
+    settings: RunningLockSettingsType
+  ) => Promise<PassphraseLockResultType>;
+  lockNow: () => Promise<void>;
+  // Whether Collie is locked while it runs.
+  isLocked: () => boolean;
 }>;
 
 export type PassphraseLockWindowApiType = Readonly<{
@@ -72,11 +83,17 @@ export type PassphraseLockWindowApiType = Readonly<{
   quit: () => Promise<void>;
 }>;
 
+// Sent to the page when Collie locks.
+export const LOCKED_EVENT = 'collie-locked';
+
 export const PassphraseLockIpc = {
   getStatus: 'passphrase-lock:get-status',
   enable: 'passphrase-lock:enable',
   change: 'passphrase-lock:change',
   disable: 'passphrase-lock:disable',
+  setRunning: 'passphrase-lock:set-running',
+  lockNow: 'passphrase-lock:lock-now',
+  locked: 'passphrase-lock:locked',
   windowInfo: 'passphrase-lock:window-info',
   unlock: 'passphrase-lock:unlock',
   quit: 'passphrase-lock:quit',

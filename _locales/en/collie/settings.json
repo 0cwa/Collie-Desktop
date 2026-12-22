@@ -30,5 +30,50 @@
   "icu:LocalBackupImport__age-limit-invalid": {
     "messageformat": "Enter a whole number of days from 1 to {max, number}.",
     "description": "Inline error in the backup import dialog when the entered history limit is not between 1 and the device limit"
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Lock Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "When Collie locks"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Hide Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Close chats"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Messages and calls still arrive. Notifications don’t show who sent them or what they say."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie restarts and forgets the key to your chats. Nothing arrives until you enter your passphrase."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Lock when not in use"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Never"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {After # minute} other {After # minutes}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Time without use doesn’t lock Collie during a call."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Lock with the computer"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Lock when the computer sleeps or its screen locks."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Lock when the computer sleeps."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Press {shortcut} to lock Collie from any chat."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Lock now"
   }
 }

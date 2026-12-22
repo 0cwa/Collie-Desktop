@@ -1,6 +1,7 @@
 // Copyright 2015 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LOCKED_EVENT } from '../passphraseLock/types.std.ts';
 import lodash from 'lodash';
 import { v4 as getGuid } from 'uuid';
 
@@ -198,6 +199,8 @@ export class NotificationService {
     log.info('NotificationService initialized');
     this.#i18n = i18n;
     this.#storage = storage;
+    // It can show a name or message.
+    window.addEventListener(LOCKED_EVENT, () => this.#closeLastShown());
   }
 
   #getStorage(): StorageInterface {
@@ -236,7 +239,11 @@ export class NotificationService {
    * A lower-level wrapper around `window.Notification`. You may prefer to use `add`,
    * which includes debouncing and user permission logic.
    */
-  public rawNotify(data: ProcessedNotificationData): void {
+  public rawNotify(originalData: ProcessedNotificationData): void {
+    // Collie may have locked while the caller prepared this.
+    const data = window.IPC?.passphraseLock?.isLocked()
+      ? this.#redact(originalData)
+      : originalData;
     const {
       conversationId,
       iconUrl,
@@ -302,6 +309,10 @@ export class NotificationService {
           });
         } else if (type === NotificationType.IncomingGroupCall) {
           window.IPC.showWindow();
+          if (window.IPC.passphraseLock.isLocked()) {
+            // This would turn on the camera behind the lock.
+            return;
+          }
           window.reduxActions?.calling?.startCallingLobby({
             conversationId,
             isVideoCall: true,
@@ -326,6 +337,24 @@ export class NotificationService {
     for (const listener of this.#shownListeners) {
       listener(data);
     }
+  }
+
+  #redact(data: ProcessedNotificationData): ProcessedNotificationData {
+    return {
+      ...data,
+      title:
+        data.type === NotificationType.IsPresenting
+          ? data.title
+          : FALLBACK_NOTIFICATION_TITLE,
+      body:
+        data.type === NotificationType.IncomingGroupCall
+          ? this.#getI18n()(
+              'icu:calling__call-notification__started-by-someone'
+            )
+          : data.body,
+      iconUrl: null,
+      iconAbsolutePath: null,
+    };
   }
 
   public onShown(handler: ShownListener): Unsubscribe {
@@ -569,9 +598,16 @@ export class NotificationService {
   }
 
   public getNotificationSetting(): NotificationSetting {
-    return parseNotificationSetting(
+    const setting = parseNotificationSetting(
       this.#getStorage().get('notification-setting')
     );
+    if (
+      setting !== NotificationSetting.Off &&
+      window.IPC?.passphraseLock?.isLocked()
+    ) {
+      return NotificationSetting.NoNameOrMessage;
+    }
+    return setting;
   }
 
   /** @internal */

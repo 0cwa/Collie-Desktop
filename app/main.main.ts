@@ -164,6 +164,7 @@ import { trackHeapSize } from '../ts/util/oomNotifier.node.ts';
 import { sendDummyKeystroke } from './WindowsNotifications.main.ts';
 import { maybeMigrateSafeStorageBackend } from '../ts/util/linuxPasswordStoreMigration.main.ts';
 import { PassphraseLockController } from '../ts/passphraseLock/controller.main.ts';
+import { createRunningLock } from './collie/runningLock.main.ts';
 import {
   getAppearancePalette,
   getSystemAppearanceColor,
@@ -269,7 +270,7 @@ const CLI_LANG = cliOptions.lang as string | undefined;
 setupCrashReports(log, showDebugLogWindow, FORCE_ENABLE_CRASH_REPORTS);
 
 function showWindow() {
-  if (!mainWindow) {
+  if (!mainWindow || runningLock.showIfLocked()) {
     return;
   }
 
@@ -299,7 +300,7 @@ if (!gotLock) {
 
     // Someone tried to run a second instance, we should focus our window
     if (mainWindow) {
-      if (mainWindow.isMinimized()) {
+      if (mainWindow.isMinimized() && !runningLock.isLocked()) {
         mainWindow.restore();
       }
 
@@ -766,6 +767,16 @@ const passphraseLock = new PassphraseLockController({
   withMainWindowIpcSender,
 });
 
+const runningLock = createRunningLock({
+  log,
+  passphraseLock,
+  getMainWindow,
+  shouldKeepOpen: window => window === screenShareWindow,
+  setTrayWindow: window => systemTrayService?.setMainWindow(window),
+  isTrayInUse: async () =>
+    shouldMinimizeToSystemTray(await systemTraySettingCache.get()),
+});
+
 async function createWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: maxWidth, height: maxHeight } = primaryDisplay.workAreaSize;
@@ -786,7 +797,8 @@ async function createWindow() {
 
   const startInTray =
     isTestEnvironment(getEnvironment()) ||
-    systemTraySetting === SystemTraySetting.MinimizeToAndStartInSystemTray;
+    (systemTraySetting === SystemTraySetting.MinimizeToAndStartInSystemTray &&
+      !passphraseLock.wasUnlockedAtStartup());
 
   const shouldShowWindow = !startInTray;
 
@@ -963,6 +975,7 @@ async function createWindow() {
   }
 
   await handleCommonWindowEvents(mainWindow);
+  runningLock.attachMainWindow(mainWindow);
 
   // App dock icon bounce
   bounce.init(mainWindow);
@@ -1007,6 +1020,7 @@ async function createWindow() {
     }
     if (!shouldClose) {
       updater.onRestartCanceled();
+      runningLock.onQuitCanceled();
       return;
     }
 
@@ -1106,7 +1120,7 @@ async function createWindow() {
   });
 
   const onShow = () => {
-    if (mainWindow) {
+    if (mainWindow && !runningLock.isLocked()) {
       mainWindow.webContents.send('activate');
       mainWindow.webContents.send('set-media-playback-disabled', false);
     }
@@ -1308,6 +1322,7 @@ ipc.handle('pdf:generate', async (_event, data) => {
 
 ipc.on('set-is-call-active', (_event, isCallActive) => {
   preventDisplaySleepService.setEnabled(isCallActive);
+  runningLock.setCallActive(isCallActive);
 });
 
 ipc.handle('convert-image', async (_event, uuid, data) => {
@@ -1429,6 +1444,9 @@ function openReleaseNotes() {
 }
 
 function showReleaseHistory() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   mainWindow?.show();
   mainWindow?.webContents.send('show-release-notes');
 }
@@ -1527,6 +1545,9 @@ async function showScreenShareWindow(sourceName: string | undefined) {
 
 let aboutWindow: BrowserWindow | undefined;
 async function showAbout() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (aboutWindow) {
     aboutWindow.show();
     return;
@@ -1580,6 +1601,9 @@ async function getIsLinked() {
 }
 
 async function openArtCreator() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (!(await getIsLinked())) {
     const message = getResolvedMessagesLocale().i18n(
       'icu:ArtCreator--Authentication--error'
@@ -1600,6 +1624,9 @@ let debugLogWindow: BrowserWindow | undefined;
 const debugLogDocumentUrl = pathToFileURL(join(rootDir, 'debug_log.html')).href;
 
 async function showDebugLogWindow() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (debugLogWindow) {
     doShowDebugLogWindow();
     return;
@@ -1667,6 +1694,9 @@ let callDiagnosticWindow: BrowserWindow | undefined;
 let storedCallDiagnosticData: string | undefined;
 
 async function showCallDiagnosticWindow() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (callDiagnosticWindow) {
     doShowCallDiagnosticWindow();
     return;
@@ -2514,6 +2544,7 @@ app.on('ready', async () => {
   });
   sqlInitPromise ??= initializeSQL(userDataPath);
   registerCollieReadyIpc(passphraseLock, sql, getMainWindow);
+  runningLock.start();
 
   // First run: configure Signal to minimize to tray. Additionally, on Windows
   // enable auto-start with start-in-tray so that starting from a Desktop icon
@@ -2778,6 +2809,10 @@ app.on('ready', async () => {
   systemTrayService = new SystemTrayService({
     i18n: getResolvedMessagesLocale().i18n,
   });
+  systemTrayService.setLock({
+    isAvailable: () => passphraseLock.isEnabled() && !runningLock.isLocked(),
+    lock: () => runningLock.lock('user'),
+  });
   systemTrayService.setMainWindow(mainWindow);
   systemTrayService.setEnabled(
     shouldMinimizeToSystemTray(await systemTraySettingCache.get())
@@ -2825,6 +2860,9 @@ function setupMenu(options?: Partial<CreateTemplateOptionsType>) {
     showKeyboardShortcuts,
     showReleaseHistory,
     showSettings: () => {
+      if (runningLock.showIfLocked()) {
+        return;
+      }
       if (!settingsChannel) {
         log.warn(
           'showSettings: No settings channel; cannot open settings tab.'
@@ -2860,7 +2898,8 @@ function setupMenu(options?: Partial<CreateTemplateOptionsType>) {
 }
 
 async function maybeRequestCloseConfirmation(): Promise<boolean> {
-  if (!mainWindow || !mainWindow.webContents) {
+  // The question would be in a hidden window.
+  if (!mainWindow || !mainWindow.webContents || runningLock.isLocked()) {
     return true;
   }
 
@@ -3057,7 +3096,9 @@ app.on('activate', () => {
   // On OS X it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
   if (mainWindow) {
-    mainWindow.show();
+    if (!runningLock.showIfLocked()) {
+      mainWindow.show();
+    }
   } else {
     drop(createWindow());
   }
@@ -3406,6 +3447,9 @@ function maybeGetIncomingSignalRoute(argv: Array<string>) {
 }
 
 function handleSignalRoute(route: ParsedSignalRoute) {
+  if (runningLock.deferIfLocked(() => handleSignalRoute(route))) {
+    return;
+  }
   if (mainWindow == null || !mainWindow.webContents) {
     log.error('handleSignalRoute: mainWindow is null or missing webContents');
     return;
@@ -3749,6 +3793,9 @@ ipc.handle(
 
 let stickerCreatorWindow: BrowserWindow | undefined;
 async function showStickerCreatorWindow() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (stickerCreatorWindow) {
     stickerCreatorWindow.show();
     return;

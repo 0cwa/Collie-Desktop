@@ -4,21 +4,25 @@
 // Adapted from Wren (Cole Munz, AGPL-3.0-only), commit ccedc99259ae5142.
 
 import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { app, dialog, ipcMain } from 'electron';
 
-import {
-  createMainWindowIpcHandler,
-  type MainWindowIpcHandler,
-} from '../../app/mainWindowIpcSender.std.ts';
+import type { MainWindowIpcHandler } from '../../app/mainWindowIpcSender.std.ts';
 import { ConfigDurabilityError } from '../../app/base_config.node.ts';
 import type { LoggerType } from '../types/Logging.std.ts';
-import type { LocalizerType } from '../types/I18N.std.ts';
 import { explodePromise } from '../util/explodePromise.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import { count as countGraphemes } from '../util/grapheme.std.ts';
-import OS from '../util/os/osMain.node.ts';
+import {
+  openLockWindow,
+  type LockWindowOptionsType,
+} from './lockWindow.main.ts';
+import {
+  DEFAULT_RUNNING_LOCK_SETTINGS,
+  parseRunningLockSettings,
+  RUNNING_LOCK_CONFIG_KEY,
+  type RunningLockSettingsType,
+} from './runningLockPolicy.std.ts';
+import { STARTED_LOCKED_FLAG } from '../util/relaunch.main.ts';
 import { unwrapKey, wrapKey } from './keyWrap.node.ts';
 import {
   PASSPHRASE_LOCK_CONFIG_KEY,
@@ -36,28 +40,20 @@ import {
   type PassphraseUnlockResultType,
 } from './types.std.ts';
 
-type OptionsType = Readonly<{
-  config: Readonly<{
-    get: (name: string) => unknown;
-    setMany: (values: Readonly<Record<string, unknown>>) => void;
+type OptionsType = LockWindowOptionsType &
+  Readonly<{
+    config: Readonly<{
+      get: (name: string) => unknown;
+      setMany: (values: Readonly<Record<string, unknown>>) => void;
+    }>;
+    log: LoggerType;
+    isKeychainAvailable: () => Promise<boolean>;
+    getSqlKey: () => Promise<string>;
+    getKeychainConfig: (
+      key: string
+    ) => Promise<Readonly<Record<string, unknown>> | undefined>;
+    withMainWindowIpcSender: MainWindowIpcHandler;
   }>;
-  log: LoggerType;
-  rootDir: string;
-  windowIcon: string;
-  getI18n: () => LocalizerType;
-  getLocale?: () => Readonly<{ name: string; direction: 'ltr' | 'rtl' }>;
-  getTheme: () => Promise<'light' | 'dark'>;
-  getAppearance?: () => Readonly<{
-    pureBlack: boolean;
-    appearancePalette: string;
-  }>;
-  isKeychainAvailable: () => Promise<boolean>;
-  getSqlKey: () => Promise<string>;
-  getKeychainConfig: (
-    key: string
-  ) => Promise<Readonly<Record<string, unknown>> | undefined>;
-  withMainWindowIpcSender: MainWindowIpcHandler;
-}>;
 
 export type UnlockedKeyType = Readonly<{
   key: string;
@@ -89,9 +85,42 @@ export class PassphraseLockController {
   readonly #options: OptionsType;
 
   #updating = false;
+  #wasUnlockedAtStartup = false;
+  #lockNow: (() => void) | undefined;
 
   constructor(options: OptionsType) {
     this.#options = options;
+  }
+
+  get windowOptions(): LockWindowOptionsType {
+    return this.#options;
+  }
+
+  /** Someone is waiting to see Collie, even if it usually starts in the tray. */
+  wasUnlockedAtStartup(): boolean {
+    return this.#wasUnlockedAtStartup;
+  }
+
+  onLockRequest(lockNow: () => void): void {
+    this.#lockNow = lockNow;
+  }
+
+  getRunningSettings(): RunningLockSettingsType {
+    return (
+      parseRunningLockSettings(
+        this.#options.config.get(RUNNING_LOCK_CONFIG_KEY)
+      ) ?? DEFAULT_RUNNING_LOCK_SETTINGS
+    );
+  }
+
+  /** Checks the passphrase without opening the database. */
+  async checkPassphrase(value: unknown): Promise<boolean> {
+    const state = this.#readState();
+    const phrase = parsePhrase(value);
+    if (!state || !phrase) {
+      return false;
+    }
+    return (await unwrapKey(state, phrase)) !== undefined;
   }
 
   async unlockAtStartup(
@@ -115,25 +144,86 @@ export class PassphraseLockController {
     }
 
     const { promise, resolve } = explodePromise<void>();
-    const theme = await this.#options.getTheme();
-    const appearance = this.#options.getAppearance?.() ?? {
-      pureBlack: false,
-      appearancePalette: 'collie',
-    };
-    const locale = this.#options.getLocale?.() ?? {
-      name: 'en',
-      direction: 'ltr' as const,
-    };
-    const window = this.#createLockWindow(theme, appearance);
-    const url = pathToFileURL(
-      join(this.#options.rootDir, 'passphrase_lock.html')
-    ).href;
-    const withLockDocument = createMainWindowIpcHandler(
-      () => window,
-      () => url
-    );
     let status: 'waiting' | 'busy' | 'failed' | 'unlocked' = 'waiting';
     let hadDatabaseError = false;
+
+    const lockWindow = await openLockWindow(this.#options, {
+      quit: target => {
+        if (!target.isDestroyed()) {
+          target.close();
+        }
+      },
+      unlock: async (value: unknown): Promise<PassphraseUnlockResultType> => {
+        if (status === 'busy' || status === 'unlocked') {
+          return { status: 'busy' };
+        }
+        const phrase = parsePhrase(value);
+        if (!phrase) {
+          return { status: 'wrong' };
+        }
+
+        status = 'busy';
+        try {
+          const key = await unwrapKey(state, phrase);
+          if (key === undefined) {
+            return { status: 'wrong' };
+          }
+
+          let previousKey: string | undefined;
+          if (state.previous) {
+            previousKey = await unwrapKey(state.previous, phrase);
+            if (previousKey === undefined) {
+              return { status: 'recovery-error' };
+            }
+          }
+
+          try {
+            if (state.previous) {
+              // Confirm recovery metadata is durable before the worker can
+              // change which key opens the database.
+              this.#writeState(state);
+            }
+            await openDatabase({ key, previousKey });
+          } catch (error) {
+            hadDatabaseError = true;
+            status = 'failed';
+            this.#options.log.error(
+              'passphrase-lock: unable to open the existing database',
+              Errors.toLogFormat(error)
+            );
+            return { status: 'database-error' };
+          }
+
+          if (state.previous) {
+            try {
+              this.#writeState({ ...state, previous: undefined });
+            } catch (error) {
+              // The database has been opened with the new key. Keep recovery
+              // metadata if cleanup failed, so a later startup can retry it.
+              this.#options.log.error(
+                'passphrase-lock: could not complete recovery state cleanup',
+                Errors.toLogFormat(error)
+              );
+            }
+          }
+
+          status = 'unlocked';
+          this.#wasUnlockedAtStartup = true;
+          resolve();
+          setImmediate(() => {
+            if (!window.isDestroyed()) {
+              window.destroy();
+            }
+          });
+          return { status: 'unlocked' };
+        } finally {
+          if (status === 'busy') {
+            status = 'waiting';
+          }
+        }
+      },
+    });
+    const { window } = lockWindow;
 
     window.on('closed', () => {
       if (status !== 'unlocked') {
@@ -141,114 +231,9 @@ export class PassphraseLockController {
       }
     });
 
-    ipcMain.handle(
-      PassphraseLockIpc.windowInfo,
-      withLockDocument(() => ({
-        theme,
-        pureBlack: appearance.pureBlack,
-        appearancePalette: appearance.appearancePalette,
-        locale: locale.name,
-        direction: locale.direction,
-        title: i18n('icu:Preferences__passphrase-lock__unlock-title'),
-        prompt: i18n('icu:Preferences__passphrase-lock__unlock-prompt'),
-        placeholder: i18n(
-          'icu:Preferences__passphrase-lock__passphrase-placeholder'
-        ),
-        unlock: i18n('icu:Preferences__passphrase-lock__unlock-button'),
-        checking: i18n('icu:Preferences__passphrase-lock__checking'),
-        wrong: i18n('icu:Preferences__passphrase-lock__wrong'),
-        recoveryError: i18n('icu:Preferences__passphrase-lock__recovery-error'),
-        databaseError: i18n('icu:Preferences__passphrase-lock__database-error'),
-        show: i18n('icu:Preferences__passphrase-lock__show'),
-        hide: i18n('icu:Preferences__passphrase-lock__hide'),
-        quit: i18n('icu:Preferences__passphrase-lock__quit'),
-        retry: i18n('icu:Preferences__passphrase-lock__retry'),
-      }))
-    );
-    ipcMain.handle(
-      PassphraseLockIpc.quit,
-      withLockDocument(() => {
-        if (!window.isDestroyed()) {
-          window.close();
-        }
-      })
-    );
-    ipcMain.handle(
-      PassphraseLockIpc.unlock,
-      withLockDocument(
-        async (value: unknown): Promise<PassphraseUnlockResultType> => {
-          if (status === 'busy' || status === 'unlocked') {
-            return { status: 'busy' };
-          }
-          const phrase = parsePhrase(value);
-          if (!phrase) {
-            return { status: 'wrong' };
-          }
-
-          status = 'busy';
-          try {
-            const key = await unwrapKey(state, phrase);
-            if (key === undefined) {
-              return { status: 'wrong' };
-            }
-
-            let previousKey: string | undefined;
-            if (state.previous) {
-              previousKey = await unwrapKey(state.previous, phrase);
-              if (previousKey === undefined) {
-                return { status: 'recovery-error' };
-              }
-            }
-
-            try {
-              if (state.previous) {
-                // Confirm recovery metadata is durable before the worker can
-                // change which key opens the database.
-                this.#writeState(state);
-              }
-              await openDatabase({ key, previousKey });
-            } catch (error) {
-              hadDatabaseError = true;
-              status = 'failed';
-              this.#options.log.error(
-                'passphrase-lock: unable to open the existing database',
-                Errors.toLogFormat(error)
-              );
-              return { status: 'database-error' };
-            }
-
-            if (state.previous) {
-              try {
-                this.#writeState({ ...state, previous: undefined });
-              } catch (error) {
-                // The database has been opened with the new key. Keep recovery
-                // metadata if cleanup failed, so a later startup can retry it.
-                this.#options.log.error(
-                  'passphrase-lock: could not complete recovery state cleanup',
-                  Errors.toLogFormat(error)
-                );
-              }
-            }
-
-            status = 'unlocked';
-            resolve();
-            setImmediate(() => {
-              if (!window.isDestroyed()) {
-                window.destroy();
-              }
-            });
-            return { status: 'unlocked' };
-          } finally {
-            if (status === 'busy') {
-              status = 'waiting';
-            }
-          }
-        }
-      )
-    );
-
     try {
-      await window.loadURL(url);
+      lockWindow.show({ focus: !process.argv.includes(STARTED_LOCKED_FLAG) });
+      await lockWindow.load();
       await promise;
     } catch (error) {
       this.#options.log.error(
@@ -258,9 +243,7 @@ export class PassphraseLockController {
       app.exit(1);
       await new Promise<void>(() => undefined);
     } finally {
-      ipcMain.removeHandler(PassphraseLockIpc.windowInfo);
-      ipcMain.removeHandler(PassphraseLockIpc.unlock);
-      ipcMain.removeHandler(PassphraseLockIpc.quit);
+      lockWindow.removeHandlers();
     }
   }
 
@@ -309,6 +292,11 @@ export class PassphraseLockController {
       this.#change(current, next)
     );
     handle(PassphraseLockIpc.disable, current => this.#disable(current));
+    handle(PassphraseLockIpc.setRunning, value => this.#setRunning(value));
+    ipcMain.handle(
+      PassphraseLockIpc.lockNow,
+      withMainWindowIpcSender(() => this.#lockNow?.())
+    );
   }
 
   isEnabled(): boolean {
@@ -336,6 +324,8 @@ export class PassphraseLockController {
       enabled: this.isEnabled(),
       available: await this.#options.isKeychainAvailable(),
       pending: this.#readState()?.previous !== undefined,
+      running: this.getRunningSettings(),
+      noticesScreenLock: process.platform !== 'linux',
     };
   }
 
@@ -353,6 +343,15 @@ export class PassphraseLockController {
     const next = await wrapKey(nextKey, phrase);
     const previous = await wrapKey(oldKey, phrase);
     this.#writeState({ version: 1, ...next, previous });
+    return this.#ok();
+  }
+
+  async #setRunning(value: unknown): Promise<PassphraseLockResultType> {
+    const settings = parseRunningLockSettings(value);
+    if (!settings) {
+      return failure('failed');
+    }
+    this.#options.config.setMany({ [RUNNING_LOCK_CONFIG_KEY]: settings });
     return this.#ok();
   }
 
@@ -422,68 +421,5 @@ export class PassphraseLockController {
       [PASSPHRASE_LOCK_CONFIG_KEY]: undefined,
     });
     return this.#ok();
-  }
-
-  #createLockWindow(
-    theme: 'light' | 'dark',
-    appearance: Readonly<{ pureBlack: boolean; appearancePalette: string }>
-  ): BrowserWindow {
-    let backgroundColor = '#fafafa';
-    if (theme === 'dark') {
-      if (appearance.pureBlack) {
-        backgroundColor = '#000000';
-      } else if (appearance.appearancePalette === 'collie') {
-        backgroundColor = '#24130d';
-      } else {
-        backgroundColor = '#191919';
-      }
-    } else if (appearance.appearancePalette === 'collie') {
-      backgroundColor = '#fff8f0';
-    }
-
-    const window = new BrowserWindow({
-      width: 440,
-      height: 440,
-      minWidth: 340,
-      minHeight: 320,
-      resizable: true,
-      maximizable: false,
-      fullscreenable: false,
-      title: this.#options.getI18n()(
-        'icu:Preferences__passphrase-lock__unlock-title'
-      ),
-      autoHideMenuBar: true,
-      backgroundColor,
-      icon: this.#options.windowIcon,
-      show: false,
-      webPreferences: {
-        devTools: false,
-        spellcheck: false,
-        nodeIntegration: false,
-        sandbox: true,
-        contextIsolation: true,
-        preload: join(
-          this.#options.rootDir,
-          'bundles',
-          'preload',
-          'passphraseLock.js'
-        ),
-      },
-    });
-    window.removeMenu();
-    window.webContents.on('will-frame-navigate', event =>
-      event.preventDefault()
-    );
-    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    const show = () => {
-      window.show();
-      window.focus();
-    };
-    if (OS.isLinux() && OS.isWaylandEnabled()) {
-      window.webContents.once('did-finish-load', show);
-    } else {
-      window.once('ready-to-show', show);
-    }
-    return window;
   }
 }

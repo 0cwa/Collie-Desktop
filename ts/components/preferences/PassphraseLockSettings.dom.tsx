@@ -16,10 +16,18 @@ import {
   MAX_PASSPHRASE_BYTES,
   MAX_PASSPHRASE_GRAPHEMES,
 } from '../../passphraseLock/types.std.ts';
+import {
+  DEFAULT_RUNNING_LOCK_SETTINGS,
+  IDLE_MINUTES,
+  type RunningLockSettingsType,
+} from '../../passphraseLock/runningLockPolicy.std.ts';
 import { AxoCheckbox } from '../../axo/AxoCheckbox.dom.tsx';
 import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
 import { AxoPasswordField } from '../../axo/fields/AxoPasswordField.dom.tsx';
 import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
+import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
+import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
+import { drop } from '../../util/drop.std.ts';
 import { tw } from '../../axo/tw.dom.tsx';
 
 type ModeType = 'enable' | 'change' | 'disable';
@@ -32,6 +40,8 @@ const EMPTY_STATUS: PassphraseLockStatusType = {
   available: false,
   enabled: false,
   pending: false,
+  running: DEFAULT_RUNNING_LOCK_SETTINGS,
+  noticesScreenLock: false,
 };
 
 const ERROR_MESSAGES: Record<
@@ -266,6 +276,14 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
         </AxoItem.Content>
       </AxoItem.Root>
 
+      {status?.enabled && (
+        <RunningLockSettings
+          i18n={i18n}
+          status={status}
+          onStatusChange={setStatus}
+        />
+      )}
+
       {mode != null && (
         <AxoDialog.Root
           open
@@ -395,6 +413,108 @@ export function PassphraseLockSettings({ i18n }: PropsType): JSX.Element {
           </AxoDialog.Content>
         </AxoDialog.Root>
       )}
+    </>
+  );
+}
+
+function RunningLockSettings({
+  i18n,
+  status,
+  onStatusChange,
+}: Readonly<{
+  i18n: LocalizerType;
+  status: PassphraseLockStatusType;
+  onStatusChange: (status: PassphraseLockStatusType) => void;
+}>): JSX.Element {
+  const [error, setError] = useState<string>();
+  const { running } = status;
+
+  const change = async (settings: Partial<RunningLockSettingsType>) => {
+    setError(undefined);
+    try {
+      const result = await window.IPC.passphraseLock.setRunning({
+        ...running,
+        ...settings,
+      });
+      if (result.ok) {
+        onStatusChange(result.status);
+      } else {
+        setError(ERROR_MESSAGES[result.error](i18n));
+      }
+    } catch {
+      setError(i18n('icu:Preferences__passphrase-lock__failed'));
+    }
+  };
+
+  return (
+    <>
+      <AxoSelectItem.Root
+        label={i18n('icu:PassphraseLock__mode-label')}
+        description={
+          running.mode === 'cover'
+            ? i18n('icu:PassphraseLock__mode-cover-description')
+            : i18n('icu:PassphraseLock__mode-close-description')
+        }
+        placeholder=""
+        value={running.mode}
+        onValueChange={mode =>
+          drop(change({ mode: mode === 'close' ? 'close' : 'cover' }))
+        }
+        options={[
+          { label: i18n('icu:PassphraseLock__mode-cover'), value: 'cover' },
+          { label: i18n('icu:PassphraseLock__mode-close'), value: 'close' },
+        ]}
+      />
+      <AxoSelectItem.Root
+        label={i18n('icu:PassphraseLock__idle-label')}
+        description={i18n('icu:PassphraseLock__idle-description')}
+        placeholder=""
+        value={String(running.idleMinutes)}
+        onValueChange={value => {
+          const idleMinutes = IDLE_MINUTES.find(
+            minutes => String(minutes) === value
+          );
+          if (idleMinutes !== undefined) {
+            drop(change({ idleMinutes }));
+          }
+        }}
+        options={IDLE_MINUTES.map(minutes => ({
+          label:
+            minutes === 0
+              ? i18n('icu:PassphraseLock__idle-never')
+              : i18n('icu:PassphraseLock__idle-minutes', { minutes }),
+          value: String(minutes),
+        }))}
+      />
+      <AxoSwitchItem.Root
+        label={i18n('icu:PassphraseLock__computer-label')}
+        description={
+          status.noticesScreenLock
+            ? i18n('icu:PassphraseLock__computer-description')
+            : i18n('icu:PassphraseLock__computer-sleep-description')
+        }
+        checked={running.withComputer}
+        onCheckedChange={withComputer => drop(change({ withComputer }))}
+      />
+      <AxoItem.Root>
+        <AxoItem.Content>
+          <AxoItem.Label>{i18n('icu:PassphraseLock__lock-now')}</AxoItem.Label>
+          <AxoItem.Description>
+            {error ??
+              i18n('icu:PassphraseLock__now-description', {
+                shortcut: window.platform === 'darwin' ? '⌘⇧N' : 'Ctrl+Shift+N',
+              })}
+          </AxoItem.Description>
+          <AxoItem.Accessory>
+            <AxoItem.Action
+              variant="subtle-secondary"
+              onClick={() => drop(window.IPC.passphraseLock.lockNow())}
+            >
+              {i18n('icu:PassphraseLock__now-button')}
+            </AxoItem.Action>
+          </AxoItem.Accessory>
+        </AxoItem.Content>
+      </AxoItem.Root>
     </>
   );
 }
