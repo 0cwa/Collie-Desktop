@@ -1,6 +1,7 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type * as ElectronModule from 'electron';
 import type { ElectronApplication, Page } from 'playwright';
 import { _electron as electron } from 'playwright';
 import { EventEmitter, once } from 'node:events';
@@ -351,6 +352,12 @@ export class App extends EventEmitter {
       },
       { label, click }
     );
+  }
+
+  public async executeInMain<T>(
+    callback: (electronModule: typeof ElectronModule) => T
+  ): Promise<T> {
+    return this.#app.evaluate(callback);
   }
 
   public async getUserDataPath(): Promise<string> {

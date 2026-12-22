@@ -328,6 +328,8 @@ paths = [
   "passphrase_lock.html",
   "ts/components/preferences/PassphraseLockSettings*.tsx",
   "ts/passphraseLock/**",
+  "app/collie/runningLock.main.ts",
+  "docs/security/PASSPHRASE-LOCK.md",
 ]
 
 [layers.portal-database-key]

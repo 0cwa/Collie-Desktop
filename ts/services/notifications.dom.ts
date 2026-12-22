@@ -1,6 +1,7 @@
 // Copyright 2015 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LOCKED_EVENT } from '../passphraseLock/types.std.ts';
 import lodash from 'lodash';
 import { v4 as getGuid } from 'uuid';
 
@@ -198,6 +199,8 @@ export class NotificationService {
     log.info('NotificationService initialized');
     this.#i18n = i18n;
     this.#storage = storage;
+    // It can show a name or message.
+    window.addEventListener(LOCKED_EVENT, () => this.#closeLastShown());
   }
 
   #getStorage(): StorageInterface {
@@ -302,6 +305,10 @@ export class NotificationService {
           });
         } else if (type === NotificationType.IncomingGroupCall) {
           window.IPC.showWindow();
+          if (window.IPC.passphraseLock.isLocked()) {
+            // This would turn on the camera behind the lock.
+            return;
+          }
           window.reduxActions?.calling?.startCallingLobby({
             conversationId,
             isVideoCall: true,
@@ -569,9 +576,16 @@ export class NotificationService {
   }
 
   public getNotificationSetting(): NotificationSetting {
-    return parseNotificationSetting(
+    const setting = parseNotificationSetting(
       this.#getStorage().get('notification-setting')
     );
+    if (
+      setting !== NotificationSetting.Off &&
+      window.IPC?.passphraseLock?.isLocked()
+    ) {
+      return NotificationSetting.NoNameOrMessage;
+    }
+    return setting;
   }
 
   /** @internal */

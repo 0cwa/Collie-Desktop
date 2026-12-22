@@ -19,6 +19,11 @@ export type SystemTrayServiceOptionsType = Readonly<{
   createTrayInstance?: (icon: NativeImage) => Tray;
 }>;
 
+type LockType = Readonly<{
+  isAvailable: () => boolean;
+  lock: () => void;
+}>;
+
 /**
  * A class that manages an [Electron `Tray` instance][0]. It's responsible for creating
  * and destroying a `Tray`, and listening to the associated `BrowserWindow`'s visibility
@@ -33,6 +38,7 @@ export class SystemTrayService {
   #isEnabled = false;
   #isQuitting = false;
   #unreadCount = 0;
+  #lock?: LockType;
   readonly #createTrayInstance: (icon: NativeImage) => Tray;
 
   constructor({ i18n, createTrayInstance }: SystemTrayServiceOptionsType) {
@@ -73,6 +79,10 @@ export class SystemTrayService {
     this.#browserWindow = newBrowserWindow;
 
     this.#render();
+  }
+
+  setLock(lock: LockType): void {
+    this.#lock = lock;
   }
 
   /**
@@ -183,6 +193,15 @@ export class SystemTrayService {
                 },
               }),
         },
+        ...(this.#lock?.isAvailable()
+          ? [
+              {
+                id: 'lock',
+                label: this.#i18n('icu:PassphraseLock__lock-now'),
+                click: () => this.#lock?.lock(),
+              },
+            ]
+          : []),
         {
           id: 'quit',
           label: this.#i18n('icu:quit'),

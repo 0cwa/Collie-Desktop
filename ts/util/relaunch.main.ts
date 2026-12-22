@@ -6,15 +6,26 @@ import type { RelaunchOptions } from 'electron';
 
 import OS from './os/osMain.node.ts';
 
+// Collie locked itself: its new window must not take the keyboard from the app
+// that is in use.
+export const STARTED_LOCKED_FLAG = '--started-locked';
+
 // app.relaunch() doesn't work in AppImage, so this is a workaround
-export function appRelaunch(): void {
+export function appRelaunch({
+  startedLocked = false,
+}: Readonly<{ startedLocked?: boolean }> = {}): void {
+  const argv = process.argv.filter(arg => arg !== STARTED_LOCKED_FLAG);
+  if (startedLocked) {
+    argv.push(STARTED_LOCKED_FLAG);
+  }
+
   if (!OS.isAppImage()) {
-    app.relaunch();
+    app.relaunch({ args: argv.slice(1) });
     return;
   }
 
   const options: RelaunchOptions = {
-    args: ['--appimage-extract-and-run', ...process.argv],
+    args: ['--appimage-extract-and-run', ...argv],
     execPath: process.env.APPIMAGE,
   };
   app.relaunch(options);
