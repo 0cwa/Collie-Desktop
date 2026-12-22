@@ -1918,6 +1918,10 @@ function getSQLKey(): string {
     typeof previousBackend === 'string' &&
     previousBackend !== safeStorageBackend
   ) {
+    if (typeof legacyKeyValue === 'string') {
+      log.warn('getSQLKey: safeStorage backend changed, using legacy key');
+      return legacyKeyValue;
+    }
     // oxlint-disable-next-line no-console
     console.error(
       `Detected change in safeStorage backend, can't decrypt DB key (previous: ${previousBackend}, current: ${safeStorageBackend})`
@@ -1931,12 +1935,24 @@ function getSQLKey(): string {
   let key: string;
   if (typeof modernKeyValue === 'string') {
     if (!isEncryptionAvailable) {
+      if (typeof legacyKeyValue === 'string') {
+        log.warn('getSQLKey: safeStorage unavailable, using legacy key');
+        return legacyKeyValue;
+      }
       throw new Error("Can't decrypt database key");
     }
 
     log.info('getSQLKey: decrypting key');
     const encrypted = Buffer.from(modernKeyValue, 'hex');
-    key = safeStorage.decryptString(encrypted);
+    try {
+      key = safeStorage.decryptString(encrypted);
+    } catch (error) {
+      if (typeof legacyKeyValue !== 'string') {
+        throw error;
+      }
+      log.warn('getSQLKey: failed to decrypt modern key');
+      key = ''; // Never matches the legacy key, which is used instead
+    }
 
     if (typeof legacyKeyValue === 'string') {
       if (key === legacyKeyValue) {
