@@ -7,12 +7,25 @@
 import { on } from 'node:events';
 
 import { SECOND } from '../util/durations/index.std.ts';
-import { DBusConnection, type DBusMessageType } from '../util/dbus.node.ts';
+import {
+  DBusConnection,
+  getNewOwner,
+  ownerRule,
+  type DBusMessageType,
+} from '../util/dbus.node.ts';
 
 const FPRINTD = 'net.reactivated.Fprint';
 // Settings wait for this answer.
 const CHECK_TIMEOUT = 3 * SECOND;
 const DEVICE = 'net.reactivated.Fprint.Device';
+
+const RETRY = new Set([
+  'verify-retry-scan',
+  'verify-swipe-too-short',
+  'verify-too-fast',
+  'verify-finger-not-centered',
+  'verify-remove-and-retry',
+]);
 
 export type FingerFailureType = 'no-match' | 'retry';
 
@@ -32,10 +45,11 @@ export async function hasEnrolledFinger(): Promise<boolean> {
     return false;
   }
   let connection: DBusConnection | undefined;
-  let timeout: NodeJS.Timeout | undefined;
   try {
-    connection = await DBusConnection.open('system');
-    timeout = setTimeout(() => connection?.close(), CHECK_TIMEOUT);
+    connection = await DBusConnection.open(
+      'system',
+      AbortSignal.timeout(CHECK_TIMEOUT)
+    );
     const [fingers] = await connection.call({
       destination: FPRINTD,
       path: await getDevice(connection),
@@ -49,7 +63,6 @@ export async function hasEnrolledFinger(): Promise<boolean> {
     // No fprintd, no reader or no finger: fprintd answers each with an error.
     return false;
   } finally {
-    clearTimeout(timeout);
     connection?.close();
   }
 }
@@ -67,12 +80,9 @@ export async function waitForFinger({
   onReady: () => void;
   onFailure: (failure: FingerFailureType) => void;
 }>): Promise<boolean> {
-  const connection = await DBusConnection.open('system');
   // Closing the connection also makes fprintd release the reader.
-  const stop = () => connection.close();
-  signal.addEventListener('abort', stop, { once: true });
+  const connection = await DBusConnection.open('system', signal);
   try {
-    signal.throwIfAborted();
     const path = await getDevice(connection);
     const call = async (member: string, args?: ReadonlyArray<string>) =>
       connection.call({
@@ -89,6 +99,7 @@ export async function waitForFinger({
     await connection.addMatch(
       `type='signal',sender='${FPRINTD}',path='${path}',interface='${DEVICE}'`
     );
+    await connection.addMatch(ownerRule(FPRINTD));
     const messages = on(connection, 'signal', {
       close: ['close'],
     }) as AsyncIterable<[DBusMessageType]>;
@@ -96,6 +107,10 @@ export async function waitForFinger({
     await call('VerifyStart', ['any']);
     onReady();
     for await (const [message] of messages) {
+      if (getNewOwner(message, FPRINTD) !== undefined) {
+        // fprintd stopped, and its scan with it.
+        return false;
+      }
       if (
         message.sender !== owner ||
         message.path !== path ||
@@ -112,7 +127,7 @@ export async function waitForFinger({
         onFailure('no-match');
         await call('VerifyStop');
         await call('VerifyStart', ['any']);
-      } else if (/^verify-(retry-scan|swipe-too-short|finger-)/.test(status)) {
+      } else if (RETRY.has(status)) {
         onFailure('retry');
       } else {
         // The reader was unplugged or failed.
@@ -121,7 +136,6 @@ export async function waitForFinger({
     }
     return false;
   } finally {
-    signal.removeEventListener('abort', stop);
     connection.close();
   }
 }

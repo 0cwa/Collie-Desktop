@@ -5,7 +5,7 @@
 // Asks a Linux desktop when its screen locks, see
 // https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Inhibit.html
 
-import { DBusConnection } from '../util/dbus.node.ts';
+import { DBusConnection, getNewOwner, ownerRule } from '../util/dbus.node.ts';
 import { drop } from '../util/drop.std.ts';
 
 const PORTAL = 'org.freedesktop.portal.Desktop';
@@ -27,7 +27,16 @@ export async function watchScreenLock({
   const connection = await DBusConnection.open('session');
   let isScreenLocked = false;
 
+  let owner = '';
   const createMonitor = async () => {
+    // Any call starts the portal, and only then does it have an owner.
+    await connection.call({
+      ...INHIBIT,
+      interface: 'org.freedesktop.DBus.Properties',
+      member: 'Get',
+      args: [INHIBIT.interface, 'version'],
+    });
+    owner = await connection.getNameOwner(PORTAL);
     await connection.call({
       ...INHIBIT,
       member: 'CreateMonitor',
@@ -46,24 +55,31 @@ export async function watchScreenLock({
   };
 
   connection.on('close', () => onReady(false));
-  // A program that fakes these signals only makes Collie lock, or not use the
-  // fingerprint reader.
   connection.on('signal', message => {
-    if (message.member === 'NameOwnerChanged' && message.body[0] === PORTAL) {
+    const newOwner = getNewOwner(message, PORTAL);
+    if (newOwner !== undefined && newOwner !== owner) {
+      // The portal stopped or restarted, and forgot about us.
+      owner = newOwner;
       onReady(false);
-      if (message.body[2] !== '') {
-        // The portal restarted and forgot about us.
+      if (isScreenLocked) {
+        isScreenLocked = false;
+        onChange(false);
+      }
+      if (newOwner !== '') {
         drop(ignoreError(createMonitor()));
       }
       return;
     }
+    const [session, entries] = message.body;
     if (
+      // Any program can send this signal. Only believe the portal.
+      message.sender !== owner ||
       message.interface !== INHIBIT.interface ||
-      message.member !== 'StateChanged'
+      message.member !== 'StateChanged' ||
+      !Array.isArray(entries)
     ) {
       return;
     }
-    const [session, entries] = message.body;
     const state = new Map(entries as Array<[string, unknown]>);
     onReady(true);
     if (state.get('session-state') === QUERY_END) {
@@ -88,11 +104,9 @@ export async function watchScreenLock({
 
   try {
     await connection.addMatch(
-      `type='signal',interface='${INHIBIT.interface}',member='StateChanged'`
+      `type='signal',sender='${PORTAL}',interface='${INHIBIT.interface}',member='StateChanged'`
     );
-    await connection.addMatch(
-      `type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='${PORTAL}'`
-    );
+    await connection.addMatch(ownerRule(PORTAL));
     await createMonitor();
   } catch (error) {
     connection.close();

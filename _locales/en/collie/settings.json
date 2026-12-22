@@ -74,10 +74,10 @@
     "messageformat": "Unlock with a fingerprint"
   },
   "icu:PassphraseLock__fingerprint-description": {
-    "messageformat": "Any finger enrolled on this computer can show a hidden Collie. Starting Collie still needs your passphrase."
+    "messageformat": "Any finger enrolled for your account on this computer can show a hidden Collie. Starting Collie still needs your passphrase."
   },
   "icu:PassphraseLock__fingerprint-confirm": {
-    "messageformat": "Enter your passphrase. After that, anyone with a finger enrolled on this computer can unlock Collie while it’s hidden."
+    "messageformat": "Enter your passphrase. After that, any finger enrolled for your account on this computer can unlock Collie while it’s hidden."
   },
   "icu:PassphraseLock__fingerprint-waiting": {
     "messageformat": "Or touch the fingerprint reader."

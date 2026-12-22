@@ -14,7 +14,7 @@ import { expect, type Page } from 'playwright/test';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
 import { clickOnConversation } from '../helpers.node.ts';
-import { FakeFprintd } from '../../test-helpers/fakeFprintd.node.ts';
+import { FakeBus } from '../../test-helpers/fakeBus.node.ts';
 import { wrapKey } from '../../passphraseLock/keyWrap.node.ts';
 
 const PHRASE = 'synthetic sample passphrase';
@@ -73,7 +73,7 @@ describe('settings > privacy > lock while running', function (this: Mocha.Suite)
 
   let bootstrap: Bootstrap;
   let app: App | undefined;
-  let fprintd: FakeFprintd;
+  let fprintd: FakeBus;
   const previousAddress = process.env.DBUS_SYSTEM_BUS_ADDRESS;
 
   beforeEach(async () => {
@@ -81,7 +81,7 @@ describe('settings > privacy > lock while running', function (this: Mocha.Suite)
       await mkdtemp(join(tmpdir(), 'collie-fprintd-')),
       'bus'
     );
-    fprintd = await FakeFprintd.listen(busPath);
+    fprintd = await FakeBus.listen(busPath);
     process.env.DBUS_SYSTEM_BUS_ADDRESS = `unix:path=${busPath}`;
     bootstrap = new Bootstrap();
     await bootstrap.init();
@@ -89,7 +89,6 @@ describe('settings > privacy > lock while running', function (this: Mocha.Suite)
   });
 
   afterEach(async function (this: Mocha.Context) {
-    fprintd?.close();
     if (previousAddress === undefined) {
       delete process.env.DBUS_SYSTEM_BUS_ADDRESS;
     } else {
@@ -102,6 +101,8 @@ describe('settings > privacy > lock while running', function (this: Mocha.Suite)
     await app?.close();
     app = undefined;
     await bootstrap.teardown();
+    // Electron quits when the system bus goes away.
+    fprintd.close();
   });
 
   it('hides a running app until the passphrase, or closes it', async () => {

@@ -51,6 +51,8 @@ export class RunningLock {
   readonly #options: OptionsType;
 
   #isLocked = false;
+  // Counts locks, so that an old answer can't open a newer one.
+  #lockId = 0;
   #isRestarting = false;
   #isQuitting = false;
   #isCallActive = false;
@@ -245,6 +247,7 @@ export class RunningLock {
   // Everything here happens at once, before the computer can go to sleep.
   #hideChats(mainWindow: BrowserWindow): void {
     this.#isLocked = true;
+    this.#lockId += 1;
     // The page also blanks itself, in case something shows its window.
     mainWindow.webContents.send(PassphraseLockIpc.locked, true);
     mainWindow.webContents.send('set-media-playback-disabled', true);
@@ -369,6 +372,7 @@ export class RunningLock {
       return { status: 'busy' };
     }
     this.#isChecking = true;
+    const lockId = this.#lockId;
     try {
       if (!(await this.#options.checkPassphrase(value))) {
         return { status: 'wrong' };
@@ -381,12 +385,16 @@ export class RunningLock {
       return { status: 'unlocked' };
     }
     // Let the window receive the answer before it goes away.
-    setImmediate(() => this.#uncover());
+    setImmediate(() => {
+      if (lockId === this.#lockId) {
+        this.#uncover();
+      }
+    });
     return { status: 'unlocked' };
   }
 
   #uncover(): void {
-    if (!this.#isLocked) {
+    if (!this.#isLocked || this.#isRestarting) {
       return;
     }
     const mainWindow = this.#options.getMainWindow();

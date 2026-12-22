@@ -7,10 +7,14 @@ import type { BrowserWindow } from 'electron';
 import type { LoggerType } from '../types/Logging.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import { drop } from '../util/drop.std.ts';
+import { SECOND } from '../util/durations/index.std.ts';
 import { waitForFinger } from './fingerprint.node.ts';
 import { PassphraseLockIpc, type FingerprintStateType } from './types.std.ts';
 
 const MAX_MISSES = 3;
+// The desktop's lock screen can take a moment to give the reader back.
+const MAX_RETRIES = 5;
+const RETRY_DELAY = 2 * SECOND;
 
 type OptionsType = Readonly<{
   log: LoggerType;
@@ -24,6 +28,7 @@ export class FingerprintUnlock {
 
   #state: FingerprintStateType = 'off';
   #misses = 0;
+  #retries = 0;
   #isScreenLocked = false;
   #window: BrowserWindow | undefined;
   #scan: AbortController | undefined;
@@ -38,7 +43,10 @@ export class FingerprintUnlock {
 
   attach(window: BrowserWindow): void {
     this.#window = window;
-    window.on('focus', () => this.#update());
+    window.on('focus', () => {
+      this.#retries = 0;
+      this.#update();
+    });
     window.on('blur', () => this.#stop());
     window.on('hide', () => this.#stop());
     window.on('closed', () => {
@@ -55,6 +63,7 @@ export class FingerprintUnlock {
     if (isScreenLocked) {
       this.#stop();
     } else {
+      this.#retries = 0;
       this.#update();
     }
   }
@@ -64,6 +73,7 @@ export class FingerprintUnlock {
     this.#stop();
     this.#window = undefined;
     this.#misses = 0;
+    this.#retries = 0;
     this.#state = 'off';
   }
 
@@ -131,13 +141,16 @@ export class FingerprintUnlock {
     if (signal.aborted) {
       return;
     }
-    // The next focus tries again.
     this.#scan = undefined;
     if (isMatch && this.#options.isAllowed()) {
       this.#options.log.info('fingerprint-unlock: matched');
       this.#options.onMatch();
     } else {
       this.#setState('off');
+      if (this.#retries < MAX_RETRIES) {
+        this.#retries += 1;
+        setTimeout(() => this.#update(), RETRY_DELAY);
+      }
     }
   }
 }

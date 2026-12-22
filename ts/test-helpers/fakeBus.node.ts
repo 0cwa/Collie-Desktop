@@ -11,9 +11,10 @@ import {
   ERROR,
   METHOD_RETURN,
   SIGNAL,
+  type DBusMessageType,
 } from '../util/dbus.node.ts';
 
-const OWNER = ':1.7';
+export const OWNER = ':1.7';
 const DEVICE = '/net/reactivated/Fprint/Device/0';
 
 const REPLIES: Record<string, [string, ...Array<unknown>]> = {
@@ -25,20 +26,24 @@ const REPLIES: Record<string, [string, ...Array<unknown>]> = {
   Claim: [''],
   VerifyStart: [''],
   VerifyStop: [''],
+  // The portal
+  Get: ['v', ['u', 3]],
+  CreateMonitor: ['o', '/request'],
 };
 
-/** A system bus with nothing but fprintd on it. */
-export class FakeFprintd {
+/** A bus with fprintd and a desktop portal, which both have the owner `OWNER`. */
+export class FakeBus {
   readonly calls: Array<string> = [];
   readonly #server: Server;
+  readonly #sockets = new Set<Socket>();
   readonly #verifying = new Set<Socket>();
 
   private constructor() {
     this.#server = createServer(socket => this.#serve(socket));
   }
 
-  static async listen(path: string): Promise<FakeFprintd> {
-    const fake = new FakeFprintd();
+  static async listen(path: string): Promise<FakeBus> {
+    const fake = new FakeBus();
     fake.#server.listen(path);
     await once(fake.#server, 'listening');
     return fake;
@@ -46,10 +51,22 @@ export class FakeFprintd {
 
   close(): void {
     this.#server.close();
+    this.#sockets.forEach(socket => socket.destroy());
   }
 
   isVerifying(): boolean {
     return this.#verifying.size > 0;
+  }
+
+  emit(
+    signature: string,
+    message: Omit<DBusMessageType, 'type' | 'serial'>
+  ): void {
+    for (const socket of this.#sockets) {
+      socket.write(
+        encodeMessage({ type: SIGNAL, serial: 1, ...message }, signature)
+      );
+    }
   }
 
   /** Returns false if nobody waits for a finger. */
@@ -76,7 +93,11 @@ export class FakeFprintd {
     let received: Buffer<ArrayBuffer> = Buffer.alloc(0);
     let isReady = false;
     socket.on('error', () => undefined);
-    socket.on('close', () => this.#verifying.delete(socket));
+    this.#sockets.add(socket);
+    socket.on('close', () => {
+      this.#sockets.delete(socket);
+      this.#verifying.delete(socket);
+    });
     socket.on('data', data => {
       received = Buffer.concat([received, data]);
       if (!isReady) {
@@ -108,7 +129,7 @@ export class FakeFprintd {
           this.#verifying.delete(socket);
         }
         const reply = REPLIES[member];
-        const [signature, ...body] = reply ?? ['s', 'Only fprintd is here'];
+        const [signature, ...body] = reply ?? ['s', 'Not here'];
         socket.write(
           encodeMessage(
             {

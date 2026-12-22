@@ -12,11 +12,11 @@ import {
   hasEnrolledFinger,
   waitForFinger,
 } from '../../passphraseLock/fingerprint.node.ts';
-import { FakeFprintd } from '../../test-helpers/fakeFprintd.node.ts';
+import { FakeBus, OWNER } from '../../test-helpers/fakeBus.node.ts';
 
 describe('fingerprint', () => {
   let directory: string;
-  let fprintd: FakeFprintd;
+  let fprintd: FakeBus;
   const previousAddress = process.env.DBUS_SYSTEM_BUS_ADDRESS;
 
   before(function (this: Mocha.Context) {
@@ -28,7 +28,7 @@ describe('fingerprint', () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'fprintd-'));
     const path = join(directory, 'bus');
-    fprintd = await FakeFprintd.listen(path);
+    fprintd = await FakeBus.listen(path);
     process.env.DBUS_SYSTEM_BUS_ADDRESS = `unix:path=${path}`;
   });
 
@@ -73,6 +73,8 @@ describe('fingerprint', () => {
     const { failures, ready, result } = wait();
     await ready;
     await touch('verify-retry-scan');
+    await touch('verify-too-fast');
+    await touch('verify-remove-and-retry');
     await touch('verify-no-match');
     while (fprintd.calls.filter(call => call === 'VerifyStart').length < 2) {
       // oxlint-disable-next-line no-await-in-loop
@@ -80,7 +82,7 @@ describe('fingerprint', () => {
     }
     await touch('verify-match');
     assert.isTrue(await result);
-    assert.deepEqual(failures, ['retry', 'no-match']);
+    assert.deepEqual(failures, ['retry', 'retry', 'retry', 'no-match']);
   });
 
   it('ignores a match that another program sends', async () => {
@@ -97,6 +99,17 @@ describe('fingerprint', () => {
     const { ready, result } = wait();
     await ready;
     await touch('verify-disconnected');
+    assert.isFalse(await result);
+  });
+
+  it('gives up when fprintd stops', async () => {
+    const { ready, result } = wait();
+    await ready;
+    fprintd.emit('sss', {
+      sender: 'org.freedesktop.DBus',
+      member: 'NameOwnerChanged',
+      body: ['net.reactivated.Fprint', OWNER, ''],
+    });
     assert.isFalse(await result);
   });
 });

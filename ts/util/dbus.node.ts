@@ -18,6 +18,7 @@ export const SIGNAL = 4;
 
 const LITTLE_ENDIAN = 'l'.charCodeAt(0);
 const HEADER_SIGNATURE = 'yyyyuua(yv)';
+const BUS = 'org.freedesktop.DBus';
 const MAX_MESSAGE_SIZE = 1024 * 1024;
 const CALL_TIMEOUT = 25 * SECOND;
 
@@ -344,6 +345,23 @@ function getSocketPath(address: string): string {
   throw new Error('dbus: no usable address');
 }
 
+/** For `addMatch`: tells when a name gets, changes or loses its owner. */
+export function ownerRule(name: string): string {
+  return `type='signal',sender='${BUS}',member='NameOwnerChanged',arg0='${name}'`;
+}
+
+/** The new owner of `name`, or an empty string, if `message` is about that. */
+export function getNewOwner(
+  message: DBusMessageType,
+  name: string
+): string | undefined {
+  return message.sender === BUS &&
+    message.member === 'NameOwnerChanged' &&
+    message.body[0] === name
+    ? String(message.body[2])
+    : undefined;
+}
+
 export type BusType = 'session' | 'system';
 
 function getAddress(bus: BusType): string {
@@ -381,8 +399,16 @@ export class DBusConnection extends EventEmitter<{
     this.#socket = socket;
   }
 
-  static async open(bus: BusType): Promise<DBusConnection> {
+  /** `abortSignal` closes the connection, also while it opens. */
+  static async open(
+    bus: BusType,
+    abortSignal?: AbortSignal
+  ): Promise<DBusConnection> {
+    abortSignal?.throwIfAborted();
     const socket = connect({ path: getSocketPath(getAddress(bus)) });
+    abortSignal?.addEventListener('abort', () => socket.destroy(), {
+      once: true,
+    });
     const closed = new AbortController();
     socket.once('close', () => closed.abort());
     // `close` always follows, and rejects the calls.
@@ -461,9 +487,9 @@ export class DBusConnection extends EventEmitter<{
     args?: ReadonlyArray<string>
   ): Promise<ReadonlyArray<unknown>> {
     return this.call({
-      destination: 'org.freedesktop.DBus',
+      destination: BUS,
       path: '/org/freedesktop/DBus',
-      interface: 'org.freedesktop.DBus',
+      interface: BUS,
       member,
       args,
     });

@@ -39,7 +39,8 @@ With _Unlock with a fingerprint_ on, an enrolled finger shows a hidden Collie ag
 - Turning it on needs the passphrase. After three wrong fingers, so does unlocking.
 - Collie only believes the program that owns fprintd's name on the system bus.
 - It uses the reader only while its lock window has the focus and the screen is unlocked, so the
-  desktop's own lock screen and `sudo` can use it.
+  desktop's own lock screen and `sudo` can use it. Without the portal above, Collie can't tell
+  that the screen is locked and only goes by the focus.
 - The Flatpak may talk to `net.reactivated.Fprint` for this. Adding or removing fingers still needs
   the system's own permission.
 
