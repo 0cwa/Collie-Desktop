@@ -121,20 +121,34 @@ export class PortalDatabaseKey {
         bootId !== sealedBootId
       ) {
         log.info('portalDatabaseKey: removing the plain key');
-        config.setMany({ key: undefined, portalKeyBootId: undefined });
+        this.#trySave({ key: undefined, portalKeyBootId: undefined });
       }
       return savedKey;
     }
 
-    const key = typeof savedKey === 'string' ? savedKey : generateKey();
-    const portalConfig = await this.getConfig(key);
-    if (portalConfig !== undefined) {
-      log.info('portalDatabaseKey: saving the encrypted key');
-      config.setMany(portalConfig);
-    } else if (key !== savedKey) {
-      config.setMany({ key });
+    if (typeof savedKey === 'string') {
+      const portalConfig = await this.getConfig(savedKey);
+      if (portalConfig !== undefined) {
+        log.info('portalDatabaseKey: saving the encrypted key');
+        this.#trySave(portalConfig);
+      }
+      return savedKey;
     }
+
+    // A new key that cannot be saved must not be used for a database.
+    const key = generateKey();
+    config.setMany((await this.getConfig(key)) ?? { key });
     return key;
+  }
+
+  // For changes the app can start without, such as when the disk is full.
+  #trySave(values: Readonly<Record<string, unknown>>): void {
+    const { config, log } = this.#options;
+    try {
+      config.setMany(values);
+    } catch (error) {
+      log.warn('portalDatabaseKey: saving failed', Errors.toLogFormat(error));
+    }
   }
 
   async #decrypt(encryptedKey: string): Promise<string | undefined> {

@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Stand-in for org.freedesktop.portal.Secret on a private session bus.
 
-It always returns the same secret. Chromium also reads the file chooser's
+It always returns the same secret, slowly, because a real portal can wait for
+the user to unlock the keyring. Chromium also reads the file chooser's
 version before it uses any portal.
 """
 
 import os
+import time
 
 from gi.repository import Gio, GLib
 
@@ -30,6 +32,7 @@ XML = """<node>
 def call(bus, sender, _path, _interface, _method, parameters, invocation):
     handle, options = parameters.unpack()
     fd = invocation.get_message().get_unix_fd_list().get(handle)
+    time.sleep(5)
     os.write(fd, b"synthetic secret for tests only " * 2)
     os.close(fd)
     owner = sender[1:].replace(".", "_")

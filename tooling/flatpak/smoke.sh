@@ -83,17 +83,23 @@ opened_databases() {
   cat "$profile"/logs/main.log* 2>/dev/null | grep -c 'MainSQL: updateSchema' || true
 }
 
+# The renderer logs this only after it has read the database.
+started_renderers() {
+  cat "$profile"/logs/app.log* 2>/dev/null | grep -cF '[background] environment:' || true
+}
+
 # launch <what this start proves> <jq test for config.json>
 launch() {
-  local before i
+  local before renderers i
   before=$(opened_databases)
+  renderers=$(started_renderers)
   : >"$scratch/instance"
   flatpak run --user --arch=x86_64 --branch="$branch" --instance-id-fd=3 \
     --unshare=network --nosocket=wayland --socket=x11 "$app_id" \
     --ozone-platform=x11 --disable-gpu 3>"$scratch/instance" >"$scratch/launch.log" 2>&1 &
   launcher_pid=$!
   for ((i = 0; i < 75; i++)); do
-    if (($(opened_databases) > before)) && config_is "$2" && show_collie_window; then
+    if (($(opened_databases) > before)) && (($(started_renderers) > renderers)) && config_is "$2" && show_collie_window; then
       printf '%s\n' "$1"
       stop_collie
       return 0

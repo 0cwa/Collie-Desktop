@@ -10434,7 +10434,7 @@
     "description": "Description of the change local database passphrase dialog"
   },
   "icu:Preferences__passphrase-lock__disable-description": {
-    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key with your desktop’s keyring.",
+    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key with your desktop’s keyring. A plain copy of the key may stay on this computer until you restart the computer and open Collie again.",
     "description": "Description of the disable local database passphrase dialog"
   },
   "icu:Preferences__passphrase-lock__current-label": {

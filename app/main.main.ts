@@ -146,6 +146,7 @@ import * as dns from '../ts/util/dns.node.ts';
 import { ZoomFactorService } from '../ts/services/ZoomFactorService.main.ts';
 import { SafeStorageBackendChangeError } from '../ts/types/SafeStorageBackendChangeError.std.ts';
 import {
+  PORTAL_BACKEND,
   PORTAL_FEATURE,
   PortalDatabaseKey,
 } from './collie/portalDatabaseKey.node.ts';
@@ -1929,8 +1930,25 @@ async function getPassphraseKeychainConfig(
   };
 }
 
+// Someone may have given the Flatpak access to a keyring on a desktop that has
+// no secret portal. That keyring is better than a plain key.
+async function shouldUsePortalKey(portal: PortalDatabaseKey): Promise<boolean> {
+  return (
+    userConfig.get('safeStorageBackend') === PORTAL_BACKEND ||
+    !checkIsEncryptionAvailable(
+      true,
+      safeStorage.getSelectedStorageBackend()
+    ) ||
+    portal.isAvailable()
+  );
+}
+
 async function getSQLKey(): Promise<string> {
-  if (portalDatabaseKey?.canManageKey() && canUseSafeStorage()) {
+  if (
+    portalDatabaseKey?.canManageKey() &&
+    canUseSafeStorage() &&
+    (await shouldUsePortalKey(portalDatabaseKey))
+  ) {
     return portalDatabaseKey.getKey();
   }
 
@@ -2076,6 +2094,11 @@ function handleSafeStorageDecryptionError(): 'continue' | 'quit' {
   return 'continue';
 }
 
+// `sql.sqlRead` waits for a running initialization but fails before one has
+// started, and the secret portal can take a while to return the key.
+const { promise: sqlInitStarted, resolve: markSQLInitStarted } =
+  Promise.withResolvers<void>();
+
 async function initializeSQL(
   userDataPath: string,
   unlocked?: UnlockedKeyType
@@ -2085,7 +2108,9 @@ async function initializeSQL(
   let key: string;
   try {
     key = unlocked?.key ?? (await getSQLKey());
+    markSQLInitStarted();
   } catch (error) {
+    markSQLInitStarted();
     try {
       // Initialize with *some* key to setup paths
       await sql.initialize({
@@ -2109,9 +2134,9 @@ async function initializeSQL(
   }
 
   try {
-    // This should be the first awaited call in this function, otherwise
-    // `sql.sqlRead` will throw an uninitialized error instead of waiting for
-    // init to finish.
+    // Nothing may be awaited between `markSQLInitStarted` and this call,
+    // otherwise `sql.sqlRead` will throw an uninitialized error instead of
+    // waiting for init to finish.
     await sql.initialize({
       appVersion: app.getVersion(),
       configDir: userDataPath,
@@ -2708,6 +2733,7 @@ app.on('ready', async () => {
   appStartInitialSpellcheckSetting = await getSpellCheckSetting();
 
   // Run window preloading in parallel with database initialization.
+  await sqlInitStarted;
   await createWindow();
 
   const { error: sqlError } = await sqlInitPromise;

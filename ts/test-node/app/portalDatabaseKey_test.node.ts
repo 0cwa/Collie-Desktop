@@ -37,11 +37,13 @@ describe('PortalDatabaseKey', () => {
   let config: Record<string, unknown>;
   let portal: string;
   let bootId: string | undefined;
+  let isDiskFull: boolean;
 
   beforeEach(() => {
     config = {};
     portal = 'secret';
     bootId = 'boot 1';
+    isDiskFull = false;
   });
 
   // A new instance stands for a new start of the app.
@@ -50,6 +52,9 @@ describe('PortalDatabaseKey', () => {
       config: {
         get: name => config[name],
         setMany: values => {
+          if (isDiskFull) {
+            throw new Error('ENOSPC');
+          }
           config = JSON.parse(JSON.stringify({ ...config, ...values }));
         },
       },
@@ -135,6 +140,30 @@ describe('PortalDatabaseKey', () => {
 
     portal = 'secret';
     assert.strictEqual(await start().getKey(), KEY);
+  });
+
+  it('starts with the saved key when the config cannot be written', async () => {
+    config = { key: KEY };
+    isDiskFull = true;
+    assert.strictEqual(await start().getKey(), KEY);
+
+    isDiskFull = false;
+    await start().getKey();
+    bootId = 'boot 2';
+    isDiskFull = true;
+    assert.strictEqual(await start().getKey(), KEY);
+    assert.strictEqual(config.key, KEY);
+  });
+
+  it('does not use a new key that cannot be saved', async () => {
+    isDiskFull = true;
+    let error: unknown;
+    try {
+      await start().getKey();
+    } catch (caught) {
+      error = caught;
+    }
+    assert.instanceOf(error, Error);
   });
 
   it('leaves a key that only another backend can decrypt', () => {
