@@ -1888,7 +1888,8 @@ function getPassphraseKeychainConfig(
     throw new Error('passphrase-lock: keychain verification failed');
   }
   return {
-    key: undefined,
+    // In Flatpak the next start confirms decryption, then removes the plain key
+    key: OS.isFlatpak() ? key : undefined,
     encryptedKey: encrypted.toString('hex'),
     safeStorageBackend: 'kwallet6',
   };
