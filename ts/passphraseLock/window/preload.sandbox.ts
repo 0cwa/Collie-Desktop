@@ -12,6 +12,11 @@ const api: PassphraseLockWindowApiType = {
   getInfo: () => ipcRenderer.invoke(PassphraseLockIpc.windowInfo),
   unlock: passphrase =>
     ipcRenderer.invoke(PassphraseLockIpc.unlock, passphrase),
+  onFingerprintState: callback => {
+    ipcRenderer.on(PassphraseLockIpc.fingerprintState, (_event, state) =>
+      callback(state)
+    );
+  },
   quit: () => ipcRenderer.invoke(PassphraseLockIpc.quit),
 };
 

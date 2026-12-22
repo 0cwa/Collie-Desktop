@@ -328,6 +328,8 @@ paths = [
   "passphrase_lock.html",
   "ts/components/preferences/PassphraseLockSettings*.tsx",
   "ts/passphraseLock/**",
+  "ts/util/dbus.node.ts",
+  "ts/test-helpers/fakeBus.node.ts",
   "app/collie/runningLock.main.ts",
   "docs/security/PASSPHRASE-LOCK.md",
 ]
