@@ -145,6 +145,12 @@ import { parseSignalRoute } from '../ts/util/signalRoutes.std.ts';
 import * as dns from '../ts/util/dns.node.ts';
 import { ZoomFactorService } from '../ts/services/ZoomFactorService.main.ts';
 import { SafeStorageBackendChangeError } from '../ts/types/SafeStorageBackendChangeError.std.ts';
+import {
+  PORTAL_BACKEND,
+  PORTAL_FEATURE,
+  PortalDatabaseKey,
+} from './collie/portalDatabaseKey.node.ts';
+import { PortalKeyUnavailableError } from '../ts/types/PortalKeyUnavailableError.std.ts';
 import { SafeStorageDecryptionError } from '../ts/types/SafeStorageDecryptionError.std.ts';
 import { LINUX_PASSWORD_STORE_FLAGS } from '../ts/util/linuxPasswordStoreFlags.std.ts';
 import { getOwn } from '../ts/util/getOwn.std.ts';
@@ -1842,10 +1848,7 @@ function generateSQLKey(): string {
   return randomBytes(32).toString('hex');
 }
 
-function checkIsEncryptionAvailable(
-  isLinux: boolean,
-  safeStorageBackend: string | undefined
-): boolean {
+function canUseSafeStorage(): boolean {
   if (!app.isPackaged) {
     // Don't use safeStorage if not packaged and building preload cache,
     // running test-electron, or running Signal-Test-Infra-Private tests to
@@ -1860,7 +1863,14 @@ function checkIsEncryptionAvailable(
       return false;
     }
   }
-  if (!safeStorage.isEncryptionAvailable()) {
+  return true;
+}
+
+function checkIsEncryptionAvailable(
+  isLinux: boolean,
+  safeStorageBackend: string | undefined
+): boolean {
+  if (!canUseSafeStorage() || !safeStorage.isEncryptionAvailable()) {
     return false;
   }
   if (isLinux) {
@@ -1869,7 +1879,27 @@ function checkIsEncryptionAvailable(
   return true;
 }
 
-function isPassphraseKeychainAvailable(): boolean {
+const portalDatabaseKey = OS.isFlatpak()
+  ? new PortalDatabaseKey({
+      config: userConfig.userConfig,
+      safeStorage,
+      generateKey: generateSQLKey,
+      log,
+    })
+  : undefined;
+
+async function isPassphraseKeychainAvailable(): Promise<boolean> {
+  if (
+    portalDatabaseKey &&
+    canUseSafeStorage() &&
+    (await portalDatabaseKey.isAvailable())
+  ) {
+    return true;
+  }
+  return isKWallet6Available();
+}
+
+function isKWallet6Available(): boolean {
   return (
     OS.isLinux() &&
     safeStorage.getSelectedStorageBackend() === 'kwallet6' &&
@@ -1877,10 +1907,16 @@ function isPassphraseKeychainAvailable(): boolean {
   );
 }
 
-function getPassphraseKeychainConfig(
+async function getPassphraseKeychainConfig(
   key: string
-): Readonly<Record<string, unknown>> | undefined {
-  if (!isPassphraseKeychainAvailable()) {
+): Promise<Readonly<Record<string, unknown>> | undefined> {
+  if (portalDatabaseKey && canUseSafeStorage()) {
+    const portalConfig = await portalDatabaseKey.getConfig(key);
+    if (portalConfig) {
+      return portalConfig;
+    }
+  }
+  if (!isKWallet6Available()) {
     return undefined;
   }
   const encrypted = safeStorage.encryptString(key);
@@ -1894,7 +1930,28 @@ function getPassphraseKeychainConfig(
   };
 }
 
-function getSQLKey(): string {
+// Someone may have given the Flatpak access to a keyring on a desktop that has
+// no secret portal. That keyring is better than a plain key.
+async function shouldUsePortalKey(portal: PortalDatabaseKey): Promise<boolean> {
+  return (
+    userConfig.get('safeStorageBackend') === PORTAL_BACKEND ||
+    !checkIsEncryptionAvailable(
+      true,
+      safeStorage.getSelectedStorageBackend()
+    ) ||
+    portal.isAvailable()
+  );
+}
+
+async function getSQLKey(): Promise<string> {
+  if (
+    portalDatabaseKey?.canManageKey() &&
+    canUseSafeStorage() &&
+    (await shouldUsePortalKey(portalDatabaseKey))
+  ) {
+    return portalDatabaseKey.getKey();
+  }
+
   let update = false;
   const isLinux = OS.isLinux();
   const legacyKeyValue = userConfig.get('key');
@@ -1918,6 +1975,10 @@ function getSQLKey(): string {
     typeof previousBackend === 'string' &&
     previousBackend !== safeStorageBackend
   ) {
+    if (typeof legacyKeyValue === 'string') {
+      log.warn('getSQLKey: safeStorage backend changed, using legacy key');
+      return legacyKeyValue;
+    }
     // oxlint-disable-next-line no-console
     console.error(
       `Detected change in safeStorage backend, can't decrypt DB key (previous: ${previousBackend}, current: ${safeStorageBackend})`
@@ -1936,7 +1997,15 @@ function getSQLKey(): string {
 
     log.info('getSQLKey: decrypting key');
     const encrypted = Buffer.from(modernKeyValue, 'hex');
-    key = safeStorage.decryptString(encrypted);
+    try {
+      key = safeStorage.decryptString(encrypted);
+    } catch (error) {
+      if (typeof legacyKeyValue !== 'string') {
+        throw error;
+      }
+      log.warn('getSQLKey: failed to decrypt modern key, using legacy key');
+      return legacyKeyValue;
+    }
 
     if (typeof legacyKeyValue === 'string') {
       if (key === legacyKeyValue) {
@@ -2037,6 +2106,11 @@ function handleSafeStorageDecryptionError(): 'continue' | 'quit' {
   return 'continue';
 }
 
+// `sql.sqlRead` waits for a running initialization but fails before one has
+// started, and the secret portal can take a while to return the key.
+const { promise: sqlInitStarted, resolve: markSQLInitStarted } =
+  Promise.withResolvers<void>();
+
 async function initializeSQL(
   userDataPath: string,
   unlocked?: UnlockedKeyType
@@ -2045,8 +2119,10 @@ async function initializeSQL(
 
   let key: string;
   try {
-    key = unlocked?.key ?? getSQLKey();
+    key = unlocked?.key ?? (await getSQLKey());
+    markSQLInitStarted();
   } catch (error) {
+    markSQLInitStarted();
     try {
       // Initialize with *some* key to setup paths
       await sql.initialize({
@@ -2070,9 +2146,9 @@ async function initializeSQL(
   }
 
   try {
-    // This should be the first awaited call in this function, otherwise
-    // `sql.sqlRead` will throw an uninitialized error instead of waiting for
-    // init to finish.
+    // Nothing may be awaited between `markSQLInitStarted` and this call,
+    // otherwise `sql.sqlRead` will throw an uninitialized error instead of
+    // waiting for init to finish.
     await sql.initialize({
       appVersion: app.getVersion(),
       configDir: userDataPath,
@@ -2172,6 +2248,12 @@ const onDatabaseInitializationError = async (error: Error) => {
           currentBackend,
           previousBackend,
         });
+    buttons.push(i18n('icu:copyErrorAndQuit'));
+    copyErrorAndQuitButtonIndex = 0;
+    defaultButtonId = copyErrorAndQuitButtonIndex;
+  } else if (error instanceof PortalKeyUnavailableError) {
+    messageTitle = i18n('icu:databaseError__portalKeyUnavailable__title');
+    messageDetail = i18n('icu:databaseError__portalKeyUnavailable__detail');
     buttons.push(i18n('icu:copyErrorAndQuit'));
     copyErrorAndQuitButtonIndex = 0;
     defaultButtonId = copyErrorAndQuitButtonIndex;
@@ -2329,6 +2411,15 @@ const featuresToDisable = `HardwareMediaKeyHandling,${app.commandLine.getSwitchV
   'disable-features'
 )}`;
 app.commandLine.appendSwitch('disable-features', featuresToDisable);
+
+if (OS.isFlatpak()) {
+  app.commandLine.appendSwitch(
+    'enable-features',
+    [app.commandLine.getSwitchValue('enable-features'), PORTAL_FEATURE]
+      .filter(Boolean)
+      .join(',')
+  );
+}
 
 resolveTranslationsLocale();
 app.commandLine.appendSwitch('lang', getResolvedMessagesLocale().name);
@@ -2654,6 +2745,7 @@ app.on('ready', async () => {
   appStartInitialSpellcheckSetting = await getSpellCheckSetting();
 
   // Run window preloading in parallel with database initialization.
+  await sqlInitStarted;
   await createWindow();
 
   const { error: sqlError } = await sqlInitPromise;

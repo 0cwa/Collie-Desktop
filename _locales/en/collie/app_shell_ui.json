@@ -17,6 +17,12 @@
   "icu:DonationsErrorBoundary__FallbackTitle": {
     "messageformat": "Something went wrong"
   },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Your messages are still on this computer. Unlock your desktop’s keyring or wallet, or sign in to the desktop you used before, then open Collie again. If the keyring was reset or replaced, restore it from a backup."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie could not get its database key from your desktop"
+  },
   "icu:DonationsErrorBoundary__Retry": {
     "messageformat": "Try again"
   },

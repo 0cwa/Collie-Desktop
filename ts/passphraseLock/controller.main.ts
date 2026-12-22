@@ -51,11 +51,11 @@ type OptionsType = Readonly<{
     pureBlack: boolean;
     appearancePalette: string;
   }>;
-  isKeychainAvailable: () => boolean;
-  getSqlKey: () => string;
+  isKeychainAvailable: () => Promise<boolean>;
+  getSqlKey: () => Promise<string>;
   getKeychainConfig: (
     key: string
-  ) => Readonly<Record<string, unknown>> | undefined;
+  ) => Promise<Readonly<Record<string, unknown>> | undefined>;
   withMainWindowIpcSender: MainWindowIpcHandler;
 }>;
 
@@ -293,7 +293,7 @@ export class PassphraseLockController {
               return {
                 ok: false,
                 error: 'durability-uncertain',
-                status: this.#getStatus(),
+                status: await this.#getStatus(),
               };
             }
             return failure('failed');
@@ -327,19 +327,20 @@ export class PassphraseLockController {
       encryptedKey: undefined,
       key: undefined,
       safeStorageBackend: undefined,
+      portalKeyBootId: undefined,
     });
   }
 
-  #getStatus(): PassphraseLockStatusType {
+  async #getStatus(): Promise<PassphraseLockStatusType> {
     return {
       enabled: this.isEnabled(),
-      available: this.#options.isKeychainAvailable(),
+      available: await this.#options.isKeychainAvailable(),
       pending: this.#readState()?.previous !== undefined,
     };
   }
 
-  #ok(): PassphraseLockResultType {
-    return { ok: true, status: this.#getStatus() };
+  async #ok(): Promise<PassphraseLockResultType> {
+    return { ok: true, status: await this.#getStatus() };
   }
 
   async #stageRekey(
@@ -363,10 +364,10 @@ export class PassphraseLockController {
     if (this.isEnabled()) {
       return failure('failed');
     }
-    if (!this.#options.isKeychainAvailable()) {
+    if (!(await this.#options.isKeychainAvailable())) {
       return failure('unsupported');
     }
-    return this.#stageRekey(this.#options.getSqlKey(), phrase);
+    return this.#stageRekey(await this.#options.getSqlKey(), phrase);
   }
 
   async #change(
@@ -403,7 +404,7 @@ export class PassphraseLockController {
     if (state.previous) {
       return failure('recovery-pending');
     }
-    if (!this.#options.isKeychainAvailable()) {
+    if (!(await this.#options.isKeychainAvailable())) {
       return failure('unsupported');
     }
     const phrase = parsePhrase(current);
@@ -412,7 +413,7 @@ export class PassphraseLockController {
       return failure('wrong-passphrase');
     }
 
-    const keychain = this.#options.getKeychainConfig(key);
+    const keychain = await this.#options.getKeychainConfig(key);
     if (keychain === undefined) {
       return failure('unsupported');
     }
