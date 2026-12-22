@@ -85,6 +85,7 @@ export class PassphraseLockController {
   readonly #options: OptionsType;
 
   #updating = false;
+  #wasUnlockedAtStartup = false;
   #lockNow: (() => void) | undefined;
 
   constructor(options: OptionsType) {
@@ -93,6 +94,11 @@ export class PassphraseLockController {
 
   get windowOptions(): LockWindowOptionsType {
     return this.#options;
+  }
+
+  /** Someone is waiting to see Collie, even if it usually starts in the tray. */
+  wasUnlockedAtStartup(): boolean {
+    return this.#wasUnlockedAtStartup;
   }
 
   onLockRequest(lockNow: () => void): void {
@@ -202,6 +208,7 @@ export class PassphraseLockController {
           }
 
           status = 'unlocked';
+          this.#wasUnlockedAtStartup = true;
           resolve();
           setImmediate(() => {
             if (!window.isDestroyed()) {

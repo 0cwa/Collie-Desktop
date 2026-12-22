@@ -51,6 +51,11 @@ async function turnOnLock(userDataPath: string): Promise<void> {
       encryptedKey: undefined,
       safeStorageBackend: undefined,
       passphraseLock: { version: 1, ...(await wrapKey(key, PHRASE)) },
+      passphraseLockWhileRunning: {
+        mode: 'cover',
+        idleMinutes: 0,
+        withComputer: true,
+      },
     })
   );
 }

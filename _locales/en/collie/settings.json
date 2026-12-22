@@ -59,7 +59,7 @@
     "messageformat": "{minutes, plural, one {After # minute} other {After # minutes}}"
   },
   "icu:PassphraseLock__idle-description": {
-    "messageformat": "Collie doesn’t lock by itself during a call."
+    "messageformat": "Time without use doesn’t lock Collie during a call."
   },
   "icu:PassphraseLock__computer-label": {
     "messageformat": "Lock with the computer"

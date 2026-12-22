@@ -70,17 +70,24 @@ export class RunningLock {
     // `lock-screen` does not exist on Linux.
     powerMonitor.on('suspend', () => this.lock('computer'));
     powerMonitor.on('lock-screen', () => this.lock('computer'));
+    app.on('web-contents-created', (_event, contents) => {
+      contents.on('input-event', () => this.#noteUse());
+    });
+    // Collie may have waited at the startup lock for a long time.
+    this.#noteUse();
+    this.#lastCheck = Date.now();
     setInterval(() => this.#check(), CHECK_INTERVAL);
   }
 
   attachMainWindow(window: BrowserWindow): void {
-    window.webContents.on('input-event', () => {
-      this.#lastUse = Date.now();
-    });
+    window.webContents.on('input-event', () => this.#noteUse());
     window.webContents.on('before-input-event', (event, input) => {
       if (
         input.type === 'keyDown' &&
-        input.code === 'KeyN' &&
+        // `code` is for keyboards without Latin letters.
+        (/^[a-z]$/i.test(input.key)
+          ? input.key.toLowerCase() === 'n'
+          : input.code === 'KeyN') &&
         input.shift &&
         !input.alt &&
         (process.platform === 'darwin' ? input.meta : input.control) &&
@@ -95,11 +102,17 @@ export class RunningLock {
       if (this.#isLocked) {
         window.hide();
         this.showIfLocked();
+      } else {
+        this.#noteUse();
       }
     });
     window.webContents.on('did-finish-load', () => {
       window.webContents.send(PassphraseLockIpc.locked, this.#isLocked);
     });
+  }
+
+  #noteUse(): void {
+    this.#lastUse = Date.now();
   }
 
   onQuitCanceled(): void {
@@ -114,18 +127,19 @@ export class RunningLock {
   setCallActive(isCallActive: boolean): void {
     const hasEnded = this.#isCallActive && !isCallActive;
     this.#isCallActive = isCallActive;
-    this.#lastUse = Date.now();
+    this.#noteUse();
     if (hasEnded && this.#isLocked) {
       this.lock('call-ended');
     }
   }
 
   lock(trigger: LockTriggerType): void {
+    const mainWindow = this.#options.getMainWindow();
     if (
       !this.#options.isEnabled() ||
       this.#isRestarting ||
       this.#isQuitting ||
-      !this.#options.getMainWindow()
+      !mainWindow
     ) {
       return;
     }
@@ -141,16 +155,15 @@ export class RunningLock {
 
     this.#options.log.info(`running-lock: ${action}, because of: ${trigger}`);
     if (action === 'close') {
-      this.#isRestarting = true;
-      this.#options.restart({ focus: trigger === 'user' });
+      this.#close(mainWindow, trigger === 'user');
     } else {
-      this.#cover();
+      this.#cover(mainWindow);
     }
   }
 
   /** Shows the lock window and returns true if Collie is locked. */
   showIfLocked(): boolean {
-    if (this.#isLocked) {
+    if (this.#isLocked && !this.#isRestarting) {
       drop(this.#showLockWindow({ focus: true }));
     }
     return this.#isLocked;
@@ -183,20 +196,19 @@ export class RunningLock {
     }
   }
 
-  #cover(): void {
-    const mainWindow = this.#options.getMainWindow();
-    if (!mainWindow) {
-      return;
-    }
-    const wasVisible = mainWindow.isVisible();
-    const wasFocused = mainWindow.isFocused();
-
+  // Everything here happens at once, before the computer can go to sleep.
+  #hideChats(mainWindow: BrowserWindow): void {
     this.#isLocked = true;
     // The page also blanks itself, in case something shows its window.
     mainWindow.webContents.send(PassphraseLockIpc.locked, true);
     mainWindow.webContents.send('set-media-playback-disabled', true);
+    mainWindow.webContents.closeDevTools();
     for (const window of BrowserWindow.getAllWindows()) {
-      if (window !== mainWindow && !this.#options.shouldKeepOpen(window)) {
+      if (
+        window !== mainWindow &&
+        window !== this.#lockWindow?.window &&
+        !this.#options.shouldKeepOpen(window)
+      ) {
         window.destroy();
       }
     }
@@ -211,12 +223,24 @@ export class RunningLock {
     } else {
       mainWindow.hide();
     }
+  }
 
+  #cover(mainWindow: BrowserWindow): void {
+    const wasVisible = mainWindow.isVisible();
+    const wasFocused = mainWindow.isFocused();
+    this.#hideChats(mainWindow);
     drop(
       wasVisible
         ? this.#showLockWindow({ focus: wasFocused })
         : this.#ensureLockWindow()
     );
+  }
+
+  #close(mainWindow: BrowserWindow, focus: boolean): void {
+    this.#isRestarting = true;
+    this.#hideChats(mainWindow);
+    this.#options.setTrayWindow(undefined);
+    this.#options.restart({ focus });
   }
 
   async #showLockWindow(options: Readonly<{ focus: boolean }>): Promise<void> {
@@ -315,7 +339,7 @@ export class RunningLock {
     this.#isLocked = false;
     this.#lockWindow = undefined;
     this.#afterUnlock = undefined;
-    this.#lastUse = Date.now();
+    this.#noteUse();
 
     this.#options.setTrayWindow(mainWindow);
     mainWindow?.webContents.send(PassphraseLockIpc.locked, false);

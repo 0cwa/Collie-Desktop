@@ -62,12 +62,14 @@ window_ids() {
   fi
 }
 
-show_collie_window() {
+# show_window <title>: prints its properties, and sets window_id
+show_window() {
   local id properties
   while IFS= read -r id; do
     properties=$(xprop -id "$id" WM_CLASS _NET_WM_NAME 2>/dev/null) || continue
     if grep -Fq "$app_id" <<<"$properties" &&
-      grep -Fxq '_NET_WM_NAME(UTF8_STRING) = "Collie Desktop"' <<<"$properties"; then
+      grep -Fxq "_NET_WM_NAME(UTF8_STRING) = \"$1\"" <<<"$properties"; then
+      window_id=$id
       printf '%s\n' "$properties"
       return 0
     fi
@@ -88,18 +90,22 @@ started_renderers() {
   cat "$profile"/logs/app.log* 2>/dev/null | grep -cF '[background] environment:' || true
 }
 
-# launch <what this start proves> <jq test for config.json>
-launch() {
-  local before renderers i
-  before=$(opened_databases)
-  renderers=$(started_renderers)
+start_collie() {
   : >"$scratch/instance"
   flatpak run --user --arch=x86_64 --branch="$branch" --instance-id-fd=3 \
     --unshare=network --nosocket=wayland --socket=x11 "$app_id" \
     --ozone-platform=x11 --disable-gpu 3>"$scratch/instance" >"$scratch/launch.log" 2>&1 &
   launcher_pid=$!
+}
+
+# launch <what this start proves> <jq test for config.json>
+launch() {
+  local before renderers i
+  before=$(opened_databases)
+  renderers=$(started_renderers)
+  start_collie
   for ((i = 0; i < 75; i++)); do
-    if (($(opened_databases) > before)) && (($(started_renderers) > renderers)) && config_is "$2" && show_collie_window; then
+    if (($(opened_databases) > before)) && (($(started_renderers) > renderers)) && config_is "$2" && show_window 'Collie Desktop'; then
       printf '%s\n' "$1"
       stop_collie
       return 0
@@ -117,7 +123,60 @@ portal_key='.safeStorageBackend == "secret_portal" and (.encryptedKey | startswi
 launch 'Collie Desktop opened its own window and an isolated database, and encrypted the key with the portal.' \
   "$portal_key and (.key | type) == \"string\""
 
+database_key=$(jq -er .key "$profile/config.json")
+
 jq '.portalKeyBootId = "an earlier boot"' "$profile/config.json" >"$scratch/config.json"
 cp -- "$scratch/config.json" "$profile/config.json"
 launch 'After a reboot, Collie Desktop removed the plain key.' "$portal_key and has(\"key\") == false"
 launch 'Collie Desktop opened the database with only the portal key.' "$portal_key and has(\"key\") == false"
+
+# Lock a running app. Closing the chats restarts Collie inside the sandbox.
+wait_for_window() {
+  local i
+  for ((i = 0; i < 75; i++)); do
+    if show_window "$1" >/dev/null; then
+      return 0
+    fi
+    sleep 1
+  done
+  cat "$scratch/launch.log" >&2
+  tail -n 40 "$profile"/logs/main.log >&2 || true
+  echo "Failed: no window named $1" >&2
+  exit 1
+}
+
+press() {
+  xdotool windowfocus --sync "$window_id"
+  sleep 1
+  xdotool "$@"
+}
+
+unlock() {
+  wait_for_window 'Unlock Collie'
+  sleep 2
+  press type --delay 60 'synthetic smoke phrase'
+  xdotool key Return
+  wait_for_window 'Collie Desktop'
+}
+
+KEY="$database_key" node --input-type=module -e "
+  import { wrapKey } from '$(dirname -- "$(realpath -- "$0")")/../../ts/passphraseLock/keyWrap.node.ts';
+  console.log(JSON.stringify(await wrapKey(process.env.KEY, 'synthetic smoke phrase')));
+" >"$scratch/wrapped.json"
+jq --slurpfile wrapped "$scratch/wrapped.json" '
+  del(.key, .encryptedKey, .safeStorageBackend, .portalKeyBootId)
+  | .passphraseLock = ({version: 1} + $wrapped[0])
+  | .passphraseLockWhileRunning = {mode: "close", idleMinutes: 0, withComputer: false}
+' "$profile/config.json" >"$scratch/config.json"
+cp -- "$scratch/config.json" "$profile/config.json"
+
+start_collie
+unlock
+sleep 5
+before=$(opened_databases)
+press key ctrl+shift+n
+unlock
+(($(opened_databases) > before))
+sleep 3
+press key ctrl+q
+echo 'Collie Desktop closed its chats, restarted at the lock, and opened again with the passphrase.'

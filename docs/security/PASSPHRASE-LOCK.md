@@ -11,20 +11,20 @@ time without use, or with the computer.
 
 ## What a lock protects while Collie runs
 
-|                              | Hide Collie | Close chats    |
-| ---------------------------- | ----------- | -------------- |
-| Someone at your computer     | Yes         | Yes            |
-| Malware or a memory dump     | No          | No key to find |
-| Messages and calls arrive    | Yes         | No             |
-| Unlocking without passphrase | Possible    | Not possible   |
+|                           | Hide Collie | Close chats    |
+| ------------------------- | ----------- | -------------- |
+| Someone at your computer  | Yes         | Yes            |
+| Malware or a memory dump  | No          | No key to find |
+| Messages and calls arrive | Yes         | No             |
 
 - **Hide Collie** hides the main window and closes the others. The database stays open and its
   key stays in memory. Notifications show no name or text. The hidden page also blanks itself,
   in case something shows its window.
 - **Close chats** restarts Collie, which then waits at the startup lock. The new process has
   never seen the key.
-- An active call is never cut off. Collie hides itself, and closes after the call if set to.
-- Electron does not report a locked screen on Linux, so only sleep locks Collie there.
+- Locking never ends a call. Collie hides itself, and closes after the call if set to. Quitting
+  from the lock window does end it.
+- Electron does not report a locked screen on Linux, so there _Lock with the computer_ only follows sleep.
 
 ## Later
 

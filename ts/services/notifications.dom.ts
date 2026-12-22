@@ -239,7 +239,11 @@ export class NotificationService {
    * A lower-level wrapper around `window.Notification`. You may prefer to use `add`,
    * which includes debouncing and user permission logic.
    */
-  public rawNotify(data: ProcessedNotificationData): void {
+  public rawNotify(originalData: ProcessedNotificationData): void {
+    // Collie may have locked while the caller prepared this.
+    const data = window.IPC?.passphraseLock?.isLocked()
+      ? this.#redact(originalData)
+      : originalData;
     const {
       conversationId,
       iconUrl,
@@ -333,6 +337,24 @@ export class NotificationService {
     for (const listener of this.#shownListeners) {
       listener(data);
     }
+  }
+
+  #redact(data: ProcessedNotificationData): ProcessedNotificationData {
+    return {
+      ...data,
+      title:
+        data.type === NotificationType.IsPresenting
+          ? data.title
+          : FALLBACK_NOTIFICATION_TITLE,
+      body:
+        data.type === NotificationType.IncomingGroupCall
+          ? this.#getI18n()(
+              'icu:calling__call-notification__started-by-someone'
+            )
+          : data.body,
+      iconUrl: null,
+      iconAbsolutePath: null,
+    };
   }
 
   public onShown(handler: ShownListener): Unsubscribe {

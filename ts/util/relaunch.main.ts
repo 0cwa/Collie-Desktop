@@ -4,6 +4,7 @@
 import { app } from 'electron';
 import type { RelaunchOptions } from 'electron';
 
+import { parseSignalRoute } from './signalRoutes.std.ts';
 import OS from './os/osMain.node.ts';
 
 // Collie locked itself: its new window must not take the keyboard from the app
@@ -14,18 +15,23 @@ export const STARTED_LOCKED_FLAG = '--started-locked';
 export function appRelaunch({
   startedLocked = false,
 }: Readonly<{ startedLocked?: boolean }> = {}): void {
-  const argv = process.argv.filter(arg => arg !== STARTED_LOCKED_FLAG);
+  // A link that started this instance has been handled already.
+  const args = process.argv
+    .slice(1)
+    .filter(
+      arg => arg !== STARTED_LOCKED_FLAG && parseSignalRoute(arg) == null
+    );
   if (startedLocked) {
-    argv.push(STARTED_LOCKED_FLAG);
+    args.unshift(STARTED_LOCKED_FLAG);
   }
 
   if (!OS.isAppImage()) {
-    app.relaunch({ args: argv.slice(1) });
+    app.relaunch({ args });
     return;
   }
 
   const options: RelaunchOptions = {
-    args: ['--appimage-extract-and-run', ...argv],
+    args: ['--appimage-extract-and-run', ...args],
     execPath: process.env.APPIMAGE,
   };
   app.relaunch(options);

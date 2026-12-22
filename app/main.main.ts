@@ -797,7 +797,8 @@ async function createWindow() {
 
   const startInTray =
     isTestEnvironment(getEnvironment()) ||
-    systemTraySetting === SystemTraySetting.MinimizeToAndStartInSystemTray;
+    (systemTraySetting === SystemTraySetting.MinimizeToAndStartInSystemTray &&
+      !passphraseLock.wasUnlockedAtStartup());
 
   const shouldShowWindow = !startInTray;
 
@@ -1119,7 +1120,7 @@ async function createWindow() {
   });
 
   const onShow = () => {
-    if (mainWindow) {
+    if (mainWindow && !runningLock.isLocked()) {
       mainWindow.webContents.send('activate');
       mainWindow.webContents.send('set-media-playback-disabled', false);
     }
@@ -1544,6 +1545,9 @@ async function showScreenShareWindow(sourceName: string | undefined) {
 
 let aboutWindow: BrowserWindow | undefined;
 async function showAbout() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (aboutWindow) {
     aboutWindow.show();
     return;
@@ -1597,6 +1601,9 @@ async function getIsLinked() {
 }
 
 async function openArtCreator() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (!(await getIsLinked())) {
     const message = getResolvedMessagesLocale().i18n(
       'icu:ArtCreator--Authentication--error'
@@ -1617,6 +1624,9 @@ let debugLogWindow: BrowserWindow | undefined;
 const debugLogDocumentUrl = pathToFileURL(join(rootDir, 'debug_log.html')).href;
 
 async function showDebugLogWindow() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (debugLogWindow) {
     doShowDebugLogWindow();
     return;
@@ -1684,6 +1694,9 @@ let callDiagnosticWindow: BrowserWindow | undefined;
 let storedCallDiagnosticData: string | undefined;
 
 async function showCallDiagnosticWindow() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (callDiagnosticWindow) {
     doShowCallDiagnosticWindow();
     return;
@@ -2847,6 +2860,9 @@ function setupMenu(options?: Partial<CreateTemplateOptionsType>) {
     showKeyboardShortcuts,
     showReleaseHistory,
     showSettings: () => {
+      if (runningLock.showIfLocked()) {
+        return;
+      }
       if (!settingsChannel) {
         log.warn(
           'showSettings: No settings channel; cannot open settings tab.'
@@ -3777,6 +3793,9 @@ ipc.handle(
 
 let stickerCreatorWindow: BrowserWindow | undefined;
 async function showStickerCreatorWindow() {
+  if (runningLock.showIfLocked()) {
+    return;
+  }
   if (stickerCreatorWindow) {
     stickerCreatorWindow.show();
     return;
