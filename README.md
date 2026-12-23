@@ -54,6 +54,7 @@ You can support Collie development via [Liberapay](https://liberapay.com/Collie/
 - [collie-barkup](https://github.com/0cwa/collie-barkup) — Encrypted V2 backup sidecar
 - [collie-howl](https://github.com/0cwa/collie-howl) — Write-only encrypted debug-log drop box
 - [Collieglot](https://github.com/0cwa/Collieglot) — Local translation tooling
+- [SpeechDog](https://github.com/0cwa/SpeechDog) — On-device offline speech-to-text for Android
 - [collie-release-engineering](https://github.com/0cwa/collie-release-engineering) — Build and release engineering
 
 ## Cryptography Notice
