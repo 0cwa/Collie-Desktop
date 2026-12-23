@@ -617,6 +617,14 @@ function renderToast({
     );
   }
 
+  if (toastType === ToastType.FileAccessLost) {
+    return (
+      <Toast autoDismissDisabled onClose={hideToast}>
+        {i18n('icu:Toast--FileAccessLost')}
+      </Toast>
+    );
+  }
+
   if (toastType === ToastType.FileSaved) {
     return (
       <Toast
