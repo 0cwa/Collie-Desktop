@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Ces paramètres s’appliquent uniquement à cette conversation sur cet appareil."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Les appels sont désactivés sur cet appareil dans les paramètres d’appel."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Remplacer le réglage de sonnerie des appels de ce contact sur cet appareil."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Les appels sont désactivés sur cet appareil"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtre} other {# filtres}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Désactivé"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Une expression par ligne"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# salon lié sur cet appareil} other {# salons liés sur cet appareil}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organiser les groupes liés sur cet appareil"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Appareil principal ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Appareil lié ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Copier l’ID de l’appareil d’envoi"
+  }
+}

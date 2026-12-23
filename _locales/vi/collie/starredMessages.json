@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Đã gắn sao"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Gắn sao tin nhắn trong bất kỳ cuộc trò chuyện nào để dễ tìm lại trên thiết bị này."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Gắn sao tin nhắn trong cuộc trò chuyện này để dễ tìm lại trên thiết bị này."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "trong {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Ảnh"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Âm thanh"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Nhãn dán"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Tệp đính kèm"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} mục khác"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "נקודת ייחוס למיון"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "התאמה להכול"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "התאמה לאחד"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "צ׳אטים מתאימים"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "למה זה התאים או לא התאים?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "סגור"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "קבוצה {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "הוחרג על ידי חריג {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "אין פריטים שמתאימים לכללים האלה עדיין."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "הצגת הכול ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "הצגת פחות"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "הזנת ערך"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "ערכים מופרדים בפסיקים"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

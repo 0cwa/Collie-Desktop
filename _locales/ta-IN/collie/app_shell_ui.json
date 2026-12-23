@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "{conversationTitle} உடன் நடக்கும் அழைப்பு"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "ஒலிவாங்கி ஒலியை இயக்கு"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "பதிவுக்குத் தொடரவும்"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "இத்தனி டெஸ்க்டாப்பில் உங்கள் கணக்கை மீண்டும் இணைக்க பதிவுப் பக்கத்திற்கு அழைத்துச் செல்லப்படுவீர்கள்."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "இச்சாதனத்தை மீண்டும் பதிவு செய்யவா?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "ஏதோ தவறு நடந்துவிட்டது"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "உங்கள் செய்திகள் இன்னும் இக்கணினியிலேயே உள்ளன. டெஸ்க்டாப்பின் சாவிக்கொத்து அல்லது வாலட்டைத் திறக்கவும், அல்லது முன் பயன்படுத்திய டெஸ்க்டாப்பில் உள்நுழைந்து Collie-ஐ மீண்டும் திறக்கவும். சாவிக்கொத்து மீட்டமைக்கப்பட்டாலோ மாற்றப்பட்டாலோ காப்புப்பிரதியிலிருந்து மீட்கவும்."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "டெஸ்க்டாப்பிலிருந்து தரவுத்தளத் திறவுகோலைப் பெற Collie-ஆல் முடியவில்லை"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "மீண்டும் முயற்சிக்கவும்"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "உருவாக்கிய புனைப்பெயர் {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "மீண்டும் முயற்சி"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "இச்சாதனத்தில் தானியங்கி குறியீடு சரிபார்ப்பு முடியவில்லை. விவரங்களைப் பார்க்க உள்ளூர் பிழைத்திருத்தப் பதிவைத் திறக்கவும் அல்லது Collie ஆதரவைத் தொடர்பு கொள்ளவும்."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "கடவுச்சொல்லை மறை"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie-இலிருந்து வெளியேறு"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "மீண்டும் முயற்சிக்கவும்"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "கடவுச்சொல்லைக் காட்டு"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "பதிவை நீக்கு"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "பதிவை நிறுத்து"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "பதிவு நிறுத்தப்பட்டது"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "குரல் செய்தி பதிவாகிறது"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "பதிவைத் தொடரு"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "குரல் செய்தியை அனுப்பு"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "பாதையை நகலெடு"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "கோப்புகளுக்கான அணுகலை Collie இழந்தது. Collie-ஐ மீண்டும் தொடங்கி, பிழைத்திருத்தப் பதிவைச் சேமிக்கவும்."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "கோப்புகளுக்கான அணுகலை Collie இழந்தது. Collie-ஐ மீண்டும் தொடங்கி, சேமிக்கவும்."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "பாதை நகலெடுக்கப்பட்டது"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "பிழைத்திருத்தப் பதிவு {path}-இல் சேமிக்கப்பட்டது"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Punt de referència"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Totes"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Alguna"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Xats coincidents"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Per què ha coincidit o no?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Tanca"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Conjunt {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Exclòs per l’excepció {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Cap element compleix aquestes regles."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Mostra-ho tot ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Mostra'n menys"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Introdueix un valor"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Valors separats per comes"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

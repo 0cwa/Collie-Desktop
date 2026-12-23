@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Ова подешавања важе само за ово ћаскање на овом уређају."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Позиви су искључени на овом уређају у подешавањима позива."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Одредите да ли позиви од овог контакта звоне на овом уређају."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Позиви су искључени на овом уређају"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# филтер} few {# филтера} other {# филтера}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Искључено"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Једна фраза по реду"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# повезана соба на овом уређају} few {# повезане собе на овом уређају} other {# повезаних соба на овом уређају}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Организујте сродне групе на овом уређају"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Главни уређај ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Повезани уређај ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Копирај ID уређаја пошиљаоца"
+  }
+}

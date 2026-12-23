@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "ஆட்டோ"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "முன்னமைவு வண்ணங்கள்"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "முன்னோட்டம்"
+  }
+}

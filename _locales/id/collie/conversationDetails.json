@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Pengaturan ini hanya berlaku untuk obrolan ini di perangkat ini."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Panggilan dinonaktifkan di perangkat ini dalam pengaturan Panggilan."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Atur tersendiri apakah panggilan dari kontak ini berdering di perangkat ini."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Panggilan dinonaktifkan di perangkat ini"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, other {# filter}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Mati"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Satu frasa per baris"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, other {# ruang terhubung di perangkat ini}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Atur grup terkait di perangkat ini"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Perangkat utama ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Perangkat tertaut ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Salin ID perangkat pengirim"
+  }
+}

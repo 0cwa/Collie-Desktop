@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Muuda kausta"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Tulevased varukoopiad salvestatakse uude kausta. Varasemad varukoopiad jäävad oma kohale."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Seda kausta ei saanud kasutada. Vali kirjutatav asukoht väljaspool olemasolevaid varukoopiaid."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Siin pole veel varukoopiat"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Uute loomiseks pead varundamise uuesti sisse lülitama. Varasemates kaustades olevad varukoopiad jäävad oma kohale."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Kustuta kõik varukoopiad praegusest kaustast"
+  }
+}

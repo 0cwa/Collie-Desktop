@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Ezek a beállítások csak erre a csevegésre vonatkoznak ezen az eszközön."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "A hívás le van tiltva ezen az eszközön a Hívások beállításaiban."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Felülbírálhatod, hogy a névjegy hívásai csörögjenek-e ezen az eszközön."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "A hívás le van tiltva ezen az eszközön"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# szűrő} other {# szűrő}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Ki"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Soronként egy kifejezés"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# kapcsolt szoba ezen az eszközön} other {# kapcsolt szoba ezen az eszközön}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Kapcsolódó csoportok rendszerezése ezen az eszközön"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Elsődleges eszköz ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Összekapcsolt eszköz ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Küldő eszköz ID másolása"
+  }
+}

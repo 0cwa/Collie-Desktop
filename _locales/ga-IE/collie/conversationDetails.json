@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Ní bhaineann na socruithe seo ach leis an gcomhrá seo ar an ngléas seo."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Tá glaonna díchumasaithe ar an ngléas seo i socruithe Glaonna."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Sáraigh an mbuailfidh glaonna ón teagmhálaí seo ar an ngléas seo."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Tá glaonna díchumasaithe ar an ngléas seo"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# scagaire} two {# scagaire} few {# scagaire} many {# scagaire} other {# scagaire}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "As"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Frása amháin in aghaidh na líne"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# seomra nasctha ar an ngléas seo} two {# sheomra nasctha ar an ngléas seo} few {# sheomra nasctha ar an ngléas seo} many {# seomra nasctha ar an ngléas seo} other {# seomra nasctha ar an ngléas seo}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Eagraigh grúpaí gaolmhara ar an ngléas seo"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Príomhghléas ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Gléas nasctha ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Cóipeáil aitheantas an ghléis sheolta"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Roghnaigh dáta chun léim go teachtaireachtaí ón lá sin."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Teachtaireachtaí Spáinnise á n-aistriú ar an ngléas seo"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Múch"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Folaigh an t-aistriúchán"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Triail arís"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Ruaig"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Aistriúchán réidh"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Amharc ar Ghrianghraf"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Coinníonn do shocruithe cuiridh grúpa an grúpa seo go dtí go seiceáiltear a bhaill. Athbhreithnigh an bhallraíocht chun a fheiceáil cé atá ann sula dtéann tú isteach."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Choinnigh do shocruithe cuiridh grúpa an grúpa seo lena athbhreithniú. Glac leis chun dul isteach agus d’ainm is do ghrianghraf a chomhroinnt lena bhaill."
+  }
+}

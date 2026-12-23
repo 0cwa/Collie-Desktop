@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Ubah folder"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Cadangan berikutnya akan disimpan ke folder baru. Cadangan sebelumnya tetap berada di lokasi lama."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Tidak dapat menggunakan folder ini. Pilih lokasi yang dapat ditulis di luar cadangan yang sudah ada."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Belum ada cadangan di sini"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Anda perlu mengaktifkan kembali cadangan untuk membuat yang baru. Cadangan di folder sebelumnya tetap berada di tempatnya."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Hapus semua cadangan di folder saat ini"
+  }
+}

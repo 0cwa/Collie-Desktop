@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Panggilan aktif dengan {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Nyalakan mikrofon"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Lanjutkan ke pendaftaran"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Anda akan dibawa ke pendaftaran untuk menghubungkan kembali akun Anda di desktop mandiri ini."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Daftarkan ulang perangkat ini?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Terjadi kesalahan"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Pesan Anda masih ada di komputer ini. Buka kunci keyring atau dompet sandi desktop Anda, atau masuk ke lingkungan desktop yang sebelumnya Anda gunakan, lalu buka Collie lagi. Jika keyring telah diatur ulang atau diganti, pulihkan dari cadangan."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie tidak dapat mengambil kunci basis data dari desktop Anda"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Coba lagi"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Nama panggilan yang dibuat {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Coba lagi"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Verifikasi Kunci Otomatis tidak dapat diselesaikan di perangkat ini. Buka catatan debug lokal untuk melihat detail diagnostik, atau hubungi dukungan Collie untuk bantuan."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Sembunyikan frasa sandi"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Keluar dari Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Coba lagi"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Tampilkan frasa sandi"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Buang rekaman"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Jeda rekaman"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Rekaman dijeda"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Merekam pesan suara"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Lanjutkan rekaman"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Kirim pesan suara"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Salin jalur"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie kehilangan akses ke file Anda. Mulai ulang Collie, lalu simpan catatan debug lagi."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie kehilangan akses ke file Anda. Mulai ulang Collie, lalu simpan lagi."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Jalur disalin"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Catatan debug disimpan ke {path}"
+  }
+}

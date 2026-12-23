@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Poistu valinnasta"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Valitse kaikki"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Poista valinnat"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Kokoa toisiinsa liittyvät keskustelut yhden pääryhmän alle nopeaa vaihtamista varten."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Liity ryhmäkeskusteluun luodaksesi ryhmäkeskuksen."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Valitse tämän keskuksen pääryhmä. Vain tässä laitteessa."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Valitse huoneet, jotka avataan kohteesta {groupName}. Vain tässä laitteessa."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Seuraava"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Lukematta"
+  }
+}

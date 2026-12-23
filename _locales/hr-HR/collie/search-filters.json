@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Od"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Od: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Datum"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Raspon datuma"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Od {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Do {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Zadnjih 7 dana"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Zadnjih 30 dana"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Početni datum mora biti prije ili jednak završnom datumu."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Očisti datum"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Očisti"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Primijeni"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Filtri pretraživanja poruka"
+  }
+}

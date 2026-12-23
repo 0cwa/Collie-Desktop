@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Не вдалося відкрити місцезнаходження"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Жоден застосунок карт не прийняв це посилання. Ви можете скопіювати його й відкрити в іншому застосунку."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Копіювати посилання"
+  }
+}

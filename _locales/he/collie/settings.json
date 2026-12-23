@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "צ׳אטים"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "פרטיות"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "שיחות"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "הגנה מוגברת"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "יש להפעיל תצוגה מקדימה לקישורים בצ׳אטים כדי להשתמש בזה."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "יש להזין מספר שלם של ימים גדול מ־0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "יש להזין מספר שלם של ימים בין 1 ל־{max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "נעל את Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "כאשר Collie ננעל"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "הסתרת Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "סגירת צ׳אטים"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "הודעות ושיחות ממשיכות להגיע. התראות אינן מציגות את השולח או את התוכן."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie מופעל מחדש ושוכח את המפתח לצ׳אטים שלך. שום דבר לא מגיע עד להזנת משפט־הסיסמה."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "נעילה בזמן חוסר שימוש"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "אף פעם"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {אחרי דקה #} two {אחרי # דקות} many {אחרי # דקות} other {אחרי # דקות}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "חוסר שימוש אינו נועל את Collie במהלך שיחה."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "נעילה עם המחשב"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "נעילה כשהמחשב נכנס למצב שינה או כשהמסך ננעל."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "נעילה כשהמחשב נכנס למצב שינה."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "ביטול נעילה בטביעת אצבע"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "כל אצבע שרשומה לחשבון שלך במחשב הזה יכולה להציג Collie מוסתר. הפעלת Collie עדיין דורשת את משפט־הסיסמה."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "יש להזין את משפט־הסיסמה. לאחר מכן, כל אצבע שרשומה לחשבון שלך במחשב הזה תוכל לבטל את נעילת Collie כשהוא מוסתר."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "או לגעת בקורא טביעות האצבע."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "הקורא לא הצליח לקרוא את האצבע הזו. יש לנסות שוב."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "האצבע הזו לא התאימה. יש לנסות שוב."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "יותר מדי ניסיונות. יש להזין את משפט־הסיסמה."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "יש ללחוץ על {shortcut} כדי לנעול את Collie מכל צ׳אט."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "נעילה עכשיו"
+  }
+}

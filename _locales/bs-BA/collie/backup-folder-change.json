@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Promijeni folder"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Buduće rezervne kopije pohranjivat će se u novi folder. Ranije kopije ostaju gdje jesu."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Nije moguće koristiti ovaj folder. Odaberite folder u koji se može pohranjivati izvan postojećih rezervnih kopija."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Još nema kopije"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Morat ćete ponovo uključiti rezervne kopije da pravite nove. Kopije u ranijim folderima ostaju gdje jesu."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Izbriši sve rezervne kopije u trenutnom folderu"
+  }
+}

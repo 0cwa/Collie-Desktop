@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Chattar"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Integritet"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Samtal"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Förstärkt skydd"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Slå på länkförhandsgranskningar i Chattar för att använda detta."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Ange ett heltal dagar större än 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Ange ett heltal dagar från 1 till {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Lås Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "När Collie låses"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Dölj Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Stäng chattar"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Meddelanden och samtal kommer fortfarande fram. Aviseringar visar inte avsändare eller innehåll."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie startar om och glömmer nyckeln till dina chattar. Inget kommer fram förrän du anger din lösenfras."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Lås vid inaktivitet"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Aldrig"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Efter # minut} other {Efter # minuter}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Inaktivitet låser inte Collie under ett samtal."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Lås med datorn"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Lås när datorn går i viloläge eller skärmen låses."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Lås när datorn går i viloläge."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Lås upp med fingeravtryck"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Alla fingrar som registrerats för ditt konto på den här datorn kan visa ett dolt Collie. För att starta Collie krävs fortfarande din lösenfras."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Ange din lösenfras. Därefter kan alla fingrar som registrerats för ditt konto på den här datorn låsa upp Collie medan det är dolt."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Eller tryck på fingeravtrycksläsaren."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Läsaren kunde inte läsa av fingret. Försök igen."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Det fingret matchade inte. Försök igen."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "För många försök. Ange din lösenfras."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Tryck på {shortcut} för att låsa Collie från valfri chatt."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Lås nu"
+  }
+}

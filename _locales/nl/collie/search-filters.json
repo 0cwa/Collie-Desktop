@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Van"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Van: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Datum"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Datumbereik"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Vanaf {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "T/m {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Laatste 7 dagen"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Laatste 30 dagen"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "De begindatum moet op of vóór de einddatum liggen."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Datum wissen"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Wissen"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Toepassen"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Zoekfilters voor berichten"
+  }
+}

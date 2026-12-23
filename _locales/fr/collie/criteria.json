@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Point de référence du tri"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Tout"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Au moins une"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Conversations trouvées"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Pourquoi y a-t-il ou non correspondance ?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Fermer"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Ensemble {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Exclu par l’exception {index, number} : {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Aucun élément ne correspond encore à ces règles."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Tout afficher ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Afficher moins"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Saisir une valeur"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Valeurs séparées par des virgules"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

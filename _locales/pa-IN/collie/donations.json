@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Collie ਨੂੰ ਦਾਨ ਦਿਓ"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie ਭਾਈਚਾਰਕ ਦਾਨ ਨਾਲ ਚੱਲਣ ਵਾਲਾ ਆਜ਼ਾਦ ਓਪਨ-ਸੋਰਸ ਪ੍ਰੋਜੈਕਟ ਹੈ। Liberapay ਜਾਂ GitHub Sponsors ’ਤੇ ਵਿਕਾਸ ਦਾ ਸਾਥ ਦਿਓ।"
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Liberapay ’ਤੇ ਦਾਨ ਦਿਓ"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "GitHub Sponsors ’ਤੇ ਦਾਨ ਦਿਓ"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "collie.im ’ਤੇ ਜਾਓ"
+  }
+}

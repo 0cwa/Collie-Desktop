@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "ئۈستەل يۈزى نەشر تارىخى"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "نەشر تارىخىنى كۆرسەت"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "نەشر ئىزاھاتى ئەپ بىلەن بىللە ساقلانغان، تور سىرتىدا ئوقۇغىلى بولىدۇ. ئۇلانمىلار تاللىغاندىلا ئېچىلىدۇ."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "مۇھىم نۇقتىلار"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "نەشرلەر"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "ئىقتىدارلار"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "مەخپىيەتلىك"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "كۆرۈنۈش"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "ئىشەنچلىكلىك"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "بوغچىلاش"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "بۇ ئېچىش قۇرۇلمىسى. نەشر ئىزاھاتى تېخى ئېلان قىلىنمىدى."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "بۇ نەشر ئۈچۈن ئىزاھات يوق."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "بۇ نەشر قوشۇمچە ئىزاھاتسىز ئېلان قىلىنغان."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "نەشر ئىزاھاتىنى كۆرسەت"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "نەشر ئىزاھاتىنى يوشۇر"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "ئۈستەل يۈزى تارتىش ئىلتىماسى {number}"
+  }
+}

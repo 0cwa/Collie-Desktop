@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Tidak dapat membuka lokasi ini"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Tidak ada aplikasi peta yang menerima tautan ini. Anda dapat menyalinnya dan membukanya di aplikasi lain."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Salin tautan"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "מסומן בכוכב"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "אפשר לסמן הודעות בכוכב בכל צ׳אט כדי למצוא אותן בקלות במכשיר הזה."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "אפשר לסמן הודעות בכוכב בצ׳אט הזה כדי למצוא אותן בקלות במכשיר הזה."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "בתוך {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "תמונה"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "סרטון"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "שמע"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "מדבקה"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "קובץ מצורף"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} נוספים"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Trò chuyện"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Quyền riêng tư"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Cuộc gọi"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Tăng cường bảo mật"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Hãy bật xem trước liên kết trong Trò chuyện để dùng tính năng này."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Nhập số ngày nguyên lớn hơn 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Nhập số ngày nguyên từ 1 đến {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Khóa Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Khi khóa Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Ẩn Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Đóng cuộc trò chuyện"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Tin nhắn và cuộc gọi vẫn đến. Thông báo không hiển thị người gửi hay nội dung."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie sẽ khởi động lại và bỏ khóa cuộc trò chuyện khỏi bộ nhớ. Không có gì đến cho đến khi bạn nhập cụm mật khẩu."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Khóa khi không sử dụng"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Không bao giờ"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, other {Sau # phút}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Thời gian không sử dụng sẽ không khóa Collie khi đang gọi."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Khóa cùng máy tính"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Khóa khi máy tính ngủ hoặc khóa màn hình."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Khóa khi máy tính ngủ."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Mở khóa bằng vân tay"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Bất kỳ dấu vân tay nào đã đăng ký cho tài khoản của bạn trên máy tính này đều có thể hiện lại Collie đang ẩn. Khi khởi động Collie vẫn cần cụm mật khẩu."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Nhập cụm mật khẩu của bạn. Sau đó, bất kỳ dấu vân tay nào đã đăng ký cho tài khoản của bạn trên máy tính này đều có thể mở khóa Collie khi ứng dụng đang ẩn."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Hoặc chạm vào cảm biến vân tay."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Cảm biến không đọc được dấu vân tay đó. Hãy thử lại."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Dấu vân tay không khớp. Hãy thử lại."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Thử sai quá nhiều lần. Hãy nhập cụm mật khẩu."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Nhấn {shortcut} để khóa Collie từ bất kỳ cuộc trò chuyện nào."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Khóa ngay"
+  }
+}

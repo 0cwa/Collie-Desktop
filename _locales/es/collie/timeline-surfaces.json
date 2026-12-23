@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Elige una fecha para ir a los mensajes de ese día."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Traduciendo mensajes en español en este dispositivo"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Desactivar"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Ocultar traducción"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Reintentar"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Cerrar"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Traducción lista"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Ver foto"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Tus ajustes de invitación a grupos retienen este grupo hasta comprobar sus miembros. Revisa los miembros para ver quién está antes de unirte."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Tus ajustes de invitación a grupos retuvieron este grupo para revisión. Acepta para unirte y compartir tu nombre y foto con sus miembros."
+  }
+}

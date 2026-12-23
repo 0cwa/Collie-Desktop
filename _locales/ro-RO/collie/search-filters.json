@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "De la"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "De la: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Data"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Interval de date"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Din {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Până la {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Ultimele 7 zile"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Ultimele 30 de zile"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Data de început nu poate fi după data de sfârșit."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Șterge data"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Resetează"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Aplică"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Filtre de căutare mesaje"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Kies een datum om naar berichten van die dag te gaan."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Spaanse berichten worden op dit apparaat vertaald"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Uitschakelen"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Vertaling verbergen"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Opnieuw proberen"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Sluiten"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Vertaling klaar"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Foto weergeven"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Je instellingen voor groepsuitnodigingen houden deze groep tegen totdat de leden zijn gecontroleerd. Controleer het lidmaatschap om te zien wie erin zit voordat je deelneemt."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Je instellingen voor groepsuitnodigingen hebben deze groep tegengehouden ter controle. Accepteer om deel te nemen en je naam en foto met de leden te delen."
+  }
+}

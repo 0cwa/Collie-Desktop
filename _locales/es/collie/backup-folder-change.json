@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Cambiar carpeta"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Las nuevas copias se guardarán en la nueva carpeta. Las anteriores seguirán donde están."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "No se pudo usar esta carpeta. Elige una ubicación modificable fuera de las copias existentes."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Aún no hay copias aquí"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Tendrás que volver a activar las copias para crear nuevas. Las de carpetas anteriores seguirán donde están."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Eliminar todas las copias de la carpeta actual"
+  }
+}

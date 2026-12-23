@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "排序基准点"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "满足全部"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "满足任一"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "匹配的聊天"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "为什么匹配或未匹配？"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "关闭"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "条件组 {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "被排除条件 {index, number} 排除：{clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "暂无符合这些规则的项目。"
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "显示全部（{count, number}）"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "收起"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "输入值"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "以逗号分隔的值"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

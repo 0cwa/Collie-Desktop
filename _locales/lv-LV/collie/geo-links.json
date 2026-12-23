@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Neizdevās atvērt šo atrašanās vietu"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Neviena karšu lietotne nepieņēma šo saiti. Varat to nokopēt un atvērt citā lietotnē."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Kopēt saiti"
+  }
+}

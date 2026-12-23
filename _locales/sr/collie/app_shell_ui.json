@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Активни позив: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Укључи микрофон"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Настави на регистрацију"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Бићете преусмерени на регистрацију да бисте поново повезали свој налог на овом самосталном рачунару."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Поново регистровати овај уређај?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Дошло је до грешке"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Ваше поруке су и даље на овом рачунару. Откључајте привезак кључева или новчаник радног окружења, или се пријавите у окружење које сте раније користили, затим поново отворите Collie. Ако је привезак кључева ресетован или замењен, вратите га из резервне копије."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie није могао да преузме кључ базе података са вашег рачунара"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Пробајте поново"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Генерисани надимак: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Пробајте поново"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Аутоматска верификација кључа није могла да се заврши на овом уређају. Отворите локални извештај о грешкама ради дијагностичких детаља или се обратите Collie подршци."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Сакриј лозинку"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Затвори Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Пробајте поново"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Прикажи лозинку"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Одбаци снимак"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Паузирај снимање"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Снимање је паузирано"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Снимање гласовне поруке"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Настави снимање"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Пошаљи гласовну поруку"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Копирај путању"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie је изгубио приступ вашим датотекама. Поново покрените Collie, па опет сачувајте извештај о грешкама."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie је изгубио приступ вашим датотекама. Поново покрените Collie, па опет сачувајте."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Путања је копирана"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Извештај сачуван у {path}"
+  }
+}

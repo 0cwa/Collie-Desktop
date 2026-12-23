@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Σημείο αναφοράς ταξινόμησης"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Όλα"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Οποιοδήποτε"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Συνομιλίες που ταιριάζουν"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Γιατί ταίριαξε ή δεν ταίριαξε;"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Κλείσιμο"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Σύνολο {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Εξαιρέθηκε από την εξαίρεση {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Κανένα στοιχείο δεν ταιριάζει ακόμα."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Εμφάνιση όλων ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Εμφάνιση λιγότερων"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Εισαγωγή τιμής"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Τιμές χωρισμένες με κόμμα"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

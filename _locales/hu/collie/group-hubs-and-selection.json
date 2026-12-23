@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Kilépés a kijelölésből"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Összes kijelölése"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Kijelölés megszüntetése"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Rendezd a kapcsolódó csevegéseket egy fő csoport alá a gyors váltáshoz."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Csatlakozz egy csoporthoz központ létrehozásához."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Válaszd ki a központ fő csoportját. Csak ezen az eszközön."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Válassz szobákat, amelyek innen nyithatók meg: {groupName}. Csak ezen az eszközön."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Tovább"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Olvasatlan"
+  }
+}

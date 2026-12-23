@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Nije moguće otvoriti ovu lokaciju"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Nijedna aplikacija za mape nije prihvatila ovaj link. Možete ga kopirati i otvoriti u drugoj aplikaciji."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Kopiraj link"
+  }
+}

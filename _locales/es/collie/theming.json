@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Automático"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Colores predefinidos"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Vista previa"
+  }
+}

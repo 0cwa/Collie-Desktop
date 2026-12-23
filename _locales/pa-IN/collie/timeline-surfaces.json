@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "ਉਸ ਦਿਨ ਦੇ ਸੁਨੇਹਿਆਂ ’ਤੇ ਜਾਣ ਲਈ ਤਾਰੀਖ਼ ਚੁਣੋ।"
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸਪੇਨੀ ਸੁਨੇਹੇ ਅਨੁਵਾਦ ਹੋ ਰਹੇ ਹਨ"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "ਬੰਦ ਕਰੋ"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "ਅਨੁਵਾਦ ਲੁਕਾਓ"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "ਮੁੜ-ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "ਖਾਰਜ ਕਰੋ"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "ਅਨੁਵਾਦ ਤਿਆਰ ਹੈ"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "ਫ਼ੋਟੋ ਦੇਖੋ"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "ਤੁਹਾਡੀਆਂ ਗਰੁੱਪ ਸੱਦਾ ਸੈਟਿੰਗਾਂ ਨੇ ਮੈਂਬਰਾਂ ਦੀ ਜਾਂਚ ਤੱਕ ਇਹ ਗਰੁੱਪ ਰੋਕਿਆ ਹੈ। ਸ਼ਾਮਲ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਮੈਂਬਰ ਵੇਖੋ।"
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "ਤੁਹਾਡੀਆਂ ਗਰੁੱਪ ਸੱਦਾ ਸੈਟਿੰਗਾਂ ਨੇ ਇਹ ਗਰੁੱਪ ਜਾਂਚ ਲਈ ਰੋਕਿਆ ਹੈ। ਸ਼ਾਮਲ ਹੋਣ ਅਤੇ ਇਸਦੇ ਮੈਂਬਰਾਂ ਨਾਲ ਆਪਣਾ ਨਾਂ ਤੇ ਫੋਟੋ ਸਾਂਝਾ ਕਰਨ ਲਈ ਮਨਜ਼ੂਰ ਕਰੋ।"
+  }
+}

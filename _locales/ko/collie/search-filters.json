@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "보낸 사람"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "보낸 사람: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "날짜"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "기간"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "{date}부터"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "{date}까지"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "최근 7일"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "최근 30일"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "시작일은 종료일과 같거나 이전이어야 합니다."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "날짜 지우기"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "초기화"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "적용"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "메시지 검색 필터"
+  }
+}

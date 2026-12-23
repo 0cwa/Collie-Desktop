@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Донирајте за Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie је независан пројекат отвореног кода који подржавају донације заједнице. Подржите даљи развој на платформама Liberapay или GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Донирај на Liberapay-у"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Донирај на GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Посети collie.im"
+  }
+}

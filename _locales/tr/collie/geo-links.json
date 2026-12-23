@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Bu konum açılamadı"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Hiçbir harita uygulaması bu bağlantıyı kabul etmedi. Bağlantıyı kopyalayıp başka bir uygulamada açabilirsin."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Bağlantıyı kopyala"
+  }
+}

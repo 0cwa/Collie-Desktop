@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Keisti aplanką"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Būsimos atsarginės kopijos bus įrašomos į naują aplanką. Ankstesnės liks ten, kur yra."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Nepavyko naudoti šio aplanko. Pasirinkite vietą, į kurią galima įrašyti, ne esamose kopijose."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Čia dar nėra kopijos"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Norėdami kurti naujas kopijas, turėsite vėl jas įjungti. Ankstesniuose aplankuose esančios kopijos liks ten, kur yra."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Ištrinti visas atsargines kopijas dabartiniame aplanke"
+  }
+}

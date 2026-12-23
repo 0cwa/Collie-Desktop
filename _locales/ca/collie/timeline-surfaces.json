@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Tria una data per anar als missatges d'aquell dia."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Traduint missatges en espanyol en aquest dispositiu"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Desactiva"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Amaga la traducció"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Torna-ho a provar"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Descarta"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Traducció a punt"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Mostra la fotografia"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Els ajustos d'invitacions a grups retenen aquest grup fins que se'n revisin els membres. Revisa els membres per veure qui hi ha abans d'unir-t'hi."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Els ajustos d'invitacions a grups han retingut aquest grup per revisar-lo. Accepta per unir-t'hi i compartir el nom i la foto amb els seus membres."
+  }
+}

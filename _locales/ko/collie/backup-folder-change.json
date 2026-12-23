@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "폴더 변경"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "새 백업은 새 폴더에 저장됩니다. 이전 백업은 기존 위치에 그대로 남습니다."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "이 폴더를 사용할 수 없습니다. 기존 백업 외부의 쓰기 가능한 위치를 선택하세요."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "아직 백업이 없습니다"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "새 백업을 만들려면 백업을 다시 켜야 합니다. 이전 폴더의 백업은 그대로 남습니다."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "현재 폴더의 모든 백업 삭제"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Ligação ativa com {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Ativar microfone"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Continuar para o registro"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Você irá para o registro para reconectar sua conta nesta instalação independente para computador."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Registrar este dispositivo novamente?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Algo deu errado"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Suas mensagens continuam neste computador. Desbloqueie o chaveiro ou a carteira do seu ambiente de trabalho, ou entre no ambiente de trabalho que você usava antes, e abra o Collie novamente. Se o chaveiro foi redefinido ou substituído, restaure-o de um backup."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "O Collie não conseguiu obter a chave do banco de dados do seu ambiente de trabalho"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Tentar novamente"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Apelido gerado: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Tentar novamente"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "A verificação automática de chaves não pôde ser concluída neste dispositivo. Abra o registro de depuração local para revisar os detalhes do diagnóstico ou entre em contato com o suporte do Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Ocultar frase-senha"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Sair do Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Tentar novamente"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Mostrar frase-senha"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Descartar gravação"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pausar gravação"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Gravação pausada"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Gravando mensagem de voz"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Retomar gravação"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Enviar mensagem de voz"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Copiar caminho"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "O Collie perdeu o acesso aos seus arquivos. Reinicie o Collie e salve o registro de depuração novamente."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "O Collie perdeu o acesso aos seus arquivos. Reinicie o Collie e salve novamente."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Caminho copiado"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Registro salvo em {path}"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Сменить папку"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Новые резервные копии будут сохраняться в новую папку. Предыдущие копии останутся на прежнем месте."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Не удалось использовать эту папку. Выберите доступную для записи папку вне существующих резервных копий."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Здесь пока нет резервных копий"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Чтобы создавать новые копии, нужно будет снова включить резервное копирование. Копии в прежних папках останутся на месте."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Удалить все резервные копии в текущей папке"
+  }
+}

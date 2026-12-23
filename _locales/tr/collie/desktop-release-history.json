@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Masaüstü sürüm geçmişi"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Sürüm geçmişini göster"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Sürüm notları masaüstü uygulamasıyla birlikte gelir ve çevrimdışı okunabilir. Bağlantılar yalnızca tıklandığında açılır."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Öne çıkanlar"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Sürümler"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Özellikler"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Gizlilik"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Görünüm"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Güvenilirlik"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Paketleme ve kurulum"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Bu bir geliştirme yapısıdır. Sürüm notları henüz yayımlanmadı."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Bu sürüm için sürüm notu yok."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Bu sürüm ek not olmadan yayımlandı."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Sürüm notlarını göster"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Sürüm notlarını gizle"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Masaüstü çekme isteği {number}"
+  }
+}

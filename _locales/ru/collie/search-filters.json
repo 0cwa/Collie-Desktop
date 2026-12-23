@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "От"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "От: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Дата"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Диапазон дат"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "С {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "По {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Последние 7 дней"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Последние 30 дней"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Дата начала должна быть не позже даты окончания."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Сбросить дату"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Сбросить"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Применить"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Фильтры поиска сообщений"
+  }
+}

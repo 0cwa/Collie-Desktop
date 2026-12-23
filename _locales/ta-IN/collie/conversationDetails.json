@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "இவ்வமைப்புகள் இச்சாதனத்தில் இச்சாட்டிற்கு மட்டுமே பொருந்தும்."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "அழைப்பு அமைப்புகளில் இச்சாதனத்தில் அழைப்புகள் முடக்கப்பட்டுள்ளன."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "இத்தொடர்பின் அழைப்புகள் இச்சாதனத்தில் ஒலிக்குமா என்பதை மாற்றுக."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "இந்தச் சாதனத்தில் அழைப்புகள் முடக்கப்பட்டுள்ளன"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# வடிகட்டி} other {# வடிகட்டிகள்}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "அணை"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "வரிக்கு ஒரு சொற்றொடர்"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {இச்சாதனத்தில் # இணைக்கப்பட்ட அறை} other {இச்சாதனத்தில் # இணைக்கப்பட்ட அறைகள்}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "இச்சாதனத்தில் தொடர்புடைய குழுக்களை ஒழுங்குபடுத்து"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "முதன்மைச் சாதனம் ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "இணைக்கப்பட்ட சாதனம் ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "அனுப்பும் சாதன ID-ஐ நகலெடு"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Ћаскања"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Приватност"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Позиви"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Појачана заштита"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "За ово укључите прегледе линкова у Ћаскањима."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Унесите цео број дана већи од 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Унесите цео број дана од 1 до {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Закључај Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Када се Collie закључа"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Сакриј Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Затвори ћаскања"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Поруке и позиви и даље стижу. Обавештења не приказују пошиљаоца ни садржај."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie се поново покреће и заборавља кључ ваших ћаскања. Ништа не стиже док не унесете лозинку."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Закључај кад се не користи"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Никад"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Након # минута} few {Након # минута} other {Након # минута}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Неактивност не закључава Collie током позива."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Закључај са рачунаром"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Закључај када рачунар оде у стање спавања или се екран закључа."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Закључај када рачунар оде у стање спавања."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Откључај отиском прста"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Било који прст регистрован за ваш налог на овом рачунару може да прикаже скривени Collie. За покретање Collie-ја и даље треба лозинка."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Унесите лозинку. Након тога било који прст регистрован за ваш налог на овом рачунару може да откључа Collie док је скривен."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Или додирните читач отиска прста."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Читач није могао да очита тај прст. Пробајте поново."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Тај прст се не поклапа. Пробајте поново."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Превише покушаја. Унесите лозинку."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Притисните {shortcut} да закључате Collie из ћаскања."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Закључај сада"
+  }
+}

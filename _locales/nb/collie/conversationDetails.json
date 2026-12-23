@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Disse innstillingene gjelder bare for denne samtalen på denne enheten."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Anrop er slått av på denne enheten i anropsinnstillingene."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Overstyr om anrop fra denne kontakten skal ringe på denne enheten."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Anrop er slått av på denne enheten"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filter} other {# filtre}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Av"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Én frase per linje"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# tilknyttet rom på denne enheten} other {# tilknyttede rom på denne enheten}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organiser relaterte grupper på denne enheten"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Hovedenhet ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Tilknyttet enhet ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopier avsenderenhetens ID"
+  }
+}

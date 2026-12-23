@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Ziedot Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie ir neatkarīgs atvērtā pirmkoda projekts, ko atbalsta kopienas ziedojumi. Atbalstiet tālāko izstrādi platformā Liberapay vai GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Ziedot vietnē Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Ziedot GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Apmeklēt collie.im"
+  }
+}

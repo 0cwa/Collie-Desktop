@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Desktop laidienu vēsture"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Rādīt laidienu vēsturi"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Laidiena piezīmes ir iekļautas Desktop un pieejamas bezsaistē. Saites atveras tikai tad, kad tās izvēlas."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Galvenais"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Laidieni"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funkcijas"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privātums"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Izskats"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Uzticamība"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pakotņošana"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Šī ir izstrādes versija. Tās laidiena piezīmes vēl nav publicētas."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Šai versijai laidiena piezīmes nav pieejamas."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Šī versija ir izlaista bez papildu piezīmēm."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Rādīt laidiena piezīmes"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Paslēpt laidiena piezīmes"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Desktop izmaiņu pieprasījums {number}"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Diese Einstellungen gelten nur für diesen Chat auf diesem Gerät."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Anrufe sind in den Anrufeinstellungen für dieses Gerät deaktiviert."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Legt für diesen Kontakt fest, ob Anrufe auf diesem Gerät klingeln."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Anrufe sind auf diesem Gerät deaktiviert"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# Filter} other {# Filter}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Aus"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Ein Ausdruck pro Zeile"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# verknüpfter Raum auf diesem Gerät} other {# verknüpfte Räume auf diesem Gerät}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Verwandte Gruppen auf diesem Gerät ordnen"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Hauptgerät ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Verknüpftes Gerät ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Absendegeräte-ID kopieren"
+  }
+}

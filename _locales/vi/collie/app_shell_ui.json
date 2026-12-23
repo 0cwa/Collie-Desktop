@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Đang gọi với {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Bật lại micrô"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Tiếp tục đăng ký"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Bạn sẽ được chuyển đến màn hình đăng ký để kết nối lại tài khoản trên máy tính độc lập này."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Đăng ký lại thiết bị này?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Đã xảy ra lỗi"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Tin nhắn của bạn vẫn còn trên máy tính này. Hãy mở khóa keyring hoặc ví mật khẩu của môi trường desktop, hoặc đăng nhập vào môi trường desktop bạn đã dùng trước đó, rồi mở lại Collie. Nếu keyring đã bị đặt lại hoặc thay thế, hãy khôi phục từ bản sao lưu."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie không thể lấy khóa cơ sở dữ liệu từ màn hình nền của bạn"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Thử lại"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Biệt danh đã tạo {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Thử lại"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Không thể hoàn tất Tự động xác minh khóa trên thiết bị này. Mở nhật ký gỡ lỗi cục bộ để xem chi tiết chẩn đoán hoặc liên hệ bộ phận hỗ trợ Collie để được giúp đỡ."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Ẩn cụm mật khẩu"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Thoát Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Thử lại"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Hiện cụm mật khẩu"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Hủy bản ghi"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Tạm dừng ghi âm"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Đã tạm dừng ghi âm"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Đang ghi âm tin nhắn thoại"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Tiếp tục ghi âm"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Gửi tin nhắn thoại"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Sao chép đường dẫn"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie đã mất quyền truy cập vào tệp của bạn. Hãy khởi động lại Collie rồi lưu lại nhật ký gỡ lỗi."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie đã mất quyền truy cập vào tệp của bạn. Hãy khởi động lại Collie rồi lưu lại."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Đã sao chép đường dẫn"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Đã lưu nhật ký gỡ lỗi tại {path}"
+  }
+}

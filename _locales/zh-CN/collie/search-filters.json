@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "发件人"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "发件人：{name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "日期"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "日期范围"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "自 {date} 起"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "至 {date} 止"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "最近 7 天"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "最近 30 天"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "开始日期不能晚于结束日期。"
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "清除日期"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "清除"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "应用"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "消息搜索筛选条件"
+  }
+}

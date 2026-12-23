@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Sarunas"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privātums"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Zvani"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Pastiprināta aizsardzība"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Lai to izmantotu, ieslēdziet saišu priekšskatījumus Sarunās."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Ievadiet veselu dienu skaitu, lielāku par 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Ievadiet veselu dienu skaitu no 1 līdz {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Bloķēt Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Kad Collie bloķējas"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Paslēpt Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Aizvērt sarunas"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Ziņas un zvani joprojām pienāk. Paziņojumi nerāda sūtītāju vai saturu."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie restartējas un aizmirst sarunu atslēgu. Nekas nepienāk, līdz ievadāt paroles vārdkopu."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Bloķēt, kad netiek izmantots"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Nekad"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, zero {Pēc # minūtēm} one {Pēc # minūtes} other {Pēc # minūtēm}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Neaktivitāte nebloķē Collie zvana laikā."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Bloķēt kopā ar datoru"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Bloķēt, kad dators pāriet miega režīmā vai tā ekrāns tiek bloķēts."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Bloķēt, kad dators pāriet miega režīmā."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Atbloķēt ar pirksta nospiedumu"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Jebkurš jūsu kontam šajā datorā reģistrētais pirksts var parādīt paslēptu Collie. Collie palaišanai joprojām vajag paroles vārdkopu."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Ievadiet paroles vārdkopu. Pēc tam jebkurš jūsu kontam šajā datorā reģistrētais pirksts varēs atbloķēt paslēptu Collie."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Vai pieskarieties pirkstu nospiedumu lasītājam."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Lasītājs nevarēja nolasīt šo pirkstu. Mēģiniet vēlreiz."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Šis pirksts nesakrita. Mēģiniet vēlreiz."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Pārāk daudz mēģinājumu. Ievadiet paroles vārdkopu."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Nospiediet {shortcut}, lai bloķētu Collie no sarunas."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Bloķēt tūlīt"
+  }
+}

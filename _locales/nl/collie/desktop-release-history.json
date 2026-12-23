@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Versiegeschiedenis van Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Versiegeschiedenis tonen"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Releaseopmerkingen worden meegeleverd met Desktop en zijn offline beschikbaar. Links worden alleen geopend als je erop klikt."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Hoogtepunten"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versies"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Functies"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privacy"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Uiterlijk"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Betrouwbaarheid"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pakketten"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Dit is een ontwikkelversie. De releaseopmerkingen zijn nog niet gepubliceerd."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Er zijn geen releaseopmerkingen beschikbaar voor deze versie."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Deze versie is uitgebracht zonder aanvullende opmerkingen."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Releaseopmerkingen tonen"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Releaseopmerkingen verbergen"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Desktop-pullrequest {number}"
+  }
+}

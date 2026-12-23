@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "שיחה פעילה עם {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "ביטול השתקת המיקרופון"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "המשך להרשמה"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "תועברו להרשמה כדי לחבר מחדש את החשבון באפליקציית שולחן עבודה עצמאית זו."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "לרשום מחדש את המכשיר הזה?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "משהו השתבש"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "ההודעות שלך עדיין נמצאות במחשב הזה. יש לבטל את נעילת צרור המפתחות או הארנק של סביבת שולחן העבודה, או להתחבר לסביבת שולחן העבודה שבה השתמשת קודם, ואז לפתוח את Collie שוב. אם צרור המפתחות אופס או הוחלף, יש לשחזר אותו מגיבוי."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie לא הצליח לקבל את מפתח מסד הנתונים משולחן העבודה שלך"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "ניסיון חוזר"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "כינוי שנוצר: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "נסה שוב"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "אימות מפתח אוטומטי לא הושלם במכשיר הזה. אפשר לפתוח את יומן ניפוי הבאגים המקומי כדי לבדוק פרטים טכניים, או לפנות לתמיכה של Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "הסתרת משפט־סיסמה"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "יציאה מ־Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "ניסיון חוזר"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "הצגת משפט־סיסמה"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "מחיקת ההקלטה"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "השהיית הקלטה"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "ההקלטה הושהתה"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "מקליט הודעה קולית"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "המשך הקלטה"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "שליחת הודעה קולית"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "העתקת נתיב"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "הגישה של Collie לקבצים שלך אבדה. יש להפעיל את Collie מחדש, ואז לשמור את יומן ניפוי הבאגים שוב."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "הגישה של Collie לקבצים שלך אבדה. יש להפעיל את Collie מחדש, ואז לשמור שוב."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "הנתיב הועתק"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "יומן ניפוי הבאגים נשמר ב־{path}"
+  }
+}

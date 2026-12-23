@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "{conversationTitle} بىلەن ئاكتىپ چاقىرىش"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "مىكروفون ئاۋازىنى ئېچىش"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "تىزىملىتىشقا داۋاملاشتۇرۇش"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "بۇ مۇستەقىل ئۈستەل يۈزى ئەپىدە ھېساباتىڭىزنى قايتا ئۇلاش ئۈچۈن تىزىملىتىشقا يۆتكىلىسىز."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "بۇ ئۈسكۈنىنى قايتا تىزىملىتامسىز؟"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "خاتالىق كۆرۈلدى"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "ئۇچۇرلىرىڭىز يەنىلا بۇ كومپيۇتېردا ساقلاقلىق. ئۈستەل يۈزىڭىزنىڭ ئاچقۇچ ھالقىسى ياكى ھەميانىنى ئېچىڭ، ياكى بۇرۇن ئىشلەتكەن ئۈستەل يۈزىگە كىرىپ Collie نى قايتا ئېچىڭ. ئاچقۇچ ھالقىسى ئەسلىگە قايتۇرۇلغان ياكى ئالماشتۇرۇلغان بولسا، زاپاستىن ئەسلىگە كەلتۈرۈڭ."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie ئۈستەل يۈزىڭىزدىن ساندان ئاچقۇچىنى ئالالمىدى"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "قايتا سىناڭ"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "قۇرۇلغان تەخەللۇس {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "قايتا سىنا"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "ئاپتوماتىك ئاچقۇچ دەلىللەشنى بۇ ئۈسكۈنىدە تاماملىغىلى بولمىدى. دىئاگنوز تەپسىلاتىنى كۆرۈش ئۈچۈن يەرلىك سازلاش خاتىرىسىنى ئېچىڭ ياكى ياردەم ئۈچۈن Collie ياردەم ئەترىتى بىلەن ئالاقىلىشىڭ."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "ئىم ئىبارىنى يوشۇرۇش"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie دىن چېكىنىش"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "قايتا سىناڭ"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "ئىم ئىبارىنى كۆرسىتىش"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "ئۈننى تاشلاش"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "ئۈن ئېلىشنى توختات"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "ئۈن ئېلىش توختىتىلدى"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "ئۈن ئۇچۇر ئېلىۋاتىدۇ"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "ئۈن ئېلىشنى داۋاملاشتۇر"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "ئۈن ئۇچۇر ئەۋەتىش"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "يولنى كۆچۈرۈش"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie ھۆججەتلىرىڭىزگە ئۇلىنالماي قالدى. Collie نى قايتا قوزغىتىپ، سازلاش خاتىرىسىنى قايتا ساقلاڭ."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie ھۆججەتلىرىڭىزگە ئۇلىنالماي قالدى. Collie نى قايتا قوزغىتىپ، قايتا ساقلاڭ."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "يول كۆچۈرۈلدى"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "سازلاش خاتىرىسى {path} غا ساقلاندى"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Pointe tagartha sórtála"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Meaitseáil uile"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Meaitseáil aon cheann"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Comhráite meaitseáilte"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Cén fáth ar mheaitseáil nó nár mheaitseáil seo?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Dún"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Tacar {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Eisiata ag eisceacht {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Ní mheaitseálann aon ítim na rialacha seo fós."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Taispeáin uile ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Taispeáin níos lú"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Cuir luach isteach"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Luachanna scartha le camóga"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

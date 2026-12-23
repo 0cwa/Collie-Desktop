@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "வரிசை குறிப்புப் புள்ளி"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "அனைத்தும்"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "ஏதேனும்"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "பொருந்திய சாட்கள்"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "ஏன் பொருந்தியது அல்லது பொருந்தவில்லை?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "மூடு"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "தொகுப்பு {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "விதிவிலக்கு {index, number}-ஆல் விலக்கப்பட்டது: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "இவ்விதிகளுக்கு இன்னும் பொருத்தமில்லை."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "அனைத்தும் ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "குறைவாகக் காட்டு"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "மதிப்பை உள்ளிடு"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "காற்புள்ளியால் பிரித்த மதிப்புகள்"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

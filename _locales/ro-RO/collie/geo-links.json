@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Nu s-a putut deschide această locație"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Nicio aplicație de hărți nu a acceptat acest link. Îl poți copia și deschide în altă aplicație."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Copiază linkul"
+  }
+}

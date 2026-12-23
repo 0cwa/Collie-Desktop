@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Välj ett datum för att hoppa till meddelanden från den dagen."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Översätter spanska meddelanden på den här enheten"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Slå av"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Dölj översättning"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Försök igen"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Avfärda"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Översättning klar"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Visa foto"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Dina inställningar för gruppinbjudningar sätter den här gruppen på vänt tills dess medlemmar har kontrollerats. Granska medlemmar för att se vilka som är med innan du går med."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Dina inställningar för gruppinbjudningar satte den här gruppen på vänt för granskning. Acceptera för att gå med och dela ditt namn och foto med medlemmarna."
+  }
+}

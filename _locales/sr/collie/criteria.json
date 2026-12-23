@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Референтна тачка редоследа"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Поклопи све"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Поклопи било који"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Поклопљена ћаскања"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Зашто се ово поклапа или не?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Затвори"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Скуп {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Изузето изузетком {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Још нема ставки које одговарају овим правилима."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Прикажи све ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Прикажи мање"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Унесите вредност"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Вредности одвојене зарезима"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

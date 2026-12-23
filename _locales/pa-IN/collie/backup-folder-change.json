@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "ਫੋਲਡਰ ਬਦਲੋ"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "ਭਵਿੱਖ ਦੇ ਬੈਕਅੱਪ ਨਵੇਂ ਫੋਲਡਰ ਵਿੱਚ ਜਾਣਗੇ। ਪੁਰਾਣੇ ਬੈਕਅੱਪ ਆਪਣੀ ਥਾਂ ’ਤੇ ਹੀ ਰਹਿਣਗੇ।"
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "ਇਹ ਫੋਲਡਰ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਿਆ। ਮੌਜੂਦਾ ਬੈਕਅੱਪਾਂ ਤੋਂ ਬਾਹਰ ਕੋਈ ਲਿਖਣਯੋਗ ਥਾਂ ਚੁਣੋ।"
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "ਇੱਥੇ ਹਾਲੇ ਕੋਈ ਬੈਕਅੱਪ ਨਹੀਂ ਹੈ"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "ਨਵੇਂ ਬੈਕਅੱਪ ਬਣਾਉਣ ਲਈ ਤੁਹਾਨੂੰ ਬੈਕਅੱਪ ਮੁੜ ਚਾਲੂ ਕਰਨੇ ਪੈਣਗੇ। ਪੁਰਾਣੇ ਫੋਲਡਰਾਂ ਵਾਲੇ ਬੈਕਅੱਪ ਆਪਣੀ ਥਾਂ ’ਤੇ ਹੀ ਰਹਿਣਗੇ।"
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "ਮੌਜੂਦਾ ਫੋਲਡਰ ਦੇ ਸਾਰੇ ਬੈਕਅੱਪ ਮਿਟਾਓ"
+  }
+}

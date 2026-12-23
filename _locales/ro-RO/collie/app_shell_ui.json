@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Apel activ cu {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Activează microfonul"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Continuă la înregistrare"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Vei fi redirecționat la înregistrare pentru a-ți reconecta contul pe această aplicație desktop independentă."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Reînregistrezi acest dispozitiv?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "A apărut o eroare"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Mesajele tale sunt încă pe acest computer. Deblochează brelocul de chei sau portofelul sistemului desktop ori conectează-te la mediul desktop folosit anterior, apoi deschide din nou Collie. Dacă brelocul de chei a fost resetat sau înlocuit, restaurează-l dintr-un backup."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie nu a putut obține cheia bazei de date de la sistemul desktop"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Încearcă din nou"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Poreclă generată: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Încearcă din nou"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Verificarea automată a cheii nu s-a putut finaliza pe acest dispozitiv. Deschide jurnalul local de depanare pentru detalii de diagnostic sau contactează asistența Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Ascunde fraza de acces"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Închide Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Încearcă din nou"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Arată fraza de acces"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Renunță la înregistrare"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pune pe pauză înregistrarea"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Înregistrare în pauză"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Se înregistrează mesajul vocal"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Reia înregistrarea"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Trimite mesajul vocal"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Copiază calea"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie a pierdut accesul la fișierele tale. Repornește Collie, apoi salvează din nou jurnalul de depanare."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie a pierdut accesul la fișierele tale. Repornește Collie, apoi salvează din nou."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Cale copiată"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Jurnal salvat în {path}"
+  }
+}

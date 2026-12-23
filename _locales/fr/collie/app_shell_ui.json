@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Appel actif avec {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Réactiver le micro"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Continuer vers l’inscription"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "L’écran d’inscription va s’ouvrir pour reconnecter votre compte sur cet ordinateur autonome."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Réinscrire cet appareil ?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Une erreur est survenue"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Vos messages sont toujours sur cet ordinateur. Déverrouillez le trousseau de clés ou le portefeuille de votre environnement de bureau, ou connectez-vous à la session de bureau utilisée auparavant, puis relancez Collie. Si le trousseau a été réinitialisé ou remplacé, restaurez-le depuis une sauvegarde."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie n’a pas pu obtenir la clé de sa base depuis votre bureau"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Réessayer"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Pseudo généré : {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Réessayer"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "La vérification automatique des clés n’a pas pu aboutir sur cet appareil. Ouvrez votre journal de débogage local pour consulter les détails ou contactez l’assistance Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Masquer la phrase secrète"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Quitter Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Réessayer"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Afficher la phrase secrète"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Supprimer l’enregistrement"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Mettre en pause"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Enregistrement en pause"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Enregistrement vocal"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Reprendre"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Envoyer le message vocal"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Copier le chemin"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie a perdu l’accès à vos fichiers. Redémarrez Collie, puis enregistrez de nouveau le journal de débogage."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie a perdu l’accès à vos fichiers. Redémarrez Collie, puis enregistrez de nouveau."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Chemin copié"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Journal de débogage enregistré dans {path}"
+  }
+}

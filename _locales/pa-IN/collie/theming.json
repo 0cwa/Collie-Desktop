@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "ਆਟੋ"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "ਪ੍ਰੀਸੈੱਟ ਰੰਗ"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "ਝਲਕ"
+  }
+}

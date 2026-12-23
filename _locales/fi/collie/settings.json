@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Keskustelut"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Tietosuoja"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Puhelut"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Lisäsuojaus"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Käytä tätä ottamalla linkkien esikatselut käyttöön Keskustelut-osiossa."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Anna päivien määräksi nollaa suurempi kokonaisluku."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Anna päivien määräksi kokonaisluku väliltä 1–{max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Lukitse Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Kun Collie lukittuu"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Piilota Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Sulje keskustelut"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Viestit ja puhelut saapuvat yhä. Ilmoitukset eivät näytä lähettäjää tai sisältöä."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie käynnistyy uudelleen ja unohtaa keskustelujesi avaimen. Mitään ei saavu, ennen kuin syötät salalauseesi."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Lukitse käyttämättömänä"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Ei koskaan"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {# minuutin kuluttua} other {# minuutin kuluttua}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Käyttämättömyys ei lukitse Collieta puhelun aikana."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Lukitse tietokoneen mukana"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Lukitse, kun kone menee lepotilaan tai näyttö lukitaan."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Lukitse, kun tietokone menee lepotilaan."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Avaa sormenjäljellä"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Mikä tahansa tilillesi tällä koneella tallennettu sormi voi näyttää piilotetun Collien. Collien käynnistämiseen tarvitaan silti salalauseesi."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Syötä salalauseesi. Sen jälkeen mikä tahansa tilillesi tällä koneella tallennettu sormi voi avata Collien lukituksen, kun se on piilotettu."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Tai kosketa sormenjälkilukijaa."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Lukija ei tunnistanut sormea. Yritä uudelleen."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Sormi ei täsmännyt. Yritä uudelleen."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Liikaa yrityksiä. Syötä salalauseesi."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Lukitse Collie mistä tahansa keskustelusta painamalla {shortcut}."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Lukitse nyt"
+  }
+}

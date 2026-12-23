@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "更改文件夹"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "今后的备份将保存至新文件夹。之前的备份仍留在原处。"
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "无法使用此文件夹。请选择现有备份之外的可写位置。"
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "此处尚无备份"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "您需要重新开启备份才能创建新备份。之前文件夹中的备份仍留在原处。"
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "删除当前文件夹中的所有备份"
+  }
+}

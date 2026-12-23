@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Conversations"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Confidentialité"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Appels"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Sécurité renforcée"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Pour utiliser cette option, activez les aperçus de liens dans Conversations."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Saisissez un nombre entier de jours supérieur à 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Saisissez un nombre entier de jours entre 1 et {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Verrouiller Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Quand Collie se verrouille"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Masquer Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Fermer les conversations"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Les messages et appels continuent d’arriver. Les notifications masquent l’expéditeur et le contenu."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie redémarre et oublie la clé de vos conversations. Rien n’arrive tant que vous n’avez pas saisi votre phrase secrète."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Verrouiller en cas d’inactivité"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Jamais"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Après # minute} other {Après # minutes}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "L’inactivité ne verrouille pas Collie pendant un appel."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Verrouiller avec l’ordinateur"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Verrouiller quand l’ordinateur se met en veille ou se verrouille."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Verrouiller quand l’ordinateur se met en veille."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Déverrouiller par empreinte"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Toute empreinte enregistrée pour votre compte sur cet ordinateur peut afficher Collie masqué. Le démarrage requiert toujours votre phrase secrète."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Saisissez votre phrase secrète. Ensuite, toute empreinte enregistrée pour votre compte sur cet ordinateur pourra déverrouiller Collie lorsqu’il est masqué."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Ou posez le doigt sur le lecteur d’empreintes."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Lecture impossible. Réessayez."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Empreinte non reconnue. Réessayez."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Trop d’essais. Saisissez votre phrase secrète."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Appuyez sur {shortcut} pour verrouiller Collie."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Verrouiller"
+  }
+}

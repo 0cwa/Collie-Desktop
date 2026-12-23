@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Klasörü değiştir"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Gelecekteki yedekler yeni klasöre kaydedilecek. Önceki yedekler oldukları yerde kalır."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Bu klasör kullanılamadı. Mevcut yedeklerin dışında yazılabilir bir konum seç."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Burada henüz yedek yok"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Yeni yedekler oluşturmak için yedeklemeyi yeniden açman gerekir. Önceki klasörlerdeki yedekler oldukları yerde kalır."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Geçerli klasördeki tüm yedekleri sil"
+  }
+}

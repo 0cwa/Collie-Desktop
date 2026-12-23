@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Tabhair síntiús do Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Tionscadal neamhspleách foinse oscailte is ea Collie a fhaigheann tacaíocht ó shíntiúis pobail. Tacaigh le forbairt leanúnach ar Liberapay nó GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Tabhair síntiús ar Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Tabhair síntiús ar GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Tabhair cuairt ar collie.im"
+  }
+}

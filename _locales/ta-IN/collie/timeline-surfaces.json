@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "அன்றைய செய்திகளுக்குச் செல்லத் தேதியைத் தேர்க."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "இச்சாதனத்தில் ஸ்பானிஷ் செய்திகள் மொழிபெயர்க்கப்படுகின்றன"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "அணை"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "மொழிபெயர்ப்பை மறை"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "மீண்டும் முயற்சி"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "நிராகரி"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "மொழிபெயர்ப்பு தயார்"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "புகைப்படத்தைக் காண்க"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "உறுப்பினர்களைச் சரிபார்க்கும் வரை உங்கள் குழு அழைப்பிதழ் அமைப்புகள் இக்குழுவை நிறுத்திவைத்துள்ளன. சேரும் முன் உறுப்பினர்களைப் பார்க்கவும்."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "உங்கள் குழு அழைப்பிதழ் அமைப்புகள் இக்குழுவை ஆய்வுக்கு நிறுத்திவைத்துள்ளன. ஏற்றால் உங்கள் பெயரும் படமும் உறுப்பினர்களுக்குப் பகிரப்படும்."
+  }
+}

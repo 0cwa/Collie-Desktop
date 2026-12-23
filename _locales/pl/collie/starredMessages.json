@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Z gwiazdką"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Oznaczaj wiadomości gwiazdką w dowolnym czacie, aby łatwo je znaleźć na tym urządzeniu."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Oznaczaj wiadomości gwiazdką w tym czacie, aby łatwo je znaleźć na tym urządzeniu."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "w czacie „{conversation}”"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Zdjęcie"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Film"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Audio"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Naklejka"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Załącznik"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "jeszcze {count, number}"
+  }
+}

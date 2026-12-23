@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Uath"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Dathanna réamhshocraithe"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Réamhamharc"
+  }
+}

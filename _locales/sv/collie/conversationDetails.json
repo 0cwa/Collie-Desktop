@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "De här inställningarna gäller bara den här chatten på den här enheten."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Samtal är avstängda på den här enheten i samtalsinställningarna."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Bestäm om samtal från den här kontakten ska ringa på den här enheten."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Samtal är inaktiverade på den här enheten"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filter} other {# filter}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Av"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "En fras per rad"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# länkat rum på den här enheten} other {# länkade rum på den här enheten}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organisera relaterade grupper på den här enheten"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Primär enhet ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Länkad enhet ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopiera avsändande enhets-ID"
+  }
+}

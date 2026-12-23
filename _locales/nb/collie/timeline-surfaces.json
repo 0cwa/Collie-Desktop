@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Velg en dato for å hoppe til meldinger fra den dagen."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Oversetter spanske meldinger på denne enheten"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Slå av"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Skjul oversettelse"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Prøv på nytt"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Lukk"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Oversettelse klar"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Se bilde"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Gruppeinvitasjonsinnstillingene dine holder denne gruppen på vent til medlemmene er sjekket. Se over medlemmene før du blir med."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Gruppeinvitasjonsinnstillingene dine holdt denne gruppen på vent for gjennomgang. Godta for å bli med og dele navn og bilde med medlemmene."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "向 Collie 捐款"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie 是一个由社区捐款支持的独立开源项目。您可以在 Liberapay 或 GitHub Sponsors 上支持项目的持续开发。"
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "在 Liberapay 上捐款"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "在 GitHub Sponsors 上捐款"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "访问 collie.im"
+  }
+}

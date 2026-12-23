@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Kimden"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Kimden: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Tarih"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Tarih aralığı"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Başlangıç: {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Bitiş: {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Son 7 gün"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Son 30 gün"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Başlangıç tarihi bitiş tarihinde veya öncesinde olmalıdır."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Tarihi temizle"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Temizle"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Uygula"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Mesaj arama filtreleri"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Saatja"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Saatja: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Kuupäev"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Kuupäevavahemik"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Alates {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Kuni {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Viimased 7 päeva"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Viimased 30 päeva"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Alguskuupäev peab olema lõppkuupäevaga sama või sellest varasem."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Tühjenda kuupäev"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Tühjenda"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Rakenda"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Sõnumiotsingu filtrid"
+  }
+}

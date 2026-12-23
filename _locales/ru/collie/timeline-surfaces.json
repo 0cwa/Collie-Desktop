@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Выберите дату, чтобы перейти к сообщениям за этот день."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Перевод сообщений на испанском на этом устройстве"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Отключить"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Скрыть перевод"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Повторить попытку"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Закрыть"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Перевод готов"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Просмотреть фото"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "По вашим настройкам приглашений эта группа отложена до проверки участников. Проверьте состав, чтобы увидеть, кто в ней, прежде чем вступать."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "По вашим настройкам приглашений эта группа отложена для проверки. Примите приглашение, чтобы вступить и показать своё имя и фото её участникам."
+  }
+}

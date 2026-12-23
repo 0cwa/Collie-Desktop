@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "مكالمة نشطة مع {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "إلغاء كتم الميكروفون"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "المتابعة إلى التسجيل"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "ستنتقل إلى شاشة التسجيل لإعادة ربط حسابك على هذا التطبيق المستقل لسطح المكتب."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "إعادة تسجيل هذا الجهاز؟"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "حدث خطأ ما"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "لا تزال رسائلك موجودة على هذا الكمبيوتر. افتح سلسلة مفاتيح سطح المكتب أو محفظته، أو سجّل الدخول إلى جلسة سطح المكتب التي استخدمتها سابقًا، ثم افتح Collie مُجدَّدًا. إذا أُعيدت تهيئة سلسلة المفاتيح أو استُبدِلت، فاستعِدها من نسخة احتياطية."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "تعذّر على Collie الحصول على مفتاح قاعدة البيانات من سطح المكتب"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "حاوِل مُجدَّدًا"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "اللقب المُنشَأ: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "إعادة المُحاولة"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "تعذّر إكمال التحقق التلقائي من المفتاح على هذا الجهاز. افتح سجل الأخطاء المحلي لمراجعة التفاصيل التشخيصية، أو تواصل مع دعم Collie للمساعدة."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "إخفاء عبارة المرور"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "إنهاء Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "حاوِل مُجدَّدًا"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "إظهار عبارة المرور"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "تجاهل التسجيل"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "إيقاف التسجيل مؤقتًا"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "توقّف التسجيل مؤقتًا"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "جارٍ تسجيل رسالة صوتية"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "استئناف التسجيل"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "إرسال الرسالة الصوتية"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "نسخ المسار"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "فقد Collie صلاحية الوصول إلى ملفاتك. أعد تشغيل Collie، ثم احفظ سجل الأخطاء مُجدَّدًا."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "فقد Collie صلاحية الوصول إلى ملفاتك. أعد تشغيل Collie، ثم احفظ مُجدَّدًا."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "نُسخ المسار"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "حُفظ سجل الأخطاء في {path}"
+  }
+}

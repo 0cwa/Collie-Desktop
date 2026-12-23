@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Stjernemerket"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Stjernemerk meldinger i en samtale for å enkelt finne dem igjen på denne enheten."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Stjernemerk meldinger i denne samtalen for å enkelt finne dem igjen på denne enheten."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "i {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Bilde"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Lyd"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Klistremerke"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Vedlegg"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} til"
+  }
+}

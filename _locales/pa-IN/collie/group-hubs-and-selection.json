@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "ਚੋਣ ਛੱਡੋ"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "ਸਭ ਚੁਣੋ"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "ਸਭ ਤੋਂ ਚੋਣ ਹਟਾਓ"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "ਤੇਜ਼ ਬਦਲਾਅ ਲਈ ਸੰਬੰਧਿਤ ਚੈਟਾਂ ਨੂੰ ਇੱਕ ਮੁੱਖ ਗਰੁੱਪ ਹੇਠ ਰੱਖੋ।"
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "ਗਰੁੱਪ ਹੱਬ ਬਣਾਉਣ ਲਈ ਕਿਸੇ ਗਰੁੱਪ ਚੈਟ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ।"
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "ਇਸ ਹੱਬ ਲਈ ਮੁੱਖ ਗਰੁੱਪ ਚੁਣੋ। ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ 'ਤੇ।"
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "{groupName} ਤੋਂ ਖੋਲ੍ਹਣ ਲਈ ਰੂਮ ਚੁਣੋ। ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ’ਤੇ।"
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "ਅੱਗੇ"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "ਨਹੀਂ ਪੜ੍ਹੇ"
+  }
+}

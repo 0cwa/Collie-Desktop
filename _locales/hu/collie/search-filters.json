@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Feladó"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Feladó: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Dátum"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Dátumtartomány"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Ettől: {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Eddig: {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Elmúlt 7 nap"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Elmúlt 30 nap"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "A kezdő dátum nem lehet későbbi a záró dátumnál."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Dátum törlése"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Törlés"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Alkalmazás"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Üzenetkeresési szűrők"
+  }
+}

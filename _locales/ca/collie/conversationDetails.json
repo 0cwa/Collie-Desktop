@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Aquests ajustos només s'apliquen a aquest xat en aquest dispositiu."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Les trucades estan desactivades en aquest dispositiu als ajustos de trucades."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Tria si les trucades d'aquest contacte sonen en aquest dispositiu."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Les trucades estan desactivades en aquest dispositiu"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtre} other {# filtres}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Inactiu"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Una frase per línia"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# sala vinculada en aquest dispositiu} other {# sales vinculades en aquest dispositiu}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organitza grups relacionats en aquest dispositiu"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Dispositiu principal ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Dispositiu vinculat ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Copia l'ID del dispositiu emissor"
+  }
+}

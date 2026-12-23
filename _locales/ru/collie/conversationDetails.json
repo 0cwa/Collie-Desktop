@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Эти настройки действуют только для этого чата на этом устройстве."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Звонки на этом устройстве отключены в настройках звонков."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Задать, будут ли звонки от этого контакта звучать на этом устройстве."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Звонки отключены на этом устройстве"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# фильтр} few {# фильтра} many {# фильтров} other {# фильтра}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Отключено"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "По одной фразе на строку"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# связанная комната на этом устройстве} few {# связанные комнаты на этом устройстве} many {# связанных комнат на этом устройстве} other {# связанной комнаты на этом устройстве}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Объединяйте связанные группы на этом устройстве"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Основное устройство ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Связанное устройство ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Копировать ID устройства отправителя"
+  }
+}

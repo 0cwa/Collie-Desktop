@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Chaty"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Soukromí"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Volání"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Zvýšená ochrana"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Chcete-li to používat, zapněte náhledy odkazů v Chatech."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Zadejte celé číslo dní větší než 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Zadejte celé číslo dní od 1 do {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Zamknout Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Když se Collie zamkne"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Skrýt Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Zavřít chaty"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Zprávy a hovory dál přicházejí. Oznámení nezobrazují odesílatele ani obsah."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie se restartuje a zapomene klíč k chatům. Dokud nezadáte přístupovou frázi, nic nepřijde."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Zamknout při nečinnosti"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Nikdy"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Po # minutě} few {Po # minutách} many {Po # minuty} other {Po # minutách}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Nečinnost během hovoru Collie nezamkne."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Zamknout s počítačem"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Zamknout, když počítač přejde do režimu spánku nebo se zamkne obrazovka."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Zamknout, když počítač přejde do režimu spánku."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Odemknout otiskem prstu"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Jakýkoli otisk registrovaný pro váš účet v tomto počítači může zobrazit skryté Collie. Spuštění Collie stále vyžaduje přístupovou frázi."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Zadejte přístupovou frázi. Poté bude moci jakýkoli otisk registrovaný pro váš účet v tomto počítači odemknout skryté Collie."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Nebo se dotkněte čtečky otisků prstů."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Čtečka nedokázala otisk rozpoznat. Zkuste to znovu."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Otisk neodpovídá. Zkuste to znovu."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Příliš mnoho pokusů. Zadejte přístupovou frázi."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Stisknutím {shortcut} zamknete Collie z libovolného chatu."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Zamknout nyní"
+  }
+}

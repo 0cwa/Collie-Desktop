@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Doar para o Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "O Collie é um projeto independente de código aberto mantido por doações da comunidade. Apoie o desenvolvimento contínuo no Liberapay ou no GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Doar no Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Doar no GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Visitar collie.im"
+  }
+}

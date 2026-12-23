@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Deze instellingen gelden alleen voor deze chat op dit apparaat."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Bellen is voor dit apparaat uitgeschakeld in de oproepinstellingen."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Bepaal of oproepen van dit contact overgaan op dit apparaat."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Bellen is uitgeschakeld op dit apparaat"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filter} other {# filters}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Uit"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Eén uitdrukking per regel"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# gekoppelde kamer op dit apparaat} other {# gekoppelde kamers op dit apparaat}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Orden verwante groepen op dit apparaat"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Hoofdapparaat ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Gekoppeld apparaat ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "ID van verzendend apparaat kopiëren"
+  }
+}

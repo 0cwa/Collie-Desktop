@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Đổi thư mục"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Các bản sao lưu mới sẽ được lưu vào thư mục mới. Các bản sao lưu cũ vẫn giữ nguyên ở vị trí cũ."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Không thể dùng thư mục này. Hãy chọn một vị trí có thể ghi nằm ngoài các bản sao lưu hiện có."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Chưa có bản sao lưu nào ở đây"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Bạn sẽ cần bật lại sao lưu để tạo bản mới. Các bản sao lưu trong thư mục cũ vẫn giữ nguyên ở vị trí cũ."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Xóa tất cả bản sao lưu trong thư mục hiện tại"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Byt mapp"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Framtida säkerhetskopior sparas i den nya mappen. Tidigare säkerhetskopior ligger kvar."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Det gick inte att använda mappen. Välj en skrivbar plats utanför befintliga säkerhetskopior."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Ingen säkerhetskopia här ännu"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Du måste slå på säkerhetskopior igen för att skapa nya. Kopior i tidigare mappar ligger kvar."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Ta bort alla säkerhetskopior i den aktuella mappen"
+  }
+}

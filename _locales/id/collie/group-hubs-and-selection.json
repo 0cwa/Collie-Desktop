@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Keluar dari pilihan"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Pilih semua"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Batal pilih semua"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Kelompokkan obrolan terkait di bawah satu grup utama agar cepat berpindah."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Bergabunglah dengan obrolan grup untuk membuat pusat grup."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Pilih grup utama untuk pusat ini. Hanya di perangkat ini."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Pilih ruang untuk dibuka dari {groupName}. Hanya di perangkat ini."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Berikutnya"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Belum dibaca"
+  }
+}

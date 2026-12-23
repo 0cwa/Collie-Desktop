@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "التبرّع لـ Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "مشروع Collie مستقل ومفتوح المصدر تدعمه تبرّعات المجتمع. ادعم استمرار تطويره عبر Liberapay أو GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "التبرّع عبر Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "التبرّع عبر GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "زيارة collie.im"
+  }
+}

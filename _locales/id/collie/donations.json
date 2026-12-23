@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Donasi untuk Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie adalah proyek sumber terbuka independen yang didukung donasi komunitas. Dukung pengembangan berkelanjutan melalui Liberapay atau GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Donasi di Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Donasi di GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Kunjungi collie.im"
+  }
+}

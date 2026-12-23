@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Markiert"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Markiere Nachrichten in einem beliebigen Chat, um sie auf diesem Gerät schnell wiederzufinden."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Markiere Nachrichten in diesem Chat, um sie auf diesem Gerät schnell wiederzufinden."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "in {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Foto"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Audio"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Sticker"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Anhang"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} weitere"
+  }
+}

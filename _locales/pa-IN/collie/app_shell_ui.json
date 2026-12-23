@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "{conversationTitle} ਨਾਲ ਸਰਗਰਮ ਕਾਲ"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "ਮਾਈਕ੍ਰੋਫੋਨ ਅਨਮਿਊਟ ਕਰੋ"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ’ਤੇ ਅੱਗੇ ਵਧੋ"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "ਇਸ ਸੁਤੰਤਰ ਡੈਸਕਟਾਪ ’ਤੇ ਆਪਣਾ ਖਾਤਾ ਮੁੜ ਜੋੜਨ ਲਈ ਤੁਹਾਨੂੰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ’ਤੇ ਲਿਜਾਇਆ ਜਾਵੇਗਾ।"
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਮੁੜ ਰਜਿਸਟਰ ਕਰਨਾ ਹੈ?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "ਤੁਹਾਡੇ ਸੁਨੇਹੇ ਹਾਲੇ ਵੀ ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਹਨ। ਆਪਣੇ ਡੈਸਕਟਾਪ ਦੀ ਕੀਰਿੰਗ ਜਾਂ ਵਾਲਟ ਅਨਲੌਕ ਕਰੋ, ਜਾਂ ਪਹਿਲਾਂ ਵਰਤੇ ਡੈਸਕਟਾਪ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਕੇ Collie ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। ਜੇ ਕੀਰਿੰਗ ਰੀਸੈੱਟ ਜਾਂ ਬਦਲੀ ਗਈ ਸੀ, ਤਾਂ ਬੈਕਅੱਪ ਤੋਂ ਮੁੜ-ਬਹਾਲ ਕਰੋ।"
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie ਨੂੰ ਤੁਹਾਡੇ ਡੈਸਕਟਾਪ ਤੋਂ ਡੇਟਾਬੇਸ ਕੁੰਜੀ ਨਹੀਂ ਮਿਲ ਸਕੀ"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "ਬਣਾਇਆ ਗਿਆ ਉਪਨਾਮ {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "ਮੁੜ-ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਆਟੋਮੈਟਿਕ ਕੁੰਜੀ ਤਸਦੀਕ ਪੂਰੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਜਾਂਚ ਵੇਰਵੇ ਵੇਖਣ ਲਈ ਡੀਬੱਗ ਲਾਗ ਖੋਲ੍ਹੋ, ਜਾਂ ਮਦਦ ਲਈ Collie ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।"
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "ਪਾਸਫਰੇਜ਼ ਲੁਕਾਓ"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie ਬੰਦ ਕਰੋ"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "ਪਾਸਫਰੇਜ਼ ਦਿਖਾਓ"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "ਰਿਕਾਰਡਿੰਗ ਛੱਡ ਦਿਓ"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "ਰਿਕਾਰਡਿੰਗ ਰੁਕੀ"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "ਵੌਇਸ ਸੁਨੇਹਾ ਰਿਕਾਰਡ ਹੋ ਰਿਹਾ ਹੈ"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "ਰਿਕਾਰਡਿੰਗ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "ਵੌਇਸ ਸੁਨੇਹਾ ਭੇਜੋ"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "ਪਾਥ ਕਾਪੀ ਕਰੋ"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie ਦੀ ਤੁਹਾਡੀਆਂ ਫ਼ਾਈਲਾਂ ਤੱਕ ਪਹੁੰਚ ਟੁੱਟ ਗਈ। Collie ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ, ਫਿਰ ਡੀਬੱਗ ਲਾਗ ਦੁਬਾਰਾ ਸੰਭਾਲੋ।"
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie ਦੀ ਤੁਹਾਡੀਆਂ ਫ਼ਾਈਲਾਂ ਤੱਕ ਪਹੁੰਚ ਟੁੱਟ ਗਈ। Collie ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਸੰਭਾਲੋ।"
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "ਪਾਥ ਕਾਪੀ ਹੋਇਆ"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "ਡੀਬੱਗ ਲਾਗ {path} ’ਤੇ ਸੰਭਾਲਿਆ ਗਿਆ"
+  }
+}

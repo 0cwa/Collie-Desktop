@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Αλλαγή φακέλου"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Τα επόμενα αντίγραφα ασφαλείας θα αποθηκεύονται στον νέο φάκελο. Τα παλαιότερα παραμένουν εκεί που είναι."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Δεν ήταν δυνατή η χρήση αυτού του φακέλου. Επίλεξε μια εγγράψιμη τοποθεσία εκτός των υπαρχόντων αντιγράφων."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Κανένα αντίγραφο ακόμα"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Θα χρειαστεί να ενεργοποιήσεις ξανά τα αντίγραφα ασφαλείας για να δημιουργηθούν νέα. Τα αντίγραφα σε παλαιότερους φακέλους παραμένουν εκεί που είναι."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Διαγραφή όλων των αντιγράφων στον τρέχοντα φάκελο"
+  }
+}

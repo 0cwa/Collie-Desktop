@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "بۇ تەڭشەكلەر پەقەت بۇ ئۈسكۈنىدىكى بۇ پاراڭغىلا قوللىنىلىدۇ."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "چاقىرىش تەڭشەكلىرىدە بۇ ئۈسكۈنىدە چاقىرىش چەكلەنگەن."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "بۇ ئالاقەداشتىن كەلگەن چاقىرىشلارنىڭ بۇ ئۈسكۈنىدە جىرىڭلىشىنى بەلگىلەڭ."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "بۇ ئۈسكۈنىدە چاقىرىش چەكلەنگەن"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, other {# سۈزگۈچ}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "تاقاق"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "ھەر قۇرغا بىر ئىبارە"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, other {بۇ ئۈسكۈنىدە # ئۇلانغان ئۆي}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "مۇناسىۋەتلىك گۇرۇپپىلارنى بۇ ئۈسكۈنىدە رەتلەڭ"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "ئاساسىي ئۈسكۈنە ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "ئۇلانغان ئۈسكۈنە ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "ئەۋەتكۈچى ئۈسكۈنە كىملىكىنى كۆچۈر"
+  }
+}

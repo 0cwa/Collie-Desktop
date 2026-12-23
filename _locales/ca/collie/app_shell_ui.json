@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Trucada activa amb {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Activa el micròfon"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Continua al registre"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Et portarem al registre per reconnectar el compte en aquest ordinador independent."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Vols tornar a registrar el dispositiu?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Alguna cosa ha anat malament"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Els missatges continuen en aquest ordinador. Desbloqueja el clauer o la cartera de l’entorn d’escriptori, o inicia sessió a l’entorn d’escriptori que feies servir abans, i torna a obrir Collie. Si s’ha restablert o substituït el clauer, restaura’l des d’una còpia."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie no ha pogut obtenir la clau de la base de dades de l’escriptori"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Torna-ho a provar"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Àlies generat: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Torna-ho a provar"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "No s'ha pogut completar la verificació automàtica de claus en aquest dispositiu. Obre el registre de depuració local per revisar-ne els detalls o contacta amb el suport de Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Amaga la frase de pas"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Surt de Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Torna-ho a provar"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Mostra la frase de pas"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Descarta la gravació"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Posa en pausa la gravació"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Gravació en pausa"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "S'està gravant un missatge de veu"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Reprèn la gravació"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Envia el missatge de veu"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Copia el camí"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie ha perdut l'accés als fitxers. Reinicia Collie i torna a desar el registre de depuració."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie ha perdut l'accés als fitxers. Reinicia Collie i torna a desar."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Camí copiat"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Registre desat a {path}"
+  }
+}

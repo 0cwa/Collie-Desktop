@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Fág an roghnú"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Roghnaigh uile"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Díroghnaigh gach beart"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Cuir comhráite gaolmhara faoi phríomhghrúpa amháin le hathrú go tapa."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Téigh isteach i gcomhrá grúpa chun mol grúpa a chruthú."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Roghnaigh an príomhghrúpa don mhol seo. Ar an ngléas seo amháin."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Roghnaigh seomraí le hoscailt ó {groupName}. Ar an ngléas seo amháin."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Ar aghaidh"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Neamhléite"
+  }
+}

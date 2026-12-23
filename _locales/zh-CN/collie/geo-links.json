@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "无法打开此位置"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "没有地图应用接受此链接。您可以复制该链接并在其他应用中打开。"
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "复制链接"
+  }
+}

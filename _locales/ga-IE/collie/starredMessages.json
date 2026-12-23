@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Le réalta"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Cuir réalta le teachtaireachtaí in aon chomhrá chun iad a aimsiú go héasca ar an ngléas seo."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Cuir réalta le teachtaireachtaí sa chomhrá seo chun iad a aimsiú go héasca ar an ngléas seo."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "i {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Grianghraf"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Físeán"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Fuaim"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Greamán"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Ceangaltán"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} eile"
+  }
+}

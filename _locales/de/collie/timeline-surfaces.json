@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Wähle ein Datum, um zu den Nachrichten dieses Tages zu springen."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Spanische Nachrichten werden auf diesem Gerät übersetzt"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Ausschalten"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Übersetzung ausblenden"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Erneut versuchen"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Verwerfen"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Übersetzung bereit"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Foto anzeigen"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Deine Gruppeneinladungseinstellungen halten diese Gruppe zurück, bis die Mitglieder geprüft wurden. Prüfe die Mitglieder, um zu sehen, wer darin ist, bevor du beitrittst."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Deine Gruppeneinladungseinstellungen haben diese Gruppe zur Prüfung zurückgestellt. Akzeptiere, um beizutreten und deinen Namen und dein Foto mit den Mitgliedern zu teilen."
+  }
+}

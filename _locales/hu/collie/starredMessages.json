@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Csillagozott"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Csillagozz üzeneteket bármelyik csevegésben, hogy könnyen megtaláld őket ezen az eszközön."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Csillagozz üzeneteket ebben a csevegésben, hogy könnyen megtaláld őket ezen az eszközön."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "itt: {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Fotó"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Videó"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Hang"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Matrica"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Melléklet"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} további"
+  }
+}

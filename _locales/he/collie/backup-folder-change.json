@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "שינוי תיקייה"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "גיבויים עתידיים יישמרו בתיקייה החדשה. גיבויים קודמים יישארו במקומם."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "לא ניתן היה להשתמש בתיקייה זו. יש לבחור מיקום הניתן לכתיבה מחוץ לגיבויים קיימים."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "עדיין אין כאן גיבוי"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "יהיה צורך להפעיל מחדש את הגיבויים כדי ליצור חדשים. גיבויים בתיקיות קודמות יישארו במקומם."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "מחיקת כל הגיבויים בתיקייה הנוכחית"
+  }
+}

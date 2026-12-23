@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Doner til Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie er et uavhengig åpen kildekode-prosjekt som støttes av donasjoner fra fellesskapet. Støtt videre utvikling på Liberapay eller GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Doner på Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Doner på GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Besøk collie.im"
+  }
+}

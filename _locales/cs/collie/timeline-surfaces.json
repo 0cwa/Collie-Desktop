@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Vyberte datum a přejděte na zprávy z daného dne."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Překlad španělských zpráv v tomto zařízení"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Vypnout"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Skrýt překlad"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Zkusit znovu"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Zavřít"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Překlad je připraven"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Zobrazit fotku"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Nastavení pozvánek do skupin tuto skupinu pozastavilo, dokud nebudou zkontrolováni její členové. Před připojením zkontrolujte členství, ať vidíte, kdo ve skupině je."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Nastavení pozvánek do skupin tuto skupinu pozastavilo ke kontrole. Přijetím se připojíte a nasdílíte členům své jméno a fotku."
+  }
+}

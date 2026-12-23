@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Selectie sluiten"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Alles selecteren"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Alles deselecteren"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Groepeer verwante chats onder één hoofdgroep om snel te wisselen."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Neem deel aan een groepschat om een groepshub te maken."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Kies de hoofdgroep voor deze hub. Alleen op dit apparaat."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Kies kamers om vanuit {groupName} te openen. Alleen op dit apparaat."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Volgende"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Ongelezen"
+  }
+}

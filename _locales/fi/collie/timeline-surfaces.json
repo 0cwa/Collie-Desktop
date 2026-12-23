@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Valitse päivämäärä siirtyäksesi sen päivän viesteihin."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Espanjankieliset viestit käännetään tässä laitteessa"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Poista käytöstä"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Piilota käännös"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Yritä uudelleen"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Hylkää"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Käännös valmis"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Näytä kuva"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Ryhmäkutsuasetuksesi pitävät tämän ryhmän odottamassa, kunnes sen jäsenet on tarkistettu. Tarkista jäsenet nähdäksesi, ketä ryhmässä on, ennen kuin liityt."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Ryhmäkutsuasetuksesi jättivät tämän ryhmän odottamaan tarkistusta. Hyväksy liittyäksesi ja jakaaksesi nimesi ja kuvasi sen jäsenten kanssa."
+  }
+}

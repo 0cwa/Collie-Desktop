@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Выйти из режима выбора"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Выбрать все"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Отменить выбор всех"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Объедините связанные чаты под одной главной группой для быстрого переключения."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Вступите в групповой чат, чтобы создать хаб групп."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Выберите главную группу для этого хаба. Только на этом устройстве."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Выберите комнаты, которые будут открываться из «{groupName}». Только на этом устройстве."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Далее"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Не прочитано"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "桌面版发布历史"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "显示发布历史"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "发行说明已内置于桌面版，支持离线查看。链接仅在您选中时才会打开。"
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "亮点"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "版本发布"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "功能"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "隐私"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "外观"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "可靠性"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "打包"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "这是开发构建版本，其发行说明尚未发布。"
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "暂无此版本的发行说明。"
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "此版本发布时未附带额外说明。"
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "显示发行说明"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "隐藏发行说明"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "桌面版拉取请求 {number}"
+  }
+}

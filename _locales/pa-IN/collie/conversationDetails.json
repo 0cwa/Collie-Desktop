@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "ਇਹ ਸੈਟਿੰਗਾਂ ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਇਸ ਚੈਟ ਲਈ ਲਾਗੂ ਹਨ।"
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "ਕਾਲ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਕਾਲਿੰਗ ਬੰਦ ਹੈ।"
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "ਚੁਣੋ ਕਿ ਇਸ ਸੰਪਰਕ ਦੀਆਂ ਕਾਲਾਂ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਵੱਜਣ ਜਾਂ ਨਹੀਂ।"
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਕਾਲਿੰਗ ਬੰਦ ਹੈ"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# ਫਿਲਟਰ} other {# ਫਿਲਟਰ}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "ਬੰਦ"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "ਹਰ ਸਤਰ ਵਿੱਚ ਇੱਕ ਵਾਕਾਂਸ਼"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {ਇਸ ਡਿਵਾਈਸ ’ਤੇ # ਜੁੜਿਆ ਰੂਮ} other {ਇਸ ਡਿਵਾਈਸ ’ਤੇ # ਜੁੜੇ ਰੂਮ}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੰਬੰਧਿਤ ਗਰੁੱਪ ਵਿਵਸਥਿਤ ਕਰੋ"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "ਮੁੱਖ ਡਿਵਾਈਸ ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "ਲਿੰਕ ਕੀਤਾ ਡਿਵਾਈਸ ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "ਭੇਜਣ ਵਾਲੇ ਡਿਵਾਈਸ ਦੀ ID ਕਾਪੀ ਕਰੋ"
+  }
+}

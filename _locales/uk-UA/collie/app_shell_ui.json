@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Активний виклик: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Увімкнути мікрофон"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Перейти до реєстрації"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Ви перейдете до реєстрації, щоб знову підключити обліковий запис на цьому окремому комп’ютері."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Перереєструвати пристрій?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Щось пішло не так"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Ваші повідомлення все ще на цьому комп'ютері. Розблокуйте в'язку ключів або гаманець середовища робочого столу чи ввійдіть у те середовище, яким користувалися раніше, і знову відкрийте Collie. Якщо в'язку ключів було скинуто або замінено, відновіть її з резервної копії."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie не вдалося отримати ключ бази даних від робочого столу"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Повторити спробу"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Згенерований псевдонім: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Повторити спробу"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Автоматична перевірка ключа не вдалася на цьому пристрої. Відкрийте локальний журнал налагодження для перегляду деталей або зверніться в підтримку Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Сховати парольну фразу"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Вийти з Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Повторити спробу"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Показати парольну фразу"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Видалити запис"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Призупинити запис"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Запис призупинено"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Запис голосового повідомлення"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Продовжити запис"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Надіслати голосове"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Копіювати шлях"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie втратив доступ до ваших файлів. Перезапустіть Collie та знову збережіть журнал налагодження."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie втратив доступ до ваших файлів. Перезапустіть Collie та повторіть збереження."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Шлях скопійовано"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Журнал налагодження збережено: {path}"
+  }
+}

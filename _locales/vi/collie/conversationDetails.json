@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Các cài đặt này chỉ áp dụng cho cuộc trò chuyện này trên thiết bị này."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Cuộc gọi đang bị tắt trên thiết bị này trong cài đặt Cuộc gọi."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Tùy chỉnh riêng việc cuộc gọi từ liên hệ này có đổ chuông trên thiết bị này hay không."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Cuộc gọi đã bị tắt trên thiết bị này"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, other {# bộ lọc}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Tắt"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Mỗi dòng một cụm từ"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, other {# phòng đã liên kết trên thiết bị này}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Sắp xếp các nhóm liên quan trên thiết bị này"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Thiết bị chính ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Thiết bị liên kết ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Sao chép ID thiết bị gửi"
+  }
+}

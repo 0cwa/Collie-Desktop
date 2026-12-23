@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Referință de sortare"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Potrivește toate"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Potrivește oricare"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Conversații potrivite"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "De ce s-a potrivit sau nu?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Închide"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Set {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Exclus de excepția {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Nimic nu corespunde regulilor."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Arată tot ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Arată mai puține"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Introdu o valoare"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Valori separate prin virgulă"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

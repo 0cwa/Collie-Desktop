@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "フォルダを変更"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "今後のバックアップは新しいフォルダに保存されます。以前のバックアップは元の場所に残ります。"
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "このフォルダは使用できません。既存のバックアップ外にある書き込み可能な場所を選んでください。"
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "ここにはまだバックアップがありません"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "新しく作成するにはバックアップを再び有効にする必要があります。以前のフォルダのバックアップは元の場所に残ります。"
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "現在のフォルダ内のバックアップをすべて削除"
+  }
+}

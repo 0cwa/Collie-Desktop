@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Ukončit výběr"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Vybrat vše"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Zrušit výběr všech"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Seskupte související chaty pod jednu hlavní skupinu pro rychlé přepínání."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Pro vytvoření centra se připojte ke skupině."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Vyberte hlavní skupinu pro toto centrum. Jen v tomto zařízení."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Vyberte místnosti otevírané z „{groupName}“. Jen v tomto zařízení."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Další"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Nepřečtené"
+  }
+}

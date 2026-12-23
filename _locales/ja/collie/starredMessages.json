@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "スター付き"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "どのチャットでもメッセージにスターを付けて、この端末ですぐに見つけられるようにできます。"
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "このチャットのメッセージにスターを付けて、この端末ですぐに見つけられるようにできます。"
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "{conversation}内"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "写真"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "動画"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "音声"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "ステッカー"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "添付ファイル"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "ほか+{count, number}件"
+  }
+}

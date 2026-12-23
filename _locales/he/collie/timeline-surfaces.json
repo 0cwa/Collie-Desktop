@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "יש לבחור תאריך כדי לקפוץ להודעות מאותו יום."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "מתרגם הודעות בספרדית במכשיר הזה"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "כבה"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "הסתרת תרגום"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "נסה שוב"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "ביטול"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "התרגום מוכן"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "הצג תמונה"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "הגדרות ההזמנה לקבוצות שלך מעכבות את הקבוצה הזו עד שהחברים בה ייבדקו. אפשר לבדוק את רשימת החברים לפני ההצטרפות."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "הגדרות ההזמנה לקבוצות שלך עיכבו את הקבוצה הזו לבדיקה. אישור יצרף אותך וישתף את שמך ותמונתך עם החברים בה."
+  }
+}

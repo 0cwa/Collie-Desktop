@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "聊天"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "隐私"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "通话"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "安全强化"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "请在“聊天”中开启链接预览以使用此功能。"
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "请输入大于 0 的整数天数。"
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "请输入 1 到 {max, number} 之间的整数天数。"
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "锁定 Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "锁定 Collie 时"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "隐藏 Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "关闭聊天"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "消息和通话仍会送达。通知不会显示发件人或内容。"
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie 会重启并释放聊天密钥。在您输入口令前，不会收到任何消息或通话。"
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "闲置时锁定"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "永不"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, other {# 分钟后}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "通话期间，闲置时间不会触发 Collie 锁定。"
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "随电脑锁定"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "当电脑进入睡眠或锁屏时锁定。"
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "当电脑进入睡眠时锁定。"
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "使用指纹解锁"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "这台电脑上为您账号录入的任意指纹均可显示隐藏的 Collie。启动 Collie 仍需输入口令。"
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "请输入您的口令。之后，在 Collie 隐藏期间，这台电脑上为您账号录入的任意指纹均可解锁 Collie。"
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "或轻触指纹读取器。"
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "读取器无法识别该指纹，请重试。"
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "指纹不匹配，请重试。"
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "尝试次数过多，请输入您的口令。"
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "在任意聊天中按 {shortcut} 即可锁定 Collie。"
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "立即锁定"
+  }
+}

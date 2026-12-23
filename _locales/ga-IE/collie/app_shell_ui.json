@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Glao gníomhach le {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Díbhalbháil an micreafón"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Lean ar aghaidh chuig clárú"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Tabharfar chuig an gclárú thú chun do chuntas a athcheangal ar an deasc neamhspleách seo."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Athchláraigh an gléas seo?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Chuaigh rud éigin mícheart"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Tá do theachtaireachtaí fós ar an ríomhaire seo. Díghlasáil fáinne eochracha nó sparán do dheisce, nó sínigh isteach sa deasc a d’úsáid tú roimhe, ansin oscail Collie arís. Má athshocraíodh nó má athraíodh an fáinne eochracha, athshlánaigh é ó chúltaca."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Níorbh fhéidir le Collie a eochair bhunachair sonraí a fháil ó do dheasc"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Triail arís"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Leasainm ginte {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Triail arís"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Níorbh fhéidir le Fíorú Uathoibríoch Eochracha críochnú ar an ngléas seo. Oscail do logchomhad dífhabhtaithe áitiúil chun sonraí diagnóiseacha a fheiceáil, nó déan teagmháil le tacaíocht Collie le haghaidh cabhrach."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Folaigh an pasfhocal"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Scoir ó Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Triail arís"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Taispeáin an pasfhocal"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Scrios an taifeadadh"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Cuir taifeadadh ar sos"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Taifeadadh ar sos"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Glórphost á thaifeadadh"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Lean leis an taifeadadh"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Seol glórphost"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Cóipeáil an chonair"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Chaill Collie rochtain ar do chomhaid. Atosaigh Collie, ansin sábháil an logchomhad dífhabhtaithe arís."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Chaill Collie rochtain ar do chomhaid. Atosaigh Collie, ansin sábháil arís."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Conair chóipeáilte"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Sábháladh an logchomhad dífhabhtaithe ag {path}"
+  }
+}

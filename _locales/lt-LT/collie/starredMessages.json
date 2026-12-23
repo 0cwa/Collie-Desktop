@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Su žvaigždute"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Pažymėkite žinutes žvaigždute bet kuriame pokalbyje, kad lengvai jas rastumėte šiame įrenginyje."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Pažymėkite žinutes žvaigždute šiame pokalbyje, kad lengvai jas rastumėte šiame įrenginyje."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "pokalbyje {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Nuotrauka"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Vaizdo įrašas"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Garsas"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Lipdukas"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Priedas"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+ dar {count, number}"
+  }
+}

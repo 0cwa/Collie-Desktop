@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "これらの設定は、この端末のこのチャットにのみ適用されます。"
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "通話設定でこの端末の通話が無効になっています。"
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "この連絡先からの着信をこの端末で鳴らすかどうかを上書きします。"
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "この端末では通話が無効です"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, other {#件のフィルター}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "無効"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "1行につき1フレーズ"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, other {この端末のリンク済みルーム #件}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "この端末で関連グループを整理"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "メイン端末（{deviceId, number}）"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "リンク済み端末（{deviceId, number}）"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "送信端末IDをコピー"
+  }
+}

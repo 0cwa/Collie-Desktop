@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Favoritada"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Favorite mensagens em qualquer conversa para encontrá-las facilmente neste dispositivo."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Favorite mensagens nesta conversa para encontrá-las facilmente neste dispositivo."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "em {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Foto"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Vídeo"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Áudio"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Figurinha"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Anexo"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} mais"
+  }
+}

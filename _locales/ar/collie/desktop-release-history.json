@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "سجل إصدارات سطح المكتب"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "عرض سجل الإصدارات"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "ملاحظات الإصدار مُضمَّنة في تطبيق سطح المكتب ومتاحة دون اتصال. لا تُفتح الروابط إلا عند النقر عليها."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "أبرز التغييرات"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "الإصدارات"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "الميزات"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "الخصوصية"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "المظهر"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "الموثوقية"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "الحزم والتثبيت"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "هذا بناء تطويري. ملاحظات إصداره غير منشورة بعد."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "ملاحظات الإصدار غير متاحة لهذا الإصدار."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "صدر هذا الإصدار دون ملاحظات إضافية."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "عرض ملاحظات الإصدار"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "إخفاء ملاحظات الإصدار"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "طلب سحب سطح المكتب رقم {number}"
+  }
+}

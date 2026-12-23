@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Ó"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Ó: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Dáta"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Raon dátaí"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Ó {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Go dtí {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "7 lá anuas"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "30 lá anuas"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Caithfidh an dáta tosaigh a bheith ar an dáta deiridh nó roimhe."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Glan an dáta"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Glan"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Cuir i bhfeidhm"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Scagairí cuardaigh teachtaireachtaí"
+  }
+}

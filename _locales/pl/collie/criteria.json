@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Punkt odniesienia sortowania"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Wszystkie"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Dowolny"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Pasujące czaty"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Dlaczego pasuje lub nie?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Zamknij"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Zestaw {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Wykluczone przez wyjątek {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Żaden element nie pasuje jeszcze do tych reguł."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Pokaż wszystkie ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Pokaż mniej"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Wpisz wartość"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Wartości oddzielone przecinkami"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

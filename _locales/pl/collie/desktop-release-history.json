@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Historia wydań Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Pokaż historię wydań"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Informacje o wydaniu są wbudowane w Desktop i dostępne offline. Linki otwierają się dopiero po kliknięciu."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Najważniejsze"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Wydania"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funkcje"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Prywatność"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Wygląd"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Niezawodność"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pakiety i budowanie"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "To jest kompilacja rozwojowa. Opis zmian nie został jeszcze opublikowany."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Opis zmian jest niedostępny dla tej wersji."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Ta wersja została wydana bez dodatkowych uwag."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Pokaż opis zmian"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Ukryj opis zmian"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request Desktop {number}"
+  }
+}

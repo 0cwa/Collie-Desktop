@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Seda asukohta ei saanud avada"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Ükski kaardirakendus ei võtnud seda linki vastu. Saad selle kopeerida ja teises rakenduses avada."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Kopeeri link"
+  }
+}

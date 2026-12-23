@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Paremti „Collie“"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "„Collie“ yra nepriklausomas atvirojo kodo projektas, palaikomas bendruomenės aukų. Paremkite tolesnį kūrimą per „Liberapay“ arba „GitHub Sponsors“."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Paremti per „Liberapay“"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Paremti per „GitHub Sponsors“"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Aplankyti collie.im"
+  }
+}

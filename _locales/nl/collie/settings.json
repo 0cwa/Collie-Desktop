@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Chats"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privacy"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Oproepen"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Extra beveiliging"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Zet linkvoorbeelden aan in Chats om dit te gebruiken."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Vul een heel aantal dagen groter dan 0 in."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Vul een heel aantal dagen van 1 tot en met {max, number} in."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Vergrendel Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Als Collie vergrendelt"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie verbergen"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Chats sluiten"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Berichten en oproepen komen nog steeds binnen. Meldingen tonen niet wie ze stuurde of wat erin staat."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie start opnieuw op en vergeet de sleutel tot je chats. Er komt niets binnen tot je je wachtwoordzin invoert."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Vergrendelen bij inactiviteit"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Nooit"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Na # minuut} other {Na # minuten}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Inactiviteit vergrendelt Collie niet tijdens een oproep."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Vergrendelen met computer"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Vergrendel als de computer in slaapstand gaat of het scherm vergrendelt."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Vergrendel als de computer in slaapstand gaat."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Ontgrendelen met vingerafdruk"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Elke vinger die voor je account op deze computer is ingesteld, kan een verborgen Collie tonen. Voor het starten van Collie is nog steeds je wachtwoordzin nodig."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Voer je wachtwoordzin in. Daarna kan elke vinger die voor je account op deze computer is ingesteld Collie ontgrendelen zolang het verborgen is."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Of raak de vingerafdruklezer aan."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "De lezer kon die vinger niet lezen. Probeer het opnieuw."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Die vinger kwam niet overeen. Probeer het opnieuw."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Te veel pogingen. Voer je wachtwoordzin in."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Druk op {shortcut} om Collie vanuit elke chat te vergrendelen."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Nu vergrendelen"
+  }
+}

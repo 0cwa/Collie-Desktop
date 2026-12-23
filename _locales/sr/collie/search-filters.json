@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Од"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Од: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Датум"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Опсег датума"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Од {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "До {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Последњих 7 дана"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Последњих 30 дана"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Датум почетка мора бити пре или исти као датум завршетка."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Очисти датум"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Очисти"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Примени"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Филтери претраге порука"
+  }
+}

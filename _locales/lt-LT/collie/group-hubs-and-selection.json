@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Baigti žymėjimą"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Žymėti viską"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Atšaukti visų žymėjimą"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Sujunkite susijusius pokalbius po viena pagrindine grupe, kad greičiau juos perjungtumėte."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Prisijunkite prie grupės, kad sukurtumėte centrą."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Pasirinkite pagrindinę šio centro grupę. Tik šiame įrenginyje."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Pasirinkite kambarius, kuriuos atversite iš „{groupName}“. Tik šiame įrenginyje."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Toliau"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Neskaityta"
+  }
+}

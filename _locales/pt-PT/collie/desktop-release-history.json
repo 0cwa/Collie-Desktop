@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Histórico de versões para computador"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Mostrar histórico de versões"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "As notas de lançamento vêm incluídas na versão para computador e estão disponíveis offline. Os links só abrem quando selecionados."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Destaques"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versões"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funcionalidades"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privacidade"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Aspeto"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Fiabilidade"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Empacotamento"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Esta é uma compilação de desenvolvimento. As notas de lançamento ainda não foram publicadas."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Não existem notas de lançamento disponíveis para esta versão."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Esta versão foi lançada sem notas adicionais."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Mostrar notas de lançamento"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Ocultar notas de lançamento"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pedido de integração para computador {number}"
+  }
+}

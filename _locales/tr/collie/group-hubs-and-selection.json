@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Seçimden çık"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Tümünü seç"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Tümünün seçimini kaldır"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Hızlı geçiş için ilgili sohbetleri tek bir ana grup altında topla."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Grup merkezi oluşturmak için bir grup sohbetine katıl."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Bu merkez için ana grubu seç. Yalnızca bu cihazda."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "{groupName} üzerinden açılacak odaları seç. Yalnızca bu cihazda."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "İleri"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Okunmamış"
+  }
+}

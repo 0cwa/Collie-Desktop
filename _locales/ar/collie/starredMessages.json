@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "مميّزة بنجمة"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "ميّز الرسائل بنجمة في أي دردشة لتجدها بسهولة على هذا الجهاز."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "ميّز الرسائل بنجمة في هذه الدردشة لتجدها بسهولة على هذا الجهاز."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "في {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "صورة"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "فيديو"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "صوت"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "مُلصَق"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "مرفق"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} أخرى"
+  }
+}

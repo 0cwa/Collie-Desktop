@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Sijaintia ei voitu avata"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Mikään karttasovellus ei hyväksynyt tätä linkkiä. Voit kopioida sen ja avata toisessa sovelluksessa."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Kopioi linkki"
+  }
+}

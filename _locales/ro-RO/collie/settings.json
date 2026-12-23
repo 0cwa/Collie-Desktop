@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Conversații"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Confidențialitate"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Apeluri"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Protecție sporită"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Activează previzualizările în Conversații ca să folosești asta."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Introdu un număr întreg de zile mai mare decât 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Introdu un număr întreg de zile între 1 și {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Blochează Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Când se blochează Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Ascunde Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Închide conversațiile"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Mesajele și apelurile continuă să sosească. Notificările nu arată cine le-a trimis și ce conțin."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie repornește și uită cheia conversațiilor tale. Nimic nu sosește până introduci fraza de acces."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Blochează când nu este folosit"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Niciodată"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {După # minut} few {După # minute} other {După # de minute}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Inactivitatea nu blochează Collie în timpul unui apel."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Blochează odată cu computerul"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Blochează când computerul intră în repaus sau se blochează ecranul."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Blochează când computerul intră în repaus."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Deblochează cu amprentă"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Orice deget înrolat pentru contul tău pe acest computer poate afișa un Collie ascuns. Pornirea Collie cere în continuare fraza de acces."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Introdu fraza de acces. După aceea, orice deget înrolat pentru contul tău pe acest computer poate debloca Collie cât timp este ascuns."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Sau atinge cititorul de amprente."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Cititorul nu a putut citi acel deget. Încearcă din nou."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Acel deget nu s-a potrivit. Încearcă din nou."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Prea multe încercări. Introdu fraza de acces."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Apasă {shortcut} pentru a bloca Collie din orice conversație."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Blochează acum"
+  }
+}

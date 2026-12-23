@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Quyên góp cho Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie là dự án mã nguồn mở độc lập được duy trì nhờ đóng góp từ cộng đồng. Hãy ủng hộ quá trình phát triển qua Liberapay hoặc GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Quyên góp qua Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Quyên góp qua GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Truy cập collie.im"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktív hívás: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Mikrofon visszakapcsolása"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Tovább a regisztrációhoz"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "A regisztrációhoz jutsz, hogy újracsatlakoztasd a fiókodat ezen az önálló asztali gépen."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Újraregisztrálod ezt az eszközt?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Hiba történt"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Az üzeneteid továbbra is ezen a számítógépen vannak. Oldd fel az asztali környezet kulcstartóját vagy pénztárcáját, vagy jelentkezz be a korábban használt asztali környezetbe, majd nyisd meg újra a Collie-t. Ha a kulcstartót alaphelyzetbe állították vagy lecserélték, állítsd vissza biztonsági mentésből."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "A Collie nem kapta meg az adatbáziskulcsot az asztali környezettől"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Próbáld újra"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Generált becenév: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Újra"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Az automatikus kulcsellenőrzés nem tudott lefutni ezen az eszközön. Nyisd meg a helyi hibanaplót a részletekért, vagy fordulj a Collie támogatásához segítségért."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Jelmondat elrejtése"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Kilépés a Collie-ból"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Próbáld újra"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Jelmondat mutatása"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Felvétel elvetése"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Felvétel szüneteltetése"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Felvétel szüneteltetve"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Hangüzenet rögzítése"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Felvétel folytatása"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Hangüzenet küldése"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Útvonal másolása"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "A Collie elvesztette a hozzáférést a fájljaidhoz. Indítsd újra a Collie-t, majd mentsd el újra a hibanaplót."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "A Collie elvesztette a hozzáférést a fájljaidhoz. Indítsd újra a Collie-t, majd mentsd el újra."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Útvonal másolva"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Hibanapló mentve ide: {path}"
+  }
+}

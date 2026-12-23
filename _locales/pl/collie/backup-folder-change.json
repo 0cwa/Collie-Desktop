@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Zmień folder"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Przyszłe kopie zapasowe trafią do nowego folderu. Starsze pozostaną tam, gdzie są."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Nie można użyć tego folderu. Wybierz miejsce z prawem zapisu poza istniejącymi kopiami."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Nie ma tu jeszcze kopii"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Aby tworzyć nowe kopie, trzeba będzie ponownie włączyć kopie zapasowe. Kopie w poprzednich folderach pozostaną na miejscu."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Usuń wszystkie kopie z bieżącego folderu"
+  }
+}

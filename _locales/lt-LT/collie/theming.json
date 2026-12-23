@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Automatiškai"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Išankstinės spalvos"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Peržiūra"
+  }
+}

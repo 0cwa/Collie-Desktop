@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "チャット"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "プライバシー"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "通話"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "セキュリティ強化"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "これを使うには、「チャット」でリンクプレビューを有効にしてください。"
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "0より大きい整数の日数を入力してください。"
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "1から{max, number}までの整数の日数を入力してください。"
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collieをロック"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Collieのロック時の動作"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collieを隠す"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "チャットを閉じる"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "メッセージと通話は届き続けます。通知には送信者や内容は表示されません。"
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collieを再起動し、チャットのキーをクリアします。パスフレーズを入力するまで何も届きません。"
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "操作がないときにロック"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "なし"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, other {#分後}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "通話中は、操作がなくてもCollieはロックされません。"
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "パソコンと連動してロック"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "パソコンのスリープ時または画面ロック時にロックします。"
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "パソコンのスリープ時にロックします。"
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "指紋でロック解除"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "このパソコンのアカウントに登録されたどの指紋でも、隠れているCollieを表示できます。Collieの起動には引き続きパスフレーズが必要です。"
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "パスフレーズを入力してください。その後、Collieが隠れている間はこのパソコンのアカウントに登録されたどの指紋でもロックを解除できます。"
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "または指紋リーダーに触れてください。"
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "指紋を読み取れませんでした。もう一度お試しください。"
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "指紋が一致しませんでした。もう一度お試しください。"
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "試行回数が多すぎます。パスフレーズを入力してください。"
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "{shortcut}を押すとどのチャットからでもCollieをロックできます。"
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "今すぐロック"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Samtaler"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Personvern"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Anrop"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Ekstra sikkerhet"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Slå på forhåndsvisning av lenker i Samtaler for å bruke dette."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Skriv inn et helt antall dager større enn 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Skriv inn et helt antall dager fra 1 til {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Lås Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Når Collie låses"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Skjul Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Lukk samtaler"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Meldinger og anrop kommer fortsatt inn. Varsler viser ikke avsender eller innhold."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie starter på nytt og glemmer nøkkelen til samtalene dine. Ingenting kommer inn før du skriver inn passordfrasen."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Lås når ikke i bruk"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Aldri"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Etter # minutt} other {Etter # minutter}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Inaktivitet låser ikke Collie under et anrop."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Lås med datamaskinen"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Lås når maskinen går i dvale eller skjermen låses."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Lås når datamaskinen går i dvale."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Lås opp med fingeravtrykk"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Enhver finger registrert for kontoen din på denne maskinen kan vise et skjult Collie. Start av Collie krever fortsatt passordfrasen."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Skriv inn passordfrasen. Deretter kan enhver finger registrert for kontoen din på denne maskinen låse opp Collie mens det er skjult."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Eller berør fingeravtrykksleseren."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Leseren kunne ikke lese fingeren. Prøv igjen."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Fingeren samsvarte ikke. Prøv igjen."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "For mange forsøk. Skriv inn passordfrasen."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Trykk {shortcut} for å låse Collie fra hvilken som helst samtale."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Lås nå"
+  }
+}

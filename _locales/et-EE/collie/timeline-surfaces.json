@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Vali kuupäev, et hüpata selle päeva sõnumite juurde."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Hispaaniakeelsete sõnumite tõlkimine selles seadmes"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Lülita välja"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Peida tõlge"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Proovi uuesti"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Sulge"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Tõlge valmis"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Vaata pilti"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Sinu grupikutsete sätted hoiavad seda gruppi ootel, kuni selle liikmed on kontrollitud. Enne liitumist vaata liikmed üle, et näha, kes grupis on."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Sinu grupikutsete sätted hoidsid seda gruppi ülevaatamiseks ootel. Nõustu, et liituda ja jagada oma nime ning fotot selle liikmetega."
+  }
+}

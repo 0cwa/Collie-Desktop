@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Käynnissä oleva puhelu: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Poista mikrofonin mykistys"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Jatka rekisteröintiin"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Sinut ohjataan rekisteröintiin, jotta voit yhdistää tilisi uudelleen tällä itsenäisellä työpöytäsovelluksella."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Rekisteröidäänkö tämä laite uudelleen?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Jotain meni pieleen"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Viestisi ovat edelleen tällä tietokoneella. Avaa työpöytäympäristösi avainnipun tai lompakon lukitus tai kirjaudu aiemmin käyttämääsi työpöytäympäristöön ja avaa Collie uudelleen. Jos avainnippu nollattiin tai korvattiin, palauta se varmuuskopiosta."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie ei saanut tietokanta-avaintaan työpöydältä"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Yritä uudelleen"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Luotu nimimerkki {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Yritä uudelleen"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automaattinen avaimen vahvistus ei onnistunut tässä laitteessa. Avaa paikallinen vianetsintäloki tarkistaaksesi diagnostiikkatiedot tai ota yhteyttä Collie-tukeen."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Piilota salalause"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Lopeta Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Yritä uudelleen"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Näytä salalause"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Hylkää äänitys"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Keskeytä äänitys"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Äänitys keskeytetty"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Äänitetään ääniviestiä"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Jatka äänitystä"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Lähetä ääniviesti"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopioi polku"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie menetti pääsyn tiedostoihisi. Käynnistä Collie uudelleen ja tallenna vianetsintäloki uudelleen."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie menetti pääsyn tiedostoihisi. Käynnistä Collie uudelleen ja tallenna uudelleen."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Polku kopioitu"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Vianetsintäloki tallennettu: {path}"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Alege o dată ca să sari la mesajele din acea zi."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Se traduc mesajele din spaniolă pe acest dispozitiv"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Dezactivează"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Ascunde traducerea"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Încearcă din nou"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Închide"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Traducere pregătită"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Vezi poza"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Setările pentru invitații în grupuri rețin acest grup până la verificarea membrilor. Verifică membrii pentru a vedea cine este în el înainte să te alături."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Setările pentru invitații în grupuri au reținut acest grup pentru verificare. Acceptă pentru a te alătura și a partaja numele și fotografia cu membrii săi."
+  }
+}

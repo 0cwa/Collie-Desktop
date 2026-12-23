@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "הגדרות אלה חלות רק על הצ׳אט הזה במכשיר הזה."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "השיחות מושבתות במכשיר הזה בהגדרות השיחה."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "קביעה אם שיחות מאיש קשר זה יצלצלו במכשיר הזה."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "השיחות מושבתות במכשיר הזה"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {מסנן #} two {# מסננים} many {# מסננים} other {# מסננים}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "כבוי"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "ביטוי אחד בכל שורה"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {חדר מקושר # במכשיר זה} two {# חדרים מקושרים במכשיר זה} many {# חדרים מקושרים במכשיר זה} other {# חדרים מקושרים במכשיר זה}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "ארגון קבוצות קשורות במכשיר הזה"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "מכשיר ראשי ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "מכשיר מקושר ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "העתקת מזהה המכשיר השולח"
+  }
+}

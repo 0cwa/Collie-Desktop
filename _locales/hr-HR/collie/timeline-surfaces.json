@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Odaberite datum za skok na poruke tog dana."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Prevođenje poruka na španjolskom na ovom uređaju"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Isključi"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Sakrij prijevod"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Pokušajte ponovno"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Odbaci"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Prijevod spreman"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Pogledaj fotografiju"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Postavke pozivnica zadržavaju ovu grupu dok se članovi ne provjere. Pregledajte članstvo da vidite tko je u njoj prije pridruživanja."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Postavke pozivnica zadržale su ovu grupu na pregled. Prihvatite za pridruživanje i dijeljenje imena i fotografije s članovima."
+  }
+}

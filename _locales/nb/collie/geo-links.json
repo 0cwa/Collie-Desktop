@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Kunne ikke åpne posisjonen"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Ingen kartapp tok imot denne lenken. Du kan kopiere den og åpne den i en annen app."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Kopier lenken"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "選択を終了"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "すべて選択する"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "選択をすべて解除"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "関連するチャットを1つのメイングループにまとめて、すばやく切り替えられます。"
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "グループチャットに参加するとグループハブを作成できます。"
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "このハブのメイングループを選択してください。この端末にのみ適用されます。"
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "{groupName}から開くルームを選択してください。この端末にのみ適用されます。"
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "次へ"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "未読"
+  }
+}

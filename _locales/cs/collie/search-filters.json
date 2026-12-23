@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Od"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Od: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Datum"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Rozsah dat"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Od {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Do {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Posledních 7 dní"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Posledních 30 dní"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Počáteční datum musí být stejné nebo dřívější než koncové."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Vymazat datum"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Vymazat"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Použít"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Filtry hledání zpráv"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "מאת"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "מאת: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "תאריך"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "טווח תאריכים"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "מ־{date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "עד {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "7 הימים האחרונים"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "30 הימים האחרונים"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "תאריך ההתחלה חייב להיות זהה או מוקדם מתאריך הסיום."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "ניקוי תאריך"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "ניקוי"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "החלה"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "מסנני חיפוש הודעות"
+  }
+}

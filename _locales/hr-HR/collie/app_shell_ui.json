@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktivni poziv: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Uključi mikrofon"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Nastavi na registraciju"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Bit ćete preusmjereni na registraciju kako biste ponovno povezali svoj račun na ovom samostalnom računalu."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Ponovno registrirati ovaj uređaj?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Došlo je do pogreške"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Vaše poruke i dalje su na ovom računalu. Otključajte privjesak ključeva ili novčanik radnog okruženja, ili se prijavite u okruženje koje ste ranije koristili, zatim ponovno otvorite Collie. Ako je privjesak ključeva resetiran ili zamijenjen, vratite ga iz sigurnosne kopije."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie nije uspio dohvatiti ključ baze podataka s vašeg računala"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Pokušaj ponovno"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Generirani nadimak: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Pokušajte ponovno"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automatska provjera ključa nije dovršena na ovom uređaju. Otvorite lokalni zapisnik za dijagnostiku ili se obratite podršci za Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Sakrij lozinku"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Zatvori Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Pokušaj ponovno"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Prikaži lozinku"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Odbaci snimku"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pauziraj snimanje"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Snimanje pauzirano"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Snimanje glasovne poruke"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Nastavi snimanje"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Pošalji glasovnu poruku"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopiraj putanju"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie je izgubio pristup vašim datotekama. Ponovno pokrenite Collie pa opet spremite zapisnik pogrešaka."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie je izgubio pristup vašim datotekama. Ponovno pokrenite Collie pa opet spremite."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Putanja kopirana"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Zapisnik pogrešaka spremljen u {path}"
+  }
+}

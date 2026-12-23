@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "{conversationTitle}との通話中"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "マイクのミュートを解除"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "登録を続ける"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "このスタンドアロン版デスクトップでアカウントを再接続するため、登録画面へ移動します。"
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "この端末を再登録しますか？"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "エラーが発生しました"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "メッセージはこのパソコンに残っています。デスクトップ環境のキーリングまたはウォレットのロックを解除するか、以前使っていたデスクトップにサインインしてからCollieを開き直してください。キーリングがリセット・置き換えされた場合は、バックアップから復元してください。"
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "デスクトップからCollieのデータベースキーを取得できませんでした"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "もう一度試す"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "生成されたニックネーム {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "再試行"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "この端末では自動キー検証を完了できませんでした。診断の詳細を確認するには端末のデバッグログを開くか、Collieサポートにお問い合わせください。"
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "パスフレーズを隠す"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collieを終了"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "もう一度試す"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "パスフレーズを表示"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "録音を破棄"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "録音を一時停止"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "録音を一時停止中"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "音声メッセージを録音中"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "録音を再開"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "音声メッセージを送信"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "パスをコピー"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collieがファイルへのアクセス権を失いました。Collieを再起動してから、デバッグログをもう一度保存してください。"
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collieがファイルへのアクセス権を失いました。Collieを再起動してから、もう一度保存してください。"
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "パスをコピーしました"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "デバッグログを{path}に保存しました"
+  }
+}

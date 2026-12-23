@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "היסטוריית גרסאות שולחן העבודה"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "הצגת היסטוריית הגרסאות"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "הערות הגרסה מוטמעות באפליקציית שולחן העבודה וזמינות ללא חיבור. קישורים נפתחים רק בלחיצה."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "דגשים"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "גרסאות"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "תכונות"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "פרטיות"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "מראה"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "אמינות"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "חבילות והתקנה"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "זוהי גרסת פיתוח. הערות הגרסה שלה טרם פורסמו."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "אין הערות גרסה זמינות עבור גרסה זו."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "גרסה זו שוחררה ללא הערות נוספות."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "הצגת הערות הגרסה"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "הסתרת הערות הגרסה"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "בקשת משיכה של שולחן העבודה {number}"
+  }
+}

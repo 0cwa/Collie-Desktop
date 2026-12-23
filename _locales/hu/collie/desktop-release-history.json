@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Asztali verzióelőzmények"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Verzióelőzmények mutatása"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "A kiadási megjegyzések az asztali app részei és offline is elérhetők. A hivatkozások csak kiválasztáskor nyílnak meg."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Kiemelések"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Kiadások"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funkciók"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Adatvédelem"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Megjelenés"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Megbízhatóság"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Csomagolás"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Ez egy fejlesztői build. A kiadási megjegyzései még nem jelentek meg."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Ehhez a verzióhoz nem érhetők el kiadási megjegyzések."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Ez a verzió további megjegyzések nélkül jelent meg."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Megjegyzések mutatása"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Megjegyzések elrejtése"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Asztali pull request: {number}"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Chat"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privacy"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Chiamate"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Protezione avanzata"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Per usare questa opzione, attiva le anteprime dei link in Chat."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Inserisci un numero intero di giorni maggiore di 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Inserisci un numero intero di giorni da 1 a {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Blocca Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Quando Collie si blocca"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Nascondi Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Chiudi chat"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Messaggi e chiamate continuano ad arrivare. Le notifiche non mostrano mittente né contenuto."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie si riavvia e dimentica la chiave delle chat. Nulla arriva finché non inserisci la passphrase."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Blocca per inattività"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Mai"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Dopo # minuto} other {Dopo # minuti}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "L’inattività non blocca Collie durante una chiamata."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Blocca con il computer"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Blocca quando il computer va in sospensione o lo schermo si blocca."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Blocca quando il computer va in sospensione."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Sblocca con impronta"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Qualsiasi impronta registrata per il tuo account su questo computer può mostrare Collie nascosto. L’avvio richiede sempre la passphrase."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Inserisci la passphrase. Poi qualsiasi impronta registrata per il tuo account su questo computer potrà sbloccare Collie mentre è nascosto."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Oppure tocca il lettore di impronte."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Impossibile leggere questa impronta. Riprova."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Impronta non riconosciuta. Riprova."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Troppi tentativi. Inserisci la passphrase."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Premi {shortcut} per bloccare Collie."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Blocca"
+  }
+}

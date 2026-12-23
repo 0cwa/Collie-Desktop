@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Pokalbiai"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privatumas"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Skambučiai"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Sustiprinta apsauga"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Tam įjunkite nuorodų peržiūras Pokalbiuose."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Įveskite sveikąjį dienų skaičių, didesnį už 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Įveskite sveikąjį dienų skaičių nuo 1 iki {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Užrakinti „Collie“"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Kai „Collie“ užrakinama"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Slėpti „Collie“"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Užverti pokalbius"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Žinutės ir skambučiai toliau gaunami. Pranešimuose nerodomas siuntėjas ir turinys."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "„Collie“ paleidžiama iš naujo ir pamiršta pokalbių raktą. Nieko negaunama, kol neįvedate slaptafrazės."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Užrakinti, kai nenaudojama"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Niekada"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Po # minutės} few {Po # minučių} many {Po # minutės} other {Po # minučių}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Skambučio metu neveiklumas neužrakina „Collie“."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Užrakinti su kompiuteriu"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Užrakinti, kai kompiuteris užmiega arba užrakinamas ekranas."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Užrakinti, kai kompiuteris užmiega."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Atrakinti piršto atspaudu"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Bet kuris šiame kompiuteryje jūsų paskyrai įregistruotas pirštas gali parodyti paslėptą „Collie“. Paleidžiant „Collie“ vis tiek reikalinga slaptafrazė."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Įveskite slaptafrazę. Vėliau bet kuris šiame kompiuteryje jūsų paskyrai įregistruotas pirštas galės atrakinti paslėptą „Collie“."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Arba palieskite pirštų atspaudų skaitytuvą."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Skaitytuvui nepavyko nuskaityti piršto. Bandykite dar kartą."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Šis pirštas nesutampa. Bandykite dar kartą."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Per daug bandymų. Įveskite slaptafrazę."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Paspauskite {shortcut}, kad užrakintumėte „Collie“."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Užrakinti dabar"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Са звездицом"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Означите поруке звездицом у било ком ћаскању да бисте их лако нашли на овом уређају."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Означите поруке звездицом у овом ћаскању да бисте их лако нашли на овом уређају."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "у: {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Фотографија"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Видео"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Аудио"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Налепница"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Прилог"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+ још {count, number}"
+  }
+}

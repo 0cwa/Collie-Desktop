@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Поддержать Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie — независимый проект с открытым исходным кодом, который существует благодаря пожертвованиям сообщества. Поддержите разработку на Liberapay или GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Поддержать на Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Поддержать на GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Перейти на collie.im"
+  }
+}
