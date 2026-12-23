@@ -7,14 +7,15 @@ import { join } from 'node:path';
 import type { LocaleMessagesType } from '../../ts/types/I18N.std.ts';
 
 /**
- * Merges `_locales/en/collie/*.json` shards into unpackaged English messages so
- * dev and test-mock runs match packaged compact-locale builds.
+ * Merges `_locales/<locale>/collie/*.json` shards into unpackaged messages so dev
+ * and test-mock runs match packaged compact-locale builds.
  */
 export function mergeCollieLocaleShards(
   rootDir: string,
+  locale: string,
   baseMessages: LocaleMessagesType
 ): LocaleMessagesType {
-  const shardDir = join(rootDir, '_locales', 'en', 'collie');
+  const shardDir = join(rootDir, '_locales', locale, 'collie');
   if (!existsSync(shardDir)) {
     return baseMessages;
   }
@@ -27,6 +28,10 @@ export function mergeCollieLocaleShards(
     const file = join(shardDir, name);
     const shard = JSON.parse(readFileSync(file, 'utf-8')) as LocaleMessagesType;
     for (const [key, value] of Object.entries(shard)) {
+      // Weblate can leave an untranslated string blank. Use English instead.
+      if ('messageformat' in value && value.messageformat === '') {
+        continue;
+      }
       if (Object.hasOwn(merged, key)) {
         throw new Error(`Duplicate locale key ${key} in ${file}`);
       }

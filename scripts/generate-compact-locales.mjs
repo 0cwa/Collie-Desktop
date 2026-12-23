@@ -1,10 +1,10 @@
 // Copyright 2024 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 // @ts-check
-import { readdir, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import pMap from 'p-map';
-import { loadEnglishMessages } from './utils/load-english-messages.mjs';
+import { loadLocaleMessages } from './utils/load-english-messages.mjs';
 
 /**
  * @param {unknown} value
@@ -27,15 +27,11 @@ function isLocaleMessageType(value) {
  * @returns {Promise<ReadonlyArray<string>>}
  */
 async function compact({ sourceDir, targetDir, locale, keys }) {
-  const sourcePath = join(sourceDir, locale, 'messages.json');
   const targetPath = join(targetDir, locale, 'values.json');
 
   await mkdir(dirname(targetPath), { recursive: true });
 
-  const json =
-    locale === 'en'
-      ? loadEnglishMessages(join(sourceDir, 'en'))
-      : JSON.parse(await readFile(sourcePath, 'utf8'));
+  const json = loadLocaleMessages(join(sourceDir, locale));
 
   /** @type {Array<string | null>} */
   const result = [];
@@ -71,11 +67,7 @@ const locales = localesEntries.filter(entry => entry.isDirectory());
 const allKeys = await pMap(
   locales,
   async locale => {
-    const sourcePath = join(sourceDir, locale.name, 'messages.json');
-    const json =
-      locale.name === 'en'
-        ? loadEnglishMessages(join(sourceDir, 'en'))
-        : JSON.parse(await readFile(sourcePath, 'utf8'));
+    const json = loadLocaleMessages(join(sourceDir, locale.name));
     return Object.entries(json)
       .filter(([, value]) => isLocaleMessageType(value))
       .map(([key]) => key);

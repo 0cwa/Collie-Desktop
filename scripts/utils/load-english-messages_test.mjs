@@ -28,6 +28,8 @@ it('loads sorted shards and rejects duplicate keys', () => {
       'a',
       'z',
     ]);
+    writeFileSync(join(dir, 'collie', 'z.json'), '{"z":{"messageformat":""}}');
+    assert.deepEqual(Object.keys(loadEnglishMessages(dir)), ['upstream', 'a']);
     writeFileSync(join(dir, 'collie', 'z.json'), '{"upstream":{},"z":{}}');
     assert.throws(
       () => loadEnglishMessages(dir),
