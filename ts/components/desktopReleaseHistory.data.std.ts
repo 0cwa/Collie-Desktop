@@ -8,6 +8,47 @@ import type { DesktopReleaseHistoryReleaseType } from './desktopReleaseHistory.s
 export const desktopReleaseHistory: ReadonlyArray<DesktopReleaseHistoryReleaseType> =
   [
     {
+      version: '8.40.0-alpha.5',
+      publishedAt: '2026-12-23',
+      entries: [
+        {
+          topic: 'privacy',
+          text: "Encrypt the Flatpak database key with the desktop's secret portal.",
+          pullRequest: 148,
+        },
+        {
+          topic: 'privacy',
+          text: 'Lock Collie while running, lock with the screen on Linux, and unlock a hidden window with a fingerprint.',
+          pullRequest: 150,
+        },
+        {
+          topic: 'reliability',
+          text: 'Expand the chat list again after visiting Group Hubs.',
+          pullRequest: 152,
+        },
+        {
+          topic: 'appearance',
+          text: "Show Collie's logo and unread count in the Flatpak tray icon.",
+          pullRequest: 156,
+        },
+        {
+          topic: 'features',
+          text: "Translate Collie's own strings into 37 languages.",
+          pullRequest: 157,
+        },
+        {
+          topic: 'reliability',
+          text: "Save and attach files cleanly even after the desktop's file access service restarts.",
+          pullRequest: 162,
+        },
+        {
+          topic: 'packaging',
+          text: "Add Collie Desktop's name, icon, description, and screenshots for Linux app stores.",
+          pullRequest: 160,
+        },
+      ],
+    },
+    {
       version: '8.40.0-alpha.4',
       publishedAt: '2026-12-21',
       entries: [
