@@ -78,6 +78,7 @@ export async function isVideoGoodForStories(
         resolve(undefined);
       }
     };
+    reader.onerror = () => resolve(undefined);
     reader.readAsArrayBuffer(file);
 
     const maybeSrc = await promise;

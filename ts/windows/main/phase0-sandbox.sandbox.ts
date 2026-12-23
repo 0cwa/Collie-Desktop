@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { ipcRenderer as ipc } from 'electron';
+import { ipcRenderer as ipc, webUtils } from 'electron';
 import type { IpcRendererEvent } from 'electron';
 import { mapValues, throttle } from 'lodash';
 
@@ -75,6 +75,7 @@ function addIpcListener(
 }
 
 const IPC: IPCType = {
+  getPathForFile: file => webUtils.getPathForFile(file),
   openGeoLink: uri => ipc.invoke('collie:open-geo-link', uri),
   passphraseLock: passphraseLockApi,
   localTranslation: {

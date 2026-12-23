@@ -40,11 +40,13 @@ export function StoriesAddStoryButton({
     input.accept = 'image/*,video/mp4';
     input.type = 'file';
     input.onchange = async () => {
-      const file = input.files ? input.files[0] : undefined;
+      const pickedFile = input.files ? input.files[0] : undefined;
 
-      if (!file) {
+      if (!pickedFile) {
         return;
       }
+
+      const file = (await window.getReadableFile?.(pickedFile)) ?? pickedFile;
 
       const result = await isVideoGoodForStories(file, {
         maxAttachmentVideoSize,

@@ -24,12 +24,13 @@ import { TranscodingTargetQuality } from '../types/transcoding.std.ts';
 import { isVideoAttachment } from './Attachment.std.ts';
 import { strictAssert } from './assert.std.ts';
 import { writeNewDraftStream, deleteDraftFile } from './migrations.preload.ts';
+import { getReadableFile } from './getReadableFile.preload.ts';
 import { getMaxVideoDuration } from './getTranscodingOptions.dom.ts';
 
 const log = createLogger('processAttachment');
 
 export async function processAttachment(
-  file: File,
+  pickedFile: File,
   options: {
     generateScreenshot: boolean;
     flags: number | null;
@@ -37,6 +38,7 @@ export async function processAttachment(
     disableTranscoding?: boolean;
   }
 ): Promise<AttachmentDraftType | undefined> {
+  const file = await getReadableFile(pickedFile);
   let fileType = stringToMIMEType(file.type);
 
   let attachment: AttachmentDraftType | undefined;

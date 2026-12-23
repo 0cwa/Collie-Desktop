@@ -8,7 +8,8 @@ import { canvasToBytes } from './canvasToBytes.dom.ts';
 export async function processImageFile(
   file: File
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const { image } = await loadImage(file, {
+  const readableFile = (await window.getReadableFile?.(file)) ?? file;
+  const { image } = await loadImage(readableFile, {
     canvas: true,
     cover: true,
     crop: true,

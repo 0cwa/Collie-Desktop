@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { lstat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { Readable } from 'node:stream';
+import type { Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { v4 as generateUuid } from 'uuid';
 
@@ -36,7 +36,7 @@ export async function hasLostFileAccess(path: string): Promise<boolean> {
 async function runInNewSandbox(
   command: string,
   paths: ReadonlyArray<string>,
-  input?: Readable
+  { input, output }: { input?: Readable; output?: Writable } = {}
 ): Promise<void> {
   const child = spawn(
     'flatpak-spawn',
@@ -51,11 +51,12 @@ async function runInNewSandbox(
       'sh',
       ...paths,
     ],
-    { stdio: [input ? 'pipe' : 'ignore', 'ignore', 'ignore'] }
+    { stdio: [input ? 'pipe' : 'ignore', output ? 'pipe' : 'ignore', 'ignore'] }
   );
-  const [closed, sent] = await Promise.allSettled([
+  const [closed, sent, received] = await Promise.allSettled([
     once(child, 'close'),
     input && child.stdin ? pipeline(input, child.stdin) : undefined,
+    output && child.stdout ? pipeline(child.stdout, output) : undefined,
   ]);
   // Leave out paths, because errors are logged.
   const code = closed.status === 'fulfilled' ? closed.value[0] : undefined;
@@ -69,6 +70,9 @@ async function runInNewSandbox(
   }
   if (sent.status === 'rejected') {
     throw sent.reason;
+  }
+  if (received.status === 'rejected') {
+    throw received.reason;
   }
 }
 
@@ -84,6 +88,14 @@ export async function existsInNewSandbox(path: string): Promise<boolean> {
   }
 }
 
+/** `output` has the whole file only if this resolves. */
+export async function readInNewSandbox(
+  path: string,
+  output: Writable
+): Promise<void> {
+  await runInNewSandbox('cat < "$1"', [path], { output });
+}
+
 /**
  * Replaces `path` only once all of `data` is written, and not if `beforeReplace`
  * throws.
@@ -95,7 +107,7 @@ export async function saveInNewSandbox(
 ): Promise<void> {
   const staging = join(dirname(path), `.collie-${generateUuid()}.tmp`);
   try {
-    await runInNewSandbox('cat > "$1"', [staging], data);
+    await runInNewSandbox('cat > "$1"', [staging], { input: data });
     beforeReplace?.();
     await runInNewSandbox('mv -fT -- "$1" "$2"', [staging, path]);
   } catch (error) {

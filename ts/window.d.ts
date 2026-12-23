@@ -46,6 +46,7 @@ import type { MIMEType } from './types/MIME.std.ts';
 import type { ConversationImagePreview } from './util/conversationImagePreview.std.ts';
 
 export type IPCType = {
+  getPathForFile: (file: File) => string;
   passphraseLock: PassphraseLockApiType;
   openGeoLink: (uri: string) => Promise<boolean>;
   addSetupMenuItems: () => void;
@@ -280,6 +281,8 @@ declare global {
     getIceServerOverride: () => string;
     getSocketStatus: () => SocketStatuses;
     getTitle: () => string;
+    // Only in the main window
+    getReadableFile?: (file: File) => Promise<File>;
     waitForEmptyEventQueue: () => Promise<void>;
     getVersion: () => string;
     isAfterVersion: (version: string, anotherVersion: string) => boolean;
