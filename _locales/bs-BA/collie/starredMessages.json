@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Sa zvjezdicom"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Označite poruke zvjezdicom u bilo kojem chatu da ih lako pronađete na ovom uređaju."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Označite poruke zvjezdicom u ovom chatu da ih lako pronađete na ovom uređaju."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "u: {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Fotografija"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Zvuk"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Naljepnica"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Prilog"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+ još {count, number}"
+  }
+}

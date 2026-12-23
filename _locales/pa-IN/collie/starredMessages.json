@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "ਤਾਰਾਬੱਧ"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸੌਖ ਨਾਲ ਲੱਭਣ ਲਈ ਕਿਸੇ ਵੀ ਚੈਟ ਵਿੱਚ ਸੁਨੇਹਿਆਂ ਨੂੰ ਤਾਰਾ ਲਾਓ।"
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸੌਖ ਨਾਲ ਲੱਭਣ ਲਈ ਇਸ ਚੈਟ ਵਿੱਚ ਸੁਨੇਹਿਆਂ ਨੂੰ ਤਾਰਾ ਲਾਓ।"
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "{conversation} ਵਿੱਚ"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "ਫੋਟੋ"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "ਵੀਡੀਓ"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "ਆਡੀਓ"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "ਸਟਿੱਕਰ"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "ਅਟੈਚਮੈਂਟ"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} ਹੋਰ"
+  }
+}

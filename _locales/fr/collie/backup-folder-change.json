@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Changer de dossier"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Les nouvelles sauvegardes seront enregistrées dans le nouveau dossier. Les précédentes resteront à leur emplacement."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Impossible d’utiliser ce dossier. Choisissez un emplacement modifiable hors des sauvegardes existantes."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Aucune sauvegarde ici"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Vous devrez réactiver les sauvegardes pour en créer de nouvelles. Celles des dossiers précédents resteront à leur emplacement."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Supprimer toutes les sauvegardes du dossier actuel"
+  }
+}

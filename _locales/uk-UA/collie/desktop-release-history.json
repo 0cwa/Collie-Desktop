@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Історія версій Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Показати історію версій"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Примітки до випусків вбудовано в Desktop і доступно офлайн. Посилання відкриваються лише при натисканні."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Головне"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Випуски"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Функції"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Приватність"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Оформлення"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Надійність"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Збірка й пакети"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Це збірка для розробки. Примітки до випуску ще не опубліковано."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Примітки до цієї версії недоступні."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Цю версію випущено без додаткових приміток."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Показати примітки до випуску"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Сховати примітки до випуску"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Запит на злиття Desktop {number}"
+  }
+}

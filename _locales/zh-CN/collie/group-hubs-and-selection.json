@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "退出选择"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "选择全部"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "取消全选"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "将相关聊天归到一个主群组下，方便快速切换。"
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "请先加入一个群聊以创建群组空间。"
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "选择此空间的主群组。仅限此设备。"
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "选择可从 {groupName} 打开的房间。仅限此设备。"
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "下一步"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "未读"
+  }
+}

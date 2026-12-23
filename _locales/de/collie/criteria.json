@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Bezugspunkt für Sortierung"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Alle erfüllen"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Eine erfüllen"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Passende Chats"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Warum passt das (oder nicht)?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Schließen"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Gruppe {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Ausgeschlossen durch Ausnahme {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Noch keine Einträge für diese Regeln."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Alle anzeigen ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Weniger anzeigen"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Wert eingeben"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Werte, durch Kommas getrennt"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

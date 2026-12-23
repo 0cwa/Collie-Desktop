@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Povijest izdanja za Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Prikaži povijest izdanja"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Bilješke o izdanju dolaze uz Desktop i dostupne su izvan mreže. Poveznice se otvaraju tek kad ih odaberete."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Izdvojeno"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Izdanja"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Značajke"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privatnost"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Izgled"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Pouzdanost"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pakiranje"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Ovo je razvojna inačica. Njezine bilješke o izdanju još nisu objavljene."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Bilješke o izdanju nisu dostupne za ovu verziju."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Ovo je izdanje objavljeno bez dodatnih bilješki."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Prikaži bilješke o izdanju"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Sakrij bilješke o izdanju"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Zahtjev za povlačenje (Desktop) {number}"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Obrolan"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privasi"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Panggilan"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Penguatan keamanan"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Aktifkan pratinjau tautan di Obrolan untuk menggunakan ini."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Masukkan bilangan bulat hari lebih dari 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Masukkan bilangan bulat hari dari 1 hingga {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Kunci Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Saat Collie terkunci"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Sembunyikan Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Tutup obrolan"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Pesan dan panggilan tetap masuk. Notifikasi tidak menampilkan pengirim atau isinya."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie dimulai ulang dan melepas kunci obrolan dari memori. Tidak ada yang masuk sampai Anda memasukkan frasa sandi."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Kunci saat tidak digunakan"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Tidak pernah"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, other {Setelah # menit}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Waktu tidak digunakan tidak mengunci Collie saat panggilan berlangsung."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Kunci bersama komputer"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Kunci saat komputer tidur atau layarnya terkunci."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Kunci saat komputer tidur."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Buka kunci dengan sidik jari"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Sidik jari mana pun yang terdaftar untuk akun Anda di komputer ini dapat menampilkan Collie yang tersembunyi. Memulai Collie tetap memerlukan frasa sandi Anda."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Masukkan frasa sandi Anda. Setelah itu, sidik jari mana pun yang terdaftar untuk akun Anda di komputer ini dapat membuka kunci Collie saat disembunyikan."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Atau sentuh pembaca sidik jari."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Pembaca tidak dapat mengenali sidik jari tersebut. Coba lagi."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Sidik jari tersebut tidak cocok. Coba lagi."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Terlalu banyak percobaan. Masukkan frasa sandi Anda."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Tekan {shortcut} untuk mengunci Collie dari obrolan mana pun."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Kunci sekarang"
+  }
+}

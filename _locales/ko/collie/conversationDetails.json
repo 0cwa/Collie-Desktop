@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "이 설정은 이 기기의 이 대화에만 적용됩니다."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "통화 설정에서 이 기기의 통화가 꺼져 있습니다."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "이 연락처의 전화가 이 기기에서 울릴지 따로 설정합니다."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "이 기기에서 통화가 비활성화되어 있습니다"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, other {필터 #개}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "꺼짐"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "한 줄에 한 문구씩 입력"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, other {이 기기에 연결된 방 #개}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "이 기기에서 관련 그룹 정리"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "기본 기기 ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "연결된 기기 ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "보낸 기기 ID 복사"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Від"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Від: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Дата"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Діапазон дат"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "З {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "По {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Останні 7 днів"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Останні 30 днів"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Початкова дата не може бути пізнішою за кінцеву."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Очистити дату"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Очистити"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Застосувати"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Фільтри пошуку повідомлень"
+  }
+}

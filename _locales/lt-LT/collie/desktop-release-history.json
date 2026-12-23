@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "„Desktop“ leidimų istorija"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Rodyti leidimų istoriją"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Leidimo pastabos pateikiamos su „Desktop“ ir pasiekiamos neprisijungus. Nuorodos atveriamos tik jas pasirinkus."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Svarbiausia"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Leidimai"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funkcijos"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privatumas"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Išvaizda"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Patikimumas"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pakavimas"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Tai kūrimo versija. Jos leidimo pastabos dar nepaskelbtos."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Šios versijos leidimo pastabų nėra."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Ši versija išleista be papildomų pastabų."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Rodyti leidimo pastabas"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Slėpti leidimo pastabas"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "„Desktop“ pakeitimo užklausa {number}"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "대화"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "개인정보 보호"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "통화"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "보안 강화"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "이 기능을 사용하려면 ‘대화’에서 링크 미리보기를 켜세요."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "0보다 큰 정수로 일수를 입력하세요."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "1에서 {max, number} 사이의 정수로 일수를 입력하세요."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie 잠그기"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Collie 잠금 시 동작"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie 숨기기"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "대화 닫기"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "메시지와 통화는 계속 도착합니다. 알림에는 보낸 사람이나 내용이 표시되지 않습니다."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie가 다시 시작되며 대화 키를 해제합니다. 암호 문구를 입력할 때까지 아무것도 도착하지 않습니다."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "사용하지 않을 때 잠금"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "안 함"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, other {#분 후}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "통화 중에는 사용하지 않아도 Collie가 잠기지 않습니다."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "컴퓨터와 함께 잠금"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "컴퓨터가 절전 모드로 들어가거나 화면이 잠길 때 잠급니다."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "컴퓨터가 절전 모드로 들어갈 때 잠급니다."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "지문으로 잠금 해제"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "이 컴퓨터의 계정에 등록된 지문이라면 어느 것이든 숨겨진 Collie를 표시할 수 있습니다. Collie를 시작할 때는 여전히 암호 문구가 필요합니다."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "암호 문구를 입력하세요. 이후 Collie가 숨겨져 있을 때 이 컴퓨터의 계정에 등록된 지문이라면 어느 것이든 잠금을 해제할 수 있습니다."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "또는 지문 인식기에 손가락을 대세요."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "지문을 인식하지 못했습니다. 다시 시도하세요."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "지문이 일치하지 않습니다. 다시 시도하세요."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "시도 횟수가 너무 많습니다. 암호 문구를 입력하세요."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "어느 대화에서든 {shortcut} 키를 눌러 Collie를 잠글 수 있습니다."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "지금 잠그기"
+  }
+}

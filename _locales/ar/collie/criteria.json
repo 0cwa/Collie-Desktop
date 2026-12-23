@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "نقطة مرجعية للترتيب"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "مطابقة الكل"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "مطابقة أي شرط"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "الدردشات المطابقة"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "لماذا طابق هذا العنصر أو لم يطابق؟"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "إغلاق"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "مجموعة الشروط {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "مُستثنى بالاستثناء {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "لا توجد عناصر تطابق هذه القواعد بعد."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "عرض الكل ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "عرض أقل"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "أدخل قيمة"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "قيم مفصولة بفواصل"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

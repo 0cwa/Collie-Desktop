@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Stjärnmärkt"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Stjärnmärk meddelanden i valfri chatt för att enkelt hitta dem på den här enheten."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Stjärnmärk meddelanden i den här chatten för att enkelt hitta dem på den här enheten."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "i {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Foto"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Ljud"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Klistermärke"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Bilaga"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} till"
+  }
+}

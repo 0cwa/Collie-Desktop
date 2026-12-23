@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Yıldızlı"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Bu cihazda kolayca bulmak için herhangi bir sohbette mesajları yıldızla."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Bu cihazda kolayca bulmak için bu sohbette mesajları yıldızla."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "{conversation} içinde"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Fotoğraf"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Ses"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Çıkartma"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Ek"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} daha"
+  }
+}

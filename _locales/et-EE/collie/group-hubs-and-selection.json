@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Välju valikust"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Vali kõik"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Eemalda kõik valikud"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Koonda seotud vestlused ühe põhigrupi alla, et nende vahel kiiresti liikuda."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Grupikeskuse loomiseks liitu mõne grupivestlusega."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Vali selle keskuse põhigrupp. Ainult selles seadmes."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Vali toad, mida grupist {groupName} avada. Ainult selles seadmes."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Edasi"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Lugemata"
+  }
+}

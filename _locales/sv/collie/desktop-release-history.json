@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Versionshistorik för Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Visa versionshistorik"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Versionsfakta ingår i Desktop och är tillgängliga offline. Länkar öppnas bara när du väljer dem."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Höjdpunkter"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versioner"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funktioner"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Integritet"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Utseende"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Tillförlitlighet"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Paketering"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Det här är en utvecklingsversion. Versionsfakta har inte publicerats ännu."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Det finns inga versionsfakta för den här versionen."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Den här versionen släpptes utan extra anteckningar."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Visa versionsfakta"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Dölj versionsfakta"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request för Desktop {number}"
+  }
+}

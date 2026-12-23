@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Referansepunkt for sortering"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Treff alle"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Treff minst én"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Samsvarende samtaler"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Hvorfor traff eller traff ikke denne?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Lukk"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Sett {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Utelatt av unntak {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Ingen elementer samsvarer med disse reglene ennå."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Vis alle ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Vis færre"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Skriv inn verdi"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Kommadelte verdier"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

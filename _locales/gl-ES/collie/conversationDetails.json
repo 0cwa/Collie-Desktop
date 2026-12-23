@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Estes axustes aplícanse só a esta conversa neste dispositivo."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "As chamadas están desactivadas neste dispositivo na configuración de chamadas."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Escolle se as chamadas deste contacto soan neste dispositivo."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "As chamadas están desactivadas neste dispositivo"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtro} other {# filtros}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Desactivado"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Unha frase por liña"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# sala vinculada neste dispositivo} other {# salas vinculadas neste dispositivo}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organiza grupos relacionados neste dispositivo"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Dispositivo principal ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Dispositivo vinculado ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Copiar ID do dispositivo emisor"
+  }
+}

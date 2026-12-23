@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Nämä asetukset koskevat vain tätä keskustelua tässä laitteessa."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Puhelut on poistettu käytöstä tässä laitteessa puheluasetuksissa."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Valitse, soivatko tämän yhteystiedon puhelut tässä laitteessa."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Puhelut on poistettu käytöstä tässä laitteessa"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# suodatin} other {# suodatinta}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Ei käytössä"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Yksi ilmaus per rivi"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# yhdistetty huone tässä laitteessa} other {# yhdistettyä huonetta tässä laitteessa}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Järjestä toisiinsa liittyvät ryhmät tässä laitteessa"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Ensisijainen laite ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Yhdistetty laite ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopioi lähettävän laitteen tunnus"
+  }
+}

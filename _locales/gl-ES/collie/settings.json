@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Conversas"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privacidade"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Chamadas"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Protección reforzada"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Para usar isto, activa as vistas previas de ligazóns en Conversas."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Introduce un número enteiro de días maior que 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Introduce un número enteiro de días de 1 a {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Bloquear Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Ao bloquear Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Ocultar Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Pechar conversas"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "As mensaxes e chamadas seguen chegando. As notificacións non mostran quen envía nin o contido."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie reiníciase e esquece a clave das túas conversas. Non chega nada ata que introduzas a frase de paso."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Bloquear por inactividade"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Nunca"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Tras # minuto} other {Tras # minutos}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "A inactividade non bloquea Collie durante unha chamada."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Bloquear co ordenador"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Bloquear cando o ordenador entre en repouso ou bloquee a pantalla."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Bloquear cando o ordenador entre en repouso."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Desbloquear con pegada"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Calquera pegada rexistrada para a túa conta neste ordenador pode mostrar Collie oculto. Para inicialo sempre se necesita a frase de paso."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Introduce a frase de paso. Despois, calquera pegada rexistrada para a túa conta neste ordenador poderá desbloquear Collie mentres estea oculto."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Ou toca o lector de pegadas."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "O lector non puido ler esa pegada. Téntao de novo."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Esa pegada non coincide. Téntao de novo."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Demasiados intentos. Introduce a frase de paso."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Preme {shortcut} para bloquear Collie."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Bloquear"
+  }
+}

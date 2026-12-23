@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Utgivelseshistorikk for Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Vis utgivelseshistorikk"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Utgivelsesnotater følger med Desktop og er tilgjengelige uten nett. Lenker åpnes bare når du velger dem."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Høydepunkter"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Utgivelser"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funksjoner"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Personvern"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Utseende"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Pålitelighet"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pakking"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Dette er en utviklingsversjon. Utgivelsesnotatene er ikke publisert ennå."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Utgivelsesnotater er ikke tilgjengelige for denne versjonen."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Denne versjonen ble utgitt uten ekstra notater."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Vis utgivelsesnotater"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Skjul utgivelsesnotater"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request for Desktop {number}"
+  }
+}

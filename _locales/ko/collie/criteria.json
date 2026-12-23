@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "정렬 기준점"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "모두 일치"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "하나라도 일치"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "일치하는 대화"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "일치하거나 일치하지 않은 이유는?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "닫기"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "묶음 {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "예외 {index, number}번에 의해 제외됨: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "이 규칙에 일치하는 항목이 아직 없습니다."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "모두 보기 ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "간략히 보기"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "값 입력"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "쉼표로 구분된 값"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Rikiavimo atskaitos taškas"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Atitikti visas"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Atitikti bet kurią"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Atitinkantys pokalbiai"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Kodėl tai atitiko arba neatitiko?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Užverti"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Rinkinys {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Neįtraukta dėl išimties {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Šių taisyklių dar neatitinka joks elementas."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Rodyti visus ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Rodyti mažiau"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Įveskite reikšmę"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Kableliais atskirtos reikšmės"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

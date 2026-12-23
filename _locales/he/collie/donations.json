@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "תרומה ל־Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie הוא פרויקט קוד פתוח עצמאי שנתמך על ידי תרומות מהקהילה. אפשר לתמוך בהמשך הפיתוח ב־Liberapay או ב־GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "תרומה ב־Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "תרומה ב־GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "מעבר ל־collie.im"
+  }
+}

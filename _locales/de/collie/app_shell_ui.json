@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktiver Anruf mit {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Mikrofon einschalten"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Weiter zur Registrierung"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Du wirst zur Registrierung weitergeleitet, um dein Konto auf diesem eigenständigen Desktop erneut zu verbinden."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Dieses Gerät erneut registrieren?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Etwas ist schiefgelaufen"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Deine Nachrichten sind weiterhin auf diesem Computer. Entsperre den Schlüsselbund oder die Wallet deiner Desktop-Umgebung oder melde dich an der Desktop-Umgebung an, die du zuvor verwendet hast, und öffne Collie erneut. Falls der Schlüsselbund zurückgesetzt oder ersetzt wurde, stelle ihn aus einem Backup wieder her."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie konnte seinen Datenbankschlüssel nicht vom Desktop abrufen"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Erneut versuchen"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Erstellter Spitzname {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Erneut versuchen"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Die automatische Schlüsselprüfung konnte auf diesem Gerät nicht abgeschlossen werden. Öffne dein lokales Diagnoseprotokoll für Details oder kontaktiere den Collie-Support."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Passphrase ausblenden"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie beenden"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Erneut versuchen"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Passphrase anzeigen"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Aufnahme verwerfen"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Aufnahme pausieren"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Aufnahme pausiert"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Sprachnachricht wird aufgenommen"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Aufnahme fortsetzen"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Sprachnachricht senden"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Pfad kopieren"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie hat den Zugriff auf deine Dateien verloren. Starte Collie neu und speichere das Diagnoseprotokoll erneut."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie hat den Zugriff auf deine Dateien verloren. Starte Collie neu und speichere erneut."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Pfad kopiert"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Diagnoseprotokoll gespeichert: {path}"
+  }
+}

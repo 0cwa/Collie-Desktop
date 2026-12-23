@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "تعذّر فتح هذا الموقع"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "لم يقبل أي تطبيق خرائط هذا الرابط. يمكنك نسخه وفتحه في تطبيق آخر."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "نسخ الرابط"
+  }
+}

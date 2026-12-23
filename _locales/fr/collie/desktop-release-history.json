@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Historique des versions Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Afficher l’historique"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Les notes de version sont intégrées à Desktop et accessibles hors ligne. Les liens ne s’ouvrent que si vous les sélectionnez."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Points forts"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versions"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Fonctionnalités"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Confidentialité"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Apparence"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Fiabilité"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Empaquetage"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Ceci est une version de développement. Ses notes de version ne sont pas encore publiées."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Les notes de version ne sont pas disponibles pour cette version."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Cette version a été publiée sans notes supplémentaires."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Afficher les notes de version"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Masquer les notes de version"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request Desktop {number}"
+  }
+}

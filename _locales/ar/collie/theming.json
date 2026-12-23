@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "تلقائي"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "ألوان مُعدَّة مسبقًا"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "معاينة"
+  }
+}

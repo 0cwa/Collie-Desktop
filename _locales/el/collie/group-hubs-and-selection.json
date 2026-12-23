@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Έξοδος από την επιλογή"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Επιλογή όλων"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Αποεπιλογή όλων"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Ομαδοποίησε σχετικές συνομιλίες κάτω από μία κύρια ομάδα για γρήγορη εναλλαγή."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Μπες σε μια ομάδα για να φτιάξεις κόμβο."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Επίλεξε την κύρια ομάδα για αυτόν τον κόμβο. Μόνο σε αυτή τη συσκευή."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Επίλεξε δωμάτια που θα ανοίγουν από {groupName}. Μόνο σε αυτή τη συσκευή."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Επόμενο"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Μη αναγνωσμένο"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "自动"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "预设颜色"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "预览"
+  }
+}

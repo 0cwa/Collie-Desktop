@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Csevegések"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Adatvédelem"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Hívások"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Fokozott védelem"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Ehhez kapcsold be a hivatkozás-előnézeteket a Csevegésekben."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Adj meg egy 0-nál nagyobb egész napot."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Adj meg egy egész napot 1 és {max, number} között."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie zárolása"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "A Collie zárolásakor"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie elrejtése"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Csevegések bezárása"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Az üzenetek és hívások továbbra is megérkeznek. Az értesítések nem mutatják a feladót és a tartalmat."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "A Collie újraindul és elfelejti a csevegések kulcsát. Semmi nem érkezik meg a jelmondat megadásáig."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Zárolás tétlenségkor"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Soha"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {# perc múlva} other {# perc múlva}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Tétlenség miatt hívás közben nem zárolódik a Collie."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Zárolás a géppel együtt"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Zárolás, amikor a számítógép alvó módba lép vagy zárolódik a képernyő."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Zárolás, amikor a számítógép alvó módba lép."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Feloldás ujjlenyomattal"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "A fiókodhoz ezen a gépen rögzített bármelyik ujjlenyomat felfedheti az elrejtett Collie-t. A Collie indításához továbbra is jelmondat kell."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Add meg a jelmondatodat. Ezután a fiókodhoz ezen a gépen rögzített bármelyik ujjlenyomat feloldhatja a Collie-t, amíg el van rejtve."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Vagy érintsd meg az ujjlenyomat-olvasót."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Az olvasó nem tudta leolvasni. Próbáld újra."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Ez az ujjlenyomat nem egyezett. Próbáld újra."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Túl sok próbálkozás. Add meg a jelmondatodat."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "A {shortcut} gombbal bármelyik csevegésből zárolhatod a Collie-t."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Zárolás most"
+  }
+}

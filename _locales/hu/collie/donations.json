@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Támogasd a Collie-t"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "A Collie független, nyílt forráskódú projekt, amelyet közösségi adományok tartanak fenn. Támogasd a fejlesztést a Liberapay-en vagy a GitHub Sponsors-on."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Támogatás Liberapay-en"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Támogatás GitHub Sponsors-on"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Ugrás a collie.im oldalra"
+  }
+}

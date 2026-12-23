@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "並べ替えの基準点"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "すべて一致"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "いずれか一致"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "一致したチャット"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "一致・不一致の理由"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "閉じる"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "セット{index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "例外{index, number}で除外: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "これらのルールに一致する項目はまだありません。"
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "すべて表示（{count, number}）"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "表示を減らす"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "値を入力"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "カンマ区切りの値"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

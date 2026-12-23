@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "ਕ੍ਰਮ ਹਵਾਲਾ ਬਿੰਦੂ"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "ਸਭ ਮਿਲਾਓ"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "ਕੋਈ ਵੀ ਮਿਲਾਓ"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "ਮੇਲ ਖਾਂਦੀਆਂ ਚੈਟਾਂ"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "ਇਹ ਮੇਲ ਕਿਉਂ ਖਾਂਦਾ ਹੈ ਜਾਂ ਨਹੀਂ?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "ਬੰਦ ਕਰੋ"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "ਸੈੱਟ {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "ਅਪਵਾਦ {index, number} ਨਾਲ ਬਾਹਰ: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "ਇਹਨਾਂ ਨਿਯਮਾਂ ਨਾਲ ਹਾਲੇ ਕੋਈ ਆਈਟਮ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ।"
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "ਸਭ ਦਿਖਾਓ ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "ਘੱਟ ਦਿਖਾਓ"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "ਮੁੱਲ ਦਰਜ ਕਰੋ"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "ਕਾਮਿਆਂ ਨਾਲ ਵੱਖ ਕੀਤੇ ਮੁੱਲ"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

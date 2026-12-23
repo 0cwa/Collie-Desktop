@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "ਚੈਟਾਂ"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "ਪਰਦੇਦਾਰੀ"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "ਕਾਲਾਂ"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "ਸਖ਼ਤ ਸੁਰੱਖਿਆ"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "ਇਸਨੂੰ ਵਰਤਣ ਲਈ ਚੈਟਾਂ ਵਿੱਚ ਲਿੰਕ ਝਲਕਾਂ ਚਾਲੂ ਕਰੋ।"
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "0 ਤੋਂ ਵੱਡੀ ਦਿਨਾਂ ਦੀ ਪੂਰੀ ਸੰਖਿਆ ਦਰਜ ਕਰੋ।"
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "1 ਤੋਂ {max, number} ਤੱਕ ਦਿਨਾਂ ਦੀ ਪੂਰੀ ਸੰਖਿਆ ਦਰਜ ਕਰੋ।"
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie ਲਾਕ ਕਰੋ"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "ਜਦੋਂ Collie ਲਾਕ ਹੋਵੇ"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie ਲੁਕਾਓ"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "ਚੈਟਾਂ ਬੰਦ ਕਰੋ"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "ਸੁਨੇਹੇ ਤੇ ਕਾਲਾਂ ਆਉਂਦੀਆਂ ਰਹਿੰਦੀਆਂ ਹਨ। ਸੂਚਨਾਵਾਂ ਭੇਜਣ ਵਾਲਾ ਜਾਂ ਸਮੱਗਰੀ ਨਹੀਂ ਦਿਖਾਉਂਦੀਆਂ।"
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie ਮੁੜ ਚੱਲਦਾ ਹੈ ਤੇ ਤੁਹਾਡੀਆਂ ਚੈਟਾਂ ਦੀ ਕੁੰਜੀ ਭੁੱਲ ਜਾਂਦਾ ਹੈ। ਪਾਸਫਰੇਜ਼ ਦਰਜ ਕਰਨ ਤੱਕ ਕੁਝ ਨਹੀਂ ਆਉਂਦਾ।"
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "ਨਾ ਵਰਤਣ ’ਤੇ ਲਾਕ ਕਰੋ"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "ਕਦੇ ਨਹੀਂ"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {# ਮਿੰਟ ਬਾਅਦ} other {# ਮਿੰਟ ਬਾਅਦ}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "ਕਾਲ ਦੌਰਾਨ ਨਾ ਵਰਤਣ ਨਾਲ Collie ਲਾਕ ਨਹੀਂ ਹੁੰਦਾ।"
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "ਕੰਪਿਊਟਰ ਨਾਲ ਲਾਕ ਕਰੋ"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "ਕੰਪਿਊਟਰ ਦੇ ਸਲੀਪ ਹੋਣ ਜਾਂ ਸਕ੍ਰੀਨ ਲਾਕ ਹੋਣ ’ਤੇ ਲਾਕ ਕਰੋ।"
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "ਕੰਪਿਊਟਰ ਦੇ ਸਲੀਪ ਹੋਣ ’ਤੇ ਲਾਕ ਕਰੋ।"
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "ਫਿੰਗਰਪ੍ਰਿੰਟ ਨਾਲ ਅਨਲੌਕ ਕਰੋ"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਤੁਹਾਡੇ ਖਾਤੇ ਲਈ ਦਰਜ ਕੋਈ ਵੀ ਉਂਗਲ ਲੁਕਿਆ Collie ਦਿਖਾ ਸਕਦੀ ਹੈ। Collie ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਹਾਲੇ ਵੀ ਪਾਸਫਰੇਜ਼ ਚਾਹੀਦਾ ਹੈ।"
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "ਆਪਣਾ ਪਾਸਫਰੇਜ਼ ਦਰਜ ਕਰੋ। ਇਸ ਤੋਂ ਬਾਅਦ, ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਤੁਹਾਡੇ ਖਾਤੇ ਲਈ ਦਰਜ ਕੋਈ ਵੀ ਉਂਗਲ ਲੁਕੇ Collie ਨੂੰ ਅਨਲੌਕ ਕਰ ਸਕੇਗੀ।"
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "ਜਾਂ ਫਿੰਗਰਪ੍ਰਿੰਟ ਰੀਡਰ ਨੂੰ ਛੂਹੋ।"
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "ਰੀਡਰ ਉਹ ਉਂਗਲ ਨਹੀਂ ਪੜ੍ਹ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "ਉਹ ਉਂਗਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "ਬਹੁਤ ਵਾਰ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ ਗਈ। ਆਪਣਾ ਪਾਸਫਰੇਜ਼ ਦਰਜ ਕਰੋ।"
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "ਕਿਸੇ ਵੀ ਚੈਟ ਤੋਂ Collie ਲਾਕ ਕਰਨ ਲਈ {shortcut} ਦਬਾਓ।"
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "ਹੁਣੇ ਲਾਕ ਕਰੋ"
+  }
+}

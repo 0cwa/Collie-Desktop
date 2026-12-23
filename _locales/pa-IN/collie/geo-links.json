@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "ਇਹ ਟਿਕਾਣਾ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਜਾ ਸਕਿਆ"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "ਕਿਸੇ ਨਕਸ਼ਾ ਐਪ ਨੇ ਇਹ ਲਿੰਕ ਨਹੀਂ ਖੋਲ੍ਹਿਆ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਾਪੀ ਕਰਕੇ ਕਿਸੇ ਹੋਰ ਐਪ ਵਿੱਚ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।"
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "ਲਿੰਕ ਕਾਪੀ ਕਰੋ"
+  }
+}

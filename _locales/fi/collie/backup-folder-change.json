@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Vaihda kansiota"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Tulevat varmuuskopiot tallennetaan uuteen kansioon. Aiemmat varmuuskopiot jäävät paikoilleen."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Tätä kansiota ei voitu käyttää. Valitse kirjoitettava sijainti aiempien varmuuskopioiden ulkopuolelta."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Ei vielä varmuuskopiota"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Uusien luomiseksi varmuuskopiot on otettava takaisin käyttöön. Aiempien kansioiden varmuuskopiot jäävät paikoilleen."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Poista kaikki nykyisen kansion varmuuskopiot"
+  }
+}

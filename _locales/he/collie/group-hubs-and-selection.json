@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "יציאה מבחירה"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "בחירת הכל"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "ביטול בחירה של הכל"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "אפשר לקבץ צ׳אטים קשורים תחת קבוצה ראשית אחת למעבר מהיר."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "יש להצטרף לצ׳אט קבוצתי כדי ליצור מרכז קבוצות."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "יש לבחור את הקבוצה הראשית של המרכז הזה. רק במכשיר הזה."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "יש לבחור חדרים שייפתחו מתוך {groupName}. רק במכשיר הזה."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "הבא"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "לא נקרא"
+  }
+}

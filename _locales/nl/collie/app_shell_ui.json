@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Actieve oproep met {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Microfoon dempen opheffen"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Doorgaan naar registratie"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Je gaat naar registratie om je account op deze zelfstandige desktop opnieuw te koppelen."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Dit apparaat opnieuw registreren?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Er is iets misgegaan"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Je berichten staan nog op deze computer. Ontgrendel de sleutelbos of wallet van je desktopomgeving, of meld je aan bij de desktopomgeving die je eerder gebruikte en open Collie opnieuw. Als de sleutelbos is gereset of vervangen, zet deze dan terug vanuit een back-up."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie kon zijn databasesleutel niet van je desktop ophalen"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Opnieuw proberen"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Gegenereerde bijnaam {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Opnieuw proberen"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automatische sleutelverificatie kon op dit apparaat niet worden voltooid. Open je lokale foutopsporingslog voor diagnostische details, of neem contact op met Collie-ondersteuning voor hulp."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Wachtwoordzin verbergen"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie afsluiten"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Opnieuw proberen"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Wachtwoordzin tonen"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Opname verwijderen"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Opname pauzeren"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Opname gepauzeerd"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Spraakbericht opnemen"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Opname hervatten"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Spraakbericht verzenden"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Pad kopiëren"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie heeft geen toegang meer tot je bestanden. Herstart Collie en sla het foutopsporingslog opnieuw op."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie heeft geen toegang meer tot je bestanden. Herstart Collie en sla opnieuw op."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Pad gekopieerd"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Foutopsporingslog opgeslagen in {path}"
+  }
+}

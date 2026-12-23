@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "الدردشات"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "الخصوصية"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "المُكالمات"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "تعزيز الحماية"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "فعّل معاينات الروابط في الدردشات لاستخدام هذا الخيار."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "أدخل عددًا صحيحًا من الأيام أكبر من 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "أدخل عددًا صحيحًا من الأيام من 1 إلى {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "اقفِل Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "عند قفل Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "إخفاء Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "إغلاق الدردشات"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "تستمر الرسائل والمكالمات في الوصول. ولا تُظهر الإشعارات مُرسِلها أو محتواها."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "يُعيد Collie تشغيل نفسه وينسى مفتاح دردشاتك. ولا يصل شيء حتى تُدخل عبارة المرور."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "القفل عند عدم الاستخدام"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "أبدًا"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, zero {بعد # دقيقة} one {بعد دقيقة واحدة (#)} two {بعد دقيقتين (#)} few {بعد # دقائق} many {بعد # دقيقةً} other {بعد # دقيقة}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "لا يؤدي عدم الاستخدام إلى قفل Collie أثناء مكالمة."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "القفل مع الكمبيوتر"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "القفل عند دخول الكمبيوتر في وضع السكون أو قفل شاشته."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "القفل عند دخول الكمبيوتر في وضع السكون."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "إلغاء القفل ببصمة الإصبع"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "يمكن لأي بصمة مُسجَّلة لحسابك على هذا الكمبيوتر إظهار Collie المخفي. لكن تشغيل Collie لا يزال يتطلّب عبارة المرور."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "أدخل عبارة المرور. بعد ذلك، يمكن لأي بصمة مُسجَّلة لحسابك على هذا الكمبيوتر إلغاء قفل Collie أثناء إخفائه."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "أو المس قارئ بصمة الإصبع."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "تعذّر على القارئ قراءة هذه البصمة. حاوِل مُجدَّدًا."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "لم تتطابق هذه البصمة. حاوِل مُجدَّدًا."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "محاولات كثيرة جدًا. أدخل عبارة المرور."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "اضغط على {shortcut} لقفل Collie من أي دردشة."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "اقفِل الآن"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Nepavyko atverti šios vietos"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Jokia žemėlapių programėlė nepriėmė šios nuorodos. Galite ją nukopijuoti ir atverti kitoje programėlėje."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Kopijuoti nuorodą"
+  }
+}

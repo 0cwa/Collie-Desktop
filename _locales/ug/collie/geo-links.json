@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "بۇ ئورۇننى ئاچالمىدى"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "ھېچقانداق خەرىتە ئەپى بۇ ئۇلانمىنى قوبۇل قىلمىدى. كۆچۈرۈپ باشقا ئەپتە ئاچالايسىز."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "ئۇلانما كۆچۈرۈش"
+  }
+}

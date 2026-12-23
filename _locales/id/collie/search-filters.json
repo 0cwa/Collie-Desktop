@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Dari"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Dari: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Tanggal"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Rentang tanggal"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Mulai {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Hingga {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "7 hari terakhir"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "30 hari terakhir"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Tanggal mulai harus sama dengan atau sebelum tanggal akhir."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Hapus tanggal"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Hapus"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Terapkan"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Filter pencarian pesan"
+  }
+}

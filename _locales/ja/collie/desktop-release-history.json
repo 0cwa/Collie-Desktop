@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "デスクトップ版のリリース履歴"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "リリース履歴を表示"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "リリースノートはデスクトップ版に同梱されており、オフラインでも閲覧できます。リンクは選択した場合にのみ開きます。"
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "主な変更点"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "リリース"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "機能"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "プライバシー"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "外観"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "信頼性"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "パッケージング"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "これは開発ビルドです。リリースノートはまだ公開されていません。"
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "このバージョンのリリースノートは利用できません。"
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "このバージョンに追加のリリースノートはありません。"
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "リリースノートを表示"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "リリースノートを隠す"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "デスクトップ版プルリクエスト {number}"
+  }
+}

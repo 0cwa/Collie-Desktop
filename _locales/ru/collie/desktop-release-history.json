@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "История версий Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Показать историю версий"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Список изменений встроен в Desktop и доступен офлайн. Ссылки открываются только при нажатии."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Главное"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Выпуски"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Функции"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Приватность"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Внешний вид"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Надёжность"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Сборка и пакеты"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Это сборка для разработки. Список изменений ещё не опубликован."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Список изменений для этой версии недоступен."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Эта версия выпущена без дополнительных примечаний."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Показать список изменений"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Скрыть список изменений"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Запрос на слияние Desktop {number}"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktyvus skambutis su {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Įjungti mikrofoną"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Tęsti registraciją"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Būsite nukreipti į registraciją, kad vėl prijungtumėte paskyrą šiame atskirame kompiuteryje."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Iš naujo registruoti šį įrenginį?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Įvyko klaida"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Jūsų žinutės tebėra šiame kompiuteryje. Atrakinkite darbalaukio aplinkos raktinę arba piniginę, arba prisijunkite prie anksčiau naudotos aplinkos ir vėl atverkite „Collie“. Jei raktinė buvo atkurta arba pakeista, atkurkite ją iš atsarginės kopijos."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "„Collie“ nepavyko gauti duomenų bazės rakto iš darbalaukio"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Bandykite dar kartą"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Sugeneruotas slapyvardis: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Bandyti dar kartą"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automatinis rakto patvirtinimas šiame įrenginyje negalėjo baigtis. Atverkite vietinį derinimo žurnalą diagnostikos informacijai peržiūrėti arba kreipkitės į „Collie“ palaikymą."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Slėpti slaptafrazę"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Uždaryti „Collie“"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Bandykite dar kartą"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Rodyti slaptafrazę"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Atmesti įrašą"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pristabdyti įrašymą"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Įrašymas pristabdytas"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Įrašoma balso žinutė"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Tęsti įrašymą"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Siųsti balso žinutę"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopijuoti kelią"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "„Collie“ prarado prieigą prie jūsų failų. Paleiskite „Collie“ iš naujo ir vėl įrašykite derinimo žurnalą."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "„Collie“ prarado prieigą prie jūsų failų. Paleiskite „Collie“ iš naujo ir vėl įrašykite."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Kelias nukopijuotas"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Žurnalas įrašytas į {path}"
+  }
+}

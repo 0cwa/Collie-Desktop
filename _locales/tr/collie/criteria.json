@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Sıralama referans noktası"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Tümünü eşle"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Herhangi birini eşle"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Eşleşen sohbetler"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Neden eşleşti veya eşleşmedi?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Kapat"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "{index, number}. küme"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "{index, number}. istisna ile hariç tutuldu: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Bu kurallarla henüz eşleşen öğe yok."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Tümünü göster ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Daha az göster"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Değer gir"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Virgülle ayrılmış değerler"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

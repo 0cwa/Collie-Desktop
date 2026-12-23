@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Punto de referencia"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Cumplir todas"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Cumplir alguna"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Chats coincidentes"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "¿Por qué coincidió o no?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Cerrar"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Conjunto {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Excluido por la excepción {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Ningún elemento cumple estas reglas aún."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Mostrar todo ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Mostrar menos"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Escribe un valor"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Valores separados por comas"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Automatisch"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Vooringestelde kleuren"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Voorbeeld"
+  }
+}

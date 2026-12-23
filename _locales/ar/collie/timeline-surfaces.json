@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "اختر تاريخًا للانتقال إلى رسائل ذلك اليوم."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "جارٍ ترجمة الرسائل الإسبانية على هذا الجهاز"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "إيقاف التشغيل"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "إخفاء الترجمة"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "إعادة المُحاولة"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "تجاهُل"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "الترجمة جاهزة"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "عرض الصورة"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "تُعلِّق إعدادات دعوات المجموعات هذه المجموعة حتى يتم فحص أعضائها. راجع العضوية لمعرفة من فيها قبل الانضمام."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "علّقت إعدادات دعوات المجموعات هذه المجموعة للمراجعة. اقبل للانضمام ومشاركة اسمك وصورتك مع أعضائها."
+  }
+}

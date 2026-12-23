@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Mudar pasta"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "As futuras cópias de segurança vão para a nova pasta. As anteriores ficam onde estão."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Não foi possível usar esta pasta. Escolha um local gravável fora das cópias existentes."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Sem cópia aqui ainda"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Terá de voltar a ativar as cópias de segurança para criar novas. As cópias em pastas anteriores ficam onde estão."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Eliminar todas as cópias de segurança na pasta atual"
+  }
+}

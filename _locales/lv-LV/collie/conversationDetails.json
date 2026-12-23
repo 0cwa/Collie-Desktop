@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Šie iestatījumi attiecas tikai uz šo sarunu šajā ierīcē."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Zvanīšana šajā ierīcē ir izslēgta zvanu iestatījumos."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Norādiet, vai šīs kontaktpersonas zvani skan šajā ierīcē."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Zvanīšana šajā ierīcē ir izslēgta"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, zero {# filtru} one {# filtrs} other {# filtri}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Izslēgts"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Viena frāze rindā"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, zero {# saistītu istabu šajā ierīcē} one {# saistīta istaba šajā ierīcē} other {# saistītas istabas šajā ierīcē}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Sakārtojiet saistītās grupas šajā ierīcē"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Galvenā ierīce ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Saistītā ierīce ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopēt nosūtītājas ierīces ID"
+  }
+}

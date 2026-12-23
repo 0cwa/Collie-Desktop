@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Точка отсчёта для сортировки"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Все условия"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Любое условие"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Подходящие чаты"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Почему совпало или нет?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Закрыть"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Набор {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Сработало исключение {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Пока ни один элемент не подходит под эти правила."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Показать все ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Свернуть"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Введите значение"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Значения через запятую"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

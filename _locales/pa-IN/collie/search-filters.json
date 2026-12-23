@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "ਵੱਲੋਂ"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "ਵੱਲੋਂ: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "ਤਾਰੀਖ਼"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "ਤਾਰੀਖ਼ ਰੇਂਜ"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "{date} ਤੋਂ"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "{date} ਤੱਕ"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "ਪਿਛਲੇ 7 ਦਿਨ"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "ਪਿਛਲੇ 30 ਦਿਨ"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "ਸ਼ੁਰੂ ਤਾਰੀਖ਼ ਅੰਤ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂ ਬਰਾਬਰ ਹੋਵੇ।"
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "ਤਾਰੀਖ਼ ਸਾਫ਼ ਕਰੋ"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "ਸਾਫ਼ ਕਰੋ"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "ਲਾਗੂ ਕਰੋ"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "ਸੁਨੇਹਾ ਖੋਜ ਫਿਲਟਰ"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Válassz egy dátumot az aznapi üzenetekhez ugráshoz."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Spanyol üzenetek fordítása ezen az eszközön"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Kikapcsolás"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Fordítás elrejtése"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Újra"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Elvetés"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "A fordítás kész"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Fotó megtekintése"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "A csoportmeghívási beállításaid visszatartják ezt a csoportot a tagok ellenőrzéséig. Csatlakozás előtt ellenőrizd a tagságot, hogy lásd, kik vannak benne."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "A csoportmeghívási beállításaid felülvizsgálatra visszatartották ezt a csoportot. Fogadd el a csatlakozáshoz, és oszd meg a neved és a fotód a tagokkal."
+  }
+}

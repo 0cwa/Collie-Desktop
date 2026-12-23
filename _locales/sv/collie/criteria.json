@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Referenspunkt för sortering"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Matcha alla"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Matcha någon"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Matchande chattar"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Varför matchade detta eller inte?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Stäng"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Grupp {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Exkluderad av undantag {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Inga poster matchar de här reglerna ännu."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Visa alla ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Visa färre"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Ange värde"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Kommaseparerade värden"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

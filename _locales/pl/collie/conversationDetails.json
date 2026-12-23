@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Te ustawienia dotyczą tylko tego czatu na tym urządzeniu."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Połączenia są wyłączone na tym urządzeniu w ustawieniach połączeń."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Ustaw, czy połączenia od tego kontaktu mają dzwonić na tym urządzeniu."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Połączenia są wyłączone na tym urządzeniu"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtr} few {# filtry} many {# filtrów} other {# filtra}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Wyłączone"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Jedna fraza na linię"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# połączony pokój na tym urządzeniu} few {# połączone pokoje na tym urządzeniu} many {# połączonych pokoi na tym urządzeniu} other {# połączonego pokoju na tym urządzeniu}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Porządkuj powiązane grupy na tym urządzeniu"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Urządzenie główne ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Połączone urządzenie ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopiuj ID urządzenia nadawcy"
+  }
+}

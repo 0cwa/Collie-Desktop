@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "تاللاشتىن چىقىش"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "ھەممىنى تاللاش"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "ھەممە تاللاشنى ئەمەلدىن قالدۇرۇش"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "تېز ئالمىشىش ئۈچۈن مۇناسىۋەتلىك پاراڭلارنى بىر ئاساسىي گۇرۇپپا ئاستىغا توپلاڭ."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "گۇرۇپپا مەركىزى قۇرۇش ئۈچۈن بىر گۇرۇپپا پارىڭىغا قوشۇلۇڭ."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "بۇ مەركەزنىڭ ئاساسىي گۇرۇپپىسىنى تاللاڭ. پەقەت بۇ ئۈسكۈنىدە."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "{groupName} دىن ئېچىلىدىغان ئۆيلەرنى تاللاڭ. پەقەت بۇ ئۈسكۈنىدە."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "كېيىنكى"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "ئوقۇلمىغان"
+  }
+}

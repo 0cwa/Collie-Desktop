@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Titik acuan pengurutan"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Cocok semua"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Cocok salah satu"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Obrolan yang cocok"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Mengapa ini cocok atau tidak?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Tutup"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Set {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Dikecualikan oleh pengecualian {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Belum ada item yang cocok dengan aturan ini."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Tampilkan semua ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Lebih sedikit"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Masukkan nilai"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Nilai dipisahkan koma"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

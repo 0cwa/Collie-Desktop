@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "இவ்விடத்தைத் திறக்க முடியவில்லை"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "எந்த வரைபடச் செயலியும் இவ்விணைப்பை ஏற்கவில்லை. இதை நகலெடுத்து வேறு செயலியில் திறக்கலாம்."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "இணைப்பை நகலெடுக்கவும்"
+  }
+}

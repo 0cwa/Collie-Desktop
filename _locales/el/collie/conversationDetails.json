@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Αυτές οι ρυθμίσεις ισχύουν μόνο για αυτή τη συνομιλία σε αυτή τη συσκευή."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Οι κλήσεις είναι απενεργοποιημένες σε αυτή τη συσκευή στις ρυθμίσεις Κλήσεων."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Όρισε αν οι κλήσεις από αυτή την επαφή θα χτυπούν σε αυτή τη συσκευή."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Οι κλήσεις είναι απενεργοποιημένες σε αυτή τη συσκευή"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# φίλτρο} other {# φίλτρα}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Ανενεργό"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Μία φράση ανά γραμμή"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# συνδεδεμένο δωμάτιο σε αυτή τη συσκευή} other {# συνδεδεμένα δωμάτια σε αυτή τη συσκευή}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Οργάνωσε σχετικές ομάδες σε αυτή τη συσκευή"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Κύρια συσκευή ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Συνδεδεμένη συσκευή ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Αντιγραφή ID συσκευής αποστολής"
+  }
+}

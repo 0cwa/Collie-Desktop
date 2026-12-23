@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Referentna tačka sortiranja"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Podudaraj sve"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Podudaraj bilo koji"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Podudarni chatovi"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Zašto se ovo podudarilo ili nije?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Zatvori"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Skup {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Izuzeto izuzetkom {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Još nema stavki koje odgovaraju ovim pravilima."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Prikaži sve ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Prikaži manje"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Unesite vrijednost"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Vrijednosti odvojene zarezima"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Berbintang"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Bintangi pesan di obrolan mana pun agar mudah ditemukan kembali di perangkat ini."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Bintangi pesan di obrolan ini agar mudah ditemukan kembali di perangkat ini."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "di {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Foto"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Audio"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Stiker"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Lampiran"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} lainnya"
+  }
+}

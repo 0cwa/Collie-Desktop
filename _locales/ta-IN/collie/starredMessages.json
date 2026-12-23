@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "நட்சத்திரமிட்டது"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "இச்சாதனத்தில் எளிதாகக் காண எந்தச் சாட்டிலும் செய்திகளுக்கு நட்சத்திரமிடுங்கள்."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "இச்சாதனத்தில் எளிதாகக் காண இச்சாட்டின் செய்திகளுக்கு நட்சத்திரமிடுங்கள்."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "{conversation}-இல்"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "படம்"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "காணொளி"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "ஒலி"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "ஒட்டிப்படம்"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "இணைப்பு"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} மேலும்"
+  }
+}

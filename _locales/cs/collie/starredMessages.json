@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "S hvězdičkou"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Označte zprávy hvězdičkou v libovolném chatu, ať je v tomto zařízení snadno najdete."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Označte zprávy hvězdičkou v tomto chatu, ať je v tomto zařízení snadno najdete."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "v chatu „{conversation}“"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Fotka"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Zvuk"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Nálepka"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Příloha"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "dalších: {count, number}"
+  }
+}

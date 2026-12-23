@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktiivne kõne kontaktiga {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Lülita mikrofon sisse"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Jätka registreerimisega"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Sind suunatakse registreerimisele, et oma konto selles eraldiseisvas töölauarakenduses uuesti ühendada."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Kas registreerida see seade uuesti?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Midagi läks valesti"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Sinu sõnumid on endiselt selles arvutis. Ava töölauakeskkonna võtmerõngas või rahakott või logi sisse varem kasutatud töölauakeskkonda ja ava Collie uuesti. Kui võtmerõngas lähtestati või asendati, taasta see varukoopiast."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie ei saanud töölaualt andmebaasi võtit"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Proovi uuesti"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Loodud hüüdnimi {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Proovi uuesti"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automaatset võtmekinnitust ei saanud selles seadmes lõpule viia. Diagnostiliste üksikasjade vaatamiseks ava kohalik silumislogi või võta abi saamiseks ühendust Collie toega."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Peida salasõna"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Sulge Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Proovi uuesti"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Näita salasõna"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Kustuta salvestus"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Peata salvestus"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Salvestus peatatud"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Häälsõnumi salvestamine"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Jätka salvestust"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Saada häälsõnum"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopeeri tee"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie kaotas juurdepääsu sinu failidele. Taaskäivita Collie ja salvesta silumislogi uuesti."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie kaotas juurdepääsu sinu failidele. Taaskäivita Collie ja salvesta uuesti."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Tee kopeeritud"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Silumislogi salvestatud: {path}"
+  }
+}

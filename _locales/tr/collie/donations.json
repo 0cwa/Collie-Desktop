@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Collie’ye bağış yap"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie, topluluk bağışlarıyla desteklenen bağımsız bir açık kaynak projesidir. Geliştirmenin sürmesi için Liberapay veya GitHub Sponsors üzerinden destek ol."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Liberapay üzerinden bağış yap"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "GitHub Sponsors üzerinden bağış yap"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "collie.im’i ziyaret et"
+  }
+}

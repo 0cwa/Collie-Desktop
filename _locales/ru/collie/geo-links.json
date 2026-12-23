@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Не удалось открыть местоположение"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Ни одно приложение карт не приняло эту ссылку. Вы можете скопировать её и открыть в другом приложении."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Копировать ссылку"
+  }
+}

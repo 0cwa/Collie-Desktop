@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Cambia cartella"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "I nuovi backup saranno salvati nella nuova cartella. Quelli precedenti resteranno dove sono."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Impossibile usare questa cartella. Scegli un percorso scrivibile fuori dai backup esistenti."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Nessun backup qui"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Dovrai riattivare i backup per crearne di nuovi. Quelli nelle cartelle precedenti resteranno dove sono."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Elimina tutti i backup nella cartella attuale"
+  }
+}

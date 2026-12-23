@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Desktopin julkaisuhistoria"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Näytä julkaisuhistoria"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Julkaisutiedot tulevat Desktopin mukana ja ovat saatavilla offline-tilassa. Linkit avataan vain valittaessa."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Kohokohdat"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Julkaisut"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Ominaisuudet"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Tietosuoja"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Ulkoasu"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Luotettavuus"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Paketointi"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Tämä on kehitysversio. Sen julkaisutietoja ei ole vielä julkaistu."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Tämän version julkaisutietoja ei ole saatavilla."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Tämä versio julkaistiin ilman lisätietoja."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Näytä julkaisutiedot"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Piilota julkaisutiedot"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Desktopin vetopyyntö {number}"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Töölauarakenduse versioonilugu"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Näita versioonilugu"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Väljalaskemärkmed on töölauarakendusega kaasas ja saadaval võrguühenduseta. Lingid avanevad ainult klõpsamisel."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Peamised muudatused"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Väljalasked"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funktsioonid"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privaatsus"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Välimus"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Töökindlus"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Paketid ja paigaldus"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "See on arendusjärk. Selle väljalaskemärkmeid pole veel avaldatud."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Selle versiooni kohta pole väljalaskemärkmeid saadaval."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "See versioon ilmus ilma lisamärkmeteta."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Näita väljalaskemärkmeid"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Peida väljalaskemärkmed"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Töölaua tõmbetaotlus {number}"
+  }
+}

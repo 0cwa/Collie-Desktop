@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Versionsverlauf von Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Versionsverlauf anzeigen"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Versionshinweise sind in Desktop enthalten und offline verfügbar. Links werden nur beim Anklicken geöffnet."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Highlights"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versionen"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funktionen"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Datenschutz"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Aussehen"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Zuverlässigkeit"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Paketierung"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Dies ist ein Entwicklungs-Build. Die Versionshinweise sind noch nicht veröffentlicht."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Für diese Version sind keine Versionshinweise verfügbar."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Diese Version wurde ohne zusätzliche Hinweise veröffentlicht."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Versionshinweise anzeigen"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Versionshinweise ausblenden"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Desktop-Pull-Request {number}"
+  }
+}

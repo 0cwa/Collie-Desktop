@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Historie vydání Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Zobrazit historii vydání"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Poznámky k vydání jsou součástí aplikace Desktop a jsou dostupné offline. Odkazy se otevřou až po výběru."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "To nejdůležitější"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Vydání"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funkce"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Soukromí"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Vzhled"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Spolehlivost"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Balíčky a sestavení"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Toto je vývojové sestavení. Poznámky k vydání zatím nebyly zveřejněny."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Poznámky k této verzi nejsou k dispozici."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Tato verze byla vydána bez dalších poznámek."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Zobrazit poznámky k vydání"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Skrýt poznámky k vydání"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request Desktop {number}"
+  }
+}

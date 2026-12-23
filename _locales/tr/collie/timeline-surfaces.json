@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "O güne ait mesajlara atlamak için bir tarih seç."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "İspanyolca mesajlar bu cihazda çevriliyor"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Kapat"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Çeviriyi gizle"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Tekrar dene"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Kapat"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Çeviri hazır"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Fotoğrafı görüntüle"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Grup davet ayarların, üyeleri kontrol edilene kadar bu grubu bekletiyor. Katılmadan önce kimlerin olduğunu görmek için üyeliği incele."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Grup davet ayarların bu grubu inceleme için bekletti. Katılmak ve adını ve fotoğrafını üyelerle paylaşmak için kabul et."
+  }
+}

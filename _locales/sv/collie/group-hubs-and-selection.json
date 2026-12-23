@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Avsluta markering"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Markera alla"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Avmarkera alla"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Samla relaterade chattar under en huvudgrupp för att snabbt växla mellan dem."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Gå med i en gruppchatt för att skapa ett gruppnav."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Välj huvudgrupp för det här navet. Bara på den här enheten."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Välj rum som ska öppnas från {groupName}. Bara på den här enheten."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Nästa"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Oläst"
+  }
+}

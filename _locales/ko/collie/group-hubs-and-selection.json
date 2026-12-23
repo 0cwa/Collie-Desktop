@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "선택 종료"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "모두 선택"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "모든 항목 선택 해제"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "관련 대화를 하나의 기본 그룹 아래로 묶어 빠르게 전환하세요."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "그룹 허브를 만들려면 그룹 대화에 참여하세요."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "이 허브의 기본 그룹을 선택하세요. 이 기기에서만 적용됩니다."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "{groupName}에서 열 방을 선택하세요. 이 기기에서만 적용됩니다."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "다음"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "읽지 않음"
+  }
+}

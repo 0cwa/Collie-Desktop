@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Podpořit Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie je nezávislý open-source projekt podporovaný dary komunity. Podpořte další vývoj na Liberapay nebo GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Podpořit na Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Podpořit na GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Navštívit collie.im"
+  }
+}

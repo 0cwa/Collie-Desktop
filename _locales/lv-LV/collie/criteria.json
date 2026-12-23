@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Kārtošanas atskaites punkts"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Atbilst visiem"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Atbilst jebkuram"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Atbilstošās sarunas"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Kāpēc atbilst vai neatbilst?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Aizvērt"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Kopa {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Neiekļauts ar izņēmumu {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Vēl nav vienumu, kas atbilst šiem noteikumiem."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Rādīt visus ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Rādīt mazāk"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Ievadiet vērtību"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Ar komatu atdalītas vērtības"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

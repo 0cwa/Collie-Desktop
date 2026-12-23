@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Šie nustatymai galioja tik šiam pokalbiui šiame įrenginyje."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Skambučiai šiame įrenginyje išjungti skambučių nustatymuose."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Nustatykite, ar šio adresato skambučiai skamba šiame įrenginyje."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Skambučiai šiame įrenginyje išjungti"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtras} few {# filtrai} many {# filtro} other {# filtrų}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Išjungta"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Po vieną frazę eilutėje"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# susietas kambarys šiame įrenginyje} few {# susieti kambariai šiame įrenginyje} many {# susieto kambario šiame įrenginyje} other {# susietų kambarių šiame įrenginyje}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Tvarkykite susijusias grupes šiame įrenginyje"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Pagrindinis įrenginys ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Susietas įrenginys ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopijuoti siunčiančio įrenginio ID"
+  }
+}

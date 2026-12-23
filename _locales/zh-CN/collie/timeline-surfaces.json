@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "选择一个日期以跳转到当天的消息。"
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "正在此设备上翻译西班牙语消息"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "关闭"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "隐藏译文"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "重试"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "关闭"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "译文已就绪"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "查看图片"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "您的群组邀请设置暂缓了此群组，待检查成员后再决定。加入前请查看成员以了解群内有哪些人。"
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "您的群组邀请设置暂缓了此群组，等待您审核。接受即可加入，并向群成员分享您的名称和头像。"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Czaty"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Prywatność"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Połączenia"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Wzmocniona ochrona"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Włącz podgląd linków w Czatach, aby użyć tej opcji."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Wpisz całkowitą liczbę dni większą od 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Wpisz całkowitą liczbę dni od 1 do {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Zablokuj Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Gdy Collie się blokuje"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Ukryj Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Zamknij czaty"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Wiadomości i połączenia nadal przychodzą. Powiadomienia nie pokazują nadawcy ani treści."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie uruchamia się ponownie i zapomina klucz do czatów. Nic nie przychodzi, dopóki nie wpiszesz hasła."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Blokuj przy bezczynności"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Nigdy"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Po # minucie} few {Po # minutach} many {Po # minutach} other {Po # minuty}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Bezczynność nie blokuje Collie podczas połączenia."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Blokuj razem z komputerem"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Blokuj, gdy komputer przechodzi w uśpienie lub ekran się blokuje."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Blokuj, gdy komputer przechodzi w uśpienie."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Odblokuj odciskiem palca"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Każdy odcisk przypisany do Twojego konta na tym komputerze może pokazać ukryte Collie. Uruchomienie Collie nadal wymaga hasła."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Wpisz hasło. Później każdy odcisk przypisany do Twojego konta na tym komputerze odblokuje ukryte Collie."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Lub dotknij czytnika linii papilarnych."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Czytnik nie rozpoznał odcisku. Spróbuj ponownie."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Ten odcisk nie pasuje. Spróbuj ponownie."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Zbyt wiele prób. Wpisz hasło."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Naciśnij {shortcut}, aby zablokować Collie z dowolnego czatu."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Zablokuj teraz"
+  }
+}

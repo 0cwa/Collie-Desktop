@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Ordner ändern"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Künftige Backups werden im neuen Ordner gespeichert. Ältere Backups bleiben dort, wo sie sind."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Dieser Ordner konnte nicht verwendet werden. Wähle einen beschreibbaren Ort außerhalb bestehender Backups."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Hier gibt es noch kein Backup"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Du musst Backups wieder einschalten, um neue zu erstellen. Backups in früheren Ordnern bleiben erhalten."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Alle Backups im aktuellen Ordner löschen"
+  }
+}

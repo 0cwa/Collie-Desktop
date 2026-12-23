@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Δωρεά στο Collie"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Το Collie είναι ένα ανεξάρτητο έργο ανοιχτού κώδικα που υποστηρίζεται από δωρεές της κοινότητας. Στήριξε τη συνεχή ανάπτυξη στο Liberapay ή στο GitHub Sponsors."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Δωρεά στο Liberapay"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Δωρεά στο GitHub Sponsors"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Επίσκεψη στο collie.im"
+  }
+}

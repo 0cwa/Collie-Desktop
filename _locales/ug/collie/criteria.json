@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "تەرتىپلەش پايدىلىنىش نۇقتىسى"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "ھەممىسى ماس كەلسۇن"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "بىرى ماس كەلسۇن"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "ماس كەلگەن پاراڭلار"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "نېمىشقا ماس كەلدى ياكى كەلمىدى؟"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "تاقا"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "{index, number}-توپلام"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "{index, number}-مۇستەسنا بويىچە كىرگۈزۈلمىدى: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "بۇ قائىدىلەرگە تېخى ھېچنېمە ماس كەلمىدى."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "ھەممىنى كۆرسەت ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "ئازراق كۆرسەت"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "قىممەت كىرگۈزۈڭ"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "پەش بىلەن ئايرىلغان قىممەتلەر"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

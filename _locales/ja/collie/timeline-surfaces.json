@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "その日のメッセージへ移動する日付を選択してください。"
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "この端末でスペイン語のメッセージを翻訳中"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "無効にする"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "翻訳を隠す"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "再試行"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "閉じる"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "翻訳が完了しました"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "写真を見る"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "グループ招待の設定により、メンバーを確認するまでこのグループは保留されています。参加前に「メンバーを確認」で参加者を確認してください。"
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "グループ招待の設定により、このグループは確認のため保留されました。承諾すると参加し、名前とプロフィール写真をメンバーに共有します。"
+  }
+}

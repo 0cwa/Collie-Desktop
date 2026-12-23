@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Rendezési hivatkozási pont"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Mindegyik"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Bármelyik"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Egyező csevegések"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Miért illeszkedett vagy nem?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Bezárás"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "{index, number}. készlet"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Kizárva a(z) {index, number}. kivétel miatt: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Még semmi nem felel meg."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Összes ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Kevesebb megjelenítése"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Adj meg egy értéket"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Vesszővel elválasztott értékek"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "A hely nem nyitható meg"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Egyik térképalkalmazás sem fogadta el ezt a hivatkozást. Átmásolhatod és megnyithatod egy másik appban."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Hivatkozás másolása"
+  }
+}

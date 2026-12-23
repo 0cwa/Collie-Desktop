@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Tähditetty"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Merkitse viestejä tähdellä missä tahansa keskustelussa, jotta löydät ne helposti tästä laitteesta."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Merkitse viestejä tähdellä tässä keskustelussa, jotta löydät ne helposti tästä laitteesta."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "keskustelussa {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Kuva"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Ääni"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Tarra"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Liite"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} muuta"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Ενεργή κλήση με {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Κατάργηση σίγασης μικροφώνου"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Συνέχεια στην εγγραφή"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Θα μεταφερθείς στην εγγραφή για να επανασυνδέσεις τον λογαριασμό σου σε αυτή την αυτόνομη έκδοση υπολογιστή."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Επανεγγραφή αυτής της συσκευής;"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Κάτι πήγε στραβά"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Τα μηνύματά σου βρίσκονται ακόμα σε αυτόν τον υπολογιστή. Ξεκλείδωσε την κλειδοθήκη ή το πορτοφόλι του συστήματός σου, ή συνδέσου στο περιβάλλον εργασίας που χρησιμοποιούσες πριν, και άνοιξε ξανά το Collie. Αν η κλειδοθήκη έχει μηδενιστεί ή αντικατασταθεί, επανέφερέ την από αντίγραφο ασφαλείας."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Το Collie δεν μπόρεσε να λάβει το κλειδί της βάσης δεδομένων από το σύστημά σου"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Ξαναπροσπάθησε"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Ψευδώνυμο που δημιουργήθηκε: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Επανάληψη"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Η αυτόματη επαλήθευση κλειδιού δεν μπόρεσε να ολοκληρωθεί σε αυτή τη συσκευή. Άνοιξε το τοπικό αρχείο καταγραφής αποσφαλμάτωσης για να δεις διαγνωστικές λεπτομέρειες ή επικοινώνησε με την υποστήριξη του Collie για βοήθεια."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Απόκρυψη συνθηματικού"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Έξοδος από το Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Ξαναπροσπάθησε"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Εμφάνιση συνθηματικού"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Απόρριψη ηχογράφησης"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Παύση ηχογράφησης"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Η ηχογράφηση είναι σε παύση"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Ηχογράφηση μηνύματος φωνής"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Συνέχιση ηχογράφησης"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Αποστολή μηνύματος φωνής"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Αντιγραφή διαδρομής"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Το Collie έχασε την πρόσβαση στα αρχεία σου. Επανεκκίνησε το Collie και αποθήκευσε ξανά το αρχείο καταγραφής αποσφαλμάτωσης."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Το Collie έχασε την πρόσβαση στα αρχεία σου. Επανεκκίνησε το Collie και αποθήκευσε ξανά."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Η διαδρομή αντιγράφηκε"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Αποθηκεύτηκε σε {path}"
+  }
+}

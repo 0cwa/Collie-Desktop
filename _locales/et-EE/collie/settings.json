@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Vestlused"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privaatsus"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Kõned"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Lisakaitse"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Selle kasutamiseks lülita Vestlustes sisse linkide eelvaated."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Sisesta 0-st suurem täisarv päevi."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Sisesta täisarv päevi vahemikus 1 kuni {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Lukusta Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Kui Collie lukustub"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Peida Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Sulge vestlused"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Sõnumid ja kõned jõuavad endiselt kohale. Teavitused ei näita saatjat ega sisu."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie taaskäivitub ja unustab sinu vestluste võtme. Midagi ei jõua kohale, kuni sisestad salasõna."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Lukusta jõudeajal"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Mitte kunagi"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {# minuti pärast} other {# minuti pärast}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Jõudeaeg ei lukusta Collie’t kõne ajal."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Lukusta koos arvutiga"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Lukusta, kui arvuti läheb unerežiimi või ekraan lukustub."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Lukusta, kui arvuti läheb unerežiimi."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Ava sõrmejäljega"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Iga sellel arvutil sinu kontole lisatud sõrmejälg saab peidetud Collie nähtavaks teha. Collie käivitamiseks on endiselt vaja salasõna."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Sisesta salasõna. Pärast seda saab iga sellel arvutil sinu kontole lisatud sõrmejälg peidetud Collie lukust avada."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Või puuduta sõrmejäljelugejat."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Lugeja ei suutnud seda sõrme lugeda. Proovi uuesti."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "See sõrmejälg ei klappinud. Proovi uuesti."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Liiga palju katseid. Sisesta salasõna."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Collie lukustamiseks mis tahes vestlusest vajuta {shortcut}."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Lukusta kohe"
+  }
+}

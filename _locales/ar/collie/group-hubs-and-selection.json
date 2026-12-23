@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "إنهاء التحديد"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "تحديد الكل"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "إلغاء تحديد الكل"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "اجمع الدردشات المرتبطة تحت مجموعة رئيسية واحدة للتبديل السريع."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "انضم إلى دردشة جماعية لإنشاء مركز مجموعات."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "اختر المجموعة الرئيسية لهذا المركز. على هذا الجهاز فقط."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "اختر الغرف التي تُفتَح من {groupName}. على هذا الجهاز فقط."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "التالي"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "غير مقروء"
+  }
+}

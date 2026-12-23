@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Saír da selección"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Marcar todo"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Desmarcar todo"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Agrupa conversas relacionadas baixo un grupo principal para cambiar rapidamente."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Únete a un grupo para crear un espazo de grupos."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Escolle o grupo principal deste espazo. Só neste dispositivo."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Escolle as salas para abrir desde {groupName}. Só neste dispositivo."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Seguinte"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Sen ler"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Stair eisiúintí Deisce"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Taispeáin stair na n-eisiúintí"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Tá nótaí eisiúna san áireamh leis an Deasc agus ar fáil as líne. Ní osclaíonn naisc ach nuair a roghnaítear iad."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Buaicphointí"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Eisiúintí"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Gnéithe"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Príobháideachas"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Cuma"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Iontaofacht"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pacáistiú"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Leagan forbartha é seo. Níl a nótaí eisiúna foilsithe fós."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Níl nótaí eisiúna ar fáil don leagan seo."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Eisíodh an leagan seo gan nótaí breise."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Taispeáin nótaí eisiúna"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Folaigh nótaí eisiúna"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Iarratas tarraingthe Deisce {number}"
+  }
+}

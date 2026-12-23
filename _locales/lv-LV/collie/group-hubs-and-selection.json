@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Iziet no atlases"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Atzīmēt visu"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Noņemt atlasi no visa"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Apvienojiet saistītās sarunas zem vienas galvenās grupas ērtai pārslēgšanai."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Pievienojieties grupas sarunai, lai izveidotu grupu centrmezglu."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Izvēlieties šī centrmezgla galveno grupu. Tikai šajā ierīcē."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Izvēlieties istabas, ko atvērt no {groupName}. Tikai šajā ierīcē."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Tālāk"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Nelasīta"
+  }
+}

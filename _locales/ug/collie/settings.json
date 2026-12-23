@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "پاراڭلار"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "مەخپىيەتلىك"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "چاقىرىشلار"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "كۈچەيتىش"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "بۇنى ئىشلىتىش ئۈچۈن پاراڭلاردا ئۇلانما ئالدىن كۆرۈشنى ئېچىڭ."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "0 دىن چوڭ پۈتۈن كۈن سانى كىرگۈزۈڭ."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "1 دىن {max, number} غىچە پۈتۈن كۈن سانى كىرگۈزۈڭ."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie نى قۇلۇپلاش"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Collie قۇلۇپلانغاندا"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie نى يوشۇرۇش"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "پاراڭلارنى تاقاش"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "ئۇچۇر ۋە چاقىرىشلار يەنىلا كېلىدۇ. ئۇقتۇرۇشلاردا ئەۋەتكۈچى ياكى مەزمۇن كۆرۈنمەيدۇ."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie قايتا قوزغىلىپ پاراڭ ئاچقۇچىنى ئۇنتۇيدۇ. ئىم ئىبارىنى كىرگۈزمىگۈچە ھېچنېمە كەلمەيدۇ."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "ئىشلەتمىگەندە قۇلۇپلاش"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "ھەرگىز"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, other {# مىنۇتتىن كېيىن}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "چاقىرىش جەريانىدا ئىشلەتمەي تۇرۇش Collie نى قۇلۇپلىمايدۇ."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "كومپيۇتېر بىلەن قۇلۇپلاش"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "كومپيۇتېر ئۇخلىغاندا ياكى ئېكرانى قۇلۇپلانغاندا قۇلۇپلايدۇ."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "كومپيۇتېر ئۇخلىغاندا قۇلۇپلايدۇ."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "بارماق ئىزى بىلەن ئېچىش"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "بۇ كومپيۇتېردا ھېساباتىڭىزغا تىزىملانغان خالىغان بارماق يوشۇرۇن Collie نى كۆرسىتەلەيدۇ. Collie نى قوزغىتىشقا يەنىلا ئىم ئىبارە كېرەك."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "ئىم ئىبارىڭىزنى كىرگۈزۈڭ. ئۇنىڭدىن كېيىن بۇ كومپيۇتېردا ھېساباتىڭىزغا تىزىملانغان خالىغان بارماق يوشۇرۇن Collie نى ئاچالايدۇ."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "ياكى بارماق ئىزى ئوقۇغۇچقا تېگىڭ."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "ئوقۇغۇچ ئۇ بارماقنى ئوقۇيالمىدى. قايتا سىناڭ."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "ئۇ بارماق ماس كەلمىدى. قايتا سىناڭ."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "بەك كۆپ سىنىدىڭىز. ئىم ئىبارىڭىزنى كىرگۈزۈڭ."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "خالىغان پاراڭدىن Collie نى قۇلۇپلاش ئۈچۈن {shortcut} نى بېسىڭ."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "ھازىر قۇلۇپلا"
+  }
+}

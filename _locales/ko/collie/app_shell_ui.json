@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "{conversationTitle}와(과) 통화 중"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "마이크 음소거 해제"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "등록 계속하기"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "이 독립형 데스크톱에서 계정을 다시 연결하기 위해 등록 화면으로 이동합니다."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "이 기기를 다시 등록할까요?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "문제가 발생했습니다"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "메시지는 이 컴퓨터에 그대로 있습니다. 데스크톱 환경의 키링이나 지갑 잠금을 해제하거나 이전에 사용하던 데스크톱 환경에 로그인한 뒤 Collie를 다시 여세요. 키링이 초기화되거나 교체되었다면 백업에서 복원하세요."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie가 데스크톱에서 데이터베이스 키를 가져오지 못했습니다"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "다시 시도"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "생성된 별명 {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "재시도"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "이 기기에서 자동 키 인증을 완료하지 못했습니다. 로컬 디버그 로그를 열어 진단 정보를 확인하거나 Collie 지원팀에 도움을 요청하세요."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "암호 문구 숨기기"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie 종료"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "다시 시도"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "암호 문구 보기"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "녹음 삭제"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "녹음 일시 중지"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "녹음 일시 중지됨"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "음성 메시지 녹음 중"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "녹음 계속"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "음성 메시지 보내기"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "경로 복사"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie가 파일에 접근할 수 없게 되었습니다. Collie를 다시 시작한 뒤 디버그 로그를 다시 저장하세요."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie가 파일에 접근할 수 없게 되었습니다. Collie를 다시 시작한 뒤 다시 저장하세요."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "경로를 복사했습니다"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "디버그 로그를 {path}에 저장했습니다"
+  }
+}

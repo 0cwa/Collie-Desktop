@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Lahjoita Collielle"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie on itsenäinen avoimen lähdekoodin projekti, jota yhteisön lahjoitukset tukevat. Tue kehitystä Liberapayssa tai GitHub Sponsorsissa."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Lahjoita Liberapayssa"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Lahjoita GitHub Sponsorsissa"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Käy osoitteessa collie.im"
+  }
+}

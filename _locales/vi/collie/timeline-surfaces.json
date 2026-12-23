@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Chọn một ngày để chuyển đến tin nhắn của ngày đó."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Đang dịch tin nhắn tiếng Tây Ban Nha trên thiết bị này"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Tắt"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Ẩn bản dịch"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Thử lại"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Bỏ qua"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Đã có bản dịch"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Xem ảnh"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Cài đặt lời mời nhóm đang tạm giữ nhóm này cho đến khi kiểm tra xong thành viên. Hãy xem thành viên để biết ai có mặt trước khi tham gia."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Cài đặt lời mời nhóm đã tạm giữ nhóm này để bạn duyệt. Chấp nhận để tham gia và chia sẻ tên, ảnh đại diện với thành viên nhóm."
+  }
+}

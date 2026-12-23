@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Συνομιλίες"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Απόρρητο"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Κλήσεις"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Θωράκιση"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Ενεργοποίησε τις προεπισκοπήσεις στις Συνομιλίες για χρήση."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Εισήγαγε έναν ακέραιο αριθμό ημερών μεγαλύτερο από 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Εισήγαγε έναν ακέραιο αριθμό ημερών από 1 έως {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Κλείδωμα του Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Όταν κλειδώνει το Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Απόκρυψη του Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Κλείσιμο συνομιλιών"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Τα μηνύματα και οι κλήσεις εξακολουθούν να φτάνουν. Οι ειδοποιήσεις δεν δείχνουν ποιος τα έστειλε ή τι λένε."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Το Collie επανεκκινείται και ξεχνά το κλειδί των συνομιλιών σου. Δεν φτάνει τίποτα μέχρι να εισαγάγεις το συνθηματικό σου."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Κλείδωμα σε αδράνεια"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Ποτέ"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Μετά από # λεπτό} other {Μετά από # λεπτά}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Η αδράνεια δεν κλειδώνει το Collie κατά τη διάρκεια κλήσης."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Κλείδωμα με τον υπολογιστή"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Κλείδωμα όταν ο υπολογιστής μπαίνει σε αναστολή ή κλειδώνει η οθόνη του."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Κλείδωμα όταν ο υπολογιστής μπαίνει σε αναστολή."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Ξεκλείδωμα με δακτυλικό αποτύπωμα"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Οποιοδήποτε δάχτυλο έχει καταχωρηθεί για τον λογαριασμό σου σε αυτόν τον υπολογιστή μπορεί να εμφανίσει ένα κρυμμένο Collie. Η εκκίνηση του Collie απαιτεί πάντα το συνθηματικό σου."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Εισήγαγε το συνθηματικό σου. Μετά από αυτό, οποιοδήποτε δάχτυλο έχει καταχωρηθεί για τον λογαριασμό σου σε αυτόν τον υπολογιστή μπορεί να ξεκλειδώσει το Collie όσο είναι κρυμμένο."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Ή άγγιξε τον αισθητήρα δακτυλικών αποτυπωμάτων."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Ο αισθητήρας δεν μπόρεσε να διαβάσει αυτό το δάχτυλο. Ξαναπροσπάθησε."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Αυτό το δάχτυλο δεν ταίριαξε. Ξαναπροσπάθησε."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Πάρα πολλές προσπάθειες. Εισήγαγε το συνθηματικό σου."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Πάτησε {shortcut} για να κλειδώσεις το Collie από οποιαδήποτε συνομιλία."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Κλείδωμα τώρα"
+  }
+}

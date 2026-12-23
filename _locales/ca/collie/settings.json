@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Xats"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Privacitat"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Trucades"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Seguretat reforçada"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Per fer servir aquesta opció, activa les previsualitzacions d'enllaços a Xats."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Introdueix un nombre enter de dies superior a 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Introdueix un nombre enter de dies entre 1 i {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Bloca el Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Quan es bloca Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Amaga Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Tanca els xats"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Els missatges i les trucades continuen arribant. Les notificacions no mostren qui envia ni què diu."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie es reinicia i oblida la clau dels xats. No arriba res fins que introdueixis la frase de pas."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Bloca si no s'usa"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Mai"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Després d’# minut} other {Després de # minuts}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "La inactivitat no bloca Collie durant una trucada."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Bloca amb l'ordinador"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Bloca quan l'ordinador entri en repòs o es bloqui la pantalla."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Bloca quan l'ordinador entri en repòs."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Desbloca amb empremta"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Qualsevol empremta registrada al compte en aquest ordinador pot mostrar Collie amagat. Iniciar Collie sempre demana la frase de pas."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Introdueix la frase de pas. Després, qualsevol empremta registrada al compte en aquest ordinador podrà desblocar Collie mentre estigui amagat."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "O toca el lector d'empremtes."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "El lector no ha pogut llegir l'empremta. Torna-ho a provar."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Aquesta empremta no coincideix. Torna-ho a provar."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Massa intents. Introdueix la frase de pas."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Prem {shortcut} per blocar Collie."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Bloca ara"
+  }
+}

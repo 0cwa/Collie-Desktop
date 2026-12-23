@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Collieに寄付"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collieはコミュニティからの寄付で支えられている独立したオープンソースプロジェクトです。LiberapayまたはGitHub Sponsorsで継続的な開発をご支援ください。"
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Liberapayで寄付"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "GitHub Sponsorsで寄付"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "collie.imを開く"
+  }
+}

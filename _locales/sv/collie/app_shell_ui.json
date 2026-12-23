@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktivt samtal med {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Slå på mikrofonen"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Fortsätt till registrering"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Du tas till registreringen för att återansluta ditt konto på den här fristående datorn."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Registrera om den här enheten?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Något gick fel"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Dina meddelanden finns kvar på den här datorn. Lås upp skrivbordsmiljöns nyckelring eller plånbok, eller logga in i skrivbordsmiljön du använde tidigare och öppna Collie igen. Om nyckelringen återställdes eller byttes ut kan du återställa den från en säkerhetskopia."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie kunde inte hämta sin databasnyckel från skrivbordet"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Försök igen"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Genererat smeknamn {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Försök igen"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automatisk nyckelverifiering kunde inte slutföras på den här enheten. Öppna din lokala felsökningslogg för att granska diagnostikuppgifter, eller kontakta Collie-support för hjälp."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Dölj lösenfras"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Avsluta Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Försök igen"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Visa lösenfras"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Ta bort inspelning"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pausa inspelning"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Inspelning pausad"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Spelar in röstmeddelande"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Återuppta inspelning"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Skicka röstmeddelande"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopiera sökväg"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie förlorade åtkomst till dina filer. Starta om Collie och spara felsökningsloggen igen."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie förlorade åtkomst till dina filer. Starta om Collie och spara igen."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Sökvägen kopierad"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Felsökningslogg sparad i {path}"
+  }
+}

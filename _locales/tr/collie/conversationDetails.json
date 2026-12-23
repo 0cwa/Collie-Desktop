@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Bu ayarlar yalnızca bu cihazdaki bu sohbet için geçerlidir."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Arama ayarlarında bu cihaz için aramalar devre dışı bırakıldı."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Bu kişiden gelen aramaların bu cihazda çalıp çalmayacağını belirle."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Bu cihazda arama devre dışı"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtre} other {# filtre}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Kapalı"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Her satıra bir ifade"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {Bu cihazda # bağlantılı oda} other {Bu cihazda # bağlantılı oda}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "İlgili grupları bu cihazda düzenle"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Birincil cihaz ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Bağlı cihaz ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Gönderen cihaz kimliğini kopyala"
+  }
+}

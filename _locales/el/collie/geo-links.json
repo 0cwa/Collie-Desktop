@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Αδυναμία ανοίγματος τοποθεσίας"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Καμία εφαρμογή χαρτών δεν δέχτηκε αυτόν τον σύνδεσμο. Μπορείς να τον αντιγράψεις και να τον ανοίξεις σε άλλη εφαρμογή."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Αντιγραφή συνδέσμου"
+  }
+}

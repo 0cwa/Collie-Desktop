@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "டெஸ்க்டாப் வெளியீட்டு வரலாறு"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "வெளியீட்டு வரலாற்றைக் காட்டு"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "வெளியீட்டுக் குறிப்புகள் டெஸ்க்டாப்புடன் உள்ளன; ஆஃப்லைனில் கிடைக்கும். தேர்ந்தால் மட்டுமே இணைப்புகள் திறக்கும்."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "முக்கிய அம்சங்கள்"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "வெளியீடுகள்"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "அம்சங்கள்"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "தனியுரிமை"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "தோற்றம்"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "நம்பகத்தன்மை"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "தொகுப்பாக்கம்"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "இது உருவாக்கப் பதிப்பு. வெளியீட்டுக் குறிப்புகள் இன்னும் வரவில்லை."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "இப்பதிப்பிற்கு வெளியீட்டுக் குறிப்புகள் இல்லை."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "இப்பதிப்பு கூடுதல் குறிப்புகளின்றி வெளியானது."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "வெளியீட்டுக் குறிப்புகளைக் காட்டு"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "வெளியீட்டுக் குறிப்புகளை மறை"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "டெஸ்க்டாப் புல் ரிக்வெஸ்ட் {number}"
+  }
+}

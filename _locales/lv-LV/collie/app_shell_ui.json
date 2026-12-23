@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktīvs zvans: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Ieslēgt mikrofonu"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Turpināt reģistrāciju"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Atvērsies reģistrācija, lai atkal savienotu kontu šajā atsevišķajā datorā."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Atkārtoti reģistrēt šo ierīci?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Radās kļūda"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Jūsu ziņas joprojām atrodas šajā datorā. Atbloķējiet darbvirsmas vides atslēgu saišķi vai maku, vai pierakstieties iepriekš izmantotajā darbvirsmas vidē un atveriet Collie vēlreiz. Ja atslēgu saišķis tika atiestatīts vai nomainīts, atjaunojiet to no rezerves kopijas."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie neizdevās iegūt datubāzes atslēgu no jūsu darbvirsmas"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Mēģināt vēlreiz"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Ģenerētais segvārds: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Mēģināt vēlreiz"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Šajā ierīcē neizdevās pabeigt automātisko atslēgu verifikāciju. Atveriet vietējo atkļūdošanas žurnālu, lai apskatītu diagnostikas datus, vai sazinieties ar Collie atbalstu."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Paslēpt paroles vārdkopu"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Aizvērt Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Mēģināt vēlreiz"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Rādīt paroles vārdkopu"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Atmest ierakstu"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Apturēt ierakstu"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Ieraksts apturēts"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Ieraksta balss ziņu"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Atsākt ierakstu"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Sūtīt balss ziņu"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopēt ceļu"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie zaudēja piekļuvi jūsu failiem. Restartējiet Collie un vēlreiz saglabājiet atkļūdošanas žurnālu."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie zaudēja piekļuvi jūsu failiem. Restartējiet Collie un saglabājiet vēlreiz."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Ceļš nokopēts"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Žurnāls saglabāts: {path}"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Chats"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Datenschutz"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Anrufe"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Absicherung"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Schalte in „Chats“ Linkvorschauen ein, um dies zu nutzen."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Gib eine ganze Zahl von Tagen größer als 0 ein."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Gib eine ganze Zahl von Tagen zwischen 1 und {max, number} ein."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie sperren"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Beim Sperren von Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie ausblenden"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Chats schließen"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Nachrichten und Anrufe kommen weiterhin an. Benachrichtigungen zeigen weder Absender noch Inhalt."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie startet neu und vergisst den Schlüssel zu deinen Chats. Bis du deine Passphrase eingibst, kommt nichts an."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Bei Inaktivität sperren"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Nie"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Nach # Minute} other {Nach # Minuten}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Während eines Anrufs wird Collie bei Inaktivität nicht gesperrt."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Mit dem Computer sperren"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Sperrt bei Ruhezustand oder Bildschirmsperre des Computers."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Sperrt bei Ruhezustand des Computers."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Mit Fingerabdruck entsperren"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Jeder für dein Konto auf diesem Computer hinterlegte Finger kann ein ausgeblendetes Collie wieder anzeigen. Zum Starten von Collie ist weiterhin deine Passphrase erforderlich."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Gib deine Passphrase ein. Danach kann jeder für dein Konto auf diesem Computer hinterlegte Finger Collie entsperren, solange es ausgeblendet ist."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Oder berühre den Fingerabdruckleser."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Der Fingerabdruck konnte nicht gelesen werden. Versuche es erneut."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Fingerabdruck passt nicht. Erneut versuchen."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Zu viele Versuche. Gib deine Passphrase ein."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Drücke {shortcut}, um Collie in jedem Chat zu sperren."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Jetzt sperren"
+  }
+}

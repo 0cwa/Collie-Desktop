@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Επίλεξε μια ημερομηνία για να μεταβείς στα μηνύματα εκείνης της ημέρας."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Μετάφραση μηνυμάτων στα ισπανικά σε αυτή τη συσκευή"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Απενεργοποίηση"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Απόκρυψη μετάφρασης"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Επανάληψη"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Απόρριψη"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Η μετάφραση είναι έτοιμη"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Προβολή φωτογραφίας"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Οι ρυθμίσεις προσκλήσεων σε ομάδες κρατούν αυτή την ομάδα σε αναμονή μέχρι να ελεγχθούν τα μέλη της. Έλεγξε τα μέλη για να δεις ποιοι συμμετέχουν πριν μπεις."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Οι ρυθμίσεις προσκλήσεων σε ομάδες κράτησαν αυτή την ομάδα σε αναμονή ελέγχου. Κάνε αποδοχή για να μπεις και να μοιραστείς το όνομα και τη φωτογραφία σου με τα μέλη της."
+  }
+}

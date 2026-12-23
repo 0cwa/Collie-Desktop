@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Điểm tham chiếu sắp xếp"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Khớp tất cả"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Khớp bất kỳ"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Cuộc trò chuyện khớp"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Vì sao mục này khớp hoặc không?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Đóng"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Bộ {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Bị loại trừ bởi ngoại lệ {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Chưa có mục nào khớp với các quy tắc này."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Hiện tất cả ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Hiện ít hơn"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Nhập giá trị"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Các giá trị cách nhau bằng dấu phẩy"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

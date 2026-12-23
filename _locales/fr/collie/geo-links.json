@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Impossible d’ouvrir ce lieu"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Aucune appli de cartographie n’a accepté ce lien. Vous pouvez le copier et l’ouvrir dans une autre appli."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Copier le lien"
+  }
+}

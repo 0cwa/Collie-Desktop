@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Ar zvaigznīti"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Atzīmējiet ziņas ar zvaigznīti jebkurā sarunā, lai tās viegli atrastu šajā ierīcē."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Atzīmējiet ziņas ar zvaigznīti šajā sarunā, lai tās viegli atrastu šajā ierīcē."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "sarunā {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Fotoattēls"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Audio"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Uzlīme"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Pielikums"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+ vēl {count, number}"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Точка відліку сортування"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Усі умови"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Будь-яка умова"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Відповідні чати"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Чому це підійшло або ні?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Закрити"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Набір {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Виключено за винятком {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Жоден елемент поки не відповідає цим правилам."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Показати всі ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Показати менше"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Введіть значення"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Значення через кому"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

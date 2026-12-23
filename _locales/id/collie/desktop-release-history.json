@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Riwayat rilis Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Tampilkan riwayat rilis"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Catatan rilis disertakan bersama Desktop dan tersedia luring. Tautan hanya dibuka saat dipilih."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Sorotan"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Rilis"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Fitur"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privasi"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Tampilan"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Keandalan"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Pemaketan"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Ini adalah build pengembangan. Catatan rilisnya belum diterbitkan."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Catatan rilis tidak tersedia untuk versi ini."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Versi ini dirilis tanpa catatan tambahan."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Tampilkan catatan rilis"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Sembunyikan catatan rilis"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request Desktop {number}"
+  }
+}

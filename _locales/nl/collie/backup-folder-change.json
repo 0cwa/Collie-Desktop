@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Map wijzigen"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Toekomstige back-ups gaan naar de nieuwe map. Eerdere back-ups blijven waar ze zijn."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Kon deze map niet gebruiken. Kies een beschrijfbare locatie buiten bestaande back-ups."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Hier staat nog geen back-up"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Je moet back-ups weer inschakelen om nieuwe te maken. Back-ups in eerdere mappen blijven waar ze zijn."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Alle back-ups in de huidige map verwijderen"
+  }
+}

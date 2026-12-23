@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "شۇ كۈندىكى ئۇچۇرلارغا ئاتلاش ئۈچۈن چېسلا تاللاڭ."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "بۇ ئۈسكۈنىدە ئىسپانچە ئۇچۇرلار تەرجىمە قىلىنىۋاتىدۇ"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "تاقا"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "تەرجىمىنى يوشۇر"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "قايتا سىنا"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "ئېتىش"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "تەرجىمە تەييار"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "سۈرەت كۆرسەت"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "گۇرۇپپا تەكلىپ تەڭشەكلىرىڭىز ئەزالار تەكشۈرۈلگۈچە بۇ گۇرۇپپىنى تۇتۇپ تۇرىدۇ. قوشۇلۇشتىن بۇرۇن كىملەرنىڭ بارلىقىنى كۆرۈش ئۈچۈن ئەزالىقنى تەكشۈرۈڭ."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "گۇرۇپپا تەكلىپ تەڭشەكلىرىڭىز بۇ گۇرۇپپىنى تەكشۈرۈش ئۈچۈن تۇتۇپ قالدى. قوشۇلۇش ۋە ئەزالار بىلەن ئىسمىڭىز ھەم سۈرىتىڭىزنى ھەمبەھىرلەش ئۈچۈن قوبۇل قىلىڭ."
+  }
+}

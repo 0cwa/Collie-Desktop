@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Siuntėjas"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Siuntėjas: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Data"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Datų intervalas"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Nuo {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Iki {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Pastarosios 7 dienos"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Pastarosios 30 dienų"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Pradžios data negali būti vėlesnė už pabaigos."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Išvalyti datą"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Išvalyti"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Taikyti"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Žinučių paieškos filtrai"
+  }
+}

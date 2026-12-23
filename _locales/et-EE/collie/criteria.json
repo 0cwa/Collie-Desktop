@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Sortimise tugipunkt"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Kõik tingimused"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Ükskõik milline"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Vastavad vestlused"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Miks see vastas või ei vastanud?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Sulge"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Komplekt {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Välja jäetud erandiga {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Ükski kirje ei vasta veel neile reeglitele."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Näita kõiki ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Näita vähem"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Sisesta väärtus"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Komaga eraldatud väärtused"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

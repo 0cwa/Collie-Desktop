@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Automaattinen"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Esiasetetut värit"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Esikatselu"
+  }
+}

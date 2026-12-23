@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Toeta Collie’t"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie on sõltumatu avatud lähtekoodiga projekt, mida toetavad kogukonna annetused. Toeta edasist arendust Liberapays või GitHub Sponsorsis."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Anneta Liberapays"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "Anneta GitHub Sponsorsis"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "Külasta collie.im"
+  }
+}

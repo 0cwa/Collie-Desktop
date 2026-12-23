@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Níorbh fhéidir an suíomh seo a oscailt"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Níor ghlac aon aip léarscáileanna leis an nasc seo. Is féidir leat é a chóipeáil agus a oscailt in aip eile."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Cóipeáil an nasc"
+  }
+}

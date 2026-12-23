@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Wybierz datę, aby przejść do wiadomości z tego dnia."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Tłumaczenie wiadomości po hiszpańsku na tym urządzeniu"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Wyłącz"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Ukryj tłumaczenie"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Spróbuj ponownie"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Odrzuć"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Tłumaczenie gotowe"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Wyświetl zdjęcie"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Twoje ustawienia zaproszeń wstrzymują tę grupę do czasu sprawdzenia jej członków. Sprawdź członków przed dołączeniem."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Twoje ustawienia zaproszeń wstrzymały tę grupę do sprawdzenia. Zaakceptuj, aby dołączyć i udostępnić swoje imię i zdjęcie jej członkom."
+  }
+}

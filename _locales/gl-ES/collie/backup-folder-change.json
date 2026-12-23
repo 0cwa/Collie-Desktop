@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Cambiar cartafol"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "As futuras copias irán ao novo cartafol. As anteriores quedarán onde están."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Non se puido usar este cartafol. Escolle unha localización gravable fóra das copias existentes."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Aínda non hai copias aquí"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Terás que volver activar as copias para crear novas. As dos cartafois anteriores quedarán onde están."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Eliminar todas as copias do cartafol actual"
+  }
+}

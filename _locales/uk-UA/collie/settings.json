@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Чати"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Приватність"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Виклики"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Посилений захист"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Щоб використовувати це, увімкніть попередній перегляд посилань у «Чатах»."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Введіть ціле число днів, більше за 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Введіть ціле число днів від 1 до {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Заблокувати Collie"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Коли Collie блокується"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Сховати Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Закрити чати"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Повідомлення й виклики далі надходять. У сповіщеннях не видно відправника й тексту."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie перезапускається й забуває ключ до чатів. Нічого не надходить, доки ви не введете парольну фразу."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Блокувати при бездіяльності"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Ніколи"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Через # хвилину} few {Через # хвилини} many {Через # хвилин} other {Через # хвилини}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Бездіяльність не блокує Collie під час виклику."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Блокувати разом із комп'ютером"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Блокувати, коли комп'ютер засинає або екран блокується."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Блокувати, коли комп'ютер засинає."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Розблокування відбитком пальця"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Будь-який відбиток, доданий для вашого облікового запису на цьому комп'ютері, може показати схований Collie. Для запуску Collie все одно потрібна парольна фраза."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Введіть парольну фразу. Після цього будь-який відбиток, доданий для вашого облікового запису на цьому комп'ютері, зможе розблокувати схований Collie."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Або торкніться сканера відбитків."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Сканер не зміг розпізнати палець. Повторіть спробу."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Цей відбиток не збігається. Повторіть спробу."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Забагато спроб. Введіть парольну фразу."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Натисніть {shortcut}, щоб заблокувати Collie з будь-якого чату."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Заблокувати зараз"
+  }
+}

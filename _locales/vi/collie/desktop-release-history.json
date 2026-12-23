@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Lịch sử phát hành bản máy tính"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Hiện lịch sử phát hành"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Ghi chú phát hành được tích hợp sẵn trong bản máy tính và xem được ngoại tuyến. Liên kết chỉ mở khi bạn chọn."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Điểm nổi bật"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Bản phát hành"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Tính năng"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Quyền riêng tư"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Giao diện"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Độ tin cậy"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Đóng gói"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Đây là bản dựng phát triển. Ghi chú phát hành chưa được công bố."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Không có ghi chú phát hành cho phiên bản này."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Phiên bản này được phát hành không kèm ghi chú bổ sung."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Hiện ghi chú phát hành"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Ẩn ghi chú phát hành"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Yêu cầu kéo bản máy tính {number}"
+  }
+}

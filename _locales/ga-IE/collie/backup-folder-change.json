@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Athraigh fillteán"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Rachaidh cúltacaí amach anseo chuig an bhfillteán nua. Fanfaidh cúltacaí níos luaithe san áit ina bhfuil siad."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Níorbh fhéidir an fillteán seo a úsáid. Roghnaigh áit inscríofa lasmuigh de chúltacaí reatha."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Níl cúltaca anseo fós"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Beidh ort cúltacaí a chur ar siúl arís chun cinn nua a chruthú. Fanfaidh cúltacaí i seanfhillteáin san áit ina bhfuil siad."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Scrios gach cúltaca san fhillteán reatha"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "அனுப்பியவர்"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "அனுப்பியவர்: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "தேதி"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "தேதி வரம்பு"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "{date} முதல்"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "{date} வரை"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "கடந்த 7 நாட்கள்"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "கடந்த 30 நாட்கள்"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "தொடக்கத் தேதி முடிவுத் தேதிக்குப் பின் இருக்கக்கூடாது."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "தேதியை அழி"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "அழி"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "பயன்படுத்து"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "செய்தித் தேடல் வடிகட்டிகள்"
+  }
+}

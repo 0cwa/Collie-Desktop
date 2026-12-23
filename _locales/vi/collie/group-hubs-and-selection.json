@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Thoát chọn"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Chọn tất cả"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Bỏ chọn tất cả"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Gom các cuộc trò chuyện liên quan dưới một nhóm chính để chuyển nhanh."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Tham gia một nhóm chat để tạo cụm nhóm."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Chọn nhóm chính cho cụm nhóm này. Chỉ trên thiết bị này."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Chọn các phòng để mở từ {groupName}. Chỉ trên thiết bị này."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Tiếp"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Chưa đọc"
+  }
+}

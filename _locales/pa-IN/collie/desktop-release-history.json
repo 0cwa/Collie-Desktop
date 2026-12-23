@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "ਡੈਸਕਟਾਪ ਰਿਲੀਜ਼ ਇਤਿਹਾਸ"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "ਰਿਲੀਜ਼ ਇਤਿਹਾਸ ਦਿਖਾਓ"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "ਰਿਲੀਜ਼ ਨੋਟ ਡੈਸਕਟਾਪ ਦੇ ਨਾਲ ਸ਼ਾਮਲ ਹਨ ਤੇ ਆਫਲਾਈਨ ਉਪਲਬਧ ਹਨ। ਲਿੰਕ ਸਿਰਫ਼ ਚੁਣਨ ’ਤੇ ਖੁੱਲ੍ਹਦੇ ਹਨ।"
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "ਮੁੱਖ ਨੁਕਤੇ"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "ਰਿਲੀਜ਼"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "ਪਰਦੇਦਾਰੀ"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "ਦਿੱਖ"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "ਭਰੋਸੇਯੋਗਤਾ"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "ਪੈਕੇਜਿੰਗ"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "ਇਹ ਡਿਵੈਲਪਮੈਂਟ ਬਿਲਡ ਹੈ। ਇਸਦੇ ਰਿਲੀਜ਼ ਨੋਟ ਹਾਲੇ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਏ।"
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "ਇਸ ਵਰਜ਼ਨ ਲਈ ਰਿਲੀਜ਼ ਨੋਟ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।"
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "ਇਹ ਵਰਜ਼ਨ ਵਾਧੂ ਨੋਟਾਂ ਤੋਂ ਬਿਨਾਂ ਰਿਲੀਜ਼ ਕੀਤਾ ਗਿਆ ਸੀ।"
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "ਰਿਲੀਜ਼ ਨੋਟ ਦਿਖਾਓ"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "ਰਿਲੀਜ਼ ਨੋਟ ਲੁਕਾਓ"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "ਡੈਸਕਟਾਪ ਪੁੱਲ ਰਿਕੁਐਸਟ {number}"
+  }
+}

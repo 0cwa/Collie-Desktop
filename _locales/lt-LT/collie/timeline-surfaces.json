@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Pasirinkite datą, kad peršoktumėte į tos dienos žinutes."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Ispanų žinutės verčiamos šiame įrenginyje"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Išjungti"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Slėpti vertimą"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Bandyti dar kartą"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Atmesti"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Vertimas paruoštas"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Žiūrėti nuotrauką"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Jūsų grupių kvietimų nustatymai sulaiko šią grupę, kol bus patikrinti jos nariai. Peržiūrėkite narystę, kad pamatytumėte, kas joje yra, prieš prisijungdami."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Jūsų grupių kvietimų nustatymai sulaikė šią grupę peržiūrai. Priimkite, kad prisijungtumėte ir bendrintumėte savo vardą bei nuotrauką su jos nariais."
+  }
+}

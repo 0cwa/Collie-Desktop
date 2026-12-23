@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Izvēlieties datumu, lai pārietu uz tās dienas ziņām."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Tulko spāņu valodas ziņas šajā ierīcē"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Izslēgt"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Paslēpt tulkojumu"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Mēģināt vēlreiz"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Nerādīt"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Tulkojums gatavs"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Skatīt fotoattēlu"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Jūsu grupu uzaicinājumu iestatījumi aiztur šo grupu, līdz tiek pārbaudīti tās dalībnieki. Pirms pievienošanās pārskatiet dalībniekus."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Jūsu grupu uzaicinājumu iestatījumi aizturēja šo grupu pārskatīšanai. Pieņemiet, lai pievienotos un kopīgotu savu vārdu un fotoattēlu ar dalībniekiem."
+  }
+}

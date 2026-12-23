@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Istoricul versiunilor Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Arată istoricul versiunilor"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Notele de lansare sunt incluse în Desktop și sunt disponibile offline. Linkurile se deschid doar când le selectezi."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Puncte importante"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versiuni"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funcții"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Confidențialitate"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Aspect"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Fiabilitate"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Împachetare"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Aceasta este o versiune de dezvoltare. Notele de lansare nu sunt publicate încă."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Notele de lansare nu sunt disponibile pentru această versiune."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Această versiune a fost lansată fără note suplimentare."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Arată notele de lansare"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Ascunde notele de lansare"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request Desktop {number}"
+  }
+}

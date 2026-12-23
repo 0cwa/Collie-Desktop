@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Zakończ zaznaczanie"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Zaznacz wszystkie"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Odznacz wszystkie"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Zbierz powiązane czaty pod jedną grupą główną, aby szybko się przełączać."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Dołącz do czatu grupowego, aby utworzyć centrum grup."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Wybierz grupę główną tego centrum. Tylko na tym urządzeniu."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Wybierz pokoje otwierane z „{groupName}”. Tylko na tym urządzeniu."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Dalej"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Nieodczytane"
+  }
+}

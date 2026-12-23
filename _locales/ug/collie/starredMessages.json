@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "يۇلتۇز قويۇلغان"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "بۇ ئۈسكۈنىدە ئاسان تېپىش ئۈچۈن خالىغان پاراڭدىكى ئۇچۇرلارغا يۇلتۇز قويۇڭ."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "بۇ ئۈسكۈنىدە ئاسان تېپىش ئۈچۈن بۇ پاراڭدىكى ئۇچۇرلارغا يۇلتۇز قويۇڭ."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "{conversation} ئىچىدە"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "سۈرەت"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "سىن"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "ئۈن"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "چىراي ئىپادە"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "قوشۇمچە"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "يەنە +{count, number}"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "В избранном"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Добавляйте сообщения в избранное в любом чате, чтобы быстро находить их на этом устройстве."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Добавляйте сообщения в избранное в этом чате, чтобы быстро находить их на этом устройстве."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "в чате «{conversation}»"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Фото"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Видео"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Аудио"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Стикер"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Вложение"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "ещё {count, number}"
+  }
+}

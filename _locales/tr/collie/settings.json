@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Sohbetler"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Gizlilik"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Aramalar"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Güçlendirme"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Bunu kullanmak için Sohbetler bölümünde bağlantı önizlemelerini aç."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "0’dan büyük bir tam gün sayısı gir."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "1 ile {max, number} arasında bir tam gün sayısı gir."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie’yi kilitle"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Collie kilitlendiğinde"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie’yi gizle"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Sohbetleri kapat"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Mesajlar ve aramalar gelmeye devam eder. Bildirimler kimin gönderdiğini veya ne yazdığını göstermez."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie yeniden başlar ve sohbetlerinin anahtarını unutur. Parolanı girene kadar hiçbir şey gelmez."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Kullanılmadığında kilitle"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Asla"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {# dakika sonra} other {# dakika sonra}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Görüşme sırasında kullanılmama süresi Collie’yi kilitlemez."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Bilgisayarla birlikte kilitle"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Bilgisayar uyku moduna geçtiğinde veya ekranı kilitlendiğinde kilitle."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Bilgisayar uyku moduna geçtiğinde kilitle."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Parmak iziyle aç"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Bu bilgisayarda hesabın için kayıtlı herhangi bir parmak izi gizli Collie’yi gösterebilir. Collie’yi başlatmak için hâlâ parolan gerekir."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Parolanı gir. Bundan sonra bu bilgisayarda hesabın için kayıtlı herhangi bir parmak izi, Collie gizliyken kilidi açabilir."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Veya parmak izi okuyucusuna dokun."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Okuyucu bu parmağı okuyamadı. Tekrar dene."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Bu parmak izi eşleşmedi. Tekrar dene."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "Çok fazla deneme. Parolanı gir."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Collie’yi herhangi bir sohbetten kilitle: {shortcut}."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Şimdi kilitle"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Lähettäjä"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Lähettäjä: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Päiväys"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Aikaväli"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Alkaen {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "{date} asti"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Viimeiset 7 päivää"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Viimeiset 30 päivää"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Alkamispäivän on oltava viimeistään päättymispäivä."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Tyhjennä päiväys"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Tyhjennä"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Käytä"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Viestihaun suodattimet"
+  }
+}

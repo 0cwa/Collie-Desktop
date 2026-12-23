@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "No"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "No: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Datums"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Datumu diapazons"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "No {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Līdz {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Pēdējās 7 dienas"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Pēdējās 30 dienas"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Sākuma datumam jābūt agrākam par beigu datumu vai vienādam ar to."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Notīrīt datumu"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Notīrīt"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Lietot"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Ziņu meklēšanas filtri"
+  }
+}

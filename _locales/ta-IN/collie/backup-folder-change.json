@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "கோப்புறையை மாற்று"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "இனி வரும் காப்புப்பிரதிகள் புதிய கோப்புறைக்குச் செல்லும். முந்தையவை அங்கேயே இருக்கும்."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "இக்கோப்புறையைப் பயன்படுத்த முடியவில்லை. உள்ள காப்புப்பிரதிகளுக்கு வெளியே எழுதக்கூடிய இடத்தைத் தேர்க."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "இங்கு காப்புப்பிரதி இல்லை"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "புதிய காப்புப்பிரதிகளை உருவாக்க மீண்டும் இயக்க வேண்டும். முந்தைய கோப்புறைகளில் உள்ளவை அங்கேயே இருக்கும்."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "தற்போதைய கோப்புறையின் எல்லா காப்புப்பிரதிகளையும் நீக்கு"
+  }
+}

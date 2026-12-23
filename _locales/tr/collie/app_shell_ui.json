@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "{conversationTitle} ile etkin arama"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Mikrofonun sesini aç"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Kayda devam et"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Bu bağımsız masaüstü uygulamasında hesabını yeniden bağlamak için kayıt ekranına yönlendirileceksin."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Bu cihaz yeniden kaydedilsin mi?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Bir sorun oluştu"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Mesajların hâlâ bu bilgisayarda. Masaüstü ortamının anahtarlığını veya cüzdanını aç ya da daha önce kullandığın masaüstü oturumuna giriş yap, ardından Collie’yi yeniden aç. Anahtarlık sıfırlandıysa veya değiştirildiyse yedekten geri yükle."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie veritabanı anahtarını masaüstünden alamadı"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Tekrar dene"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Oluşturulan takma ad: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Tekrar dene"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Otomatik Anahtar Doğrulama bu cihazda tamamlanamadı. Tanılama ayrıntılarını görmek için yerel hata ayıklama günlüğünü aç veya yardım için Collie destek ekibiyle iletişime geç."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Parolayı gizle"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Collie’den çık"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Tekrar dene"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Parolayı göster"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Kaydı sil"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Kaydı duraklat"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Kayıt duraklatıldı"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Sesli mesaj kaydediliyor"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Kaydı sürdür"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Sesli mesajı gönder"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Yolu kopyala"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie dosyalarına erişimini kaybetti. Collie’yi yeniden başlatıp hata ayıklama günlüğünü tekrar kaydet."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie dosyalarına erişimini kaybetti. Collie’yi yeniden başlatıp tekrar kaydet."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Yol kopyalandı"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Hata ayıklama günlüğü kaydedildi: {path}"
+  }
+}

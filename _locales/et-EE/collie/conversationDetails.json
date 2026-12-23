@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Need sätted kehtivad ainult sellele vestlusele selles seadmes."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Helistamine on selles seadmes kõnede sätetes keelatud."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Määra, kas selle kontakti kõned helisevad selles seadmes."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Helistamine on selles seadmes keelatud"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filter} other {# filtrit}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Väljas"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Üks fraas rea kohta"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# seotud tuba selles seadmes} other {# seotud tuba selles seadmes}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Korralda seotud gruppe selles seadmes"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Põhiseade ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Seotud seade ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopeeri saatva seadme ID"
+  }
+}

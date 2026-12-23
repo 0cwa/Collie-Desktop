@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Avslutt valg"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Velg alle"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Tøm valg"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Samle relaterte samtaler under én hovedgruppe for rask veksling."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Bli med i en gruppesamtale for å opprette et gruppeknutepunkt."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Velg hovedgruppen for dette knutepunktet. Bare på denne enheten."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Velg rom som skal åpnes fra {groupName}. Bare på denne enheten."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Neste"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Ulest"
+  }
+}

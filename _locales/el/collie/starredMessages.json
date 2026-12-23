@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Με αστέρι"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Βάλε αστέρι σε μηνύματα σε οποιαδήποτε συνομιλία για να τα βρίσκεις εύκολα σε αυτή τη συσκευή."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Βάλε αστέρι σε μηνύματα σε αυτή τη συνομιλία για να τα βρίσκεις εύκολα σε αυτή τη συσκευή."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "σε {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Φωτογραφία"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Βίντεο"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Ήχος"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Αυτοκόλλητο"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Συνημμένο"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} ακόμα"
+  }
+}

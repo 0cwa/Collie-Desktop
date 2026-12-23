@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Із зірочкою"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Позначайте повідомлення зірочкою в будь-якому чаті, щоб легко знаходити їх на цьому пристрої."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Позначайте повідомлення зірочкою в цьому чаті, щоб легко знаходити їх на цьому пристрої."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "у чаті «{conversation}»"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Фото"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Відео"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Аудіо"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Стікер"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Вкладення"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "ще {count, number}"
+  }
+}

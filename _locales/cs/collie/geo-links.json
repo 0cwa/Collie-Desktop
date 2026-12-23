@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "Tuto polohu nelze otevřít"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "Tento odkaz nepřijala žádná mapová aplikace. Můžete jej zkopírovat a otevřít v jiné aplikaci."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "Zkopírovat odkaz"
+  }
+}

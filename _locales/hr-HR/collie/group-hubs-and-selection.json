@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Zatvori odabir"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Odaberi sve"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Poništi sve odabire"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Grupirajte srodne razgovore pod jednom glavnom grupom za brzo prebacivanje."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Pridružite se grupnom razgovoru za izradu središta grupa."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Odaberite glavnu grupu za ovo središte. Samo na ovom uređaju."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Odaberite sobe koje se otvaraju iz {groupName}. Samo na ovom uređaju."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Sljedeće"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Nepročitano"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "Comhráite"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "Príobháideachas"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "Glaonna"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "Cosaint bhreise"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "Cuir réamhamhairc naisc ar siúl i gComhráite chun é seo a úsáid."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "Cuir isteach slánuimhir laethanta níos mó ná 0."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "Cuir isteach slánuimhir laethanta ó 1 go {max, number}."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Cuir Collie faoi ghlas"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Nuair a ghlasálann Collie"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Folaigh Collie"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "Dún na comhráite"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "Tagann teachtaireachtaí agus glaonna isteach fós. Ní thaispeánann fógraí cé a sheol iad ná cad a deir siad."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Atosaíonn Collie agus déanann sé dearmad ar an eochair do do chomhráite. Ní thagann aon rud go dtí go gcuireann tú do phasfhocal isteach."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "Glasáil nuair nach bhfuil in úsáid"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "Choíche"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {Tar éis # nóiméad} two {Tar éis # nóiméad} few {Tar éis # nóiméad} many {Tar éis # nóiméad} other {Tar éis # nóiméad}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "Ní ghlasálann am gan úsáid Collie le linn glao."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "Glasáil leis an ríomhaire"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "Glasáil nuair a théann an ríomhaire a chodladh nó nuair a ghlasálann a scáileán."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "Glasáil nuair a théann an ríomhaire a chodladh."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "Díghlasáil le méarlorg"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "Is féidir le haon mhéar atá cláraithe do do chuntas ar an ríomhaire seo Collie folaithe a thaispeáint. Tá do phasfhocal fós ag teastáil chun Collie a thosú."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "Cuir do phasfhocal isteach. Ina dhiaidh sin, is féidir le haon mhéar atá cláraithe do do chuntas ar an ríomhaire seo Collie a dhíghlasáil fad atá sé i bhfolach."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "Nó cuir méar ar an léitheoir méarloirg."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "Níorbh fhéidir leis an léitheoir an mhéar sin a léamh. Triail arís."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "Níor mheaitseáil an mhéar sin. Triail arís."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "An iomarca iarrachtaí. Cuir do phasfhocal isteach."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "Brúigh {shortcut} chun Collie a ghlasáil ó aon chomhrá."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "Glasáil anois"
+  }
+}

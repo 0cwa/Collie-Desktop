@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "날짜를 선택해 해당 날의 메시지로 이동하세요."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "이 기기에서 스페인어 메시지 번역 중"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "끄기"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "번역 숨기기"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "재시도"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "닫기"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "번역 준비됨"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "사진 보기"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "그룹 초대 설정에 따라 멤버를 확인할 때까지 이 그룹이 보류됩니다. 참여하기 전에 멤버를 확인해 누가 있는지 살펴보세요."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "그룹 초대 설정에 따라 이 그룹이 검토를 위해 보류되었습니다. 수락하면 참여하고 멤버들에게 내 이름과 사진이 공유됩니다."
+  }
+}

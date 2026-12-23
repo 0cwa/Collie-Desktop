@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Ieși din selecție"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Selectează tot"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Deselectează tot"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Adună conversațiile de grup înrudite sub un grup principal pentru comutare rapidă."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Intră într-un grup pentru a crea un hub de grupuri."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Alege grupul principal pentru acest hub. Doar pe acest dispozitiv."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Alege camerele care se deschid din {groupName}. Doar pe acest dispozitiv."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Următorul"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Necitit"
+  }
+}

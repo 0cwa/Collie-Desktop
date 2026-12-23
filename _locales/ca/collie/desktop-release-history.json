@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Historial de versions de Desktop"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Mostra l'historial"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Les notes de versió venen amb Desktop i estan disponibles sense connexió. Els enllaços només s'obren si els selecciones."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Destacats"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Versions"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Funcions"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Privacitat"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Aparença"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Fiabilitat"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Empaquetatge"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Aquesta és una compilació de desenvolupament. Les notes de versió encara no s'han publicat."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "No hi ha notes de versió disponibles per a aquesta versió."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Aquesta versió s'ha publicat sense notes addicionals."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Mostra les notes"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Amaga les notes"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Pull request de Desktop {number}"
+  }
+}

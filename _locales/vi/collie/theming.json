@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Tự động"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Màu cài sẵn"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Xem trước"
+  }
+}

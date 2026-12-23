@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "这些设置仅适用于此设备上的当前聊天。"
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "已在通话设置中禁用此设备的通话功能。"
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "单独设置来自此联系人的来电是否在此设备上响铃。"
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "此设备已禁用通话"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, other {# 个筛选条件}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "关"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "每行一条短语"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, other {此设备上已关联 # 个房间}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "在此设备上整理相关群组"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "主设备（{deviceId, number}）"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "已关联设备（{deviceId, number}）"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "复制发送设备 ID"
+  }
+}

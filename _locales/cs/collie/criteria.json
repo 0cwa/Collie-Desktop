@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Referenční bod řazení"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Všechny podmínky"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Kterákoli podmínka"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Odpovídající chaty"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Proč toto odpovídá nebo neodpovídá?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Zavřít"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Sada {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Vyloučeno výjimkou {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Těmto pravidlům zatím neodpovídají žádné položky."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Zobrazit vše ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Zobrazit méně"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Zadejte hodnotu"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Hodnoty oddělené čárkami"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

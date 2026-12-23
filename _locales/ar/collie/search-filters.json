@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "مِن"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "مِن: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "التاريخ"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "نطاق التاريخ"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "من {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "حتى {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "آخر 7 أيام"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "آخر 30 يومًا"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "يجب أن يكون تاريخ البدء في تاريخ الانتهاء أو قبله."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "مسح التاريخ"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "مسح"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "تطبيق"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "مرشّحات البحث في الرسائل"
+  }
+}

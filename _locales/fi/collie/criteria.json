@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Järjestyksen vertailupiste"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Täsmää kaikkiin"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Täsmää mihin vain"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Vastaavat keskustelut"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Miksi tämä vastasi tai ei vastannut?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Sulje"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Joukko {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Poissuljettu poikkeuksella {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Mikään kohde ei vielä vastaa näitä sääntöjä."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Näytä kaikki ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Näytä vähemmän"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Anna arvo"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Pilkuilla erotetut arvot"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

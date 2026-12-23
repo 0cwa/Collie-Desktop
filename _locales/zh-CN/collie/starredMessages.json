@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "已加星标"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "在任意聊天中为消息加星标，方便在此设备上快速查找。"
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "在此聊天中为消息加星标，方便在此设备上快速查找。"
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "位于 {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "照片"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "视频"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "音频"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "表情"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "附件"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "另有 +{count, number} 项"
+  }
+}

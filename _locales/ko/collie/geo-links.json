@@ -1,0 +1,11 @@
+{
+  "icu:GeoLink--open-failed-title": {
+    "messageformat": "이 위치를 열 수 없습니다"
+  },
+  "icu:GeoLink--open-failed-description": {
+    "messageformat": "이 링크를 열 수 있는 지도 앱이 없습니다. 링크를 복사해 다른 앱에서 열 수 있습니다."
+  },
+  "icu:GeoLink--copy": {
+    "messageformat": "링크 복사"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "icu:desktopReleaseHistoryTitle": {
+    "messageformat": "Ιστορικό εκδόσεων υπολογιστή"
+  },
+  "icu:desktopReleaseHistoryHelpLabel": {
+    "messageformat": "Εμφάνιση ιστορικού εκδόσεων"
+  },
+  "icu:desktopReleaseHistoryDescription": {
+    "messageformat": "Οι σημειώσεις έκδοσης περιλαμβάνονται στην εφαρμογή υπολογιστή και είναι διαθέσιμες εκτός σύνδεσης. Οι σύνδεσμοι ανοίγουν μόνο όταν τους επιλέξεις."
+  },
+  "icu:desktopReleaseHistoryHighlights": {
+    "messageformat": "Κύρια σημεία"
+  },
+  "icu:desktopReleaseHistoryReleases": {
+    "messageformat": "Εκδόσεις"
+  },
+  "icu:desktopReleaseHistoryFeatures": {
+    "messageformat": "Λειτουργίες"
+  },
+  "icu:desktopReleaseHistoryPrivacy": {
+    "messageformat": "Απόρρητο"
+  },
+  "icu:desktopReleaseHistoryAppearance": {
+    "messageformat": "Εμφάνιση"
+  },
+  "icu:desktopReleaseHistoryReliability": {
+    "messageformat": "Αξιοπιστία"
+  },
+  "icu:desktopReleaseHistoryPackaging": {
+    "messageformat": "Πακετάρισμα"
+  },
+  "icu:desktopReleaseHistoryDevelopment": {
+    "messageformat": "Αυτή είναι μια έκδοση ανάπτυξης. Οι σημειώσεις της δεν έχουν δημοσιευτεί ακόμα."
+  },
+  "icu:desktopReleaseHistoryUnavailable": {
+    "messageformat": "Δεν υπάρχουν διαθέσιμες σημειώσεις έκδοσης για αυτή την έκδοση."
+  },
+  "icu:desktopReleaseHistoryEmpty": {
+    "messageformat": "Αυτή η έκδοση κυκλοφόρησε χωρίς πρόσθετες σημειώσεις."
+  },
+  "icu:desktopReleaseHistoryExpand": {
+    "messageformat": "Εμφάνιση σημειώσεων έκδοσης"
+  },
+  "icu:desktopReleaseHistoryCollapse": {
+    "messageformat": "Απόκρυψη σημειώσεων έκδοσης"
+  },
+  "icu:desktopReleaseHistoryPullRequest": {
+    "messageformat": "Αίτημα έλξης (PR) υπολογιστή {number}"
+  }
+}

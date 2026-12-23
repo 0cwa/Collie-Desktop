@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Canvia la carpeta"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Les noves còpies aniran a la carpeta nova. Les anteriors es quedaran on són."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "No s'ha pogut usar aquesta carpeta. Tria una ubicació escrivible fora de les còpies existents."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Encara no hi ha còpies aquí"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Caldrà tornar a activar les còpies per crear-ne de noves. Les de carpetes anteriors es quedaran on són."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Suprimeix totes les còpies de la carpeta actual"
+  }
+}

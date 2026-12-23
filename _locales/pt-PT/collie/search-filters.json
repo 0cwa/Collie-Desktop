@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "De"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "De: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Data"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Intervalo de datas"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Desde {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Até {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "Últimos 7 dias"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "Últimos 30 dias"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "A data de início deve ser igual ou anterior à data de fim."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Limpar data"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Limpar"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Aplicar"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Filtros de pesquisa de mensagens"
+  }
+}

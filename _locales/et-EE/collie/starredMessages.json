@@ -1,0 +1,32 @@
+{
+  "icu:MessageMetadata__starred": {
+    "messageformat": "Tärniga"
+  },
+  "icu:StarredMessagesPanel__EmptyHint": {
+    "messageformat": "Lisa sõnumitele tärn mis tahes vestluses, et neid selles seadmes hõlpsalt leida."
+  },
+  "icu:StarredMessagesPanel__EmptyChatHint": {
+    "messageformat": "Lisa selles vestluses sõnumitele tärn, et neid selles seadmes hõlpsalt leida."
+  },
+  "icu:StarredMessagesPanel__InConversation": {
+    "messageformat": "vestluses {conversation}"
+  },
+  "icu:StarredMessagesPanel__AttachmentPhoto": {
+    "messageformat": "Foto"
+  },
+  "icu:StarredMessagesPanel__AttachmentVideo": {
+    "messageformat": "Video"
+  },
+  "icu:StarredMessagesPanel__AttachmentAudio": {
+    "messageformat": "Heli"
+  },
+  "icu:StarredMessagesPanel__AttachmentSticker": {
+    "messageformat": "Kleeps"
+  },
+  "icu:StarredMessagesPanel__AttachmentFile": {
+    "messageformat": "Manus"
+  },
+  "icu:StarredMessagesPanel__MoreAttachments": {
+    "messageformat": "+{count, number} veel"
+  }
+}

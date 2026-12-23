@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Collie غا ئىئانە قىلىش"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie جەمئىيەت ئىئانىسى بىلەن قوللىنىدىغان مۇستەقىل ئوچۇق كودلۇق تۈر. Liberapay ياكى GitHub Sponsors ئارقىلىق تەرەققىياتىنى قوللاڭ."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Liberapay دا ئىئانە قىلىش"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "GitHub Sponsors دا ئىئانە قىلىش"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "collie.im نى زىيارەت قىلىش"
+  }
+}

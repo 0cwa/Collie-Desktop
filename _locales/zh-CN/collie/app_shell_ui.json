@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "正在与 {conversationTitle} 通话"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "取消麦克风静音"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "继续注册"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "系统将带您前往注册页面，以在此独立桌面端重新连接您的账号。"
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "重新注册此设备？"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "出错了"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "您的消息仍保存在这台电脑上。请解锁桌面环境的密钥环或钱包，或登录到您之前使用的桌面环境，然后重新打开 Collie。如果密钥环已被重置或替换，请从备份中恢复。"
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie 无法从您的桌面获取数据库密钥"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "重试"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "已生成昵称 {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "重试"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "自动密钥验证无法在此设备上完成。请打开本地调试日志查看诊断详情，或联系 Collie 支持获取帮助。"
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "隐藏口令"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "退出 Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "重试"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "显示口令"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "舍弃录音"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "暂停录音"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "录音已暂停"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "正在录制语音消息"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "继续录音"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "发送语音消息"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "复制路径"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie 已失去对您文件的访问权限。请重启 Collie，然后重新保存调试日志。"
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie 已失去对您文件的访问权限。请重启 Collie，然后重新保存。"
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "已复制路径"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "调试日志已保存至 {path}"
+  }
+}

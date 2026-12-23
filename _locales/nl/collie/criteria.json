@@ -1,0 +1,44 @@
+{
+  "icu:CollieCriteria__SortAnchor": {
+    "messageformat": "Referentiepunt voor sorteren"
+  },
+  "icu:CollieCriteria__MatchAllShort": {
+    "messageformat": "Alles"
+  },
+  "icu:CollieCriteria__MatchAnyShort": {
+    "messageformat": "Een of meer"
+  },
+  "icu:CollieCriteria__MatchedChats": {
+    "messageformat": "Overeenkomende chats"
+  },
+  "icu:CollieCriteria__WhyTitle": {
+    "messageformat": "Waarom wel of geen overeenkomst?"
+  },
+  "icu:CollieCriteria__CloseInspector": {
+    "messageformat": "Sluiten"
+  },
+  "icu:CollieCriteria__SetNumber": {
+    "messageformat": "Reeks {index, number}"
+  },
+  "icu:CollieCriteria__ExceptReason": {
+    "messageformat": "Uitgesloten door uitzondering {index, number}: {clause}"
+  },
+  "icu:CollieCriteria__NoMatchesYet": {
+    "messageformat": "Nog geen items die aan deze regels voldoen."
+  },
+  "icu:CollieCriteria__ShowAllItems": {
+    "messageformat": "Alles tonen ({count, number})"
+  },
+  "icu:CollieCriteria__ShowFewerItems": {
+    "messageformat": "Minder tonen"
+  },
+  "icu:CollieCriteria__TextPlaceholder": {
+    "messageformat": "Voer een waarde in"
+  },
+  "icu:CollieCriteria__ListPlaceholder": {
+    "messageformat": "Waarden, gescheiden door komma’s"
+  },
+  "icu:CollieCriteria__NumberPlaceholder": {
+    "messageformat": "0"
+  }
+}

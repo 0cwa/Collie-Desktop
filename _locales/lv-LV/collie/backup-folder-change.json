@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Mainīt mapi"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Turpmākās rezerves kopijas tiks saglabātas jaunajā mapē. Iepriekšējās paliks turpat, kur ir."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Neizdevās izmantot šo mapi. Izvēlieties mapi ar rakstīšanas atļauju ārpus esošajām kopijām."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Šeit vēl nav kopijas"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Lai izveidotu jaunas rezerves kopijas, tās būs jāieslēdz no jauna. Kopijas iepriekšējās mapēs paliks turpat."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Dzēst visas rezerves kopijas pašreizējā mapē"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Tato nastavení platí jen pro tento chat v tomto zařízení."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Volání je v tomto zařízení vypnuto v nastavení volání."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Určuje, zda hovory od tohoto kontaktu budou v tomto zařízení vyzvánět."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Volání je v tomto zařízení vypnuto"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtr} few {# filtry} many {# filtru} other {# filtrů}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Vypnuto"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Jedna fráze na řádek"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# propojená místnost v tomto zařízení} few {# propojené místnosti v tomto zařízení} many {# propojené místnosti v tomto zařízení} other {# propojených místností v tomto zařízení}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Uspořádejte související skupiny v tomto zařízení"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Hlavní zařízení ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Propojené zařízení ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopírovat ID zařízení odesílatele"
+  }
+}

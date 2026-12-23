@@ -1,0 +1,92 @@
+{
+  "icu:CollieSettings__title": {
+    "messageformat": "Collie"
+  },
+  "icu:CollieSettings__chats": {
+    "messageformat": "சாட்ஸ்"
+  },
+  "icu:CollieSettings__privacy": {
+    "messageformat": "தனியுரிமை"
+  },
+  "icu:CollieSettings__calls": {
+    "messageformat": "அழைப்புகள்"
+  },
+  "icu:CollieSettings__hardening": {
+    "messageformat": "கூடுதல் பாதுகாப்பு"
+  },
+  "icu:CollieSettings__web-link-preview-images-needs-link-previews": {
+    "messageformat": "இதைப் பயன்படுத்த சாட்ஸில் இணைப்பு முன்னோட்டங்களை இயக்கவும்."
+  },
+  "icu:MessageAgeLimit__invalid-days": {
+    "messageformat": "0-ஐ விடப் பெரிய முழு நாள் எண்ணை உள்ளிடவும்."
+  },
+  "icu:LocalBackupImport__age-limit-invalid": {
+    "messageformat": "1 முதல் {max, number} வரை முழு நாள் எண்ணை உள்ளிடவும்."
+  },
+  "icu:PassphraseLock__lock-now": {
+    "messageformat": "Collie ஐ பூட்டு"
+  },
+  "icu:PassphraseLock__mode-label": {
+    "messageformat": "Collie பூட்டும்போது"
+  },
+  "icu:PassphraseLock__mode-cover": {
+    "messageformat": "Collie-ஐ மறை"
+  },
+  "icu:PassphraseLock__mode-close": {
+    "messageformat": "சாட்களை மூடு"
+  },
+  "icu:PassphraseLock__mode-cover-description": {
+    "messageformat": "செய்திகளும் அழைப்புகளும் தொடர்ந்து வரும். அனுப்பியவர் அல்லது உள்ளடக்கம் அறிவிப்பில் தெரியாது."
+  },
+  "icu:PassphraseLock__mode-close-description": {
+    "messageformat": "Collie மீண்டும் தொடங்கி சாட்களின் திறவுகோலை மறக்கும். கடவுச்சொல் இடும் வரை எதுவும் வராது."
+  },
+  "icu:PassphraseLock__idle-label": {
+    "messageformat": "பயன்படுத்தாதபோது பூட்டு"
+  },
+  "icu:PassphraseLock__idle-never": {
+    "messageformat": "ஒருபோதுமில்லை"
+  },
+  "icu:PassphraseLock__idle-minutes": {
+    "messageformat": "{minutes, plural, one {# நிமிடத்திற்குப் பின்} other {# நிமிடங்களுக்குப் பின்}}"
+  },
+  "icu:PassphraseLock__idle-description": {
+    "messageformat": "அழைப்பின்போது செயலற்ற நேரம் Collie-ஐப் பூட்டாது."
+  },
+  "icu:PassphraseLock__computer-label": {
+    "messageformat": "கணினியுடன் பூட்டு"
+  },
+  "icu:PassphraseLock__computer-description": {
+    "messageformat": "கணினி உறங்கும்போது அல்லது திரை பூட்டும்போது பூட்டு."
+  },
+  "icu:PassphraseLock__computer-sleep-description": {
+    "messageformat": "கணினி உறங்கும்போது பூட்டு."
+  },
+  "icu:PassphraseLock__fingerprint-label": {
+    "messageformat": "கைரேகையால் திற"
+  },
+  "icu:PassphraseLock__fingerprint-description": {
+    "messageformat": "இக்கணினியில் உங்கள் கணக்கில் பதிவுசெய்த எந்த விரலும் மறைந்த Collie-ஐக் காட்டும். Collie-ஐத் தொடங்கக் கடவுச்சொல் இன்னும் தேவை."
+  },
+  "icu:PassphraseLock__fingerprint-confirm": {
+    "messageformat": "கடவுச்சொல்லை உள்ளிடுக. அதன்பின் இக்கணினியில் உங்கள் கணக்கில் பதிவுசெய்த எந்த விரலும் மறைந்த Collie-ஐத் திறக்கும்."
+  },
+  "icu:PassphraseLock__fingerprint-waiting": {
+    "messageformat": "அல்லது கைரேகைப் படிப்பானைத் தொடவும்."
+  },
+  "icu:PassphraseLock__fingerprint-retry": {
+    "messageformat": "விரலைப் படிக்க முடியவில்லை. மீண்டும் முயலவும்."
+  },
+  "icu:PassphraseLock__fingerprint-no-match": {
+    "messageformat": "விரல் பொருந்தவில்லை. மீண்டும் முயலவும்."
+  },
+  "icu:PassphraseLock__fingerprint-too-many": {
+    "messageformat": "மிக அதிக முயற்சிகள். கடவுச்சொல்லை உள்ளிடவும்."
+  },
+  "icu:PassphraseLock__now-description": {
+    "messageformat": "எந்தச் சாட்டிலிருந்தும் Collie-ஐப் பூட்ட {shortcut} அழுத்தவும்."
+  },
+  "icu:PassphraseLock__now-button": {
+    "messageformat": "இப்போதே பூட்டு"
+  }
+}

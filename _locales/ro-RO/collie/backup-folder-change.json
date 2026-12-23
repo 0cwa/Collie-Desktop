@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Schimbă folderul"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Backup-urile viitoare vor merge în folderul nou. Backup-urile anterioare rămân unde sunt."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Nu s-a putut folosi acest folder. Alege o locație cu drept de scriere în afara backup-urilor existente."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Niciun backup aici încă"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Va trebui să reactivezi backup-urile ca să creezi altele noi. Backup-urile din folderele anterioare rămân unde sunt."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Șterge toate backup-urile din folderul actual"
+  }
+}

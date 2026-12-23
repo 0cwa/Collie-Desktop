@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Choisissez une date pour accéder aux messages de ce jour."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Traduction des messages en espagnol sur cet appareil"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Désactiver"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Masquer la traduction"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Réessayer"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Ignorer"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Traduction prête"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Afficher la photo"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Vos paramètres d’invitation de groupe mettent ce groupe en attente jusqu’à la vérification de ses membres. Vérifiez la liste des membres avant de le rejoindre."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Vos paramètres d’invitation de groupe ont mis ce groupe en attente de vérification. Acceptez pour le rejoindre et partager votre nom et votre photo avec ses membres."
+  }
+}

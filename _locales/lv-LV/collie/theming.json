@@ -1,0 +1,11 @@
+{
+  "icu:ChatColorPicker__auto": {
+    "messageformat": "Automātiski"
+  },
+  "icu:Preferences--customAppearanceColorPresets": {
+    "messageformat": "Gatavās krāsas"
+  },
+  "icu:Preferences--customAppearanceColorPreview": {
+    "messageformat": "Priekšskatījums"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "Từ"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "Từ: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "Ngày"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "Khoảng thời gian"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "Từ {date}"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "Đến hết {date}"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "7 ngày qua"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "30 ngày qua"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc."
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "Xóa ngày"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "Xóa"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "Áp dụng"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "Bộ lọc tìm kiếm tin nhắn"
+  }
+}

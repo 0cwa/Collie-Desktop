@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Ці налаштування діють лише для цього чату на цьому пристрої."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Виклики на цьому пристрої вимкнено в налаштуваннях викликів."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Визначити, чи лунатимуть виклики від цього контакту на цьому пристрої."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Виклики вимкнено на цьому пристрої"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# фільтр} few {# фільтри} many {# фільтрів} other {# фільтра}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Вимкнено"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "По одній фразі на рядок"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# пов’язана кімната на цьому пристрої} few {# пов’язані кімнати на цьому пристрої} many {# пов’язаних кімнат на цьому пристрої} other {# пов’язаної кімнати на цьому пристрої}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Упорядкуйте пов'язані групи на цьому пристрої"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Основний пристрій ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Пов’язаний пристрій ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Копіювати ID пристрою відправника"
+  }
+}

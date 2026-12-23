@@ -1,0 +1,83 @@
+{
+  "icu:CallScreen__RegionLabel": {
+    "messageformat": "Aktivní hovor: {conversationTitle}"
+  },
+  "icu:CallingBackgroundBar__unmute": {
+    "messageformat": "Zapnout mikrofon"
+  },
+  "icu:DialogRelink__reregisterConfirmAction": {
+    "messageformat": "Pokračovat k registraci"
+  },
+  "icu:DialogRelink__reregisterConfirmBody": {
+    "messageformat": "Přejdete k registraci, abyste znovu připojili účet na tomto samostatném počítači."
+  },
+  "icu:DialogRelink__reregisterConfirmTitle": {
+    "messageformat": "Znovu zaregistrovat zařízení?"
+  },
+  "icu:DonationsErrorBoundary__FallbackTitle": {
+    "messageformat": "Něco se pokazilo"
+  },
+  "icu:databaseError__portalKeyUnavailable__detail": {
+    "messageformat": "Vaše zprávy jsou stále v tomto počítači. Odemkněte klíčenku nebo peněženku pracovního prostředí, případně se přihlaste k předchozímu prostředí a znovu otevřete Collie. Pokud byla klíčenka resetována nebo nahrazena, obnovte ji ze zálohy."
+  },
+  "icu:databaseError__portalKeyUnavailable__title": {
+    "messageformat": "Collie se nepodařilo získat klíč databáze z prostředí"
+  },
+  "icu:DonationsErrorBoundary__Retry": {
+    "messageformat": "Zkusit znovu"
+  },
+  "icu:EditUsernameModalBody__generatedAnnouncement": {
+    "messageformat": "Vygenerovaná přezdívka: {nickname}"
+  },
+  "icu:ErrorBoundaryNotification__retry": {
+    "messageformat": "Zkusit znovu"
+  },
+  "icu:KeyTransparencyErrorDialog__DescriptionLocal": {
+    "messageformat": "Automatické ověření klíče se v tomto zařízení nepodařilo dokončit. Otevřete místní protokol ladění a podívejte se na diagnostické údaje, nebo kontaktujte podporu Collie."
+  },
+  "icu:Preferences__passphrase-lock__hide": {
+    "messageformat": "Skrýt přístupovou frázi"
+  },
+  "icu:Preferences__passphrase-lock__quit": {
+    "messageformat": "Ukončit Collie"
+  },
+  "icu:Preferences__passphrase-lock__retry": {
+    "messageformat": "Zkusit znovu"
+  },
+  "icu:Preferences__passphrase-lock__show": {
+    "messageformat": "Zobrazit přístupovou frázi"
+  },
+  "icu:RecordingComposer__discard": {
+    "messageformat": "Zahodit nahrávku"
+  },
+  "icu:RecordingComposer__pauseLabel": {
+    "messageformat": "Pozastavit nahrávání"
+  },
+  "icu:RecordingComposer__paused": {
+    "messageformat": "Nahrávání pozastaveno"
+  },
+  "icu:RecordingComposer__recording": {
+    "messageformat": "Nahrávání hlasové zprávy"
+  },
+  "icu:RecordingComposer__resumeLabel": {
+    "messageformat": "Pokračovat v nahrávání"
+  },
+  "icu:RecordingComposer__sendLabel": {
+    "messageformat": "Odeslat hlasovou zprávu"
+  },
+  "icu:debugLogCopyPath": {
+    "messageformat": "Kopírovat cestu"
+  },
+  "icu:debugLogFileAccessLost": {
+    "messageformat": "Collie ztratilo přístup k souborům. Restartujte Collie a uložte protokol ladění znovu."
+  },
+  "icu:Toast--FileAccessLost": {
+    "messageformat": "Collie ztratilo přístup k souborům. Restartujte Collie a uložte znovu."
+  },
+  "icu:debugLogPathCopied": {
+    "messageformat": "Cesta zkopírována"
+  },
+  "icu:debugLogSavedBanner": {
+    "messageformat": "Protokol ladění uložen do {path}"
+  }
+}

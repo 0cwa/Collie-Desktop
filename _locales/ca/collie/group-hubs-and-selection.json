@@ -1,0 +1,29 @@
+{
+  "icu:ChatListSelection__Exit": {
+    "messageformat": "Surt de la selecció"
+  },
+  "icu:ChatListSelection__SelectAll": {
+    "messageformat": "Selecciona-ho tot"
+  },
+  "icu:ChatListSelection__DeselectAll": {
+    "messageformat": "Eliminar selecció"
+  },
+  "icu:GroupHubs__EmptyList": {
+    "messageformat": "Agrupa xats relacionats sota un grup principal per canviar-hi ràpidament."
+  },
+  "icu:GroupHubs__JoinGroupFirst": {
+    "messageformat": "Uneix-te a un grup per crear un nucli de grups."
+  },
+  "icu:GroupHubs__Editor__StepGeneralHint": {
+    "messageformat": "Tria el grup principal d'aquest nucli. Només en aquest dispositiu."
+  },
+  "icu:GroupHubs__Editor__StepRoomsHint": {
+    "messageformat": "Tria les sales que s’obriran des de {groupName}. Només en aquest dispositiu."
+  },
+  "icu:GroupHubs__Editor__Next": {
+    "messageformat": "Següent"
+  },
+  "icu:GroupHubs__MarkedUnread": {
+    "messageformat": "Per llegir"
+  }
+}

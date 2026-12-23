@@ -1,0 +1,44 @@
+{
+  "icu:CollieSearch__FromChip": {
+    "messageformat": "送信者"
+  },
+  "icu:CollieSearch__FromChipActive": {
+    "messageformat": "送信者: {name}"
+  },
+  "icu:CollieSearch__DateChip": {
+    "messageformat": "日付"
+  },
+  "icu:CollieSearch__DateRangeTitle": {
+    "messageformat": "期間"
+  },
+  "icu:CollieSearch__DateFromActive": {
+    "messageformat": "{date}から"
+  },
+  "icu:CollieSearch__DateThroughActive": {
+    "messageformat": "{date}まで"
+  },
+  "icu:CollieSearch__DateRangeActive": {
+    "messageformat": "{from} – {through}"
+  },
+  "icu:CollieSearch__DateLast7Days": {
+    "messageformat": "過去7日間"
+  },
+  "icu:CollieSearch__DateLast30Days": {
+    "messageformat": "過去30日間"
+  },
+  "icu:CollieSearch__DateRangeInvalid": {
+    "messageformat": "開始日は終了日以前にしてください。"
+  },
+  "icu:CollieSearch__ClearDate": {
+    "messageformat": "日付をクリア"
+  },
+  "icu:CollieSearch__ClearChip": {
+    "messageformat": "クリア"
+  },
+  "icu:CollieSearch__Apply": {
+    "messageformat": "適用"
+  },
+  "icu:CollieSearch__FiltersLabel": {
+    "messageformat": "メッセージ検索フィルター"
+  }
+}

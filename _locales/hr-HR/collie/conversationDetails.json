@@ -1,0 +1,41 @@
+{
+  "icu:ConversationDetails__CollieSectionTitle": {
+    "messageformat": "Collie"
+  },
+  "icu:ConversationDetails__CollieSectionFooter": {
+    "messageformat": "Ove se postavke primjenjuju samo na ovaj razgovor na ovom uređaju."
+  },
+  "icu:IncomingCallPermission__disabled-device": {
+    "messageformat": "Pozivi su onemogućeni na ovom uređaju u postavkama poziva."
+  },
+  "icu:IncomingCallPermission__direct-description": {
+    "messageformat": "Odredite trebaju li pozivi ovog kontakta zvoniti na ovom uređaju."
+  },
+  "icu:DeviceCallingDisabled__tooltip": {
+    "messageformat": "Pozivi su onemogućeni na ovom uređaju"
+  },
+  "icu:MessageTextFilters__active-count": {
+    "messageformat": "{count, plural, one {# filtar} few {# filtra} many {# filtara} other {# filtra}}"
+  },
+  "icu:MessageTextFilters__none-active": {
+    "messageformat": "Isključeno"
+  },
+  "icu:MessageTextFilters__placeholder": {
+    "messageformat": "Jedna fraza po retku"
+  },
+  "icu:GroupHubs__ConfiguredSubtitle": {
+    "messageformat": "{count, plural, one {# povezana soba na ovom uređaju} few {# povezane sobe na ovom uređaju} many {# povezanih soba na ovom uređaju} other {# povezane sobe na ovom uređaju}}"
+  },
+  "icu:GroupHubs__UnconfiguredSubtitle": {
+    "messageformat": "Organizirajte povezane grupe na ovom uređaju"
+  },
+  "icu:MessageDetail__sending-device-primary": {
+    "messageformat": "Glavni uređaj ({deviceId, number})"
+  },
+  "icu:MessageDetail__sending-device-linked": {
+    "messageformat": "Povezani uređaj ({deviceId, number})"
+  },
+  "icu:MessageDetail__copy-device-id": {
+    "messageformat": "Kopiraj ID uređaja pošiljatelja"
+  }
+}

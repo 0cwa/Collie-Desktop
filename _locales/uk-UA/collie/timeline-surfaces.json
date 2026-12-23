@@ -1,0 +1,32 @@
+{
+  "icu:JumpToDate__description": {
+    "messageformat": "Виберіть дату, щоб перейти до повідомлень за той день."
+  },
+  "icu:LocalTranslation__active-banner": {
+    "messageformat": "Переклад іспанських повідомлень на цьому пристрої"
+  },
+  "icu:LocalTranslation__turn-off": {
+    "messageformat": "Вимкнути"
+  },
+  "icu:LocalTranslation__hide": {
+    "messageformat": "Сховати переклад"
+  },
+  "icu:LocalTranslation__retry": {
+    "messageformat": "Повторити спробу"
+  },
+  "icu:LocalTranslation__dismiss": {
+    "messageformat": "Закрити"
+  },
+  "icu:LocalTranslation__ready": {
+    "messageformat": "Переклад готовий"
+  },
+  "icu:ImageGrid__viewPhoto": {
+    "messageformat": "Переглянути фото"
+  },
+  "icu:MessageRequests--message-group-admission-checking": {
+    "messageformat": "Ваші налаштування запрошень відкладають цю групу до перевірки учасників. Перевірте склад, щоб побачити, хто в ній, перш ніж приєднатися."
+  },
+  "icu:MessageRequests--message-group-admission-review": {
+    "messageformat": "Ваші налаштування запрошень відклали цю групу для перевірки. Прийміть запрошення, щоб приєднатися та поділитися іменем і фото з учасниками."
+  }
+}

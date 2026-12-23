@@ -1,0 +1,17 @@
+{
+  "icu:CollieDonations__title": {
+    "messageformat": "Collie-க்கு நன்கொடை"
+  },
+  "icu:CollieDonations__description": {
+    "messageformat": "Collie சமூக நன்கொடைகளால் இயங்கும் சுயாதீன திறந்தமூலத் திட்டம். Liberapay அல்லது GitHub Sponsors மூலம் ஆதரியுங்கள்."
+  },
+  "icu:CollieDonations__liberapay": {
+    "messageformat": "Liberapay-இல் நன்கொடை"
+  },
+  "icu:CollieDonations__githubSponsors": {
+    "messageformat": "GitHub Sponsors-இல் நன்கொடை"
+  },
+  "icu:CollieDonations__website": {
+    "messageformat": "collie.im தளத்தைக் காண்க"
+  }
+}

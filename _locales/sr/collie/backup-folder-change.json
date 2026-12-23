@@ -1,0 +1,20 @@
+{
+  "icu:LocalBackups__change-folder": {
+    "messageformat": "Промени фолдер"
+  },
+  "icu:LocalBackups__change-folder-description": {
+    "messageformat": "Будуће резервне копије ће ићи у нови фолдер. Раније копије остају где јесу."
+  },
+  "icu:LocalBackups__folder-error": {
+    "messageformat": "Није могуће користити овај фолдер. Изаберите фолдер у који може да се уписује ван постојећих резервних копија."
+  },
+  "icu:LocalBackups__empty-folder": {
+    "messageformat": "Још нема копије"
+  },
+  "icu:LocalBackups__turn-off-description": {
+    "messageformat": "Мораћете поново да укључите резервне копије да бисте правили нове. Копије у ранијим фолдерима остају где јесу."
+  },
+  "icu:LocalBackups__delete-current": {
+    "messageformat": "Обриши све резервне копије у тренутном фолдеру"
+  }
+}
