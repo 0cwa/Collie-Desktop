@@ -50,6 +50,7 @@ kind = "feature"
 about = "Collie names, icons and artwork in the app"
 paths = [
   "images/collie-foreground.svg",
+  "scripts/collie-tray-icon.mjs",
   "tooling/rebrand-locales*.mjs",
   "tooling/packaging/prepare-branding*.mjs",
 ]
