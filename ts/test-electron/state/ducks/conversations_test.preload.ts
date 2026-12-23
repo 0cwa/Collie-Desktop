@@ -15,6 +15,7 @@ import {
   truncate,
   writeFile,
 } from 'node:fs/promises';
+import fs from 'node:fs';
 import path from 'node:path';
 import type { ReadonlyDeep } from 'type-fest';
 
@@ -73,6 +74,10 @@ import {
 } from '../../../state/ducks/storyDistributionLists.preload.ts';
 import { MY_STORY_ID } from '../../../types/Stories.std.ts';
 import type { ReadonlyMessageAttributesType } from '../../../model-types.std.ts';
+import type { AttachmentType } from '../../../types/Attachment.std.ts';
+import { IMAGE_PNG } from '../../../types/MIME.std.ts';
+import { ToastType } from '../../../types/Toast.std.ts';
+import { SHOW_TOAST } from '../../../state/ducks/toast.dom.ts';
 import { strictAssert } from '../../../util/assert.std.ts';
 import { getConversationCallMode } from '../../../util/getConversationCallMode.std.ts';
 import { itemStorage } from '../../../textsecure/Storage.dom.ts';
@@ -143,6 +148,99 @@ describe('both/state/ducks/conversations', () => {
     rootReducer(undefined, noopAction('getEmptyRootState'));
 
   let createGroupStub: sinon.SinonStub;
+
+  describe('saving attachments after the document portal restarted', () => {
+    let sandbox: sinon.SinonSandbox;
+    let attachment: AttachmentType;
+    let directory: string;
+    let dispatch: sinon.SinonSpy;
+    let showSaveDialog: sinon.SinonStub;
+
+    beforeEach(async () => {
+      sandbox = sinon.createSandbox();
+      dispatch = sandbox.spy();
+      directory = path.join(
+        window.SignalContext.config.tempPath,
+        `collie-lost-access-${generateUuid()}`
+      );
+      attachment = {
+        ...(await writeNewAttachmentData(new Uint8Array(256 * 1024))),
+        contentType: IMAGE_PNG,
+      };
+      showSaveDialog = sandbox.stub(window.IPC, 'showSaveDialog').resolves({
+        canceled: false,
+        filePath: path.join(directory, 'photo.png'),
+      });
+      sandbox.stub(window.IPC, 'showOpenFolderDialog').resolves({
+        canceled: false,
+        dirPath: directory,
+      });
+
+      const originalOpen = fs.open;
+      sandbox
+        .stub(fs, 'open')
+        .callsFake((target: fs.PathLike, ...args: Array<unknown>) => {
+          if (String(target).startsWith(directory)) {
+            const callback = args.at(-1) as (error: Error) => void;
+            callback(
+              Object.assign(new Error('ENOTCONN'), { code: 'ENOTCONN' })
+            );
+            return;
+          }
+          Reflect.apply(originalOpen, fs, [target, ...args]);
+        });
+    });
+
+    afterEach(() => sandbox.restore());
+
+    function getState() {
+      const state = getEmptyRootState();
+      return {
+        ...state,
+        user: { ...state.user, i18n: window.SignalContext.i18n },
+      };
+    }
+
+    function assertAskedToRestart(): void {
+      sinon.assert.calledOnceWithExactly(dispatch, {
+        type: SHOW_TOAST,
+        payload: { toastType: ToastType.FileAccessLost },
+      });
+    }
+
+    it('asks to restart when saving one', async () => {
+      await actions.saveAttachment(attachment)(dispatch, getState, undefined);
+      assertAskedToRestart();
+    });
+
+    it('shows an error instead of waiting when the key is damaged', async () => {
+      const damaged = { ...attachment, localKey: 'AAAA' };
+      showSaveDialog.resolves({
+        canceled: false,
+        filePath: `${window.SignalContext.config.tempPath}/${generateUuid()}`,
+      });
+      await actions.saveAttachment(damaged)(dispatch, getState, undefined);
+      sinon.assert.calledOnceWithExactly(dispatch, {
+        type: SHOW_TOAST,
+        payload: { toastType: ToastType.Error },
+      });
+    });
+
+    it('shows nothing when the dialog is canceled', async () => {
+      showSaveDialog.resolves({ canceled: true });
+      await actions.saveAttachment(attachment)(dispatch, getState, undefined);
+      sinon.assert.notCalled(dispatch);
+    });
+
+    it('asks to restart when saving several', async () => {
+      await actions.saveAttachments([attachment, attachment])(
+        dispatch,
+        getState,
+        undefined
+      );
+      assertAskedToRestart();
+    });
+  });
 
   describe('saveDisplayedAvatar', () => {
     const conversationId = 'avatar-export-test';
@@ -280,6 +378,35 @@ describe('both/state/ducks/conversations', () => {
 
       assert.deepEqual(await readFile(retryPath), bytes);
       assert.equal(showSaveDialogStub.callCount, 2);
+    });
+
+    it('asks to restart after the document portal restarted', async () => {
+      const avatar = await createLocalAvatar(jpeg);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      showSaveDialogStub.resolves({
+        canceled: false,
+        filePath: path.join(exportDirectory, 'photo.jpg'),
+      });
+      sandbox
+        .stub(fs.promises, 'open')
+        .callThrough()
+        .withArgs(sinon.match(exportDirectory))
+        .rejects(Object.assign(new Error('ENOTCONN'), { code: 'ENOTCONN' }));
+      const dispatch = sandbox.spy();
+
+      await assert.isRejected(
+        actions.saveDisplayedAvatar(conversationId, identity)(
+          dispatch,
+          getEmptyRootState,
+          undefined
+        )
+      );
+      sinon.assert.calledOnceWithExactly(dispatch, {
+        type: SHOW_TOAST,
+        payload: { toastType: ToastType.FileAccessLost },
+      });
     });
 
     it('rejects a replacement downloaded from the same URL', async () => {

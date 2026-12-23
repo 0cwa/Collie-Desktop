@@ -162,7 +162,7 @@ export async function saveAttachment({
   const pipe = new PassThrough();
 
   try {
-    const [result] = await Promise.all([
+    const [saved, decrypted] = await Promise.allSettled([
       saveAttachmentToDisk({
         data: { type: 'stream', stream: pipe },
         name,
@@ -177,14 +177,29 @@ export async function saveAttachment({
           keysBase64: attachment.localKey,
         },
         pipe
-      ),
+      ).catch(error => {
+        // Decryption can fail before it uses the pipe. Don't leave the write
+        // waiting for data.
+        if (!pipe.destroyed) {
+          pipe.on('error', () => undefined);
+          pipe.destroy(error);
+        }
+        throw error;
+      }),
     ]);
 
-    if (!result) {
+    // A failed or canceled save also breaks decryption, so check it first.
+    if (saved.status === 'rejected') {
+      throw saved.reason;
+    }
+    if (saved.value == null) {
       return null;
     }
+    if (decrypted.status === 'rejected') {
+      throw decrypted.reason;
+    }
 
-    return result.fullPath;
+    return saved.value.fullPath;
   } catch (error) {
     if (error.name === 'AbortError') {
       return null;

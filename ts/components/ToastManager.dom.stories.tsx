@@ -163,6 +163,8 @@ function getToast(toastType: ToastType): AnyToast {
       return { toastType: ToastType.FailedToFetchUsername };
     case ToastType.FailedToImportBackup:
       return { toastType: ToastType.FailedToImportBackup };
+    case ToastType.FileAccessLost:
+      return { toastType: ToastType.FileAccessLost };
     case ToastType.FileSaved:
       return {
         toastType: ToastType.FileSaved,

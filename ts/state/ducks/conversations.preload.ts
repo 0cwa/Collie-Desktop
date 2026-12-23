@@ -2438,7 +2438,7 @@ let savingDisplayedAvatar = false;
 function saveDisplayedAvatar(
   conversationId: string,
   displayedAvatarIdentity: string
-): AsyncStateThunk<NoopActionType> {
+): AsyncStateThunk<NoopActionType | ShowToastActionType> {
   return async dispatch => {
     if (savingDisplayedAvatar) {
       return;
@@ -2447,6 +2447,9 @@ function saveDisplayedAvatar(
     try {
       await exportDisplayedAvatar(conversationId, displayedAvatarIdentity);
       dispatch(noopAction('saveDisplayedAvatar'));
+    } catch (error) {
+      dispatch(showSaveFailedToast(error));
+      throw error;
     } finally {
       savingDisplayedAvatar = false;
     }
@@ -4269,6 +4272,24 @@ function initiateMigrationToGroupV2(conversationId: string): NoopActionType {
   return noopAction('initiateMigrationToGroupV2');
 }
 
+function showSaveFailedToast(error: unknown): ShowToastActionType {
+  // Closing the streams of a failed write fails too, which wraps the error.
+  let cause = error;
+  while (cause instanceof SuppressedError) {
+    cause = cause.suppressed;
+  }
+  log.error('Failed to save:', Errors.toLogFormat(cause));
+  // A Flatpak loses its access to chosen files when the desktop's document
+  // portal restarts, and only gets it back when the app restarts.
+  const isAccessLost = (cause as NodeJS.ErrnoException)?.code === 'ENOTCONN';
+  return {
+    type: SHOW_TOAST,
+    payload: {
+      toastType: isAccessLost ? ToastType.FileAccessLost : ToastType.Error,
+    },
+  };
+}
+
 export type SaveAttachmentActionCreatorType = ReadonlyDeep<
   (attachment: AttachmentType, timestamp?: number, index?: number) => unknown
 >;
@@ -4299,11 +4320,17 @@ function saveAttachment(
       return;
     }
 
-    const fullPath = await doSaveAttachment({
-      attachment,
-      index: index + 1,
-      timestamp,
-    });
+    let fullPath: string | null;
+    try {
+      fullPath = await doSaveAttachment({
+        attachment,
+        index: index + 1,
+        timestamp,
+      });
+    } catch (error) {
+      dispatch(showSaveFailedToast(error));
+      return;
+    }
 
     if (fullPath) {
       dispatch({
@@ -4410,13 +4437,7 @@ function saveAttachments(
         },
       });
     } catch (e) {
-      log.error('Error in saveAttachments():', Errors.toLogFormat(e));
-      dispatch({
-        type: SHOW_TOAST,
-        payload: {
-          toastType: ToastType.Error,
-        },
-      });
+      dispatch(showSaveFailedToast(e));
     }
   };
 }

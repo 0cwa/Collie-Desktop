@@ -55,6 +55,7 @@ export enum ToastType {
   FailedToFetchPhoneNumber = 'FailedToFetchPhoneNumber',
   FailedToFetchUsername = 'FailedToFetchUsername',
   FailedToImportBackup = 'FailedToImportBackup',
+  FileAccessLost = 'FileAccessLost',
   FileSaved = 'FileSaved',
   FileSize = 'FileSize',
   GroupLinkCopied = 'GroupLinkCopied',
@@ -205,6 +206,7 @@ export type AnyToast =
   | { toastType: ToastType.FailedToFetchPhoneNumber }
   | { toastType: ToastType.FailedToFetchUsername }
   | { toastType: ToastType.FailedToImportBackup }
+  | { toastType: ToastType.FileAccessLost }
   | {
       toastType: ToastType.FileSaved;
       parameters: { fullPath: string; countOfFiles?: number };
