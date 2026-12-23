@@ -352,10 +352,13 @@ paths = ["app/collie/debugLogExport.main.ts"]
 
 [layers.save-after-lost-file-access]
 kind = "feature"
-about = "Save files after the desktop's document portal restarted"
+about = "Save and attach files after the desktop's document portal restarted"
 paths = [
   "ts/util/lostFileAccess.node.ts",
   "ts/util/getSaveFailedToast.std.ts",
+  "ts/util/getReadableFile.preload.ts",
+  "ts/test-helpers/stubNewSandbox.node.ts",
+  "ts/test-electron/util/getReadableFile_test.preload.ts",
 ]
 
 [layers.account-storage]

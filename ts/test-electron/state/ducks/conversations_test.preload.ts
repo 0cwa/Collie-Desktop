@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ReadonlyDeep } from 'type-fest';
 
+import { stubNewSandbox } from '../../../test-helpers/stubNewSandbox.node.ts';
 import * as Bytes from '../../../Bytes.std.ts';
 import { reducer as rootReducer } from '../../../state/reducer.preload.ts';
 import { noopAction } from '../../../state/ducks/noop.std.ts';
@@ -135,37 +136,6 @@ function messageChanged(
       conversationId,
       data,
     },
-  };
-}
-
-// Makes files in `directory` reachable only through `flatpak-spawn`, which runs
-// the command here without its own options.
-async function stubNewSandbox(
-  sandbox: sinon.SinonSandbox,
-  directory: string
-): Promise<() => void> {
-  const { PATH: originalPath, container } = process.env;
-  const bin = path.join(directory, 'bin');
-  await mkdir(bin);
-  await writeFile(
-    path.join(bin, 'flatpak-spawn'),
-    '#!/bin/sh\nwhile case "$1" in --*) ;; *) false ;; esac; do shift; done\nexec "$@"\n',
-    { mode: 0o700 }
-  );
-  process.env.PATH = `${bin}:${originalPath}`;
-  process.env.container = 'flatpak';
-  sandbox
-    .stub(fs.promises, 'lstat')
-    .callThrough()
-    .withArgs(sinon.match(directory))
-    .rejects(Object.assign(new Error('ENOTCONN'), { code: 'ENOTCONN' }));
-  return () => {
-    process.env.PATH = originalPath;
-    if (container == null) {
-      delete process.env.container;
-    } else {
-      process.env.container = container;
-    }
   };
 }
 

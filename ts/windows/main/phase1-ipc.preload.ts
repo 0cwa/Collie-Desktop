@@ -3,6 +3,7 @@
 
 import * as semver from 'semver';
 
+import { getReadableFile } from '../../util/getReadableFile.preload.ts';
 import { parseIntWithFallback } from '../../util/parseIntWithFallback.std.ts';
 import { ThemeType } from '../../types/Util.std.ts';
 import { Environment } from '../../environment.std.ts';
@@ -33,6 +34,7 @@ window.RETRY_DELAY = false;
 window.ConversationController = new ConversationController();
 window.platform = process.platform;
 window.getTitle = () => title;
+window.getReadableFile = getReadableFile;
 window.getAppInstance = () => config.appInstance;
 window.getVersion = () => config.version;
 window.getBuildCreation = () => parseIntWithFallback(config.buildCreation, 0);

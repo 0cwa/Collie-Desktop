@@ -6,6 +6,7 @@ import { useState, useCallback } from 'react';
 
 import type { LocalizerType } from '../types/Util.std.ts';
 import type { ShowToastAction } from '../state/ducks/toast.dom.ts';
+import { VIDEO_MP4 } from '../types/MIME.std.ts';
 import { ToastType } from '../types/Toast.std.ts';
 import {
   isVideoGoodForStories,
@@ -40,11 +41,20 @@ export function StoriesAddStoryButton({
     input.accept = 'image/*,video/mp4';
     input.type = 'file';
     input.onchange = async () => {
-      const file = input.files ? input.files[0] : undefined;
+      const pickedFile = input.files ? input.files[0] : undefined;
 
-      if (!file) {
+      if (!pickedFile) {
         return;
       }
+
+      // Other files are not read here.
+      const file =
+        (pickedFile.type === VIDEO_MP4 &&
+          (await window.getReadableFile?.(
+            pickedFile,
+            maxAttachmentVideoSize
+          ))) ||
+        pickedFile;
 
       const result = await isVideoGoodForStories(file, {
         maxAttachmentVideoSize,

@@ -24,12 +24,13 @@ import { TranscodingTargetQuality } from '../types/transcoding.std.ts';
 import { isVideoAttachment } from './Attachment.std.ts';
 import { strictAssert } from './assert.std.ts';
 import { writeNewDraftStream, deleteDraftFile } from './migrations.preload.ts';
+import { getReadableFile } from './getReadableFile.preload.ts';
 import { getMaxVideoDuration } from './getTranscodingOptions.dom.ts';
 
 const log = createLogger('processAttachment');
 
 export async function processAttachment(
-  file: File,
+  pickedFile: File,
   options: {
     generateScreenshot: boolean;
     flags: number | null;
@@ -37,7 +38,27 @@ export async function processAttachment(
     disableTranscoding?: boolean;
   }
 ): Promise<AttachmentDraftType | undefined> {
-  let fileType = stringToMIMEType(file.type);
+  let fileType = stringToMIMEType(pickedFile.type);
+  // Videos can become smaller.
+  const pickedSizeLimit = isVideoTypeTranscodable(fileType)
+    ? undefined
+    : getAttachmentSizeLimit({ contentType: fileType, getRemoteConfigValue });
+  const file = await getReadableFile(pickedFile, pickedSizeLimit);
+  if (
+    file !== pickedFile &&
+    pickedSizeLimit != null &&
+    isAttachmentTooLarge({
+      plaintextSize: file.size,
+      ciphertextLimit: pickedSizeLimit,
+    })
+  ) {
+    // The composer could not check this yet, and this may be part of the file.
+    window.reduxActions.toast.showToast({
+      toastType: ToastType.FileSize,
+      parameters: getRenderDetailsForLimit(pickedSizeLimit),
+    });
+    return undefined;
+  }
 
   let attachment: AttachmentDraftType | undefined;
   let plaintextSize = file.size;
