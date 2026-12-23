@@ -5,6 +5,7 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { join } from 'node:path';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { assert } from './utils/assert.mjs';
+import { generateCollieTrayIcon } from './collie-tray-icon.mjs';
 
 const baseDir = join(import.meta.dirname, '..');
 const fontsDir = join(baseDir, 'fonts');
@@ -59,7 +60,7 @@ assert(Inter != null, `Failed to load fonts from ${fontsDir}`);
 
 const Constants = {
   fontFamily: 'Inter',
-  badgeColor: 'rgb(244, 67, 54)',
+  badgeColor: 'rgb(179, 0, 27)',
   badgeShadowColor: 'rgba(0, 0, 0, 0.25)',
 };
 
@@ -205,8 +206,10 @@ async function generateTrayIconImage(request) {
         continue;
       }
 
-      const boxX = variant.size - boxWidth - boxMargin; // right aligned
-      const boxY = boxMargin;
+      // Bottom left, to keep the collie's head visible
+      const boxX = boxMargin;
+      const boxY =
+        variant.size - boxHeight - boxMargin - variant.badgeShadowOffsetY;
       const boxMidX = boxX + boxWidth / 2;
       const boxMidY = boxY + boxHeight / 2;
       const boxRadius = Math.ceil(boxHeight / 2);
@@ -257,6 +260,13 @@ try {
     throw error;
   }
 }
+
+await mkdir(trayIconsBaseDir, { recursive: true });
+await Promise.all(
+  Object.values(Variants).map(async ({ size, image }) => {
+    await writeFile(image, await generateCollieTrayIcon(size));
+  })
+);
 
 /** @type {Array<TrayIconImageRequest>} */
 const requests = [];
