@@ -31,6 +31,7 @@ import * as Attachment from '../../util/Attachment.std.ts';
 import { saveAttachment as doSaveAttachment } from '../../util/attachments.preload.ts';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import { AttachmentDownloadUrgency } from '../../types/AttachmentDownload.std.ts';
+import { getSaveFailedToast } from '../../util/getSaveFailedToast.std.ts';
 import { isFileDangerous } from '../../util/isFileDangerous.std.ts';
 import { getLocalAttachmentUrl } from '../../util/getLocalAttachmentUrl.std.ts';
 import { instance as libphonenumberInstance } from '../../util/libphonenumberInstance.std.ts';
@@ -4273,21 +4274,7 @@ function initiateMigrationToGroupV2(conversationId: string): NoopActionType {
 }
 
 function showSaveFailedToast(error: unknown): ShowToastActionType {
-  // Closing the streams of a failed write fails too, which wraps the error.
-  let cause = error;
-  while (cause instanceof SuppressedError) {
-    cause = cause.suppressed;
-  }
-  log.error('Failed to save:', Errors.toLogFormat(cause));
-  // A Flatpak loses its access to chosen files when the desktop's document
-  // portal restarts, and only gets it back when the app restarts.
-  const isAccessLost = (cause as NodeJS.ErrnoException)?.code === 'ENOTCONN';
-  return {
-    type: SHOW_TOAST,
-    payload: {
-      toastType: isAccessLost ? ToastType.FileAccessLost : ToastType.Error,
-    },
-  };
+  return { type: SHOW_TOAST, payload: getSaveFailedToast(error) };
 }
 
 export type SaveAttachmentActionCreatorType = ReadonlyDeep<

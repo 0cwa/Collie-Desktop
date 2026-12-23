@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux';
 import type { JSX } from 'react';
 
 import { ProfileEditor } from '../../components/ProfileEditor.dom.tsx';
+import { getSaveFailedToast } from '../../util/getSaveFailedToast.std.ts';
 import { saveAttachmentToDisk } from '../../util/migrations.preload.ts';
 import { contactByEncryptedUsernameRoute } from '../../util/signalRoutes.std.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
@@ -103,6 +104,15 @@ export const SmartProfileEditor = memo(function SmartProfileEditor() {
   const { showToast } = useToastActions();
   const { changeLocation } = useNavActions();
 
+  const saveToDisk: typeof saveAttachmentToDisk = async options => {
+    try {
+      return await saveAttachmentToDisk(options);
+    } catch (error) {
+      showToast(getSaveFailedToast(error));
+      return null;
+    }
+  };
+
   let errorDialog: JSX.Element | undefined;
   if (hasError) {
     errorDialog = (
@@ -160,7 +170,7 @@ export const SmartProfileEditor = memo(function SmartProfileEditor() {
         renderUsernameEditor={renderUsernameEditor}
         replaceAvatar={replaceAvatar}
         resetUsernameLink={resetUsernameLink}
-        saveAttachmentToDisk={saveAttachmentToDisk}
+        saveAttachmentToDisk={saveToDisk}
         saveAvatarToDisk={saveAvatarToDisk}
         setEditState={setEditState}
         setUsernameEditState={setUsernameEditState}

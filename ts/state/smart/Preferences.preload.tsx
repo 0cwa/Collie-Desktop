@@ -53,6 +53,7 @@ import {
 } from '../../textsecure/WebAPI.preload.ts';
 import { getCustomChatColors } from '../selectors/chatColors.std.ts';
 import { getDefaultBubbleColor } from '../selectors/account.std.ts';
+import { getSaveFailedToast } from '../../util/getSaveFailedToast.std.ts';
 import { saveAttachmentToDisk } from '../../util/migrations.preload.ts';
 import { format } from '../../types/PhoneNumber.std.ts';
 import {
@@ -1206,16 +1207,20 @@ export function SmartPreferences(): JSX.Element | null {
   }, []);
 
   const saveAccountKeysPDF = useCallback(async () => {
-    const data = await window.Events.generatePDF({
-      view: 'account-keys',
-      serviceId: me.serviceId,
-      backupKey,
-    });
-    await saveAttachmentToDisk({
-      name: 'Signal_AccountKeys.pdf',
-      data: { type: 'bytes', bytes: [data] },
-    });
-  }, [me.serviceId, backupKey]);
+    try {
+      const data = await window.Events.generatePDF({
+        view: 'account-keys',
+        serviceId: me.serviceId,
+        backupKey,
+      });
+      await saveAttachmentToDisk({
+        name: 'Signal_AccountKeys.pdf',
+        data: { type: 'bytes', bytes: [data] },
+      });
+    } catch (error) {
+      showToast(getSaveFailedToast(error));
+    }
+  }, [me.serviceId, backupKey, showToast]);
 
   if (currentLocation.tab !== NavTab.Settings) {
     return null;

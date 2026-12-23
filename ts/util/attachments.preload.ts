@@ -157,7 +157,10 @@ export async function saveAttachment({
    * When baseDir is provided, saveAttachmentToDisk() will save without prompting
    * and may overwrite existing files, so we need to append a suffix
    */
-  const name = getUnusedFilename({ filename: suggestedFilename, baseDir });
+  const name = await getUnusedFilename({
+    filename: suggestedFilename,
+    baseDir,
+  });
 
   const pipe = new PassThrough();
 
