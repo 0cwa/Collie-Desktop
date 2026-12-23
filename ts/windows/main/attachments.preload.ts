@@ -9,8 +9,8 @@ import {
   basename,
   parse as pathParse,
 } from 'node:path';
-import { existsSync, createWriteStream } from 'node:fs';
-import { mkdir, unlink } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { lstat, mkdir, unlink } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { clonefile } from '@signalapp/clonefile';
@@ -21,6 +21,11 @@ import { isPathInside } from '../../util/isPathInside.node.ts';
 import { writeWindowsZoneIdentifier } from '../../util/windowsZoneIdentifier.node.ts';
 import OS from '../../util/os/osPreload.dom.ts';
 import { getRelativePath, createName } from '../../util/attachmentPath.node.ts';
+import {
+  existsInNewSandbox,
+  hasLostFileAccess,
+  saveInNewSandbox,
+} from '../../util/lostFileAccess.node.ts';
 import { toHex } from '../../Bytes.std.ts';
 import { getRandomBytes } from '../../Crypto.node.ts';
 import { createLogger } from '../../logging/log.std.ts';
@@ -174,6 +179,11 @@ async function writeWithAttributes(
   target: string,
   data: Readable
 ): Promise<void> {
+  if (await hasLostFileAccess(target)) {
+    await saveInNewSandbox(target, data);
+    return;
+  }
+
   try {
     await using outStream = createWriteStream(target);
     await pipeline(data, outStream);
@@ -275,29 +285,40 @@ export const saveAttachmentToDisk = async ({
   };
 };
 
-export const getUnusedFilename = ({
+async function fileExists(path: string): Promise<boolean> {
+  try {
+    await lstat(path);
+    return true;
+  } catch {
+    // Without access every file looks missing, and would be overwritten.
+    return (await hasLostFileAccess(path)) && existsInNewSandbox(path);
+  }
+}
+
+export const getUnusedFilename = async ({
   filename,
   baseDir,
 }: {
   filename: string;
   baseDir?: string;
-}): string => {
+}): Promise<string> => {
   const { ext, name: mainFilename, base } = pathParse(filename);
 
-  if (baseDir == null || !existsSync(join(baseDir, base))) {
+  if (baseDir == null || !(await fileExists(join(baseDir, base)))) {
     return base;
   }
 
   for (let n = 1; n < GET_UNUSED_FILENAME_MAX_ATTEMPTS; n += 1) {
     const nextFilename = `${mainFilename}-${n}${ext}`;
-    if (!existsSync(join(baseDir, nextFilename))) {
+    // oxlint-disable-next-line no-await-in-loop
+    if (!(await fileExists(join(baseDir, nextFilename)))) {
       return nextFilename;
     }
   }
 
   const randomSuffix = toHex(getRandomBytes(4));
   const randomNextFilename = `${mainFilename}-${randomSuffix}${ext}`;
-  if (!existsSync(join(baseDir, randomNextFilename))) {
+  if (!(await fileExists(join(baseDir, randomNextFilename)))) {
     return randomNextFilename;
   }
 

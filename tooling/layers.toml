@@ -350,6 +350,14 @@ kind = "feature"
 about = "Local debug log export and the save-to-disk preference"
 paths = ["app/collie/debugLogExport.main.ts"]
 
+[layers.save-after-lost-file-access]
+kind = "feature"
+about = "Save files after the desktop's document portal restarted"
+paths = [
+  "ts/util/lostFileAccess.node.ts",
+  "ts/util/getSaveFailedToast.std.ts",
+]
+
 [layers.account-storage]
 kind = "feature"
 about = "Bind storage access and IPC to the signed-in account"

@@ -7,6 +7,7 @@ import { v4 as generateUuid } from 'uuid';
 import lodash from 'lodash';
 import {
   type FileHandle,
+  mkdir,
   mkdtemp,
   open,
   readdir,
@@ -19,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ReadonlyDeep } from 'type-fest';
 
+import * as Bytes from '../../../Bytes.std.ts';
 import { reducer as rootReducer } from '../../../state/reducer.preload.ts';
 import { noopAction } from '../../../state/ducks/noop.std.ts';
 import {
@@ -136,6 +138,37 @@ function messageChanged(
   };
 }
 
+// Makes files in `directory` reachable only through `flatpak-spawn`, which runs
+// the command here without its own options.
+async function stubNewSandbox(
+  sandbox: sinon.SinonSandbox,
+  directory: string
+): Promise<() => void> {
+  const { PATH: originalPath, container } = process.env;
+  const bin = path.join(directory, 'bin');
+  await mkdir(bin);
+  await writeFile(
+    path.join(bin, 'flatpak-spawn'),
+    '#!/bin/sh\nwhile case "$1" in --*) ;; *) false ;; esac; do shift; done\nexec "$@"\n',
+    { mode: 0o700 }
+  );
+  process.env.PATH = `${bin}:${originalPath}`;
+  process.env.container = 'flatpak';
+  sandbox
+    .stub(fs.promises, 'lstat')
+    .callThrough()
+    .withArgs(sinon.match(directory))
+    .rejects(Object.assign(new Error('ENOTCONN'), { code: 'ENOTCONN' }));
+  return () => {
+    process.env.PATH = originalPath;
+    if (container == null) {
+      delete process.env.container;
+    } else {
+      process.env.container = container;
+    }
+  };
+}
+
 describe('both/state/ducks/conversations', () => {
   const LIST_ID_1 = generateStoryDistributionId();
   const LIST_ID_2 = generateStoryDistributionId();
@@ -223,6 +256,102 @@ describe('both/state/ducks/conversations', () => {
       sinon.assert.calledOnceWithExactly(dispatch, {
         type: SHOW_TOAST,
         payload: { toastType: ToastType.Error },
+      });
+    });
+
+    describe('with a working new sandbox', () => {
+      let restorePath: (() => void) | undefined;
+
+      beforeEach(async function (this: Mocha.Context) {
+        if (process.platform !== 'linux') {
+          this.skip();
+        }
+        await mkdir(directory);
+        restorePath = await stubNewSandbox(sandbox, directory);
+      });
+
+      afterEach(async () => {
+        restorePath?.();
+        restorePath = undefined;
+        await rm(directory, { recursive: true, force: true });
+      });
+
+      it('saves one', async () => {
+        await writeFile(path.join(directory, 'photo.png'), 'old');
+        await actions.saveAttachment(attachment)(dispatch, getState, undefined);
+        assert.strictEqual(
+          dispatch.firstCall.args[0].payload.toastType,
+          ToastType.FileSaved
+        );
+        assert.deepEqual((await readdir(directory)).sort(), [
+          'bin',
+          'photo.png',
+        ]);
+        assert.deepEqual(
+          new Uint8Array(await readFile(path.join(directory, 'photo.png'))),
+          new Uint8Array(256 * 1024)
+        );
+      });
+
+      it('keeps the old file when the key is damaged', async () => {
+        await writeFile(path.join(directory, 'photo.png'), 'old');
+        const damaged = {
+          ...attachment,
+          localKey: Bytes.toBase64(new Uint8Array(64).fill(1)),
+        };
+        await actions.saveAttachment(damaged)(dispatch, getState, undefined);
+        sinon.assert.calledOnceWithExactly(dispatch, {
+          type: SHOW_TOAST,
+          payload: { toastType: ToastType.Error },
+        });
+        assert.deepEqual((await readdir(directory)).sort(), [
+          'bin',
+          'photo.png',
+        ]);
+        assert.strictEqual(
+          await readFile(path.join(directory, 'photo.png'), 'utf8'),
+          'old'
+        );
+      });
+
+      it('shows an error when the file cannot be replaced', async () => {
+        await mkdir(path.join(directory, 'photo.png'));
+        await actions.saveAttachment(attachment)(dispatch, getState, undefined);
+        sinon.assert.calledOnceWithExactly(dispatch, {
+          type: SHOW_TOAST,
+          payload: { toastType: ToastType.Error },
+        });
+        assert.deepEqual((await readdir(directory)).sort(), [
+          'bin',
+          'photo.png',
+        ]);
+      });
+
+      it('asks to restart when the new sandbox does not start', async () => {
+        await rm(path.join(directory, 'bin', 'flatpak-spawn'));
+        await actions.saveAttachment(attachment)(dispatch, getState, undefined);
+        assertAskedToRestart();
+        assert.deepEqual(await readdir(directory), ['bin']);
+      });
+
+      it('saves several without replacing files', async () => {
+        const named = { ...attachment, fileName: 'photo.png' };
+        await writeFile(path.join(directory, 'photo.png'), 'old');
+        await actions.saveAttachments([named, named])(
+          dispatch,
+          getState,
+          undefined
+        );
+        assert.deepEqual((await readdir(directory)).sort(), [
+          'bin',
+          'photo-1.png',
+          'photo-2.png',
+          'photo.png',
+        ]);
+        assert.strictEqual(
+          await readFile(path.join(directory, 'photo.png'), 'utf8'),
+          'old'
+        );
       });
     });
 
@@ -407,6 +536,59 @@ describe('both/state/ducks/conversations', () => {
         type: SHOW_TOAST,
         payload: { toastType: ToastType.FileAccessLost },
       });
+    });
+
+    it('saves in a new sandbox after the document portal restarted', async function (this: Mocha.Context) {
+      if (process.platform !== 'linux') {
+        this.skip();
+      }
+      const avatar = await createLocalAvatar(jpeg);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      const filePath = path.join(exportDirectory, 'photo.jpg');
+      showSaveDialogStub.resolves({ canceled: false, filePath });
+      const restorePath = await stubNewSandbox(sandbox, exportDirectory);
+      try {
+        await saveDisplayedAvatar(identity);
+      } finally {
+        restorePath();
+      }
+      assert.deepEqual(new Uint8Array(await readFile(filePath)), jpeg);
+    });
+
+    it('keeps the old file if the account changes while saving in a new sandbox', async function (this: Mocha.Context) {
+      if (process.platform !== 'linux') {
+        this.skip();
+      }
+      const avatar = await createLocalAvatar(jpeg);
+      const identity = getAvatarExportIdentity(avatar);
+      strictAssert(identity, 'avatar identity exists');
+      setDisplayedAvatar(avatar);
+      const filePath = path.join(exportDirectory, 'photo.jpg');
+      await writeFile(filePath, 'original');
+      showSaveDialogStub.resolves({ canceled: false, filePath });
+      const restorePath = await stubNewSandbox(sandbox, exportDirectory);
+      // Looking for the lost mount is the last step before the write.
+      (fs.promises.lstat as sinon.SinonStub)
+        .withArgs(exportDirectory)
+        .callsFake(async () => {
+          owner.returns(generateAci());
+          throw Object.assign(new Error('ENOTCONN'), { code: 'ENOTCONN' });
+        });
+      try {
+        await assert.isRejected(
+          saveDisplayedAvatar(identity),
+          'no longer available'
+        );
+      } finally {
+        restorePath();
+      }
+      assert.equal(await readFile(filePath, 'utf8'), 'original');
+      assert.deepEqual((await readdir(exportDirectory)).sort(), [
+        'bin',
+        'photo.jpg',
+      ]);
     });
 
     it('rejects a replacement downloaded from the same URL', async () => {

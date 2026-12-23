@@ -4,6 +4,7 @@
 import { createReadStream } from 'node:fs';
 import { open, rename, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { Readable } from 'node:stream';
 import { v4 as generateUuid } from 'uuid';
 import { concatenate } from '../Bytes.std.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
@@ -22,6 +23,7 @@ import {
   getAbsoluteAttachmentPath,
   readAttachmentData,
 } from './migrations.preload.ts';
+import { hasLostFileAccess, saveInNewSandbox } from './lostFileAccess.node.ts';
 import { getRegistrationSession } from './registration.dom.ts';
 
 const MAX_EXPORTED_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -102,6 +104,15 @@ export async function exportDisplayedAvatar(
     throw new Error('Missing photo destination');
   }
   requireCurrentAvatar();
+
+  if (await hasLostFileAccess(filePath)) {
+    await saveInNewSandbox(
+      filePath,
+      Readable.from([bytes]),
+      requireCurrentAvatar
+    );
+    return;
+  }
 
   // Only clean up a file we created. Never truncate the selected destination.
   const staging = join(dirname(filePath), `.photo-${generateUuid()}.tmp`);
