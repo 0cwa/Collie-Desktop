@@ -6,13 +6,35 @@
   <name>Collie Desktop</name>
   <summary>Private messaging and calls</summary>
   <description>
-    <p>Collie Desktop is an independent fork of Signal Desktop for messaging and calls. Link Collie Desktop to a compatible mobile account to use it.</p>
+    <p>Collie Desktop is a messaging app for private chats and calls, made from Signal Desktop. It links to Collie IM or another compatible app on your phone.</p>
+    <ul>
+      <li>Send messages and files, and make voice and video calls, with end-to-end encryption</li>
+      <li>Find messages by sender and date, and sort chats into folders with rules</li>
+      <li>Star messages to keep them at hand</li>
+      <li>Pick a colour palette, in light, dark or pure black</li>
+    </ul>
+    <p>It is an independent project, not made or endorsed by Signal.</p>
   </description>
   <developer id="io.github._0cwa">
     <name>Collie Desktop contributors</name>
   </developer>
   <launchable type="desktop-id">io.github._0cwa.CollieDesktop.desktop</launchable>
-  <url type="homepage">https://github.com/0cwa/Collie-Desktop</url>
+  <url type="homepage">https://collie.im</url>
   <url type="bugtracker">https://github.com/0cwa/Collie-Desktop/issues</url>
+  <url type="vcs-browser">https://github.com/0cwa/Collie-Desktop</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Chat with friends</caption>
+      <image>https://0cwa.github.io/flatpaks/screenshots/io.github._0cwa.CollieDesktop/chat.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Dark mode</caption>
+      <image>https://0cwa.github.io/flatpaks/screenshots/io.github._0cwa.CollieDesktop/chat-dark.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choose the colours</caption>
+      <image>https://0cwa.github.io/flatpaks/screenshots/io.github._0cwa.CollieDesktop/appearance.png</image>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
 </component>

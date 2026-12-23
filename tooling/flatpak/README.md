@@ -8,7 +8,7 @@ The `collie-desktop-flatpak-x86_64` Actions artifact contains `collie-desktop.fl
 
 ## Local build
 
-Install the repository’s pinned Node and pnpm and the Flatpak tools. Install the Freedesktop Platform, SDK and Electron2.BaseApp for 26.08 from Flathub. Start from a fresh Collie checkout with no pre-existing build outputs and choose an output path that does not exist.
+Install the repository’s pinned Node and pnpm, the Flatpak tools and AppStream with its `compose` command (`appstream-compose` on Ubuntu). Install the Freedesktop Platform, SDK and Electron2.BaseApp for 26.08 from Flathub. Start from a fresh Collie checkout with no pre-existing build outputs and choose an output path that does not exist.
 
 ```sh
 pnpm install --frozen-lockfile

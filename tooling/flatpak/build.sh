@@ -74,7 +74,22 @@ install -Dm755 tooling/flatpak/collie-desktop "$files/bin/collie-desktop"
 install -Dm644 "tooling/flatpak/$app_id.desktop" "$files/share/applications/$app_id.desktop"
 install -Dm644 "tooling/flatpak/$app_id.metainfo.xml" "$files/share/metainfo/$app_id.metainfo.xml"
 install -Dm644 "tooling/flatpak/$app_id.png" "$files/share/icons/hicolor/192x192/apps/$app_id.png"
+for size in 64 128; do
+  install -Dm644 "tooling/flatpak/$app_id-$size.png" "$files/share/icons/hicolor/${size}x$size/apps/$app_id.png"
+done
 install -Dm644 LICENSE "$files/share/licenses/collie-desktop/LICENSE"
+
+# App stores read the name, description and icons from share/app-info.
+image_format=()
+if appstreamcli compose --help | grep -q -- --image-format; then
+  image_format=(--image-format=png)
+fi
+appstreamcli compose --no-net --prefix=/ --origin="$app_id" "${image_format[@]}" \
+  --result-root="$files" --data-dir="$files/share/app-info/xmls" \
+  --icons-dir="$files/share/app-info/icons/flatpak" --components="$app_id" "$files"
+for file in "xmls/$app_id.xml.gz" "icons/flatpak/64x64/$app_id.png" "icons/flatpak/128x128/$app_id.png"; do
+  test -s "$files/share/app-info/$file"
+done
 
 flatpak build-finish --no-inherit-permissions --command=collie-desktop \
   --share=ipc --share=network --socket=wayland --socket=fallback-x11 \
