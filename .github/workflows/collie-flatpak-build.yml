@@ -70,7 +70,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            appstream dbus-daemon desktop-file-utils flatpak gir1.2-glib-2.0 jq python3-gi x11-utils xdotool xvfb xauth
+            appstream appstream-compose dbus-daemon desktop-file-utils flatpak gir1.2-glib-2.0 jq python3-gi x11-utils xdotool xvfb xauth
           sudo flatpak --system remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak --system install --noninteractive flathub \
             org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08 org.electronjs.Electron2.BaseApp//26.08
