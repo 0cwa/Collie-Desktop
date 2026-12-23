@@ -47,7 +47,7 @@ jobs:
             /package.json
             /build/intl-linter/
             /_locales/en/messages.json
-            /_locales/en/collie/
+            /_locales/*/collie/
 
       - name: Read translations as data from the selected commit
         if: github.event_name == 'workflow_dispatch'
@@ -93,6 +93,11 @@ jobs:
       - name: Check English translations
         working-directory: build/intl-linter
         run: ./node_modules/.bin/tsx linter.node.ts
+
+      # A manual run replaces only the English strings with the selected commit's.
+      - name: Check other languages
+        if: github.event_name != 'workflow_dispatch'
+        run: node build/intl-linter/check-translations.node.mjs
 
       - name: Run translation linter fixtures
         working-directory: build/intl-linter

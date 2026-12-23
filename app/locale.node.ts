@@ -30,9 +30,7 @@ function getLocaleMessages(
     readFileSync(targetFile, 'utf-8')
   ) as LocaleMessagesType;
 
-  return locale === 'en'
-    ? mergeCollieLocaleShards(rootDir, messages)
-    : messages;
+  return mergeCollieLocaleShards(rootDir, locale, messages);
 }
 
 function getCompactLocaleKeys(rootDir: string): CompactLocaleKeysType {

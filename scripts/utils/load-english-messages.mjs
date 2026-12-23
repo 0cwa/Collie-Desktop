@@ -6,7 +6,7 @@ import path from 'node:path';
 import ts from 'typescript';
 
 // Keep upstream messages intact and add independently owned Collie shards.
-export function loadEnglishMessages(localeDir) {
+export function loadLocaleMessages(localeDir) {
   const shardDir = path.join(localeDir, 'collie');
   const shards = fs.existsSync(shardDir)
     ? fs
@@ -38,6 +38,10 @@ export function loadEnglishMessages(localeDir) {
         throw new Error(`Invalid message key in ${file}`);
       }
       const key = property.name.text;
+      // Weblate can leave an untranslated string blank. Use English instead.
+      if (messages[key]?.messageformat === '') {
+        continue;
+      }
       if (Object.hasOwn(result, key)) {
         throw new Error(`Duplicate locale key ${key} in ${file}`);
       }
@@ -46,3 +50,5 @@ export function loadEnglishMessages(localeDir) {
   }
   return result;
 }
+
+export { loadLocaleMessages as loadEnglishMessages };
