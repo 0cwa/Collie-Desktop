@@ -3,6 +3,7 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { assert } from 'chai';
+import fs from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as sinon from 'sinon';
@@ -15,6 +16,7 @@ describe('getReadableFile', () => {
   const picked = new File([], 'photo.png', { type: 'image/png' });
   let sandbox: sinon.SinonSandbox;
   let directory: string;
+  let getPathForFile: sinon.SinonStub;
   let restorePath: (() => void) | undefined;
 
   beforeEach(async function (this: Mocha.Context) {
@@ -25,7 +27,7 @@ describe('getReadableFile', () => {
     directory = await mkdtemp(
       path.join(window.SignalContext.config.tempPath, 'collie-lost-access-')
     );
-    sandbox
+    getPathForFile = sandbox
       .stub(window.IPC, 'getPathForFile')
       .returns(path.join(directory, 'photo.png'));
     restorePath = await stubNewSandbox(sandbox, directory);
@@ -41,12 +43,20 @@ describe('getReadableFile', () => {
   });
 
   it('reads the file in a new sandbox', async () => {
-    const bytes = new Uint8Array(300 * 1024).map((_, index) => index % 251);
+    const bytes = new Uint8Array(9 * 1024 * 1024 + 7).map(
+      (_, index) => index % 251
+    );
     await writeFile(path.join(directory, 'photo.png'), bytes);
     const file = await getReadableFile(picked);
     assert.deepEqual(new Uint8Array(await file.arrayBuffer()), bytes);
     assert.strictEqual(file.name, 'photo.png');
     assert.strictEqual(file.type, 'image/png');
+  });
+
+  it('stops just above the size limit', async () => {
+    await writeFile(path.join(directory, 'photo.png'), new Uint8Array(5000));
+    assert.strictEqual((await getReadableFile(picked, 5000)).size, 5000);
+    assert.strictEqual((await getReadableFile(picked, 1000)).size, 1001);
   });
 
   it('does not return part of a file', async () => {
@@ -63,8 +73,8 @@ describe('getReadableFile', () => {
   });
 
   it('does not start a sandbox for a file that is not on the disk', async () => {
-    await writeFile(path.join(directory, 'photo.png'), 'other');
-    sandbox.restore();
+    getPathForFile.returns('');
     assert.strictEqual(await getReadableFile(picked), picked);
+    sinon.assert.notCalled(fs.promises.lstat as sinon.SinonStub);
   });
 });

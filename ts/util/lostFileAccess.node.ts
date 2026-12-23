@@ -35,7 +35,7 @@ export async function hasLostFileAccess(path: string): Promise<boolean> {
 
 async function runInNewSandbox(
   command: string,
-  paths: ReadonlyArray<string>,
+  args: ReadonlyArray<string>,
   { input, output }: { input?: Readable; output?: Writable } = {}
 ): Promise<void> {
   const child = spawn(
@@ -49,7 +49,7 @@ async function runInNewSandbox(
       '-c',
       `umask 077; { ${command}; } || exit ${COMMAND_FAILED}`,
       'sh',
-      ...paths,
+      ...args,
     ],
     { stdio: [input ? 'pipe' : 'ignore', output ? 'pipe' : 'ignore', 'ignore'] }
   );
@@ -88,12 +88,19 @@ export async function existsInNewSandbox(path: string): Promise<boolean> {
   }
 }
 
-/** `output` has the whole file only if this resolves. */
+/** `output` has everything, up to `maxBytes`, only if this resolves. */
 export async function readInNewSandbox(
   path: string,
-  output: Writable
+  output: Writable,
+  maxBytes?: number
 ): Promise<void> {
-  await runInNewSandbox('cat < "$1"', [path], { output });
+  if (maxBytes == null) {
+    await runInNewSandbox('cat < "$1"', [path], { output });
+  } else {
+    await runInNewSandbox('head -c "$2" < "$1"', [path, String(maxBytes)], {
+      output,
+    });
+  }
 }
 
 /**

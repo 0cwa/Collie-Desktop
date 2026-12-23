@@ -38,8 +38,27 @@ export async function processAttachment(
     disableTranscoding?: boolean;
   }
 ): Promise<AttachmentDraftType | undefined> {
-  const file = await getReadableFile(pickedFile);
-  let fileType = stringToMIMEType(file.type);
+  let fileType = stringToMIMEType(pickedFile.type);
+  // Videos can become smaller.
+  const pickedSizeLimit = isVideoTypeTranscodable(fileType)
+    ? undefined
+    : getAttachmentSizeLimit({ contentType: fileType, getRemoteConfigValue });
+  const file = await getReadableFile(pickedFile, pickedSizeLimit);
+  if (
+    file !== pickedFile &&
+    pickedSizeLimit != null &&
+    isAttachmentTooLarge({
+      plaintextSize: file.size,
+      ciphertextLimit: pickedSizeLimit,
+    })
+  ) {
+    // The composer could not check this yet, and this may be part of the file.
+    window.reduxActions.toast.showToast({
+      toastType: ToastType.FileSize,
+      parameters: getRenderDetailsForLimit(pickedSizeLimit),
+    });
+    return undefined;
+  }
 
   let attachment: AttachmentDraftType | undefined;
   let plaintextSize = file.size;
