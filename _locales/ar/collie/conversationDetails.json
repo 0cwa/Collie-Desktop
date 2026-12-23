@@ -15,7 +15,7 @@
     "messageformat": "المكالمات مُعطَّلة على هذا الجهاز"
   },
   "icu:MessageTextFilters__active-count": {
-    "messageformat": "{count, plural, zero {لا توجد مرشّحات (#)} one {مرشّح واحد (#)} two {مرشّحان (#)} few {# مرشّحات} many {# مرشّحًا} other {# مرشّح}}"
+    "messageformat": "{count, plural, zero {لا توجد مرشّحات} one {مرشّح واحد} two {مرشّحان} few {# مرشّحات} many {# مرشّحًا} other {# مرشّح}}"
   },
   "icu:MessageTextFilters__none-active": {
     "messageformat": "مُعطَّل"
@@ -24,7 +24,7 @@
     "messageformat": "عبارة واحدة في كل سطر"
   },
   "icu:GroupHubs__ConfiguredSubtitle": {
-    "messageformat": "{count, plural, zero {لا توجد غرف مرتبطة على هذا الجهاز (#)} one {غرفة مرتبطة واحدة على هذا الجهاز (#)} two {غرفتان مرتبطتان على هذا الجهاز (#)} few {# غرف مرتبطة على هذا الجهاز} many {# غرفةً مرتبطةً على هذا الجهاز} other {# غرفة مرتبطة على هذا الجهاز}}"
+    "messageformat": "{count, plural, zero {لا توجد غرف مرتبطة على هذا الجهاز} one {غرفة مرتبطة واحدة على هذا الجهاز} two {غرفتان مرتبطتان على هذا الجهاز} few {# غرف مرتبطة على هذا الجهاز} many {# غرفةً مرتبطةً على هذا الجهاز} other {# غرفة مرتبطة على هذا الجهاز}}"
   },
   "icu:GroupHubs__UnconfiguredSubtitle": {
     "messageformat": "تنظيم المجموعات ذات الصلة على هذا الجهاز"

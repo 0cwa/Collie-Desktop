@@ -48,7 +48,7 @@
     "messageformat": "أبدًا"
   },
   "icu:PassphraseLock__idle-minutes": {
-    "messageformat": "{minutes, plural, zero {بعد # دقيقة} one {بعد دقيقة واحدة (#)} two {بعد دقيقتين (#)} few {بعد # دقائق} many {بعد # دقيقةً} other {بعد # دقيقة}}"
+    "messageformat": "{minutes, plural, zero {بعد # دقيقة} one {بعد دقيقة واحدة} two {بعد دقيقتين} few {بعد # دقائق} many {بعد # دقيقةً} other {بعد # دقيقة}}"
   },
   "icu:PassphraseLock__idle-description": {
     "messageformat": "لا يؤدي عدم الاستخدام إلى قفل Collie أثناء مكالمة."

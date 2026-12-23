@@ -21,7 +21,7 @@
     "messageformat": "Conjunto {index, number}"
   },
   "icu:CollieCriteria__ExceptReason": {
-    "messageformat": "Fora pela exceção {index, number}: {clause}"
+    "messageformat": "Excluído pela exceção {index, number}: {clause}"
   },
   "icu:CollieCriteria__NoMatchesYet": {
     "messageformat": "Nenhum item corresponde a estas regras ainda."
