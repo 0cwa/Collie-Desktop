@@ -9,13 +9,22 @@ Visit [collie.im](https://collie.im/) or download a build from [GitHub Releases]
 
 ## Install and run
 
-Pre-release builds are published on [GitHub Releases](https://github.com/0cwa/Collie-Desktop/releases) along with `SHA256SUMS.txt` for verifying downloads:
+[![Install Collie Desktop from Kaia's Flatpaks](docs/assets/flatpaks-banner.svg)](https://0cwa.github.io/flatpaks/)
 
-- **Linux:** `.deb` (`amd64`, `arm64`), `.AppImage` (`x86_64`, `arm64`), and `.flatpak` bundle (`x86_64`, smoke-tested in CI; see [`tooling/flatpak/README.md`](tooling/flatpak/README.md)).
+On Linux, the recommended way to install Collie Desktop is through **[Kaia's Flatpaks](https://0cwa.github.io/flatpaks/)** ([`0cwa/flatpaks`](https://github.com/0cwa/flatpaks)) rather than the single-app Flatpak remote or a standalone `.flatpak` bundle, so you receive automatic updates alongside Collie Pack and other apps from one remote:
+
+```sh
+flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo
+flatpak install --user 0cwa io.github._0cwa.CollieDesktop
+```
+
+Releases are also published on [GitHub Releases](https://github.com/0cwa/Collie-Desktop/releases) along with `SHA256SUMS.txt` for verifying downloads:
+
+- **Linux:** [Kaia's Flatpaks](https://0cwa.github.io/flatpaks/) (`x86_64`, recommended), plus `.deb` (`amd64`, `arm64`), `.AppImage` (`x86_64`, `arm64`), and standalone `.flatpak` bundle (`x86_64`, smoke-tested in CI; see [`tooling/flatpak/README.md`](tooling/flatpak/README.md)).
 - **macOS:** universal `.dmg` and `.zip` (`arm64`, `x64`).
 - **Windows:** `x64` NSIS `.exe` installer (Windows `x64` linked startup is smoke-tested in CI; `arm64` Windows installers are not currently published).
 
-Pre-release macOS and Windows packages are currently built unsigned in CI, so OS security prompts apply when launching them.
+macOS and Windows packages are currently built unsigned in CI, so OS security prompts apply when launching them.
 
 ## Build from source
 
