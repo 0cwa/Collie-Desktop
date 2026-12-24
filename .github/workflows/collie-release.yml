@@ -722,6 +722,10 @@ jobs:
       - build-linux-flatpak
       - publish-release
     if: >-
+      !cancelled() &&
+      needs.prepare.result == 'success' &&
+      needs.build-linux-flatpak.result == 'success' &&
+      needs.publish-release.result == 'success' &&
       needs.prepare.outputs.should_publish == 'true' &&
       needs.prepare.outputs.is_draft != 'true' &&
       github.ref == 'refs/heads/main'
@@ -813,7 +817,10 @@ jobs:
   deploy-flatpak-repo:
     name: Deploy Flatpak OSTree repository
     needs: sign-flatpak-repo
-    if: needs.sign-flatpak-repo.outputs.deploy_needed == 'true'
+    if: >-
+      !cancelled() &&
+      needs.sign-flatpak-repo.result == 'success' &&
+      needs.sign-flatpak-repo.outputs.deploy_needed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -837,7 +844,13 @@ jobs:
       - build-linux-flatpak
       - sign-flatpak-repo
       - deploy-flatpak-repo
-    if: needs.sign-flatpak-repo.outputs.deploy_needed == 'true'
+    if: >-
+      !cancelled() &&
+      needs.prepare.result == 'success' &&
+      needs.build-linux-flatpak.result == 'success' &&
+      needs.sign-flatpak-repo.result == 'success' &&
+      needs.deploy-flatpak-repo.result == 'success' &&
+      needs.sign-flatpak-repo.outputs.deploy_needed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
