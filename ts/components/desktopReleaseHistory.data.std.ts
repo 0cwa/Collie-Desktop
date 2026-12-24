@@ -8,8 +8,8 @@ import type { DesktopReleaseHistoryReleaseType } from './desktopReleaseHistory.s
 export const desktopReleaseHistory: ReadonlyArray<DesktopReleaseHistoryReleaseType> =
   [
     {
-      version: '8.40.0-alpha.5',
-      publishedAt: '2026-12-23',
+      version: '8.40.0',
+      publishedAt: '2026-12-24',
       entries: [
         {
           topic: 'privacy',
