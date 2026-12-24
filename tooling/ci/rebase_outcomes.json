@@ -1,0 +1,41 @@
+{
+  "rubric": "shadow-v1",
+  "history": "384603cbe4f76b6a286e9356c3a23d2e3fa7f308",
+  "lineages": {
+    "signal": {
+      "upgrades": 1,
+      "grades": {
+        "S": {
+          "measured": 16,
+          "more_work": 0,
+          "unknown": 0
+        },
+        "A+": {
+          "measured": 2,
+          "more_work": 0,
+          "unknown": 0
+        },
+        "B": {
+          "measured": 11,
+          "more_work": 3,
+          "unknown": 0
+        },
+        "C": {
+          "measured": 14,
+          "more_work": 4,
+          "unknown": 0
+        },
+        "D": {
+          "measured": 30,
+          "more_work": 19,
+          "unknown": 0
+        },
+        "F": {
+          "measured": 8,
+          "more_work": 6,
+          "unknown": 0
+        }
+      }
+    }
+  }
+}

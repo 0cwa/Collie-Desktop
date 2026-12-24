@@ -458,7 +458,7 @@ paths = [
 [layers.ci]
 kind = "infra"
 about = "GitHub Actions workflows and CI scripts"
-paths = [".github/workflows/collie-*.yml", "tooling/ci/**"]
+paths = [".github/workflows/collie-*.yml", ".github/workflows/fork-footprint*.yml", "tooling/ci/**"]
 
 [layers.tooling]
 kind = "infra"
