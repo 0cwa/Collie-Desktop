@@ -32,14 +32,6 @@ MAX_PART_BYTES = 180_000
 MAX_COMMENT_BYTES = 60_000
 COMMENT_MARKER = "<!-- collie-desktop-fork-footprint -->"
 USER_AGENT = "collie-desktop-fork-footprint"
-FORK_OWNED_PREFIXES = (
-    "app/collie/",
-    "_locales/en/collie/",
-    "tooling/",
-    "docs/",
-    ".github/",
-    ".oxlint/",
-)
 DOMAIN_HINTS = (
     ("D1", "IPC, preload, sandbox, and renderer boundaries", ("ipc", "phase0-sandbox", "phase1-ipc", "sandbox", "window.d.ts", "csp", "main_window")),
     ("D2", "Passphrase lock, account storage, auth, and linked devices", ("passphrase", "accountstorage", "account_storage", "auth", "identity", "unlink", "portal")),
@@ -773,7 +765,7 @@ def busy_upstream_lines(base, head, edits, divergence=None, reference=()):
             if release is None:
                 decision = "Upstream review skipped — no Signal Desktop release found"
     except (OSError, subprocess.CalledProcessError):
-        decision = "Upstream review unavailable — check the Layer catalog log"
+        decision = "Upstream review unavailable — check the Fork footprint (advisory) log"
 
     over = sorted((row for row in rows if row.over_budget()),
                   key=lambda r: (-r.edit.replaced, -r.edit.decisions, -r.edit.hunks, r.path))
@@ -785,8 +777,8 @@ def busy_upstream_lines(base, head, edits, divergence=None, reference=()):
         decision = "Advisory only — target branch uses a different upstream check"
     lines = [f"## {decision}", ""]
     if not matches:
-        lines += ["These measurements use the publisher’s policy. Follow **Layer catalog** on the target "
-                  "branch for the actual limits, rerun instructions and accepted PR description format.", ""]
+        lines += ["These measurements use the publisher’s policy. Run `tooling/ci/check_upstream_hotspots.py` on the target "
+                  "branch (or check **Fork footprint (advisory)**) for the actual limits, rerun instructions and accepted PR description format.", ""]
     if over:
         lines += [busy.REVIEW_INSTRUCTION, "",
                   "| File | Edits / limit | Replaced lines / limit | Edits vs Signal Desktop before → after | Investigate |",
@@ -862,7 +854,7 @@ def bounded_comment(body):
     if details:
         measurements, end, template = rest.partition("\n</details>")
         revision = measurements.strip().split("\n", 1)[0]
-        notice = "See the Actions summary for the full report when available, or Layer catalog for checked files."
+        notice = "See the Actions summary for the full report when available, or Fork footprint (advisory) for checked files."
         body = start + details + "\n" + revision + "\n\n" + notice + "\n" + end + template
         if len((marker + body).encode("utf-8")) <= MAX_COMMENT_BYTES:
             return marker + body
@@ -917,7 +909,7 @@ def validate_workflow_run(event, meta, repository, token):
     with urlopen(Request(url, headers=headers), timeout=20) as response:
         prs = json.load(response)
     matches = [pr for pr in prs if pr.get("head", {}).get("sha") == run_head and
-               pr.get("head", {}).get("repo", {}).get("full_name") == head_repo and
+               (pr.get("head", {}).get("repo") or {}).get("full_name") == head_repo and
                pr.get("base", {}).get("repo", {}).get("full_name") == repository]
     if len(matches) != 1:
         return None
@@ -944,7 +936,7 @@ def validate_workflow_run(event, meta, repository, token):
     pr_url = f"https://api.github.com/repos/{repository}/pulls/{number}"
     with urlopen(Request(pr_url, headers=headers), timeout=20) as response:
         live_pr = json.load(response)
-    if (live_pr.get("number") != number or live_pr.get("head", {}).get("repo", {}).get("full_name") != head_repo or
+    if (live_pr.get("number") != number or (live_pr.get("head", {}).get("repo") or {}).get("full_name") != head_repo or
             live_pr.get("base", {}).get("repo", {}).get("full_name") != repository or
             live_pr.get("base", {}).get("sha") != meta["base_sha"] or
             live_pr.get("head", {}).get("sha") != meta["head_sha"]):

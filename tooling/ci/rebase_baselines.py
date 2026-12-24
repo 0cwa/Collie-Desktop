@@ -23,6 +23,12 @@ PINS = {
         ("v8.39.0-alpha.1", "01e59719454fec204b3f7902fb663d68419848c9"),
     ),
 }
+# Verified exact fork bases with zero intervening upstream imports before the
+# first recorded integration (`16405062f87f7d93ccee2fe3b8509964caa6a57d`).
+# `01e59719454fec204b3f7902fb663d68419848c9` is PR #5's exact first parent.
+FORK_BASES = {
+    "signal": frozenset({"01e59719454fec204b3f7902fb663d68419848c9"}),
+}
 REPOSITORY = {"signal": "signalapp/Signal-Desktop"}
 
 
@@ -51,5 +57,6 @@ def recover(fp, origin, kind, pins=None):
     if not maxima or len({oid for _, oid in maxima}) != 1:
         return None
     tag, oid = maxima[-1]
+    source = "fork_base" if oid in FORK_BASES.get(kind, ()) else "reachable_release"
     return {"kind": kind, "repository": REPOSITORY[kind], "ref": tag, "upstream_parent": oid,
-            "source": "reachable_release"}
+            "source": source}

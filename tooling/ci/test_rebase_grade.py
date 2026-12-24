@@ -161,15 +161,35 @@ class GitFixture(unittest.TestCase):
         self.git("switch", "-c", "pre-merge", self.fork_base)
         self.write("ts/A.ts", "one\nhook\ntwo\nthree\n")
         head = self.commit("pre-merge hook")
-        with patch.object(baselines, "PINS", {"signal": (("v8.39.0-alpha.1", self.fork_base),)}):
+        with patch.object(baselines, "PINS", {"signal": (("v8.39.0-alpha.1", self.fork_base),)}), \
+                patch.object(baselines, "FORK_BASES", {"signal": frozenset({self.fork_base})}):
             result = grade.analyze(fp, self.fork_base, head)
         self.assertEqual(result["grade"], "A+")
+        self.assertEqual(result["evidence_status"], "fork_base")
+        self.assertEqual(result["confidence"], "low")
+        self.assertEqual(result["baseline_evidence"]["signal"]["source"], "fork_base")
+        self.assertIn("Signal Desktop release v8.39.0-alpha.1 is a verified exact fork base, not a recorded merge commit",
+                      result["confidence_notes"])
+        self.assertIn("0 recorded Signal Desktop upgrades, 3 needed", result["confidence_notes"])
+
+    def test_unverified_reachable_release_pin_degrades_to_question_mark(self):
+        self.git("switch", "-c", "pre-merge-unverified", self.fork_base)
+        self.write("ts/A.ts", "one\nhook\ntwo\nthree\n")
+        head = self.commit("pre-merge hook")
+        with patch.object(baselines, "PINS", {"signal": (("v8.39.0-alpha.1", self.fork_base),)}), \
+                patch.object(baselines, "FORK_BASES", {"signal": frozenset()}):
+            result = grade.analyze(fp, self.fork_base, head)
+            clean = grade.analyze(fp, self.fork_base, self.fork_base)
+        self.assertEqual(result["grade"], "?")
+        self.assertEqual(result["observed_grade"], "A+")
+        self.assertEqual(result["estimated_grade"], "A")
         self.assertEqual(result["evidence_status"], "recovered")
         self.assertEqual(result["confidence"], "low")
         self.assertEqual(result["baseline_evidence"]["signal"]["source"], "reachable_release")
         self.assertIn("Signal Desktop release v8.39.0-alpha.1 is a reachable snapshot, not an exact recorded integration",
                       result["confidence_notes"])
-        self.assertIn("0 recorded Signal Desktop upgrades, 3 needed", result["confidence_notes"])
+        self.assertEqual((clean["grade"], clean["observed_grade"], clean["estimated_grade"], clean["evidence_status"]),
+                         ("?", "S", "A", "recovered"))
 
     def test_unrecoverable_baseline_returns_question_mark(self):
         self.git("switch", "-c", "orphan", self.fork_base)
@@ -208,7 +228,8 @@ class GitFixture(unittest.TestCase):
         self.git("merge", "--no-ff", "-X", "ours", "signal", "-m", "Signal v2\n\nUpstream: signalapp/Signal-Desktop v2")
         status, results, errors = self.run_backtest("main")
         self.assertEqual(status, 0)
-        self.assertEqual([(r["pr"], r["lineage"], r["added"]) for r in results], [(7, "signal", ["ts/B.ts"])])
+        self.assertEqual([(r["pr"], r["lineage"], r["added"], r["evidence_status"]) for r in results],
+                         [(7, "signal", ["ts/B.ts"], "full")])
         self.assertIn('"added_conflicts": 1', errors)
         with patch.object(backtest, "replay", side_effect=ValueError("broken replay")):
             status, results, errors = self.run_backtest("main")
@@ -258,7 +279,7 @@ class GitFixture(unittest.TestCase):
         self.assertEqual(table["rubric"], grade.RUBRIC, "Replay past pull requests again after changing the rubric")
         self.assertEqual(set(table["lineages"]), {"signal"})
 
-    def test_comment_reports_track_record_only_when_full_and_matching_rubric(self):
+    def test_comment_reports_track_record_only_when_exact_and_matching_rubric(self):
         self.write("ts/A.ts", "one\nhook\ntwo\nthree\n")
         result = grade.analyze(fp, self.base, self.commit("hook"))
         table = {"rubric": grade.RUBRIC, "lineages": {
@@ -268,9 +289,45 @@ class GitFixture(unittest.TestCase):
             path.write_text(json.dumps(table))
             text = "\n".join(grade.render(result, lambda x: x))
             self.assertIn("Signal Desktop track record: 3 of 40 earlier PRs graded A+ added conflict work at the next upgrade (5 upgrades checked)", text)
+            self.assertIn("track record", "\n".join(grade.render({**result, "evidence_status": "fork_base"})))
             self.assertNotIn("track record", "\n".join(grade.render({**result, "evidence_status": "recovered"})))
             path.write_text(json.dumps({**table, "rubric": "older"}))
             self.assertNotIn("track record", "\n".join(grade.render(result)))
+
+    def test_backtest_summary_and_outcome_table_count_only_exact_graded_rows(self):
+        magnitude_more = {"totals": {"new_paths": 1, "unknown_paths": 0}, "paths": []}
+        magnitude_clean = {"totals": {"new_paths": 0, "unknown_paths": 0}, "paths": []}
+        rows = [
+            {"pr": 1, "lineage": "signal", "upgrade": "u1", "grade": "A+", "lineage_grade": "A+",
+             "evidence_status": "full", "added": ["a.ts"], "shared_regions_changed": [],
+             "shared_regions_unknown": [], "magnitude": magnitude_more},
+            {"pr": 2, "lineage": "signal", "upgrade": "u1", "grade": "B", "lineage_grade": "B",
+             "evidence_status": "fork_base", "added": [], "shared_regions_changed": [],
+             "shared_regions_unknown": [], "magnitude": magnitude_clean},
+            {"pr": 3, "lineage": "signal", "upgrade": "u1", "grade": "A+", "lineage_grade": "A+",
+             "evidence_status": "recovered", "added": ["b.ts"], "shared_regions_changed": [],
+             "shared_regions_unknown": [], "magnitude": magnitude_more},
+            {"pr": 4, "lineage": "signal", "upgrade": "u1", "grade": "?", "lineage_grade": "A+",
+             "evidence_status": "recovered", "added": [], "shared_regions_changed": [],
+             "shared_regions_unknown": [], "magnitude": magnitude_clean},
+            {"pr": 5, "lineage": "signal", "upgrade": "u1", "grade": "?", "lineage_grade": "?",
+             "evidence_status": "full", "added": [], "shared_regions_changed": [],
+             "shared_regions_unknown": [], "magnitude": magnitude_clean},
+        ]
+        summary = backtest.summarize(rows)
+        self.assertEqual(summary["pairs"], 5)
+        self.assertEqual(summary["failed"], 0)
+        self.assertEqual(summary["ungraded"], 3)
+        self.assertEqual(summary["by_lineage_grade"]["A+"]["pairs"], 1)
+        self.assertEqual(summary["by_lineage_grade"]["A+"]["added_conflicts"], 1)
+        self.assertEqual(summary["by_lineage_grade"]["B"]["pairs"], 1)
+        self.assertEqual(summary["by_lineage_grade"]["?"]["pairs"], 3)
+        table = backtest.outcome_table(rows, "deadbeef")
+        self.assertEqual(table["lineages"]["signal"]["upgrades"], 1)
+        self.assertEqual(table["lineages"]["signal"]["grades"], {
+            "A+": {"measured": 1, "more_work": 1, "unknown": 0},
+            "B": {"measured": 1, "more_work": 0, "unknown": 0},
+        })
 
 
 if __name__ == "__main__":

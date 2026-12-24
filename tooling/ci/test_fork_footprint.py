@@ -169,45 +169,45 @@ class ForkFootprintTests(unittest.TestCase):
     def test_upstream_merges_recognizes_both_trailer_formats(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            fp.REPO = root
-            def run(*args):
-                return subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE,
-                                      stderr=subprocess.PIPE).stdout.decode().strip()
-            run("init", "-q", "-b", "main")
-            run("config", "user.name", "Test")
-            run("config", "user.email", "test@example.invalid")
-            run("config", "commit.gpgsign", "false")
-            (root / "base.ts").write_text("export const a = 1;\n")
-            run("add", "."); run("commit", "-qm", "base")
-            run("branch", "up1")
-            run("checkout", "-q", "up1")
-            (root / "up1.ts").write_text("export const u1 = 1;\n")
-            run("add", "."); run("commit", "-qm", "up1")
-            up1_sha = run("rev-parse", "HEAD")
-            run("checkout", "-q", "main")
-            run("merge", "--no-ff", "up1", "-m", f"Merge Signal Desktop 8.40.0-alpha.1\n\nSignal-Upstream: {up1_sha}")
-            m1_sha = run("rev-parse", "HEAD")
-            run("branch", "up2", "up1")
-            run("checkout", "-q", "up2")
-            (root / "up2.ts").write_text("export const u2 = 2;\n")
-            run("add", "."); run("commit", "-qm", "up2")
-            up2_sha = run("rev-parse", "HEAD")
-            run("checkout", "-q", "main")
-            run("merge", "--no-ff", "up2", "-m", "Merge Signal Desktop 8.41.0\n\nUpstream: signalapp/Signal-Desktop v8.41.0")
-            m2_sha = run("rev-parse", "HEAD")
+            with patch.object(fp, "REPO", root):
+                def run(*args):
+                    return subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE,
+                                          stderr=subprocess.PIPE).stdout.decode().strip()
+                run("init", "-q", "-b", "main")
+                run("config", "user.name", "Test")
+                run("config", "user.email", "test@example.invalid")
+                run("config", "commit.gpgsign", "false")
+                (root / "base.ts").write_text("export const a = 1;\n")
+                run("add", "."); run("commit", "-qm", "base")
+                run("branch", "up1")
+                run("checkout", "-q", "up1")
+                (root / "up1.ts").write_text("export const u1 = 1;\n")
+                run("add", "."); run("commit", "-qm", "up1")
+                up1_sha = run("rev-parse", "HEAD")
+                run("checkout", "-q", "main")
+                run("merge", "--no-ff", "up1", "-m", f"Merge Signal Desktop 8.40.0-alpha.1\n\nSignal-Upstream: {up1_sha}")
+                m1_sha = run("rev-parse", "HEAD")
+                run("branch", "up2", "up1")
+                run("checkout", "-q", "up2")
+                (root / "up2.ts").write_text("export const u2 = 2;\n")
+                run("add", "."); run("commit", "-qm", "up2")
+                up2_sha = run("rev-parse", "HEAD")
+                run("checkout", "-q", "main")
+                run("merge", "--no-ff", "up2", "-m", "Merge Signal Desktop 8.41.0\n\nUpstream: signalapp/Signal-Desktop v8.41.0")
+                m2_sha = run("rev-parse", "HEAD")
 
-            merges = fp.upstream_merges("HEAD")
-            self.assertEqual([m["commit"] for m in merges], [m2_sha, m1_sha])
-            self.assertEqual([(m["kind"], m["repository"], m["ref"], m["upstream_parent"]) for m in merges], [
-                ("signal", "signalapp/Signal-Desktop", "v8.41.0", up2_sha),
-                ("signal", "signalapp/Signal-Desktop", up1_sha, up1_sha),
-            ])
-            import check_upstream_hotspots as busy
-            with patch.object(busy, "REPO_DIR", root):
-                self.assertEqual(busy.latest_signal_release(m1_sha)[:2], (up1_sha, up1_sha))
-                self.assertEqual(busy.latest_signal_release(m2_sha)[:2], (up2_sha, "v8.41.0"))
-                self.assertTrue(busy.range_has_upstream_merge("HEAD~2", "HEAD"))
-                self.assertTrue(busy.range_has_upstream_merge(f"{m1_sha}^1", m1_sha))
+                merges = fp.upstream_merges("HEAD")
+                self.assertEqual([m["commit"] for m in merges], [m2_sha, m1_sha])
+                self.assertEqual([(m["kind"], m["repository"], m["ref"], m["upstream_parent"]) for m in merges], [
+                    ("signal", "signalapp/Signal-Desktop", "v8.41.0", up2_sha),
+                    ("signal", "signalapp/Signal-Desktop", up1_sha, up1_sha),
+                ])
+                import check_upstream_hotspots as busy
+                with patch.object(busy, "REPO_DIR", root):
+                    self.assertEqual(busy.latest_signal_release(m1_sha)[:2], (up1_sha, up1_sha))
+                    self.assertEqual(busy.latest_signal_release(m2_sha)[:2], (up2_sha, "v8.41.0"))
+                    self.assertTrue(busy.range_has_upstream_merge("HEAD~2", "HEAD"))
+                    self.assertTrue(busy.range_has_upstream_merge(f"{m1_sha}^1", m1_sha))
 
     def test_conflict_paths_preserve_spaces_and_remove_status_suffix(self):
         section = "- ts/My Lock Manager.ts (both modified)\n- ts/Name (legacy).ts\n- file  (both modified)\n"
@@ -365,7 +365,8 @@ class ForkFootprintTests(unittest.TestCase):
                "head_repository": {"full_name": "fork/repo"}}
         matching = {"number": 7, "head": {"sha": sha, "repo": {"full_name": "fork/repo"}},
                     "base": {"repo": {"full_name": "owner/repo"}}}
-        for prs in ([matching, matching], [dict(matching, number=8)], []):
+        for prs in ([matching, matching], [dict(matching, number=8)], [],
+                    [{"number": 7, "head": {"sha": sha, "repo": None}, "base": {"repo": {"full_name": "owner/repo"}}}]):
             with patch.object(fp, "urlopen", return_value=self.Response(prs)):
                 self.assertIsNone(fp.validate_workflow_run({"workflow_run": run}, {"pr_number": 7},
                                                            "owner/repo", "token"))
@@ -497,7 +498,8 @@ class ForkFootprintTests(unittest.TestCase):
             body = "\n".join(fp.busy_upstream_lines("target", "head", {}))
         read.assert_called_once_with("target", "tooling/ci/check_upstream_hotspots.py")
         self.assertIn("Advisory only", body)
-        self.assertIn("Layer catalog", body)
+        self.assertIn("Fork footprint (advisory)", body)
+        self.assertIn("tooling/ci/check_upstream_hotspots.py", body)
         self.assertIn("ts/Busy.ts", body)
         self.assertNotIn("Hotspot:", body)
         self.assertNotIn("--base target", body)
@@ -533,58 +535,59 @@ class ForkFootprintTests(unittest.TestCase):
     def test_git_diff_never_runs_external_diff_or_textconv(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            fp.REPO = root
-            def run(*args):
-                subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            run("init", "-q")
-            run("config", "user.name", "Test")
-            run("config", "user.email", "test@example.invalid")
-            run("config", "commit.gpgsign", "false")
-            marker = root / "external-called"
-            external = root / "external-tool"
-            external.write_text(f"#!/bin/sh\ntouch '{marker}'\n")
-            external.chmod(0o755)
-            run("config", "diff.external", str(external))
-            run("config", "diff.unsafe.textconv", str(external))
-            (root / ".gitattributes").write_text("*.txt diff=unsafe\n")
-            (root / "sample.txt").write_text("first\n")
-            run("add", ".")
-            run("commit", "-qm", "first")
-            first = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-            (root / "sample.txt").write_text("second\n")
-            run("add", ".")
-            run("commit", "-qm", "second")
-            second = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-            fp.paths_between(first, second)
-            fp.diff_text(first, second)
-            self.assertFalse(marker.exists())
+            with patch.object(fp, "REPO", root):
+                def run(*args):
+                    subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                run("init", "-q")
+                run("config", "user.name", "Test")
+                run("config", "user.email", "test@example.invalid")
+                run("config", "commit.gpgsign", "false")
+                marker = root / "external-called"
+                external = root / "external-tool"
+                external.write_text(f"#!/bin/sh\ntouch '{marker}'\n")
+                external.chmod(0o755)
+                run("config", "diff.external", str(external))
+                run("config", "diff.unsafe.textconv", str(external))
+                (root / ".gitattributes").write_text("*.txt diff=unsafe\n")
+                (root / "sample.txt").write_text("first\n")
+                run("add", ".")
+                run("commit", "-qm", "first")
+                first = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+                (root / "sample.txt").write_text("second\n")
+                run("add", ".")
+                run("commit", "-qm", "second")
+                second = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+                fp.paths_between(first, second)
+                fp.diff_text(first, second)
+                self.assertFalse(marker.exists())
 
     def test_pr_delta_uses_merge_base_and_layers_catalog_uses_trusted_base(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp); fp.REPO = root
-            def run(*args):
-                return subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE,
-                                      stderr=subprocess.PIPE).stdout.decode().strip()
-            run("init", "-q"); run("config", "user.name", "Test"); run("config", "user.email", "test@example.invalid")
-            run("config", "commit.gpgsign", "false")
-            source = root / "ts/Feature.ts"; source.parent.mkdir(parents=True)
-            source.write_text("export const original = true;\n")
-            catalog = root / "tooling/layers.toml"; catalog.parent.mkdir(parents=True)
-            catalog.write_text('[layers.one]\nkind="feature"\nabout="one"\npaths=["ts/**"]\n[layers.two]\nkind="feature"\nabout="two"\npaths=["ts/**"]\n')
-            run("add", "."); run("commit", "-qm", "common"); common = run("rev-parse", "HEAD")
-            run("checkout", "-qb", "target")
-            (root / "target-only.ts").write_text("export const target = true;\n"); run("add", "."); run("commit", "-qm", "target advance")
-            base = run("rev-parse", "HEAD")
-            run("checkout", "-q", common); run("checkout", "-qb", "pr")
-            source.write_text("export const changed = true;\n")
-            catalog.write_text('[layers.one]\nkind="feature"\nabout="one"\npaths=["ts/**"]\n[layers.two]\nkind="feature"\nabout="two"\npaths=["ts/**"]\n[layers.three]\nkind="feature"\nabout="three"\npaths=["ts/**"]\n')
-            run("add", "."); run("commit", "-qm", "PR change"); head = run("rev-parse", "HEAD")
-            standalone = fp.entanglement(base, head)
-            pr = fp.entanglement(base, head, history_ref=base)
-            self.assertEqual(pr["base"], base)
-            self.assertEqual(pr["delta_base"], common)
-            self.assertEqual(standalone["feature_collisions"][0]["layers"], ["one", "three", "two"])
-            self.assertEqual(pr["feature_collisions"], [])
+            root = Path(tmp)
+            with patch.object(fp, "REPO", root):
+                def run(*args):
+                    return subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE,
+                                          stderr=subprocess.PIPE).stdout.decode().strip()
+                run("init", "-q"); run("config", "user.name", "Test"); run("config", "user.email", "test@example.invalid")
+                run("config", "commit.gpgsign", "false")
+                source = root / "ts/Feature.ts"; source.parent.mkdir(parents=True)
+                source.write_text("export const original = true;\n")
+                catalog = root / "tooling/layers.toml"; catalog.parent.mkdir(parents=True)
+                catalog.write_text('[layers.one]\nkind="feature"\nabout="one"\npaths=["ts/**"]\n[layers.two]\nkind="feature"\nabout="two"\npaths=["ts/**"]\n')
+                run("add", "."); run("commit", "-qm", "common"); common = run("rev-parse", "HEAD")
+                run("checkout", "-qb", "target")
+                (root / "target-only.ts").write_text("export const target = true;\n"); run("add", "."); run("commit", "-qm", "target advance")
+                base = run("rev-parse", "HEAD")
+                run("checkout", "-q", common); run("checkout", "-qb", "pr")
+                source.write_text("export const changed = true;\n")
+                catalog.write_text('[layers.one]\nkind="feature"\nabout="one"\npaths=["ts/**"]\n[layers.two]\nkind="feature"\nabout="two"\npaths=["ts/**"]\n[layers.three]\nkind="feature"\nabout="three"\npaths=["ts/**"]\n')
+                run("add", "."); run("commit", "-qm", "PR change"); head = run("rev-parse", "HEAD")
+                standalone = fp.entanglement(base, head)
+                pr = fp.entanglement(base, head, history_ref=base)
+                self.assertEqual(pr["base"], base)
+                self.assertEqual(pr["delta_base"], common)
+                self.assertEqual(standalone["feature_collisions"][0]["layers"], ["one", "three", "two"])
+                self.assertEqual(pr["feature_collisions"], [])
 
     def test_provenance_uses_signal_desktop_snapshot_and_merge_evidence(self):
         head = {"local.ts": b"local", "signal.ts": b"signal", "edited.ts": b"collie", "seam.ts": b"resolution"}
@@ -597,33 +600,33 @@ class ForkFootprintTests(unittest.TestCase):
     def test_dossier_discovers_signal_desktop_merge_and_excludes_locales(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            fp.REPO = root
-            def run(*args):
-                return subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode().strip()
-            run("init", "-q", "-b", "main"); run("config", "user.name", "Test"); run("config", "user.email", "test@example.invalid"); run("config", "commit.gpgsign", "false")
-            (root / "base.ts").write_text("export const base = 1;\n"); run("add", "."); run("commit", "-qm", "base")
-            run("branch", "upstream")
-            run("checkout", "-q", "upstream")
-            target = root / "app/ipcAuth.main.ts"; target.parent.mkdir(parents=True)
-            target.write_text("export const trust = true;\n")
-            (root / "_locales/fr/messages.json").parent.mkdir(parents=True)
-            (root / "_locales/fr/messages.json").write_text("{}\n")
-            run("add", "."); run("commit", "-qm", "upstream change")
-            upstream_sha = run("rev-parse", "HEAD")
-            run("checkout", "-q", "main")
-            (root / "app/collie/own.main.ts").parent.mkdir(parents=True)
-            (root / "app/collie/own.main.ts").write_text("export const own = true;\n")
-            run("add", "."); run("commit", "-qm", "collie change")
-            run("merge", "--no-ff", "upstream", "-m", f"Merge Signal Desktop\n\nSignal-Upstream: {upstream_sha}")
-            head = run("rev-parse", "HEAD")
-            report = fp.dossiers(head, root / "dossier")
-            self.assertEqual(report["upstream_merges"][0]["upstream_parent"], upstream_sha)
-            self.assertEqual(report["security_leads"], 1)
-            all_rows = [row for domain in report["domains"].values()
-                        for row in self.manifest_rows(root / "dossier", domain["manifest_parts"])]
-            self.assertFalse(any(row["path"] == "app/ipcAuth.main.ts" for row in all_rows))
-            self.assertFalse(any(row["path"] == "_locales/fr/messages.json" for row in all_rows))
-            self.assertTrue(any(row["path"] == "app/collie/own.main.ts" and row["provenance"] == "collie-original" for row in all_rows))
+            with patch.object(fp, "REPO", root):
+                def run(*args):
+                    return subprocess.run(["git", *args], cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode().strip()
+                run("init", "-q", "-b", "main"); run("config", "user.name", "Test"); run("config", "user.email", "test@example.invalid"); run("config", "commit.gpgsign", "false")
+                (root / "base.ts").write_text("export const base = 1;\n"); run("add", "."); run("commit", "-qm", "base")
+                run("branch", "upstream")
+                run("checkout", "-q", "upstream")
+                target = root / "app/ipcAuth.main.ts"; target.parent.mkdir(parents=True)
+                target.write_text("export const trust = true;\n")
+                (root / "_locales/fr/messages.json").parent.mkdir(parents=True)
+                (root / "_locales/fr/messages.json").write_text("{}\n")
+                run("add", "."); run("commit", "-qm", "upstream change")
+                upstream_sha = run("rev-parse", "HEAD")
+                run("checkout", "-q", "main")
+                (root / "app/collie/own.main.ts").parent.mkdir(parents=True)
+                (root / "app/collie/own.main.ts").write_text("export const own = true;\n")
+                run("add", "."); run("commit", "-qm", "collie change")
+                run("merge", "--no-ff", "upstream", "-m", f"Merge Signal Desktop\n\nSignal-Upstream: {upstream_sha}")
+                head = run("rev-parse", "HEAD")
+                report = fp.dossiers(head, root / "dossier")
+                self.assertEqual(report["upstream_merges"][0]["upstream_parent"], upstream_sha)
+                self.assertEqual(report["security_leads"], 1)
+                all_rows = [row for domain in report["domains"].values()
+                            for row in self.manifest_rows(root / "dossier", domain["manifest_parts"])]
+                self.assertFalse(any(row["path"] == "app/ipcAuth.main.ts" for row in all_rows))
+                self.assertFalse(any(row["path"] == "_locales/fr/messages.json" for row in all_rows))
+                self.assertTrue(any(row["path"] == "app/collie/own.main.ts" and row["provenance"] == "collie-original" for row in all_rows))
 
     def test_generated_paths_are_excluded_from_hotspot_budgets(self):
         import check_upstream_hotspots as busy

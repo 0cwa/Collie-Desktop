@@ -109,7 +109,7 @@ Generated files (`pnpm-lock.yaml`, `DATABASE_SCHEMA.md`, `ACKNOWLEDGMENTS.md`,
 `packages/*/dist/acknowledgments.md`, `build/dns-fallback.json`, and
 `ts/protobuf/compiled.std.{js,d.ts}`) are excluded from handwritten edit
 budgets. Upstream localization files match `^_locales/[^/]+/messages\.json$`;
-Collie locale shards under `_locales/en/collie/` are fork-owned and never
+Collie locale shards under `_locales/<lang>/collie/` are fork-owned and never
 counted as upstream edits or runtime coupling.
 
 Removing fork edits is credited per path:
@@ -127,11 +127,12 @@ Removing fork edits is credited per path:
 | C | Multiple integration points, repeat-conflict path, or exact detected upstream copy |
 | D | Broad spread, file deletion/relocation, opaque changes, or substantial rewrite |
 | F | Extensive handwritten upstream implementation changes |
-| ? | Shallow history, unrecoverable upstream baseline, or an upstream merge PR needing resolution review |
+| ? | Shallow history, unrecoverable or unverified reachable upstream baseline, or an upstream merge PR needing resolution review |
 
 Confidence is `low` when the branch is behind its target, when using a
-recovered fork-base pin instead of a recorded merge commit, or when fewer than
-three recorded Signal Desktop upgrades exist; the report names which apply.
+verified exact fork-base pin (`fork_base`) or an unverified reachable release
+pin (`recovered`) instead of a recorded merge commit, or when fewer than three
+recorded Signal Desktop upgrades exist; the report names which apply.
 
 ### Local checks and historical backtests
 

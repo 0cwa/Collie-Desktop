@@ -25,7 +25,6 @@ UNAVAILABLE = "Grade unavailable; see the log for the cause"
 SHALLOW = ("Shallow history; fetch the full history first: "
            "`git fetch --unshallow --filter=blob:none origin`")
 LOCALIZATION_PATH = re.compile(r"^_locales/[^/]+/messages\.json$")
-TEST_PATH = re.compile(r"^ts/test-|[._]test\.|\.stories\.|/_test-helpers/")
 
 
 # Exceeding any limit applies the ceiling: paths, hunks, changed source lines,
@@ -130,8 +129,10 @@ def analyze(fp, base, head, cache=None):
     if not refs:
         return {"grade": "?", "reason": "No verified reachable upstream baseline", "base": base, "head": head,
                 "lineages": {}, "baseline_evidence": {}, "evidence_status": "unavailable"}
-    all_present = set(refs) == set(lineage_kinds)
-    full = all_present and all(e["source"] == "recorded_merge" for e in evidence.values())
+    full = set(refs) == set(lineage_kinds) and all(e["source"] == "recorded_merge" for e in evidence.values())
+    exact = set(refs) == set(lineage_kinds) and all(
+        e["source"] in {"recorded_merge", "fork_base"} for e in evidence.values()
+    )
 
     def tree(ref):
         return cached(("tree", ref), lambda: tree_entries(fp, ref))
@@ -155,14 +156,7 @@ def analyze(fp, base, head, cache=None):
     edits = {}
     rows_by_kind = {}
     generated = sum(bool(hot.GENERATED_PATH_RE.match(p)) for p in changed)
-    non_runtime_prefixes = ("_locales/en/collie/", "tooling/", "docs/", ".github/", ".oxlint/")
-    owned_runtime = sum(
-        p not in all_paths
-        and not p.startswith(non_runtime_prefixes)
-        and not TEST_PATH.search(p)
-        and (fp.runtime_path(p) or p.endswith((".c", ".cc", ".cpp", ".h", ".rs")))
-        for p in changed
-    )
+    owned_runtime = sum(p not in all_paths and fp.runtime_path(p) for p in changed)
 
     for kind, ref in refs.items():
         churn = cached(("churn", ref), lambda r=ref: hot.signal_churn(r, hot.DEFAULT_DAYS))
@@ -222,17 +216,21 @@ def analyze(fp, base, head, cache=None):
             continue
         if evidence[kind]["source"] == "reachable_release":
             notes.append(f"{label} release {evidence[kind]['ref']} is a reachable snapshot, not an exact recorded integration")
+        elif evidence[kind]["source"] == "fork_base":
+            notes.append(f"{label} release {evidence[kind]['ref']} is a verified exact fork base, not a recorded merge commit")
         if len(merges) < MIN_CONFIDENT_UPGRADES:
             notes.append(f"{len(merges)} recorded {label} "
                          f"{'upgrade' if len(merges) == 1 else 'upgrades'}, {MIN_CONFIDENT_UPGRADES} needed")
-    # For single-upstream repositories, emit real S-F grades on both recorded merges
-    # and verified reachable fork-base pins. Multi-upstream repos retain '?' when a
-    # lineage is missing.
-    evidence_status = "full" if full else ("recovered" if all_present else "partial")
-    if not all_present:
+    # Recorded merges and verified exact fork bases emit authoritative S-F grades.
+    # Unverified reachable release pins only prove ancestry and degrade to '?' with
+    # an estimated grade floor of A.
+    evidence_status = "full" if full else ("fork_base" if exact else "recovered")
+    if not exact:
         estimate = GRADES[max(GRADES.index(total["grade"]), GRADES.index("A"))]
+        reason = ("Incomplete integration provenance" if set(refs) != set(lineage_kinds)
+                  else "Reachable release pin is not a verified exact fork base")
         total = {**total, "grade": "?", "estimated_grade": estimate,
-                 "observed_grade": total["grade"], "reason": "Incomplete integration provenance"}
+                 "observed_grade": total["grade"], "reason": reason}
     return {**total, "baseline_evidence": evidence,
             "evidence_status": evidence_status,
             "lineage_names": {kind: lineage_label(fp, kind) for kind in lineage_kinds},
@@ -357,7 +355,7 @@ def track_record(report):
     """Say how earlier pull requests with the same grade turned out. Counts, not a forecast."""
     try:
         table = json.loads(OUTCOMES_PATH.read_text(encoding="utf-8"))
-        if report["evidence_status"] != "full" or table["rubric"] != report["rubric"]:
+        if report["evidence_status"] not in {"full", "fork_base"} or table["rubric"] != report["rubric"]:
             return []
         names = report.get("lineage_names", {})
         lines = []
