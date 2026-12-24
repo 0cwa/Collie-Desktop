@@ -259,9 +259,15 @@ export function parseSha256Sums(text) {
  * @returns {string}
  */
 export function formatSha256Sums(checksums) {
-  const entries = [...checksums.entries()].sort(([a], [b]) =>
-    a < b ? -1 : a > b ? 1 : 0
-  );
+  const entries = [...checksums.entries()].sort(([a], [b]) => {
+    if (a < b) {
+      return -1;
+    }
+    if (a > b) {
+      return 1;
+    }
+    return 0;
+  });
   return `${entries.map(([name, hash]) => `${hash}  ${name}`).join('\n')}\n`;
 }
 
