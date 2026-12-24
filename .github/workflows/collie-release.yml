@@ -10,12 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag matching package.json version (for example v8.40.0-alpha.1)
+        description: Release tag matching package.json version (for example v8.40.0)
         required: true
         type: string
       prerelease:
         description: Mark GitHub Release as a prerelease
-        default: true
+        default: false
         type: boolean
       draft:
         description: Create GitHub Release as a draft
@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
 
       - name: Run release helper unit tests
-        run: node --test tooling/packaging/prepare-branding_test.node.mjs
+        run: node --test tooling/packaging/*_test.node.mjs
 
       - name: Resolve and validate release metadata
         id: meta
@@ -106,7 +106,7 @@ jobs:
             if [[ "$INPUT_PUBLISH" == "true" ]]; then
               should_publish=true
             fi
-            is_prerelease="${INPUT_PRERELEASE:-true}"
+            is_prerelease="${INPUT_PRERELEASE:-false}"
             is_draft="${INPUT_DRAFT:-false}"
           else
             release_tag="v${pkg_version}"
@@ -539,11 +539,18 @@ jobs:
       - build-linux-flatpak
       - build-macos
       - build-windows
-    if: needs.prepare.outputs.should_publish == 'true'
+    if: >-
+      !cancelled() &&
+      needs.prepare.result == 'success' &&
+      needs.prepare.outputs.should_publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
+      actions: read
+      checks: read
       contents: write
+    outputs:
+      release_action: ${{ steps.publish.outputs.release_action }}
     env:
       GH_TOKEN: ${{ github.token }}
       EVENT_NAME: ${{ github.event_name }}
@@ -552,53 +559,29 @@ jobs:
       IS_PRERELEASE: ${{ needs.prepare.outputs.is_prerelease }}
       IS_DRAFT: ${{ needs.prepare.outputs.is_draft }}
     steps:
-      - name: Download all platform installers
+      - name: Check out release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Download available platform installers
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          path: dist
-          merge-multiple: true
+          path: dist-artifacts
 
-      - name: Verify artifacts and generate SHA256SUMS
+      - name: Verify artifacts and publish or update GitHub Release
+        id: publish
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
-          cd dist
-          declare -A expected_counts=(
-            [deb]=2
-            [AppImage]=2
-            [flatpak]=1
-            [dmg]=1
-            [zip]=2
-            [exe]=1
-          )
-          for ext in deb AppImage flatpak dmg zip exe; do
-            matches=(*."$ext")
-            if (( ${#matches[@]} != expected_counts[$ext] )); then
-              echo "Expected ${expected_counts[$ext]} .$ext artifacts, found ${#matches[@]}" >&2
-              exit 1
-            fi
-          done
-          LC_ALL=C sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS.txt"
-          mv -- "$RUNNER_TEMP/SHA256SUMS.txt" SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      - name: Verify tag provenance and create GitHub Release
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-
-          # Refuse to overwrite any existing GitHub Release (published or draft) for this tag.
-          existing_tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
-          if grep -Fxq -- "$RELEASE_TAG" <<<"$existing_tags"; then
-            echo "Refusing to overwrite existing GitHub Release for $RELEASE_TAG" >&2
-            exit 1
-          fi
 
           # If the tag already exists in git, verify it resolves to SOURCE_SHA.
           tag_response_file="$RUNNER_TEMP/tag-ref.http"
+          tag_exists=false
           if gh api -i "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >"$tag_response_file" 2>&1; then
+            tag_exists=true
             tag_body="$(awk 'found { print } /^\r?$/ { found=1 }' "$tag_response_file")"
             obj_type="$(jq -r '.object.type' <<<"$tag_body")"
             obj_sha="$(jq -r '.object.sha' <<<"$tag_body")"
@@ -615,25 +598,119 @@ jobs:
             exit 1
           fi
 
-          files=(dist/*)
-          args=(
-            release create "$RELEASE_TAG" "${files[@]}"
-            --repo "$GITHUB_REPOSITORY"
-            --title "Collie Desktop $RELEASE_TAG"
-            --generate-notes
-          )
-          if [[ "$EVENT_NAME" == "push" ]]; then
-            args+=(--verify-tag)
+          # Check whether a GitHub Release (published or draft) already exists for RELEASE_TAG.
+          existing_release_json="$(
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq --arg tag "$RELEASE_TAG" '[.[][] | select(.tag_name == $tag)] | first // empty'
+          )"
+
+          existing_assets_file="$RUNNER_TEMP/existing-assets.json"
+          existing_checksums_file="$RUNNER_TEMP/existing-checksums.txt"
+          base_notes_file="$RUNNER_TEMP/base-notes.md"
+          release_exists=false
+
+          if [[ -n "$existing_release_json" ]]; then
+            release_exists=true
+            existing_target="$(jq -r '.target_commitish // ""' <<<"$existing_release_json")"
+            if [[ "$tag_exists" != "true" && "$existing_target" != "$SOURCE_SHA" ]]; then
+              echo "Refusing to update existing release $RELEASE_TAG with unmatched target_commitish ($existing_target != $SOURCE_SHA)" >&2
+              exit 1
+            fi
+            jq '[.assets[].name]' <<<"$existing_release_json" >"$existing_assets_file"
+            jq -r '.body // ""' <<<"$existing_release_json" >"$base_notes_file"
+
+            sums_asset_id="$(jq -r '.assets[] | select(.name == "SHA256SUMS.txt") | .id' <<<"$existing_release_json" | head -n1)"
+            if [[ -n "$sums_asset_id" ]]; then
+              gh api -H "Accept: application/octet-stream" \
+                "repos/$GITHUB_REPOSITORY/releases/assets/$sums_asset_id" >"$existing_checksums_file"
+            fi
           else
-            args+=(--target "$SOURCE_SHA")
+            printf '[]\n' >"$existing_assets_file"
+            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              -f tag_name="$RELEASE_TAG" \
+              -f target_commitish="$SOURCE_SHA" \
+              --jq '.body' >"$base_notes_file"
           fi
-          if [[ "$IS_PRERELEASE" == "true" ]]; then
-            args+=(--prerelease)
+
+          # Collect job statuses and annotations from this workflow run attempt for disclaimers.
+          jobs_json_file="$RUNNER_TEMP/jobs.json"
+          raw_jobs="$(gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" |
+            jq '[.[].jobs[]]')"
+          enriched_jobs='{}'
+          while IFS= read -r job_row; do
+            job_id="$(jq -r '.id' <<<"$job_row")"
+            job_name="$(jq -r '.name' <<<"$job_row")"
+            job_conclusion="$(jq -r '.conclusion // ""' <<<"$job_row")"
+            annotations='[]'
+            if [[ "$job_conclusion" != "success" ]]; then
+              annotations="$(gh api "repos/$GITHUB_REPOSITORY/check-runs/$job_id/annotations" 2>/dev/null || echo '[]')"
+            fi
+            enriched_jobs="$(jq \
+              --arg name "$job_name" \
+              --argjson job "$job_row" \
+              --argjson annotations "$annotations" \
+              '.[$name] = {conclusion: $job.conclusion, status: $job.status, html_url: $job.html_url, annotations: $annotations}' \
+              <<<"$enriched_jobs")"
+          done < <(jq -c '.[]' <<<"$raw_jobs")
+          printf '%s\n' "$enriched_jobs" >"$jobs_json_file"
+
+          notes_out="$RUNNER_TEMP/release-notes.md"
+          summary_out="$RUNNER_TEMP/release-summary.json"
+          rm -rf dist-upload
+          node tooling/packaging/release-notes.node.mjs \
+            --artifacts-dir dist-artifacts \
+            --upload-dir dist-upload \
+            --existing-assets-json "$existing_assets_file" \
+            --existing-checksums "$existing_checksums_file" \
+            --base-notes "$base_notes_file" \
+            --jobs-json "$jobs_json_file" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --notes-out "$notes_out" \
+            --summary-out "$summary_out"
+
+          cat "$summary_out"
+          cat dist-upload/SHA256SUMS.txt
+
+          if [[ "$release_exists" == "false" ]]; then
+            files=(dist-upload/*)
+            args=(
+              release create "$RELEASE_TAG" "${files[@]}"
+              --repo "$GITHUB_REPOSITORY"
+              --title "Collie Desktop $RELEASE_TAG"
+              --notes-file "$notes_out"
+            )
+            if [[ "$EVENT_NAME" == "push" ]]; then
+              args+=(--verify-tag)
+            else
+              args+=(--target "$SOURCE_SHA")
+            fi
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              args+=(--prerelease)
+            fi
+            if [[ "$IS_DRAFT" == "true" ]]; then
+              args+=(--draft)
+            fi
+            gh "${args[@]}"
+            printf 'release_action=created\n' >> "$GITHUB_OUTPUT"
+          else
+            new_installers=()
+            for file in dist-upload/*; do
+              if [[ "$(basename -- "$file")" != "SHA256SUMS.txt" ]]; then
+                new_installers+=("$file")
+              fi
+            done
+            if (( ${#new_installers[@]} > 0 )); then
+              gh release upload "$RELEASE_TAG" "${new_installers[@]}" \
+                --repo "$GITHUB_REPOSITORY"
+            fi
+            gh release upload "$RELEASE_TAG" dist-upload/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --notes-file "$notes_out"
+            printf 'release_action=updated\n' >> "$GITHUB_OUTPUT"
           fi
-          if [[ "$IS_DRAFT" == "true" ]]; then
-            args+=(--draft)
-          fi
-          gh "${args[@]}"
 
   # Both collie-flatpak-signing and github-pages environments are restricted to
   # main, so tag-pushed releases publish the .flatpak bundle to GitHub Releases
@@ -657,10 +734,12 @@ jobs:
     permissions:
       contents: read
     outputs:
+      deploy_needed: ${{ steps.stage.outputs.deploy_needed }}
       fingerprint: ${{ steps.sign.outputs.fingerprint }}
     env:
       SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
       RELEASE_VERSION: ${{ needs.prepare.outputs.release_version }}
+      RELEASE_ACTION: ${{ needs.publish-release.outputs.release_action }}
       OSTREE_COMMIT: ${{ needs.build-linux-flatpak.outputs.ostree_commit }}
       BUNDLE_SHA256: ${{ needs.build-linux-flatpak.outputs.bundle_sha256 }}
       INPUT_PREVIOUS_COMMIT: ${{ inputs.previous_flatpak_commit }}
@@ -680,6 +759,7 @@ jobs:
           path: ${{ runner.temp }}/admitted
 
       - name: Verify previous public feed and stage candidate
+        id: stage
         env:
           COLLIE_FLATPAK_GPG_FINGERPRINT: ${{ vars.COLLIE_FLATPAK_GPG_FINGERPRINT }}
         shell: bash
@@ -699,15 +779,22 @@ jobs:
               "$SITE/repo/refs/heads/app/$APP/x86_64/preview" | tr -d '[:space:]')"
           fi
           [[ "$previous_commit" =~ ^[0-9a-f]{64}$ ]]
+          if [[ "$OSTREE_COMMIT" == "$previous_commit" && "$RELEASE_ACTION" == "updated" ]]; then
+            echo "Flatpak OSTree commit $OSTREE_COMMIT is already live on $SITE; skipping re-deploy."
+            printf 'deploy_needed=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           test "$OSTREE_COMMIT" != "$previous_commit"
 
           ostree init --repo="$RUNNER_TEMP/candidate" --mode=archive-z2
           bash tooling/flatpak/repository.sh import "$RUNNER_TEMP/candidate" "$bundle" "$OSTREE_COMMIT"
           bash tooling/flatpak/repository.sh stage "$RUNNER_TEMP/candidate" \
             "$OSTREE_COMMIT" "$previous_commit" "$RUNNER_TEMP"
+          printf 'deploy_needed=true\n' >> "$GITHUB_OUTPUT"
 
       - name: Sign OSTree commit and summary
         id: sign
+        if: steps.stage.outputs.deploy_needed == 'true'
         env:
           COLLIE_FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.COLLIE_FLATPAK_GPG_PRIVATE_KEY }}
           COLLIE_FLATPAK_GPG_FINGERPRINT: ${{ vars.COLLIE_FLATPAK_GPG_FINGERPRINT }}
@@ -718,6 +805,7 @@ jobs:
           printf 'fingerprint=%s\n' "$COLLIE_FLATPAK_GPG_FINGERPRINT" >> "$GITHUB_OUTPUT"
 
       - name: Upload Flatpak Pages artifact
+        if: steps.stage.outputs.deploy_needed == 'true'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: ${{ runner.temp }}/site
@@ -725,6 +813,7 @@ jobs:
   deploy-flatpak-repo:
     name: Deploy Flatpak OSTree repository
     needs: sign-flatpak-repo
+    if: needs.sign-flatpak-repo.outputs.deploy_needed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -748,6 +837,7 @@ jobs:
       - build-linux-flatpak
       - sign-flatpak-repo
       - deploy-flatpak-repo
+    if: needs.sign-flatpak-repo.outputs.deploy_needed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
