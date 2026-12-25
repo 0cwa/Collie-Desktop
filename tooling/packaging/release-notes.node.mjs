@@ -18,6 +18,21 @@ import { pathToFileURL } from 'node:url';
 
 export const DISCLAIMER_START = '<!-- collie-platform-availability:start -->';
 export const DISCLAIMER_END = '<!-- collie-platform-availability:end -->';
+export const RUN_URL_RE =
+  /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions\/runs\/[0-9]+$/;
+
+/**
+ * Validate that a GitHub Actions run URL points to a specific run on github.com.
+ *
+ * @param {string} runUrl
+ * @returns {string}
+ */
+export function validateRunUrl(runUrl) {
+  if (typeof runUrl !== 'string' || !RUN_URL_RE.test(runUrl)) {
+    throw new Error(`Invalid GitHub Actions run URL: ${runUrl}`);
+  }
+  return runUrl;
+}
 
 /**
  * @typedef {{
@@ -325,6 +340,7 @@ function sha256File(filePath) {
  * }} opts
  */
 export function prepareReleaseAssets(opts) {
+  const runUrl = opts.runUrl ? validateRunUrl(opts.runUrl) : undefined;
   const existingAssetSet = new Set(
     opts.existingAssets.filter(name => name !== 'SHA256SUMS.txt')
   );
@@ -418,7 +434,7 @@ export function prepareReleaseAssets(opts) {
   const releaseBody = applyDisclaimerToReleaseBody(
     opts.existingBody,
     missingPlatforms,
-    opts.runUrl
+    runUrl
   );
 
   return {

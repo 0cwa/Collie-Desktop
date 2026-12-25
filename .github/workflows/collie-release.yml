@@ -722,6 +722,7 @@ jobs:
       !cancelled() &&
       needs.prepare.result == 'success' &&
       needs.prepare.outputs.should_publish == 'true' &&
+      needs.prepare.outputs.is_draft != 'true' &&
       needs.build-macos.result != 'success' &&
       needs.publish-release.result == 'success'
     runs-on: ubuntu-24.04
@@ -766,6 +767,7 @@ jobs:
                   "x-auth-token": token,
                 },
                 body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(30_000),
               });
               const text = await res.text();
               if (!res.ok) {

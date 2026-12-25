@@ -13,11 +13,12 @@ workflows:
         RELEASE_TAG: ''
         SOURCE_SHA: ''
         GITHUB_RUN_URL: ''
-        GITHUB_REPOSITORY: '0cwa/Collie-Desktop'
     scripts:
       - name: Validate release metadata and check out verified commit
         script: |
           set -euo pipefail
+
+          GITHUB_REPOSITORY='0cwa/Collie-Desktop'
 
           if [[ -z "${GH_TOKEN:-}" ]]; then
             echo "Missing GH_TOKEN (configure it in the collie_release Codemagic environment group)." >&2
@@ -40,19 +41,6 @@ workflows:
             HOMEBREW_NO_AUTO_UPDATE=1 brew install gh
           fi
 
-          git fetch --no-tags origin main
-          git fetch --no-tags origin "$source_sha"
-          git fetch --force origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
-
-          git checkout --detach "$source_sha"
-          test "$(git rev-parse HEAD)" = "$source_sha"
-
-          tag_commit="$(git rev-parse --verify "${RELEASE_TAG}^{commit}")"
-          if [[ "$tag_commit" != "$source_sha" ]]; then
-            echo "Git tag $RELEASE_TAG resolves to $tag_commit, not $source_sha" >&2
-            exit 1
-          fi
-
           verified="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${source_sha}" --jq '.commit.verification.verified')"
           if [[ "$verified" != "true" ]]; then
             echo "Refusing to build unverified or unsigned commit: $source_sha" >&2
@@ -65,14 +53,48 @@ workflows:
             exit 1
           fi
 
-          api_obj_type="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '.object.type')"
-          api_obj_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '.object.sha')"
-          if [[ "$api_obj_type" == "tag" ]]; then
-            api_obj_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${api_obj_sha}" --jq '.object.sha')"
+          ref_info="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '[.object.type // "", .object.sha // ""] | @tsv')"
+          IFS=$'\t' read -r api_obj_type api_obj_sha <<< "$ref_info"
+          tag_hops=0
+          while [[ "$api_obj_type" == "tag" ]]; do
+            if (( tag_hops >= 5 )); then
+              echo "GitHub tag ref $RELEASE_TAG exceeded 5 annotated tag hops" >&2
+              exit 1
+            fi
+            if [[ ! "$api_obj_sha" =~ ^[0-9a-fA-F]{40}$ ]]; then
+              echo "Invalid intermediate tag object SHA for $RELEASE_TAG: $api_obj_sha" >&2
+              exit 1
+            fi
+            tag_info="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${api_obj_sha}" --jq '[.object.type // "", .object.sha // ""] | @tsv')"
+            IFS=$'\t' read -r api_obj_type api_obj_sha <<< "$tag_info"
+            tag_hops=$((tag_hops + 1))
+          done
+          if [[ "$api_obj_type" != "commit" ]]; then
+            echo "GitHub tag ref $RELEASE_TAG resolves to $api_obj_type, expected commit" >&2
+            exit 1
           fi
           api_obj_sha="$(printf '%s' "$api_obj_sha" | tr '[:upper:]' '[:lower:]')"
           if [[ "$api_obj_sha" != "$source_sha" ]]; then
             echo "GitHub tag ref $RELEASE_TAG resolves to $api_obj_sha, not $source_sha" >&2
+            exit 1
+          fi
+
+          release_is_draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.draft')"
+          if [[ "$release_is_draft" == "true" ]]; then
+            echo "Refusing to backfill draft GitHub Release for $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+          git fetch --no-tags origin main
+          git fetch --no-tags origin "$source_sha"
+          git fetch --force origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+
+          git checkout --detach "$source_sha"
+          test "$(git rev-parse HEAD)" = "$source_sha"
+
+          tag_commit="$(git rev-parse --verify "${RELEASE_TAG}^{commit}")"
+          if [[ "$tag_commit" != "$source_sha" ]]; then
+            echo "Git tag $RELEASE_TAG resolves to $tag_commit, not $source_sha" >&2
             exit 1
           fi
 
@@ -92,20 +114,21 @@ workflows:
           set -euo pipefail
 
           node_version="$(tr -d '[:space:]' < .nvmrc)"
-          if [[ -z "$node_version" ]]; then
-            echo "Missing Node version in .nvmrc" >&2
+          if [[ ! "$node_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid or missing Node version in .nvmrc: ${node_version:-<empty>}" >&2
             exit 1
           fi
 
           if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
             set +u
-            source "$HOME/.nvm/nvm.sh"
+            source "$HOME/.nvm/nvm.sh" --no-use
             nvm install "$node_version"
             nvm use "$node_version"
             set -u
           elif command -v brew >/dev/null 2>&1 && [[ -s "$(brew --prefix nvm 2>/dev/null)/nvm.sh" ]]; then
+            nvm_prefix="$(brew --prefix nvm)"
             set +u
-            source "$(brew --prefix nvm)/nvm.sh"
+            source "${nvm_prefix}/nvm.sh" --no-use
             nvm install "$node_version"
             nvm use "$node_version"
             set -u
@@ -118,11 +141,26 @@ workflows:
             esac
             node_dir="$HOME/.local/node-v${node_version}"
             if [[ ! -x "$node_dir/bin/node" ]]; then
+              tarball_name="node-v${node_version}-darwin-${node_arch}.tar.gz"
+              node_tmp="$(mktemp -d "${TMPDIR:-/tmp}/collie-node.XXXXXX")"
+              trap 'rm -rf -- "$node_tmp"' EXIT
+              curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+                "https://nodejs.org/dist/v${node_version}/${tarball_name}" \
+                -o "${node_tmp}/${tarball_name}"
+              curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+                "https://nodejs.org/dist/v${node_version}/SHASUMS256.txt" \
+                -o "${node_tmp}/SHASUMS256.txt"
+              (
+                cd "$node_tmp"
+                awk -v file="$tarball_name" '$2 == file { print; found=1 } END { exit !found }' \
+                  SHASUMS256.txt > SHASUMS256.target
+                test "$(wc -l < SHASUMS256.target)" -eq 1
+                shasum -a 256 -c SHASUMS256.target
+              )
               mkdir -p "$HOME/.local"
-              curl --fail --silent --show-error --location \
-                "https://nodejs.org/dist/v${node_version}/node-v${node_version}-darwin-${node_arch}.tar.gz" |
-                tar -xz -C "$HOME/.local"
+              tar -xzf "${node_tmp}/${tarball_name}" -C "$HOME/.local"
               mv "$HOME/.local/node-v${node_version}-darwin-${node_arch}" "$node_dir"
+              rm -rf -- "$node_tmp"
             fi
             export PATH="$node_dir/bin:$PATH"
           fi
@@ -170,6 +208,8 @@ workflows:
       - name: Backfill GitHub Release with macOS installers
         script: |
           set -euo pipefail
+
+          GITHUB_REPOSITORY='0cwa/Collie-Desktop'
 
           args=(
             tooling/packaging/backfill-release.node.mjs

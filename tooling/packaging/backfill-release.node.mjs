@@ -14,12 +14,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { prepareReleaseAssets } from './release-notes.node.mjs';
+import { prepareReleaseAssets, validateRunUrl } from './release-notes.node.mjs';
 
 export const RELEASE_TAG_RE =
   /^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|staging|axolotl|adhoc)\.[0-9]+)?$/;
 export const SHA40_RE = /^[0-9a-fA-F]{40}$/;
 export const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const MAX_TAG_PEEL_HOPS = 5;
 
 /**
  * @param {string} tag
@@ -81,7 +82,7 @@ function isGitHubNotFoundError(err) {
   const text = [e.stderr, e.stdout, e.message]
     .filter(value => typeof value === 'string')
     .join('\n');
-  return /\b404\b|HTTP 404|Not Found/i.test(text);
+  return /\bHTTP 404\b|Not Found/i.test(text);
 }
 
 /**
@@ -101,39 +102,72 @@ function isGitHubNotFoundError(err) {
 export function verifyReleaseTagCommit(opts) {
   const { repo, releaseTag, sourceSha, requireTag, releaseTargetCommitish, runGh } =
     opts;
+
+  /** @type {string | undefined} */
+  let rawRef;
   try {
-    const rawRef = runGh(['api', `repos/${repo}/git/ref/tags/${releaseTag}`]);
-    const refObj = JSON.parse(rawRef)?.object;
-    if (!refObj || typeof refObj.sha !== 'string') {
-      throw new Error(`Malformed tag ref response for ${releaseTag}`);
-    }
-    let resolvedSha = refObj.sha.toLowerCase();
-    if (refObj.type === 'tag') {
-      const rawTag = runGh(['api', `repos/${repo}/git/tags/${resolvedSha}`]);
-      const tagCommitSha = JSON.parse(rawTag)?.object?.sha;
-      if (typeof tagCommitSha !== 'string') {
-        throw new Error(`Malformed annotated tag response for ${releaseTag}`);
-      }
-      resolvedSha = tagCommitSha.toLowerCase();
-    }
-    if (resolvedSha !== sourceSha) {
-      throw new Error(
-        `Git tag ${releaseTag} resolves to ${resolvedSha}, not ${sourceSha}`
-      );
-    }
-    return;
+    rawRef = runGh(['api', `repos/${repo}/git/ref/tags/${releaseTag}`]);
   } catch (err) {
     if (!isGitHubNotFoundError(err)) {
       throw err;
     }
   }
 
-  if (requireTag) {
-    throw new Error(`Git tag ${releaseTag} does not exist in ${repo}`);
+  if (rawRef === undefined) {
+    if (requireTag) {
+      throw new Error(`Git tag ${releaseTag} does not exist in ${repo}`);
+    }
+    if (releaseTargetCommitish.toLowerCase() !== sourceSha) {
+      throw new Error(
+        `Release ${releaseTag} target_commitish (${releaseTargetCommitish}) does not match ${sourceSha}`
+      );
+    }
+    return;
   }
-  if (releaseTargetCommitish.toLowerCase() !== sourceSha) {
+
+  let refObj = JSON.parse(rawRef)?.object;
+  if (
+    !refObj ||
+    typeof refObj.sha !== 'string' ||
+    typeof refObj.type !== 'string' ||
+    !SHA40_RE.test(refObj.sha)
+  ) {
+    throw new Error(`Malformed tag ref response for ${releaseTag}`);
+  }
+
+  let hops = 0;
+  while (refObj.type === 'tag') {
+    if (hops >= MAX_TAG_PEEL_HOPS) {
+      throw new Error(
+        `Git tag ${releaseTag} exceeded ${MAX_TAG_PEEL_HOPS} annotated tag hops`
+      );
+    }
+    const rawTag = runGh([
+      'api',
+      `repos/${repo}/git/tags/${refObj.sha.toLowerCase()}`,
+    ]);
+    refObj = JSON.parse(rawTag)?.object;
+    if (
+      !refObj ||
+      typeof refObj.sha !== 'string' ||
+      typeof refObj.type !== 'string' ||
+      !SHA40_RE.test(refObj.sha)
+    ) {
+      throw new Error(`Malformed annotated tag response for ${releaseTag}`);
+    }
+    hops += 1;
+  }
+
+  if (refObj.type !== 'commit') {
     throw new Error(
-      `Release ${releaseTag} target_commitish (${releaseTargetCommitish}) does not match ${sourceSha}`
+      `Git tag ${releaseTag} points to ${refObj.type}, expected commit`
+    );
+  }
+
+  const resolvedSha = refObj.sha.toLowerCase();
+  if (resolvedSha !== sourceSha) {
+    throw new Error(
+      `Git tag ${releaseTag} resolves to ${resolvedSha}, not ${sourceSha}`
     );
   }
 }
@@ -164,6 +198,10 @@ export function backfillRelease(opts) {
     ? validateSourceSha(opts.sourceSha)
     : undefined;
   const requireTag = Boolean(opts.requireTag);
+  if (requireTag && !sourceSha) {
+    throw new Error('requireTag requires a valid sourceSha');
+  }
+  const runUrl = opts.runUrl ? validateRunUrl(opts.runUrl) : undefined;
   const runGh = opts.runGh ?? defaultRunGh;
   const log = opts.log ?? (line => process.stdout.write(`${line}\n`));
 
@@ -215,10 +253,16 @@ export function backfillRelease(opts) {
 
   const existingBody = typeof release.body === 'string' ? release.body : '';
 
-  const ownTempDir = opts.workDir
-    ? undefined
-    : mkdtempSync(join(tmpdir(), 'collie-backfill-'));
-  const workDir = opts.workDir ?? /** @type {string} */ (ownTempDir);
+  /** @type {string | undefined} */
+  let ownTempDir;
+  /** @type {string} */
+  let workDir;
+  if (opts.workDir) {
+    workDir = opts.workDir;
+  } else {
+    ownTempDir = mkdtempSync(join(tmpdir(), 'collie-backfill-'));
+    workDir = ownTempDir;
+  }
 
   try {
     mkdirSync(workDir, { recursive: true });
@@ -232,7 +276,7 @@ export function backfillRelease(opts) {
       existingChecksumsText,
       existingBody,
       jobsByName: {},
-      runUrl: opts.runUrl,
+      runUrl,
     });
 
     const notesPath = join(workDir, 'release-notes.md');
@@ -258,25 +302,39 @@ export function backfillRelease(opts) {
         log(`No new installers to upload for ${releaseTag}.`);
       }
 
-      runGh([
-        'release',
-        'upload',
-        releaseTag,
-        result.sha256Path,
-        '--repo',
-        repo,
-        '--clobber',
-      ]);
+      if (
+        result.newFilesToUpload.length > 0 ||
+        result.sha256Text !== existingChecksumsText
+      ) {
+        runGh([
+          'release',
+          'upload',
+          releaseTag,
+          result.sha256Path,
+          '--repo',
+          repo,
+          '--clobber',
+        ]);
+      } else {
+        log(`SHA256SUMS.txt already up to date for ${releaseTag}.`);
+      }
 
-      runGh([
-        'release',
-        'edit',
-        releaseTag,
-        '--repo',
-        repo,
-        '--notes-file',
-        notesPath,
-      ]);
+      if (
+        result.newFilesToUpload.length > 0 ||
+        result.releaseBody.trim() !== existingBody.trim()
+      ) {
+        runGh([
+          'release',
+          'edit',
+          releaseTag,
+          '--repo',
+          repo,
+          '--notes-file',
+          notesPath,
+        ]);
+      } else {
+        log(`Release notes already up to date for ${releaseTag}.`);
+      }
     }
 
     return {
