@@ -4,9 +4,9 @@
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import type { LocalizerType } from '../types/Util.std.ts';
-import { AxoButton } from '../axo/AxoButton.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import { Spinner } from './Spinner.dom.tsx';
 import { useEscapeHandling } from '../hooks/useEscapeHandling.dom.ts';
 

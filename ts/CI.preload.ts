@@ -9,6 +9,7 @@ import { backupsService } from './services/backups/index.preload.ts';
 import { getBackupKeyHash } from './services/backups/crypto.preload.ts';
 import { notificationService } from './services/notifications.dom.ts';
 import { challengeHandler } from './services/challengeHandler.preload.ts';
+import { passwordRotationService } from './services/passwordRotation.preload.ts';
 import { AttachmentBackupManager } from './jobs/AttachmentBackupManager.preload.ts';
 import { migrateAllMessages } from './messages/migrateMessageData.preload.ts';
 import { SECOND } from './util/durations/index.std.ts';
@@ -43,9 +44,13 @@ import {
   requestUnlink,
   type RestoreResponseType,
 } from './textsecure/WebAPI.preload.ts';
-import { runStorageServiceSyncJob } from './services/storage.preload.ts';
+import {
+  runStorageServiceSyncJob,
+  runStorageServiceUploadJob,
+} from './services/storage.preload.ts';
 import { storageJobQueue } from './util/JobQueue.std.ts';
 import { drop } from './util/drop.std.ts';
+import { NotificationType } from './types/notifications.std.ts';
 
 const log = createLogger('CI');
 
@@ -100,8 +105,10 @@ export type CIType = {
   saveSVR2RestoreResponse: (response: RestoreResponseType) => void;
   getSVR2RestoreResponse: () => RestoreResponseType | undefined;
   fetchManifestForPrimary: () => void;
+  uploadStorageService: () => Promise<void>;
   pauseStorageService: () => Promise<void>;
   resumeStorageService: () => void;
+  rotatePassword: () => Promise<void>;
 };
 
 /** Answers for each standalone registration screen. */
@@ -249,9 +256,16 @@ export function getCI({
     }
 
     return notificationService._createToken({
+      type: NotificationType.Message,
+      messageId: 'messageId',
+      sentAt: 2131232,
+      storyId: null,
       conversationId: id,
-      messageId: undefined,
-      storyId: undefined,
+      title: 'something',
+      body: 'another thing',
+      iconUrl: null,
+      iconTempPath: null,
+      silent: false,
     });
   }
 
@@ -549,6 +563,13 @@ export function getCI({
     runStorageServiceSyncJob({ reason: 'fetchManifestForPrimary' });
   }
 
+  async function uploadStorageService(): Promise<void> {
+    runStorageServiceUploadJob({ reason: 'uploadStorageService' });
+    runStorageServiceUploadJob.flush();
+    // The queue runs one job at a time, so this resolves after the upload
+    await storageJobQueue(async () => undefined, 'CI upload done');
+  }
+
   let resumePausedStorageService: (() => void) | undefined;
   async function pauseStorageService(): Promise<void> {
     strictAssert(
@@ -579,6 +600,10 @@ export function getCI({
     );
     resumePausedStorageService();
     resumePausedStorageService = undefined;
+  }
+
+  function rotatePassword(): Promise<void> {
+    return passwordRotationService._force();
   }
 
   return {
@@ -622,7 +647,9 @@ export function getCI({
     saveSVR2RestoreResponse,
     getSVR2RestoreResponse,
     fetchManifestForPrimary,
+    uploadStorageService,
     pauseStorageService,
     resumeStorageService,
+    rotatePassword,
   };
 }

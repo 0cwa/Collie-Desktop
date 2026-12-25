@@ -9,7 +9,10 @@ import { join } from 'node:path';
 import SQL from '@signalapp/sqlcipher';
 import type { MessageType } from '../../../sql/Interface.std.ts';
 import type { WritableDB } from '../../../sql/Interface.std.ts';
-import { SCHEMA_VERSIONS } from '../../../sql/migrations/index.node.ts';
+import {
+  SCHEMA_VERSIONS,
+  TEST_CDN0_URL,
+} from '../../../sql/migrations/index.node.ts';
 import { DataWriter, setupTests } from '../../../sql/Server.node.ts';
 import { ReadStatus } from '../../../messages/MessageReadStatus.std.ts';
 import { DurationInSeconds } from '../../../util/durations/index.std.ts';
@@ -215,7 +218,10 @@ describe('sql/server/starredMessages', () => {
     `;
     try {
       profileDb = openProfileDb();
-      updateToVersion(profileDb, 1900, { userDataPath });
+      updateToVersion(profileDb, 1900, {
+        userDataPath,
+        cdn0Url: TEST_CDN0_URL,
+      });
       assert.equal(profileDb.pragma('user_version', { simple: true }), 1900);
       const indexBefore = profileDb.prepare(scrubberIndex).get();
       assert.ok(indexBefore, 'the version 1900 scrubber index should exist');

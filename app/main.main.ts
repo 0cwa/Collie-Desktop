@@ -138,7 +138,10 @@ import { getHeicConverter } from '../ts/workers/heicConverterMain.main.ts';
 import type { LocaleDirection, LocaleType } from './locale.node.ts';
 import { load as loadLocale } from './locale.node.ts';
 
-import { HourCyclePreference } from '../ts/types/I18N.std.ts';
+import {
+  HourCyclePreference,
+  parseHourCycleOverride,
+} from '../ts/types/I18N.std.ts';
 import { ScreenShareStatus } from '../ts/types/Calling.std.ts';
 import type { ParsedSignalRoute } from '../ts/util/signalRoutes.std.ts';
 import { parseSignalRoute } from '../ts/util/signalRoutes.std.ts';
@@ -514,6 +517,16 @@ function getResolvedMessagesLocale(): LocaleType {
 }
 
 function getHourCyclePreference(): HourCyclePreference {
+  const hourCycleOverride = parseHourCycleOverride(
+    ephemeralConfig.get('hourCycleOverride')
+  );
+  if (hourCycleOverride != null) {
+    return hourCycleOverride;
+  }
+  return getOsHourCyclePreference();
+}
+
+function getOsHourCyclePreference(): HourCyclePreference {
   if (process.platform !== 'darwin') {
     return HourCyclePreference.UnknownPreference;
   }
@@ -689,8 +702,6 @@ const accountStorageIpc = new AccountStorageIpc(
 
 if (OS.isWindows()) {
   windowIcon = join(rootDir, 'build', 'icons', 'win', 'icon.ico');
-} else if (OS.isLinux()) {
-  windowIcon = join(rootDir, 'images', 'signal-logo-desktop-linux.png');
 } else {
   windowIcon = join(rootDir, 'build', 'icons', 'png', '512x512.png');
 }
@@ -918,21 +929,17 @@ async function createWindow() {
       return;
     }
 
-    const size = mainWindow.getSize();
-    const position = mainWindow.getPosition();
+    // Maximized bounds on Windows sit a few pixels off the display
+    const bounds = mainWindow.getNormalBounds();
 
     const newWindowConfig = {
       maximized: mainWindow.isMaximized(),
       autoHideMenuBar: mainWindow.autoHideMenuBar,
       fullscreen: mainWindow.isFullScreen(),
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      width: size[0]!,
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      height: size[1]!,
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      x: position[0]!,
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      y: position[1]!,
+      width: bounds.width,
+      height: bounds.height,
+      x: bounds.x,
+      y: bounds.y,
     };
 
     if (
@@ -2157,6 +2164,7 @@ async function initializeSQL(
       // Initialize with *some* key to setup paths
       await sql.initialize({
         appVersion: app.getVersion(),
+        cdn0Url: config.get<string>('cdn.0'),
         configDir: userDataPath,
         key: 'abcd',
         logger: log,
@@ -2181,6 +2189,7 @@ async function initializeSQL(
     // waiting for init to finish.
     await sql.initialize({
       appVersion: app.getVersion(),
+      cdn0Url: config.get<string>('cdn.0'),
       configDir: userDataPath,
       key,
       passphraseLock: unlocked && { previousKey: unlocked.previousKey },
@@ -3309,7 +3318,11 @@ ipc.on('get-config', async event => {
     name: packageJson.productName,
     resolvedTranslationsLocale: getResolvedMessagesLocale().name,
     resolvedTranslationsLocaleDirection: getResolvedMessagesLocale().direction,
-    hourCyclePreference: getResolvedMessagesLocale().hourCyclePreference,
+    hourCyclePreference: getHourCyclePreference(),
+    osHourCyclePreference: getOsHourCyclePreference(),
+    hourCycleOverride: parseHourCycleOverride(
+      ephemeralConfig.get('hourCycleOverride')
+    ),
     preferredSystemLocales: getPreferredSystemLocales(),
     localeOverride: getLocaleOverride(),
     version: app.getVersion(),
@@ -3479,6 +3492,11 @@ function handleSignalRoute(route: ParsedSignalRoute) {
   } else if (route.key === 'showConversation') {
     mainWindow.webContents.send(
       'show-conversation-via-token',
+      route.args.token
+    );
+  } else if (route.key === 'show-linked-device') {
+    mainWindow.webContents.send(
+      'show-linked-device-via-token',
       route.args.token
     );
   } else if (route.key === 'startCallLobby') {

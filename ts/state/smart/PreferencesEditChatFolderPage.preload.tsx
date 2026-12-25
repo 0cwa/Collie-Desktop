@@ -15,7 +15,7 @@ import {
   getAllConversations,
   getConversationSelector,
 } from '../selectors/conversations.dom.ts';
-import { getPreferredBadgeSelector } from '../selectors/badges.preload.ts';
+import { getPreferredBadgeSelector } from '../selectors/badges.std.ts';
 import { useChatFolderActions } from '../ducks/chatFolders.preload.ts';
 import {
   getCatchAllTabConfig,

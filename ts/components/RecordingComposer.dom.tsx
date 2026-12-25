@@ -3,8 +3,8 @@
 
 import type { ReactNode, JSX } from 'react';
 import type { LocalizerType } from '../types/I18N.std.ts';
-import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { tw } from '@signalapp/axo/tw';
 
 type Props = {
   i18n: LocalizerType;

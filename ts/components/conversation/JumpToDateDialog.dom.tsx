@@ -35,9 +35,9 @@ import {
 
 import type { LocalizerType } from '../../types/Util.std.ts';
 import type { JumpToDateActivity } from '../../util/jumpToDateActivity.std.ts';
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 
 export type PropsType = Readonly<{
   open: boolean;

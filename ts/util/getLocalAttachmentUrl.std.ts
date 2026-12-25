@@ -15,9 +15,13 @@ export enum AttachmentDisposition {
   Download = 'download',
   Sticker = 'sticker',
   Temporary = 'temporary',
+  PlaintextBadges = 'plaintextBadges',
+  PlaintextMegaphones = 'plaintextMegaphones',
+  PlaintextTemporary = 'plaintextTemporary',
 }
 
 export type GetLocalAttachmentUrlOptionsType = Readonly<{
+  transform?: 'none' | 'apngThumbnail';
   disposition?: AttachmentDisposition;
 }>;
 
@@ -40,6 +44,7 @@ export function getLocalAttachmentUrl(
     >
   >,
   {
+    transform,
     disposition = AttachmentDisposition.Attachment,
   }: GetLocalAttachmentUrlOptionsType = {}
 ): string {
@@ -76,6 +81,10 @@ export function getLocalAttachmentUrl(
 
   if (attachment.contentType != null) {
     url.searchParams.set('contentType', attachment.contentType);
+  }
+
+  if (transform != null) {
+    url.searchParams.set('transform', transform);
   }
 
   if (disposition !== AttachmentDisposition.Attachment) {

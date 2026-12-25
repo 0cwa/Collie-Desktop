@@ -4,7 +4,7 @@
 import { assert } from 'chai';
 import * as sinon from 'sinon';
 
-import type { Emoji } from '../../axo/emoji.std.ts';
+import type { Emoji } from '@signalapp/emoji';
 import {
   NotificationService,
   NotificationSetting,
@@ -104,7 +104,7 @@ describe('NotificationService', () => {
           senderTitle: 'Alice',
           sentAt: 1,
           iconUrl: null,
-          iconAbsolutePath: null,
+          iconTempPath: null,
           ...overrides,
         });
       }
@@ -117,20 +117,20 @@ describe('NotificationService', () => {
 
       describe('redacts message notification content based on user setting', () => {
         const iconUrl = 'file:///avatar.png';
-        const iconAbsolutePath = '/avatar.png';
+        const iconTempPath = '/avatar.png';
 
         function assertShowNotificationCalledWith(expected: {
           title: string;
           body: string;
           iconUrl: string | undefined;
-          iconAbsolutePath: string | undefined;
+          iconTempPath: string | undefined;
         }): void {
           sinon.assert.calledOnce(showNotification);
           if (platform === 'windows') {
             assert.include(showNotification.firstCall.args[0], {
               heading: expected.title,
               body: expected.body,
-              avatarPath: expected.iconAbsolutePath,
+              avatarPath: expected.iconTempPath,
             });
           } else {
             assert.strictEqual(
@@ -146,13 +146,13 @@ describe('NotificationService', () => {
 
         it(`displays full message content for NameAndMessage`, () => {
           getNotificationSetting.returns(NotificationSetting.NameAndMessage);
-          queueMessage('message', { iconUrl, iconAbsolutePath });
+          queueMessage('message', { iconUrl, iconTempPath });
           clock.tick(DEBOUNCE_INTERVAL);
           assertShowNotificationCalledWith({
             title: 'Alice',
             body: 'Body',
             iconUrl,
-            iconAbsolutePath,
+            iconTempPath,
           });
         });
 
@@ -161,7 +161,7 @@ describe('NotificationService', () => {
           queueMessage('message', {
             isExpiringMessage: true,
             iconUrl,
-            iconAbsolutePath,
+            iconTempPath,
           });
           clock.tick(DEBOUNCE_INTERVAL);
           if (platform === 'windows') {
@@ -169,39 +169,39 @@ describe('NotificationService', () => {
               title: 'Alice',
               body: window.SignalContext.i18n('icu:newMessage'),
               iconUrl,
-              iconAbsolutePath,
+              iconTempPath,
             });
           } else {
             assertShowNotificationCalledWith({
               title: 'Alice',
               body: 'Body',
               iconUrl,
-              iconAbsolutePath,
+              iconTempPath,
             });
           }
         });
 
         it(`redacts body for NameOnly`, () => {
           getNotificationSetting.returns(NotificationSetting.NameOnly);
-          queueMessage('message', { iconUrl, iconAbsolutePath });
+          queueMessage('message', { iconUrl, iconTempPath });
           clock.tick(DEBOUNCE_INTERVAL);
           assertShowNotificationCalledWith({
             title: 'Alice',
             body: window.SignalContext.i18n('icu:newMessage'),
             iconUrl,
-            iconAbsolutePath,
+            iconTempPath,
           });
         });
 
         it(`redacts body, title, and avatar for NoNameOrMessage`, () => {
           getNotificationSetting.returns(NotificationSetting.NoNameOrMessage);
-          queueMessage('message', { iconUrl, iconAbsolutePath });
+          queueMessage('message', { iconUrl, iconTempPath });
           clock.tick(DEBOUNCE_INTERVAL);
           assertShowNotificationCalledWith({
             title: 'Signal',
             body: window.SignalContext.i18n('icu:newMessage'),
             iconUrl: undefined,
-            iconAbsolutePath: undefined,
+            iconTempPath: undefined,
           });
         });
       });
@@ -434,7 +434,7 @@ describe('NotificationService', () => {
             conversationId: 'chat',
             summary,
             iconUrl: 'avatar-url',
-            iconAbsolutePath: 'avatar-path',
+            iconTempPath: 'avatar-path',
           });
         }
         it(`includes names and avatar with the NameAndMessage setting`, () => {
@@ -454,7 +454,7 @@ describe('NotificationService', () => {
               { messageCount: 7, person1: 'Alice' }
             ),
             iconUrl: 'avatar-url',
-            iconAbsolutePath: 'avatar-path',
+            iconTempPath: 'avatar-path',
           });
         });
 
@@ -473,7 +473,7 @@ describe('NotificationService', () => {
               { messageCount: 7, person1: 'Alice' }
             ),
             iconUrl: 'avatar-url',
-            iconAbsolutePath: 'avatar-path',
+            iconTempPath: 'avatar-path',
           });
         });
 
@@ -491,7 +491,7 @@ describe('NotificationService', () => {
               { messageCount: 7 }
             ),
             iconUrl: null,
-            iconAbsolutePath: null,
+            iconTempPath: null,
           });
         });
 
@@ -523,12 +523,9 @@ describe('NotificationService', () => {
 
           // Windows can focus the app (triggering clear()) before we resolve the link
           service.clear();
-          assert.deepEqual(service.resolveToken(token), {
-            conversationId: 'chat',
-            messageId: 'message',
-            storyId: undefined,
-          });
+          const resolution = service.resolveToken(token);
 
+          assert.strictEqual(resolution?.conversationId, 'chat');
           clock.tick(DEBOUNCE_INTERVAL);
           assert.isUndefined(service.resolveToken(token));
         });

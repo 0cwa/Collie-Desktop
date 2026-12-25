@@ -5,7 +5,7 @@ import type { FC, ReactNode, JSX } from 'react';
 import { memo, useCallback, useContext, useMemo, useState } from 'react';
 import { MuteExpiration } from '@signalapp/types';
 
-import { AxoContextMenu } from '../../axo/menus/AxoContextMenu.dom.tsx';
+import { AxoContextMenu } from '@signalapp/axo/AxoContextMenu';
 import { ChatListSelectionContext } from './useChatListSelection.std.ts';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import type { ConversationType } from '../../state/ducks/conversations.preload.ts';

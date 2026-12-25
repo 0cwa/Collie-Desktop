@@ -2,17 +2,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { assert } from 'chai';
-import type { MessageAttributesType } from '../../../model-types.std.ts';
+import { v4 as generateUuid } from 'uuid';
+
+import type {
+  MessageAttributesType,
+  ReadonlyMessageAttributesType,
+} from '../../../model-types.std.ts';
 import { DataReader } from '../../../sql/Client.dom.ts';
 import type { LinkPreviewMediaItemDBType } from '../../../sql/Interface.std.ts';
+import { reducer } from '../../../state/reducer.preload.ts';
 import {
+  actions as conversationsActions,
   MESSAGE_CHANGED,
   MESSAGE_DELETED,
 } from '../../../state/ducks/conversations.preload.ts';
-import { actions } from '../../../state/ducks/mediaGallery.preload.ts';
+import {
+  actions,
+  getEmptyState,
+  reducer as mediaGalleryReducer,
+} from '../../../state/ducks/mediaGallery.preload.ts';
+import type { MediaGalleryStateType } from '../../../state/ducks/mediaGallery.preload.ts';
 import { noopAction } from '../../../state/ducks/noop.std.ts';
-import { reducer } from '../../../state/reducer.preload.ts';
 import type { StateDispatch } from '../../../state/types.std.ts';
+import { generateAci } from '../../../test-helpers/serviceIdUtils.std.ts';
+import { IMAGE_JPEG } from '../../../types/MIME.std.ts';
 import { explodePromise } from '../../../util/explodePromise.std.ts';
 
 describe('mediaGallery link loading', () => {
@@ -121,5 +134,72 @@ describe('mediaGallery link loading', () => {
         Reflect.deleteProperty(window, 'MessageCache');
       }
     }
+  });
+});
+
+describe('both/state/ducks/mediaGallery', () => {
+  const conversationId = generateUuid();
+
+  function getLoadedState(): MediaGalleryStateType {
+    return {
+      ...getEmptyState(),
+      loading: false,
+      conversationId,
+      haveOldestMedia: true,
+      haveOldestAudio: true,
+      haveOldestLink: true,
+      haveOldestDocument: true,
+    };
+  }
+
+  function getMessage(
+    overrides: Partial<ReadonlyMessageAttributesType> = {}
+  ): ReadonlyMessageAttributesType {
+    const now = Date.now();
+
+    return {
+      id: generateUuid(),
+      type: 'incoming',
+      conversationId,
+      sourceServiceId: generateAci(),
+      sent_at: now,
+      received_at: now,
+      received_at_ms: now,
+      timestamp: now,
+      attachments: [
+        {
+          contentType: IMAGE_JPEG,
+          size: 128,
+          path: 'ab/abcdef',
+        },
+      ],
+      ...overrides,
+    };
+  }
+
+  describe('MESSAGE_CHANGED', () => {
+    const { messageChanged } = conversationsActions;
+
+    it('adds media of a changed message', () => {
+      const message = getMessage();
+      const nextState = mediaGalleryReducer(
+        getLoadedState(),
+        messageChanged(message.id, conversationId, message)
+      );
+
+      assert.lengthOf(nextState.media, 1);
+      assert.strictEqual(nextState.media[0]?.message.id, message.id);
+    });
+
+    it('does not add media of a view-once message', () => {
+      const state = getLoadedState();
+      const message = getMessage({ isViewOnce: true });
+      const nextState = mediaGalleryReducer(
+        state,
+        messageChanged(message.id, conversationId, message)
+      );
+
+      assert.strictEqual(nextState, state);
+    });
   });
 });

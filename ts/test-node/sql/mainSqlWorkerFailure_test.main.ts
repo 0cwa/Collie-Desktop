@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { assert } from 'chai';
 import { createLogger } from '../../logging/log.std.ts';
 import { MainSQL } from '../../sql/main.main.ts';
+import { TEST_CDN0_URL } from '../../sql/migrations/index.node.ts';
 
 const workerSource = `
 const { parentPort } = require('node:worker_threads');
@@ -62,6 +63,7 @@ describe('MainSQL worker failures', () => {
   async function initialize(key: string) {
     await sql.initialize({
       appVersion: '1.0.0',
+      cdn0Url: TEST_CDN0_URL,
       configDir: directory,
       key,
       logger: createLogger('mainSqlWorkerFailureTest'),

@@ -312,7 +312,12 @@ describe('group admission durability and replay', () => {
         dataMessage: {
           ...Proto.DataMessage.decode(new Uint8Array()),
           body: 'Synthetic group payload',
-          groupV2: { masterKey, revision: 5, groupChange: null },
+          groupV2: {
+            masterKey,
+            revision: 5,
+            groupChange: null,
+            deleteData: null,
+          },
         },
       },
     };

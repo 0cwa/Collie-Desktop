@@ -5,6 +5,7 @@ import type {
   ReactNode,
   RefObject,
   ComponentProps,
+  FocusEvent,
   JSX,
   MouseEvent,
 } from 'react';
@@ -18,8 +19,8 @@ import {
   useEffectEvent,
 } from 'react';
 import lodash from 'lodash';
-import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { tw } from '@signalapp/axo/tw';
 import classNames from 'classnames';
 import type { VideoFrameSource } from '@signalapp/ringrtc';
 import { tinykeys } from 'tinykeys';
@@ -111,9 +112,9 @@ import {
   PIP_MINIMUM_LOCAL_VIDEO_HEIGHT_MULTIPLIER,
 } from './CallingPip.dom.tsx';
 import type { PropsType as SmartCallingParticipantMenuProps } from '../state/smart/CallingParticipantMenu.preload.tsx';
-import { Emoji } from '../axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
 import { CallingStatusIndicatorHandRaised } from './CallingStatusIndicatorHandRaised.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
 
 const { isEqual, noop } = lodash;
 
@@ -350,13 +351,29 @@ export function CallScreen({
     setControlsHover(false);
   }, [setControlsHover]);
 
+  const [controlsKeyboardFocus, setControlsKeyboardFocus] = useState(false);
+  const onControlsFocus = useCallback((event: FocusEvent<HTMLElement>) => {
+    setControlsKeyboardFocus(event.target.matches(':focus-visible'));
+  }, []);
+
+  const onControlsBlur = useCallback((event: FocusEvent<HTMLElement>) => {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+    setControlsKeyboardFocus(false);
+  }, []);
+
   const [showControls, setShowControls] = useState(true);
   useEffect(() => {
     if (
       !showControls ||
       showReactionPicker ||
       stickyControls ||
-      controlsHover
+      controlsHover ||
+      controlsKeyboardFocus
     ) {
       return noop;
     }
@@ -364,7 +381,13 @@ export function CallScreen({
       setShowControls(false);
     }, 5000);
     return clearTimeout.bind(null, timer);
-  }, [showControls, showReactionPicker, stickyControls, controlsHover]);
+  }, [
+    showControls,
+    showReactionPicker,
+    stickyControls,
+    controlsHover,
+    controlsKeyboardFocus,
+  ]);
   const callScreenRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (focusOnMount) {
@@ -1117,12 +1140,19 @@ export function CallScreen({
           openSystemPreferencesAction={openSystemPreferencesAction}
         />
       ) : null}
-      <div className={controlsFadeClass}>
+      <div
+        className={controlsFadeClass}
+        onMouseEnter={onControlsMouseEnter}
+        onMouseLeave={onControlsMouseLeave}
+        onFocus={onControlsFocus}
+        onBlur={onControlsBlur}
+      >
         <CallingHeader
           callViewMode={activeCall.viewMode}
           changeCallView={changeCallView}
           i18n={i18n}
           isGroupCall={isGroupCall}
+          isTooltipDisabled={controlsFadedOut}
           participantCount={participantCount}
           onBackToApp={
             canShowBackgroundCallControls
@@ -1139,12 +1169,17 @@ export function CallScreen({
             controlsFadeClass,
             tw('absolute inset-s-4 bottom-4', '[&_button]:text-placeholder')
           )}
+          onMouseEnter={onControlsMouseEnter}
+          onMouseLeave={onControlsMouseLeave}
+          onFocus={onControlsFocus}
+          onBlur={onControlsBlur}
         >
           <AxoIconButton.Root
             variant="implied-secondary"
             size="sm"
             symbol="error-circle"
             label="Mark call problem in logs (internal)"
+            tooltip={{ disabled: controlsFadedOut }}
             onClick={handleLogBookmark}
           />
         </div>
@@ -1258,6 +1293,8 @@ export function CallScreen({
             'module-ongoing-call__footer__actions',
             controlsFadeClass
           )}
+          onFocus={onControlsFocus}
+          onBlur={onControlsBlur}
         >
           <div className="CallControls__InfoDisplay">
             <div className="CallControls__CallTitle">{conversation.title}</div>
@@ -1303,6 +1340,7 @@ export function CallScreen({
             <CallingButton
               buttonType={videoButtonType}
               i18n={i18n}
+              isTooltipDisabled={controlsFadedOut}
               onMouseEnter={onControlsMouseEnter}
               onMouseLeave={onControlsMouseLeave}
               onClick={toggleVideo}
@@ -1310,6 +1348,7 @@ export function CallScreen({
             <CallingButton
               buttonType={audioButtonType}
               i18n={i18n}
+              isTooltipDisabled={controlsFadedOut}
               onMouseEnter={onControlsMouseEnter}
               onMouseLeave={onControlsMouseLeave}
               onClick={toggleAudio}
@@ -1318,6 +1357,7 @@ export function CallScreen({
               <CallingButton
                 buttonType={raiseHandButtonType}
                 i18n={i18n}
+                isTooltipDisabled={controlsFadedOut}
                 onMouseEnter={onControlsMouseEnter}
                 onMouseLeave={onControlsMouseLeave}
                 onClick={() => toggleRaiseHand()}
@@ -1326,6 +1366,7 @@ export function CallScreen({
             <CallingButton
               buttonType={presentingButtonType}
               i18n={i18n}
+              isTooltipDisabled={controlsFadedOut}
               onMouseEnter={onControlsMouseEnter}
               onMouseLeave={onControlsMouseLeave}
               onClick={togglePresenting}
@@ -1335,6 +1376,7 @@ export function CallScreen({
                 <CallingButton
                   buttonType={reactButtonType}
                   i18n={i18n}
+                  isTooltipDisabled={controlsFadedOut}
                   onMouseEnter={onControlsMouseEnter}
                   onMouseLeave={onControlsMouseLeave}
                   onClick={toggleReactionPicker}

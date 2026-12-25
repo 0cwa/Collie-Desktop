@@ -13,10 +13,10 @@ import {
   PhoneNumberDiscoverability,
   parsePhoneNumberDiscoverability,
 } from '../util/phoneNumberDiscoverability.std.ts';
-import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
-import { AxoList } from '../axo/items/AxoList.dom.tsx';
-import { AxoRadioGroupList } from '../axo/items/AxoRadioGroupList.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoConfirmDialog } from '@signalapp/axo/AxoConfirmDialog';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoRadioGroupList } from '@signalapp/axo/AxoRadioGroupList';
+import { tw } from '@signalapp/axo/tw';
 
 export function PreferencesPhoneNumber({
   i18n,

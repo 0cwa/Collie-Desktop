@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { memo, type JSX } from 'react';
-import { AxoContainer } from '../axo/AxoContainer.dom.tsx';
-import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
-import { AxoPanel } from '../axo/AxoPanel.dom.tsx';
-import { AxoScrollArea } from '../axo/AxoScrollArea.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoContainer } from '@signalapp/axo/AxoContainer';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { AxoPanel } from '@signalapp/axo/AxoPanel';
+import { AxoScrollArea } from '@signalapp/axo/AxoScrollArea';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import type { AvatarColorType } from '../types/Avatar.std.ts';
 import type { LocalizerType, ThemeType } from '../types/Util.std.ts';
 import { formatDateTimeShort } from '../util/formatTimestamp.dom.ts';

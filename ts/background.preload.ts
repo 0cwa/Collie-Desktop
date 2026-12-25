@@ -56,6 +56,7 @@ import {
   initialize as initializeNotificationProfilesService,
   fastUpdate as updateNotificationProfileService,
 } from './services/notificationProfilesService.dom.ts';
+import { update as updateNewLinkedDevicesService } from './services/newLinkedDevices.dom.ts';
 import { initialize as initializeUnreadReminderService } from './services/unreadReminders.dom.ts';
 import { tapToViewMessagesDeletionService } from './services/tapToViewMessagesDeletionService.preload.ts';
 import { senderCertificateService } from './services/senderCertificate.preload.ts';
@@ -137,6 +138,7 @@ import type {
   ViewSyncEvent,
 } from './textsecure/messageReceiverEvents.std.ts';
 import {
+  authenticate as authenticateWebAPI,
   cancelInflightRequests,
   checkSockets,
   connect as connectWebAPI,
@@ -163,6 +165,7 @@ import {
   onOnline as onWebAPIOnline,
   onRemoteBuildExpiration,
   onSocketStatusChange,
+  onAuthSuccess,
   onUnlinkRequested,
   reconnect as reconnectWebAPI,
   registerRequestHandler,
@@ -307,7 +310,7 @@ import { initMessageCleanup } from './services/messageStateCleanup.dom.ts';
 import { MessageCache } from './services/MessageCache.preload.ts';
 import { saveAndNotify } from './messages/saveAndNotify.preload.ts';
 import { getBackupKeyHash } from './services/backups/crypto.preload.ts';
-import { Emoji } from './axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
 import { isTrustedContact } from './util/isConversationAccepted.dom.ts';
 import { registrationJobQueue } from './jobs/registrationJobQueue.preload.ts';
 import {
@@ -317,6 +320,7 @@ import {
 import { PhoneNumberDiscoverability } from './util/phoneNumberDiscoverability.std.ts';
 import { getProfileData } from './state/ducks/standaloneInstaller.preload.ts';
 import { pinReminderService } from './services/pinReminder.dom.ts';
+import { passwordRotationService } from './services/passwordRotation.preload.ts';
 import { updateCapabilities } from './util/updateCapabilities.preload.ts';
 import { onContactSyncRequest } from './util/syncRequests/onContactSyncRequest.preload.ts';
 import { onConfigurationRequest } from './util/syncRequests/onConfigurationRequest.preload.ts';
@@ -515,6 +519,17 @@ async function startApp(): Promise<void> {
     drop(itemStorage.put('postRegistrationSyncsStatus', 'incomplete'));
     registrationCompleted?.resolve();
     drop(keyTransparency.onRegistrationDone());
+    drop(passwordRotationService.onRegistrationDone());
+
+    if (window.ConversationController.areWePrimaryDevice()) {
+      drop(
+        registrationJobQueue.add({
+          type: 'SetBackupId',
+          id: generateUuid(),
+          reason: 'endRegistration',
+        })
+      );
+    }
   });
 
   const cancelInitializationMessage = setAppLoadingScreenMessage(
@@ -1447,8 +1462,40 @@ async function startApp(): Promise<void> {
     }
   });
 
-  onUnlinkRequested(() => {
-    drop(unlinkAndDisconnect());
+  onAuthSuccess(async credentials => {
+    if (itemStorage.get('password') !== credentials.password) {
+      return;
+    }
+
+    if (itemStorage.get('fallbackPassword') == null) {
+      return;
+    }
+
+    // Successfully connected, don't keep old password around anymore
+    log.info('dropping fallback password');
+    await itemStorage.remove('fallbackPassword');
+  });
+
+  onUnlinkRequested(async credentials => {
+    // Password has been changed (or we got unlinked already)
+    const fallbackPassword = itemStorage.get('fallbackPassword');
+    if (
+      credentials != null &&
+      itemStorage.user.getWebAPICredentials().password !== credentials.password
+    ) {
+      log.warn('out-of-date password, retrying');
+    } else if (fallbackPassword == null) {
+      drop(unlinkAndDisconnect());
+      return;
+    } else {
+      log.error('falling back to old password');
+      await Promise.all([
+        itemStorage.put('password', fallbackPassword),
+        itemStorage.remove('fallbackPassword'),
+      ]);
+    }
+
+    await authenticateWebAPI(itemStorage.user.getWebAPICredentials());
   });
 
   onRemoteBuildExpiration(() => {
@@ -1487,6 +1534,8 @@ async function startApp(): Promise<void> {
 
     strictAssert(challengeHandler, 'start: challengeHandler');
     await challengeHandler.load();
+
+    passwordRotationService.start();
 
     if (!itemStorage.user.getOptionalNumber()) {
       const ourConversation =
@@ -1672,10 +1721,12 @@ async function startApp(): Promise<void> {
     updateExpiringMessagesService();
     updateNotificationProfileService();
     tapToViewMessagesDeletionService.update();
+    updateNewLinkedDevicesService();
     onTimeTravel(() => {
       updateExpiringMessagesService();
       updateNotificationProfileService();
       tapToViewMessagesDeletionService.update();
+      updateNewLinkedDevicesService();
     });
 
     const isCoreDataValid = Boolean(
@@ -2852,6 +2903,7 @@ async function startApp(): Promise<void> {
         targetTimestamp: validatedVote.targetTimestamp,
         optionIndexes: validatedVote.optionIndexes,
         voteCount: validatedVote.voteCount,
+        receivedAtCounter: data.receivedAtCounter,
         receivedAtDate: data.receivedAtDate,
         timestamp,
       };
@@ -3433,6 +3485,7 @@ async function startApp(): Promise<void> {
         targetTimestamp: validatedVote.targetTimestamp,
         optionIndexes: validatedVote.optionIndexes,
         voteCount: validatedVote.voteCount,
+        receivedAtCounter: data.receivedAtCounter,
         receivedAtDate: data.receivedAtDate,
         timestamp,
       };

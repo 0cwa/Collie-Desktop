@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { JSX } from 'react';
 import type { LocalizerType } from '../types/I18N.std.ts';
-import { AxoButton } from '../axo/AxoButton.dom.tsx';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { tw } from '@signalapp/axo/tw';
 
 export type KeyTransparencyErrorDialogProps = Readonly<{
   i18n: LocalizerType;

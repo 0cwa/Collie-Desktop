@@ -563,6 +563,13 @@ export async function sendStory(
           newSendStateByConversationId[conversationId] = oldSendState;
         }
 
+        if (recipient.isBlocked()) {
+          if (isSent(oldSendState.status)) {
+            newSendStateByConversationId[conversationId] = oldSendState;
+          }
+          continue;
+        }
+
         hasFailedSends = true;
 
         newSendStateByConversationId[conversationId] = sendStateReducer(
@@ -691,6 +698,9 @@ function getMessageRecipients({
         return;
       }
       if (recipient.isUnregistered()) {
+        return;
+      }
+      if (recipient.isBlocked()) {
         return;
       }
 

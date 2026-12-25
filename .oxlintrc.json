@@ -21,7 +21,7 @@
     // "vitest",
     // "vue"
   ],
-  "jsPlugins": ["./.oxlint/plugin.mjs"],
+  "jsPlugins": ["./.oxlint/plugin.mts"],
   "categories": {
     "correctness": "warn",
     "nursery": "warn",
@@ -66,7 +66,7 @@
         "zones": [
           {
             "target": ["ts/util/**", "ts/types/**"],
-            "from": ["ts/components/**", "ts/axo/**/*.dom.*"],
+            "from": ["ts/components/**", "packages/axo/src/**/*.dom.*"],
             "message": "Importing components is forbidden from ts/{util,types}"
           },
           {
@@ -80,10 +80,20 @@
             "message": "App should not import from scripts"
           },
           {
-            "target": ["ts/axo/**"],
+            "target": ["packages/axo/**"],
             "from": ["ts/**", "app/**", "packages/**", "scripts/**"],
-            "except": ["ts/axo/**"],
-            "message": "Axo must not import from outside ts/axo"
+            "except": [
+              "packages/axo/**",
+              "packages/emoji/**",
+              "packages/types/**"
+            ],
+            "message": "Axo must not import from outside packages/axo"
+          },
+          {
+            "target": ["packages/emoji/**"],
+            "from": ["ts/**", "app/**", "packages/**", "scripts/**"],
+            "except": ["packages/emoji/**"],
+            "message": "Emoji must not import from outside packages/emoji"
           },
           {
             "target": ["app/collie/**"],
@@ -1728,7 +1738,9 @@
     {
       "files": [
         // file suffixes
-        "{ts,app}/**/*.std.*"
+        "{ts,app}/**/*.std.*",
+        "packages/axo/**/*.std.*",
+        "packages/emoji/src/**/*.std.*"
       ],
       "env": { "shared-node-browser": true },
       "globals": {
@@ -1751,6 +1763,7 @@
       "files": [
         // file suffixes
         "ts/**/*.dom.*",
+        "packages/axo/**/*.dom.*",
         "ts/**/*.preload.*",
         // misc
         ".storybook/preview.tsx",
@@ -1765,7 +1778,9 @@
         "{ts,app}/**/*.main.*",
         "ts/**/*.preload.*",
         "{ts,app}/**/*.node.*",
+        "packages/axo/**/*.node.*",
         // misc
+        "packages/emoji/scripts/**",
         ".oxlint/**",
         "build/**",
         "codemods/**",
@@ -1774,14 +1789,12 @@
         ".github/scripts/**",
         "test/test.m",
         ".pnpmfile.mjs",
-        ".babelrc.mjs",
-        ".prettierrc.mjs",
         ".storybook/main.ts",
         ".storybook/test-runner.ts",
-        ".stylelintrc.mjs",
+        ".stylelintrc.ts",
         "ci.js",
-        "dangerfile.mjs",
         "knip.js",
+        "oxfmt.config.mts",
         "preload.wrapper.ts",
         "rolldown.config.ts",
         "vitest.config.mts"
@@ -1794,7 +1807,9 @@
         "ts/test-electron/**",
         "ts/test-mock/**",
         "test/test.mjs",
+        "scripts/**/*_test.mts",
         "scripts/**/*_test.mjs",
+        ".github/scripts/**/*_test.mts",
         ".github/scripts/**/*_test.mjs"
       ],
       "env": { "mocha": true }
@@ -1807,6 +1822,7 @@
         ".github/scripts/**",
         "danger/**",
         "ts/util/lint/**",
+        "packages/emoji/scripts/**",
         "packages/mock-server/scripts/**"
       ],
       "rules": {
@@ -1820,7 +1836,7 @@
       }
     },
     {
-      "files": ["ts/axo/**"],
+      "files": ["packages/axo/**"],
       "rules": {
         "eslint/no-inner-declarations": "off",
         "eslint/no-restricted-properties": [
@@ -1834,7 +1850,10 @@
     },
     {
       // Vitest tests (helpers in _test-helpers/ and _test-setup/ are excluded)
-      "files": ["ts/axo/**/*.test.{ts,tsx}"],
+      "files": [
+        "packages/axo/**/*.test.{ts,tsx}",
+        "packages/emoji/**/*.test.{ts,tsx}"
+      ],
       "plugins": [
         "eslint",
         "import",
@@ -2082,23 +2101,22 @@
         ".storybook/**",
         "codemods/**",
         "danger/**",
-        "packages/types/tsdown.config.mjs",
+        "packages/types/tsdown.config.ts",
         "packages/lame/**",
         "packages/mute-state-change/**",
         "packages/clonefile/**",
         "packages/windows-ucv/**",
         "packages/mock-server/**",
+        "packages/emoji/scripts/**",
         "scripts/**",
         ".github/scripts/**",
         ".github/test-engine/**",
         "test/test.mjs",
         ".pnpmfile.mjs",
-        ".babelrc.mjs",
-        ".prettierrc.mjs",
-        ".stylelintrc.mjs",
+        ".stylelintrc.ts",
         "ci.js",
-        "dangerfile.mjs",
         "knip.js",
+        "oxfmt.config.mts",
         "preload.wrapper.ts",
         "rolldown.config.ts",
         "vitest.config.mts"
@@ -2138,7 +2156,6 @@
         "ts/util/lint/**",
         "ts/windows/main/*_test.*",
         "test/test.mjs",
-        "dangerfile.mjs",
         "preload.wrapper.ts",
         "rolldown.config.ts"
       ],

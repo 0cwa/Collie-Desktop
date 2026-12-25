@@ -4,7 +4,8 @@
 import { ESLintUtils } from '@typescript-eslint/utils';
 
 const FORBIDDEN_ELEMENTS = new Set(['button', 'input', 'select', 'ul', 'li']);
-const COLLIE_UI_FILE_RE = /(?:^|[/\\])ts[/\\]components[/\\](?:collie[/\\]|Collie[^/\\]*\.tsx$)/;
+const COLLIE_UI_FILE_RE =
+  /(?:^|[/\\])ts[/\\]components[/\\](?:collie[/\\]|Collie[^/\\]*\.tsx$)/;
 
 export const collieNoRawHtmlControls = ESLintUtils.RuleCreator.withoutDocs({
   name: 'collie-no-raw-html-controls',

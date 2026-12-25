@@ -129,6 +129,7 @@ import {
   getCallLinksByRoomId,
   getPresentingSource,
 } from '../selectors/calling.std.ts';
+import { getSelectedConversationId } from '../selectors/nav.std.ts';
 import { runStorageServiceUploadJob } from '../../services/storage.preload.ts';
 import { callLinkRefreshJobQueue } from '../../jobs/callLinkRefreshJobQueue.preload.ts';
 import {
@@ -141,7 +142,7 @@ import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { STORAGE_KEY_DEFAULTS } from '../../types/StorageKeys.std.ts';
 import type { SizeCallbackType } from '../../calling/VideoSupport.preload.ts';
 import { noopAction, type NoopActionType } from './noop.std.ts';
-import { Emoji } from '../../axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
 import type { ErrorModalDataProps } from '../../components/ErrorModal.dom.tsx';
 import { callLinkCleanupService } from '../../services/expiring/callLinkCleanupService.dom.ts';
 import type {
@@ -1206,7 +1207,9 @@ function acceptCall(
       return;
     }
 
-    dispatch(saveDraftRecordingIfNeeded(conversationId));
+    // Keep the recording in the open chat, not the call's chat
+    const selectedConversationId = getSelectedConversationId(getState());
+    dispatch(saveDraftRecordingIfNeeded(selectedConversationId));
 
     switch (call.callMode) {
       case CallMode.Direct:
@@ -1797,7 +1800,11 @@ function hangUpActiveCall(reason: string): AsyncStateThunk<HangUpActionType> {
 
     const { conversationId } = activeCall;
 
-    calling.hangup({ conversationId, reason });
+    if (activeCall.callMode === CallMode.Direct && !activeCall.callState) {
+      calling.stopCallingLobby(conversationId);
+    } else {
+      calling.hangup({ conversationId, reason });
+    }
 
     dispatch({
       type: HANG_UP,
@@ -1882,12 +1889,18 @@ function receiveIncomingDirectCall(
 ): SyncStateThunk<IncomingDirectCallActionType> {
   return (dispatch, getState) => {
     const callState = getState().calling;
+    const activeCall = getActiveCall(callState);
 
     if (
       callState.activeCallState &&
       callState.activeCallState.conversationId === payload.conversationId
     ) {
       calling.stopCallingLobby();
+    } else if (
+      isGroupOrAdhocCallState(activeCall) &&
+      activeCall.joinState !== GroupCallJoinState.Joined
+    ) {
+      calling.stopCallingLobby(activeCall.conversationId);
     }
 
     dispatch({

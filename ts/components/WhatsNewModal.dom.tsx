@@ -4,9 +4,9 @@ import type { JSX } from 'react';
 import { useState } from 'react';
 import moment from 'moment';
 import type { LocalizerType } from '../types/Util.std.ts';
-import { tw } from '../axo/tw.dom.tsx';
-import { AxoButton } from '../axo/AxoButton.dom.tsx';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
+import { tw } from '@signalapp/axo/tw';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
 import { Environment, parseEnvironment } from '../environment.std.ts';
 import { desktopReleaseHistory } from './desktopReleaseHistory.data.std.ts';
 import {

@@ -3,7 +3,13 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie-specific tooling.
 // @ts-check
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -45,7 +51,7 @@ void test('summarizeFailureReason detects unavailable GitHub Actions hosted runn
 });
 
 void test('applyDisclaimerToReleaseBody adds, updates, and removes disclaimer cleanly', () => {
-  const baseNotes = '## What\'s Changed\n* Feature A by @0cwa';
+  const baseNotes = "## What's Changed\n* Feature A by @0cwa";
   const withMacMissing = applyDisclaimerToReleaseBody(
     baseNotes,
     [
@@ -81,27 +87,49 @@ void test('prepareReleaseAssets allows partial platform release and supports mac
     const upload1 = join(root, 'upload-1');
 
     // Initial release: Linux + Flatpak + Windows succeed, macOS is missing.
-    mkdirSync(join(artifacts1, 'collie-desktop-linux-x64'), { recursive: true });
+    mkdirSync(join(artifacts1, 'collie-desktop-linux-x64'), {
+      recursive: true,
+    });
     writeFileSync(
-      join(artifacts1, 'collie-desktop-linux-x64', 'collie-desktop_8.40.0_amd64.deb'),
+      join(
+        artifacts1,
+        'collie-desktop-linux-x64',
+        'collie-desktop_8.40.0_amd64.deb'
+      ),
       'deb-x64'
     );
     writeFileSync(
-      join(artifacts1, 'collie-desktop-linux-x64', 'collie-desktop_8.40.0_x86_64.AppImage'),
+      join(
+        artifacts1,
+        'collie-desktop-linux-x64',
+        'collie-desktop_8.40.0_x86_64.AppImage'
+      ),
       'appimage-x64'
     );
 
-    mkdirSync(join(artifacts1, 'collie-desktop-linux-arm64'), { recursive: true });
+    mkdirSync(join(artifacts1, 'collie-desktop-linux-arm64'), {
+      recursive: true,
+    });
     writeFileSync(
-      join(artifacts1, 'collie-desktop-linux-arm64', 'collie-desktop_8.40.0_arm64.deb'),
+      join(
+        artifacts1,
+        'collie-desktop-linux-arm64',
+        'collie-desktop_8.40.0_arm64.deb'
+      ),
       'deb-arm64'
     );
     writeFileSync(
-      join(artifacts1, 'collie-desktop-linux-arm64', 'collie-desktop_8.40.0_arm64.AppImage'),
+      join(
+        artifacts1,
+        'collie-desktop-linux-arm64',
+        'collie-desktop_8.40.0_arm64.AppImage'
+      ),
       'appimage-arm64'
     );
 
-    mkdirSync(join(artifacts1, 'collie-desktop-flatpak-x86_64'), { recursive: true });
+    mkdirSync(join(artifacts1, 'collie-desktop-flatpak-x86_64'), {
+      recursive: true,
+    });
     writeFileSync(
       join(
         artifacts1,
@@ -111,9 +139,15 @@ void test('prepareReleaseAssets allows partial platform release and supports mac
       'flatpak-x64'
     );
 
-    mkdirSync(join(artifacts1, 'collie-desktop-windows-x64'), { recursive: true });
+    mkdirSync(join(artifacts1, 'collie-desktop-windows-x64'), {
+      recursive: true,
+    });
     writeFileSync(
-      join(artifacts1, 'collie-desktop-windows-x64', 'collie-desktop-win-x64-8.40.0.exe'),
+      join(
+        artifacts1,
+        'collie-desktop-windows-x64',
+        'collie-desktop-win-x64-8.40.0.exe'
+      ),
       'win-x64'
     );
 
@@ -126,7 +160,8 @@ void test('prepareReleaseAssets allows partial platform release and supports mac
       jobsByName: {
         'Build macOS packages': {
           conclusion: 'failure',
-          html_url: 'https://github.com/0cwa/Collie-Desktop/actions/runs/10/job/20',
+          html_url:
+            'https://github.com/0cwa/Collie-Desktop/actions/runs/10/job/20',
           annotations: [
             {
               message:
@@ -149,7 +184,9 @@ void test('prepareReleaseAssets allows partial platform release and supports mac
     assert.equal(initial.newFilesToUpload.length, 6);
     assert.ok(initial.releaseBody.includes('macOS (.dmg, .zip)'));
     assert.ok(
-      initial.releaseBody.includes('GitHub Actions hosted runners were unavailable')
+      initial.releaseBody.includes(
+        'GitHub Actions hosted runners were unavailable'
+      )
     );
 
     // Later backfill: macOS succeeds and is added to the existing release.
@@ -157,15 +194,27 @@ void test('prepareReleaseAssets allows partial platform release and supports mac
     const upload2 = join(root, 'upload-2');
     mkdirSync(join(artifacts2, 'collie-desktop-macos'), { recursive: true });
     writeFileSync(
-      join(artifacts2, 'collie-desktop-macos', 'collie-desktop-mac-universal-8.40.0.dmg'),
+      join(
+        artifacts2,
+        'collie-desktop-macos',
+        'collie-desktop-mac-universal-8.40.0.dmg'
+      ),
       'mac-dmg'
     );
     writeFileSync(
-      join(artifacts2, 'collie-desktop-macos', 'collie-desktop-mac-arm64-8.40.0.zip'),
+      join(
+        artifacts2,
+        'collie-desktop-macos',
+        'collie-desktop-mac-arm64-8.40.0.zip'
+      ),
       'mac-arm64-zip'
     );
     writeFileSync(
-      join(artifacts2, 'collie-desktop-macos', 'collie-desktop-mac-x64-8.40.0.zip'),
+      join(
+        artifacts2,
+        'collie-desktop-macos',
+        'collie-desktop-mac-x64-8.40.0.zip'
+      ),
       'mac-x64-zip'
     );
 

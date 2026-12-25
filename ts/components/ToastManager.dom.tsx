@@ -16,8 +16,8 @@ import { missingCaseError } from '../util/missingCaseError.std.ts';
 import { ToastType } from '../types/Toast.std.ts';
 import { MegaphoneType } from '../types/Megaphone.std.ts';
 import { NavTab, SettingsPage } from '../types/Nav.std.ts';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 
 import type { LocalizerType } from '../types/Util.std.ts';
 import type { AnyToast } from '../types/Toast.std.ts';
@@ -28,6 +28,7 @@ import { UserText } from './UserText.dom.tsx';
 import { RemoteMegaphone } from './RemoteMegaphone.dom.tsx';
 import { PinReminderMegaphone } from './PinReminderMegaphone.dom.tsx';
 import { MAX_FAVORITE_STICKERS } from '../util/Stickers.std.ts';
+import { YouLinkedDeviceMegaphone } from './YouLinkedDeviceMegaphone.dom.tsx';
 
 export type PropsType = {
   changeLocation: (newLocation: Location) => unknown;
@@ -1033,14 +1034,6 @@ function renderToast({
     );
   }
 
-  if (toastType === ToastType.StickerPackUnhidden) {
-    return (
-      <Toast onClose={hideToast}>
-        {i18n('icu:stickers--Toast--StickerPackUnhidden')}
-      </Toast>
-    );
-  }
-
   if (toastType === ToastType.StickerPackInstallFailed) {
     return (
       <Toast onClose={hideToast}>
@@ -1255,6 +1248,17 @@ function renderMegaphone({
   if (megaphone.type === MegaphoneType.PinReminder) {
     return (
       <PinReminderMegaphone
+        {...megaphone}
+        i18n={i18n}
+        isFullSize={isFullSize}
+        onClickNarrowMegaphone={expandNarrowLeftPane}
+      />
+    );
+  }
+
+  if (megaphone.type === MegaphoneType.YouLinkedDevice) {
+    return (
+      <YouLinkedDeviceMegaphone
         {...megaphone}
         i18n={i18n}
         isFullSize={isFullSize}

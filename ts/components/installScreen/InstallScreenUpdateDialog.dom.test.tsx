@@ -5,7 +5,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { renderAxo } from '../../axo/_test-helpers/render.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { DialogType } from '../../types/Dialogs.std.ts';
 import { setupI18n } from '../../util/setupI18n.dom.tsx';
 import messages from '../../../_locales/en/messages.json';

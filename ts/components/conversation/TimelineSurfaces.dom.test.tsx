@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { Provider } from 'react-redux';
 import type { Store } from 'redux';
-import { renderAxo } from '../../axo/_test-helpers/render.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { FunProvider } from '../fun/FunProvider.dom.tsx';
 import { Environment, setEnvironment } from '../../environment.std.ts';
 import { setupI18n } from '../../util/setupI18n.dom.tsx';
@@ -25,7 +25,7 @@ import { ReactionPicker } from './ReactionPicker.dom.tsx';
 import { LinkPreviewItem } from './media-gallery/LinkPreviewItem.dom.tsx';
 import { MediaContextMenu } from './media-gallery/MediaContextMenu.dom.tsx';
 import { MediaGallery } from './media-gallery/MediaGallery.dom.tsx';
-import { Emoji } from '../../axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
 import type { AttachmentForUIType } from '../../types/Attachment.std.ts';
 import type { LinkPreviewMediaItemType } from '../../types/MediaItem.std.ts';
 import type { MIMEType } from '../../types/MIME.std.ts';
@@ -368,9 +368,9 @@ describe('timeline surfaces', () => {
   });
 
   test('reaction picker sets selected state and aria-pressed', async () => {
-    const heart = Emoji.HEART;
-    const thumbsUp = Emoji.getDefaultVariant(Emoji.THUMBS_UP);
-    const joy = Emoji.JOY;
+    const heart = Emoji.assertVariant('❤️');
+    const thumbsUp = Emoji.assertVariant('👍');
+    const joy = Emoji.assertVariant('😂');
 
     await renderAxo(
       <FunProvider

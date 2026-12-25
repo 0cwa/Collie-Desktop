@@ -32,6 +32,8 @@ ipcRenderer.on('system-accent-changed', (_event, accent: unknown) => {
   }
 });
 
+let hourCyclePreference = config.hourCyclePreference;
+
 export const MinimalSignalContext: MinimalSignalContextType = {
   activeWindowService,
   config,
@@ -61,7 +63,10 @@ export const MinimalSignalContext: MinimalSignalContextType = {
   getResolvedMessagesLocale: () => config.resolvedTranslationsLocale,
   getResolvedMessagesLocaleDirection: () =>
     config.resolvedTranslationsLocaleDirection,
-  getHourCyclePreference: () => config.hourCyclePreference,
+  getHourCyclePreference: () => hourCyclePreference,
+  setHourCycleOverride: hourCycleOverride => {
+    hourCyclePreference = hourCycleOverride ?? config.osHourCyclePreference;
+  },
   getPreferredSystemLocales: () => config.preferredSystemLocales,
   getLocaleOverride: () => config.localeOverride,
   isTestOrMockEnvironment,
@@ -86,6 +91,7 @@ export const MinimalSignalContext: MinimalSignalContextType = {
     themeSetting: createSetting('themeSetting', { setter: false }),
     pureBlack: createSetting('pureBlack', { setter: false }),
     appearancePalette: createSetting('appearancePalette', { setter: false }),
+    hourCycleOverride: createSetting('hourCycleOverride', { getter: false }),
     waitForChange: waitForSettingsChange,
   },
   Emojify: undefined,

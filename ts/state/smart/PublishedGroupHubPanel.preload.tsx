@@ -3,14 +3,14 @@
 
 import { useEffect, useState, type JSX } from 'react';
 import { useSelector } from 'react-redux';
-import { AxoButton } from '../../axo/AxoButton.dom.tsx';
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
-import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../../axo/items/AxoList.dom.tsx';
-import { AxoRadioGroupList } from '../../axo/items/AxoRadioGroupList.dom.tsx';
-import { AxoTextItem } from '../../axo/items/AxoTextItem.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoClickableItem } from '@signalapp/axo/AxoClickableItem';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoRadioGroupList } from '@signalapp/axo/AxoRadioGroupList';
+import { AxoTextItem } from '@signalapp/axo/AxoTextItem';
+import { tw } from '@signalapp/axo/tw';
 import { Avatar } from '../../components/Avatar.dom.tsx';
 import { GroupHubDirectory } from '../../components/GroupHubDirectory.dom.tsx';
 import { startJoinViaLink } from '../../groups/joinViaLink.preload.ts';

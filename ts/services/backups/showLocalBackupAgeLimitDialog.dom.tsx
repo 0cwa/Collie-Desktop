@@ -5,9 +5,9 @@ import type { JSX } from 'react';
 import { useId, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoTextField } from '../../axo/fields/AxoTextField.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { tw } from '@signalapp/axo/tw';
 import { isMessageAgeLimitDays } from '../../util/messageAgeLimit.std.ts';
 import { AppProvider } from '../../windows/AppProvider.dom.tsx';
 

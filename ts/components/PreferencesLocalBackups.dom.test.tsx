@@ -4,7 +4,7 @@
 import { act, StrictMode, useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
-import { renderAxo } from '../axo/_test-helpers/render.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { PreferencesLocalBackups } from './PreferencesLocalBackups.dom.tsx';
 import { SettingsPage } from '../types/Nav.std.ts';
 import type { SettingsLocation } from '../types/Nav.std.ts';

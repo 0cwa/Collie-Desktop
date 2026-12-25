@@ -4,10 +4,10 @@
 import type { CSSProperties, FormEvent, JSX } from 'react';
 import { useId, useState } from 'react';
 import type { LocalizerType } from '../types/Util.std.ts';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoTextField } from '../axo/fields/AxoTextField.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import {
   type CustomAppearanceColor,
   parseCustomAppearanceColor,

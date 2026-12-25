@@ -30,6 +30,7 @@ const PAGING_QUERIES = new Set<keyof ServerReadableDirectInterface>([
 
 export type InitializeOptions = Readonly<{
   appVersion: string;
+  cdn0Url: string;
   configDir: string;
   key: string;
   logger: LoggerType;
@@ -168,6 +169,7 @@ export class MainSQL {
 
   public async initialize({
     appVersion,
+    cdn0Url,
     configDir,
     key,
     logger,
@@ -186,7 +188,7 @@ export class MainSQL {
 
       await this.#send(primary, {
         type: 'init',
-        options: { appVersion, configDir, key, passphraseLock },
+        options: { appVersion, cdn0Url, configDir, key, passphraseLock },
         isPrimary: true,
       });
 
@@ -196,6 +198,7 @@ export class MainSQL {
             type: 'init',
             options: {
               appVersion,
+              cdn0Url,
               configDir,
               key,
               passphraseLock: passphraseLock && {},

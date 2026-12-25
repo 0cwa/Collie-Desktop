@@ -23,7 +23,7 @@
 kind = "feature"
 about = "App color palettes, the System palette and Pure Black"
 paths = [
-  "ts/axo/_tailwind-theme/appearance-palettes.css",
+  "packages/axo/src/_tailwind-theme/appearance-palettes.css",
   "ts/components/AppearancePalettePicker.dom.tsx",
   "ts/util/appearancePalette.std.ts",
   "ts/windows/applyAppearancePalette.dom.ts",
@@ -364,10 +364,7 @@ paths = [
 [layers.account-storage]
 kind = "feature"
 about = "Bind storage access and IPC to the signed-in account"
-paths = [
-  "app/accountStorage*.ts",
-  "app/mainWindowIpcSender.std.ts",
-]
+paths = ["app/accountStorage*.ts", "app/mainWindowIpcSender.std.ts"]
 
 [layers.linked-device-data-deletion]
 kind = "feature"
@@ -458,7 +455,11 @@ paths = [
 [layers.ci]
 kind = "infra"
 about = "GitHub Actions workflows and CI scripts"
-paths = [".github/workflows/collie-*.yml", ".github/workflows/fork-footprint*.yml", "tooling/ci/**"]
+paths = [
+  ".github/workflows/collie-*.yml",
+  ".github/workflows/fork-footprint*.yml",
+  "tooling/ci/**",
+]
 
 [layers.tooling]
 kind = "infra"

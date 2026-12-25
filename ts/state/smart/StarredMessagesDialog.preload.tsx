@@ -3,8 +3,8 @@
 
 import { memo, type JSX } from 'react';
 import { useSelector } from 'react-redux';
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { tw } from '@signalapp/axo/tw';
 import { getIntl } from '../selectors/user.std.ts';
 import { SmartStarredMessagesPanel } from './StarredMessagesPanel.preload.tsx';
 

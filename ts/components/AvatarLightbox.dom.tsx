@@ -9,7 +9,7 @@ import type { AvatarColorType } from '../types/Avatar.std.ts';
 import { AvatarPreview } from './AvatarPreview.dom.tsx';
 import { Lightbox } from './Lightbox.dom.tsx';
 import type { LocalizerType } from '../types/Util.std.ts';
-import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
 
 const { noop } = lodash;
 

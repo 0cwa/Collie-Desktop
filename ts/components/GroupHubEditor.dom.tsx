@@ -5,11 +5,11 @@ import { useId, useState, type JSX } from 'react';
 import { RadioGroup } from 'radix-ui';
 import type { LocalizerType } from '../types/I18N.std.ts';
 import type { JoinedGroupV2 } from '../util/groupHubs.dom.ts';
-import { AxoCheckbox } from '../axo/AxoCheckbox.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoSearchField } from '../axo/fields/AxoSearchField.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoCheckbox } from '@signalapp/axo/AxoCheckbox';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoSearchField } from '@signalapp/axo/AxoSearchField';
+import { tw } from '@signalapp/axo/tw';
 import { Avatar } from './Avatar.dom.tsx';
 
 export type GroupHubEditorProps = Readonly<{

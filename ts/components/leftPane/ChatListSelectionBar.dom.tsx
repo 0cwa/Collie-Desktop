@@ -4,9 +4,9 @@
 
 import type { JSX } from 'react';
 import { useId } from 'react';
-import { AxoDragRegion } from '../../axo/AxoDragRegion.dom.tsx';
-import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoDragRegion } from '@signalapp/axo/AxoDragRegion';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { tw } from '@signalapp/axo/tw';
 import type { LocalizerType } from '../../types/Util.std.ts';
 
 export type ChatListSelectionBarProps = Readonly<{

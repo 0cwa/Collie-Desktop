@@ -3,16 +3,16 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { useId, useState, type JSX, type ReactNode } from 'react';
-import { AxoButton } from '../../axo/AxoButton.dom.tsx';
-import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
-import { ExperimentalAxoSegmentedControl } from '../../axo/AxoSegmentedControl.dom.tsx';
-import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
-import { AxoTextField } from '../../axo/fields/AxoTextField.dom.tsx';
-import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../../axo/items/AxoList.dom.tsx';
-import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
-import { AxoSelect } from '../../axo/menus/AxoSelect.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { ExperimentalAxoSegmentedControl } from '@signalapp/axo/AxoSegmentedControl';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
+import { AxoSelect } from '@signalapp/axo/AxoSelect';
+import { tw } from '@signalapp/axo/tw';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import { CollieSettingTitle } from '../CollieSettingTitle.dom.tsx';
 import { UserText } from '../UserText.dom.tsx';

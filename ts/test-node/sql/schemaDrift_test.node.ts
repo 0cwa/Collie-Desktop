@@ -11,7 +11,10 @@ import SQL from '@signalapp/sqlcipher';
 
 import type { WritableDB } from '../../sql/Interface.std.ts';
 import { setupTests } from '../../sql/Server.node.ts';
-import { SCHEMA_VERSIONS } from '../../sql/migrations/index.node.ts';
+import {
+  SCHEMA_VERSIONS,
+  TEST_CDN0_URL,
+} from '../../sql/migrations/index.node.ts';
 import { getUserVersion } from '../../sql/util.std.ts';
 import { updateToVersion } from './helpers.node.ts';
 
@@ -72,7 +75,10 @@ describe('SQL schema drift', () => {
       mkdirSync(upgradeDir);
       mkdirSync(freshDir);
       withOpenDatabase(upgradedPath, key, db => {
-        updateToVersion(db, UPGRADE_FROM, { userDataPath: upgradeDir });
+        updateToVersion(db, UPGRADE_FROM, {
+          userDataPath: upgradeDir,
+          cdn0Url: TEST_CDN0_URL,
+        });
         assert.equal(getUserVersion(db), UPGRADE_FROM);
         db.prepare('INSERT INTO items (id, json) VALUES (?, ?)').run([
           PROFILE_ITEM,

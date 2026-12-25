@@ -3,7 +3,7 @@
 
 import { useState, type JSX } from 'react';
 import { useSelector } from 'react-redux';
-import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
+import { AxoSelectItem } from '@signalapp/axo/AxoSelectItem';
 import { CollieSettingTitle } from '../../components/CollieSettingTitle.dom.tsx';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';

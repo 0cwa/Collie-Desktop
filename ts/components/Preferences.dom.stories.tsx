@@ -42,7 +42,7 @@ import {
 } from './PreferencesNotificationProfiles.dom.tsx';
 import { DayOfWeek } from '../types/NotificationProfile.std.ts';
 import { BackupLevel } from '../services/backups/types.std.ts';
-import { Emoji } from '../axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
 import { BadgeCategory } from '../badges/BadgeCategory.std.ts';
 import {
   SVC_DEFAULT_MODE,
@@ -412,6 +412,7 @@ function renderPreferencesLinkedDevicesPage() {
       cancelLinking={action('cancelLinking')}
       contactSupport={async (...props) => action('contactSupport')(...props)}
       devices={[]}
+      deviceToShow={undefined}
       goToQRCodeScanning={action('goToQRCodeScanning')}
       i18n={i18n}
       moveToChoosingTransferMessages={action('moveToChoosingTransferMessages')}
@@ -613,6 +614,7 @@ export default {
     onAppearancePaletteChange: action('onAppearancePaletteChange'),
     pureBlack: false,
     onPureBlackChange: action('onPureBlackChange'),
+    hourCycleOverride: null,
     theme: ThemeType.light,
     universalExpireTimer: DurationInSeconds.HOUR,
     unreadCountBadgeType: 'unread-messages',
@@ -741,6 +743,7 @@ export default {
     onComposerTextSizeChange: action('onComposerTextSizeChange'),
     onMessageTextSizeChange: action('onMessageTextSizeChange'),
     onThemeChange: action('onThemeChange'),
+    onHourCycleOverrideChange: action('onHourCycleOverrideChange'),
     onToggleNavTabsCollapse: action('onToggleNavTabsCollapse'),
     onTypingIndicatorsChange: action('onTypingIndicatorsChange'),
     onUniversalExpireTimerChange: action('onUniversalExpireTimerChange'),
@@ -925,7 +928,7 @@ const threeProfiles = [
   {
     id: 'Weekday' as NotificationProfileIdString,
     name: 'Weekday',
-    emoji: Emoji.GRIMACING,
+    emoji: Emoji.assertVariant('😬'),
     color: 0xffe3e3fe,
 
     createdAtMs: Date.now(),
@@ -954,7 +957,7 @@ const threeProfiles = [
   {
     id: 'Weekend' as NotificationProfileIdString,
     name: 'Weekend',
-    emoji: Emoji.HEART_ON_FIRE,
+    emoji: Emoji.assertVariant('❤️‍🔥'),
     color: 0xffd7d7d9,
 
     createdAtMs: Date.now(),

@@ -102,7 +102,7 @@ import type {
   SendPinMessageType,
   SendUnpinMessageType,
 } from '../types/PinnedMessage.std.ts';
-import type { Emoji } from '../axo/emoji.std.ts';
+import type { Emoji } from '@signalapp/emoji';
 import type { BlockedNumber } from '../types/StorageKeys.std.ts';
 import { isAciString } from '../util/isAciString.std.ts';
 import { GroupId } from '@signalapp/types';
@@ -168,6 +168,9 @@ export type GroupV2InfoType = {
   groupChange?: Uint8Array<ArrayBuffer>;
   masterKey: Uint8Array<ArrayBuffer>;
   revision: number;
+  p2pGroupChangeOptions?: {
+    deleteData?: Proto.GroupContextV2.DeleteData.Params;
+  };
   members: ReadonlyArray<ServiceIdString>;
 };
 
@@ -670,6 +673,11 @@ class Message {
                 MAX_EMBEDDED_GROUP_CHANGE_BYTES
                 ? this.groupV2.groupChange
                 : null,
+            deleteData:
+              this.groupV2.p2pGroupChangeOptions != null &&
+              this.groupV2.p2pGroupChangeOptions.deleteData != null
+                ? this.groupV2.p2pGroupChangeOptions.deleteData
+                : null,
           }
         : null,
       sticker: this.sticker
@@ -882,6 +890,7 @@ export class MessageSender {
             masterKey: groupV2.masterKey,
             revision: groupV2.revision,
             groupChange: null,
+            deleteData: null,
           }
         : null,
       expireTimer: expireTimer ?? null,
@@ -979,6 +988,7 @@ export class MessageSender {
             masterKey: groupV2.masterKey,
             revision: groupV2.revision,
             groupChange: null,
+            deleteData: null,
           }
         : null,
       expireTimer: expireTimer ?? null,
@@ -1072,6 +1082,7 @@ export class MessageSender {
             masterKey: groupV2.masterKey,
             revision: groupV2.revision,
             groupChange: groupV2.groupChange ?? null,
+            deleteData: null,
           }
         : null,
       bodyRanges: fileAttachment

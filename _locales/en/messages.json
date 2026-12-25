@@ -523,543 +523,6 @@
     "messageformat": "Folder Settings",
     "description": "Left Pane > Inbox > Chat List > Empty View (when you have a custom chat folder selected) > Folder Settings Button"
   },
-  "icu:CollieCriteria__fields_chat_type": {
-    "messageformat": "Chat type"
-  },
-  "icu:CollieCriteria__fields_chat_title": {
-    "messageformat": "Chat name"
-  },
-  "icu:CollieCriteria__fields_chat_groupMemberCount": {
-    "messageformat": "Group size"
-  },
-  "icu:CollieCriteria__fields_chat_isUnread": {
-    "messageformat": "Unread"
-  },
-  "icu:CollieCriteria__fields_chat_hasUnreadMention": {
-    "messageformat": "Unread mention"
-  },
-  "icu:CollieCriteria__fields_chat_isMuted": {
-    "messageformat": "Muted"
-  },
-  "icu:CollieCriteria__fields_chat_isPinned": {
-    "messageformat": "Pinned"
-  },
-  "icu:CollieCriteria__fields_chat_isInContacts": {
-    "messageformat": "In contacts"
-  },
-  "icu:CollieCriteria__fields_chat_hasDisappearingTimer": {
-    "messageformat": "Disappearing messages"
-  },
-  "icu:CollieCriteria__fields_chat_inFolder": {
-    "messageformat": "In folder"
-  },
-  "icu:CollieCriteria__fields_story_sourceContextType": {
-    "messageformat": "Source"
-  },
-  "icu:CollieCriteria__fields_story_immediateSender": {
-    "messageformat": "Sender"
-  },
-  "icu:CollieCriteria__fields_story_sourceGroup": {
-    "messageformat": "Source group"
-  },
-  "icu:CollieCriteria__fields_story_senderInDistributionList": {
-    "messageformat": "Sender in list"
-  },
-  "icu:CollieCriteria__fields_story_originType": {
-    "messageformat": "Original or repost"
-  },
-  "icu:CollieCriteria__fields_story_hopCount": {
-    "messageformat": "Repost hops"
-  },
-  "icu:CollieCriteria__fields_story_corroboratingFriendCount": {
-    "messageformat": "Friends who shared"
-  },
-  "icu:CollieCriteria__fields_story_tags": {
-    "messageformat": "Tags"
-  },
-  "icu:CollieCriteria__fields_story_sharingPreference": {
-    "messageformat": "Sharing preference"
-  },
-  "icu:CollieCriteria__fields_story_hasCollieMetadata": {
-    "messageformat": "Has Collie details"
-  },
-  "icu:CollieCriteria__fields_story_hasLocation": {
-    "messageformat": "Has location"
-  },
-  "icu:CollieCriteria__fields_story_locationPrecision": {
-    "messageformat": "Location precision"
-  },
-  "icu:CollieCriteria__fields_story_hasDirectionArrow": {
-    "messageformat": "Has direction arrow"
-  },
-  "icu:CollieCriteria__fields_story_geoArea": {
-    "messageformat": "Geographic area"
-  },
-  "icu:CollieCriteria__fields_story_format": {
-    "messageformat": "Format"
-  },
-  "icu:CollieCriteria__fields_story_text": {
-    "messageformat": "Story text"
-  },
-  "icu:CollieCriteria__fields_story_remainingHours": {
-    "messageformat": "Hours left"
-  },
-  "icu:CollieCriteria__operators_has_any": {
-    "messageformat": "has any of"
-  },
-  "icu:CollieCriteria__operators_has_all": {
-    "messageformat": "has all of"
-  },
-  "icu:CollieCriteria__operators_has_none": {
-    "messageformat": "has none of"
-  },
-  "icu:CollieCriteria__operators_is_empty": {
-    "messageformat": "is empty"
-  },
-  "icu:CollieCriteria__operators_is_not_empty": {
-    "messageformat": "is not empty"
-  },
-  "icu:CollieCriteria__operators_is": {
-    "messageformat": "is"
-  },
-  "icu:CollieCriteria__operators_is_not": {
-    "messageformat": "is not"
-  },
-  "icu:CollieCriteria__operators_is_any_of": {
-    "messageformat": "is any of"
-  },
-  "icu:CollieCriteria__operators_gte": {
-    "messageformat": "is at least"
-  },
-  "icu:CollieCriteria__operators_lte": {
-    "messageformat": "is at most"
-  },
-  "icu:CollieCriteria__operators_between": {
-    "messageformat": "is between"
-  },
-  "icu:CollieCriteria__operators_eq": {
-    "messageformat": "is exactly"
-  },
-  "icu:CollieCriteria__operators_is_true": {
-    "messageformat": "is on"
-  },
-  "icu:CollieCriteria__operators_is_false": {
-    "messageformat": "is off"
-  },
-  "icu:CollieCriteria__operators_within_area": {
-    "messageformat": "is within"
-  },
-  "icu:CollieCriteria__operators_outside_area": {
-    "messageformat": "is outside"
-  },
-  "icu:CollieCriteria__operators_contains": {
-    "messageformat": "contains"
-  },
-  "icu:CollieCriteria__operators_not_contains": {
-    "messageformat": "does not contain"
-  },
-  "icu:CollieCriteria__sorts_default": {
-    "messageformat": "Default"
-  },
-  "icu:CollieCriteria__sorts_lastActivity": {
-    "messageformat": "Last activity"
-  },
-  "icu:CollieCriteria__sorts_unreadFirst": {
-    "messageformat": "Unread first"
-  },
-  "icu:CollieCriteria__sorts_alphabetical": {
-    "messageformat": "Chat name"
-  },
-  "icu:CollieCriteria__sorts_groupSize": {
-    "messageformat": "Group size"
-  },
-  "icu:CollieCriteria__sorts_newest": {
-    "messageformat": "Newest"
-  },
-  "icu:CollieCriteria__sorts_soonestExpiring": {
-    "messageformat": "Soonest expiring"
-  },
-  "icu:CollieCriteria__sorts_mostFriendsShared": {
-    "messageformat": "Most friends who shared"
-  },
-  "icu:CollieCriteria__sorts_nearestToArea": {
-    "messageformat": "Nearest to area"
-  },
-  "icu:CollieCriteria__scopes_original_only": {
-    "messageformat": "Original author"
-  },
-  "icu:CollieCriteria__scopes_original_and_sender": {
-    "messageformat": "Original author and sender"
-  },
-  "icu:CollieCriteria__scopes_all_shared": {
-    "messageformat": "Everyone who shared"
-  },
-  "icu:CollieCriteria__scopes_private_only": {
-    "messageformat": "Only me"
-  },
-  "icu:CollieCriteria__enumLabels_direct": {
-    "messageformat": "Direct chat"
-  },
-  "icu:CollieCriteria__enumLabels_group": {
-    "messageformat": "Group"
-  },
-  "icu:CollieCriteria__enumLabels_note_to_self": {
-    "messageformat": "Note to Self"
-  },
-  "icu:CollieCriteria__enumLabels_direct_friend": {
-    "messageformat": "Friend"
-  },
-  "icu:CollieCriteria__enumLabels_original": {
-    "messageformat": "Original"
-  },
-  "icu:CollieCriteria__enumLabels_repost": {
-    "messageformat": "Repost"
-  },
-  "icu:CollieCriteria__enumLabels_allow": {
-    "messageformat": "Allow"
-  },
-  "icu:CollieCriteria__enumLabels_unspecified": {
-    "messageformat": "Unspecified"
-  },
-  "icu:CollieCriteria__enumLabels_request_not_to": {
-    "messageformat": "Request not to share"
-  },
-  "icu:CollieCriteria__enumLabels_exact": {
-    "messageformat": "Exact"
-  },
-  "icu:CollieCriteria__enumLabels_approximate": {
-    "messageformat": "Approximate"
-  },
-  "icu:CollieCriteria__enumLabels_photo": {
-    "messageformat": "Photo"
-  },
-  "icu:CollieCriteria__enumLabels_video": {
-    "messageformat": "Video"
-  },
-  "icu:CollieCriteria__enumLabels_text": {
-    "messageformat": "Text"
-  },
-  "icu:CollieCriteria__AdvancedRules": {
-    "messageformat": "Use advanced rules"
-  },
-  "icu:CollieCriteria__SimpleRules": {
-    "messageformat": "Use simple rules"
-  },
-  "icu:CollieCriteria__BuilderTitle": {
-    "messageformat": "Automatic rules"
-  },
-  "icu:CollieCriteria__MatchAll": {
-    "messageformat": "Match when all of these are true"
-  },
-  "icu:CollieCriteria__MatchAny": {
-    "messageformat": "Match when any of these are true"
-  },
-  "icu:CollieCriteria__MatchMode": {
-    "messageformat": "Match mode"
-  },
-  "icu:CollieCriteria__Or": {
-    "messageformat": "OR"
-  },
-  "icu:CollieCriteria__AddGroup": {
-    "messageformat": "Or match another set"
-  },
-  "icu:CollieCriteria__AddException": {
-    "messageformat": "Add exception"
-  },
-  "icu:CollieCriteria__Except": {
-    "messageformat": "Except when any of these are true"
-  },
-  "icu:CollieCriteria__AddCondition": {
-    "messageformat": "Add condition"
-  },
-  "icu:CollieCriteria__RemoveCondition": {
-    "messageformat": "Remove condition"
-  },
-  "icu:CollieCriteria__RemoveGroup": {
-    "messageformat": "Remove set"
-  },
-  "icu:CollieCriteria__Field": {
-    "messageformat": "Field"
-  },
-  "icu:CollieCriteria__Operator": {
-    "messageformat": "Operator"
-  },
-  "icu:CollieCriteria__Value": {
-    "messageformat": "Value"
-  },
-  "icu:CollieCriteria__Values": {
-    "messageformat": "Values, separated by commas"
-  },
-  "icu:CollieCriteria__TagScope": {
-    "messageformat": "Tag source"
-  },
-  "icu:CollieCriteria__Min": {
-    "messageformat": "Minimum"
-  },
-  "icu:CollieCriteria__Max": {
-    "messageformat": "Maximum"
-  },
-  "icu:CollieCriteria__Lat": {
-    "messageformat": "Latitude"
-  },
-  "icu:CollieCriteria__Lng": {
-    "messageformat": "Longitude"
-  },
-  "icu:CollieCriteria__Radius": {
-    "messageformat": "Radius in meters"
-  },
-  "icu:CollieCriteria__PrecisionMode": {
-    "messageformat": "Approximate locations"
-  },
-  "icu:CollieCriteria__Intersects": {
-    "messageformat": "Intersects the area"
-  },
-  "icu:CollieCriteria__FullyInside": {
-    "messageformat": "Fully inside the area"
-  },
-  "icu:CollieCriteria__SortBy": {
-    "messageformat": "Sort by"
-  },
-  "icu:CollieCriteria__Direction": {
-    "messageformat": "Sort direction"
-  },
-  "icu:CollieCriteria__Ascending": {
-    "messageformat": "Ascending"
-  },
-  "icu:CollieCriteria__Descending": {
-    "messageformat": "Descending"
-  },
-  "icu:CollieCriteria__PinnedFirst": {
-    "messageformat": "Pinned chats first"
-  },
-  "icu:CollieCriteria__ReadyError": {
-    "messageformat": "Complete each condition before saving."
-  },
-  "icu:CollieCriteria__Preview": {
-    "messageformat": "Preview"
-  },
-  "icu:CollieCriteria__Matches": {
-    "messageformat": "{count, plural, one {Matches # of {total, number} items} other {Matches # of {total, number} items}}"
-  },
-  "icu:CollieCriteria__PreviewItem": {
-    "messageformat": "Choose an item to see why"
-  },
-  "icu:CollieCriteria__Match": {
-    "messageformat": "Matches"
-  },
-  "icu:CollieCriteria__Skipped": {
-    "messageformat": "Skipped"
-  },
-  "icu:CollieCriteria__IncludeId": {
-    "messageformat": "Always included"
-  },
-  "icu:CollieCriteria__ExcludeId": {
-    "messageformat": "Always excluded"
-  },
-  "icu:CollieCriteria__MissingGroup": {
-    "messageformat": "No set matched"
-  },
-  "icu:CollieCriteria__MatchedGroup": {
-    "messageformat": "A set matched"
-  },
-  "icu:CollieCriteria__HiddenByFilter": {
-    "messageformat": "Hidden by the folder filters"
-  },
-  "icu:CollieCriteria__Yes": {
-    "messageformat": "True"
-  },
-  "icu:CollieCriteria__No": {
-    "messageformat": "False"
-  },
-  "icu:CollieCriteria__Sentence": {
-    "messageformat": "Match {groups}."
-  },
-  "icu:CollieCriteria__MatchEverything": {
-    "messageformat": "Everything"
-  },
-  "icu:CollieCriteria__NoRule": {
-    "messageformat": "Only explicitly included items"
-  },
-  "icu:CollieCriteria__WithExceptions": {
-    "messageformat": "Match {groups}, except {exceptions}."
-  },
-  "icu:CollieCriteria__Range": {
-    "messageformat": "{min, number} – {max, number}"
-  },
-  "icu:CollieCriteria__Area": {
-    "messageformat": "{lat, number}, {lng, number} within {radius, number} m"
-  },
-  "icu:CollieCriteria__Clause": {
-    "messageformat": "{field} {operator} {value}"
-  },
-  "icu:CollieCriteria__ClauseWithoutValue": {
-    "messageformat": "{field} {operator}"
-  },
-  "icu:CollieCriteria__MatchedPreview": {
-    "messageformat": "{name} — matches"
-  },
-  "icu:CollieCriteria__SkippedPreview": {
-    "messageformat": "{name} — skipped"
-  },
-  "icu:CollieCriteria__Unknown": {
-    "messageformat": "Unavailable"
-  },
-  "icu:CollieCriteria__SelectValue": {
-    "messageformat": "Choose a value"
-  },
-  "icu:SmartChatTabs__Other": {
-    "messageformat": "Other"
-  },
-  "icu:SmartChatTabs__EditCatchAll": {
-    "messageformat": "Edit catch-all tab"
-  },
-  "icu:SmartChatTabs__FolderSettings": {
-    "messageformat": "Folder settings"
-  },
-  "icu:SmartChatTabs__AllChats": {
-    "messageformat": "All chats"
-  },
-  "icu:SmartChatTabs__AllChatsHelp": {
-    "messageformat": "Always show a tab with every chat."
-  },
-  "icu:SmartChatTabs__AllChatsSummary": {
-    "messageformat": "Shows every chat"
-  },
-  "icu:SmartChatTabs__Uncategorized": {
-    "messageformat": "Uncategorized chats"
-  },
-  "icu:SmartChatTabs__UncategorizedOnly": {
-    "messageformat": "Uncategorized chats only"
-  },
-  "icu:SmartChatTabs__UncategorizedHelp": {
-    "messageformat": "Replace ‘All chats’ with a tab for chats that don’t match any other tab."
-  },
-  "icu:SmartChatTabs__HideWhenEmpty": {
-    "messageformat": "Hide tab when empty"
-  },
-  "icu:SmartChatTabs__HideWhenEmptyHelp": {
-    "messageformat": "Automatically hide this tab when all chats are covered by your other tabs."
-  },
-  "icu:SmartChatTabs__HidesWhenEmpty": {
-    "messageformat": "Hides when empty"
-  },
-  "icu:SmartChatTabs__UnreadOnlyHelp": {
-    "messageformat": "Unread-only tabs don’t count as categories, so chats won’t disappear after you read them."
-  },
-  "icu:SmartChatTabs__TabName": {
-    "messageformat": "Tab name"
-  },
-  "icu:SmartChatTabs__SaveError": {
-    "messageformat": "Could not save your tab. Try again."
-  },
-  "icu:SmartChatTabs__MoveUp": {
-    "messageformat": "Move up"
-  },
-  "icu:SmartChatTabs__MoveDown": {
-    "messageformat": "Move down"
-  },
-  "icu:SmartChatTabs__FolderCount": {
-    "messageformat": "{count, plural, one {# chat} other {# chats}}"
-  },
-  "icu:SmartChatTabs__UnreadChatCount": {
-    "messageformat": "{count, plural, one {# unread chat} other {# unread chats}}"
-  },
-  "icu:SmartChatTabs__HiddenCount": {
-    "messageformat": "Hidden (0)"
-  },
-  "icu:SmartChatTabs__EmptyOther": {
-    "messageformat": "All chats are organized — every conversation matches one of your tabs."
-  },
-  "icu:SmartChatTabs__AutomaticRules": {
-    "messageformat": "Automatic rules"
-  },
-  "icu:SmartChatTabs__DirectMessages": {
-    "messageformat": "Direct messages"
-  },
-  "icu:SmartChatTabs__GroupChats": {
-    "messageformat": "Group chats"
-  },
-  "icu:SmartChatTabs__None": {
-    "messageformat": "None"
-  },
-  "icu:SmartChatTabs__AllGroups": {
-    "messageformat": "All groups"
-  },
-  "icu:SmartChatTabs__SmallGroups": {
-    "messageformat": "Small groups"
-  },
-  "icu:SmartChatTabs__LargeGroups": {
-    "messageformat": "Large groups"
-  },
-  "icu:SmartChatTabs__CustomRange": {
-    "messageformat": "Custom range"
-  },
-  "icu:SmartChatTabs__Minimum": {
-    "messageformat": "Min"
-  },
-  "icu:SmartChatTabs__Maximum": {
-    "messageformat": "Max"
-  },
-  "icu:SmartChatTabs__UpToMembers": {
-    "messageformat": "Up to {input} members"
-  },
-  "icu:SmartChatTabs__AtLeastMembers": {
-    "messageformat": "{input} or more members"
-  },
-  "icu:SmartChatTabs__MembersValue": {
-    "messageformat": "Number of members"
-  },
-  "icu:SmartChatTabs__InvalidGroupSize": {
-    "messageformat": "Enter whole numbers of at least 2, with the minimum no greater than the maximum."
-  },
-  "icu:SmartChatTabs__MatchCount": {
-    "messageformat": "Matches {count, plural, one {# chat} other {# chats}} ({direct, number} direct, {groups, number} groups)"
-  },
-  "icu:SmartChatTabs__Exceptions": {
-    "messageformat": "Exceptions"
-  },
-  "icu:SmartChatTabs__AlwaysInclude": {
-    "messageformat": "Always include"
-  },
-  "icu:SmartChatTabs__AlwaysExclude": {
-    "messageformat": "Always exclude"
-  },
-  "icu:SmartChatTabs__IncludeHelp": {
-    "messageformat": "Include specific chats even if they don’t match the rules above."
-  },
-  "icu:SmartChatTabs__ExcludeHelp": {
-    "messageformat": "Exclude specific chats even if they match the rules above."
-  },
-  "icu:SmartChatTabs__Filters": {
-    "messageformat": "Filters"
-  },
-  "icu:SmartChatTabs__AllGroupSummary": {
-    "messageformat": "Groups"
-  },
-  "icu:SmartChatTabs__SmallGroupSummary": {
-    "messageformat": "Groups (≤ {max, number})"
-  },
-  "icu:SmartChatTabs__LargeGroupSummary": {
-    "messageformat": "Groups ({min, number}+)"
-  },
-  "icu:SmartChatTabs__RangeGroupSummary": {
-    "messageformat": "Groups ({min, number}–{max, number})"
-  },
-  "icu:SmartChatTabs__IncludedSummary": {
-    "messageformat": "+{count, number} included"
-  },
-  "icu:SmartChatTabs__ExcludedSummary": {
-    "messageformat": "−{count, number} excluded"
-  },
-  "icu:SmartChatTabs__UnreadSummary": {
-    "messageformat": "Unread only"
-  },
-  "icu:SmartChatTabs__MutedSummary": {
-    "messageformat": "Hides muted chats"
-  },
-  "icu:SmartChatTabs__NoRules": {
-    "messageformat": "No automatic rules"
-  },
   "icu:LeftPaneChatFolders__ItemLabel--All--Short": {
     "messageformat": "All",
     "description": "Left Pane > Inbox > Chat List > Chat Folders > Item Label > All chats (needs to fit in very small space)"
@@ -1363,86 +826,6 @@
   "icu:joinAnyway": {
     "messageformat": "Join anyway",
     "description": "Used on a warning dialog to make it clear that it might be risky to join the call."
-  },
-  "icu:debugLogLocalExplanation": {
-    "messageformat": "Save a copy of your debug log. You can share it with Collie support if you choose.",
-    "description": "Explanation of local debug log export"
-  },
-  "icu:debugLogPreviewFooter": {
-    "messageformat": "This is a preview. The saved file contains the full log.",
-    "description": "Shown below a shortened debug log preview"
-  },
-  "icu:debugLogSaveLocal": {
-    "messageformat": "Save debug log",
-    "description": "Opens the system save dialog for the debug log"
-  },
-  "icu:debugLogRevealSavedFile": {
-    "messageformat": "Reveal saved file",
-    "description": "Opens the folder containing the saved debug log"
-  },
-  "icu:debugLogOpen": {
-    "messageformat": "Open debug log",
-    "description": "Opens the debug log window without sharing logs"
-  },
-  "icu:debugLogContactSupportTitle": {
-    "messageformat": "Contact support",
-    "description": "Title of the local diagnostics help dialog"
-  },
-  "icu:debugLogCollieSupport": {
-    "messageformat": "Open Collie support",
-    "description": "Opens the Collie support site in the browser"
-  },
-  "icu:debugLogLoadFailed": {
-    "messageformat": "Couldn’t load the debug log. Reopen this window to try again.",
-    "description": "Error when preparing the debug log fails"
-  },
-  "icu:debugLogSaveFailed": {
-    "messageformat": "Couldn’t save the debug log. Choose a writable .txt file and try again.",
-    "description": "Error when saving the local debug log fails"
-  },
-  "icu:debugLogRevealFailed": {
-    "messageformat": "Couldn’t reveal the saved debug log.",
-    "description": "Error when opening the folder containing the saved log fails"
-  },
-  "icu:debugLogSupportFailed": {
-    "messageformat": "Couldn’t open Collie support.",
-    "description": "Error when opening the Collie support site fails"
-  },
-  "icu:debugLogOperationFailed": {
-    "messageformat": "Couldn’t prepare the debug log.",
-    "description": "Error when a crash report could not be added to the debug log"
-  },
-  "icu:KeyTransparencyErrorDialog__Unavailable": {
-    "messageformat": "Automatic Key Verification is currently unavailable for your device.",
-    "description": "Title of the automatic key verification error dialog"
-  },
-  "icu:CallQualitySurvey__ConfirmSubmission__FeedbackAndDiagnosticInfo": {
-    "messageformat": "Submitting will share your feedback along with <diagnosticInfoLink>diagnostic information about your call</diagnosticInfoLink>.",
-    "description": "Call feedback description with a link to view the diagnostic information"
-  },
-  "icu:CrashReportDialog__localBody": {
-    "messageformat": "The app restarted after a crash. You can open the debug log to review and save a copy.",
-    "description": "Explanation of the local debug log option after a crash"
-  },
-  "icu:CrashReportDialog__openLog": {
-    "messageformat": "Open debug log",
-    "description": "Opens the debug log with crash details"
-  },
-  "icu:CrashReportDialog__discard": {
-    "messageformat": "Discard report",
-    "description": "Discards crash details and continues starting the app"
-  },
-  "icu:ErrorBoundaryNotification__openDebugLog": {
-    "messageformat": "Couldn’t display this message. Open the debug log for details.",
-    "description": "Shown when a message fails to render"
-  },
-  "icu:TransportError--openLog": {
-    "messageformat": "The experimental WebSocket transport is reporting errors. You can open a debug log for details.",
-    "description": "Shown when the experimental transport has repeated errors"
-  },
-  "icu:DonationsErrorBoundary__LocalDiagnostics": {
-    "messageformat": "Try again or save a debug log to share with Collie support.",
-    "description": "Shown on an unexpected donation error"
   },
   "icu:debugLogLinkCopied": {
     "messageformat": "Link Copied to Your Clipboard",
@@ -3665,6 +3048,30 @@
     "messageformat": "{sender} voted in the poll \"{pollQuestion}\"",
     "description": "Notification text when someone votes in your poll"
   },
+  "icu:notification--YouLinkedDevice--title": {
+    "messageformat": "You linked a new device",
+    "description": "Title of notification shown some time after linking a new device"
+  },
+  "icu:notification--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}. Click to view.",
+    "description": "Body text of notification shown some time after linking a new device"
+  },
+  "icu:megaphone--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}",
+    "description": "Body text of notification shown some time after linking a new device"
+  },
+  "icu:notification--YouLinkedDevice--view-button": {
+    "messageformat": "View device",
+    "description": "Button on megaphone shown some time after linking a new device"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--title": {
+    "messageformat": "Device unlinked",
+    "description": "Title of dialog shown if device is unlinked by the time you click on the 'device was linked' notification/megaphone"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--description": {
+    "messageformat": "The device that was linked on {day} at {time} is no longer linked.",
+    "description": "Description of dialog shown if device is unlinked by the time you click on the 'device was linked' notification/megaphone"
+  },
   "icu:sendFailed": {
     "messageformat": "Send failed",
     "description": "Shown on outgoing message if it fails to send"
@@ -3876,6 +3283,10 @@
   "icu:ConversationDetails__GroupTerminatedBanner": {
     "messageformat": "This group has ended",
     "description": "Conversation Header banner in conversation details for terminated groups"
+  },
+  "icu:ConversationDetails__NoLongerMemberBanner": {
+    "messageformat": "You’re no longer a member of this group",
+    "description": "Notice banner in the conversation details header when you were previously in a group but are no longer in the group"
   },
   "icu:SafetyNumberNotification__viewSafetyNumber": {
     "messageformat": "View Safety Number",
@@ -4387,6 +3798,18 @@
     "messageformat": "When you receive a sticker from someone, the sticker pack will appear here.",
     "description": "Section description shown in the sticker pack manager above sticker packs which you have received in messages."
   },
+  "icu:stickers--StickerManager--HiddenPacks": {
+    "messageformat": "Hidden sticker packs",
+    "description": "Shown in the sticker pack manager for sticker packs which you have received in messages but hidden from the received list."
+  },
+  "icu:stickers--StickerManager--ShowHiddenPacks": {
+    "messageformat": "Show hidden sticker packs",
+    "description": "Accesibility label in the sticker pack manager for the button controlling visibility to show of the hidden sticker packs list."
+  },
+  "icu:stickers--StickerManager--HideHiddenPacks": {
+    "messageformat": "Hide hidden sticker packs",
+    "description": "Accesibility label in the sticker pack manager for the button controlling visibility to hide of the hidden sticker packs list."
+  },
   "icu:stickers--StickerManager--Install": {
     "messageformat": "Install",
     "description": "Shown in the sticker pack manager next to sticker packs which can be installed."
@@ -4429,6 +3852,10 @@
   },
   "icu:stickers--StickerManagerHidePackDialog--Body": {
     "messageformat": "This will remove the sticker pack. You can't add it again without a link or sticker message.",
+    "description": "(Deleted 2026/12/10) Body text of confirmation dialog in the sticker pack manager when hiding a received sticker pack."
+  },
+  "icu:stickers--StickerManagerHidePackDialog--Body-2": {
+    "messageformat": "This will hide the sticker pack from your available packs.",
     "description": "Body text of confirmation dialog in the sticker pack manager when hiding a received sticker pack."
   },
   "icu:stickers--StickerManagerHidePackDialog--Hide": {
@@ -4446,6 +3873,10 @@
   "icu:stickers--StickerManagerPackContextMenu--Hide": {
     "messageformat": "Hide",
     "description": "Context menu item to hide a sticker pack. Shown in the sticker pack manager when right clicking a received sticker pack."
+  },
+  "icu:stickers--StickerManagerPackContextMenu--Unhide": {
+    "messageformat": "Unhide",
+    "description": "Context menu item to unhide a sticker pack. Shown in the sticker pack manager when right clicking a hidden sticker pack."
   },
   "icu:stickers--StickerManagerPackDragHandle--Label": {
     "messageformat": "Drag to reorder sticker pack",
@@ -4541,7 +3972,7 @@
   },
   "icu:stickers--Toast--StickerPackUnhidden": {
     "messageformat": "Sticker pack unhidden",
-    "description": "Toast text shown after undoing hiding a sticker pack."
+    "description": "(Deleted 2026/12/10) Toast text shown after undoing hiding a sticker pack."
   },
   "icu:stickers--ViewPack": {
     "messageformat": "View Pack",
@@ -6475,6 +5906,10 @@
     "messageformat": "{adminName} removed {memberName}.",
     "description": "Shown in timeline or conversation preview when v2 group changes"
   },
+  "icu:GroupV2--member-super-remove--other--other": {
+    "messageformat": "{adminName} removed {memberName} and deleted the group messages on their device.",
+    "description": "Shown in timeline or conversation preview when v2 group changes"
+  },
   "icu:GroupV2--member-remove--other--self": {
     "messageformat": "{memberName} left the group.",
     "description": "Shown in timeline or conversation preview when v2 group changes"
@@ -6483,12 +5918,20 @@
     "messageformat": "You removed {memberName}.",
     "description": "Shown in timeline or conversation preview when v2 group changes"
   },
+  "icu:GroupV2--member-remove-super--other--you": {
+    "messageformat": "You removed {memberName} and deleted the group messages on their device.",
+    "description": "Shown in timeline or conversation preview when v2 group changes"
+  },
   "icu:GroupV2--member-remove--other--unknown": {
     "messageformat": "A member removed {memberName}.",
     "description": "Shown in timeline or conversation preview when v2 group changes"
   },
   "icu:GroupV2--member-remove--you--other": {
     "messageformat": "{adminName} removed you.",
+    "description": "Shown in timeline or conversation preview when v2 group changes"
+  },
+  "icu:GroupV2--member-remove-super--you--other": {
+    "messageformat": "{adminName} removed you and deleted the group messages on your device.",
     "description": "Shown in timeline or conversation preview when v2 group changes"
   },
   "icu:GroupV2--member-remove--you--you": {
@@ -6807,9 +6250,17 @@
     "messageformat": "You ended the group",
     "description": "Shown in timeline or conversation preview when group is terminated by you"
   },
+  "icu:GroupV2--terminated-super--you": {
+    "messageformat": "You ended the group and deleted the group messages.",
+    "description": "Shown in timeline or conversation preview when group is terminated and messages deleted by you"
+  },
   "icu:GroupV2--terminated--other": {
     "messageformat": "{memberName} ended the group",
     "description": "Shown in timeline or conversation preview when group is terminated by someone else"
+  },
+  "icu:GroupV2--terminated-super--other": {
+    "messageformat": "{memberName} ended the group and deleted the group messages.",
+    "description": "Shown in timeline or conversation preview when group is terminated and messages deleted by someone else"
   },
   "icu:GroupV2--terminated--unknown": {
     "messageformat": "This group has ended",
@@ -7239,6 +6690,10 @@
     "messageformat": "You can't send messages because the group has ended.",
     "description": "Shown instead of message composer when group is terminated"
   },
+  "icu:CompositionArea--group-no-longer-member": {
+    "messageformat": "You can’t send messages because you’re no longer a member of this group.",
+    "description": "Shown instead of message composer when you are not a member of a group, but you were previously in the group"
+  },
   "icu:CompositionArea--viewOnceToggle": {
     "messageformat": "View once",
     "description": "Aria label for the view once toggle button in the composition input"
@@ -7508,16 +6963,40 @@
     "description": "This is the modal button to confirm leaving a group"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-title": {
-    "messageformat": "End \"{groupName}\"?",
+    "messageformat": "End “{groupName}”?",
     "description": "This is the modal title for confirming terminating a group"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-content": {
-    "messageformat": "Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group, and will still have access to message history.",
+    "messageformat": "Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.",
     "description": "This is the modal content for terminating a group. After this modal, a second confirmation modal will show."
   },
   "icu:ConversationDetailsActions--terminate-group-modal-confirm": {
     "messageformat": "End group",
     "description": "This is the modal button to confirm terminating a group"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete": {
+    "messageformat": "End group and delete messages",
+    "description": "This is the modal button to confirm terminating a group and deleting all messages"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete-title": {
+    "messageformat": "End “{groupName}” and delete the group messages for everybody?",
+    "description": "This is the modal title for confirming terminating a group and deleting all messages"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-confirm-modal-content": {
+    "messageformat": "This will delete the group’s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.",
+    "description": "This is the modal content for confirming terminating a group"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-title": {
+    "messageformat": "Some members cannot delete messages",
+    "description": "This is the modal title for confirming terminating a group and deleting all messages when not all members support message deletion."
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-content": {
+    "messageformat": "Delete messages is not available for some group members. Delete messages for everybody else?",
+    "description": "This is the modal body for confirming terminating a group and deleting all messages when not all members support message deletion."
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-delete": {
+    "messageformat": "Delete messages anyway",
+    "description": "Confirm button when confirming terminating a group and deleting all messages when not all members support message deletion."
   },
   "icu:ConversationDetailsActions--confirm-terminate-group-confirm-modal-content": {
     "messageformat": "This will end the group permanently. Are you sure you want to proceed?",
@@ -8221,16 +7700,44 @@
     "description": "In the group contact spoofing review dialog, this text is shown when someone has changed their name recently"
   },
   "icu:RemoveGroupMemberConfirmation__remove-button": {
-    "messageformat": "Remove from group",
+    "messageformat": "Remove",
     "description": "When confirming the removal of a group member, show this text in the button"
+  },
+  "icu:RemoveGroupMemberConfirmation__remove-and-delete-data-button": {
+    "messageformat": "Remove and delete messages",
+    "description": "When confirming the removal of a group member, show this text in the button to remove and delete their group messages"
+  },
+  "icu:RemoveGroupMemberConfirmation__super-remove-not-supported-text": {
+    "messageformat": "Delete messages is not available for this user.",
+    "description": "After confirming the removal of a group member who does not support message deletion, show this text"
   },
   "icu:RemoveGroupMemberConfirmation__description": {
     "messageformat": "Remove \"{name}\" from the group?",
-    "description": "When confirming the removal of a group member, show this text in the dialog"
+    "description": "(Deleted 2026/12/10) When confirming the removal of a group member, show this text in the dialog"
   },
   "icu:RemoveGroupMemberConfirmation__description__with-link": {
     "messageformat": "Remove \"{name}\" from the group? They will not be able to rejoin via the group link.",
+    "description": "(Deleted 2026/12/10) When confirming the removal of a group member, show this text in the dialog"
+  },
+  "icu:RemoveGroupMemberConfirmation__title": {
+    "messageformat": "Remove “{name}” from the group?",
+    "description": "When confirming the removal of a group member, title of the dialog"
+  },
+  "icu:RemoveGroupMemberConfirmation__title--super-remove": {
+    "messageformat": "Remove “{name}” and delete group messages from their device?",
+    "description": "When confirming the removal of a group member and deletion of messages on their device, title of the dialog"
+  },
+  "icu:RemoveGroupMemberConfirmation__description-2": {
+    "messageformat": "They will be notified that you removed them from the group.",
     "description": "When confirming the removal of a group member, show this text in the dialog"
+  },
+  "icu:RemoveGroupMemberConfirmation__description--with-link": {
+    "messageformat": "They will be notified that you removed them from the group. They will not be able to rejoin via the group link.",
+    "description": "When confirming the removal of a group member, show this text in the dialog"
+  },
+  "icu:RemoveGroupMemberConfirmation__description--super-remove": {
+    "messageformat": "This will delete all messages, call logs, stories, and the member list from “{groupName}” on their device. The group name and who removed them will remain.",
+    "description": "When confirming the removal of a group member and deletion of messages on their device, decription of the dialog"
   },
   "icu:CaptchaDialog__title": {
     "messageformat": "Verify to continue messaging",
@@ -8841,10 +8348,6 @@
     "messageformat": "Select an avatar",
     "description": "Label for the avatar selector"
   },
-  "icu:AvatarEditor--photo-error": {
-    "messageformat": "Could not open this photo. Try another image.",
-    "description": "Error shown when a selected avatar photo cannot be read or processed"
-  },
   "icu:AvatarColorPicker--choose": {
     "messageformat": "Choose a color",
     "description": "Label for when you need to choose your fighter, err color"
@@ -9264,18 +8767,6 @@
   "icu:Preferences--zoom": {
     "messageformat": "Zoom level",
     "description": "Label for changing the zoom level"
-  },
-  "icu:Preferences--messageTextSize": {
-    "messageformat": "Message text size",
-    "description": "Label for the size of sent and received message text"
-  },
-  "icu:Preferences--messageTextSizeDescription": {
-    "messageformat": "Adjust the size of text in sent and received messages.",
-    "description": "Explains the message text size setting in Appearance"
-  },
-  "icu:Preferences--messageTextSizeOption": {
-    "messageformat": "{size, number} px",
-    "description": "A message text size in CSS pixels. The size variable is a number."
   },
   "icu:Preferences__link-previews--title": {
     "messageformat": "Generate link previews",
@@ -10353,6 +9844,22 @@
     "messageformat": "Restart",
     "description": "Button to restart Signal to apply language changes"
   },
+  "icu:Preferences__TimeFormat__Label": {
+    "messageformat": "Time format",
+    "description": "Label for the setting that chooses between 12-hour and 24-hour time"
+  },
+  "icu:Preferences__TimeFormat__System": {
+    "messageformat": "System",
+    "description": "Time format setting option that follows the computer's time format"
+  },
+  "icu:Preferences__TimeFormat__12Hour": {
+    "messageformat": "12-hour",
+    "description": "Time format setting option for 12-hour time, for example 1:00 PM"
+  },
+  "icu:Preferences__TimeFormat__24Hour": {
+    "messageformat": "24-hour",
+    "description": "Time format setting option for 24-hour time, for example 13:00"
+  },
   "icu:Preferences__Privacy__Application": {
     "messageformat": "Application",
     "description": "Title of Application section in Settings > Privacy"
@@ -10376,166 +9883,6 @@
   "icu:Preferences__content-protection__modal--disable": {
     "messageformat": "Disable",
     "description": "Text of the button confirm disabling screen security modal in Settings > Privacy > Application"
-  },
-  "icu:Preferences__passphrase-lock__label": {
-    "messageformat": "Database passphrase",
-    "description": "Label of local database passphrase lock in Settings > Privacy"
-  },
-  "icu:Preferences__passphrase-lock__description-off": {
-    "messageformat": "Require a passphrase before this desktop can open its local message database.",
-    "description": "Description of disabled local database passphrase lock in Settings > Privacy"
-  },
-  "icu:Preferences__passphrase-lock__description-on": {
-    "messageformat": "A passphrase is required to open this desktop's local message database at startup.",
-    "description": "Description of enabled local database passphrase lock in Settings > Privacy"
-  },
-  "icu:Preferences__passphrase-lock__loading": {
-    "messageformat": "Checking passphrase lock availability…",
-    "description": "Loading text for the local database passphrase lock row"
-  },
-  "icu:Preferences__passphrase-lock__unavailable": {
-    "messageformat": "Available only on Linux, when your desktop’s keyring can store Collie’s key.",
-    "description": "Explanation when local database passphrase lock is not supported on this platform or key storage backend"
-  },
-  "icu:Preferences__passphrase-lock__enable-button": {
-    "messageformat": "Turn on",
-    "description": "Button to enable local database passphrase lock"
-  },
-  "icu:Preferences__passphrase-lock__change-button": {
-    "messageformat": "Change passphrase",
-    "description": "Button to change the local database passphrase"
-  },
-  "icu:Preferences__passphrase-lock__disable-button": {
-    "messageformat": "Turn off",
-    "description": "Button to disable local database passphrase lock"
-  },
-  "icu:Preferences__passphrase-lock__enable-title": {
-    "messageformat": "Turn on database passphrase",
-    "description": "Title of dialog for enabling local database passphrase lock"
-  },
-  "icu:Preferences__passphrase-lock__change-title": {
-    "messageformat": "Change database passphrase",
-    "description": "Title of dialog for changing local database passphrase"
-  },
-  "icu:Preferences__passphrase-lock__disable-title": {
-    "messageformat": "Turn off database passphrase",
-    "description": "Title of dialog for disabling local database passphrase lock"
-  },
-  "icu:Preferences__passphrase-lock__enable-disclaimer": {
-    "messageformat": "To finish turning on the lock, restart Collie and enter the new passphrase. Keep a safe copy of it. If you forget it, you cannot reset it or open this desktop’s message database. Linked devices keep working as usual.",
-    "description": "Important data access warning shown before enabling local database passphrase lock"
-  },
-  "icu:Preferences__passphrase-lock__understand": {
-    "messageformat": "I understand this passphrase cannot be reset and may be the only way to access this local message history.",
-    "description": "Required confirmation before enabling local database passphrase lock"
-  },
-  "icu:Preferences__passphrase-lock__change-description": {
-    "messageformat": "Choose a new passphrase, then restart Collie and enter it to finish changing the database key.",
-    "description": "Description of the change local database passphrase dialog"
-  },
-  "icu:Preferences__passphrase-lock__disable-description": {
-    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key with your desktop’s keyring. A plain copy of the key may stay on this computer until you restart the computer and open Collie again.",
-    "description": "Description of the disable local database passphrase dialog"
-  },
-  "icu:Preferences__passphrase-lock__current-label": {
-    "messageformat": "Current passphrase",
-    "description": "Label for current passphrase input in local database lock settings"
-  },
-  "icu:Preferences__passphrase-lock__new-label": {
-    "messageformat": "New passphrase",
-    "description": "Label for new passphrase input in local database lock settings"
-  },
-  "icu:Preferences__passphrase-lock__confirm-label": {
-    "messageformat": "Confirm new passphrase",
-    "description": "Label for confirming new passphrase input in local database lock settings"
-  },
-  "icu:Preferences__passphrase-lock__save-button": {
-    "messageformat": "Save",
-    "description": "Button to save the new local database passphrase"
-  },
-  "icu:Preferences__passphrase-lock__mismatch": {
-    "messageformat": "The passphrases do not match.",
-    "description": "Error shown when new local database passphrase inputs differ"
-  },
-  "icu:Preferences__passphrase-lock__too-short": {
-    "messageformat": "Choose a passphrase with at least 12 characters. Several unrelated words work well.",
-    "description": "Error shown when local database passphrase is shorter than the minimum"
-  },
-  "icu:Preferences__passphrase-lock__wrong-passphrase": {
-    "messageformat": "The current passphrase is incorrect.",
-    "description": "Error shown when the current local database passphrase is incorrect"
-  },
-  "icu:Preferences__passphrase-lock__unsupported": {
-    "messageformat": "Passphrase lock is not available with the current platform or key storage backend.",
-    "description": "Error shown when local database passphrase lock is unavailable"
-  },
-  "icu:Preferences__passphrase-lock__recovery-pending": {
-    "messageformat": "Restart Collie and unlock the database before making another change.",
-    "description": "Error shown when a local database key recovery must finish before changing lock settings"
-  },
-  "icu:Preferences__passphrase-lock__durability-uncertain": {
-    "messageformat": "Collie could not confirm the changes were saved. Keep any passphrases you entered, then restart Collie to check the lock.",
-    "description": "Error shown after replacing passphrase settings when the disk sync could not be confirmed"
-  },
-  "icu:Preferences__passphrase-lock__failed": {
-    "messageformat": "Collie could not finish updating the passphrase lock. Restart Collie to check the current status.",
-    "description": "Generic error shown when local database passphrase lock operation fails"
-  },
-  "icu:Preferences__passphrase-lock__unlock-title": {
-    "messageformat": "Unlock Collie",
-    "description": "Title of startup local database passphrase unlock window"
-  },
-  "icu:Preferences__passphrase-lock__unlock-prompt": {
-    "messageformat": "Enter your passphrase to open this local database.",
-    "description": "Prompt in startup local database passphrase unlock window"
-  },
-  "icu:Preferences__passphrase-lock__passphrase-placeholder": {
-    "messageformat": "Passphrase",
-    "description": "Placeholder for startup local database passphrase input"
-  },
-  "icu:Preferences__passphrase-lock__unlock-button": {
-    "messageformat": "Unlock",
-    "description": "Button in startup local database passphrase unlock window"
-  },
-  "icu:Preferences__passphrase-lock__checking": {
-    "messageformat": "Checking…",
-    "description": "Busy label while startup local database passphrase is checked"
-  },
-  "icu:Preferences__passphrase-lock__wrong": {
-    "messageformat": "That passphrase did not unlock the database. Try again.",
-    "description": "Error shown when startup local database passphrase is incorrect"
-  },
-  "icu:Preferences__passphrase-lock__recovery-error": {
-    "messageformat": "Collie could not verify the database recovery data. Quit Collie and keep your local files for recovery.",
-    "description": "Error shown when startup database rekey recovery data is invalid"
-  },
-  "icu:Preferences__passphrase-lock__database-error": {
-    "messageformat": "Collie could not safely open the database. Quit Collie and keep your local files for recovery.",
-    "description": "Error shown when opening the locked local database fails"
-  },
-  "icu:Preferences__passphrase-lock__unreadable-title": {
-    "messageformat": "Database lock settings cannot be read",
-    "description": "Title shown when local database passphrase lock configuration is invalid"
-  },
-  "icu:Preferences__passphrase-lock__unreadable-body": {
-    "messageformat": "Collie could not safely open the database. Keep your local files for recovery.",
-    "description": "Body shown when local database passphrase lock configuration is invalid"
-  },
-  "icu:Preferences__passphrase-lock__restart-needed": {
-    "messageformat": "Restart Collie and enter your new passphrase to finish encrypting the database with a new key.",
-    "description": "Settings row text after staging a local database passphrase change"
-  },
-  "icu:Preferences__passphrase-lock__restart-button": {
-    "messageformat": "Restart Collie",
-    "description": "Button to restart after staging a local database passphrase change"
-  },
-  "icu:Preferences__passphrase-lock__wallet-needed": {
-    "messageformat": "The passphrase is required at startup. To turn it off, make your desktop’s keyring available and restart Collie.",
-    "description": "Settings row text when the passphrase is enabled but no keyring can be used to disable it"
-  },
-  "icu:Preferences__passphrase-lock__busy": {
-    "messageformat": "A passphrase update is in progress. Try again when it finishes.",
-    "description": "Error shown when another local database passphrase operation is in progress"
   },
   "icu:DialogUpdate--version-available": {
     "messageformat": "Update to version {version} available",
@@ -10639,6 +9986,7 @@
   },
   "icu:EntryPoint--link-button": {
     "messageformat": "Link your account",
+    "limit": 32,
     "description": "Button on the first screen shown in the app, which takes you to the 'link device' flow"
   },
   "icu:EntryPoint--more-options-button": {
@@ -13390,14 +12738,6 @@
     "description": "Release notes for releases that only include bug fixes",
     "ignoreUnused": true
   },
-  "icu:WhatsNew__8.34--0": {
-    "messageformat": "Collie Desktop now supports contact sharing too, so you can maintain eye contact with your computer screen without having to make physical contact with your smartphone.",
-    "description": "(Deleted 2026/11/05) Release notes for 8.34"
-  },
-  "icu:WhatsNew__8.34--1": {
-    "messageformat": "Improved handling and performance for connected audio devices.",
-    "description": "(Deleted 2026/11/05) Release notes for 8.34"
-  },
   "icu:WhatsNew__8.36--0": {
     "messageformat": "Your top stickers now have a place to remain stuck. Add any sticker pack to your list of favorites so it's easy to stick with the ones you love.",
     "description": "(Deleted 2026/11/19) Release notes for 8.36"
@@ -13405,6 +12745,799 @@
   "icu:WhatsNew__8.36--0--fix": {
     "messageformat": "Your top stickers now have a place to remain stuck. Add any sticker to your list of favorites so it's easy to stick with the ones you love.",
     "description": "(Deleted 2026/11/19) Release notes for 8.36"
+  },
+  "icu:CollieCriteria__fields_chat_type": {
+    "messageformat": "Chat type"
+  },
+  "icu:CollieCriteria__fields_chat_title": {
+    "messageformat": "Chat name"
+  },
+  "icu:CollieCriteria__fields_chat_groupMemberCount": {
+    "messageformat": "Group size"
+  },
+  "icu:CollieCriteria__fields_chat_isUnread": {
+    "messageformat": "Unread"
+  },
+  "icu:CollieCriteria__fields_chat_hasUnreadMention": {
+    "messageformat": "Unread mention"
+  },
+  "icu:CollieCriteria__fields_chat_isMuted": {
+    "messageformat": "Muted"
+  },
+  "icu:CollieCriteria__fields_chat_isPinned": {
+    "messageformat": "Pinned"
+  },
+  "icu:CollieCriteria__fields_chat_isInContacts": {
+    "messageformat": "In contacts"
+  },
+  "icu:CollieCriteria__fields_chat_hasDisappearingTimer": {
+    "messageformat": "Disappearing messages"
+  },
+  "icu:CollieCriteria__fields_chat_inFolder": {
+    "messageformat": "In folder"
+  },
+  "icu:CollieCriteria__fields_story_sourceContextType": {
+    "messageformat": "Source"
+  },
+  "icu:CollieCriteria__fields_story_immediateSender": {
+    "messageformat": "Sender"
+  },
+  "icu:CollieCriteria__fields_story_sourceGroup": {
+    "messageformat": "Source group"
+  },
+  "icu:CollieCriteria__fields_story_senderInDistributionList": {
+    "messageformat": "Sender in list"
+  },
+  "icu:CollieCriteria__fields_story_originType": {
+    "messageformat": "Original or repost"
+  },
+  "icu:CollieCriteria__fields_story_hopCount": {
+    "messageformat": "Repost hops"
+  },
+  "icu:CollieCriteria__fields_story_corroboratingFriendCount": {
+    "messageformat": "Friends who shared"
+  },
+  "icu:CollieCriteria__fields_story_tags": {
+    "messageformat": "Tags"
+  },
+  "icu:CollieCriteria__fields_story_sharingPreference": {
+    "messageformat": "Sharing preference"
+  },
+  "icu:CollieCriteria__fields_story_hasCollieMetadata": {
+    "messageformat": "Has Collie details"
+  },
+  "icu:CollieCriteria__fields_story_hasLocation": {
+    "messageformat": "Has location"
+  },
+  "icu:CollieCriteria__fields_story_locationPrecision": {
+    "messageformat": "Location precision"
+  },
+  "icu:CollieCriteria__fields_story_hasDirectionArrow": {
+    "messageformat": "Has direction arrow"
+  },
+  "icu:CollieCriteria__fields_story_geoArea": {
+    "messageformat": "Geographic area"
+  },
+  "icu:CollieCriteria__fields_story_format": {
+    "messageformat": "Format"
+  },
+  "icu:CollieCriteria__fields_story_text": {
+    "messageformat": "Story text"
+  },
+  "icu:CollieCriteria__fields_story_remainingHours": {
+    "messageformat": "Hours left"
+  },
+  "icu:CollieCriteria__operators_has_any": {
+    "messageformat": "has any of"
+  },
+  "icu:CollieCriteria__operators_has_all": {
+    "messageformat": "has all of"
+  },
+  "icu:CollieCriteria__operators_has_none": {
+    "messageformat": "has none of"
+  },
+  "icu:CollieCriteria__operators_is_empty": {
+    "messageformat": "is empty"
+  },
+  "icu:CollieCriteria__operators_is_not_empty": {
+    "messageformat": "is not empty"
+  },
+  "icu:CollieCriteria__operators_is": {
+    "messageformat": "is"
+  },
+  "icu:CollieCriteria__operators_is_not": {
+    "messageformat": "is not"
+  },
+  "icu:CollieCriteria__operators_is_any_of": {
+    "messageformat": "is any of"
+  },
+  "icu:CollieCriteria__operators_gte": {
+    "messageformat": "is at least"
+  },
+  "icu:CollieCriteria__operators_lte": {
+    "messageformat": "is at most"
+  },
+  "icu:CollieCriteria__operators_between": {
+    "messageformat": "is between"
+  },
+  "icu:CollieCriteria__operators_eq": {
+    "messageformat": "is exactly"
+  },
+  "icu:CollieCriteria__operators_is_true": {
+    "messageformat": "is on"
+  },
+  "icu:CollieCriteria__operators_is_false": {
+    "messageformat": "is off"
+  },
+  "icu:CollieCriteria__operators_within_area": {
+    "messageformat": "is within"
+  },
+  "icu:CollieCriteria__operators_outside_area": {
+    "messageformat": "is outside"
+  },
+  "icu:CollieCriteria__operators_contains": {
+    "messageformat": "contains"
+  },
+  "icu:CollieCriteria__operators_not_contains": {
+    "messageformat": "does not contain"
+  },
+  "icu:CollieCriteria__sorts_default": {
+    "messageformat": "Default"
+  },
+  "icu:CollieCriteria__sorts_lastActivity": {
+    "messageformat": "Last activity"
+  },
+  "icu:CollieCriteria__sorts_unreadFirst": {
+    "messageformat": "Unread first"
+  },
+  "icu:CollieCriteria__sorts_alphabetical": {
+    "messageformat": "Chat name"
+  },
+  "icu:CollieCriteria__sorts_groupSize": {
+    "messageformat": "Group size"
+  },
+  "icu:CollieCriteria__sorts_newest": {
+    "messageformat": "Newest"
+  },
+  "icu:CollieCriteria__sorts_soonestExpiring": {
+    "messageformat": "Soonest expiring"
+  },
+  "icu:CollieCriteria__sorts_mostFriendsShared": {
+    "messageformat": "Most friends who shared"
+  },
+  "icu:CollieCriteria__sorts_nearestToArea": {
+    "messageformat": "Nearest to area"
+  },
+  "icu:CollieCriteria__scopes_original_only": {
+    "messageformat": "Original author"
+  },
+  "icu:CollieCriteria__scopes_original_and_sender": {
+    "messageformat": "Original author and sender"
+  },
+  "icu:CollieCriteria__scopes_all_shared": {
+    "messageformat": "Everyone who shared"
+  },
+  "icu:CollieCriteria__scopes_private_only": {
+    "messageformat": "Only me"
+  },
+  "icu:CollieCriteria__enumLabels_direct": {
+    "messageformat": "Direct chat"
+  },
+  "icu:CollieCriteria__enumLabels_group": {
+    "messageformat": "Group"
+  },
+  "icu:CollieCriteria__enumLabels_note_to_self": {
+    "messageformat": "Note to Self"
+  },
+  "icu:CollieCriteria__enumLabels_direct_friend": {
+    "messageformat": "Friend"
+  },
+  "icu:CollieCriteria__enumLabels_original": {
+    "messageformat": "Original"
+  },
+  "icu:CollieCriteria__enumLabels_repost": {
+    "messageformat": "Repost"
+  },
+  "icu:CollieCriteria__enumLabels_allow": {
+    "messageformat": "Allow"
+  },
+  "icu:CollieCriteria__enumLabels_unspecified": {
+    "messageformat": "Unspecified"
+  },
+  "icu:CollieCriteria__enumLabels_request_not_to": {
+    "messageformat": "Request not to share"
+  },
+  "icu:CollieCriteria__enumLabels_exact": {
+    "messageformat": "Exact"
+  },
+  "icu:CollieCriteria__enumLabels_approximate": {
+    "messageformat": "Approximate"
+  },
+  "icu:CollieCriteria__enumLabels_photo": {
+    "messageformat": "Photo"
+  },
+  "icu:CollieCriteria__enumLabels_video": {
+    "messageformat": "Video"
+  },
+  "icu:CollieCriteria__enumLabels_text": {
+    "messageformat": "Text"
+  },
+  "icu:CollieCriteria__AdvancedRules": {
+    "messageformat": "Use advanced rules"
+  },
+  "icu:CollieCriteria__SimpleRules": {
+    "messageformat": "Use simple rules"
+  },
+  "icu:CollieCriteria__BuilderTitle": {
+    "messageformat": "Automatic rules"
+  },
+  "icu:CollieCriteria__MatchAll": {
+    "messageformat": "Match when all of these are true"
+  },
+  "icu:CollieCriteria__MatchAny": {
+    "messageformat": "Match when any of these are true"
+  },
+  "icu:CollieCriteria__MatchMode": {
+    "messageformat": "Match mode"
+  },
+  "icu:CollieCriteria__Or": {
+    "messageformat": "OR"
+  },
+  "icu:CollieCriteria__AddGroup": {
+    "messageformat": "Or match another set"
+  },
+  "icu:CollieCriteria__AddException": {
+    "messageformat": "Add exception"
+  },
+  "icu:CollieCriteria__Except": {
+    "messageformat": "Except when any of these are true"
+  },
+  "icu:CollieCriteria__AddCondition": {
+    "messageformat": "Add condition"
+  },
+  "icu:CollieCriteria__RemoveCondition": {
+    "messageformat": "Remove condition"
+  },
+  "icu:CollieCriteria__RemoveGroup": {
+    "messageformat": "Remove set"
+  },
+  "icu:CollieCriteria__Field": {
+    "messageformat": "Field"
+  },
+  "icu:CollieCriteria__Operator": {
+    "messageformat": "Operator"
+  },
+  "icu:CollieCriteria__Value": {
+    "messageformat": "Value"
+  },
+  "icu:CollieCriteria__Values": {
+    "messageformat": "Values, separated by commas"
+  },
+  "icu:CollieCriteria__TagScope": {
+    "messageformat": "Tag source"
+  },
+  "icu:CollieCriteria__Min": {
+    "messageformat": "Minimum"
+  },
+  "icu:CollieCriteria__Max": {
+    "messageformat": "Maximum"
+  },
+  "icu:CollieCriteria__Lat": {
+    "messageformat": "Latitude"
+  },
+  "icu:CollieCriteria__Lng": {
+    "messageformat": "Longitude"
+  },
+  "icu:CollieCriteria__Radius": {
+    "messageformat": "Radius in meters"
+  },
+  "icu:CollieCriteria__PrecisionMode": {
+    "messageformat": "Approximate locations"
+  },
+  "icu:CollieCriteria__Intersects": {
+    "messageformat": "Intersects the area"
+  },
+  "icu:CollieCriteria__FullyInside": {
+    "messageformat": "Fully inside the area"
+  },
+  "icu:CollieCriteria__SortBy": {
+    "messageformat": "Sort by"
+  },
+  "icu:CollieCriteria__Direction": {
+    "messageformat": "Sort direction"
+  },
+  "icu:CollieCriteria__Ascending": {
+    "messageformat": "Ascending"
+  },
+  "icu:CollieCriteria__Descending": {
+    "messageformat": "Descending"
+  },
+  "icu:CollieCriteria__PinnedFirst": {
+    "messageformat": "Pinned chats first"
+  },
+  "icu:CollieCriteria__ReadyError": {
+    "messageformat": "Complete each condition before saving."
+  },
+  "icu:CollieCriteria__Preview": {
+    "messageformat": "Preview"
+  },
+  "icu:CollieCriteria__Matches": {
+    "messageformat": "{count, plural, one {Matches # of {total, number} items} other {Matches # of {total, number} items}}"
+  },
+  "icu:CollieCriteria__PreviewItem": {
+    "messageformat": "Choose an item to see why"
+  },
+  "icu:CollieCriteria__Match": {
+    "messageformat": "Matches"
+  },
+  "icu:CollieCriteria__Skipped": {
+    "messageformat": "Skipped"
+  },
+  "icu:CollieCriteria__IncludeId": {
+    "messageformat": "Always included"
+  },
+  "icu:CollieCriteria__ExcludeId": {
+    "messageformat": "Always excluded"
+  },
+  "icu:CollieCriteria__MissingGroup": {
+    "messageformat": "No set matched"
+  },
+  "icu:CollieCriteria__MatchedGroup": {
+    "messageformat": "A set matched"
+  },
+  "icu:CollieCriteria__HiddenByFilter": {
+    "messageformat": "Hidden by the folder filters"
+  },
+  "icu:CollieCriteria__Yes": {
+    "messageformat": "True"
+  },
+  "icu:CollieCriteria__No": {
+    "messageformat": "False"
+  },
+  "icu:CollieCriteria__Sentence": {
+    "messageformat": "Match {groups}."
+  },
+  "icu:CollieCriteria__MatchEverything": {
+    "messageformat": "Everything"
+  },
+  "icu:CollieCriteria__NoRule": {
+    "messageformat": "Only explicitly included items"
+  },
+  "icu:CollieCriteria__WithExceptions": {
+    "messageformat": "Match {groups}, except {exceptions}."
+  },
+  "icu:CollieCriteria__Range": {
+    "messageformat": "{min, number} – {max, number}"
+  },
+  "icu:CollieCriteria__Area": {
+    "messageformat": "{lat, number}, {lng, number} within {radius, number} m"
+  },
+  "icu:CollieCriteria__Clause": {
+    "messageformat": "{field} {operator} {value}"
+  },
+  "icu:CollieCriteria__ClauseWithoutValue": {
+    "messageformat": "{field} {operator}"
+  },
+  "icu:CollieCriteria__MatchedPreview": {
+    "messageformat": "{name} — matches"
+  },
+  "icu:CollieCriteria__SkippedPreview": {
+    "messageformat": "{name} — skipped"
+  },
+  "icu:CollieCriteria__Unknown": {
+    "messageformat": "Unavailable"
+  },
+  "icu:CollieCriteria__SelectValue": {
+    "messageformat": "Choose a value"
+  },
+  "icu:SmartChatTabs__Other": {
+    "messageformat": "Other"
+  },
+  "icu:SmartChatTabs__EditCatchAll": {
+    "messageformat": "Edit catch-all tab"
+  },
+  "icu:SmartChatTabs__FolderSettings": {
+    "messageformat": "Folder settings"
+  },
+  "icu:SmartChatTabs__AllChats": {
+    "messageformat": "All chats"
+  },
+  "icu:SmartChatTabs__AllChatsHelp": {
+    "messageformat": "Always show a tab with every chat."
+  },
+  "icu:SmartChatTabs__AllChatsSummary": {
+    "messageformat": "Shows every chat"
+  },
+  "icu:SmartChatTabs__Uncategorized": {
+    "messageformat": "Uncategorized chats"
+  },
+  "icu:SmartChatTabs__UncategorizedOnly": {
+    "messageformat": "Uncategorized chats only"
+  },
+  "icu:SmartChatTabs__UncategorizedHelp": {
+    "messageformat": "Replace ‘All chats’ with a tab for chats that don’t match any other tab."
+  },
+  "icu:SmartChatTabs__HideWhenEmpty": {
+    "messageformat": "Hide tab when empty"
+  },
+  "icu:SmartChatTabs__HideWhenEmptyHelp": {
+    "messageformat": "Automatically hide this tab when all chats are covered by your other tabs."
+  },
+  "icu:SmartChatTabs__HidesWhenEmpty": {
+    "messageformat": "Hides when empty"
+  },
+  "icu:SmartChatTabs__UnreadOnlyHelp": {
+    "messageformat": "Unread-only tabs don’t count as categories, so chats won’t disappear after you read them."
+  },
+  "icu:SmartChatTabs__TabName": {
+    "messageformat": "Tab name"
+  },
+  "icu:SmartChatTabs__SaveError": {
+    "messageformat": "Could not save your tab. Try again."
+  },
+  "icu:SmartChatTabs__MoveUp": {
+    "messageformat": "Move up"
+  },
+  "icu:SmartChatTabs__MoveDown": {
+    "messageformat": "Move down"
+  },
+  "icu:SmartChatTabs__FolderCount": {
+    "messageformat": "{count, plural, one {# chat} other {# chats}}"
+  },
+  "icu:SmartChatTabs__UnreadChatCount": {
+    "messageformat": "{count, plural, one {# unread chat} other {# unread chats}}"
+  },
+  "icu:SmartChatTabs__HiddenCount": {
+    "messageformat": "Hidden (0)"
+  },
+  "icu:SmartChatTabs__EmptyOther": {
+    "messageformat": "All chats are organized — every conversation matches one of your tabs."
+  },
+  "icu:SmartChatTabs__AutomaticRules": {
+    "messageformat": "Automatic rules"
+  },
+  "icu:SmartChatTabs__DirectMessages": {
+    "messageformat": "Direct messages"
+  },
+  "icu:SmartChatTabs__GroupChats": {
+    "messageformat": "Group chats"
+  },
+  "icu:SmartChatTabs__None": {
+    "messageformat": "None"
+  },
+  "icu:SmartChatTabs__AllGroups": {
+    "messageformat": "All groups"
+  },
+  "icu:SmartChatTabs__SmallGroups": {
+    "messageformat": "Small groups"
+  },
+  "icu:SmartChatTabs__LargeGroups": {
+    "messageformat": "Large groups"
+  },
+  "icu:SmartChatTabs__CustomRange": {
+    "messageformat": "Custom range"
+  },
+  "icu:SmartChatTabs__Minimum": {
+    "messageformat": "Min"
+  },
+  "icu:SmartChatTabs__Maximum": {
+    "messageformat": "Max"
+  },
+  "icu:SmartChatTabs__UpToMembers": {
+    "messageformat": "Up to {input} members"
+  },
+  "icu:SmartChatTabs__AtLeastMembers": {
+    "messageformat": "{input} or more members"
+  },
+  "icu:SmartChatTabs__MembersValue": {
+    "messageformat": "Number of members"
+  },
+  "icu:SmartChatTabs__InvalidGroupSize": {
+    "messageformat": "Enter whole numbers of at least 2, with the minimum no greater than the maximum."
+  },
+  "icu:SmartChatTabs__MatchCount": {
+    "messageformat": "Matches {count, plural, one {# chat} other {# chats}} ({direct, number} direct, {groups, number} groups)"
+  },
+  "icu:SmartChatTabs__Exceptions": {
+    "messageformat": "Exceptions"
+  },
+  "icu:SmartChatTabs__AlwaysInclude": {
+    "messageformat": "Always include"
+  },
+  "icu:SmartChatTabs__AlwaysExclude": {
+    "messageformat": "Always exclude"
+  },
+  "icu:SmartChatTabs__IncludeHelp": {
+    "messageformat": "Include specific chats even if they don’t match the rules above."
+  },
+  "icu:SmartChatTabs__ExcludeHelp": {
+    "messageformat": "Exclude specific chats even if they match the rules above."
+  },
+  "icu:SmartChatTabs__Filters": {
+    "messageformat": "Filters"
+  },
+  "icu:SmartChatTabs__AllGroupSummary": {
+    "messageformat": "Groups"
+  },
+  "icu:SmartChatTabs__SmallGroupSummary": {
+    "messageformat": "Groups (≤ {max, number})"
+  },
+  "icu:SmartChatTabs__LargeGroupSummary": {
+    "messageformat": "Groups ({min, number}+)"
+  },
+  "icu:SmartChatTabs__RangeGroupSummary": {
+    "messageformat": "Groups ({min, number}–{max, number})"
+  },
+  "icu:SmartChatTabs__IncludedSummary": {
+    "messageformat": "+{count, number} included"
+  },
+  "icu:SmartChatTabs__ExcludedSummary": {
+    "messageformat": "−{count, number} excluded"
+  },
+  "icu:SmartChatTabs__UnreadSummary": {
+    "messageformat": "Unread only"
+  },
+  "icu:SmartChatTabs__MutedSummary": {
+    "messageformat": "Hides muted chats"
+  },
+  "icu:SmartChatTabs__NoRules": {
+    "messageformat": "No automatic rules"
+  },
+  "icu:debugLogLocalExplanation": {
+    "messageformat": "Save a copy of your debug log. You can share it with Collie support if you choose.",
+    "description": "Explanation of local debug log export"
+  },
+  "icu:debugLogPreviewFooter": {
+    "messageformat": "This is a preview. The saved file contains the full log.",
+    "description": "Shown below a shortened debug log preview"
+  },
+  "icu:debugLogSaveLocal": {
+    "messageformat": "Save debug log",
+    "description": "Opens the system save dialog for the debug log"
+  },
+  "icu:debugLogRevealSavedFile": {
+    "messageformat": "Reveal saved file",
+    "description": "Opens the folder containing the saved debug log"
+  },
+  "icu:debugLogOpen": {
+    "messageformat": "Open debug log",
+    "description": "Opens the debug log window without sharing logs"
+  },
+  "icu:debugLogContactSupportTitle": {
+    "messageformat": "Contact support",
+    "description": "Title of the local diagnostics help dialog"
+  },
+  "icu:debugLogCollieSupport": {
+    "messageformat": "Open Collie support",
+    "description": "Opens the Collie support site in the browser"
+  },
+  "icu:debugLogLoadFailed": {
+    "messageformat": "Couldn’t load the debug log. Reopen this window to try again.",
+    "description": "Error when preparing the debug log fails"
+  },
+  "icu:debugLogSaveFailed": {
+    "messageformat": "Couldn’t save the debug log. Choose a writable .txt file and try again.",
+    "description": "Error when saving the local debug log fails"
+  },
+  "icu:debugLogRevealFailed": {
+    "messageformat": "Couldn’t reveal the saved debug log.",
+    "description": "Error when opening the folder containing the saved log fails"
+  },
+  "icu:debugLogSupportFailed": {
+    "messageformat": "Couldn’t open Collie support.",
+    "description": "Error when opening the Collie support site fails"
+  },
+  "icu:debugLogOperationFailed": {
+    "messageformat": "Couldn’t prepare the debug log.",
+    "description": "Error when a crash report could not be added to the debug log"
+  },
+  "icu:KeyTransparencyErrorDialog__Unavailable": {
+    "messageformat": "Automatic Key Verification is currently unavailable for your device.",
+    "description": "Title of the automatic key verification error dialog"
+  },
+  "icu:CallQualitySurvey__ConfirmSubmission__FeedbackAndDiagnosticInfo": {
+    "messageformat": "Submitting will share your feedback along with <diagnosticInfoLink>diagnostic information about your call</diagnosticInfoLink>.",
+    "description": "Call feedback description with a link to view the diagnostic information"
+  },
+  "icu:CrashReportDialog__localBody": {
+    "messageformat": "The app restarted after a crash. You can open the debug log to review and save a copy.",
+    "description": "Explanation of the local debug log option after a crash"
+  },
+  "icu:CrashReportDialog__openLog": {
+    "messageformat": "Open debug log",
+    "description": "Opens the debug log with crash details"
+  },
+  "icu:CrashReportDialog__discard": {
+    "messageformat": "Discard report",
+    "description": "Discards crash details and continues starting the app"
+  },
+  "icu:ErrorBoundaryNotification__openDebugLog": {
+    "messageformat": "Couldn’t display this message. Open the debug log for details.",
+    "description": "Shown when a message fails to render"
+  },
+  "icu:TransportError--openLog": {
+    "messageformat": "The experimental WebSocket transport is reporting errors. You can open a debug log for details.",
+    "description": "Shown when the experimental transport has repeated errors"
+  },
+  "icu:DonationsErrorBoundary__LocalDiagnostics": {
+    "messageformat": "Try again or save a debug log to share with Collie support.",
+    "description": "Shown on an unexpected donation error"
+  },
+  "icu:AvatarEditor--photo-error": {
+    "messageformat": "Could not open this photo. Try another image.",
+    "description": "Error shown when a selected avatar photo cannot be read or processed"
+  },
+  "icu:Preferences--messageTextSize": {
+    "messageformat": "Message text size",
+    "description": "Label for the size of sent and received message text"
+  },
+  "icu:Preferences--messageTextSizeDescription": {
+    "messageformat": "Adjust the size of text in sent and received messages.",
+    "description": "Explains the message text size setting in Appearance"
+  },
+  "icu:Preferences--messageTextSizeOption": {
+    "messageformat": "{size, number} px",
+    "description": "A message text size in CSS pixels. The size variable is a number."
+  },
+  "icu:Preferences__passphrase-lock__label": {
+    "messageformat": "Database passphrase",
+    "description": "Label of local database passphrase lock in Settings > Privacy"
+  },
+  "icu:Preferences__passphrase-lock__description-off": {
+    "messageformat": "Require a passphrase before this desktop can open its local message database.",
+    "description": "Description of disabled local database passphrase lock in Settings > Privacy"
+  },
+  "icu:Preferences__passphrase-lock__description-on": {
+    "messageformat": "A passphrase is required to open this desktop's local message database at startup.",
+    "description": "Description of enabled local database passphrase lock in Settings > Privacy"
+  },
+  "icu:Preferences__passphrase-lock__loading": {
+    "messageformat": "Checking passphrase lock availability…",
+    "description": "Loading text for the local database passphrase lock row"
+  },
+  "icu:Preferences__passphrase-lock__unavailable": {
+    "messageformat": "Available only on Linux, when your desktop’s keyring can store Collie’s key.",
+    "description": "Explanation when local database passphrase lock is not supported on this platform or key storage backend"
+  },
+  "icu:Preferences__passphrase-lock__enable-button": {
+    "messageformat": "Turn on",
+    "description": "Button to enable local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__change-button": {
+    "messageformat": "Change passphrase",
+    "description": "Button to change the local database passphrase"
+  },
+  "icu:Preferences__passphrase-lock__disable-button": {
+    "messageformat": "Turn off",
+    "description": "Button to disable local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__enable-title": {
+    "messageformat": "Turn on database passphrase",
+    "description": "Title of dialog for enabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__change-title": {
+    "messageformat": "Change database passphrase",
+    "description": "Title of dialog for changing local database passphrase"
+  },
+  "icu:Preferences__passphrase-lock__disable-title": {
+    "messageformat": "Turn off database passphrase",
+    "description": "Title of dialog for disabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__enable-disclaimer": {
+    "messageformat": "To finish turning on the lock, restart Collie and enter the new passphrase. Keep a safe copy of it. If you forget it, you cannot reset it or open this desktop’s message database. Linked devices keep working as usual.",
+    "description": "Important data access warning shown before enabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__understand": {
+    "messageformat": "I understand this passphrase cannot be reset and may be the only way to access this local message history.",
+    "description": "Required confirmation before enabling local database passphrase lock"
+  },
+  "icu:Preferences__passphrase-lock__change-description": {
+    "messageformat": "Choose a new passphrase, then restart Collie and enter it to finish changing the database key.",
+    "description": "Description of the change local database passphrase dialog"
+  },
+  "icu:Preferences__passphrase-lock__disable-description": {
+    "messageformat": "Enter your current passphrase to turn off the startup lock and store the database key with your desktop’s keyring. A plain copy of the key may stay on this computer until you restart the computer and open Collie again.",
+    "description": "Description of the disable local database passphrase dialog"
+  },
+  "icu:Preferences__passphrase-lock__current-label": {
+    "messageformat": "Current passphrase",
+    "description": "Label for current passphrase input in local database lock settings"
+  },
+  "icu:Preferences__passphrase-lock__new-label": {
+    "messageformat": "New passphrase",
+    "description": "Label for new passphrase input in local database lock settings"
+  },
+  "icu:Preferences__passphrase-lock__confirm-label": {
+    "messageformat": "Confirm new passphrase",
+    "description": "Label for confirming new passphrase input in local database lock settings"
+  },
+  "icu:Preferences__passphrase-lock__save-button": {
+    "messageformat": "Save",
+    "description": "Button to save the new local database passphrase"
+  },
+  "icu:Preferences__passphrase-lock__mismatch": {
+    "messageformat": "The passphrases do not match.",
+    "description": "Error shown when new local database passphrase inputs differ"
+  },
+  "icu:Preferences__passphrase-lock__too-short": {
+    "messageformat": "Choose a passphrase with at least 12 characters. Several unrelated words work well.",
+    "description": "Error shown when local database passphrase is shorter than the minimum"
+  },
+  "icu:Preferences__passphrase-lock__wrong-passphrase": {
+    "messageformat": "The current passphrase is incorrect.",
+    "description": "Error shown when the current local database passphrase is incorrect"
+  },
+  "icu:Preferences__passphrase-lock__unsupported": {
+    "messageformat": "Passphrase lock is not available with the current platform or key storage backend.",
+    "description": "Error shown when local database passphrase lock is unavailable"
+  },
+  "icu:Preferences__passphrase-lock__recovery-pending": {
+    "messageformat": "Restart Collie and unlock the database before making another change.",
+    "description": "Error shown when a local database key recovery must finish before changing lock settings"
+  },
+  "icu:Preferences__passphrase-lock__durability-uncertain": {
+    "messageformat": "Collie could not confirm the changes were saved. Keep any passphrases you entered, then restart Collie to check the lock.",
+    "description": "Error shown after replacing passphrase settings when the disk sync could not be confirmed"
+  },
+  "icu:Preferences__passphrase-lock__failed": {
+    "messageformat": "Collie could not finish updating the passphrase lock. Restart Collie to check the current status.",
+    "description": "Generic error shown when local database passphrase lock operation fails"
+  },
+  "icu:Preferences__passphrase-lock__unlock-title": {
+    "messageformat": "Unlock Collie",
+    "description": "Title of startup local database passphrase unlock window"
+  },
+  "icu:Preferences__passphrase-lock__unlock-prompt": {
+    "messageformat": "Enter your passphrase to open this local database.",
+    "description": "Prompt in startup local database passphrase unlock window"
+  },
+  "icu:Preferences__passphrase-lock__passphrase-placeholder": {
+    "messageformat": "Passphrase",
+    "description": "Placeholder for startup local database passphrase input"
+  },
+  "icu:Preferences__passphrase-lock__unlock-button": {
+    "messageformat": "Unlock",
+    "description": "Button in startup local database passphrase unlock window"
+  },
+  "icu:Preferences__passphrase-lock__checking": {
+    "messageformat": "Checking…",
+    "description": "Busy label while startup local database passphrase is checked"
+  },
+  "icu:Preferences__passphrase-lock__wrong": {
+    "messageformat": "That passphrase did not unlock the database. Try again.",
+    "description": "Error shown when startup local database passphrase is incorrect"
+  },
+  "icu:Preferences__passphrase-lock__recovery-error": {
+    "messageformat": "Collie could not verify the database recovery data. Quit Collie and keep your local files for recovery.",
+    "description": "Error shown when startup database rekey recovery data is invalid"
+  },
+  "icu:Preferences__passphrase-lock__database-error": {
+    "messageformat": "Collie could not safely open the database. Quit Collie and keep your local files for recovery.",
+    "description": "Error shown when opening the locked local database fails"
+  },
+  "icu:Preferences__passphrase-lock__unreadable-title": {
+    "messageformat": "Database lock settings cannot be read",
+    "description": "Title shown when local database passphrase lock configuration is invalid"
+  },
+  "icu:Preferences__passphrase-lock__unreadable-body": {
+    "messageformat": "Collie could not safely open the database. Keep your local files for recovery.",
+    "description": "Body shown when local database passphrase lock configuration is invalid"
+  },
+  "icu:Preferences__passphrase-lock__restart-needed": {
+    "messageformat": "Restart Collie and enter your new passphrase to finish encrypting the database with a new key.",
+    "description": "Settings row text after staging a local database passphrase change"
+  },
+  "icu:Preferences__passphrase-lock__restart-button": {
+    "messageformat": "Restart Collie",
+    "description": "Button to restart after staging a local database passphrase change"
+  },
+  "icu:Preferences__passphrase-lock__wallet-needed": {
+    "messageformat": "The passphrase is required at startup. To turn it off, make your desktop’s keyring available and restart Collie.",
+    "description": "Settings row text when the passphrase is enabled but no keyring can be used to disable it"
+  },
+  "icu:Preferences__passphrase-lock__busy": {
+    "messageformat": "A passphrase update is in progress. Try again when it finishes.",
+    "description": "Error shown when another local database passphrase operation is in progress"
   },
   "icu:RecordingComposer__pause": {
     "messageformat": "Pause",

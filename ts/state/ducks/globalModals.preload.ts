@@ -27,6 +27,7 @@ import {
 import { UsernameOnboardingState } from '../../types/globalModals.std.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import {
+  canForward,
   getMessagePropsSelector,
   getPropsForAttachment,
 } from '../selectors/message.preload.ts';
@@ -36,6 +37,7 @@ import { useBoundActions } from '../../hooks/useBoundActions.std.ts';
 import { isGroupV1 } from '../../util/whatTypeOfConversation.dom.ts';
 import { sleep } from '../../util/sleep.std.ts';
 import { SECOND } from '../../util/durations/index.std.ts';
+import { maybeDeleteAttachmentFile } from '../../util/migrations.preload.ts';
 import { getGroupMigrationMembers } from '../../groups.preload.ts';
 import {
   MESSAGE_CHANGED,
@@ -45,6 +47,7 @@ import {
 import { isDownloaded } from '../../util/Attachment.std.ts';
 import type { MessageRequestState } from '../../components/conversation/MessageRequestActionsConfirmation.dom.tsx';
 import type { MessageForwardDraft } from '../../types/ForwardDraft.std.ts';
+import type { AttachmentForUIType } from '../../types/Attachment.std.ts';
 import { hydrateRanges } from '../../util/BodyRange.node.ts';
 import {
   getConversationSelector,
@@ -80,6 +83,7 @@ import { pinReminderService } from '../../services/pinReminder.dom.ts';
 import { drop } from '../../util/drop.std.ts';
 import { showToast, type ToastActionType } from './toast.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
+import { DataWriter } from '../../sql/Client.dom.ts';
 
 const log = createLogger('globalModals');
 
@@ -187,7 +191,10 @@ export type GlobalModalsStateType = ReadonlyDeep<{
   safetyNumberModalContactId?: string;
   stickerPackPreviewId?: string;
   tapToViewNotAvailableModalData: TapToViewNotAvailableModalData | null;
-  terminateGroupFailedModal: { conversationId: string } | null;
+  terminateGroupFailedModal: {
+    conversationId: string;
+    options?: { deleteData: boolean };
+  } | null;
   userNotFoundModalState?: UserNotFoundModalStateType;
 }>;
 
@@ -594,6 +601,7 @@ export type ShowTerminateGroupFailedModalActionType = ReadonlyDeep<{
   type: typeof SHOW_TERMINATE_GROUP_FAILED_MODAL;
   payload: {
     conversationId: string;
+    options?: { deleteData: boolean };
   };
 }>;
 
@@ -1006,6 +1014,16 @@ function toggleForwardMessagesModal(
     const hasMediaBackups = getHasMediaBackups(getState());
 
     if (payload.type === ForwardMessagesModalType.Forward) {
+      const messages = await Promise.all(
+        payload.messageIds.map(messageId => getMessageById(messageId))
+      );
+      for (const message of messages) {
+        if (message != null && !canForward(message.attributes)) {
+          log.warn('toggleForwardMessagesModal: Cannot forward message');
+          return;
+        }
+      }
+
       messageDrafts = await Promise.all(
         payload.messageIds.map(async messageId => {
           const message = await getMessageById(messageId);
@@ -1065,11 +1083,62 @@ function toggleForwardMessagesModal(
       throw missingCaseError(payload.type);
     }
 
+    messageDrafts = await Promise.all(
+      messageDrafts.map(async draft => {
+        if (draft.attachments == null) {
+          return draft;
+        }
+        return {
+          ...draft,
+          attachments: await Promise.all(
+            draft.attachments.map(async attachment => {
+              if (attachment.path == null) {
+                return attachment;
+              }
+
+              return {
+                ...attachment,
+                reuseToken: await DataWriter.protectAttachmentPathFromDeletion({
+                  path: attachment.path,
+                }),
+              };
+            })
+          ),
+        };
+      })
+    );
+
     dispatch({
       type: TOGGLE_FORWARD_MESSAGES_MODAL,
       payload: { type: payload.type, messageDrafts, onForward },
     });
   };
+}
+
+async function releaseForwardMessagesAttachments(
+  props: ForwardMessagesPropsType | undefined
+): Promise<void> {
+  if (props == null) {
+    return;
+  }
+
+  await Promise.all(
+    props.messageDrafts.map(async draft => {
+      if (draft.attachments == null) {
+        return;
+      }
+
+      await Promise.all(
+        draft.attachments.map(async attachment => {
+          if (attachment.path == null) {
+            return;
+          }
+          await DataWriter.releaseAttachmentPathProtections(attachment);
+          await maybeDeleteAttachmentFile(attachment.path);
+        })
+      );
+    })
+  );
 }
 
 function showShareCallLinkViaSignal(
@@ -1465,12 +1534,14 @@ function hideLowDiskSpaceBackupImportModal(): HideLowDiskSpaceBackupImportModalA
 }
 
 function showTerminateGroupFailedModal(
-  conversationId: string
+  conversationId: string,
+  options?: { deleteData: boolean }
 ): ShowTerminateGroupFailedModalActionType {
   return {
     type: SHOW_TERMINATE_GROUP_FAILED_MODAL,
     payload: {
       conversationId,
+      options,
     },
   };
 }
@@ -1597,13 +1668,49 @@ function copyOverMessageAttributesIntoForwardMessages(
     if (messageDraft.originalMessageId !== attributes.id) {
       return messageDraft;
     }
+
+    const draftAttachments = messageDraft.attachments ?? [];
+    const sourceAttachments = attributes.attachments ?? [];
+
+    // Deduplicated attachments can share a path, each with its own token
+    const unmatched = new Map<string, Array<AttachmentForUIType>>();
+    for (const attachment of draftAttachments) {
+      if (attachment.path != null && attachment.reuseToken != null) {
+        const samePath = unmatched.get(attachment.path) ?? [];
+        unmatched.set(attachment.path, [...samePath, attachment]);
+      }
+    }
+
+    const attachments = sourceAttachments.map(attachment => {
+      const props = getPropsForAttachment(
+        attachment,
+        'attachment',
+        attributes,
+        {
+          hasMediaBackups,
+        }
+      );
+      // The message's own reuseToken isn't ours to release
+      const unprotected = { ...props, reuseToken: undefined };
+      if (attachment.path == null) {
+        return unprotected;
+      }
+      const samePath = unmatched.get(attachment.path);
+      if (samePath == null) {
+        return unprotected;
+      }
+      const match = samePath.shift();
+      if (match == null) {
+        return unprotected;
+      }
+      return { ...props, reuseToken: match.reuseToken };
+    });
+
+    // Keep attachments the message no longer has (e.g. deleted for everyone),
+    // so closing the modal still releases their protection
     return {
       ...messageDraft,
-      attachments: attributes.attachments?.map(attachment =>
-        getPropsForAttachment(attachment, 'attachment', attributes, {
-          hasMediaBackups,
-        })
-      ),
+      attachments: [...attachments, ...Array.from(unmatched.values()).flat()],
     };
   });
 }
@@ -1885,6 +1992,7 @@ export function reducer(
   }
 
   if (action.type === TOGGLE_FORWARD_MESSAGES_MODAL) {
+    drop(releaseForwardMessagesAttachments(state.forwardMessagesProps));
     return {
       ...state,
       forwardMessagesProps: action.payload,

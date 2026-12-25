@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ReactNode, ErrorInfo, JSX } from 'react';
 import { Component, useCallback } from 'react';
-import { AxoButton } from '../axo/AxoButton.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import { createLogger } from '../logging/log.std.ts';
 import * as Errors from '../types/errors.std.ts';
 

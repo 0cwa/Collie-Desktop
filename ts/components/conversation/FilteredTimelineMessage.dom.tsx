@@ -10,9 +10,9 @@ import {
   type JSX,
   type ReactNode,
 } from 'react';
-import { AxoButton } from '../../axo/AxoButton.dom.tsx';
-import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import { InlineNotificationWrapper } from './InlineNotificationWrapper.dom.tsx';
