@@ -307,6 +307,7 @@ const IPC: IPCType = {
             }),
         }
       : undefined,
+  copyAttachment: options => ipc.invoke('copyAttachment', options),
 };
 
 window.IPC = IPC;
@@ -510,6 +511,12 @@ ipc.on('show-conversation-via-token', (_event, token: string) => {
   const { showConversationViaToken } = window.Events;
   if (showConversationViaToken) {
     showConversationViaToken(token);
+  }
+});
+ipc.on('show-linked-device-via-token', (_event, token: string) => {
+  const { showLinkedDeviceViaToken } = window.Events;
+  if (showLinkedDeviceViaToken) {
+    showLinkedDeviceViaToken(token);
   }
 });
 ipc.on('show-conversation-via-signal.me', (_event, info) => {

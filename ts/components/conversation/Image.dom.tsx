@@ -14,7 +14,7 @@ import {
   isReadyToView,
 } from '../../util/Attachment.std.ts';
 import { SpinnerV2 } from '../SpinnerV2.dom.tsx';
-import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
 import { useUndownloadableMediaHandler } from '../../hooks/useUndownloadableMediaHandler.dom.tsx';
 
 export enum CurveType {

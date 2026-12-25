@@ -1041,7 +1041,7 @@
     "messageformat": "Untuk panggilan video, Anda harus mengizinkan Collie Desktop mengakses kamera Anda."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Collie Desktop to access your camera."
+    "messageformat": "Izinkan Collie Desktop mengakses kamera Anda."
   },
   "icu:allowAccess": {
     "messageformat": "Izinkan Akses"
@@ -2339,6 +2339,24 @@
   "icu:notificationPollVoteMessage": {
     "messageformat": "{sender} menjawab polling \"{pollQuestion}\""
   },
+  "icu:notification--YouLinkedDevice--title": {
+    "messageformat": "Anda Menghubungkan Perangkat Baru"
+  },
+  "icu:notification--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}. Click to view."
+  },
+  "icu:megaphone--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}"
+  },
+  "icu:notification--YouLinkedDevice--view-button": {
+    "messageformat": "Lihat perangkat"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--title": {
+    "messageformat": "Penautan perangkat diputus"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--description": {
+    "messageformat": "The device that was linked on {day} at {time} is no longer linked."
+  },
   "icu:sendFailed": {
     "messageformat": "Pengiriman gagal"
   },
@@ -2497,6 +2515,9 @@
   },
   "icu:ConversationDetails__GroupTerminatedBanner": {
     "messageformat": "Grup ini sudah bubar"
+  },
+  "icu:ConversationDetails__NoLongerMemberBanner": {
+    "messageformat": "Anda bukan lagi anggota grup ini"
   },
   "icu:SafetyNumberNotification__viewSafetyNumber": {
     "messageformat": "Lihat Nomor Keamanan"
@@ -2891,6 +2912,15 @@
   "icu:stickers--StickerManager--ReceivedPacksDescription": {
     "messageformat": "Saat Anda menerima stiker dari seseorang, paket stiker tersebut akan muncul di sini."
   },
+  "icu:stickers--StickerManager--HiddenPacks": {
+    "messageformat": "Paket stiker tersembunyi"
+  },
+  "icu:stickers--StickerManager--ShowHiddenPacks": {
+    "messageformat": "Tampilkan paket stiker tersembunyi"
+  },
+  "icu:stickers--StickerManager--HideHiddenPacks": {
+    "messageformat": "Sembunyikan paket stiker tersembunyi"
+  },
   "icu:stickers--StickerManager--Install": {
     "messageformat": "Pasang"
   },
@@ -2924,6 +2954,9 @@
   "icu:stickers--StickerManagerHidePackDialog--Body": {
     "messageformat": "Tindakan ini akan menghapus paket stiker. Anda tidak bisa menambahkannya lagi tanpa tautan atau pesan stiker."
   },
+  "icu:stickers--StickerManagerHidePackDialog--Body-2": {
+    "messageformat": "Tindakan ini akan menyembunyikan paket stiker dari paket yang tersedia."
+  },
   "icu:stickers--StickerManagerHidePackDialog--Hide": {
     "messageformat": "Sembunyikan"
   },
@@ -2935,6 +2968,9 @@
   },
   "icu:stickers--StickerManagerPackContextMenu--Hide": {
     "messageformat": "Sembunyikan"
+  },
+  "icu:stickers--StickerManagerPackContextMenu--Unhide": {
+    "messageformat": "Tampilkan"
   },
   "icu:stickers--StickerManagerPackDragHandle--Label": {
     "messageformat": "Seret untuk menyesuaikan urutan paket stiker"
@@ -3468,7 +3504,7 @@
     "messageformat": "Bocoran"
   },
   "icu:FormatMenu__ToolbarLabel": {
-    "messageformat": "Text formatting"
+    "messageformat": "Pemformatan teks"
   },
   "icu:Keyboard--scroll-to-top": {
     "messageformat": "Gulir ke bagian paling atas dari daftar"
@@ -3552,7 +3588,7 @@
     "messageformat": "Semua"
   },
   "icu:ReactionViewer__Label": {
-    "messageformat": "Reactions"
+    "messageformat": "Tanggapan"
   },
   "icu:SafetyTipsModal__Title-v2": {
     "messageformat": "Tips keamanan"
@@ -4020,7 +4056,7 @@
     "messageformat": "Tampilkan panggilan di layar penuh"
   },
   "icu:CallingPip__RegionLabel": {
-    "messageformat": "Call with {conversationTitle}"
+    "messageformat": "Panggil dengan {conversationTitle}"
   },
   "icu:calling__preview--maximize": {
     "messageformat": "Maksimalkan pratinjau"
@@ -4463,17 +4499,26 @@
   "icu:GroupV2--member-remove--other--other": {
     "messageformat": "{adminName} mengeluarkan {memberName}."
   },
+  "icu:GroupV2--member-super-remove--other--other": {
+    "messageformat": "{adminName} mengeluarkan {memberName} dan menghapus pesan grup di perangkatnya."
+  },
   "icu:GroupV2--member-remove--other--self": {
     "messageformat": "{memberName} telah meninggalkan grup."
   },
   "icu:GroupV2--member-remove--other--you": {
     "messageformat": "Anda mengeluarkan {memberName}."
   },
+  "icu:GroupV2--member-remove-super--other--you": {
+    "messageformat": "Anda mengeluarkan {memberName} dan menghapus pesan grup di perangkatnya."
+  },
   "icu:GroupV2--member-remove--other--unknown": {
     "messageformat": "Seorang anggota mengeluarkan {memberName}."
   },
   "icu:GroupV2--member-remove--you--other": {
     "messageformat": "{adminName} mengeluarkan Anda."
+  },
+  "icu:GroupV2--member-remove-super--you--other": {
+    "messageformat": "{adminName} mengeluarkan Anda dan menghapus pesan grup di perangkat Anda."
   },
   "icu:GroupV2--member-remove--you--you": {
     "messageformat": "Anda telah meninggalkan grup."
@@ -4712,8 +4757,14 @@
   "icu:GroupV2--terminated--you": {
     "messageformat": "Anda membubarkan grup"
   },
+  "icu:GroupV2--terminated-super--you": {
+    "messageformat": "Anda membubarkan grup dan menghapus pesan grup."
+  },
   "icu:GroupV2--terminated--other": {
     "messageformat": "{memberName} membubarkan grup"
+  },
+  "icu:GroupV2--terminated-super--other": {
+    "messageformat": "{memberName} membubarkan grup dan menghapus pesan grup."
   },
   "icu:GroupV2--terminated--unknown": {
     "messageformat": "Grup ini sudah bubar"
@@ -4857,7 +4908,7 @@
     "messageformat": "Sinkronisasi dijeda"
   },
   "icu:BackupMediaDownloadProgress__title-paused-for-call": {
-    "messageformat": "Syncing paused during call"
+    "messageformat": "Sinkronisasi dijeda selama panggilan"
   },
   "icu:BackupMediaDownloadProgress__title-idle": {
     "messageformat": "{currentSize} dari {totalSize} dipulihkan"
@@ -4905,7 +4956,7 @@
     "messageformat": "Klik “{resumeButtonText}” untuk melanjutkan sinkronisasi"
   },
   "icu:BackupMediaDownloadProgressSettings__paused-for-call--description": {
-    "messageformat": "Syncing will resume after your call"
+    "messageformat": "Sinkronisasi akan dilanjutkan setelah panggilan"
   },
   "icu:BackupMediaDownloadProgressSettings__button-resume": {
     "messageformat": "Lanjutkan"
@@ -5035,6 +5086,9 @@
   },
   "icu:CompositionArea--group-terminated": {
     "messageformat": "Anda tidak bisa mengirim pesan karena grup sudah bubar."
+  },
+  "icu:CompositionArea--group-no-longer-member": {
+    "messageformat": "Anda tidak dapat mengirim pesan karena tidak lagi menjadi anggota grup ini."
   },
   "icu:CompositionArea--viewOnceToggle": {
     "messageformat": "Sekali lihat"
@@ -5238,13 +5292,31 @@
     "messageformat": "Tinggalkan"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-title": {
-    "messageformat": "Bubarkan \"{groupName}\"?"
+    "messageformat": "Bubarkan “{groupName}”?"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-content": {
-    "messageformat": "Anggota tidak akan bisa lagi mengirim pesan atau memulai panggilan di grup ini. Mereka akan diberi tahu bahwa Anda telah membubarkan grup ini, dan akan tetap bisa mengakses riwayat pesan."
+    "messageformat": "Anggota tidak akan bisa lagi mengirim pesan atau memulai panggilan di grup ini. Mereka akan diberi tahu bahwa Anda membubarkan grup."
   },
   "icu:ConversationDetailsActions--terminate-group-modal-confirm": {
     "messageformat": "Bubarkan grup"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete": {
+    "messageformat": "Bubarkan grup dan hapus pesan"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete-title": {
+    "messageformat": "Bubarkan “{groupName}” dan hapus pesan grup untuk semua orang?"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-confirm-modal-content": {
+    "messageformat": "Ini akan menghapus pesan grup, log panggilan, story, dan daftar anggota untuk semua anggota. Nama grup dan info orang yang membubarkan grup akan tetap ada."
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-title": {
+    "messageformat": "Beberapa anggota tidak dapat menghapus pesan"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-content": {
+    "messageformat": "Fitur hapus pesan tidak tersedia bagi beberapa anggota grup. Tetap hapus pesan untuk semua anggota lainnya?"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-delete": {
+    "messageformat": "Tetap hapus pesan"
   },
   "icu:ConversationDetailsActions--confirm-terminate-group-confirm-modal-content": {
     "messageformat": "Tindakan ini akan membubarkan grup secara permanen. Yakin mau lanjut?"
@@ -5773,13 +5845,34 @@
     "messageformat": "Baru saja mengubah nama profilnya dari {oldName} ke {newName}"
   },
   "icu:RemoveGroupMemberConfirmation__remove-button": {
-    "messageformat": "Keluarkan dari grup"
+    "messageformat": "Hapus"
+  },
+  "icu:RemoveGroupMemberConfirmation__remove-and-delete-data-button": {
+    "messageformat": "Keluarkan dan hapus pesan"
+  },
+  "icu:RemoveGroupMemberConfirmation__super-remove-not-supported-text": {
+    "messageformat": "Fitur hapus pesan tidak tersedia bagi pengguna ini."
   },
   "icu:RemoveGroupMemberConfirmation__description": {
     "messageformat": "Keluarkan \"{name}\" dari grup?"
   },
   "icu:RemoveGroupMemberConfirmation__description__with-link": {
     "messageformat": "Keluarkan \"{name}\" dari grup? Mereka tidak akan bisa gabung lagi melalui tautan grup."
+  },
+  "icu:RemoveGroupMemberConfirmation__title": {
+    "messageformat": "Keluarkan “{name}” dari grup?"
+  },
+  "icu:RemoveGroupMemberConfirmation__title--super-remove": {
+    "messageformat": "Keluarkan “{name}” dan hapus pesan grup di perangkatnya?"
+  },
+  "icu:RemoveGroupMemberConfirmation__description-2": {
+    "messageformat": "Dia akan diberi tahu bahwa Anda telah mengeluarkannya dari grup."
+  },
+  "icu:RemoveGroupMemberConfirmation__description--with-link": {
+    "messageformat": "Dia akan diberi tahu bahwa Anda telah mengeluarkannya dari grup. Dia tidak bisa bergabung lagi lewat tautan grup."
+  },
+  "icu:RemoveGroupMemberConfirmation__description--super-remove": {
+    "messageformat": "Ini akan menghapus semua pesan, log panggilan, story, dan daftar anggota dari “{groupName}” di perangkat miliknya. Nama grup dan info orang yang mengeluarkannya akan tetap ada."
   },
   "icu:CaptchaDialog__title": {
     "messageformat": "Verifikasi untuk melanjutkan berolah pesan"
@@ -6401,10 +6494,10 @@
     "messageformat": "Edit nama perangkat"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--title": {
-    "messageformat": "Couldn’t change device name"
+    "messageformat": "Tidak bisa mengganti nama perangkat"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--description": {
-    "messageformat": "Unable to change device name. Check your connection and try again."
+    "messageformat": "Tidak dapat mengubah nama perangkat. Periksa koneksi Anda dan coba lagi."
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--title": {
     "messageformat": "Putus penautan \"{name}\""
@@ -6416,10 +6509,10 @@
     "messageformat": "Putus penautan"
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--title": {
-    "messageformat": "Couldn’t unlink device"
+    "messageformat": "Tidak bisa memutus penautan perangkat"
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--description": {
-    "messageformat": "Unable to unlink device. Check your connection and try again."
+    "messageformat": "Tidak bisa memutus penautan perangkat. Periksa koneksi Anda dan coba lagi."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--title": {
     "messageformat": "Pindai kode QR"
@@ -7378,6 +7471,18 @@
   "icu:Preferences__LanguageModal__Restart__Button": {
     "messageformat": "Mulai ulang"
   },
+  "icu:Preferences__TimeFormat__Label": {
+    "messageformat": "Time format"
+  },
+  "icu:Preferences__TimeFormat__System": {
+    "messageformat": "Sistem"
+  },
+  "icu:Preferences__TimeFormat__12Hour": {
+    "messageformat": "12-hour"
+  },
+  "icu:Preferences__TimeFormat__24Hour": {
+    "messageformat": "24-hour"
+  },
   "icu:Preferences__Privacy__Application": {
     "messageformat": "Aplikasi"
   },
@@ -7472,7 +7577,8 @@
     "messageformat": "Bisa berkomunikasi bebas, tanpa was-was."
   },
   "icu:EntryPoint--link-button": {
-    "messageformat": "Hubungkan akun Anda"
+    "messageformat": "Hubungkan akun Anda",
+    "limit": 32
   },
   "icu:EntryPoint--more-options-button": {
     "messageformat": "Opsi lainnya"
@@ -9072,19 +9178,19 @@
     "messageformat": "Alamat"
   },
   "icu:Quote__unknown-group": {
-    "messageformat": "Unknown group"
+    "messageformat": "Grup tidak diketahui"
   },
   "icu:Quote__original-message-and-group-not-found": {
-    "messageformat": "Original message and group not found"
+    "messageformat": "Pesan asli dan grup tidak ditemukan"
   },
   "icu:MessageContextMenu__reply-privately": {
-    "messageformat": "Reply privately"
+    "messageformat": "Balas secara privat"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Collie that does not support direct replies"
+    "messageformat": "Orang ini menggunakan Collie dengan versi yang tidak mendukung balasan langsung"
   },
   "icu:MessageContextMenu__reply-directly": {
-    "messageformat": "Reply directly"
+    "messageformat": "Balas langsung"
   },
   "icu:WhatsNew__modal-title": {
     "messageformat": "Yang Baru"
@@ -9563,12 +9669,6 @@
   "icu:WhatsNew__bugfixes--6": {
     "messageformat": "Tambahan penyesuaian kecil, perbaikan bug, dan peningkatan performa. Terima kasih telah menggunakan Collie!",
     "ignoreUnused": true
-  },
-  "icu:WhatsNew__8.34--0": {
-    "messageformat": "Collie Desktop kini juga mendukung berbagi kontak tanpa perlu membuka ponsel."
-  },
-  "icu:WhatsNew__8.34--1": {
-    "messageformat": "Penanganan dan performa yang lebih baik untuk perangkat audio yang terhubung."
   },
   "icu:WhatsNew__8.36--0": {
     "messageformat": "Your top stickers now have a place to remain stuck. Add any sticker pack to your list of favorites so it's easy to stick with the ones you love."

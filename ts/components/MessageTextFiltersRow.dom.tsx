@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useMemo, useState, type JSX } from 'react';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoFieldGroup } from '../axo/fields/AxoFieldGroup.dom.tsx';
-import { AxoTextField } from '../axo/fields/AxoTextField.dom.tsx';
-import { AxoClickableItem } from '../axo/items/AxoClickableItem.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoFieldGroup } from '@signalapp/axo/AxoFieldGroup';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { AxoClickableItem } from '@signalapp/axo/AxoClickableItem';
+import { tw } from '@signalapp/axo/tw';
 import type { LocalizerType } from '../types/Util.std.ts';
 import { parseMessageTextFilters } from '../util/messageTextFilters.std.ts';
 import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';

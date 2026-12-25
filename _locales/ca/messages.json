@@ -1041,7 +1041,7 @@
     "messageformat": "Per a fer trucades de vídeo, heu de permetre que el Collie Desktop accedeixi a la càmera."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Collie Desktop to access your camera."
+    "messageformat": "Permet que Collie Desktop accedeixi a la càmera."
   },
   "icu:allowAccess": {
     "messageformat": "Permet l'accés"
@@ -2339,6 +2339,24 @@
   "icu:notificationPollVoteMessage": {
     "messageformat": "{sender} ha votat a l'enquesta \"{pollQuestion}\""
   },
+  "icu:notification--YouLinkedDevice--title": {
+    "messageformat": "Has vinculat un nou dispositiu"
+  },
+  "icu:notification--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}. Click to view."
+  },
+  "icu:megaphone--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}"
+  },
+  "icu:notification--YouLinkedDevice--view-button": {
+    "messageformat": "Veure dispositiu"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--title": {
+    "messageformat": "Dispositiu desenllaçat"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--description": {
+    "messageformat": "The device that was linked on {day} at {time} is no longer linked."
+  },
   "icu:sendFailed": {
     "messageformat": "L'enviament ha fallat"
   },
@@ -2497,6 +2515,9 @@
   },
   "icu:ConversationDetails__GroupTerminatedBanner": {
     "messageformat": "S'ha tancat el grup"
+  },
+  "icu:ConversationDetails__NoLongerMemberBanner": {
+    "messageformat": "Ja no ets membre d'aquest grup"
   },
   "icu:SafetyNumberNotification__viewSafetyNumber": {
     "messageformat": "Mostra el número de seguretat"
@@ -2891,6 +2912,15 @@
   "icu:stickers--StickerManager--ReceivedPacksDescription": {
     "messageformat": "Quan rebis un sticker d'algú, el paquet d'stickers apareixerà aquí."
   },
+  "icu:stickers--StickerManager--HiddenPacks": {
+    "messageformat": "Ocultar paquets d'stickers"
+  },
+  "icu:stickers--StickerManager--ShowHiddenPacks": {
+    "messageformat": "Mostrar paquets d'stickers ocults"
+  },
+  "icu:stickers--StickerManager--HideHiddenPacks": {
+    "messageformat": "Ocultar paquets d'stickers ocults"
+  },
   "icu:stickers--StickerManager--Install": {
     "messageformat": "Instal·la"
   },
@@ -2924,6 +2954,9 @@
   "icu:stickers--StickerManagerHidePackDialog--Body": {
     "messageformat": "Això eliminarà el paquet de stickers. No el podràs tornar a afegir sense un enllaç o un missatge de sticker."
   },
+  "icu:stickers--StickerManagerHidePackDialog--Body-2": {
+    "messageformat": "Això ocultarà el paquet d'stickers dels teus paquets disponibles."
+  },
   "icu:stickers--StickerManagerHidePackDialog--Hide": {
     "messageformat": "Amaga"
   },
@@ -2935,6 +2968,9 @@
   },
   "icu:stickers--StickerManagerPackContextMenu--Hide": {
     "messageformat": "Amaga"
+  },
+  "icu:stickers--StickerManagerPackContextMenu--Unhide": {
+    "messageformat": "Mostrar"
   },
   "icu:stickers--StickerManagerPackDragHandle--Label": {
     "messageformat": "Arrossega per reordenar el paquet d'stickers"
@@ -3468,7 +3504,7 @@
     "messageformat": "Spoiler"
   },
   "icu:FormatMenu__ToolbarLabel": {
-    "messageformat": "Text formatting"
+    "messageformat": "Format del text"
   },
   "icu:Keyboard--scroll-to-top": {
     "messageformat": "Ves al capdamunt de la llista"
@@ -3552,7 +3588,7 @@
     "messageformat": "Tot"
   },
   "icu:ReactionViewer__Label": {
-    "messageformat": "Reactions"
+    "messageformat": "Reaccions"
   },
   "icu:SafetyTipsModal__Title-v2": {
     "messageformat": "Consells de seguretat"
@@ -4020,7 +4056,7 @@
     "messageformat": "Trucada a pantalla completa"
   },
   "icu:CallingPip__RegionLabel": {
-    "messageformat": "Call with {conversationTitle}"
+    "messageformat": "Trucada amb {conversationTitle}"
   },
   "icu:calling__preview--maximize": {
     "messageformat": "Maximitzar vista prèvia"
@@ -4463,17 +4499,26 @@
   "icu:GroupV2--member-remove--other--other": {
     "messageformat": "{adminName} ha suprimit {memberName}."
   },
+  "icu:GroupV2--member-super-remove--other--other": {
+    "messageformat": "{adminName} ha eliminat a {memberName} i esborrat els missatges del grup del seu dispositiu."
+  },
   "icu:GroupV2--member-remove--other--self": {
     "messageformat": "{memberName} ha abandonat el grup."
   },
   "icu:GroupV2--member-remove--other--you": {
     "messageformat": "Has suprimit {memberName}."
   },
+  "icu:GroupV2--member-remove-super--other--you": {
+    "messageformat": "Has eliminat a {memberName} i has esborrat els missatges del grup del seu dispositiu."
+  },
   "icu:GroupV2--member-remove--other--unknown": {
     "messageformat": "Un membre ha suprimit {memberName}."
   },
   "icu:GroupV2--member-remove--you--other": {
     "messageformat": "{adminName} us ha suprimit."
+  },
+  "icu:GroupV2--member-remove-super--you--other": {
+    "messageformat": "{adminName} t'ha eliminat i ha esborrat els missatges del grup del teu dispositiu."
   },
   "icu:GroupV2--member-remove--you--you": {
     "messageformat": "Heu abandonat el grup."
@@ -4712,8 +4757,14 @@
   "icu:GroupV2--terminated--you": {
     "messageformat": "Has tancat el grup"
   },
+  "icu:GroupV2--terminated-super--you": {
+    "messageformat": "Has tancat el grup i has eliminat els missatges del grup."
+  },
   "icu:GroupV2--terminated--other": {
     "messageformat": "{memberName} ha tancat el grup"
+  },
+  "icu:GroupV2--terminated-super--other": {
+    "messageformat": "{memberName} ha tancat el grup i ha eliminat els missatges del grup."
   },
   "icu:GroupV2--terminated--unknown": {
     "messageformat": "S'ha tancat el grup"
@@ -4857,7 +4908,7 @@
     "messageformat": "Sincronització pausada"
   },
   "icu:BackupMediaDownloadProgress__title-paused-for-call": {
-    "messageformat": "Syncing paused during call"
+    "messageformat": "Sincronització pausada durant la trucada"
   },
   "icu:BackupMediaDownloadProgress__title-idle": {
     "messageformat": "{currentSize} de {totalSize} restaurat"
@@ -4905,7 +4956,7 @@
     "messageformat": "Fes clic a “{resumeButtonText}” per continuar sincronitzant"
   },
   "icu:BackupMediaDownloadProgressSettings__paused-for-call--description": {
-    "messageformat": "Syncing will resume after your call"
+    "messageformat": "La sincronització continuarà després de la trucada"
   },
   "icu:BackupMediaDownloadProgressSettings__button-resume": {
     "messageformat": "Reprendre"
@@ -5035,6 +5086,9 @@
   },
   "icu:CompositionArea--group-terminated": {
     "messageformat": "No pots enviar missatges perquè aquest grup s'ha tancat."
+  },
+  "icu:CompositionArea--group-no-longer-member": {
+    "messageformat": "No pots enviar missatges perquè ja no pertanys a aquest grup."
   },
   "icu:CompositionArea--viewOnceToggle": {
     "messageformat": "Visualització única"
@@ -5241,10 +5295,28 @@
     "messageformat": "Tancar \"{groupName}\"?"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-content": {
-    "messageformat": "Els membres ja no podran enviar missatges o iniciar trucades en aquest grup. Rebran una notificació avisant-los que has tancat el grup i continuaran tenint accés a l'historial de missatges."
+    "messageformat": "Els membres ja no podran enviar missatges o iniciar trucades en aquest grup. Rebran una notificació avisant-los que has tancat el grup."
   },
   "icu:ConversationDetailsActions--terminate-group-modal-confirm": {
     "messageformat": "Tancar grup"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete": {
+    "messageformat": "Tancar grup i eliminar missatges"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete-title": {
+    "messageformat": "Tancar \"{groupName}\" i eliminar els missatges del grup per a tothom?"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-confirm-modal-content": {
+    "messageformat": "Això eliminarà els missatges, registres de trucades, històries i la llista de membres del grup per a tots els seus membres. No s'eliminaran el nom del grup ni la persona que l'ha tancat."
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-title": {
+    "messageformat": "Alguns membres no poden eliminar missatges"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-content": {
+    "messageformat": "L'opció d'eliminar missatges no està disponible per a alguns membres del grup. Eliminar missatges per a la resta?"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-delete": {
+    "messageformat": "Eliminar missatges de totes maneres"
   },
   "icu:ConversationDetailsActions--confirm-terminate-group-confirm-modal-content": {
     "messageformat": "Això tancarà el grup definitivament. Segur que vols continuar?"
@@ -5773,13 +5845,34 @@
     "messageformat": "Recentment han canviat el nom del perfil de {oldName} a {newName}."
   },
   "icu:RemoveGroupMemberConfirmation__remove-button": {
-    "messageformat": "Esborra del grup"
+    "messageformat": "Eliminar"
+  },
+  "icu:RemoveGroupMemberConfirmation__remove-and-delete-data-button": {
+    "messageformat": "Eliminar usuari i missatges"
+  },
+  "icu:RemoveGroupMemberConfirmation__super-remove-not-supported-text": {
+    "messageformat": "No es poden eliminar els missatges per a aquest usuari."
   },
   "icu:RemoveGroupMemberConfirmation__description": {
     "messageformat": "Vols esborrar a {name} del grup?"
   },
   "icu:RemoveGroupMemberConfirmation__description__with-link": {
     "messageformat": "Vols esborrar a {name} del grup? No s'hi podran tornar a afegir mitjançant l'enllaç del grup."
+  },
+  "icu:RemoveGroupMemberConfirmation__title": {
+    "messageformat": "Vols eliminar a \"{name}\" del grup?"
+  },
+  "icu:RemoveGroupMemberConfirmation__title--super-remove": {
+    "messageformat": "Eliminar \"{name}\" i els missatges del grup d'aquest dispositiu?"
+  },
+  "icu:RemoveGroupMemberConfirmation__description-2": {
+    "messageformat": "Rebran una notificació avisant-los que els has eliminat del grup."
+  },
+  "icu:RemoveGroupMemberConfirmation__description--with-link": {
+    "messageformat": "Rebran una notificació avisant-los que els has eliminat del grup. No s'hi podran tornar a afegir mitjançant l'enllaç del grup."
+  },
+  "icu:RemoveGroupMemberConfirmation__description--super-remove": {
+    "messageformat": "Això eliminarà tots els missatges, registres de trucades, històries i la llista de membres de \"{groupName}\" del seu dispositiu. No s'eliminaran el nom del grup ni la persona que els ha eliminat."
   },
   "icu:CaptchaDialog__title": {
     "messageformat": "Verifiqueu-ho per continuar la missatgeria"
@@ -6401,10 +6494,10 @@
     "messageformat": "Editar el nom del dispositiu"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--title": {
-    "messageformat": "Couldn’t change device name"
+    "messageformat": "No s'ha pogut canviar el nom del dispositiu"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--description": {
-    "messageformat": "Unable to change device name. Check your connection and try again."
+    "messageformat": "No es pot canviar el nom del dispositiu. Comprova la connexió i torna-ho a provar."
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--title": {
     "messageformat": "Desenllaçar \"{name}\""
@@ -6416,10 +6509,10 @@
     "messageformat": "Desenllaça"
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--title": {
-    "messageformat": "Couldn’t unlink device"
+    "messageformat": "No s'ha pogut desenllaçar el dispositiu"
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--description": {
-    "messageformat": "Unable to unlink device. Check your connection and try again."
+    "messageformat": "No es pot desenllaçar el dispositiu. Comprova la connexió i torna-ho a provar."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--title": {
     "messageformat": "Escaneja el codi QR"
@@ -7378,6 +7471,18 @@
   "icu:Preferences__LanguageModal__Restart__Button": {
     "messageformat": "Reiniciar"
   },
+  "icu:Preferences__TimeFormat__Label": {
+    "messageformat": "Time format"
+  },
+  "icu:Preferences__TimeFormat__System": {
+    "messageformat": "Sistema"
+  },
+  "icu:Preferences__TimeFormat__12Hour": {
+    "messageformat": "12-hour"
+  },
+  "icu:Preferences__TimeFormat__24Hour": {
+    "messageformat": "24-hour"
+  },
   "icu:Preferences__Privacy__Application": {
     "messageformat": "Aplicació"
   },
@@ -7472,7 +7577,8 @@
     "messageformat": "Sigues tu en cada missatge."
   },
   "icu:EntryPoint--link-button": {
-    "messageformat": "Enllaça el teu compte"
+    "messageformat": "Enllaça el teu compte",
+    "limit": 32
   },
   "icu:EntryPoint--more-options-button": {
     "messageformat": "Més opcions"
@@ -9072,19 +9178,19 @@
     "messageformat": "Adreça"
   },
   "icu:Quote__unknown-group": {
-    "messageformat": "Unknown group"
+    "messageformat": "Grup desconegut"
   },
   "icu:Quote__original-message-and-group-not-found": {
-    "messageformat": "Original message and group not found"
+    "messageformat": "No s'han trobat el missatge i grup originals"
   },
   "icu:MessageContextMenu__reply-privately": {
-    "messageformat": "Reply privately"
+    "messageformat": "Respondre en privat"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Collie that does not support direct replies"
+    "messageformat": "Aquesta persona utilitza una versió de Collie que no és compatible amb les respostes directes."
   },
   "icu:MessageContextMenu__reply-directly": {
-    "messageformat": "Reply directly"
+    "messageformat": "Respondre directament"
   },
   "icu:WhatsNew__modal-title": {
     "messageformat": "Què hi ha de nou"
@@ -9563,12 +9669,6 @@
   "icu:WhatsNew__bugfixes--6": {
     "messageformat": "Petits ajustos, correccions d'errors i tasques de millora de rendiment. Gràcies per utilitzar Collie!",
     "ignoreUnused": true
-  },
-  "icu:WhatsNew__8.34--0": {
-    "messageformat": "Compatibilitat amb la funció de compartir contactes."
-  },
-  "icu:WhatsNew__8.34--1": {
-    "messageformat": "Millores en la gestió i funcionament dels dispositius d'àudio connectats."
   },
   "icu:WhatsNew__8.36--0": {
     "messageformat": "Your top stickers now have a place to remain stuck. Add any sticker pack to your list of favorites so it's easy to stick with the ones you love."

@@ -5,9 +5,9 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
-import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
-import { AxoPanel } from '../../axo/AxoPanel.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { AxoPanel } from '@signalapp/axo/AxoPanel';
+import { tw } from '@signalapp/axo/tw';
 import { SettingsPage } from '../../types/Nav.std.ts';
 import type { LocalizerType } from '../../types/Util.std.ts';
 

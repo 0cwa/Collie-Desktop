@@ -3,12 +3,12 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { useId, type JSX, type ReactNode } from 'react';
-import { AxoTextField } from '../../../axo/fields/AxoTextField.dom.tsx';
-import { AxoItem } from '../../../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../../../axo/items/AxoList.dom.tsx';
-import { AxoRadioGroupList } from '../../../axo/items/AxoRadioGroupList.dom.tsx';
-import { AxoSwitchItem } from '../../../axo/items/AxoSwitchItem.dom.tsx';
-import { tw } from '../../../axo/tw.dom.tsx';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoRadioGroupList } from '@signalapp/axo/AxoRadioGroupList';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
+import { tw } from '@signalapp/axo/tw';
 import type { GroupSizeRule } from '../../../types/ChatFolder.std.ts';
 import type { LocalizerType } from '../../../types/I18N.std.ts';
 import { parseGroupSizeRule } from '../../../types/SmartChatFolders.std.ts';

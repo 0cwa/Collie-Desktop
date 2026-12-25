@@ -220,8 +220,8 @@ importers:
         specifier: 7.7.4
         version: 7.7.4
       tar:
-        specifier: 8.0.2
-        version: 8.0.2
+        specifier: 8.0.4
+        version: 8.0.4
 
 packages:
 
@@ -240,8 +240,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  tar@8.0.2:
-    resolution: {integrity: sha512-1keL/dBVXwzliTinVjILeV/qZ2K3NNVFpg4JM1h3REOUJFamSLZmzVbCJXS6mF91//NwSaCbQ0gqmNwzE+ExCA==, tarball: https://registry.npmjs.org/tar/-/tar-8.0.2.tgz}
+  tar@8.0.4:
+    resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==, tarball: https://registry.npmjs.org/tar/-/tar-8.0.4.tgz}
     engines: {node: '>=22'}
 
 snapshots:
@@ -256,4 +256,4 @@ snapshots:
 
   semver@7.7.4: {}
 
-  tar@8.0.2: {}
+  tar@8.0.4: {}

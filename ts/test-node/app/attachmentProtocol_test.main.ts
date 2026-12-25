@@ -9,6 +9,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 
 import { AccountStorage } from '../../../app/accountStorage.std.ts';
 import {
@@ -88,7 +89,10 @@ describe('Account attachment protocol', () => {
       await encryptAttachmentV2({
         keys,
         needIncrementalMac: false,
-        plaintext: { data: plaintext },
+        plaintext: {
+          stream: Readable.from([plaintext]),
+          size: plaintext.length,
+        },
         sink: createWriteStream(join(alpha.dir, 'encrypted')),
       });
       const media = new URL('attachment://v2/encrypted');
@@ -181,7 +185,7 @@ describe('Account attachment protocol', () => {
       const encrypted = await encryptAttachmentV2({
         keys,
         needIncrementalMac: true,
-        plaintext: { data: bytes },
+        plaintext: { stream: Readable.from([bytes]), size: bytes.length },
         sink: createWriteStream(join(dir, 'staged')),
       });
       assert.isDefined(encrypted.incrementalMac);

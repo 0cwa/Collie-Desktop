@@ -109,7 +109,7 @@
 - **Defects:**
   - Hides color palettes in a text-only `<AxoSelectItem>` dropdown with zero
     visual color preview, plus a second separate settings row (`Edit custom
-color`) that pops open a cramped `size="sm"` (`320px`) modal containing raw
+    color`) that pops open a cramped `size="sm"` (`320px`) modal containing raw
     `<input type="color">` and `<input type="text">` inputs.
 - **Rethink / Redesign:**
   - Replace the text dropdown and extra row with an **inline wrapping visual
@@ -186,9 +186,9 @@ color`) that pops open a cramped `size="sm"` (`320px`) modal containing raw
   - Build a dedicated **Collie** Settings screen mirroring
     `CollieSettingsScreen.kt` (Chats / Privacy / Hardening / Labs) and move
     Collie-owned settings there (`Save debug logs to disk`, `Database passphrase
-lock`, `Disable calling`, `Allow incoming direct/group calls`, `Audio-only
-call PiP`, `Discard unknown first direct messages`, `Require approval for
-group invitations`, `Message text filters`, `Web link preview images`).
+    lock`, `Disable calling`, `Allow incoming direct/group calls`, `Audio-only
+    call PiP`, `Discard unknown first direct messages`, `Require approval for
+    group invitations`, `Message text filters`, `Web link preview images`).
   - Implement a shared `CollieSettingTitle` component (italicizing visible
     setting titles only, keeping descriptions/values and Collie-page items
     normal) and apply it to every Collie setting that remains inside upstream
@@ -211,7 +211,7 @@ group invitations`, `Message text filters`, `Web link preview images`).
 - **Defects:**
   - `PassphraseLockSettings`: sits at the very top of Signal Privacy even when
     permanently unavailable on the platform; uses raw HTML `<input
-type="checkbox">` (`lines 281–297`); lacks `<form>` wrapper so Enter does
+    type="checkbox">` (`lines 281–297`); lacks `<form>` wrapper so Enter does
     not submit (`lines 272–372`); lacks `autoFocus`; close `X` looks enabled
     while `pending`; enables submit before confirmation is typed; uses neutral
     button styling for Disable instead of destructive.
@@ -311,9 +311,9 @@ type="checkbox">` (`lines 281–297`); lacks `<form>` wrapper so Enter does
 - **Defects:**
   - `LeftPane.dom.tsx:1080–1134` permanently mounts a row of **completely
     unstyled raw HTML `<button type="button">` elements** (`Select
-conversations`, `Cancel`, `Archive`, `Mark unread`) right below Group Hubs!
+    conversations`, `Cancel`, `Archive`, `Mark unread`) right below Group Hubs!
   - `BaseConversationListItem.dom.tsx:150` renders a native `<input
-type="checkbox">` inside
+    type="checkbox">` inside
     `.module-conversation-list__item--contact-or-conversation__checkbox--container`,
     which has **zero CSS rules outside `StoriesSettingsModal.scss:17`** — causing
     checkboxes to float at haphazard, staggered horizontal positions on every
@@ -324,7 +324,7 @@ type="checkbox">` inside
     context menu (`Select chats`) — matching mobile’s contextual action mode.
   - While selection mode is active, swap the chat-list header for a sleek Axo
     contextual action bar (Close `X` + `<N> selected` + `Archive` + `Mark
-unread/read` icon/text actions).
+    unread/read` icon/text actions).
   - Render aligned `AxoCheckbox.Root` controls in a fixed-width, vertically
     centered leading column with proper row tap-to-toggle behavior.
 
@@ -366,7 +366,7 @@ unread/read` icon/text actions).
 - **Defects:**
   - Uses legacy `PreferencesContent`/`SettingsRow`/`SettingsControl` (losing
     dividers in Pure Black) and mixes raw HTML `<select>`, `<input
-type="radio">`, `<input type="checkbox">`, and `<input type="number">`
+    type="radio">`, `<input type="checkbox">`, and `<input type="number">`
     throughout `RuleBuilder`, `ChatFolderRuleControls`, and
     `PreferencesCatchAllTabPage`.
   - No Collie italicization on Collie-added Smart Tab / Rule / Catch-All
@@ -724,7 +724,7 @@ type="radio">`, `<input type="checkbox">`, and `<input type="number">`
   - `DonationsErrorBoundary`: returns `null` fallback (blank dead pane after
     dismissing modal).
   - `conversation/ErrorBoundary`: strips `:focus-visible` outline (`outline:
-none`), uses `<div role="button">` with hardcoded `$color-gray-*`.
+    none`), uses `<div role="button">` with hardcoded `$color-gray-*`.
   - `ToastManager` / `Toast`: hardcoded `500–650px` widths overflow 360px;
     legacy `$color-gray-75` blends into Pure Black; invalid nested `role="button"`
     breaks keyboard focus on Undo / Open debug log.

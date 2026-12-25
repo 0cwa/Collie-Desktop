@@ -3,9 +3,9 @@
 
 import type { CSSProperties, JSX, KeyboardEvent } from 'react';
 import { memo, useCallback, useRef } from 'react';
-import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import type { LocalizerType } from '../types/Util.std.ts';
 import {

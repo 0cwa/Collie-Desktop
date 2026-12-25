@@ -9,7 +9,7 @@ import {
   resolveBubbleColorRenderData,
 } from '../../util/getCustomColorStyle.std.ts';
 import { getChatBubbleColorData } from '../../util/getChatBubbleColorData.std.ts';
-import { AxoColor } from '../../axo/AxoColor.std.ts';
+import { AxoColor } from '@signalapp/axo/AxoColor';
 import type { ChatStyle } from '../../types/ChatStyle.std.ts';
 import { DEFAULT_BUBBLE_COLOR } from '../../types/ChatStyle.std.ts';
 import { Uint32 } from '@signalapp/types';

@@ -4,7 +4,7 @@
 import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { AvatarEditor } from './AvatarEditor.dom.tsx';
-import { renderAxo } from '../axo/_test-helpers/render.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { Environment, setEnvironment } from '../environment.std.ts';
 import { setupI18n } from '../util/setupI18n.dom.tsx';
 import { canvasToBlob } from '../util/canvasToBlob.dom.ts';

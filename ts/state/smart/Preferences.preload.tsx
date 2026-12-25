@@ -12,6 +12,7 @@ import type { MutableRefObject, JSX } from 'react';
 import type { AppearancePalette } from '../../util/appearancePalette.std.ts';
 import { applyAppearancePalette } from '../../windows/applyAppearancePalette.dom.ts';
 import { useItemsActions } from '../ducks/items.preload.ts';
+import { useUserActions } from '../ducks/user.preload.ts';
 import { useChatColorsActions } from '../ducks/chatColors.preload.ts';
 import { useAccountActions } from '../ducks/account.dom.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
@@ -58,6 +59,7 @@ import { saveAttachmentToDisk } from '../../util/migrations.preload.ts';
 import { format } from '../../types/PhoneNumber.std.ts';
 import {
   getAreWePrimaryDevice,
+  getHourCycleOverride,
   getIntl,
   getTheme,
   getUser,
@@ -98,7 +100,7 @@ import {
   getSelectedConversationId,
   getSelectedLocation,
 } from '../selectors/nav.std.ts';
-import { getPreferredBadgeSelector } from '../selectors/badges.preload.ts';
+import { getPreferredBadgeSelector } from '../selectors/badges.std.ts';
 import { SmartProfileEditor } from './ProfileEditor.preload.tsx';
 import { useNavActions } from '../ducks/nav.std.ts';
 import { NavTab } from '../../types/Nav.std.ts';
@@ -136,7 +138,7 @@ import {
   SmartNotificationProfilesHome,
 } from './PreferencesNotificationProfiles.preload.tsx';
 import { getBackupKeyHash } from '../../services/backups/crypto.preload.ts';
-import { Emoji } from '../../axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
 import { AppProvider } from '../../windows/AppProvider.dom.tsx';
 import { useMegaphonesActions } from '../ducks/megaphones.dom.ts';
 import { DialogType } from '../../types/Dialogs.std.ts';
@@ -315,6 +317,8 @@ export function SmartPreferences(): JSX.Element | null {
     getConversationsWithCustomColorSelector
   );
   const i18n = useSelector(getIntl);
+  const hourCycleOverride = useSelector(getHourCycleOverride);
+  const { setHourCycleOverride } = useUserActions();
   const dialogType = useSelector(getUpdateDialogType);
   const items = useSelector(getItems);
   const messageTextSize = useSelector(getMessageTextSize);
@@ -1065,7 +1069,7 @@ export function SmartPreferences(): JSX.Element | null {
       const account = window.ConversationController.getOurConversationOrThrow();
       account.captureChange('hasStoriesDisabled');
       onHasStoriesDisabledChange(value);
-      if (!value) {
+      if (value) {
         await deleteAllMyStories();
       }
     }
@@ -1351,6 +1355,7 @@ export function SmartPreferences(): JSX.Element | null {
         lastSyncTime={lastSyncTime}
         localBackupFolder={getLocalBackupFolder(localBackupFolder)}
         localeOverride={localeOverride}
+        hourCycleOverride={hourCycleOverride}
         makeSyncRequest={makeSyncRequest}
         me={me}
         navTabsCollapsed={navTabsCollapsed}
@@ -1429,6 +1434,7 @@ export function SmartPreferences(): JSX.Element | null {
         onThemeChange={onThemeChange}
         appearancePalette={appearancePalette}
         onAppearancePaletteChange={onAppearancePaletteChange}
+        onHourCycleOverrideChange={setHourCycleOverride}
         onPureBlackChange={onPureBlackChange}
         pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}

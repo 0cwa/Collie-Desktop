@@ -4,8 +4,8 @@
 
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { renderAxo } from '../../axo/_test-helpers/render.dom.tsx';
-import { AxoList } from '../../axo/items/AxoList.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
+import { AxoList } from '@signalapp/axo/AxoList';
 import { PreferencesList } from './PreferencesList.dom.tsx';
 import { PassphraseLockSettings } from './PassphraseLockSettings.dom.tsx';
 import { DEFAULT_RUNNING_LOCK_SETTINGS } from '../../passphraseLock/runningLockPolicy.std.ts';

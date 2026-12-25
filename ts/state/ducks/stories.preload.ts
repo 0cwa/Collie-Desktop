@@ -88,7 +88,7 @@ import { getGroupAdmissionPermissionForConversation } from '../../util/groupAdmi
 import { cleanupMessages } from '../../util/cleanup.preload.ts';
 import { AttachmentDownloadUrgency } from '../../types/AttachmentDownload.std.ts';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
-import type { Emoji } from '../../axo/emoji.std.ts';
+import type { Emoji } from '@signalapp/emoji';
 import type {
   AsyncStateThunk,
   StateDispatch,

@@ -9,7 +9,10 @@ import SQL from '@signalapp/sqlcipher';
 
 import type { WritableDB } from '../../sql/Interface.std.ts';
 import { DataReader, DataWriter, setupTests } from '../../sql/Server.node.ts';
-import { SCHEMA_VERSIONS } from '../../sql/migrations/index.node.ts';
+import {
+  SCHEMA_VERSIONS,
+  TEST_CDN0_URL,
+} from '../../sql/migrations/index.node.ts';
 import { getUserVersion } from '../../sql/util.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { getTableData, insertData, updateToVersion } from './helpers.node.ts';
@@ -35,7 +38,7 @@ describe('SQL/updateToSchemaVersion1920', () => {
     let db: WritableDB | undefined;
     try {
       db = openProfileDb();
-      updateToVersion(db, 1910, { userDataPath });
+      updateToVersion(db, 1910, { userDataPath, cdn0Url: TEST_CDN0_URL });
       assert.equal(getUserVersion(db), 1910);
 
       const now = Date.now();

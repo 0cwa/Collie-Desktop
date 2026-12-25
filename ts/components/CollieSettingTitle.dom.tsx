@@ -3,7 +3,7 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import type { ReactNode } from 'react';
-import { tw } from '../axo/tw.dom.tsx';
+import { tw } from '@signalapp/axo/tw';
 
 /**
  * Marks a Collie-added setting title displayed outside the Collie settings

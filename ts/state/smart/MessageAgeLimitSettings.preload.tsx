@@ -5,10 +5,10 @@ import type { JSX } from 'react';
 import { useEffect, useId, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoTextField } from '../../axo/fields/AxoTextField.dom.tsx';
-import { AxoClickableItem } from '../../axo/items/AxoClickableItem.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { AxoClickableItem } from '@signalapp/axo/AxoClickableItem';
+import { tw } from '@signalapp/axo/tw';
 import { createLogger } from '../../logging/log.std.ts';
 import { setMessageAgeLimitDays } from '../../services/expiringMessagesDeletion.preload.ts';
 import { drop } from '../../util/drop.std.ts';

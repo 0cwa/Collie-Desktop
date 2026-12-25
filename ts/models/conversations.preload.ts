@@ -21,14 +21,13 @@ import type {
 import { DataReader, DataWriter } from '../sql/Client.dom.ts';
 import { getConversation } from '../util/getConversation.preload.ts';
 import {
-  copyAttachmentIntoTempDirectory,
   maybeDeleteAttachmentFile,
   doesAttachmentExist,
-  getAbsoluteAttachmentPath,
-  getAbsoluteTempPath,
+  readAttachmentData,
   readStickerData,
   upgradeMessageSchema,
   writeNewAttachmentData,
+  writeNewPlaintextTempData,
 } from '../util/migrations.preload.ts';
 import { getExistingAttachmentDataForReuse } from '../util/attachments/deduplicateAttachment.preload.ts';
 import { drop } from '../util/drop.std.ts';
@@ -69,6 +68,7 @@ import {
   cdsLookup,
   checkAccountExistence,
 } from '../textsecure/WebAPI.preload.ts';
+import { getProfileAvatarUrl } from '../util/profileAvatarUrl.preload.ts';
 import { runTaskWithTimeout } from '../textsecure/TaskWithTimeout.std.ts';
 import { MessageSender } from '../textsecure/SendMessage.preload.ts';
 import type {
@@ -111,10 +111,7 @@ import {
   decryptProfileName,
   hashProfileKey,
 } from '../Crypto.node.ts';
-import {
-  decryptAttachmentV2,
-  getPlaintextHashForInMemoryAttachment,
-} from '../AttachmentCrypto.node.ts';
+import { getPlaintextHashForInMemoryAttachment } from '../AttachmentCrypto.node.ts';
 import * as Bytes from '../Bytes.std.ts';
 import type { DraftBodyRanges } from '../types/BodyRange.std.ts';
 import { migrateColor } from '../util/migrateColor.node.ts';
@@ -265,6 +262,7 @@ import {
   cleanupMessages,
   GENERIC_CLEANUP_FIELDS,
   GROUP_CLEANUP_FIELDS,
+  GROUP_SUPER_REMOVE_CLEANUP_FIELDS,
 } from '../util/cleanup.preload.ts';
 import { MessageModel } from './messages.dom.ts';
 import {
@@ -290,6 +288,7 @@ import {
   buildPromoteMemberChange,
   buildTerminateChange,
   generateGroupInviteLinkPassword,
+  type P2PGroupChangeOptionsType,
   hasV1GroupBeenMigrated,
   joinGroupV2ViaLinkAndMigrate,
   maybeUpdateGroup,
@@ -304,7 +303,7 @@ import { missingCaseError } from '../util/missingCaseError.std.ts';
 import * as Message from '../types/Message2.dom.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { isUsernameValid } from '../util/Username.std.ts';
-import type { Emoji } from '../axo/emoji.std.ts';
+import type { Emoji } from '@signalapp/emoji';
 import { keyTransparency } from '../services/keyTransparency.preload.ts';
 import type { PollSource } from '../messageModifiers/Polls.preload.ts';
 import {
@@ -884,6 +883,7 @@ export class ConversationModel {
     authorizeInviteRequest,
     usingCredentialsFrom,
     createGroupChange,
+    p2pGroupChangeOptions,
     extraConversationsForSend,
     inviteLinkPassword,
     name,
@@ -897,6 +897,7 @@ export class ConversationModel {
     createGroupChange: (
       beforeRequest?: () => void
     ) => Promise<Proto.GroupChange.Actions.Params | undefined>;
+    p2pGroupChangeOptions?: P2PGroupChangeOptionsType | undefined;
     extraConversationsForSend?: ReadonlyArray<string>;
     inviteLinkPassword?: string;
     name: string;
@@ -910,6 +911,7 @@ export class ConversationModel {
       conversation: this,
       usingCredentialsFrom,
       createGroupChange,
+      p2pGroupChangeOptions,
       extraConversationsForSend,
       inviteLinkPassword,
       name,
@@ -1512,7 +1514,10 @@ export class ConversationModel {
 
   getGroupV2Info(
     options: Readonly<
-      { groupChange?: Uint8Array<ArrayBuffer> } & (
+      {
+        groupChange?: Uint8Array<ArrayBuffer>;
+        p2pGroupChangeOptions?: P2PGroupChangeOptionsType;
+      } & (
         | {
             includePendingMembers?: boolean;
             extraConversationsForSend?: ReadonlyArray<string>;
@@ -1524,6 +1529,7 @@ export class ConversationModel {
     if (isDirectConversation(this.attributes) || !isGroupV2(this.attributes)) {
       return undefined;
     }
+
     return {
       masterKey: Bytes.fromBase64(
         // oxlint-disable-next-line typescript/no-non-null-assertion
@@ -3065,6 +3071,8 @@ export class ConversationModel {
           usingCredentialsFrom: [ourConversation],
           inviteLinkPassword,
           createGroupChange: () => this.addPendingApprovalRequest(),
+          // Our saved member list may be stale
+          syncMessageOnly: true,
         });
       } else {
         await this.modifyGroupV2({
@@ -3157,6 +3165,7 @@ export class ConversationModel {
       inviteLinkPassword,
       selfRemoval: { kind: 'join-request', serviceId: ourAci },
       createGroupChange: () => this.#denyPendingApprovalRequest(ourAci),
+      syncMessageOnly: true,
     });
   }
 
@@ -3291,11 +3300,15 @@ export class ConversationModel {
     });
   }
 
-  async removeFromGroupV2(conversationId: string): Promise<void> {
+  async removeFromGroupV2(
+    conversationId: string,
+    options: { deleteData: boolean } = { deleteData: false }
+  ): Promise<void> {
     if (!isGroupV2(this.attributes)) {
       return;
     }
 
+    const { deleteData } = options;
     const logId = this.idForLogging();
     const pendingMember = window.ConversationController.get(conversationId);
     if (!pendingMember) {
@@ -3324,10 +3337,26 @@ export class ConversationModel {
         extraConversationsForSend: [conversationId],
       });
     } else if (this.isMember(serviceId)) {
+      let p2pGroupChangeOptions: P2PGroupChangeOptionsType | undefined;
+      if (deleteData) {
+        strictAssert(
+          isAciString(serviceId),
+          'Member to remove is not ACI, cannot set deleteData'
+        );
+        p2pGroupChangeOptions = {
+          deleteData: {
+            memberAcis: [serviceId],
+          },
+        };
+      } else {
+        p2pGroupChangeOptions = undefined;
+      }
+
       await this.modifyGroupV2({
         name: 'removeFromGroup',
         usingCredentialsFrom: [],
         createGroupChange: () => this.#removeMember(serviceId),
+        p2pGroupChangeOptions,
         extraConversationsForSend: [conversationId],
       });
     } else {
@@ -3719,9 +3748,14 @@ export class ConversationModel {
     });
   }
 
+  // resetSenderKey is false when the stored identity key and its sessions are
+  // unchanged, so the recipients of our sender key are the same.
   async addKeyChange(
     reason: string,
-    keyChangedId?: ServiceIdString
+    keyChangedId?: ServiceIdString,
+    {
+      resetSenderKey: shouldResetSenderKey = true,
+    }: Readonly<{ resetSenderKey?: boolean }> = {}
   ): Promise<void> {
     return this.queueJob(`addKeyChange(${keyChangedId})`, async () => {
       log.info(
@@ -3770,13 +3804,17 @@ export class ConversationModel {
       if (isDirectConversation(this.attributes) && serviceId) {
         const groups = await this.#getSharedGroups();
         groups?.forEach(group => {
-          drop(group.addKeyChange('addKeyChange - group fan-out', serviceId));
+          drop(
+            group.addKeyChange('addKeyChange - group fan-out', serviceId, {
+              resetSenderKey: shouldResetSenderKey,
+            })
+          );
         });
       }
 
       // Reset sender key for next send
       const senderKeyInfo = this.get('senderKeyInfo');
-      if (senderKeyInfo) {
+      if (shouldResetSenderKey && senderKeyInfo) {
         await resetSenderKey(this.toSenderKeyTarget());
       }
 
@@ -5532,15 +5570,30 @@ export class ConversationModel {
     );
   }
 
-  async terminateGroup(): Promise<void> {
+  async terminateGroup(
+    options: { deleteData: boolean } = { deleteData: false }
+  ): Promise<void> {
     if (!isGroupV2(this.attributes)) {
       return;
     }
 
+    const { deleteData } = options;
     await this.modifyGroupV2({
       name: 'terminate',
       usingCredentialsFrom: [],
-      createGroupChange: async () => buildTerminateChange(this.attributes),
+      createGroupChange: async () =>
+        buildTerminateChange({
+          group: this.attributes,
+          clearMembership: deleteData,
+        }),
+      p2pGroupChangeOptions: deleteData
+        ? {
+            deleteData: {
+              memberAcis: [],
+              terminate: true,
+            },
+          }
+        : undefined,
     });
   }
 
@@ -5665,13 +5718,19 @@ export class ConversationModel {
     // decrypt
     const { given, family } = decryptProfileName(encryptedName, decryptionKey);
 
-    // encode
-    const profileName = normalizeProfileName(
-      given ? Bytes.toString(given) : undefined
-    );
-    const profileFamilyName = normalizeProfileName(
+    await this.setProfileName(
+      given ? Bytes.toString(given) : undefined,
       family ? Bytes.toString(family) : undefined
     );
+  }
+
+  /** Sets a decrypted profile name and records a name change notice */
+  async setProfileName(
+    givenName: string | undefined,
+    familyName: string | undefined
+  ): Promise<void> {
+    const profileName = normalizeProfileName(givenName);
+    const profileFamilyName = normalizeProfileName(familyName);
 
     // set then check for changes
     const oldName = this.getProfileName();
@@ -5707,8 +5766,11 @@ export class ConversationModel {
     forceFetch?: boolean;
     beforeRequest?: () => void;
   }): Promise<void> {
-    const { avatarUrl, decryptionKey, forceFetch, beforeRequest } = options;
+    const { decryptionKey, forceFetch, beforeRequest } = options;
     beforeRequest?.();
+    const avatarUrl = options.avatarUrl
+      ? getProfileAvatarUrl(options.avatarUrl)
+      : options.avatarUrl;
     if (isMe(this.attributes)) {
       if (avatarUrl) {
         await itemStorage.put('avatarUrl', avatarUrl);
@@ -5721,6 +5783,9 @@ export class ConversationModel {
       this.set({ profileAvatar: undefined, remoteAvatarUrl: undefined });
       return;
     }
+
+    // Set even if the download is deferred or fails, so a later fetch can retry it
+    this.set({ remoteAvatarUrl: avatarUrl });
 
     const ourAci = itemStorage.user.getAci();
     const theirAci = this.getAci();
@@ -5740,16 +5805,18 @@ export class ConversationModel {
             c.isMember(ourAci)
         ));
     if (!shouldDownload) {
-      this.set({ remoteAvatarUrl: avatarUrl });
       return;
     }
 
     const existingProfileAvatar = this.get('profileAvatar');
 
+    // Storage service and REST give CDN0 paths, profiles v2 gives full URLs
     if (
       existingProfileAvatar?.path &&
       (await doesAttachmentExist(existingProfileAvatar.path)) &&
-      existingProfileAvatar.url === avatarUrl
+      existingProfileAvatar.url != null &&
+      getProfileAvatarUrl(existingProfileAvatar.url) ===
+        getProfileAvatarUrl(avatarUrl)
     ) {
       return;
     }
@@ -5785,6 +5852,7 @@ export class ConversationModel {
         url: avatarUrl,
         ...newAttachment,
       },
+      remoteAvatarUrl: undefined,
     });
 
     if (existingProfileAvatar?.path) {
@@ -6009,9 +6077,15 @@ export class ConversationModel {
   }
 
   async destroyMessages({
+    receivedAt,
     source,
   }: {
-    source: 'message-request' | 'local-delete-sync' | 'local-delete';
+    receivedAt?: number;
+    source:
+      | 'message-request'
+      | 'local-delete-sync'
+      | 'local-delete'
+      | 'super-remove';
   }): Promise<void> {
     const logId = `destroyMessages(${this.idForLogging()})/${source}`;
 
@@ -6020,25 +6094,36 @@ export class ConversationModel {
     await this.queueJob(logId, async () => {
       log.info(`${logId}: Starting...`);
 
-      await this.destroyMessagesInner({ logId, source });
+      await this.destroyMessagesInner({ logId, source, receivedAt });
     });
   }
 
   async destroyMessagesInner({
     logId: providedLogId,
+    receivedAt,
     source,
   }: {
     logId: string;
-    source: 'message-request' | 'local-delete-sync' | 'local-delete';
+    receivedAt?: number;
+    source:
+      | 'message-request'
+      | 'local-delete-sync'
+      | 'local-delete'
+      | 'super-remove';
   }): Promise<void> {
     const logId = `${providedLogId}/destroyMessagesInner`;
     await safeCleanupDraftFiles(this.attributes);
     await safeCleanupAvatarDraftFiles(this.attributes);
-    this.set(GENERIC_CLEANUP_FIELDS);
+
+    if (source === 'super-remove') {
+      this.set(GROUP_SUPER_REMOVE_CLEANUP_FIELDS);
+    } else {
+      this.set(GENERIC_CLEANUP_FIELDS);
+    }
 
     if (
       isGroup(this.attributes) &&
-      (this.get('left') || this.get('terminated'))
+      (this.get('left') || this.get('terminated') || this.get('deleteData'))
     ) {
       await safeCleanupAvatarFiles(this.attributes);
       const senderKeyInfo = this.get('senderKeyInfo');
@@ -6050,7 +6135,10 @@ export class ConversationModel {
           senderKeyInfo.distributionId
         );
       }
-      this.set(GROUP_CLEANUP_FIELDS);
+
+      if (source !== 'super-remove') {
+        this.set(GROUP_CLEANUP_FIELDS);
+      }
     }
 
     await DataWriter.updateConversation(this.attributes);
@@ -6127,11 +6215,12 @@ export class ConversationModel {
       });
     }
 
-    log.info(`${logId}: Starting delete`);
+    log.info(`${logId}: Starting delete, receivedAt: ${receivedAt}`);
     await DataWriter.removeMessagesInConversation(this.id, {
       cleanupMessages,
-      fromSync: source !== 'local-delete-sync',
+      fromSync: source !== 'local-delete-sync' && source !== 'super-remove',
       logId: this.idForLogging(),
+      receivedAt,
     });
     log.info(`${logId}: Delete complete`);
   }
@@ -6281,16 +6370,14 @@ export class ConversationModel {
 
   async getAvatarOrIdenticon(): Promise<{
     url: string;
-    absolutePath?: string;
+    tempPath?: string;
   }> {
     const saveToDisk = shouldSaveNotificationAvatarToDisk();
     const avatarUrl = getLocalAvatarUrl(this.attributes);
     if (avatarUrl) {
       return {
         url: avatarUrl,
-        absolutePath: saveToDisk
-          ? await this.#getTemporaryAvatarPath()
-          : undefined,
+        tempPath: saveToDisk ? await this.#getTemporaryAvatarPath() : undefined,
       };
     }
 
@@ -6299,7 +6386,7 @@ export class ConversationModel {
     });
     return {
       url,
-      absolutePath: path ? getAbsoluteTempPath(path) : undefined,
+      tempPath: path,
     };
   }
 
@@ -6314,33 +6401,12 @@ export class ConversationModel {
       return undefined;
     }
 
-    // Already plaintext
-    if (avatar.version !== 2) {
-      return avatarPath;
-    }
-
     if (!avatar.localKey || !avatar.size) {
       return undefined;
     }
 
-    const { path: plaintextPath } = await decryptAttachmentV2({
-      ciphertextPath: avatarPath,
-      idForLogging: 'getAvatarOrIdenticon',
-      keysBase64: avatar.localKey,
-      size: avatar.size,
-
-      getAbsoluteAttachmentPath,
-      type: 'local',
-    });
-
-    try {
-      const { path: tempPath } = await copyAttachmentIntoTempDirectory(
-        getAbsoluteAttachmentPath(plaintextPath)
-      );
-      return getAbsoluteTempPath(tempPath);
-    } finally {
-      await maybeDeleteAttachmentFile(plaintextPath);
-    }
+    const data = await readAttachmentData(avatar);
+    return writeNewPlaintextTempData(data);
   }
 
   async #getIdenticon({ saveToDisk }: { saveToDisk?: boolean } = {}): Promise<{
@@ -6639,6 +6705,10 @@ export class ConversationModel {
 
   getPniSignatureMessage(): PniSignatureMessageType | undefined {
     if (!this.get('shareMyPhoneNumber')) {
+      return undefined;
+    }
+    // Messages sent before the user accepts a request must not carry it
+    if (!this.getAccepted({ ignoreEmptyConvo: true })) {
       return undefined;
     }
     return signalProtocolStore.signAlternateIdentity();

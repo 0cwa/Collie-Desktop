@@ -243,7 +243,8 @@ export const getSearchResults = createSelector(
         : {
             isLoading: false,
             results: deconstructLookup(conversationLookup, conversationIds).map(
-              conversation => getConversationForList(conversation, showReadReceipts)
+              conversation =>
+                getConversationForList(conversation, showReadReceipts)
             ),
           },
       contactResults: discussionsLoading
@@ -251,7 +252,8 @@ export const getSearchResults = createSelector(
         : {
             isLoading: false,
             results: deconstructLookup(conversationLookup, contactIds).map(
-              conversation => getConversationForList(conversation, showReadReceipts)
+              conversation =>
+                getConversationForList(conversation, showReadReceipts)
             ),
           },
       messageResults: messagesLoading

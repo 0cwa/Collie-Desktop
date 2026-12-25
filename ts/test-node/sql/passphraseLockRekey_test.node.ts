@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import SQL from '@signalapp/sqlcipher';
 
 import { initialize, finishInterruptedRekey } from '../../sql/Server.node.ts';
+import { TEST_CDN0_URL } from '../../sql/migrations/index.node.ts';
 import type { WritableDB } from '../../sql/Interface.std.ts';
 
 const OLD_KEY = 'aa'.repeat(32);
@@ -138,6 +139,7 @@ describe('SQL passphrase lock rekey', () => {
     const openLocked = (previousKey?: string) =>
       initialize({
         appVersion: '1.0.0',
+        cdn0Url: TEST_CDN0_URL,
         configDir: dir,
         key: NEW_KEY,
         passphraseLock: { previousKey },

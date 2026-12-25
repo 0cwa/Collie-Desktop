@@ -5,9 +5,9 @@
 import type { ReactNode } from 'react';
 
 import type { LocalizerType } from '../../types/Util.std.ts';
-import { AxoList } from '../../axo/items/AxoList.dom.tsx';
-import { AxoPanel } from '../../axo/AxoPanel.dom.tsx';
-import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoPanel } from '@signalapp/axo/AxoPanel';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
 import { PreferencesList } from './PreferencesList.dom.tsx';
 import { PassphraseLockSettings } from './PassphraseLockSettings.dom.tsx';
 

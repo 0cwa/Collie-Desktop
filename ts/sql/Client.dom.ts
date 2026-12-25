@@ -32,6 +32,7 @@ import type {
   AdjacentMessagesByConversationOptionsType,
   AllItemsType,
   ServerReadableDirectInterface,
+  SentProtoType,
   ServerWritableDirectInterface,
   ClientReadableInterface,
   ClientWritableInterface,
@@ -144,6 +145,7 @@ type ClientOverridesType = ClientOnlyWritableInterface &
     | 'removeAttachmentDownloadJob'
     | 'removeAttachmentDownloadJobsForMessage'
     | 'updateConversations'
+    | 'insertSentProto'
   >;
 
 const clientOnlyWritableOverrides: ClientOverridesType = {
@@ -154,6 +156,7 @@ const clientOnlyWritableOverrides: ClientOverridesType = {
   removeAttachmentDownloadJob,
   removeAttachmentDownloadJobsForMessage,
   updateConversations,
+  insertSentProto,
 };
 
 type ReadableChannelInterface =
@@ -308,7 +311,7 @@ async function shutdown(): Promise<void> {
 
 // Identity Keys
 
-const IDENTITY_KEY_SPEC = ['publicKey'];
+const IDENTITY_KEY_SPEC = ['publicKey', 'lastReceivedPublicKey'];
 async function createOrUpdateIdentityKey(data: IdentityKeyType): Promise<void> {
   const updated: StoredIdentityKeyType = specFromBytes(IDENTITY_KEY_SPEC, data);
   await writableChannel.createOrUpdateIdentityKey(updated);
@@ -446,9 +449,11 @@ type Uint8ArrayStorageAccessType = {
 };
 
 type ItemSpecsType = {
-  [K in keyof Uint8ArrayStorageAccessType as Uint8ArrayStorageAccessType[K] extends never
-    ? never
-    : K]: ObjectMappingSpecType;
+  [
+    K in keyof Uint8ArrayStorageAccessType as Uint8ArrayStorageAccessType[K] extends never
+      ? never
+      : K
+  ]: ObjectMappingSpecType;
 };
 
 const ITEM_SPECS: ItemSpecsType = {
@@ -574,6 +579,17 @@ async function updateConversations(
     `Paths were cleaned: ${JSON.stringify(pathsChanged)}`
   );
   await writableChannel.updateConversations(cleaned);
+}
+
+async function insertSentProto(
+  proto: SentProtoType,
+  options: Parameters<ServerWritableDirectInterface['insertSentProto']>[1]
+): Promise<number> {
+  const exactSizeProto = Bytes.toExactSizeBuffer(proto.proto);
+  return writableChannel.insertSentProto(
+    { ...proto, proto: exactSizeProto },
+    options
+  );
 }
 
 function handleSearchMessageJSON(

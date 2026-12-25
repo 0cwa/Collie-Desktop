@@ -64,7 +64,11 @@ function propertyConfig(): { seed: bigint; runs: number } {
 const HEX_LOWER = '0123456789abcdef';
 const HEX_MIXED = '0123456789abcdefABCDEF';
 
-function randomHex(rng: SeededRng, length: number, alphabet = HEX_MIXED): string {
+function randomHex(
+  rng: SeededRng,
+  length: number,
+  alphabet = HEX_MIXED
+): string {
   let out = '';
   for (let i = 0; i < length; i += 1) {
     out += alphabet.charAt(rng.nextInt(alphabet.length));
@@ -175,7 +179,11 @@ describe('collieProperties', () => {
         parseCustomAppearanceColor(bad),
         `seed=${seed} case=${i} bad=${bad}`
       );
-      if (!APPEARANCE_PALETTES.includes(bad as (typeof APPEARANCE_PALETTES)[number])) {
+      if (
+        !APPEARANCE_PALETTES.includes(
+          bad as (typeof APPEARANCE_PALETTES)[number]
+        )
+      ) {
         assert.strictEqual(
           getAppearancePalette(bad),
           'collie',
@@ -231,14 +239,26 @@ describe('collieProperties', () => {
       assert.strictEqual(compareCriteriaItems(a, a, sort), 0);
       const ab = Math.sign(compareCriteriaItems(a, b, sort));
       const ba = Math.sign(compareCriteriaItems(b, a, sort));
-      assert.strictEqual(ab, -ba, `seed=${seed + 1n} case=${i}: antisymmetry violated`);
+      assert.strictEqual(
+        ab,
+        -ba,
+        `seed=${seed + 1n} case=${i}: antisymmetry violated`
+      );
       const bc = Math.sign(compareCriteriaItems(b, c, sort));
       const ac = Math.sign(compareCriteriaItems(a, c, sort));
       if (ab <= 0 && bc <= 0) {
-        assert.isAtMost(ac, 0, `seed=${seed + 1n} case=${i}: transitivity violated`);
+        assert.isAtMost(
+          ac,
+          0,
+          `seed=${seed + 1n} case=${i}: transitivity violated`
+        );
       }
       if (ab >= 0 && bc >= 0) {
-        assert.isAtLeast(ac, 0, `seed=${seed + 1n} case=${i}: transitivity violated`);
+        assert.isAtLeast(
+          ac,
+          0,
+          `seed=${seed + 1n} case=${i}: transitivity violated`
+        );
       }
     }
   });

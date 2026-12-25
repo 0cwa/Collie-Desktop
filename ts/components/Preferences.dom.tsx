@@ -48,7 +48,7 @@ import { Avatar, AvatarSize } from './Avatar.dom.tsx';
 import { NavSidebar } from './NavSidebar.dom.tsx';
 import type { SettingsLocation } from '../types/Nav.std.ts';
 import { SettingsPage, ProfileEditorPage } from '../types/Nav.std.ts';
-import { tw } from '../axo/tw.dom.tsx';
+import { tw } from '@signalapp/axo/tw';
 import type {
   AudioDevicePref,
   MediaDeviceSettingsRenderProps,
@@ -75,6 +75,11 @@ import type { AnyToast } from '../types/Toast.std.ts';
 import type { ConversationType } from '../state/ducks/conversations.preload.ts';
 import type { ChatStyle } from '../types/ChatStyle.std.ts';
 import { DEFAULT_BUBBLE_COLOR } from '../types/ChatStyle.std.ts';
+import {
+  HourCyclePreference,
+  parseHourCycleOverride,
+} from '../types/I18N.std.ts';
+import type { HourCycleOverride } from '../types/I18N.std.ts';
 import type {
   LocalizerType,
   SentMediaQualityType,
@@ -108,17 +113,17 @@ import { TitlebarDragArea } from './TitlebarDragArea.dom.tsx';
 import { LinkedDevicesOnboardingDialog } from './preferences/LinkedDevicesOnboardingDialog.dom.tsx';
 import { SignalAccountKeys } from './preferences/SignalAccountKeys.dom.tsx';
 import { SignalAccountKeysButton } from './preferences/SignalAccountKeysButton.dom.tsx';
-import { Emoji } from '../axo/emoji.std.ts';
-import { AxoAlertDialog } from '../axo/dialogs/AxoAlertDialog.dom.tsx';
-import { AxoConfirmDialog } from '../axo/dialogs/AxoConfirmDialog.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../axo/items/AxoList.dom.tsx';
-import { AxoSwitchItem } from '../axo/items/AxoSwitchItem.dom.tsx';
-import { AxoSelectItem } from '../axo/items/AxoSelectItem.dom.tsx';
-import { AxoClickableItem } from '../axo/items/AxoClickableItem.dom.tsx';
-import { AxoTextItem } from '../axo/items/AxoTextItem.dom.tsx';
-import { AxoPanel } from '../axo/AxoPanel.dom.tsx';
+import { Emoji } from '@signalapp/emoji';
+import { AxoAlertDialog } from '@signalapp/axo/AxoAlertDialog';
+import { AxoConfirmDialog } from '@signalapp/axo/AxoConfirmDialog';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
+import { AxoSelectItem } from '@signalapp/axo/AxoSelectItem';
+import { AxoClickableItem } from '@signalapp/axo/AxoClickableItem';
+import { AxoTextItem } from '@signalapp/axo/AxoTextItem';
+import { AxoPanel } from '@signalapp/axo/AxoPanel';
 import { PinLearnMoreLink } from './standaloneRegistration/util/StepComponents.dom.tsx';
 import { CallingDeviceSelectionItems } from './CallingDeviceSelectionItems.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
@@ -230,6 +235,7 @@ export type PropsDataType = {
   zoomFactor: ZoomFactorType | undefined;
 
   // Localization
+  hourCycleOverride: HourCycleOverride | undefined;
   localeOverride: string | null | undefined;
   preferredSystemLocales: ReadonlyArray<string>;
   resolvedLocale: string;
@@ -425,6 +431,7 @@ type PropsFunctionType = {
   onComposerTextSizeChange: SelectChangeHandlerType<ComposerTextSizeType>;
   onMessageTextSizeChange: SelectChangeHandlerType<MessageTextSize>;
   onThemeChange: SelectChangeHandlerType<ThemeType>;
+  onHourCycleOverrideChange: (value: HourCycleOverride) => void;
   onToggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
   onTypingIndicatorsChange: CheckboxChangeHandlerType;
   onUniversalExpireTimerChange: SelectChangeHandlerType<number>;
@@ -492,6 +499,8 @@ const DEFAULT_ZOOM_FACTORS = [
     value: 2,
   },
 ];
+
+const HOUR_CYCLE_SYSTEM_VALUE = 'system';
 
 export function Preferences({
   addCustomColor,
@@ -651,6 +660,7 @@ export function Preferences({
   onComposerTextSizeChange,
   onMessageTextSizeChange,
   onThemeChange,
+  onHourCycleOverrideChange,
   onToggleNavTabsCollapse,
   onTypingIndicatorsChange,
   onUniversalExpireTimerChange,
@@ -699,6 +709,7 @@ export function Preferences({
   startLocalBackupExport,
   startPlaintextExport,
   localeOverride,
+  hourCycleOverride,
   theme,
   themeSetting,
   appearancePalette,
@@ -957,11 +968,14 @@ export function Preferences({
       </AxoList.Group>
     );
     content = (
-      <PreferencesContent
-        contents={pageContents}
-        contentsRef={settingsPaneRef}
-        title={i18n('icu:Preferences__button--account')}
-      />
+      <AxoPanel.Root>
+        <AxoPanel.Header>
+          <AxoPanel.Label>
+            {i18n('icu:Preferences__button--account')}
+          </AxoPanel.Label>
+        </AxoPanel.Header>
+        <AxoPanel.Content>{pageContents}</AxoPanel.Content>
+      </AxoPanel.Root>
     );
   } else if (settingsLocation.page === SettingsPage.AccountKeys) {
     const backButton = (
@@ -1318,6 +1332,30 @@ export function Preferences({
             />
           )}
           <AxoSelectItem.Root
+            symbol="recent"
+            label={i18n('icu:Preferences__TimeFormat__Label')}
+            disabled={hourCycleOverride === undefined}
+            value={hourCycleOverride ?? HOUR_CYCLE_SYSTEM_VALUE}
+            placeholder=""
+            onValueChange={value => {
+              onHourCycleOverrideChange(parseHourCycleOverride(value));
+            }}
+            options={[
+              {
+                label: i18n('icu:Preferences__TimeFormat__System'),
+                value: HOUR_CYCLE_SYSTEM_VALUE,
+              },
+              {
+                label: i18n('icu:Preferences__TimeFormat__12Hour'),
+                value: HourCyclePreference.Prefer12,
+              },
+              {
+                label: i18n('icu:Preferences__TimeFormat__24Hour'),
+                value: HourCyclePreference.Prefer24,
+              },
+            ]}
+          />
+          <AxoSelectItem.Root
             symbol="contrast"
             label={i18n('icu:Preferences--theme')}
             disabled={themeSetting === undefined}
@@ -1536,7 +1574,7 @@ export function Preferences({
               <AxoItem.Accessory>
                 <FunSkinTonesList
                   i18n={i18n}
-                  emoji={Emoji.HAND}
+                  emoji={Emoji.assertParent('✋')}
                   skinTone={emojiSkinToneDefault}
                   onSelectSkinTone={onEmojiSkinToneDefaultChange}
                 />
@@ -2528,35 +2566,47 @@ export function Preferences({
               }
             />
             <AxoAlertDialog.Root
-              open={signalPinAdvancedDisableError != null}
+              open={
+                signalPinAdvancedDisableError != null
+                  ? { error: signalPinAdvancedDisableError }
+                  : false
+              }
               onOpenChange={(open: boolean) => {
                 if (!open) {
                   setSignalPinAdvancedDisableError(undefined);
                 }
               }}
             >
-              <AxoAlertDialog.Content escape="cancel-is-noop">
-                <AxoAlertDialog.Title screenReaderOnly>
-                  {signalPinAdvancedDisableError === 'reg-lock'
-                    ? i18n('icu:DisableSignalPinErrorDialog--reg-lock--title')
-                    : i18n('icu:DisableSignalPinErrorDialog--backups--title')}
-                </AxoAlertDialog.Title>
-                <AxoAlertDialog.Body>
-                  <AxoAlertDialog.Description>
-                    {signalPinAdvancedDisableError === 'reg-lock'
-                      ? i18n('icu:DisableSignalPinErrorDialog--reg-lock--body')
-                      : i18n('icu:DisableSignalPinErrorDialog--backups--body')}
-                  </AxoAlertDialog.Description>
-                </AxoAlertDialog.Body>
-                <AxoAlertDialog.Footer>
-                  <AxoAlertDialog.Action
-                    variant="strong-primary"
-                    onClick={() => setSignalPinAdvancedDisableError(undefined)}
-                  >
-                    {i18n('icu:DisableSignalPinErrorDialog--reg-lock--ok')}
-                  </AxoAlertDialog.Action>
-                </AxoAlertDialog.Footer>
-              </AxoAlertDialog.Content>
+              {openProps => (
+                <AxoAlertDialog.Content escape="cancel-is-noop">
+                  <AxoAlertDialog.Title screenReaderOnly>
+                    {openProps.error === 'reg-lock'
+                      ? i18n('icu:DisableSignalPinErrorDialog--reg-lock--title')
+                      : i18n('icu:DisableSignalPinErrorDialog--backups--title')}
+                  </AxoAlertDialog.Title>
+                  <AxoAlertDialog.Body>
+                    <AxoAlertDialog.Description>
+                      {openProps.error === 'reg-lock'
+                        ? i18n(
+                            'icu:DisableSignalPinErrorDialog--reg-lock--body'
+                          )
+                        : i18n(
+                            'icu:DisableSignalPinErrorDialog--backups--body'
+                          )}
+                    </AxoAlertDialog.Description>
+                  </AxoAlertDialog.Body>
+                  <AxoAlertDialog.Footer>
+                    <AxoAlertDialog.Action
+                      variant="strong-primary"
+                      onClick={() =>
+                        setSignalPinAdvancedDisableError(undefined)
+                      }
+                    >
+                      {i18n('icu:DisableSignalPinErrorDialog--reg-lock--ok')}
+                    </AxoAlertDialog.Action>
+                  </AxoAlertDialog.Footer>
+                </AxoAlertDialog.Content>
+              )}
             </AxoAlertDialog.Root>
           </PreferencesList>
         </AxoList.Group>

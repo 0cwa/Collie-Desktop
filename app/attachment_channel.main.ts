@@ -7,18 +7,22 @@ import {
   ValidatingPassThrough,
   inferChunkSize,
 } from '@signalapp/libsignal-client/dist/incremental_mac.js';
+import { clonefile } from '@signalapp/clonefile';
 import { ipcMain, type Session } from 'electron';
 import type { AccountStorage } from './accountStorage.std.ts';
 import type { AccountStorageIpc } from './accountStorageIpc.std.ts';
 import { LRUCache } from 'lru-cache';
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
-import { createReadStream, rmSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { createReadStream, createWriteStream, rmSync } from 'node:fs';
+import { unlink } from 'node:fs/promises';
+import { dirname, join, normalize } from 'node:path';
 import {
   addAbortSignal,
   PassThrough,
   Readable,
+  type Duplex,
   type Writable,
 } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
@@ -26,11 +30,13 @@ import z from 'zod';
 import lodash from 'lodash';
 import { pathExists } from 'fs-extra';
 import pMap from 'p-map';
-import { stat } from 'node:fs/promises';
+import { stat, mkdir } from 'node:fs/promises';
 
 import {
   type DecryptAttachmentToSinkOptionsType,
   decryptAttachmentV2ToSink,
+  encryptAttachmentV2ToDisk,
+  generateKeys,
   type IntegrityCheckType,
 } from '../ts/AttachmentCrypto.node.ts';
 import * as Bytes from '../ts/Bytes.std.ts';
@@ -40,6 +46,7 @@ import {
   APPLICATION_OCTET_STREAM,
   MIMETypeToString,
   stringToMIMEType,
+  IMAGE_SVG,
 } from '../ts/types/MIME.std.ts';
 import * as Errors from '../ts/types/errors.std.ts';
 import {
@@ -53,7 +60,7 @@ import { missingCaseError } from '../ts/util/missingCaseError.std.ts';
 import { safeParseInteger } from '../ts/util/numbers.std.ts';
 import { parseLoose } from '../ts/util/schemas.std.ts';
 import { sleep } from '../ts/util/sleep.std.ts';
-import { toWebStream } from '../ts/util/toWebStream.node.ts';
+import { getRelativePath, createName } from '../ts/util/attachmentPath.node.ts';
 import { createLogger } from '../ts/logging/log.std.ts';
 import {
   deleteAllAttachments,
@@ -68,6 +75,8 @@ import {
   getAllDraftAttachments,
   getAllStickers,
   getAvatarsPath,
+  getBadgesPath,
+  getMegaphonesPath,
   getDownloadsPath,
   getDraftPath,
   getAttachmentsPath,
@@ -76,6 +85,7 @@ import {
 } from './attachments.node.ts';
 import { isValidDigest, isValidPlaintextHash } from '../ts/types/Crypto.std.ts';
 import { isNotNil } from '../ts/util/isNotNil.std.ts';
+import { APNGThumbnailStream } from '../ts/util/APNGThumbnailStream.node.ts';
 
 const { isNumber } = lodash;
 
@@ -123,6 +133,7 @@ type RangeFinderContextType = Readonly<
   ) & {
     lifetime: MediaLifetime;
     path: string;
+    transform: Duplex;
   }
 >;
 
@@ -211,7 +222,21 @@ async function safeDecryptToSink(
       digester.resume();
 
       addAbortSignal(signal, digester);
-      await decryptAttachmentV2ToSink(options, digester);
+      const controller = new AbortController();
+
+      try {
+        await Promise.race([
+          // Same as above usage of the once() pattern
+          once(sink, 'non-error-event', { signal: controller.signal }),
+          decryptAttachmentV2ToSink(options, digester),
+        ]);
+      } catch (error) {
+        sink.destroy(error);
+        throw error;
+      }
+
+      // Stop handling errors on sink
+      controller.abort();
 
       entry = {
         key,
@@ -260,20 +285,43 @@ function createRangeFinder(): RangeFinder<RangeFinderContextType> {
         const source = createReadStream(ctx.path, {
           signal: ctx.lifetime.signal,
         });
+        addAbortSignal(ctx.lifetime.signal, ctx.transform);
         ctx.lifetime.track(finished(source, { cleanup: true }));
-        return source;
+        ctx.lifetime.track(finished(ctx.transform, { cleanup: true }));
+        ctx.lifetime.track(
+          (async () => {
+            try {
+              await pipeline(source, ctx.transform);
+            } catch (error) {
+              // These errors happen when canceling fetch from `attachment://` urls,
+              // ignore them to avoid noise in the logs.
+              if (
+                error.name === 'AbortError' ||
+                error.code === 'ERR_STREAM_PREMATURE_CLOSE'
+              ) {
+                return;
+              }
+
+              log.error(
+                'handleAttachmentRequest: plaintext stream error',
+                Errors.toLogFormat(error)
+              );
+            }
+          })()
+        );
+        return ctx.transform;
       }
 
       if (ctx.type === 'ciphertext' || ctx.type === 'incremental') {
-        const plaintext = new PassThrough({ signal: ctx.lifetime.signal });
+        addAbortSignal(ctx.lifetime.signal, ctx.transform);
         const closed = new AbortController();
-        plaintext.once('close', () => closed.abort());
+        ctx.transform.once('close', () => closed.abort());
         const signal = AbortSignal.any([ctx.lifetime.signal, closed.signal]);
-        ctx.lifetime.track(finished(plaintext, { cleanup: true }));
+        ctx.lifetime.track(finished(ctx.transform, { cleanup: true }));
         ctx.lifetime.track(
-          safeDecryptToSink(ctx, plaintext, digestLRU, signal)
+          safeDecryptToSink(ctx, ctx.transform, digestLRU, signal)
         );
-        return plaintext;
+        return ctx.transform;
       }
 
       throw missingCaseError(ctx);
@@ -304,7 +352,13 @@ const dispositionSchema = z.enum([
   'draft',
   'temporary',
   'sticker',
+
+  'plaintextBadges',
+  'plaintextMegaphones',
+  'plaintextTemporary',
 ]);
+
+const transformSchema = z.enum(['none', 'apngThumbnail']);
 
 type DeleteOrphanedAttachmentsOptionsType = Readonly<{
   orphanedAttachments: Set<string>;
@@ -604,7 +658,9 @@ export function initialize({
   ipcMain.handle(
     ERASE_TEMP_KEY,
     storageIpc.handle(accountStorage =>
-      accountStorage.erase(({ configDir: root }) => rmSync(getTempPath(root)))
+      accountStorage.erase(({ configDir: root }) =>
+        rmSync(getTempPath(root), { recursive: true, force: true })
+      )
     )
   );
   ipcMain.handle(
@@ -670,6 +726,66 @@ export function initialize({
       })
     )
   );
+
+  ipcMain.handle(
+    'copyAttachment',
+    storageIpc.handle(
+      (
+        accountStorage,
+        {
+          path,
+          from,
+          to,
+        }: {
+          path: string;
+          from: 'attachment' | 'draft';
+          to: 'temporary' | 'attachment';
+        }
+      ) =>
+        accountStorage.run(async ({ configDir: root }) => {
+          let sourceDir: string;
+          let targetDir: string;
+          if (from === 'attachment') {
+            strictAssert(
+              to === 'temporary',
+              `Unsupported target: ${to} for source: ${from}`
+            );
+            sourceDir = getAttachmentsPath(root);
+            targetDir = getTempPath(root);
+          } else if (from === 'draft') {
+            strictAssert(
+              to === 'attachment',
+              `Unsupported target: ${to} for source: ${from}`
+            );
+            sourceDir = getDraftPath(root);
+            targetDir = getAttachmentsPath(root);
+          } else {
+            throw missingCaseError(from);
+          }
+
+          const sourcePath = join(sourceDir, path);
+          if (!isPathInside(sourcePath, sourceDir)) {
+            throw new Error(
+              "'sourcePath' must be relative to the user config directory"
+            );
+          }
+          const name = createName();
+          const relativePath = getRelativePath(name);
+          const absolutePath = join(targetDir, relativePath);
+          const normalized = normalize(absolutePath);
+          if (!isPathInside(normalized, targetDir)) {
+            throw new Error('Invalid relative path');
+          }
+
+          await mkdir(dirname(normalized), {
+            recursive: true,
+          });
+          await clonefile(sourcePath, normalized);
+
+          return relativePath;
+        })
+    )
+  );
 }
 
 async function handleAttachmentRequest(
@@ -690,7 +806,15 @@ async function handleAttachmentRequest(
     disposition = parseLoose(dispositionSchema, dispositionParam);
   }
 
+  // Transform
+  let transformType: z.infer<typeof transformSchema> = 'none';
+  const transformParam = url.searchParams.get('transform');
+  if (transformParam != null) {
+    transformType = parseLoose(transformSchema, transformParam);
+  }
+
   let parentDir: string;
+  let isPlaintext = false;
   switch (disposition) {
     case 'attachment':
       parentDir = getAttachmentsPath(configDir);
@@ -710,8 +834,40 @@ async function handleAttachmentRequest(
     case 'avatarData':
       parentDir = getAvatarsPath(configDir);
       break;
+    case 'plaintextTemporary':
+      isPlaintext = true;
+      parentDir = getTempPath(configDir);
+      break;
+    case 'plaintextBadges':
+      isPlaintext = true;
+      parentDir = getBadgesPath(configDir);
+      break;
+    case 'plaintextMegaphones':
+      isPlaintext = true;
+      parentDir = getMegaphonesPath(configDir);
+      break;
     default:
       throw missingCaseError(disposition);
+  }
+
+  // Get attachment size to trim the padding or compute incremental mac on
+  // upload.
+  const sizeParam = url.searchParams.get('size');
+  let maybeSize: number | undefined;
+  if (sizeParam != null) {
+    const intValue = safeParseInteger(sizeParam);
+    if (intValue != null) {
+      maybeSize = intValue;
+    }
+  }
+
+  if (req.method === 'PUT') {
+    return handlePutRequest({
+      request: req,
+      size: maybeSize,
+      isPlaintext,
+      parentDir,
+    });
   }
 
   // Remove first slash
@@ -722,9 +878,21 @@ async function handleAttachmentRequest(
     return new Response('Access denied', { status: 401 });
   }
 
-  if (req.method === 'HEAD') {
+  // Easy case - just check for file existence
+  if (req.method === 'HEAD' && transformType === 'none') {
     const fileExists = await pathExists(path);
     return new Response(null, { status: fileExists ? 200 : 404 });
+  }
+
+  if (req.method === 'DELETE') {
+    try {
+      await unlink(path);
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        throw error;
+      }
+    }
+    return new Response(null, { status: 204 });
   }
 
   // Some attachments have weak references (e.g. old copied quotes) and we
@@ -743,24 +911,27 @@ async function handleAttachmentRequest(
     }
   }
 
-  // Get attachment size to trim the padding
-  const sizeParam = url.searchParams.get('size');
-  let maybeSize: number | undefined;
-  if (sizeParam != null) {
-    const intValue = safeParseInteger(sizeParam);
-    if (intValue != null) {
-      maybeSize = intValue;
-    }
+  let transform: Duplex;
+  switch (transformType) {
+    case 'none':
+      transform = new PassThrough();
+      break;
+    case 'apngThumbnail':
+      transform = new APNGThumbnailStream();
+      break;
+    default:
+      throw missingCaseError(transformType);
   }
 
   let context: RangeFinderContextType;
 
-  // Legacy plaintext attachments
-  if (url.host === 'v1') {
+  // Plaintext attachments
+  if (url.host === 'v1' || isPlaintext) {
     context = {
       lifetime,
       type: 'plaintext',
       path,
+      transform,
     };
   } else {
     // Encrypted attachments
@@ -783,6 +954,7 @@ async function handleAttachmentRequest(
         keysBase64,
         path,
         size: maybeSize,
+        transform,
       };
     } else {
       // When trying to view in-progress downloads, we need more information
@@ -832,16 +1004,44 @@ async function handleAttachmentRequest(
         keysBase64,
         path,
         size: maybeSize,
+        transform,
       };
     }
   }
 
   lifetime.signal.throwIfAborted();
   req.signal.throwIfAborted();
+
+  if (req.method === 'HEAD') {
+    strictAssert(transformType !== 'none', 'none should be handled above');
+    const fileExists = await pathExists(path);
+    if (!fileExists) {
+      return new Response(null, { status: 404 });
+    }
+
+    // Read the file fully to get the metadata
+    const plaintext = rangeFinder.get(0, context);
+    const signal = AbortSignal.any([req.signal, lifetime.signal]);
+    lifetime.track(finished(plaintext, { cleanup: true }));
+    addAbortSignal(signal, plaintext);
+    plaintext.resume();
+    await once(plaintext, 'end', { signal });
+
+    let headers: Record<string, string>;
+    if (transform instanceof APNGThumbnailStream) {
+      headers = { 'x-apng-duration': String(transform.duration) };
+    } else {
+      headers = {};
+    }
+
+    return new Response(null, { status: 200, headers });
+  }
   try {
     return handleRangeRequest({
       rangeFinder,
       request: req,
+      disposition,
+      isPlaintext,
       size: maybeSize,
       context,
     });
@@ -854,6 +1054,8 @@ async function handleAttachmentRequest(
 type HandleRangeRequestOptionsType = Readonly<{
   rangeFinder: RangeFinder<RangeFinderContextType>;
   request: Request;
+  disposition: z.infer<typeof dispositionSchema>;
+  isPlaintext: boolean;
   size: number | undefined;
   context: RangeFinderContextType;
 }>;
@@ -861,6 +1063,8 @@ type HandleRangeRequestOptionsType = Readonly<{
 function handleRangeRequest({
   rangeFinder,
   request,
+  disposition,
+  isPlaintext,
   size,
   context,
 }: HandleRangeRequestOptionsType): Response {
@@ -871,7 +1075,11 @@ function handleRangeRequest({
   let contentType = MIMETypeToString(APPLICATION_OCTET_STREAM);
   if (contentTypeParam) {
     const mime = stringToMIMEType(contentTypeParam);
-    if (isImageTypeSupported(mime) || isVideoTypePlayable(mime)) {
+    if (
+      isImageTypeSupported(mime) ||
+      isVideoTypePlayable(mime) ||
+      (disposition === 'plaintextBadges' && mime === IMAGE_SVG)
+    ) {
       contentType = MIMETypeToString(mime);
     }
   }
@@ -889,13 +1097,16 @@ function handleRangeRequest({
     const stream = rangeFinder.get(start, context);
     const signal = AbortSignal.any([request.signal, context.lifetime.signal]);
     context.lifetime.track(finished(stream, { cleanup: true }));
-    const response = new Response(toWebStream(stream), { status, headers });
+    const response = new Response(Readable.toWeb(stream) as BodyInit, {
+      status,
+      headers,
+    });
     addAbortSignal(signal, stream);
     return response;
   };
 
   const range = request.headers.get('range');
-  if (range == null) {
+  if (range == null || isPlaintext) {
     return createResponse(0, 200);
   }
 
@@ -920,4 +1131,106 @@ function handleRangeRequest({
   }
 
   return createResponse(start, 206);
+}
+
+type HandlePutRequestOptionsType = Readonly<{
+  request: Request;
+  size: number | undefined;
+  parentDir: string;
+  isPlaintext: boolean;
+}>;
+
+async function handlePutRequest({
+  request,
+  size,
+  parentDir,
+  isPlaintext,
+}: HandlePutRequestOptionsType): Promise<Response> {
+  if (request.body == null) {
+    return new Response('Missing body', { status: 400 });
+  }
+
+  const url = new URL(request.url);
+
+  if (isPlaintext) {
+    const name = createName();
+    const path = getRelativePath(name);
+    const absolutePath = join(parentDir, path);
+
+    strictAssert(
+      isPathInside(absolutePath, parentDir),
+      'Must create an attachment in parent dir'
+    );
+
+    await mkdir(dirname(absolutePath), {
+      recursive: true,
+    });
+
+    try {
+      await pipeline(
+        Readable.from(request.body),
+        createWriteStream(absolutePath)
+      );
+    } catch (error) {
+      try {
+        await unlink(absolutePath);
+      } catch {
+        // Ignore
+      }
+      throw error;
+    }
+
+    return Response.json(
+      {
+        path,
+      },
+      {
+        status: 201,
+      }
+    );
+  }
+
+  // Get content-type
+  const needIncrementalMac = Boolean(
+    url.searchParams.get('needIncrementalMac')
+  );
+
+  const rawKeys = url.searchParams.get('keys');
+  const keys = rawKeys == null ? generateKeys() : Bytes.fromBase64(rawKeys);
+
+  const result = await encryptAttachmentV2ToDisk({
+    getAbsoluteAttachmentPath: relative => {
+      const absolutePath = join(parentDir, relative);
+      strictAssert(
+        isPathInside(absolutePath, parentDir),
+        'Must create an attachment in parent dir'
+      );
+      return absolutePath;
+    },
+    keys,
+    needIncrementalMac,
+    plaintext: {
+      stream: Readable.from(request.body),
+      size,
+    },
+  });
+
+  return Response.json(
+    {
+      keys: Bytes.toBase64(keys),
+      path: result.path,
+      chunkSize: result.chunkSize,
+      digest: Bytes.toBase64(result.digest),
+      incrementalMac:
+        result.incrementalMac == null
+          ? undefined
+          : Bytes.toBase64(result.incrementalMac),
+      iv: Bytes.toBase64(result.iv),
+      plaintextHash: result.plaintextHash,
+      ciphertextSize: result.ciphertextSize,
+    },
+    {
+      status: 201,
+    }
+  );
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
-import { renderAxo } from '../axo/_test-helpers/render.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { PreferencesPhoneNumber } from './PreferencesPhoneNumber.dom.tsx';
 import { PhoneNumberSharingMode } from '../types/PhoneNumberSharingMode.std.ts';
 import { PhoneNumberDiscoverability } from '../util/phoneNumberDiscoverability.std.ts';

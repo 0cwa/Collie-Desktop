@@ -6,16 +6,17 @@ import { useCallback } from 'react';
 
 import type { LocalizerType } from '../types/Util.std.ts';
 import { CallViewMode } from '../types/Calling.std.ts';
-import { AxoDropdownMenu } from '../axo/menus/AxoDropdownMenu.dom.tsx';
-import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoDropdownMenu } from '@signalapp/axo/AxoDropdownMenu';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { tw } from '@signalapp/axo/tw';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
-import type { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
+import type { AxoSymbol } from '@signalapp/axo/AxoSymbol';
 
 export type PropsType = {
   callViewMode?: CallViewMode;
   i18n: LocalizerType;
   isGroupCall?: boolean;
+  isTooltipDisabled?: boolean;
   onBackToApp?: () => void;
   onCancel?: () => void;
   participantCount: number;
@@ -29,6 +30,7 @@ export function CallingHeader({
   changeCallView,
   i18n,
   isGroupCall = false,
+  isTooltipDisabled = false,
   onBackToApp,
   onCancel,
   participantCount,
@@ -55,6 +57,7 @@ export function CallingHeader({
             size="lg"
             symbol="chevron-[start]"
             label={i18n('icu:CallingBackgroundBar__backToApp')}
+            tooltip={{ disabled: isTooltipDisabled }}
             onClick={onBackToApp}
           />
         </div>
@@ -75,6 +78,7 @@ export function CallingHeader({
                   size="lg"
                   symbol={getCallViewModeIcon(callViewMode)}
                   label={i18n('icu:calling__change-layout')}
+                  tooltip={{ disabled: isTooltipDisabled }}
                 />
               </AxoDropdownMenu.Trigger>
               <AxoDropdownMenu.Content align="end">
@@ -114,6 +118,7 @@ export function CallingHeader({
           size="lg"
           symbol="settings"
           label={i18n('icu:callingDeviceSelection__settings-v2')}
+          tooltip={{ disabled: isTooltipDisabled }}
           onClick={() => toggleSettings(true)}
         />
         {togglePip && (
@@ -122,6 +127,7 @@ export function CallingHeader({
             size="lg"
             symbol="pip"
             label={i18n('icu:calling__pip--on')}
+            tooltip={{ disabled: isTooltipDisabled }}
             onClick={togglePip}
           />
         )}
@@ -131,6 +137,7 @@ export function CallingHeader({
             size="lg"
             symbol="x"
             label={i18n('icu:cancel')}
+            tooltip={{ disabled: isTooltipDisabled }}
             onClick={onCancel}
           />
         )}

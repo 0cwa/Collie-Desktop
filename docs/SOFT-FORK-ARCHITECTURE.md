@@ -121,16 +121,16 @@ Removing fork edits is credited per path:
 - **Partial:** some fork edits are gone and every remaining edit is unchanged.
   A shorter rewrite does not qualify and still incurs review cost.
 
-| Grade | Example interpretation |
-| --- | --- |
-| S | No measured added upstream edits or credited removals only; no detected new runtime or generated-file surface |
-| A+ | One tiny insertion on a low-churn path, or Collie-owned runtime work with no measured upstream delta |
-| A | A few small hooks or minor replacement |
-| B | Busy or previously conflicted path, or moderate spread |
-| C | Multiple integration points, repeat-conflict path, or exact detected upstream copy |
-| D | Broad spread, file deletion/relocation, opaque changes, or substantial rewrite |
-| F | Extensive handwritten upstream implementation changes |
-| ? | Shallow history, unrecoverable or unverified reachable upstream baseline, or an upstream merge PR needing resolution review |
+| Grade | Example interpretation                                                                                                      |
+| ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| S     | No measured added upstream edits or credited removals only; no detected new runtime or generated-file surface               |
+| A+    | One tiny insertion on a low-churn path, or Collie-owned runtime work with no measured upstream delta                        |
+| A     | A few small hooks or minor replacement                                                                                      |
+| B     | Busy or previously conflicted path, or moderate spread                                                                      |
+| C     | Multiple integration points, repeat-conflict path, or exact detected upstream copy                                          |
+| D     | Broad spread, file deletion/relocation, opaque changes, or substantial rewrite                                              |
+| F     | Extensive handwritten upstream implementation changes                                                                       |
+| ?     | Shallow history, unrecoverable or unverified reachable upstream baseline, or an upstream merge PR needing resolution review |
 
 Confidence is `low` when the branch is behind its target, when using a
 verified exact fork-base pin (`fork_base`) or an unverified reachable release

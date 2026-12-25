@@ -9,11 +9,11 @@ import {
   today,
   type CalendarDate,
 } from '@internationalized/date';
-import { AxoButton } from '../../axo/AxoButton.dom.tsx';
-import { AxoIconButton } from '../../axo/AxoIconButton.dom.tsx';
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoDropdownMenu } from '../../axo/menus/AxoDropdownMenu.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoDropdownMenu } from '@signalapp/axo/AxoDropdownMenu';
+import { tw } from '@signalapp/axo/tw';
 import type { LocalizerType } from '../../types/Util.std.ts';
 import { DatePicker } from '../DatePicker.dom.tsx';
 import { UserText } from '../UserText.dom.tsx';

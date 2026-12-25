@@ -8,6 +8,7 @@ import { strictAssert } from './assert.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import type { IPCEventsValuesType } from './createIPCEvents.preload.ts';
 import type { SystemTraySetting } from '../types/SystemTraySetting.std.ts';
+import type { HourCycleOverride } from '../types/I18N.std.ts';
 
 type SettingOptionsType = {
   getter?: boolean;
@@ -23,6 +24,7 @@ export type ThemeType = 'light' | 'dark' | 'system';
 
 export type EphemeralSettings = {
   localeOverride: string | null;
+  hourCycleOverride: HourCycleOverride;
   spellCheck: boolean;
   contentProtection: boolean;
   systemTraySetting: SystemTraySetting;
@@ -32,6 +34,14 @@ export type EphemeralSettings = {
 };
 
 export type SettingsValuesType = IPCEventsValuesType & EphemeralSettings;
+
+/** Settings read and written with `SignalContext.Settings`, not `window.Events` */
+export type SignalContextSettingName = 'hourCycleOverride';
+
+type IPCEventsSettingName = Exclude<
+  keyof SettingsValuesType,
+  SignalContextSettingName
+>;
 
 type SettingGetterType<Key extends keyof SettingsValuesType> =
   `get${Capitalize<Key>}`;
@@ -95,7 +105,7 @@ export function createSetting<
 }
 
 function installSetting(
-  name: keyof SettingsValuesType,
+  name: IPCEventsSettingName,
   { getter = true, setter = true }: { getter?: boolean; setter?: boolean } = {}
 ): void {
   const getterName = getGetterName(name);
@@ -144,7 +154,9 @@ function installSetting(
   }
 }
 
-export function installEphemeralSetting(name: keyof EphemeralSettings): void {
+export function installEphemeralSetting(
+  name: Exclude<keyof EphemeralSettings, SignalContextSettingName>
+): void {
   installSetting(name);
 
   const updaterName = getUpdaterName(name);

@@ -3,13 +3,13 @@
 
 import { memo, useId, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { AxoButton } from '../../axo/AxoButton.dom.tsx';
-import { AxoScrollArea } from '../../axo/AxoScrollArea.dom.tsx';
-import { AxoSymbol } from '../../axo/AxoSymbol.dom.tsx';
-import { AxoTabs } from '../../axo/AxoTabs.dom.tsx';
-import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../../axo/items/AxoList.dom.tsx';
-import { tw } from '../../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoScrollArea } from '@signalapp/axo/AxoScrollArea';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { AxoTabs } from '@signalapp/axo/AxoTabs';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { tw } from '@signalapp/axo/tw';
 import { Avatar } from '../../components/Avatar.dom.tsx';
 import { GroupHubDirectory } from '../../components/GroupHubDirectory.dom.tsx';
 import { GroupHubEditor } from '../../components/GroupHubEditor.dom.tsx';

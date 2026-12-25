@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useState, type JSX } from 'react';
-import { AxoCheckbox } from '../axo/AxoCheckbox.dom.tsx';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoCheckbox } from '@signalapp/axo/AxoCheckbox';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { tw } from '@signalapp/axo/tw';
 import type { LocalizerType } from '../types/I18N.std.ts';
 import { drop } from '../util/drop.std.ts';
 import {

@@ -9,14 +9,14 @@ import {
   type JSX,
   type MutableRefObject,
 } from 'react';
-import { AxoButton } from '../../../axo/AxoButton.dom.tsx';
-import { AxoTextField } from '../../../axo/fields/AxoTextField.dom.tsx';
-import { AxoFieldList } from '../../../axo/items/AxoFieldList.dom.tsx';
-import { AxoItem } from '../../../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../../../axo/items/AxoList.dom.tsx';
-import { AxoRadioGroupList } from '../../../axo/items/AxoRadioGroupList.dom.tsx';
-import { AxoSwitchItem } from '../../../axo/items/AxoSwitchItem.dom.tsx';
-import { tw } from '../../../axo/tw.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
+import { AxoFieldList } from '@signalapp/axo/AxoFieldList';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoRadioGroupList } from '@signalapp/axo/AxoRadioGroupList';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
+import { tw } from '@signalapp/axo/tw';
 import { useNavBlocker } from '../../../hooks/useNavBlocker.std.ts';
 import { BeforeNavigateResponse } from '../../../services/BeforeNavigate.std.ts';
 import { CHAT_FOLDER_NAME_MAX_CHAR_LENGTH } from '../../../types/ChatFolder.std.ts';

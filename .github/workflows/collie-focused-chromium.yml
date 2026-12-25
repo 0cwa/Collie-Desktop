@@ -17,13 +17,12 @@ on:
       - _locales/en/messages.json
       - _locales/en/collie/**
       - fonts/**
+      - packages/emoji/**
       - packages/types/**
       - protos/**
-      - scripts/emoji-datasource/**
-      - scripts/generate-emoji-data.mjs
       - stylesheets/**
       - ts/Bytes.std.ts
-      - ts/axo/**
+      - packages/axo/**
       - ts/components/CompositionInput.*
       - ts/components/PreferencesLocalBackups.*
       - ts/components/PreferencesPhoneNumber.*

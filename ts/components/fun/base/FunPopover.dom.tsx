@@ -5,8 +5,8 @@ import { useCallback, useEffect, useId } from 'react';
 import classNames from 'classnames';
 import { Popover, Tooltip } from 'radix-ui';
 import { ThemeType } from '../../../types/Util.std.ts';
-import { tw } from '../../../axo/tw.dom.tsx';
-import { AxoBaseLayer } from '../../../axo/_internal/AxoBaseLayer.dom.tsx';
+import { tw } from '@signalapp/axo/tw';
+import { AxoLayer } from '@signalapp/axo/AxoLayer';
 import { useFunContext } from '../FunProvider.dom.tsx';
 
 export type FunPopoverPlacement = 'top' | 'top start' | 'bottom';
@@ -25,6 +25,7 @@ const SidesAndAligns: Record<FunPopoverPlacement, SideAndAlign> = {
 export type FunPopoverProps = Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   trigger: ReactNode;
   placement?: FunPopoverPlacement;
   theme?: ThemeType;
@@ -77,7 +78,7 @@ export function FunPopover(props: FunPopoverProps): JSX.Element {
         {props.trigger}
       </Popover.Trigger>
       <Popover.Portal>
-        <AxoBaseLayer>
+        <AxoLayer>
           <Tooltip.Provider>
             <Popover.Content
               aria-labelledby={triggerId}
@@ -96,11 +97,12 @@ export function FunPopover(props: FunPopoverProps): JSX.Element {
               collisionPadding={12}
               onInteractOutside={handleInteractOutside}
               onEscapeKeyDown={handleEscapeKeyDown}
+              onCloseAutoFocus={props.onCloseAutoFocus}
             >
               <div className="FunPopover__Dialog">{props.children}</div>
             </Popover.Content>
           </Tooltip.Provider>
-        </AxoBaseLayer>
+        </AxoLayer>
       </Popover.Portal>
     </Popover.Root>
   );

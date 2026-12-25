@@ -15,6 +15,7 @@ import { strictAssert } from '../../util/assert.std.ts';
 import { ourProfileKeyService } from '../../services/ourProfileKey.std.ts';
 
 import type { ConversationModel } from '../../models/conversations.preload.ts';
+import type { ServiceIdString } from '../../types/ServiceId.std.ts';
 import type { GroupV2InfoType } from '../../textsecure/SendMessage.preload.ts';
 import type {
   GroupUpdateJobData,
@@ -31,6 +32,22 @@ import {
   isCurrentSelfRemovalTarget,
   isVerifiedSelfRemoval,
 } from '../../util/groupSelfRemoval.preload.ts';
+import { toAciObject } from '../../util/ServiceId.node.ts';
+
+function areAllInGroup(
+  conversation: ConversationModel,
+  recipients: ReadonlyArray<ServiceIdString>
+): boolean {
+  const membersAndInvitees = new Set(
+    conversation.getRecipients({ includePendingMembers: true })
+  );
+  for (const serviceId of recipients) {
+    if (!membersAndInvitees.has(serviceId)) {
+      return false;
+    }
+  }
+  return true;
+}
 
 // Note: because we don't have a recipient map, if some sends fail, we will resend this
 //   message to folks that got it on the first go-round. This is okay, because receivers
@@ -65,6 +82,7 @@ export async function sendGroupUpdate(
 
   const {
     groupChangeBase64,
+    p2pGroupChangeOptions,
     recipients: jobRecipients,
     revision,
     selfRemoval,
@@ -126,8 +144,13 @@ export async function sendGroupUpdate(
   const contentHint = ContentHint.Resendable;
   const sendType = 'groupChange';
 
+  // Removed members, revoked invitees and denied requesters still get the update
   let profileKey: Uint8Array<ArrayBuffer> | undefined;
-  if (!selfRemoval && conversation.get('profileSharing')) {
+  if (
+    !selfRemoval &&
+    conversation.get('profileSharing') &&
+    areAllInGroup(conversation, recipients)
+  ) {
     profileKey = await ourProfileKeyService.get();
   }
 
@@ -138,6 +161,18 @@ export async function sendGroupUpdate(
     revision,
     members: recipients,
     groupChange,
+    p2pGroupChangeOptions: p2pGroupChangeOptions
+      ? {
+          deleteData: p2pGroupChangeOptions.deleteData
+            ? {
+                memberAcis: p2pGroupChangeOptions.deleteData.memberAcis.map(
+                  aci => toAciObject(aci).getRawUuidBytes()
+                ),
+                terminate: p2pGroupChangeOptions.deleteData.terminate ?? null,
+              }
+            : undefined,
+        }
+      : undefined,
   };
 
   // Note: in the lonely group scenario, we 'send' to zero recipients, then

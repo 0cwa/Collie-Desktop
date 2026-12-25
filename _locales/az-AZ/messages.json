@@ -1041,7 +1041,7 @@
     "messageformat": "Görüntülü zəng etmək üçün, \"Collie Masaüstü\"nün kameranıza müraciətinə icazə verməlisiniz."
   },
   "icu:cameraPermissionNeeded": {
-    "messageformat": "Allow Collie Desktop to access your camera."
+    "messageformat": "Collie Desktop-a cihaz kamerasına giriş icazəsi verin."
   },
   "icu:allowAccess": {
     "messageformat": "Müraciətə icazə ver"
@@ -2339,6 +2339,24 @@
   "icu:notificationPollVoteMessage": {
     "messageformat": "{sender} \"{pollQuestion}\" səsverməsində iştirak etdi"
   },
+  "icu:notification--YouLinkedDevice--title": {
+    "messageformat": "Yeni bir cihazı əlaqələndirdiniz"
+  },
+  "icu:notification--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}. Click to view."
+  },
+  "icu:megaphone--YouLinkedDevice--body": {
+    "messageformat": "A new device was linked to your account at {time}"
+  },
+  "icu:notification--YouLinkedDevice--view-button": {
+    "messageformat": "Cihaza bax"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--title": {
+    "messageformat": "Cihazın əlaqəsi kəsildi"
+  },
+  "icu:notification--YouLinkedDevice--DeviceMissingDialog--description": {
+    "messageformat": "The device that was linked on {day} at {time} is no longer linked."
+  },
   "icu:sendFailed": {
     "messageformat": "Göndərilmədi"
   },
@@ -2497,6 +2515,9 @@
   },
   "icu:ConversationDetails__GroupTerminatedBanner": {
     "messageformat": "Bu qrup sonlandırılıb"
+  },
+  "icu:ConversationDetails__NoLongerMemberBanner": {
+    "messageformat": "Artıq bu qrupun üzvü deyilsiniz"
   },
   "icu:SafetyNumberNotification__viewSafetyNumber": {
     "messageformat": "Güvənlik nömrəsinə bax"
@@ -2891,6 +2912,15 @@
   "icu:stickers--StickerManager--ReceivedPacksDescription": {
     "messageformat": "Kimsə sizə stiker göndərdikdə, stiker paketi burada görünür."
   },
+  "icu:stickers--StickerManager--HiddenPacks": {
+    "messageformat": "Gizlədilmiş stiker paketləri"
+  },
+  "icu:stickers--StickerManager--ShowHiddenPacks": {
+    "messageformat": "Gizli stiker paketlərini göstər"
+  },
+  "icu:stickers--StickerManager--HideHiddenPacks": {
+    "messageformat": "Gizli stiker paketlərini gizlət"
+  },
   "icu:stickers--StickerManager--Install": {
     "messageformat": "Quraşdır"
   },
@@ -2924,6 +2954,9 @@
   "icu:stickers--StickerManagerHidePackDialog--Body": {
     "messageformat": "Bu, stiker paketini silir. Bir keçid və ya stiker mesajı olmadan bunu yenidən əlavə edə bilməzsiniz."
   },
+  "icu:stickers--StickerManagerHidePackDialog--Body-2": {
+    "messageformat": "Bu addım stiker paketini mövcud paketlərinizdən gizlədir."
+  },
   "icu:stickers--StickerManagerHidePackDialog--Hide": {
     "messageformat": "Gizlət"
   },
@@ -2935,6 +2968,9 @@
   },
   "icu:stickers--StickerManagerPackContextMenu--Hide": {
     "messageformat": "Gizlət"
+  },
+  "icu:stickers--StickerManagerPackContextMenu--Unhide": {
+    "messageformat": "Göstər"
   },
   "icu:stickers--StickerManagerPackDragHandle--Label": {
     "messageformat": "Stiker paketinin yerini dəyişmək üçün tutub sürükləyin"
@@ -3468,7 +3504,7 @@
     "messageformat": "Spoyler"
   },
   "icu:FormatMenu__ToolbarLabel": {
-    "messageformat": "Text formatting"
+    "messageformat": "Mətn formatlama"
   },
   "icu:Keyboard--scroll-to-top": {
     "messageformat": "Siyahının ən üstünə sürüşdür"
@@ -3552,7 +3588,7 @@
     "messageformat": "Hamısı"
   },
   "icu:ReactionViewer__Label": {
-    "messageformat": "Reactions"
+    "messageformat": "Reaksiyalar"
   },
   "icu:SafetyTipsModal__Title-v2": {
     "messageformat": "Təhlükəsizlik ipucuları"
@@ -4020,7 +4056,7 @@
     "messageformat": "Tam ekran zəng"
   },
   "icu:CallingPip__RegionLabel": {
-    "messageformat": "Call with {conversationTitle}"
+    "messageformat": "{conversationTitle} ilə zəng et"
   },
   "icu:calling__preview--maximize": {
     "messageformat": "Önbaxışı artırın"
@@ -4463,17 +4499,26 @@
   "icu:GroupV2--member-remove--other--other": {
     "messageformat": "{adminName} {memberName} üzvünü çıxartdı."
   },
+  "icu:GroupV2--member-super-remove--other--other": {
+    "messageformat": "{adminName} {memberName} adlı üzvü qrupdan çıxardı və onun cihazındakı qrup mesajlarını sildi."
+  },
   "icu:GroupV2--member-remove--other--self": {
     "messageformat": "{memberName}, qrupu tərk etdi."
   },
   "icu:GroupV2--member-remove--other--you": {
     "messageformat": "{memberName} üzvünü çıxartdınız."
   },
+  "icu:GroupV2--member-remove-super--other--you": {
+    "messageformat": "{memberName} adlı üzvü qrupdan çıxardınız və onun cihazındakı qrup mesajlarını sildiniz."
+  },
   "icu:GroupV2--member-remove--other--unknown": {
     "messageformat": "Bir üzv {memberName} üzvünü çıxartdı."
   },
   "icu:GroupV2--member-remove--you--other": {
     "messageformat": "{adminName} sizi çıxartdı."
+  },
+  "icu:GroupV2--member-remove-super--you--other": {
+    "messageformat": "{adminName} sizi qrupdan çıxardı və cihazınızdakı qrup mesajlarını sildi."
   },
   "icu:GroupV2--member-remove--you--you": {
     "messageformat": "Qrupu tərk etdiniz."
@@ -4712,8 +4757,14 @@
   "icu:GroupV2--terminated--you": {
     "messageformat": "Qrupu sonlandırdınız"
   },
+  "icu:GroupV2--terminated-super--you": {
+    "messageformat": "Qrupu sonlandırdınız və qrup mesajlarını sildiniz."
+  },
   "icu:GroupV2--terminated--other": {
     "messageformat": "{memberName} qrupu sonlandırdı"
+  },
+  "icu:GroupV2--terminated-super--other": {
+    "messageformat": "{memberName} qrupu sonlandırdı və qrup mesajlarını sildi."
   },
   "icu:GroupV2--terminated--unknown": {
     "messageformat": "Bu qrup sonlandırılıb"
@@ -4857,7 +4908,7 @@
     "messageformat": "Sinxronlaşdırmaya fasilə verildi"
   },
   "icu:BackupMediaDownloadProgress__title-paused-for-call": {
-    "messageformat": "Syncing paused during call"
+    "messageformat": "Zəng zamanı sinxronlaşdırma dayandırıldı"
   },
   "icu:BackupMediaDownloadProgress__title-idle": {
     "messageformat": "{currentSize} / {totalSize} bərpa edildi"
@@ -4905,7 +4956,7 @@
     "messageformat": "Sinxronlaşdırmağa davam etmək üçün \"{resumeButtonText}\" düyməsinə klikləyin"
   },
   "icu:BackupMediaDownloadProgressSettings__paused-for-call--description": {
-    "messageformat": "Syncing will resume after your call"
+    "messageformat": "Sinxronlaşdırma zənginizdən sonra davam edəcək"
   },
   "icu:BackupMediaDownloadProgressSettings__button-resume": {
     "messageformat": "Davam etdir"
@@ -5035,6 +5086,9 @@
   },
   "icu:CompositionArea--group-terminated": {
     "messageformat": "Qrup sonlandırıldığı üçün mesajlar göndərə bilmirsiniz."
+  },
+  "icu:CompositionArea--group-no-longer-member": {
+    "messageformat": "Artıq bu qrupun üzvü olmadığınız üçün mesajlar göndərə bilməzsiniz."
   },
   "icu:CompositionArea--viewOnceToggle": {
     "messageformat": "Birdəfəlik baxış"
@@ -5238,13 +5292,31 @@
     "messageformat": "Tərk et"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-title": {
-    "messageformat": "\"{groupName}\" sonlandırılsın?"
+    "messageformat": "“{groupName}” qrupu bağlansın?"
   },
   "icu:ConversationDetailsActions--prompt-terminate-group-modal-content": {
-    "messageformat": "Üzvlər bu qrupda artıq mesajlar göndərə və ya zənglər edə bilməyəcək. Onlar sizin qrupu sonlandırdığınız haqqında bildiriş alacaq və mesaj tarixçəsinə daxil ola biləcəklər."
+    "messageformat": "Üzvlər bu qrupda artıq mesajlar göndərə və ya zənglər edə bilməyəcək. Ona bu qrupu sonlandırdığınıza dair bildiriş göndəriləcək."
   },
   "icu:ConversationDetailsActions--terminate-group-modal-confirm": {
     "messageformat": "Qrupu sonlandır"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete": {
+    "messageformat": "Qrupu sonlandır və mesajları sil"
+  },
+  "icu:ConversationDetailsActions--terminate-group-modal-end-and-delete-title": {
+    "messageformat": "“{groupName}” adlı qrup bağlansın və qrup mesajları hər kəsdən silinsin?"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-confirm-modal-content": {
+    "messageformat": "Bütün üzvlərin cihazlarından qrup mesajları, zəng qeydləri, hekayələr və üzv siyahısı silinəcək. Qrupun adı və qrupu sonlandıran şəxs qalır."
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-title": {
+    "messageformat": "Bəzi üzvlər mesajları silə bilmədi"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-content": {
+    "messageformat": "Bəzi qrup üzvlərindən mesajları silmək mümkün olmadı. Qalan hər kəsdən mesajlar silinsin?"
+  },
+  "icu:ConversationDetailsActions--super-remove-group-no-capability-confirm-modal-delete": {
+    "messageformat": "İstənilən halda mesajları sil"
   },
   "icu:ConversationDetailsActions--confirm-terminate-group-confirm-modal-content": {
     "messageformat": "Bu addım qrupu daimi olaraq sonlandıracaq. Davam etmək istədiyinizdən əminsiniz?"
@@ -5773,13 +5845,34 @@
     "messageformat": "{oldName}, təzəlikcə profil adını {newName} olaraq dəyişdirdi"
   },
   "icu:RemoveGroupMemberConfirmation__remove-button": {
-    "messageformat": "Qrupdan çıxart"
+    "messageformat": "Çıxart"
+  },
+  "icu:RemoveGroupMemberConfirmation__remove-and-delete-data-button": {
+    "messageformat": "Qrupdan çıxar və mesajları sil"
+  },
+  "icu:RemoveGroupMemberConfirmation__super-remove-not-supported-text": {
+    "messageformat": "Bu istifadəçidən mesajları silmək mümkün deyil."
   },
   "icu:RemoveGroupMemberConfirmation__description": {
     "messageformat": "\"{name}\" qrupdan çıxarılsın?"
   },
   "icu:RemoveGroupMemberConfirmation__description__with-link": {
     "messageformat": "\"{name}\" qrupdan çıxarılsın? Qrup bağlantısı vasitəsilə yenidən qoşula bilməyəcək."
+  },
+  "icu:RemoveGroupMemberConfirmation__title": {
+    "messageformat": "\"{name}\" qrupdan çıxarılsın?"
+  },
+  "icu:RemoveGroupMemberConfirmation__title--super-remove": {
+    "messageformat": "“{name}” qrupdan çıxarılsın və cihazındakı qrup mesajları silinsin?"
+  },
+  "icu:RemoveGroupMemberConfirmation__description-2": {
+    "messageformat": "Həmin şəxsə onu qrupdan çıxardığınıza dair bildiriş göndəriləcək."
+  },
+  "icu:RemoveGroupMemberConfirmation__description--with-link": {
+    "messageformat": "Həmin şəxsə onu qrupdan çıxardığınıza dair bildiriş göndəriləcək. O, yenidən qoşulmaq üçün qrup keçidindən istifadə edə bilməyəcək."
+  },
+  "icu:RemoveGroupMemberConfirmation__description--super-remove": {
+    "messageformat": "Onun cihazındakı \"{groupName}\" qrupundan bütün mesajlar, zəng qeydləri, hekayələr və üzv siyahısı silinəcək. Qrupun adı və onu qrupdan çıxaran şəxsin adı qalır."
   },
   "icu:CaptchaDialog__title": {
     "messageformat": "Mesajlaşmağa davam etmək üçün təsdiqləyin"
@@ -6401,10 +6494,10 @@
     "messageformat": "Cihaz adını redaktə et"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--title": {
-    "messageformat": "Couldn’t change device name"
+    "messageformat": "Cihaz adını dəyişmək mümkün olmadı"
   },
   "icu:Preferences--LinkedDevices--EditDeviceNameDialog--ErrorDialog--description": {
-    "messageformat": "Unable to change device name. Check your connection and try again."
+    "messageformat": "Cihaz adını dəyişmək mümkün olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin."
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--title": {
     "messageformat": "\"{name}\" ilə əlaqəni kəs"
@@ -6416,10 +6509,10 @@
     "messageformat": "Əlaqəni kəs"
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--title": {
-    "messageformat": "Couldn’t unlink device"
+    "messageformat": "Cihazla əlaqəni kəsmək mümkün olmadı"
   },
   "icu:Preferences--LinkedDevices--ConfirmUnlinkDialog--ErrorDialog--description": {
-    "messageformat": "Unable to unlink device. Check your connection and try again."
+    "messageformat": "Cihazla əlaqə kəsilə bilmədi. Bağlantınızı yoxlayıb yenidən cəhd edin."
   },
   "icu:Preferences--LinkedDevices--ScanQRCodeDialog--title": {
     "messageformat": "QR kodu skan edin"
@@ -7378,6 +7471,18 @@
   "icu:Preferences__LanguageModal__Restart__Button": {
     "messageformat": "Yenidən başlat"
   },
+  "icu:Preferences__TimeFormat__Label": {
+    "messageformat": "Time format"
+  },
+  "icu:Preferences__TimeFormat__System": {
+    "messageformat": "Sistem"
+  },
+  "icu:Preferences__TimeFormat__12Hour": {
+    "messageformat": "12-hour"
+  },
+  "icu:Preferences__TimeFormat__24Hour": {
+    "messageformat": "24-hour"
+  },
   "icu:Preferences__Privacy__Application": {
     "messageformat": "Tətbiq"
   },
@@ -7472,7 +7577,8 @@
     "messageformat": "Hər mesajda özünüz olun."
   },
   "icu:EntryPoint--link-button": {
-    "messageformat": "Hesabınızı əlaqələndirin"
+    "messageformat": "Hesabınızı əlaqələndirin",
+    "limit": 32
   },
   "icu:EntryPoint--more-options-button": {
     "messageformat": "Daha çox seçim"
@@ -9072,19 +9178,19 @@
     "messageformat": "Ünvan"
   },
   "icu:Quote__unknown-group": {
-    "messageformat": "Unknown group"
+    "messageformat": "Bilinməyən qrup"
   },
   "icu:Quote__original-message-and-group-not-found": {
-    "messageformat": "Original message and group not found"
+    "messageformat": "Orijinal mesaj və qrup tapılmadı"
   },
   "icu:MessageContextMenu__reply-privately": {
-    "messageformat": "Reply privately"
+    "messageformat": "Şəxsi cavab ver"
   },
   "icu:Toast--PrivateReplyNotSupported": {
-    "messageformat": "This person is on a version of Collie that does not support direct replies"
+    "messageformat": "Bu şəxs Collie-ın birbaşa cavabları dəstəkləməyən versiyasından istifadə edir"
   },
   "icu:MessageContextMenu__reply-directly": {
-    "messageformat": "Reply directly"
+    "messageformat": "Birbaşa cavab ver"
   },
   "icu:WhatsNew__modal-title": {
     "messageformat": "Yeni nə var"
@@ -9563,12 +9669,6 @@
   "icu:WhatsNew__bugfixes--6": {
     "messageformat": "Kiçik spesifik tənzimləmələr, xəta düzəlişləri və məhsuldarlığın artırılması. Collie istifadə etdiyiniz üçün təşəkkürlər!",
     "ignoreUnused": true
-  },
-  "icu:WhatsNew__8.34--0": {
-    "messageformat": "Artıq Collie Desktop kontaktların paylaşılması xüsusiyyətini də dəstəkləyir. Beləliklə gözünüzü kompüter ekranından ayırmağa və smartfonunuza toxunmağa ehtiyac qalmır."
-  },
-  "icu:WhatsNew__8.34--1": {
-    "messageformat": "Qoşulmuş audio cihazlar üçün təkmilləşdirilmiş istifadə və effektivlik."
   },
   "icu:WhatsNew__8.36--0": {
     "messageformat": "Your top stickers now have a place to remain stuck. Add any sticker pack to your list of favorites so it's easy to stick with the ones you love."

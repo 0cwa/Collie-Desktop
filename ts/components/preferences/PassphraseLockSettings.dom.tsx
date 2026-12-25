@@ -21,14 +21,14 @@ import {
   IDLE_MINUTES,
   type RunningLockSettingsType,
 } from '../../passphraseLock/runningLockPolicy.std.ts';
-import { AxoCheckbox } from '../../axo/AxoCheckbox.dom.tsx';
-import { AxoDialog } from '../../axo/dialogs/AxoDialog.dom.tsx';
-import { AxoPasswordField } from '../../axo/fields/AxoPasswordField.dom.tsx';
-import { AxoItem } from '../../axo/items/AxoItem.dom.tsx';
-import { AxoSelectItem } from '../../axo/items/AxoSelectItem.dom.tsx';
-import { AxoSwitchItem } from '../../axo/items/AxoSwitchItem.dom.tsx';
+import { AxoCheckbox } from '@signalapp/axo/AxoCheckbox';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { AxoPasswordField } from '@signalapp/axo/AxoPasswordField';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoSelectItem } from '@signalapp/axo/AxoSelectItem';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
 import { drop } from '../../util/drop.std.ts';
-import { tw } from '../../axo/tw.dom.tsx';
+import { tw } from '@signalapp/axo/tw';
 
 type ModeType = 'enable' | 'change' | 'disable' | 'fingerprint';
 

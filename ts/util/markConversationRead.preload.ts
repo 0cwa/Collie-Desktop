@@ -273,7 +273,7 @@ export async function markConversationRead(
         conversationId,
         receiptsType: ReceiptType.Read,
         readReceiptSendToken: sendToken,
-        receipts: allReadMessagesSync.map(receipt => ({
+        receipts: unreadMessagesSyncData.map(receipt => ({
           ...receipt,
           groupAdmissionAt,
         })),

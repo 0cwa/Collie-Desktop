@@ -3,9 +3,9 @@
 
 import { useEffect, useState, type JSX } from 'react';
 import { createPortal } from 'react-dom';
-import { AxoIconButton } from '../axo/AxoIconButton.dom.tsx';
-import { AxoSymbol } from '../axo/AxoSymbol.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
+import { AxoSymbol } from '@signalapp/axo/AxoSymbol';
+import { tw } from '@signalapp/axo/tw';
 import type { SetLocalAudioType } from '../state/ducks/calling.preload.ts';
 import { CallMode } from '../types/CallDisposition.std.ts';
 import type { ActiveCallType } from '../types/Calling.std.ts';

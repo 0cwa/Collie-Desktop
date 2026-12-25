@@ -18,28 +18,7 @@ minimumReleaseAgeStrict: true
 minimumReleaseAgeExclude:
   - '@signalapp/*'
   - 'electron'
-  - '@oxlint/binding-android-arm-eabi@1.88.0'
-  - '@oxlint/binding-android-arm64@1.88.0'
-  - '@oxlint/binding-darwin-arm64@1.88.0'
-  - '@oxlint/binding-darwin-x64@1.88.0'
-  - '@oxlint/binding-freebsd-x64@1.88.0'
-  - '@oxlint/binding-linux-arm-gnueabihf@1.88.0'
-  - '@oxlint/binding-linux-arm-musleabihf@1.88.0'
-  - '@oxlint/binding-linux-arm64-gnu@1.88.0'
-  - '@oxlint/binding-linux-arm64-musl@1.88.0'
-  - '@oxlint/binding-linux-ppc64-gnu@1.88.0'
-  - '@oxlint/binding-linux-riscv64-gnu@1.88.0'
-  - '@oxlint/binding-linux-riscv64-musl@1.88.0'
-  - '@oxlint/binding-linux-s390x-gnu@1.88.0'
-  - '@oxlint/binding-linux-x64-gnu@1.88.0'
-  - '@oxlint/binding-linux-x64-musl@1.88.0'
-  - '@oxlint/binding-openharmony-arm64@1.88.0'
-  - '@oxlint/binding-win32-arm64-msvc@1.88.0'
-  - '@oxlint/binding-win32-ia32-msvc@1.88.0'
-  - '@oxlint/binding-win32-x64-msvc@1.88.0'
-  - oxlint@1.88.0
-  - mediabunny@1.65.0
-  - cross-spawn@7.1.2
+  - '@indutny/protopiler@4.1.1'
 
 trustPolicy: no-downgrade
 trustPolicyExclude:
@@ -84,6 +63,7 @@ auditConfig:
     - GHSA-5qxq-cgm8-6j7r # tar (dev scenarios only)
     - GHSA-343g-5v7x-x325 # tar (dev scenarios only)
     - GHSA-p96f-8xj2-g85p # tar (dev scenarios only)
+    - GHSA-c6wh-w8c3-cv3g # glob 7 (jest, nyc, rimraf, @electron/asar; no fix below 14)
 
 overrides:
   '@electron/rebuild>node-gyp': '13.1.0'
@@ -127,7 +107,9 @@ overrides:
   minimatch@>=7.4.0 <=11.0.7: ^11.0.8
   terser@>=5.0.0 <5.51.3: ^5.51.3
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
   unzipper@<=0.12.3: ^0.12.4
+  css-what@<8.1.0: ^8.1.0
 
 allowUnusedPatches: false
 patchedDependencies:

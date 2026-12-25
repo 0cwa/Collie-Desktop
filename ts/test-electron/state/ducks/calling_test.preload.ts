@@ -52,7 +52,8 @@ import { callLinkRefreshJobQueue } from '../../../jobs/callLinkRefreshJobQueue.p
 import { CALL_LINK_DEFAULT_STATE } from '../../../util/callLinks.std.ts';
 import { DataWriter } from '../../../sql/Client.dom.ts';
 import { generateAci } from '../../../test-helpers/serviceIdUtils.std.ts';
-import { Emoji } from '../../../axo/emoji.std.ts';
+import { Emoji } from '@signalapp/emoji';
+import { FakeEmoji } from '../../../test-helpers/fakeEmoji.std.ts';
 
 const { cloneDeep, noop } = lodash;
 
@@ -1800,6 +1801,48 @@ describe('calling duck', () => {
       });
     });
 
+    describe('receiveIncomingDirectCall', () => {
+      const { receiveIncomingDirectCall } = actions;
+
+      beforeEach(function (this: Mocha.Context) {
+        this.callingServiceStopCallingLobby = this.sandbox.stub(
+          callingService,
+          'stopCallingLobby'
+        );
+      });
+
+      it('stops a group call lobby for another conversation', function (this: Mocha.Context) {
+        receiveIncomingDirectCall({
+          conversationId: 'fake-direct-call-conversation-id',
+          isVideoCall: true,
+        })(noop, () => ({
+          ...getEmptyRootState(),
+          calling: stateWithActiveGroupCall,
+        }));
+
+        sinon.assert.calledOnce(this.callingServiceStopCallingLobby);
+        sinon.assert.calledWith(
+          this.callingServiceStopCallingLobby,
+          'fake-group-call-conversation-id'
+        );
+      });
+
+      it("doesn't stop a joined group call", function (this: Mocha.Context) {
+        const calling = cloneDeep(stateWithActiveGroupCall);
+        const call = calling.callsByConversation[
+          'fake-group-call-conversation-id'
+        ] as GroupCallStateType;
+        call.joinState = GroupCallJoinState.Joined;
+
+        receiveIncomingDirectCall({
+          conversationId: 'fake-direct-call-conversation-id',
+          isVideoCall: true,
+        })(noop, () => ({ ...getEmptyRootState(), calling }));
+
+        sinon.assert.notCalled(this.callingServiceStopCallingLobby);
+      });
+    });
+
     describe('receiveIncomingGroupCall', () => {
       const { receiveIncomingGroupCall } = actions;
 
@@ -1921,7 +1964,7 @@ describe('calling duck', () => {
           {
             timestamp: NOW.getTime(),
             demuxId: 123,
-            value: Emoji.HEART,
+            value: FakeEmoji.HEART,
           },
         ]);
 
@@ -1934,7 +1977,7 @@ describe('calling duck', () => {
           reactions: [
             {
               demuxId: 456,
-              value: Emoji.TADA,
+              value: Emoji.assertVariant('🎉'),
             },
           ],
         });
@@ -1948,12 +1991,12 @@ describe('calling duck', () => {
           {
             timestamp: NOW.getTime(),
             demuxId: 123,
-            value: Emoji.HEART,
+            value: FakeEmoji.HEART,
           },
           {
             timestamp: secondDate.getTime(),
             demuxId: 456,
-            value: Emoji.TADA,
+            value: Emoji.assertVariant('🎉'),
           },
         ]);
       });
@@ -1965,11 +2008,11 @@ describe('calling duck', () => {
           reactions: [
             {
               demuxId: 123,
-              value: Emoji.HEART,
+              value: FakeEmoji.HEART,
             },
             {
               demuxId: 456,
-              value: Emoji.TADA,
+              value: Emoji.assertVariant('🎉'),
             },
           ],
         });
@@ -1983,12 +2026,12 @@ describe('calling duck', () => {
           {
             timestamp: NOW.getTime(),
             demuxId: 123,
-            value: Emoji.HEART,
+            value: FakeEmoji.HEART,
           },
           {
             timestamp: NOW.getTime(),
             demuxId: 456,
-            value: Emoji.TADA,
+            value: Emoji.assertVariant('🎉'),
           },
         ]);
       });
@@ -2027,7 +2070,7 @@ describe('calling duck', () => {
         const action = getAction({
           callMode: CallMode.Group,
           conversationId: 'fake-group-call-conversation-id',
-          value: Emoji.HEART,
+          value: FakeEmoji.HEART,
         });
         const result = reducer(getState().calling, action);
 
@@ -2039,7 +2082,7 @@ describe('calling duck', () => {
           {
             timestamp: NOW.getTime(),
             demuxId: 1,
-            value: Emoji.HEART,
+            value: FakeEmoji.HEART,
           },
         ]);
       });

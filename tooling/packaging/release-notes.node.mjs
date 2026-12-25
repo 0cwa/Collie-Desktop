@@ -197,7 +197,9 @@ export function buildDisclaimerBlock(missingPlatforms, runUrl) {
   for (const entry of missingPlatforms) {
     const refUrl = entry.jobUrl || runUrl;
     const linkSuffix = refUrl ? ` ([build log](${refUrl}))` : '';
-    lines.push(`> - **${entry.label}:** Unavailable because ${entry.reason}${linkSuffix}.`);
+    lines.push(
+      `> - **${entry.label}:** Unavailable because ${entry.reason}${linkSuffix}.`
+    );
   }
 
   lines.push('>');
@@ -259,7 +261,9 @@ export function applyDisclaimerToReleaseBody(
   let baseBody = existingBody;
   if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
     const before = existingBody.slice(0, startIdx).trimEnd();
-    const after = existingBody.slice(endIdx + DISCLAIMER_END.length).trimStart();
+    const after = existingBody
+      .slice(endIdx + DISCLAIMER_END.length)
+      .trimStart();
     if (before && after) {
       baseBody = `${before}\n\n${after}`;
     } else {
@@ -383,7 +387,9 @@ export function prepareReleaseAssets(opts) {
         );
       }
       if (check.matchedFiles.length !== builtFiles.length) {
-        const unexpected = builtFiles.filter(f => !check.matchedFiles.includes(f));
+        const unexpected = builtFiles.filter(
+          f => !check.matchedFiles.includes(f)
+        );
         throw new Error(
           `Unexpected file(s) in artifact ${spec.artifactName}: ${unexpected.join(', ')}`
         );

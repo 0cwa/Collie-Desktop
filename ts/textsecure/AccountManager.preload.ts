@@ -17,6 +17,7 @@ import {
   type UploadPreKeyType,
   type UploadSignedPreKeyType,
   updateDeviceName,
+  changeDevicePassword,
   getMyKeyCounts,
   registerKeys,
   startRegistration,
@@ -396,6 +397,23 @@ export default class AccountManager extends EventTarget {
       });
       await itemStorage.user.setDeviceNameEncrypted();
     }
+  }
+
+  async rotatePassword(): Promise<void> {
+    log.info('rotatePassword');
+    const oldPassword = itemStorage.get('password');
+    if (oldPassword == null) {
+      throw new Error('Not authenticated');
+    }
+    if (itemStorage.get('fallbackPassword') != null) {
+      throw new Error('Last password rotation not fully completed');
+    }
+
+    const newPassword = this.#generatePassword();
+    await itemStorage.put('fallbackPassword', oldPassword);
+    await itemStorage.put('password', newPassword);
+    await changeDevicePassword(newPassword);
+    log.info('rotatePassword done');
   }
 
   async deviceNameIsEncrypted(): Promise<void> {
@@ -1050,8 +1068,7 @@ export default class AccountManager extends EventTarget {
       'Either master key or AEP is necessary for registration'
     );
 
-    let password = Bytes.toBase64(getRandomBytes(16));
-    password = password.substring(0, password.length - 2);
+    const password = this.#generatePassword();
     const registrationId = generateRegistrationId();
     const pniRegistrationId = generateRegistrationId();
 
@@ -1612,6 +1629,10 @@ export default class AccountManager extends EventTarget {
     } else {
       log.warn(`${logId}: no key material`);
     }
+  }
+
+  #generatePassword(): string {
+    return Bytes.toBase64(getRandomBytes(24));
   }
 }
 

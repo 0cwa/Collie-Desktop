@@ -27,10 +27,10 @@ import {
 import type { LocalBackupExportMetadata } from '../types/LocalExport.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { toLogFormat } from '../types/errors.std.ts';
-import { AxoAlertDialog } from '../axo/dialogs/AxoAlertDialog.dom.tsx';
-import { AxoItem } from '../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../axo/items/AxoList.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoAlertDialog } from '@signalapp/axo/AxoAlertDialog';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { tw } from '@signalapp/axo/tw';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 
 export const SIGNAL_BACKUPS_LEARN_MORE_URL =

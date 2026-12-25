@@ -4,7 +4,7 @@ import type { MutableRefObject, JSX } from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 import type { ConversationType } from '../../../state/ducks/conversations.preload.ts';
-import type { PreferredBadgeSelectorType } from '../../../state/selectors/badges.preload.ts';
+import type { PreferredBadgeSelectorType } from '../../../state/selectors/badges.std.ts';
 import type { LocalizerType } from '../../../types/I18N.std.ts';
 import type { ThemeType } from '../../../types/Util.std.ts';
 import { Input } from '../../Input.dom.tsx';
@@ -44,13 +44,13 @@ import {
   ItemContent,
   ItemTitle,
 } from './PreferencesChatFolderItems.dom.tsx';
-import { AxoButton } from '../../../axo/AxoButton.dom.tsx';
-import { AxoItem } from '../../../axo/items/AxoItem.dom.tsx';
-import { AxoList } from '../../../axo/items/AxoList.dom.tsx';
-import { AxoSwitchItem } from '../../../axo/items/AxoSwitchItem.dom.tsx';
-import { tw } from '../../../axo/tw.dom.tsx';
-import { AxoAlertDialog } from '../../../axo/dialogs/AxoAlertDialog.dom.tsx';
-import { AxoConfirmDialog } from '../../../axo/dialogs/AxoConfirmDialog.dom.tsx';
+import { AxoButton } from '@signalapp/axo/AxoButton';
+import { AxoItem } from '@signalapp/axo/AxoItem';
+import { AxoList } from '@signalapp/axo/AxoList';
+import { AxoSwitchItem } from '@signalapp/axo/AxoSwitchItem';
+import { tw } from '@signalapp/axo/tw';
+import { AxoAlertDialog } from '@signalapp/axo/AxoAlertDialog';
+import { AxoConfirmDialog } from '@signalapp/axo/AxoConfirmDialog';
 import { countChatFolderMatches } from '../../../types/SmartChatFolders.std.ts';
 import {
   ChatFolderRuleControls,

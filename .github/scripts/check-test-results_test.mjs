@@ -142,7 +142,10 @@ describe('Desktop test result evidence', () => {
     assert.deepEqual(JSON.parse(result.stdout).suites, {
       mock: { passed: 2, failed: 0, skipped: 1, total: 3 },
     });
-    assert.match(readFileSync(summary, 'utf8'), /\| Focused linked-app \| 2 \|/);
+    assert.match(
+      readFileSync(summary, 'utf8'),
+      /\| Focused linked-app \| 2 \|/
+    );
   });
 
   it('rejects combining focused and full quality reports', () => {

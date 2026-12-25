@@ -7,6 +7,14 @@ import {
   signalservice as SignalService,
   migrations as Migrations,
   RingRTCGroupContext,
+  signaldesktop as SignalDesktop,
 } from './compiled.std.js';
 
-export { Backups, SignalService, Signal, Migrations, RingRTCGroupContext };
+export {
+  Backups,
+  SignalService,
+  Signal,
+  Migrations,
+  RingRTCGroupContext,
+  SignalDesktop,
+};

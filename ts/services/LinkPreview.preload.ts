@@ -517,6 +517,8 @@ async function getStickerPackPreview(
       return null;
     }
 
+    const dimensions = { width: sticker.width, height: sticker.height };
+
     const description = i18n(
       'icu:stickers--StickerPackLinkPreviewDescription',
       {
@@ -539,11 +541,11 @@ async function getStickerPackPreview(
       date: undefined,
       description,
       image: {
-        ...sticker,
         pending: false,
         clientUuid: generateUuid(),
         data,
         size: data.byteLength,
+        ...dimensions,
         contentType,
       },
       title,

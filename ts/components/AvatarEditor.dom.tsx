@@ -23,8 +23,8 @@ import { createAvatarData } from '../util/createAvatarData.std.ts';
 import { isSameAvatarData } from '../util/isSameAvatarData.std.ts';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
 import { useConfirmDiscard } from '../hooks/useConfirmDiscard.dom.tsx';
-import { AxoDialog } from '../axo/dialogs/AxoDialog.dom.tsx';
-import { tw } from '../axo/tw.dom.tsx';
+import { AxoDialog } from '@signalapp/axo/AxoDialog';
+import { tw } from '@signalapp/axo/tw';
 
 const { isEqual } = lodash;
 

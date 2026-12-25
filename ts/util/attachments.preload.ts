@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { blobToArrayBuffer } from 'blob-util';
-import { PassThrough } from 'node:stream';
+import { Readable } from 'node:stream';
 
 import { createLogger } from '../logging/log.std.ts';
 import { scaleImageToLevel } from './scaleImageToLevel.dom.ts';
@@ -16,11 +16,9 @@ import { canBeTranscoded } from './Attachment.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import * as Bytes from '../Bytes.std.ts';
 import { sha256 } from '../Crypto.node.ts';
-import { decryptAttachmentV2ToSink } from '../AttachmentCrypto.node.ts';
 import {
   maybeDeleteAttachmentFile,
   writeNewAttachmentData,
-  getAbsoluteAttachmentPath,
   getUnusedFilename,
   saveAttachmentToDisk,
 } from './migrations.preload.ts';
@@ -28,6 +26,7 @@ import { toNumber } from './toNumber.std.ts';
 import { getExistingAttachmentDataForReuse } from './attachments/deduplicateAttachment.preload.ts';
 import { strictAssert } from './assert.std.ts';
 import { getSuggestedFilename } from './Attachment.std.ts';
+import { readAttachment } from './readAttachment.dom.ts';
 
 const log = createLogger('attachments');
 
@@ -162,31 +161,24 @@ export async function saveAttachment({
     baseDir,
   });
 
-  const pipe = new PassThrough();
+  const transform = new TransformStream();
 
   try {
     const [saved, decrypted] = await Promise.allSettled([
       saveAttachmentToDisk({
-        data: { type: 'stream', stream: pipe },
+        data: { type: 'stream', stream: Readable.from(transform.readable) },
         name,
         baseDir,
       }),
-      decryptAttachmentV2ToSink(
-        {
-          idForLogging: `Attachment.save(${attachment.clientUuid})`,
-          size: attachment.size,
-          ciphertextPath: getAbsoluteAttachmentPath(attachment.path),
-          type: 'local',
-          keysBase64: attachment.localKey,
-        },
-        pipe
-      ).catch(error => {
-        // Decryption can fail before it uses the pipe. Don't leave the write
+      readAttachment({
+        size: attachment.size,
+        path: attachment.path,
+        localKey: attachment.localKey,
+        sink: transform.writable,
+      }).catch(error => {
+        // Decryption can fail before it uses the stream. Don't leave the write
         // waiting for data.
-        if (!pipe.destroyed) {
-          pipe.on('error', () => undefined);
-          pipe.destroy(error);
-        }
+        void transform.writable.abort(error).catch(() => undefined);
         throw error;
       }),
     ]);

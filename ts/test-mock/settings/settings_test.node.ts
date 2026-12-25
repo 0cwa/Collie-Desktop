@@ -5,9 +5,12 @@ import { expect } from 'playwright/test';
 import { format as formatPhoneNumber } from '../../types/PhoneNumber.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
+import type { PrimaryDevice } from '@signalapp/mock-server';
 import type { App } from '../playwright.node.ts';
 import { Bootstrap } from '../bootstrap.node.ts';
 import {
+  clickOnConversation,
+  getTimelineMessageWithText,
   selectAxoOption,
   sendComposerMessage,
   waitForEnabledComposer,
@@ -789,5 +792,36 @@ describe('settings', function (this: Mocha.Suite) {
     await expect(
       window.getByRole('switch', { name: 'Pure black' })
     ).toBeChecked();
+  });
+
+  it('can change the time format without restarting', async () => {
+    const { contacts, desktop } = bootstrap;
+    const [friend] = contacts as [PrimaryDevice];
+    const window = await app.getWindow();
+
+    // Older than an hour, so the timestamp shows a time instead of "Xm"
+    await friend.sendText(desktop, 'hello', {
+      timestamp: Date.now() - 2 * durations.HOUR,
+    });
+
+    const timeFormat = window.getByRole('combobox', { name: 'Time format' });
+    const messageTime = getTimelineMessageWithText(window, 'hello').locator(
+      '.module-message__metadata__date'
+    );
+
+    async function selectTimeFormat(name: string) {
+      await window.locator('.NavTabs__ItemIcon--Settings').click();
+      await window.getByRole('button', { name: 'Appearance' }).click();
+      await selectAxoOption(window, timeFormat, { name, exact: true });
+      await expect(timeFormat).toContainText(name);
+      await window.locator('.NavTabs__ItemIcon--Chats').click();
+    }
+
+    await selectTimeFormat('12-hour');
+    await clickOnConversation(window, friend);
+    await expect(messageTime).toHaveText(/^\d{1,2}:\d{2}\s(AM|PM)$/);
+
+    await selectTimeFormat('24-hour');
+    await expect(messageTime).toHaveText(/^\d{2}:\d{2}$/);
   });
 });

@@ -192,6 +192,18 @@ describe('both/state/ducks/conversations', () => {
           }
           Reflect.apply(originalOpen, fs, [target, ...args]);
         });
+      const originalPromisesOpen = fs.promises.open;
+      sandbox
+        .stub(fs.promises, 'open')
+        .callsFake(async (target: fs.PathLike, ...args: Array<unknown>) => {
+          if (String(target).startsWith(directory)) {
+            throw Object.assign(new Error('ENOTCONN'), { code: 'ENOTCONN' });
+          }
+          return Reflect.apply(originalPromisesOpen, fs.promises, [
+            target,
+            ...args,
+          ]);
+        });
     });
 
     afterEach(() => sandbox.restore());

@@ -6,7 +6,7 @@ import { page, userEvent } from 'vitest/browser';
 import { fakeAttachment } from '../test-helpers/fakeAttachment.std.ts';
 import { Lightbox } from './Lightbox.dom.tsx';
 import { AvatarLightbox } from './AvatarLightbox.dom.tsx';
-import { renderAxo } from '../axo/_test-helpers/render.dom.tsx';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { setupI18n } from '../util/setupI18n.dom.tsx';
 import messages from '../../_locales/en/messages.json';
 import photoExportMessages from '../../_locales/en/collie/avatar-photo-export.json';

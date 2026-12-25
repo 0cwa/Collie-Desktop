@@ -143,6 +143,7 @@ import { ReadStatus } from '../../messages/MessageReadStatus.std.ts';
 import {
   isIncoming,
   isStory,
+  isTapToView,
   processBodyRanges,
 } from '../selectors/message.preload.ts';
 import { getActiveCall, getActiveCallState } from '../selectors/calling.std.ts';
@@ -275,7 +276,7 @@ import {
   computeGroupNameHash,
   getPinnedConversationLimit,
 } from '../../util/Conversation.preload.ts';
-import type { Emoji } from '../../axo/emoji.std.ts';
+import type { Emoji } from '@signalapp/emoji';
 import {
   isDeletedConversation,
   isReservedConversation,
@@ -468,6 +469,7 @@ export type ConversationType = ReadonlyDeep<
     groupLink?: string;
     groupVerifiedNameHash?: string;
     terminated?: boolean;
+    deleteData?: boolean;
     acceptedMessageRequest: boolean;
     groupAdmissionReviewId?: string | false;
     secretParams?: string;
@@ -1678,7 +1680,8 @@ function markMessageRead(
 
 function removeMember(
   conversationId: string,
-  memberConversationId: string
+  memberConversationId: string,
+  options?: { deleteData: boolean }
 ): NoopActionType {
   const conversation = window.ConversationController.get(conversationId);
   if (!conversation) {
@@ -1688,7 +1691,7 @@ function removeMember(
   void longRunningTaskWrapper({
     idForLogging: conversation.idForLogging(),
     name: 'removeMember',
-    task: () => conversation.removeFromGroupV2(memberConversationId),
+    task: () => conversation.removeFromGroupV2(memberConversationId, options),
   });
 
   return noopAction('removeMember');
@@ -3203,7 +3206,8 @@ function createGroup(
 }
 
 function terminateGroup(
-  conversationId: string
+  conversationId: string,
+  options?: { deleteData: boolean }
 ): AsyncStateThunk<
   | ShowTerminateGroupFailedModalActionType
   | TargetedConversationChangedActionType
@@ -3223,7 +3227,7 @@ function terminateGroup(
         idForLogging: conversation.idForLogging(),
         spinnerText: i18n('icu:GroupV2--terminate-group-in-progress'),
         suppressErrorDialog: true,
-        task: async () => conversation.terminateGroup(),
+        task: async () => conversation.terminateGroup(options),
       });
 
       // After success, reset panel state to show conversation timeline
@@ -3248,6 +3252,7 @@ function terminateGroup(
         type: SHOW_TERMINATE_GROUP_FAILED_MODAL,
         payload: {
           conversationId,
+          options,
         },
       });
     }
@@ -4459,6 +4464,11 @@ export function saveAttachmentFromMessage(
       );
     }
 
+    if (isTapToView(message.attributes)) {
+      log.warn('saveAttachmentFromMessage: Cannot save view-once message');
+      return;
+    }
+
     const { attachments, sent_at: timestamp } = message.attributes;
 
     if (attachments == null || attachments.length === 0) {
@@ -4712,7 +4722,8 @@ function toggleHideStories(
 
 function removeMemberFromGroup(
   conversationId: string,
-  contactId: string
+  contactId: string,
+  options?: { deleteData: boolean }
 ): SyncStateThunk<NoopActionType> {
   return dispatch => {
     const conversationModel = window.ConversationController.get(conversationId);
@@ -4721,7 +4732,7 @@ function removeMemberFromGroup(
       void longRunningTaskWrapper({
         name: 'removeMemberFromGroup',
         idForLogging,
-        task: () => conversationModel.removeFromGroupV2(contactId),
+        task: () => conversationModel.removeFromGroupV2(contactId, options),
       });
     }
     dispatch(noopAction('removeMemberFromGroup'));

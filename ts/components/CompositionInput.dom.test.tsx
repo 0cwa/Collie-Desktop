@@ -3,8 +3,8 @@
 
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { Emoji } from '../axo/emoji.std.ts';
-import { renderAxo } from '../axo/_test-helpers/render.dom.tsx';
+import { Emoji } from '@signalapp/emoji';
+import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { ThemeType } from '../types/Util.std.ts';
 import type { LocalizerType } from '../types/Util.std.ts';
 import { CompositionInput } from './CompositionInput.dom.tsx';

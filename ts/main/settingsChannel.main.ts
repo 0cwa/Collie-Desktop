@@ -24,6 +24,7 @@ const EPHEMERAL_NAME_MAP = new Map([
   ['pureBlack', 'pure-black'],
   ['appearancePalette', 'appearance-palette'],
   ['localeOverride', 'localeOverride'],
+  ['hourCycleOverride', 'hourCycleOverride'],
   ['contentProtection', 'contentProtection'],
 ]);
 
@@ -53,6 +54,7 @@ export class SettingsChannel extends EventEmitter {
     this.#installEphemeralSetting('appearancePalette');
     this.#installEphemeralSetting('systemTraySetting');
     this.#installEphemeralSetting('localeOverride');
+    this.#installEphemeralSetting('hourCycleOverride');
     this.#installEphemeralSetting('spellCheck');
     this.#installEphemeralSetting('contentProtection');
 
