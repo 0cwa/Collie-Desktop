@@ -32,7 +32,7 @@ SIGNAL_TRAILER_PATTERNS = (
     re.compile(rf"^Upstream: {re.escape(SIGNAL_REPOSITORY)}[ \t]+(.+)$", re.M),
     re.compile(r"^Signal-Upstream:[ \t]+(.+)$", re.M),
 )
-SOURCE_SUFFIXES = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".scss", ".css")
+SOURCE_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".scss", ".css")
 REVIEW_INSTRUCTION = (
     "Implement the best overall option. Compare correctness, user experience, maintainability and upstream "
     "compatibility. If another design wins, change the code instead of defending the current patch. "

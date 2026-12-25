@@ -513,6 +513,8 @@ class ForkFootprintTests(unittest.TestCase):
 
     def test_runtime_path_excludes_tests_docs_and_locales(self):
         self.assertTrue(fp.runtime_path("app/collie/geoLinks.main.ts"))
+        self.assertTrue(fp.runtime_path("app/collie/helper.mts"))
+        self.assertTrue(fp.runtime_path("app/collie/helper.cts"))
         self.assertTrue(fp.runtime_path("ts/components/CollieSettingTitle.dom.tsx"))
         self.assertTrue(fp.runtime_path("stylesheets/components/Lightbox.scss"))
         self.assertTrue(fp.runtime_path("packages/clonefile/backup_directory.cc"))

@@ -215,7 +215,7 @@ def runtime_path(path):
             or "/_test-helpers/" in low
             or re.search(r"^ts/test-|[._]test\.|\.stories\.", low)):
         return False
-    return bool(re.search(r"\.(ts|tsx|js|jsx|mjs|cjs|scss|css|proto|html|json|gyp|c|cc|cpp|h|rs)$", low))
+    return bool(re.search(r"\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|scss|css|proto|html|json|gyp|c|cc|cpp|h|rs)$", low))
 
 
 def tree_blobs(commit):
