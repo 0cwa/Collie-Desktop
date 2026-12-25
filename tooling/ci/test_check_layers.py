@@ -100,6 +100,11 @@ class CheckLayersTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("STRAY_NOTES.md: add nothing new to the repository root", errors)
 
+    def test_allows_codemagic_yaml_at_repo_root(self):
+        self.write("codemagic.yaml", "workflows: {}\n")
+        self.commit("Add Codemagic config\n\nLayer: hubs")
+        self.assertEqual(self.run_check(), (0, ""))
+
     def test_accepts_valid_alias_and_rejects_dangling_alias(self):
         self.write("tooling/layers.toml", CATALOG + '\n[layers.old-hubs]\nalias_of = "hubs"\n')
         self.commit("Add alias\n\nLayer: old-hubs")

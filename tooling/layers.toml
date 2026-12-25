@@ -476,7 +476,11 @@ paths = ["docs/**", "AGENTS.md"]
 [layers.distribution]
 kind = "infra"
 about = "Packaging, Flatpak publication and releases"
-paths = ["tooling/flatpak/**", "tooling/packaging/**"]
+paths = [
+  "codemagic.yaml",
+  "tooling/flatpak/**",
+  "tooling/packaging/**",
+]
 
 # Upstream
 
