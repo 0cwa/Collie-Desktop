@@ -81,3 +81,90 @@ remote debug-log uploading or donation prompts), check that no dead callers,
 orphaned modals, or silent blank error boundaries remain. See
 [docs/security/REVIEW-METHODOLOGY.md](security/REVIEW-METHODOLOGY.md) for
 provenance, trust-domain, and falsification prompts.
+
+## Shadow rebase burden grade
+
+The advisory **Fork footprint (advisory)** workflow and its sticky PR comment
+(`<!-- collie-desktop-fork-footprint -->`) report an advisory **S–F** rebase
+burden grade alongside upstream hotspot measurements. The grade is not a
+correctness, security, or release approval; an F can be the best overall
+implementation if the benefits justify the extra merge work.
+
+Upstream merge commits are recognized by either merge trailer:
+
+- `Signal-Upstream: <ref>` (used by existing history such as `16405062f`, which
+  merged Signal Desktop `8.40.0-alpha.1` at
+  `c1bd1e308ca5339577d55b7380f183ab3040bdcc`)
+- `Upstream: signalapp/Signal-Desktop <ref>` (aligned with Collie Android)
+
+The versioned `shadow-v1` rubric operates on Git trees and histories, not PR
+body text. It locates the Signal Desktop baseline at the PR merge base (or the
+verified historical fork base pin in `tooling/ci/rebase_baselines.py`,
+`v8.39.0-alpha.1` / `01e59719454fec204b3f7902fb663d68419848c9`, when grading
+commits prior to `16405062f`), counts non-restoring modifications to upstream
+paths, checks Signal Desktop churn in the preceding 180 days, and inspects
+recorded conflict sections in up to six recent upgrades.
+
+Generated files (`pnpm-lock.yaml`, `DATABASE_SCHEMA.md`, `ACKNOWLEDGMENTS.md`,
+`packages/*/dist/acknowledgments.md`, `build/dns-fallback.json`, and
+`ts/protobuf/compiled.std.{js,d.ts}`) are excluded from handwritten edit
+budgets. Upstream localization files match `^_locales/[^/]+/messages\.json$`;
+Collie locale shards under `_locales/<lang>/collie/` are fork-owned and never
+counted as upstream edits or runtime coupling.
+
+Removing fork edits is credited per path:
+
+- **Exact:** the file now matches the upstream Signal Desktop snapshot.
+- **Partial:** some fork edits are gone and every remaining edit is unchanged.
+  A shorter rewrite does not qualify and still incurs review cost.
+
+| Grade | Example interpretation |
+| --- | --- |
+| S | No measured added upstream edits or credited removals only; no detected new runtime or generated-file surface |
+| A+ | One tiny insertion on a low-churn path, or Collie-owned runtime work with no measured upstream delta |
+| A | A few small hooks or minor replacement |
+| B | Busy or previously conflicted path, or moderate spread |
+| C | Multiple integration points, repeat-conflict path, or exact detected upstream copy |
+| D | Broad spread, file deletion/relocation, opaque changes, or substantial rewrite |
+| F | Extensive handwritten upstream implementation changes |
+| ? | Shallow history, unrecoverable or unverified reachable upstream baseline, or an upstream merge PR needing resolution review |
+
+Confidence is `low` when the branch is behind its target, when using a
+verified exact fork-base pin (`fork_base`) or an unverified reachable release
+pin (`recovered`) instead of a recorded merge commit, or when fewer than three
+recorded Signal Desktop upgrades exist; the report names which apply.
+
+### Local checks and historical backtests
+
+Check a branch against `origin/main`:
+
+```sh
+python3 tooling/ci/rebase_grade.py --base origin/main --head HEAD --json
+python3 tooling/ci/check_upstream_hotspots.py --base origin/main --head HEAD
+python3 tooling/ci/fork_footprint.py pr-report --base origin/main --head HEAD
+```
+
+Inspect recorded upstream merge conflict resolutions (including for an upgrade
+PR range):
+
+```sh
+python3 tooling/ci/backtest_rebase_grade.py --integrations --history <base>..<head>
+```
+
+Replay accepted PRs against the first subsequent Signal Desktop upgrade in a
+trusted full-history checkout:
+
+```sh
+python3 tooling/ci/backtest_rebase_grade.py --history origin/main \
+  --per-window 500 --windows 10 --magnitude > replay.jsonl
+python3 tooling/ci/backtest_rebase_grade.py --history origin/main \
+  --outcomes-from replay.jsonl > tooling/ci/rebase_outcomes.json
+```
+
+The replay uses `git merge-tree` without executing candidate code or altering
+refs. It distinguishes newly conflicted, removed, and shared conflicting paths
+and measures textual conflict regions; clean textual replays do not prove
+semantic correctness. The initial `tooling/ci/rebase_outcomes.json` replays the
+81 pre-`16405062f` Collie PRs (graded against the verified `v8.39.0-alpha.1`
+fork-base pin) against `16405062f`; `track_record()` quotes counts from it only
+for grades with at least 10 measured PRs under the current rubric.

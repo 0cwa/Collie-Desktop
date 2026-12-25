@@ -10,6 +10,7 @@ Use [`.nvmrc`](.nvmrc) and [`package.json`](package.json) for Node and pnpm vers
 - Follow `0cwa/collie-release-engineering` `docs/DEVELOPMENT-CYCLE.md`. Change app code directly in one-feature PRs from dedicated `origin/main` worktrees.
 - Register new Collie source files in [`tooling/layers.toml`](tooling/layers.toml) using the same feature name as `collieim-android` (checked by `python3 tooling/ci/check_layers.py --base origin/main`, which also blocks new files at the repo root).
 - Keep upstream Signal Desktop changes mergeable: small hooks in upstream monoliths, Collie strings under `_locales/en/collie/`, main-process modules under `app/collie/` (see [docs/SOFT-FORK-ARCHITECTURE.md](docs/SOFT-FORK-ARCHITECTURE.md)).
+- Before pushing, fetch `origin main` and run `python3 tooling/ci/rebase_grade.py --base origin/main --head HEAD` (`?` means not graded, not passed). If upstream burden is high, try one structural reduction; if the hook must stay, explain why in the PR rather than chasing a target grade.
 - Sign commits when configured and preserve original authorship (`git am` or `Co-authored-by:`) on ported changes.
 - For security-sensitive work, follow [docs/security/REVIEW-METHODOLOGY.md](docs/security/REVIEW-METHODOLOGY.md). CodeRabbit rate-limit / in-progress notices are not findings.
 - **Public repo:** name only projects with a public repo (or Collie Pack); describe anything else generically ("the push provider", "the distributor").

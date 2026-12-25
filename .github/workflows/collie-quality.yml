@@ -37,7 +37,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BASE_REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          python3 -m unittest discover -s tooling/ci -p 'test_check_layers.py' -v
+          python3 -m unittest discover -s tooling/ci -p 'test_*.py' -v
           if [[ -n "$BASE_SHA" ]]; then
             git fetch --no-tags --filter=blob:none "$BASE_REPOSITORY" "$BASE_SHA"
             python3 tooling/ci/check_layers.py --base "$BASE_SHA"
