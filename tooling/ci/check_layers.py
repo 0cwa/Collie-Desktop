@@ -21,6 +21,7 @@ KINDS = {"feature", "infra", "upstream"}
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 SOURCE = ("app/", "ts/", "_locales/en/collie/")
 TEST = re.compile(r"^ts/test-|[._]test\.|\.stories\.|/_test-helpers/")
+ALLOWED_ROOT_FILES = {"codemagic.yaml"}
 
 
 def git(root, *args):
@@ -82,7 +83,7 @@ def check_branch(layers, files, added, trailers):
     problems += [
         f"{path}: add nothing new to the repository root; place files under docs/, tooling/, or .github/"
         for path in added_present
-        if "/" not in path
+        if "/" not in path and path not in ALLOWED_ROOT_FILES
     ]
     problems += [f"Layer: {name} is not in {CATALOG}" for name in sorted(set(trailers) - set(layers))]
     return problems

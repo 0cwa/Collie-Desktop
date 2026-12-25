@@ -222,3 +222,81 @@ void test('prepareReleaseAssets refuses to publish when no platform succeeded', 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+void test('prepareReleaseAssets preserves other missing platform reasons when backfilling macOS', () => {
+  const root = mkdtempSync(join(tmpdir(), 'collie-release-partial-backfill-'));
+  try {
+    const artifacts1 = join(root, 'artifacts-1');
+    const upload1 = join(root, 'upload-1');
+
+    mkdirSync(join(artifacts1, 'collie-desktop-linux-x64'), { recursive: true });
+    writeFileSync(
+      join(artifacts1, 'collie-desktop-linux-x64', 'collie-desktop_8.40.0_amd64.deb'),
+      'deb-x64'
+    );
+    writeFileSync(
+      join(artifacts1, 'collie-desktop-linux-x64', 'collie-desktop_8.40.0_x86_64.AppImage'),
+      'appimage-x64'
+    );
+
+    const initial = prepareReleaseAssets({
+      artifactsDir: artifacts1,
+      uploadDir: upload1,
+      existingAssets: [],
+      existingChecksumsText: '',
+      existingBody: "## What's Changed\n* Ship 8.40.0",
+      jobsByName: {
+        'Build Linux packages (arm64)': {
+          conclusion: 'timed_out',
+          html_url: 'https://github.com/0cwa/Collie-Desktop/actions/runs/10/job/21',
+        },
+        'Build macOS packages': {
+          conclusion: 'failure',
+          html_url: 'https://github.com/0cwa/Collie-Desktop/actions/runs/10/job/20',
+          annotations: [
+            {
+              message:
+                'The job was not acquired by Runner of type hosted even after multiple attempts',
+            },
+          ],
+        },
+      },
+      runUrl: 'https://github.com/0cwa/Collie-Desktop/actions/runs/10',
+    });
+
+    const artifacts2 = join(root, 'artifacts-2');
+    const upload2 = join(root, 'upload-2');
+    mkdirSync(join(artifacts2, 'collie-desktop-macos'), { recursive: true });
+    writeFileSync(
+      join(artifacts2, 'collie-desktop-macos', 'collie-desktop-mac-universal-8.40.0.dmg'),
+      'mac-dmg'
+    );
+    writeFileSync(
+      join(artifacts2, 'collie-desktop-macos', 'collie-desktop-mac-arm64-8.40.0.zip'),
+      'mac-arm64-zip'
+    );
+    writeFileSync(
+      join(artifacts2, 'collie-desktop-macos', 'collie-desktop-mac-x64-8.40.0.zip'),
+      'mac-x64-zip'
+    );
+
+    const backfill = prepareReleaseAssets({
+      artifactsDir: artifacts2,
+      uploadDir: upload2,
+      existingAssets: [...initial.newFilesToUpload, 'SHA256SUMS.txt'],
+      existingChecksumsText: readFileSync(initial.sha256Path, 'utf8'),
+      existingBody: initial.releaseBody,
+      jobsByName: {},
+      runUrl: 'https://github.com/0cwa/Collie-Desktop/actions/runs/10',
+    });
+
+    assert.ok(!backfill.releaseBody.includes('macOS (.dmg, .zip)'));
+    assert.ok(
+      backfill.releaseBody.includes(
+        '**Linux (arm64 .deb, .AppImage):** Unavailable because the build job timed out ([build log](https://github.com/0cwa/Collie-Desktop/actions/runs/10/job/21)).'
+      )
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

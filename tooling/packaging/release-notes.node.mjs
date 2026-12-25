@@ -195,6 +195,36 @@ export function buildDisclaimerBlock(missingPlatforms, runUrl) {
 }
 
 /**
+ * Parse previously recorded per-platform disclaimer entries from an existing
+ * release body so backfilling one platform preserves failure details for any
+ * other platform that is still missing.
+ *
+ * @param {string} existingBody
+ * @returns {Map<string, { reason: string; jobUrl?: string }>}
+ */
+export function parseDisclaimerEntries(existingBody) {
+  /** @type {Map<string, { reason: string; jobUrl?: string }>} */
+  const entries = new Map();
+  const startIdx = existingBody.indexOf(DISCLAIMER_START);
+  const endIdx = existingBody.indexOf(DISCLAIMER_END);
+  if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
+    return entries;
+  }
+
+  const block = existingBody.slice(startIdx + DISCLAIMER_START.length, endIdx);
+  for (const line of block.split(/\r?\n/)) {
+    const match =
+      /^>\s*-\s*\*\*(.+?):\*\*\s*Unavailable because\s+(.+?)(?:\s+\(\[build log\]\(([^)]+)\)\))?\.\s*$/.exec(
+        line.trim()
+      );
+    if (!match) continue;
+    const [, label, reason, jobUrl] = match;
+    entries.set(label, { reason, ...(jobUrl ? { jobUrl } : {}) });
+  }
+  return entries;
+}
+
+/**
  * Strip any existing disclaimer block from a release body and optionally
  * prepend a new one. Preserves all other release note content verbatim.
  *
@@ -309,6 +339,8 @@ export function prepareReleaseAssets(opts) {
     }
   }
 
+  const priorDisclaimers = parseDisclaimerEntries(opts.existingBody);
+
   mkdirSync(opts.uploadDir, { recursive: true });
 
   /** @type {string[]} */
@@ -364,11 +396,12 @@ export function prepareReleaseAssets(opts) {
     }
 
     const jobInfo = opts.jobsByName[spec.jobName];
+    const prior = !jobInfo ? priorDisclaimers.get(spec.label) : undefined;
     missingPlatforms.push({
       id: spec.id,
       label: spec.label,
-      reason: summarizeFailureReason(jobInfo),
-      jobUrl: jobInfo?.html_url,
+      reason: prior ? prior.reason : summarizeFailureReason(jobInfo),
+      jobUrl: jobInfo?.html_url ?? prior?.jobUrl,
     });
   }
 

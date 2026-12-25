@@ -712,6 +712,86 @@ jobs:
             printf 'release_action=updated\n' >> "$GITHUB_OUTPUT"
           fi
 
+  fallback-macos-codemagic:
+    name: Trigger Codemagic macOS fallback
+    needs:
+      - prepare
+      - build-macos
+      - publish-release
+    if: >-
+      !cancelled() &&
+      needs.prepare.result == 'success' &&
+      needs.prepare.outputs.should_publish == 'true' &&
+      needs.build-macos.result != 'success' &&
+      needs.publish-release.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+      CODEMAGIC_APP_ID: ${{ vars.CODEMAGIC_APP_ID || secrets.CODEMAGIC_APP_ID }}
+      RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Trigger Codemagic macOS release build
+        run: |
+          node -e '
+            const token = (process.env.CODEMAGIC_API_TOKEN || "").trim();
+            const appId = (process.env.CODEMAGIC_APP_ID || "").trim();
+            if (!token || !appId) {
+              console.log(
+                "macOS build did not succeed, and Codemagic automatic fallback is not configured. " +
+                  "Set GitHub secret CODEMAGIC_API_TOKEN and variable CODEMAGIC_APP_ID (or secret CODEMAGIC_APP_ID) to enable it."
+              );
+              process.exit(0);
+            }
+            const payload = {
+              appId,
+              workflowId: "macos-release-fallback",
+              branch: "main",
+              environment: {
+                variables: {
+                  RELEASE_TAG: process.env.RELEASE_TAG,
+                  SOURCE_SHA: process.env.SOURCE_SHA,
+                  GITHUB_RUN_URL: process.env.GITHUB_RUN_URL,
+                },
+              },
+            };
+            (async () => {
+              const res = await fetch("https://api.codemagic.io/builds", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-auth-token": token,
+                },
+                body: JSON.stringify(payload),
+              });
+              const text = await res.text();
+              if (!res.ok) {
+                console.error(`Codemagic API error (HTTP ${res.status}): ${text}`);
+                process.exit(1);
+              }
+              let data;
+              try {
+                data = JSON.parse(text);
+              } catch {
+                console.error(`Invalid JSON from Codemagic API: ${text}`);
+                process.exit(1);
+              }
+              const buildId = data.buildId || data.build_id || data._id || data.id;
+              if (!buildId) {
+                console.error(`Codemagic API response missing buildId: ${text}`);
+                process.exit(1);
+              }
+              console.log(`Triggered Codemagic macOS fallback build: ${buildId}`);
+              console.log(`Build URL: https://codemagic.io/app/${appId}/build/${buildId}`);
+            })().catch(err => {
+              console.error(err instanceof Error ? err.message : String(err));
+              process.exit(1);
+            });
+          '
+
   # Both collie-flatpak-signing and github-pages environments are restricted to
   # main, so tag-pushed releases publish the .flatpak bundle to GitHub Releases
   # while workflow_dispatch on main also signs and deploys the OSTree feed.
