@@ -1,38 +1,22 @@
-# Copyright 2026 Collie Desktop contributors
+# Copyright 2026 Collie contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Reviewed historical upstream release pins; no network access during grading.
+"""Reviewed historical upstream release pins and fork bases; no network access.
 
-These are release commit identities read from the canonical upstream history.
-Reachability proves an ancestor, not an exact imported source snapshot. Missing
-recorded integration provenance therefore remains unverified relative to a
-recorded merge commit. Never treat a tag from the PR checkout or a newer
-non-ancestor as historical evidence.
+Pins and verified fork bases come from ``fork_grader.toml``. Reachability proves
+an ancestor, not an exact imported source snapshot. A commit listed in
+``fork_bases`` is treated as an exact pre-merge baseline (``source="fork_base"``);
+any other pin is treated as an unverified reachable snapshot
+(``source="reachable_release"``). Once recorded ``Upstream:`` merge commits
+exist, recorded merge parents take precedence and pins are not consulted.
 """
+from __future__ import annotations
+
 import subprocess
 
-# Verified pre-merge fork base, checked 2026-12-24:
-# `01e59719454fec204b3f7902fb663d68419848c9` is the unique merge-base between
-# pre-merge Collie Desktop (`590b3068f11e61126ebdb880f108ce79826658c1`) and
-# Signal Desktop v8.40.0-alpha.1 (`c1bd1e308ca5339577d55b7380f183ab3040bdcc`).
-# Its commit subject and package.json version are `v8.39.0-alpha.1` (no local
-# tag ref points at it in this clone). Only releases reachable before the first
-# recorded integration (`16405062f87f7d93ccee2fe3b8509964caa6a57d`) belong here:
-# from then on recorded parents are used and a pin is never consulted.
-PINS = {
-    "signal": (
-        ("v8.39.0-alpha.1", "01e59719454fec204b3f7902fb663d68419848c9"),
-    ),
-}
-# Verified exact fork bases with zero intervening upstream imports before the
-# first recorded integration (`16405062f87f7d93ccee2fe3b8509964caa6a57d`).
-# `01e59719454fec204b3f7902fb663d68419848c9` is PR #5's exact first parent.
-FORK_BASES = {
-    "signal": frozenset({"01e59719454fec204b3f7902fb663d68419848c9"}),
-}
-REPOSITORY = {"signal": "signalapp/Signal-Desktop"}
+import fork_grader_config as fg_config
 
 
-def is_ancestor(fp, left, right):
+def is_ancestor(fp, left: str, right: str) -> bool:
     try:
         fp.git("merge-base", "--is-ancestor", left, right)
         return True
@@ -48,15 +32,47 @@ def is_ancestor(fp, left, right):
         raise
 
 
-def recover(fp, origin, kind, pins=None):
+def recover(fp, origin: str, kind: str, pins=None, *, fork_bases=None, repository=None, config=None):
     """Select the uniquely maximal reachable release; incomparable pins are ambiguous."""
-    candidates = [(tag, oid) for tag, oid in (PINS if pins is None else pins).get(kind, ())
-                  if is_ancestor(fp, oid, origin)]
-    maxima = [(tag, oid) for tag, oid in candidates
-              if not any(other != oid and is_ancestor(fp, oid, other) for _, other in candidates)]
+    if pins is None or fork_bases is None or repository is None:
+        cfg = config if config is not None else fg_config.load_config()
+        upstream = cfg.upstreams.get(kind)
+        if pins is None:
+            pin_entries = tuple((p.ref, p.commit) for p in upstream.pins) if upstream else ()
+            if upstream:
+                # Include fork bases that are not explicitly duplicated in pins.
+                known_oids = {oid for _, oid in pin_entries}
+                pin_entries += tuple(
+                    (f"fork-base@{oid[:12]}", oid)
+                    for oid in sorted(upstream.fork_bases)
+                    if oid not in known_oids
+                )
+        else:
+            pin_entries = tuple(pins.get(kind, ()))
+        if fork_bases is None:
+            base_oids = upstream.fork_bases if upstream else frozenset()
+        else:
+            base_oids = frozenset(fork_bases.get(kind, ())) if isinstance(fork_bases, dict) else frozenset(fork_bases)
+        repo_name = repository if repository is not None else (upstream.repository if upstream else "")
+    else:
+        pin_entries = tuple(pins.get(kind, ()))
+        base_oids = frozenset(fork_bases.get(kind, ())) if isinstance(fork_bases, dict) else frozenset(fork_bases)
+        repo_name = repository
+
+    candidates = [(tag, oid) for tag, oid in pin_entries if is_ancestor(fp, oid, origin)]
+    maxima = [
+        (tag, oid)
+        for tag, oid in candidates
+        if not any(other != oid and is_ancestor(fp, oid, other) for _, other in candidates)
+    ]
     if not maxima or len({oid for _, oid in maxima}) != 1:
         return None
     tag, oid = maxima[-1]
-    source = "fork_base" if oid in FORK_BASES.get(kind, ()) else "reachable_release"
-    return {"kind": kind, "repository": REPOSITORY[kind], "ref": tag, "upstream_parent": oid,
-            "source": source}
+    source = "fork_base" if oid.lower() in {b.lower() for b in base_oids} else "reachable_release"
+    return {
+        "kind": kind,
+        "repository": repo_name,
+        "ref": tag,
+        "upstream_parent": oid,
+        "source": source,
+    }

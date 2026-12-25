@@ -109,7 +109,7 @@ class ForkFootprintTests(unittest.TestCase):
         self.assertEqual(fp.inline_code("`path`"), "`` `path` ``")
         self.assertEqual(fp.inline_code("path`"), "`` path` ``")
         content = fp.bounded_comment("line\n" * 100_000)
-        self.assertTrue(content.startswith(fp.COMMENT_MARKER))
+        self.assertTrue(content.startswith(fp.get_config().comment_marker))
         self.assertLessEqual(len(content.encode("utf-8")), fp.MAX_COMMENT_BYTES)
         self.assertIn("shortened to fit", content)
 
@@ -164,6 +164,7 @@ class ForkFootprintTests(unittest.TestCase):
         self.assertNotIn("--report-b64", consumer)
         self.assertEqual(consumer.count("group: fork-footprint-comment-pr-"), 1)
         self.assertIn("queue: max", consumer)
+        self.assertIn("verify_vendored.py", quality)
         self.assertIn("-p 'test_*.py'", quality)
 
     def test_upstream_merges_recognizes_both_trailer_formats(self):
@@ -250,14 +251,15 @@ class ForkFootprintTests(unittest.TestCase):
     def test_post_report_validates_identity_marker_head_and_bound(self):
         base = "b" * 40
         head = "a" * 40
-        report = f"{fp.COMMENT_MARKER}\nBase: `{base}` · Head: `{head}`\n"
+        marker = fp.get_config().comment_marker
+        report = f"{marker}\nBase: `{base}` · Head: `{head}`\n"
         encoded = fp.base64.b64encode(report.encode()).decode()
         with patch.dict("os.environ", {"GITHUB_REPOSITORY": "owner/repo", "PR_NUMBER": "7",
                                         "EXPECTED_REPOSITORY": "owner/repo", "EXPECTED_PR_NUMBER": "7",
                                         "EXPECTED_BASE_SHA": base, "EXPECTED_HEAD_SHA": head}), \
                 patch.object(fp, "sticky_comment", return_value={"id": 1}) as post:
             self.assertEqual(fp.post_report("owner/repo", "7", base, head, encoded), {"id": 1})
-            post.assert_called_once_with(report, base, head)
+            post.assert_called_once_with(report, base, head, config=fp.get_config())
             with self.assertRaisesRegex(ValueError, "repository, pull request number"):
                 fp.post_report("other/repo", "7", base, head, encoded)
             with self.assertRaisesRegex(ValueError, "repository, pull request number"):
@@ -273,7 +275,8 @@ class ForkFootprintTests(unittest.TestCase):
 
     def test_post_report_reads_encoded_payload_from_environment(self):
         base, head = "b" * 40, "a" * 40
-        report = f"{fp.COMMENT_MARKER}\nBase: `{base}` · Head: `{head}`\n"
+        marker = fp.get_config().comment_marker
+        report = f"{marker}\nBase: `{base}` · Head: `{head}`\n"
         encoded = fp.base64.b64encode(report.encode()).decode()
         env = {"GITHUB_REPOSITORY": "owner/repo", "PR_NUMBER": "7", "EXPECTED_REPOSITORY": "owner/repo",
                "EXPECTED_PR_NUMBER": "7", "EXPECTED_BASE_SHA": base, "EXPECTED_HEAD_SHA": head,
@@ -281,13 +284,13 @@ class ForkFootprintTests(unittest.TestCase):
         with patch.dict("os.environ", env), patch.object(fp, "sticky_comment", return_value={"id": 1}) as post:
             self.assertEqual(fp.main(["post-report", "--repository", "owner/repo", "--pr", "7",
                                       "--base", base, "--head", head]), 0)
-        post.assert_called_once_with(report, base, head)
+        post.assert_called_once_with(report, base, head, config=fp.get_config())
 
     def test_workflow_run_fork_fallback_uses_encoded_head_and_validates_live_pr(self):
         sha = "a" * 40; base = "b" * 40; merge = "c" * 40
         run = {"event": "pull_request", "id": 12, "head_sha": sha, "head_branch": "feature/a b",
                "head_repository": {"full_name": "fork-owner/repo"}}
-        pr = {"number": 7, "head": {"sha": sha, "repo": {"full_name": "fork-owner/repo"}},
+        pr = {"number": 7, "state": "open", "head": {"sha": sha, "repo": {"full_name": "fork-owner/repo"}},
               "base": {"sha": base, "repo": {"full_name": "owner/repo"}}}
         meta = {"run_id": 12, "run_head_sha": sha, "pr_number": 7, "base_sha": base,
                 "head_sha": sha, "merge_sha": merge}
@@ -315,7 +318,8 @@ class ForkFootprintTests(unittest.TestCase):
 
     def test_workflow_run_outputs_bounded_base64_report_after_validation(self):
         base, head = "b" * 40, "a" * 40
-        report = f"{fp.COMMENT_MARKER}\nBase: `{base}` · Head: `{head}`\n"
+        marker = fp.get_config().comment_marker
+        report = f"{marker}\nBase: `{base}` · Head: `{head}`\n"
         report += "measurement\n" * 6000 + "last file\n"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -342,6 +346,7 @@ class ForkFootprintTests(unittest.TestCase):
 
     def test_workflow_run_skips_comment_if_pr_moves_during_report_generation(self):
         base, head = "b" * 40, "a" * 40
+        marker = fp.get_config().comment_marker
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             event, meta, output, summary = (root / name for name in ("event.json", "meta.json", "output", "summary"))
@@ -353,7 +358,7 @@ class ForkFootprintTests(unittest.TestCase):
                     patch.object(fp, "validate_workflow_run", return_value={"pr_number": 7, "base_sha": base,
                                                                               "head_sha": head}), \
                     patch.object(fp, "entanglement", return_value={}), \
-                    patch.object(fp, "pr_markdown", return_value=f"{fp.COMMENT_MARKER}\nBase: `{base}` · Head: `{head}`\n"), \
+                    patch.object(fp, "pr_markdown", return_value=f"{marker}\nBase: `{base}` · Head: `{head}`\n"), \
                     patch.object(fp, "live_pr_revisions_match", return_value=False):
                 self.assertEqual(fp.main(["validate-run", "--event", str(event), "--meta", str(meta)]), 0)
             self.assertEqual(output.read_text(), "should_comment=false\n")
@@ -401,6 +406,7 @@ class ForkFootprintTests(unittest.TestCase):
         report = {"base": "base-full-sha", "head": "head-full-sha", "upgrade_merges": [],
                   "upgrade_conflict_recurrence": [], "drift_intersection": [], "feature_collisions": []}
         with patch.object(fp, "upstream_merges", return_value=[]), patch.object(fp, "paths_between", return_value=[]), \
+                patch.object(fp, "suspicious_upstream_trailers", return_value=[]), \
                 patch("check_upstream_hotspots.range_has_upstream_merge", return_value=True), \
                 patch("rebase_grade.report_lines", return_value=["## Rebase burden: ? (advisory)", ""]):
             body = fp.pr_markdown(report)
@@ -414,21 +420,22 @@ class ForkFootprintTests(unittest.TestCase):
         for target in ("analyze", "render"):
             real, calls = getattr(rebase_grade, target), []
 
-            def fail_once(*args):
+            def fail_once(*args, **kwargs):
                 calls.append(args)
                 if len(calls) == 1:
                     raise KeyError("::error::forged\nline")
-                return real(*args)
+                return real(*args, **kwargs)
 
             errors = io.StringIO()
             with self.subTest(target), patch.object(rebase_grade, target, side_effect=fail_once), \
                     patch.object(fp, "upstream_merges", return_value=[]), \
                     patch.object(fp, "paths_between", return_value=[]), \
+                    patch.object(fp, "suspicious_upstream_trailers", return_value=[]), \
                     patch("check_upstream_hotspots.range_has_upstream_merge", return_value=True), \
                     contextlib.redirect_stderr(errors):
                 body = fp.pr_markdown(report)
-            self.assertIn("Rebase burden: ?", body)
-            self.assertIn("Upstream merge is exempt from edit limits", body)
+                self.assertIn("Rebase burden: ?", body)
+                self.assertIn("Upstream merge is exempt from edit limits", body)
             self.assertIn("KeyError", errors.getvalue())
             self.assertFalse(any(line.startswith("::") for line in errors.getvalue().splitlines()))
 
@@ -442,14 +449,16 @@ class ForkFootprintTests(unittest.TestCase):
                 patch.object(fp, "latest_upstreams", return_value={"signal": "ref"}), \
                 patch.object(fp, "tree_blobs", return_value=edits), \
                 patch.object(fp, "paths_between", return_value=[*edits, "app/collie/Own.ts"]), \
-                patch.object(busy, "file_edit", side_effect=lambda *args: edits[args[-1]]) as measure, \
+                patch.object(fp, "suspicious_upstream_trailers", return_value=[]), \
+                patch.object(busy, "file_edit", side_effect=lambda *args, **kwargs: edits[args[-1]]) as measure, \
                 patch.object(busy, "range_has_upstream_merge", return_value=False), \
                 patch.object(busy, "busy_file_edits", return_value=("v8.40.0-alpha.1", [])), \
                 patch("rebase_grade.report_lines", return_value=["## Rebase burden: ? (advisory)", ""]):
             body = fp.pr_markdown(report)
-        measure.assert_any_call("base", "ancestor", "head", "ts/A.ts")
-        measure.assert_any_call("base", "ref", "ancestor", "ts/A.ts")
-        measure.assert_any_call("base", "ref", "head", "ts/A.ts")
+        cfg = fp.get_config()
+        measure.assert_any_call("base", "ancestor", "head", "ts/A.ts", config=cfg)
+        measure.assert_any_call("base", "ref", "ancestor", "ts/A.ts", config=cfg)
+        measure.assert_any_call("base", "ref", "head", "ts/A.ts", config=cfg)
         self.assertIn("Cumulative difference from Signal Desktop", body)
         self.assertIn("3 hunks, 4 replaced, +31 inserted, -3 deleted, 2 decision lines", body)
         self.assertLess(body.index("ts/B.ts"), body.index("ts/A.ts"))
@@ -465,12 +474,12 @@ class ForkFootprintTests(unittest.TestCase):
     @patch.object(fp, "target_policy_matches", return_value=True)
     def test_busy_upstream_lines_use_the_required_check_rules(self, matches):
         import check_upstream_hotspots as busy
-        rows = [busy.BusyFile("ts/Thread.ts", busy.Edit(1, 10, 0, 0, 2), 1, True),
-                busy.BusyFile("ts/Small.ts", busy.Edit(1, 1, 0, 0, 0), 20, False)]
+        rows = [busy.BusyFile("ts/Thread.ts", busy.Edit(1, 10, 0, 0, 2), 1, True, upstream_name="Signal Desktop"),
+                busy.BusyFile("ts/Small.ts", busy.Edit(1, 1, 0, 0, 0), 20, False, upstream_name="Signal Desktop")]
         with patch.object(busy, "range_has_upstream_merge", return_value=False), \
                 patch.object(busy, "busy_file_edits", return_value=("v8.40.0-alpha.1", rows)) as edits:
             lines = fp.busy_upstream_lines("base-sha", "head-sha", {})
-        edits.assert_called_once_with("base-sha", "head-sha", edits={})
+        edits.assert_called_once_with("base-sha", "head-sha", edits={}, config=fp.get_config())
         text = "\n".join(lines)
         self.assertIn("1 of 2 checked files over budget", text)
         self.assertIn("`ts/Thread.ts` — 1 hunk, 10 replaced", text)
@@ -632,12 +641,13 @@ class ForkFootprintTests(unittest.TestCase):
 
     def test_generated_paths_are_excluded_from_hotspot_budgets(self):
         import check_upstream_hotspots as busy
+        cfg = busy.get_config()
         for path in ("pnpm-lock.yaml", "danger/pnpm-lock.yaml", "DATABASE_SCHEMA.md",
                      "ACKNOWLEDGMENTS.md", "packages/clonefile/dist/acknowledgments.md",
                      "build/dns-fallback.json", "ts/protobuf/compiled.std.js", "ts/protobuf/compiled.std.d.ts"):
-            self.assertTrue(busy.GENERATED_PATH_RE.match(path), path)
+            self.assertTrue(cfg.is_generated(path), path)
         for path in ("app/main.main.ts", "ts/components/Preferences.dom.tsx", "_locales/en/collie/settings.json"):
-            self.assertFalse(busy.GENERATED_PATH_RE.match(path), path)
+            self.assertFalse(cfg.is_generated(path), path)
 
 
 if __name__ == "__main__":

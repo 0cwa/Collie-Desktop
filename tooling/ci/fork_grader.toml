@@ -1,0 +1,103 @@
+# Copyright 2026 Collie Desktop contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Configuration for the vendored canonical Collie fork grader.
+# [vendor] and [vendor.files] are managed by sync_vendor.py in
+# 0cwa/collie-release-engineering and verified by tooling/ci/verify_vendored.py.
+
+repo_label = "Collie Desktop"
+fork_owned_label = "Collie-owned"
+provenance_prefix = "collie"
+comment_marker = "<!-- collie-desktop-fork-footprint -->"
+user_agent = "collie-desktop-fork-footprint"
+policy_check_name = "Fork footprint (advisory)"
+reasons_env = "COLLIE_PR_BODY"
+docs_ref = "docs/SOFT-FORK-ARCHITECTURE.md"
+localization_advice = "keep Collie strings in Collie-owned locale shards under _locales/en/collie/"
+
+[upstreams.signal]
+repository = "signalapp/Signal-Desktop"
+display_name = "Signal Desktop"
+trailers = [
+    "^Upstream: signalapp/Signal-Desktop[ \\t]+(.+)$",
+    "^Signal-Upstream:[ \\t]+(.+)$",
+]
+# Verified pre-merge fork base, checked 2026-12-24:
+# `01e59719454fec204b3f7902fb663d68419848c9` is PR #5's exact first parent and
+# the unique merge-base between pre-merge Collie Desktop (`590b3068f`) and
+# Signal Desktop v8.40.0-alpha.1 (`c1bd1e308`). Only releases reachable before
+# the first recorded integration (`16405062f87f7d93ccee2fe3b8509964caa6a57d`)
+# belong here; from then on recorded parents are used.
+fork_bases = ["01e59719454fec204b3f7902fb663d68419848c9"]
+
+[[upstreams.signal.pins]]
+ref = "v8.39.0-alpha.1"
+commit = "01e59719454fec204b3f7902fb663d68419848c9"
+
+[hotspot]
+primary_lineage = "signal"
+source_suffixes = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".scss", ".css"]
+generated_path_regex = "^(?:(?:.+/)?pnpm-lock\\.yaml|DATABASE_SCHEMA\\.md|ACKNOWLEDGMENTS\\.md|packages/[^/]+/dist/acknowledgments\\.md|build/dns-fallback\\.json|ts/protobuf/compiled\\.std\\.(?:js|d\\.ts))$"
+fork_owned_prefixes = ["tooling/", "docs/", ".github/"]
+fork_owned_paths = []
+decision_regex = "\\b(?:if|switch|for|while|catch)\\s*\\(|\\bcase\\s|&&|\\|\\||\\?\\?"
+days = 180
+min_commits = 6
+max_busy_hunks = 3
+max_other_hunks = 6
+max_replaced = 9
+
+[paths]
+runtime_suffixes = [
+    ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+    ".scss", ".css", ".proto", ".html", ".json", ".gyp", ".c", ".cc", ".cpp", ".h", ".rs",
+]
+runtime_exclude_prefixes = [
+    "docs/", "tooling/", ".github/", ".oxlint/", "_locales/", "fixtures/", "test/", "codemods/",
+]
+localization_regex = "^_locales/[^/]+/messages\\.json$"
+test_regex = "(?i)/_test-helpers/|^ts/test-|[._]test\\.|\\.stories\\."
+non_code_advice_prefixes = []
+non_code_advice_paths = []
+lockfile_paths = []
+lockfile_names = ["pnpm-lock.yaml"]
+security_regex = "(trust|credential|secret|token|certificate|crypto|encrypt|decrypt|permission|exported|webview|sql(raw)?|ipc|sandbox|auth|pin|backup|keystore|portal)"
+manifest_filenames = ["package.json", "pnpm-lock.yaml", "electron-builder.yml", "binding.gyp"]
+catalog_paths = ["tooling/layers.toml"]
+
+[paths.domain_hints.D1]
+title = "IPC, preload, sandbox, and renderer boundaries"
+keywords = ["ipc", "phase0-sandbox", "phase1-ipc", "sandbox", "window.d.ts", "csp", "main_window"]
+
+[paths.domain_hints.D2]
+title = "Passphrase lock, account storage, auth, and linked devices"
+keywords = ["passphrase", "accountstorage", "account_storage", "auth", "identity", "unlink", "portal"]
+
+[paths.domain_hints.D3]
+title = "Backup, restore, keys, SQL, and migrations"
+keywords = ["backup", "restore", "sql", "migration", "key", "database", "storage", "clonefile"]
+
+[paths.domain_hints.D4]
+title = "Messaging, conversation, groups, attachments, calling, and logging"
+keywords = ["message", "conversation", "group", "attachment", "call", "webrtc", "ringrtc", "logging", "debuglog"]
+
+[paths.domain_hints.D5]
+title = "Packaging, Flatpak, updater, donations, branding, and build"
+keywords = ["flatpak", "updat", "donation", "branding", "package.json", "packaging", "rebrand", "rolldown", "build"]
+
+[paths.domain_hints.D6]
+title = "Signal Desktop merge seams and shared files"
+keywords = [""]
+
+[vendor]
+source_repo = "0cwa/collie-release-engineering"
+commit = "18101a455dcac543b6275750af233504cbf01255"
+
+[vendor.files]
+"backtest_rebase_grade.py" = "fe58fe8d44160cd0c030d8452dd1d13848f014f0ac6a2188ee717f21358b2978"
+"check_upstream_hotspots.py" = "2d4a12363572c4991d68f00d7d52ef457714151b77a75d7c10ec1e9ba62c542e"
+"fork_footprint.py" = "071e225054b4e850847e7209c0abbb0bb99ceea46477c563346c3b646cf950fe"
+"fork_grader_config.py" = "ca3bd61d5025c7c944180f6f8d9643eb32559d4fcaefbe5437fc7dcbeedc55c7"
+"rebase_baselines.py" = "3ccb16e158b3180a1ca573fb7ffa8e205f1501963335938c52be1259a8884b9f"
+"rebase_grade.py" = "07db9e6baffdf70b4cd080fab7e13994eeff67c74225bc0ba5849bd4d08af2f0"
+"verify_vendored.py" = "5bec9d18e99b3c9be26af24240fe3b25b339a93ed139834b76ecf3253d555b3a"
