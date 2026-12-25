@@ -8,6 +8,22 @@ import type { DesktopReleaseHistoryReleaseType } from './desktopReleaseHistory.s
 export const desktopReleaseHistory: ReadonlyArray<DesktopReleaseHistoryReleaseType> =
   [
     {
+      version: '8.40.2',
+      publishedAt: '2026-12-25',
+      entries: [
+        {
+          topic: 'reliability',
+          text: 'Sync with upstream Signal Desktop main (0 commits behind), including updated DNS fallback entries.',
+          pullRequest: 175,
+        },
+        {
+          topic: 'packaging',
+          text: 'Fix Codemagic macOS release fallback configuration validation.',
+          pullRequest: 174,
+        },
+      ],
+    },
+    {
       version: '8.40.1',
       publishedAt: '2026-12-25',
       entries: [
