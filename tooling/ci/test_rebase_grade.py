@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Grade ceilings and reproducible, side-effect-free Git replay fixtures for Collie Desktop."""
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 import io
 import json
 from pathlib import Path
@@ -12,8 +13,10 @@ from unittest.mock import patch
 
 import backtest_rebase_grade as backtest
 import fork_footprint as fp
+import fork_grader_config as fg_config
 import rebase_baselines as baselines
 import rebase_grade as grade
+import verify_vendored
 
 
 def row(**changes):
@@ -42,10 +45,15 @@ class GradeCeilings(unittest.TestCase):
         self.assertEqual(grade.grade_rows([row(deleted_file=True)])["grade"], "D")
 
     def test_localization_regex_matches_upstream_only(self):
-        self.assertTrue(grade.LOCALIZATION_PATH.search("_locales/sv/messages.json"))
-        self.assertTrue(grade.LOCALIZATION_PATH.search("_locales/en/messages.json"))
-        self.assertFalse(grade.LOCALIZATION_PATH.search("_locales/en/collie/settings.json"))
-        self.assertFalse(grade.LOCALIZATION_PATH.search("ts/locales/messages.json"))
+        cfg = grade.get_config()
+        self.assertTrue(cfg.is_localization("_locales/sv/messages.json"))
+        self.assertTrue(cfg.is_localization("_locales/en/messages.json"))
+        self.assertFalse(cfg.is_localization("_locales/en/collie/settings.json"))
+        self.assertFalse(cfg.is_localization("ts/locales/messages.json"))
+
+    def test_vendored_hashes(self):
+        config_path = Path(grade.__file__).with_name("fork_grader.toml")
+        self.assertEqual(verify_vendored.verify(config_path), [])
 
     def test_restoration_is_not_new_debt(self):
         self.assertEqual(grade.grade_rows([row(restored=True, lines=1000, prior_conflicts=4)])["grade"], "S")
@@ -157,12 +165,21 @@ class GitFixture(unittest.TestCase):
         self.write("ts/A.ts", "one\0two\n")
         self.assertEqual(grade.analyze(fp, hooked, self.commit("binary"))["grade"], "D")
 
+    def _config_with_signal(self, pins, fork_bases):
+        cfg = fg_config.load_config()
+        signal = replace(
+            cfg.upstreams["signal"],
+            pins=tuple(fg_config.UpstreamPin(ref=ref, commit=oid) for ref, oid in pins),
+            fork_bases=frozenset(fork_bases),
+        )
+        return replace(cfg, upstreams={**cfg.upstreams, "signal": signal})
+
     def test_verified_fork_base_pin_emits_real_grade_with_low_confidence(self):
         self.git("switch", "-c", "pre-merge", self.fork_base)
         self.write("ts/A.ts", "one\nhook\ntwo\nthree\n")
         head = self.commit("pre-merge hook")
-        with patch.object(baselines, "PINS", {"signal": (("v8.39.0-alpha.1", self.fork_base),)}), \
-                patch.object(baselines, "FORK_BASES", {"signal": frozenset({self.fork_base})}):
+        cfg = self._config_with_signal([("v8.39.0-alpha.1", self.fork_base)], [self.fork_base])
+        with patch.object(fg_config, "load_config", return_value=cfg):
             result = grade.analyze(fp, self.fork_base, head)
         self.assertEqual(result["grade"], "A+")
         self.assertEqual(result["evidence_status"], "fork_base")
@@ -176,8 +193,8 @@ class GitFixture(unittest.TestCase):
         self.git("switch", "-c", "pre-merge-unverified", self.fork_base)
         self.write("ts/A.ts", "one\nhook\ntwo\nthree\n")
         head = self.commit("pre-merge hook")
-        with patch.object(baselines, "PINS", {"signal": (("v8.39.0-alpha.1", self.fork_base),)}), \
-                patch.object(baselines, "FORK_BASES", {"signal": frozenset()}):
+        cfg = self._config_with_signal([("v8.39.0-alpha.1", self.fork_base)], [])
+        with patch.object(fg_config, "load_config", return_value=cfg):
             result = grade.analyze(fp, self.fork_base, head)
             clean = grade.analyze(fp, self.fork_base, self.fork_base)
         self.assertEqual(result["grade"], "?")
@@ -193,7 +210,8 @@ class GitFixture(unittest.TestCase):
 
     def test_unrecoverable_baseline_returns_question_mark(self):
         self.git("switch", "-c", "orphan", self.fork_base)
-        with patch.object(baselines, "PINS", {"signal": ()}):
+        cfg = self._config_with_signal([], [])
+        with patch.object(fg_config, "load_config", return_value=cfg):
             result = grade.analyze(fp, self.fork_base, self.fork_base)
         self.assertEqual(result["grade"], "?")
         self.assertEqual(result["evidence_status"], "unavailable")
