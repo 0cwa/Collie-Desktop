@@ -97,9 +97,12 @@ Upstream merge commits are recognized by either merge trailer:
   `c1bd1e308ca5339577d55b7380f183ab3040bdcc`)
 - `Upstream: signalapp/Signal-Desktop <ref>` (aligned with Collie Android)
 
-The versioned `shadow-v1` rubric operates on Git trees and histories, not PR
+The versioned `shadow-v1` rubric runs the canonical fork-grader engine vendored
+from `0cwa/collie-release-engineering` and configured in
+`tooling/ci/fork_grader.toml` (hashes checked by `tooling/ci/verify_vendored.py`
+in CI and tests). It operates on Git trees and histories, not PR
 body text. It locates the Signal Desktop baseline at the PR merge base (or the
-verified historical fork base pin in `tooling/ci/rebase_baselines.py`,
+verified historical fork base pin in `tooling/ci/fork_grader.toml`,
 `v8.39.0-alpha.1` / `01e59719454fec204b3f7902fb663d68419848c9`, when grading
 commits prior to `16405062f`), counts non-restoring modifications to upstream
 paths, checks Signal Desktop churn in the preceding 180 days, and inspects
