@@ -9,10 +9,9 @@ workflows:
     environment:
       groups:
         - collie_release
-      vars:
-        RELEASE_TAG: ''
-        SOURCE_SHA: ''
-        GITHUB_RUN_URL: ''
+      # RELEASE_TAG, SOURCE_SHA, and optional GITHUB_RUN_URL are supplied at
+      # trigger time via the Codemagic API (environment.variables) or manual
+      # build settings; Codemagic rejects empty strings in environment.vars.
     scripts:
       - name: Validate release metadata and check out verified commit
         script: |
