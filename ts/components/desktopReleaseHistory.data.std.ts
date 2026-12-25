@@ -8,6 +8,27 @@ import type { DesktopReleaseHistoryReleaseType } from './desktopReleaseHistory.s
 export const desktopReleaseHistory: ReadonlyArray<DesktopReleaseHistoryReleaseType> =
   [
     {
+      version: '8.40.1',
+      publishedAt: '2026-12-25',
+      entries: [
+        {
+          topic: 'reliability',
+          text: 'Sync with upstream Signal Desktop v8.40.0-beta.4, including profile avatar URLs, attachment handling improvements, and time-format preferences.',
+          pullRequest: 171,
+        },
+        {
+          topic: 'privacy',
+          text: 'Update vulnerable axios, plist, and semver dependencies.',
+          pullRequest: 172,
+        },
+        {
+          topic: 'packaging',
+          text: 'Add automatic Codemagic macOS release fallback and deploy Flatpak updates even on partial-platform releases.',
+          pullRequest: 170,
+        },
+      ],
+    },
+    {
       version: '8.40.0',
       publishedAt: '2026-12-24',
       entries: [
