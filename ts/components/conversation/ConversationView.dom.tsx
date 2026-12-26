@@ -85,7 +85,7 @@ export function ConversationView({
         return;
       }
 
-      if (event.dataTransfer.types[0] !== 'Files') {
+      if (!event.dataTransfer.types.includes('Files')) {
         return;
       }
 
