@@ -208,6 +208,7 @@ kind = "feature"
 about = "Offline translation of selected messages"
 paths = [
   "app/collie/localTranslation.main.ts",
+  "app/collie/localTranslationSession.std.ts",
   "app/localTranslation*.ts",
   "tooling/local-translation-worker/**",
   "ts/components/conversation/MessageTranslation.dom.tsx",
