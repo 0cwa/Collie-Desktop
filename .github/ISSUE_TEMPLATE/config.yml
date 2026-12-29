@@ -10,8 +10,8 @@ contact_links:
     url: https://github.com/0cwa/collieim-android/discussions
     about: Share ideas, feature requests, and questions in Collie Discussions.
   - name: 🔒 Security advisories
-    url: https://github.com/0cwa/Collie-Desktop/security/advisories/new
-    about: Report a security vulnerability privately to the Collie maintainers.
+    url: https://github.com/0cwa/collieim-android/security/advisories/new
+    about: Report a security vulnerability privately to the Collie maintainers (mention 0cwa/Collie-Desktop).
   - name: 📖 Contribution instructions
     url: https://github.com/0cwa/Collie-Desktop/blob/main/CONTRIBUTING.md
     about: Want to contribute to Collie Desktop? Start here.

@@ -45,7 +45,7 @@ pnpm start
 - **Matrix:** [#collieim:worldethicaldataforum.org](https://matrix.to/#/#collieim:worldethicaldataforum.org)
 - **Q&A and Discussions:** [Collie Discussions](https://github.com/0cwa/collieim-android/discussions)
 - **Bug reports and pull requests:** Search [existing issues](https://github.com/0cwa/Collie-Desktop/issues) before opening a new report, and see [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started.
-- **Security advisories:** Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/0cwa/Collie-Desktop/security/advisories/new).
+- **Security advisories:** Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/0cwa/collieim-android/security/advisories/new) (mention `0cwa/Collie-Desktop`).
 - **Translations:** Collie's own desktop strings are translated on [Hosted Weblate](https://hosted.weblate.org/projects/collie-im/desktop/), next to Collie IM for Android. They live in `_locales/<language>/collie/`, with the English in [`_locales/en/collie/`](_locales/en/collie/). Signal's strings keep Signal's translations:
 
   [![Translation status](https://hosted.weblate.org/widget/collie-im/svg-badge.svg)](https://hosted.weblate.org/engage/collie-im/?utm_source=widget)
