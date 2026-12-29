@@ -472,7 +472,7 @@ about = "Shared test infrastructure and fixtures"
 [layers.docs]
 kind = "infra"
 about = "Documentation and agent instructions"
-paths = ["docs/**", "AGENTS.md"]
+paths = [".github/SECURITY.md", "docs/**", "AGENTS.md"]
 
 [layers.distribution]
 kind = "infra"
