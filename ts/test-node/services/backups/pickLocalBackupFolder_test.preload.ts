@@ -4,7 +4,7 @@
 
 import { assert } from 'chai';
 import * as sinon from 'sinon';
-import { existsSync } from 'node:fs';
+import { existsSync, linkSync, readdirSync, statSync } from 'node:fs';
 import { chmod, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -258,6 +258,47 @@ describe('pickLocalBackupFolder lock cancellation', () => {
       getLocalBackupFolder(itemStorage.get('localBackupFolder')),
       previousDir
     );
+  });
+
+  ['lock', 'abort'].forEach(reason => {
+    it(`closes and removes an opened probe without writing on ${reason}`, async () => {
+      const target = join(nextDir, LOCAL_BACKUP_DIR_NAME);
+      await mkdir(target);
+      const witness = join(rootDir, 'probe-witness');
+      const controller = new AbortController();
+      sandbox.stub(window.IPC, 'showOpenFolderDialog').resolves({
+        canceled: false,
+        dirPath: nextDir,
+      });
+      sandbox.stub(window.IPC.passphraseLock, 'isLocked').callsFake(() => {
+        const probe = readdirSync(target).find(name =>
+          name.startsWith('.write-test-')
+        );
+        if (probe) {
+          // Keep the inode observable after cleanup to detect even a late write.
+          linkSync(join(target, probe), witness);
+          if (reason === 'lock') {
+            window.dispatchEvent(new Event(LOCKED_EVENT));
+          } else {
+            controller.abort();
+          }
+        }
+        return false;
+      });
+
+      const selected = await backupsService.pickLocalBackupFolder(
+        controller.signal
+      );
+
+      assert.isUndefined(selected);
+      assert.equal(statSync(witness).size, 0);
+      assert.deepEqual(await readdir(target), []);
+      sinon.assert.notCalled(createOrUpdateItemSpy);
+      assert.equal(
+        getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+        previousDir
+      );
+    });
   });
 
   it('skips write probe and durable write when LOCKED_EVENT fires inside prepareBackupFolder before probing', async function () {

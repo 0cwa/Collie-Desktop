@@ -513,15 +513,25 @@ export async function prepareBackupFolder(
   }
   const probe = join(target, `.write-test-${randomUUID()}`);
   const check = () => checkBackupRoot(root);
-  const file = await openBackupFile(probe, check);
+  const file = await openBackupFile(probe, check, isCanceled);
+  if (!file) {
+    return undefined;
+  }
+  // Once created, always close and remove the probe, even after cancellation.
   try {
     try {
+      if (isCanceled?.()) {
+        return undefined;
+      }
       await file.writeFile('test');
     } finally {
       await file.close();
     }
   } finally {
     await removeBackupFile(probe, check);
+  }
+  if (isCanceled?.()) {
+    return undefined;
   }
 
   await checkContents();

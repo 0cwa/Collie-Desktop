@@ -402,6 +402,7 @@ paths = [
   "ts/components/PreferencesBackups.dom.test.tsx",
   "ts/components/collie/BackupAuthGate.dom.tsx",
   "ts/components/preferences/SignalAccountKeysButton.dom.test.tsx",
+  "ts/test-node/services/backups/backupFolderCancellation_test.node.ts",
   "ts/test-node/services/backups/pickLocalBackupFolder_test.preload.ts",
   "ts/test-node/util/collieLinuxOSAuth_test.node.ts",
   "ts/util/os/collieLinuxOSAuth.node.ts",
