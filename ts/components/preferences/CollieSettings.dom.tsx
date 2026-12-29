@@ -25,9 +25,7 @@ export type CollieSettingsProps = Readonly<{
   // Privacy
   discardUnknownDirectMessages: boolean;
   onDiscardUnknownDirectMessagesChange: (value: boolean) => void;
-  groupAdmissionEnabled: boolean;
-  groupAdmissionSaving: boolean;
-  onGroupAdmissionChange: (value: boolean) => void;
+  groupAdmissionSettings?: ReactNode;
 
   // Calls
   deviceCallingDisabled: boolean;
@@ -88,14 +86,9 @@ export function CollieSettings(props: CollieSettingsProps): ReactNode {
               checked={props.discardUnknownDirectMessages}
               onCheckedChange={props.onDiscardUnknownDirectMessagesChange}
             />
-            <AxoSwitchItem.Root
-              label={i18n('icu:Preferences--group-admission')}
-              description={i18n('icu:Preferences--group-admission-description')}
-              checked={props.groupAdmissionEnabled}
-              disabled={props.groupAdmissionSaving}
-              onCheckedChange={props.onGroupAdmissionChange}
-            />
           </PreferencesList>
+
+          {props.groupAdmissionSettings}
 
           <PreferencesList label={i18n('icu:CollieSettings__calls')}>
             <AxoSwitchItem.Root

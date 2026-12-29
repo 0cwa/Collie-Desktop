@@ -41,11 +41,6 @@ import {
   DEFAULT_AUTO_DOWNLOAD_ATTACHMENT,
 } from '../../textsecure/Storage.dom.ts';
 import { refreshWebLinkPreview } from '../../services/LinkPreview.preload.ts';
-import {
-  isGroupAdmissionEnabled,
-  setGroupAdmissionEnabled,
-} from '../../util/groupAdmission.preload.ts';
-import { isGroupV2 } from '../../util/whatTypeOfConversation.dom.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import * as Errors from '../../types/errors.std.ts';
 import {
@@ -92,6 +87,7 @@ import { sendSyncRequests } from '../../textsecure/syncRequests.preload.ts';
 import { SmartUpdateDialog } from './UpdateDialog.dom.tsx';
 import { Preferences } from '../../components/Preferences.dom.tsx';
 import type { ColliePreferencesProps } from '../../components/collie/ColliePreferencesProps.std.ts';
+import { SmartGroupAdmissionSettings } from './GroupAdmissionSettings.preload.tsx';
 import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.dom.tsx';
 import { SmartMessageAgeLimitSettings } from './MessageAgeLimitSettings.preload.tsx';
 import { useUpdatesActions } from '../ducks/updates.dom.ts';
@@ -780,48 +776,6 @@ export function SmartPreferences(): JSX.Element | null {
     setDiscardUnknownDirectMessagesAfter(enabledAt);
   };
 
-  const [groupAdmissionSaving, setGroupAdmissionSaving] = useState(false);
-  const onGroupAdmissionChange = (enabled: boolean) => {
-    setGroupAdmissionSaving(true);
-    drop(
-      (async () => {
-        try {
-          const changed = await setGroupAdmissionEnabled(enabled);
-          if (changed) {
-            const controller = window.ConversationController;
-            for (const conversation of controller.getAll()) {
-              if (!isGroupV2(conversation.attributes)) {
-                continue;
-              }
-              if (enabled) {
-                conversation.cancelPendingTyping();
-                try {
-                  calling.disconnectHeldGroupCall(conversation.id);
-                } catch (error) {
-                  log.error(
-                    'Could not disconnect group call',
-                    Errors.toLogFormat(error)
-                  );
-                }
-              }
-              controller.conversationUpdated(
-                conversation,
-                conversation.attributes
-              );
-            }
-          }
-        } catch (error) {
-          log.error(
-            'Could not update group admission',
-            Errors.toLogFormat(error)
-          );
-          showToast({ toastType: ToastType.Error });
-        }
-        setGroupAdmissionSaving(false);
-      })()
-    );
-  };
-
   const hasReadReceipts = useSelector(getChatReadReceiptsEnabled);
   const hasTypingIndicators = useSelector(getChatTypingIndicatorsEnabled);
   async function changePrivacySetting(
@@ -1247,9 +1201,7 @@ export function SmartPreferences(): JSX.Element | null {
       onWebLinkPreviewImagesChange,
       discardUnknownDirectMessages: discardUnknownDirectMessagesAfter != null,
       onDiscardUnknownDirectMessagesChange,
-      groupAdmissionEnabled: isGroupAdmissionEnabled(),
-      groupAdmissionSaving,
-      onGroupAdmissionChange,
+      groupAdmissionSettings: <SmartGroupAdmissionSettings />,
       deviceCallingDisabled,
       allowIncomingDirectCalls,
       allowIncomingGroupCalls,

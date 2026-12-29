@@ -304,6 +304,9 @@ paths = [
 kind = "feature"
 about = "Device-local group invitation policy and explicit admission"
 paths = [
+  "_locales/en/collie/group-admission.json",
+  "ts/components/collie/GroupAdmission*.tsx",
+  "ts/state/smart/GroupAdmissionSettings.preload.tsx",
   "ts/util/groupAdmission*.ts",
   "ts/util/groupCallAdmission.preload.ts",
   "ts/util/groupSelfRemoval.preload.ts",
@@ -479,11 +482,7 @@ paths = [".github/SECURITY.md", "docs/**", "AGENTS.md"]
 [layers.distribution]
 kind = "infra"
 about = "Packaging, Flatpak publication and releases"
-paths = [
-  "codemagic.yaml",
-  "tooling/flatpak/**",
-  "tooling/packaging/**",
-]
+paths = ["codemagic.yaml", "tooling/flatpak/**", "tooling/packaging/**"]
 
 # Upstream
 
