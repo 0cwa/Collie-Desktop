@@ -4,9 +4,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { rebrandLocaleMessageEntry } from '../../tooling/rebrand-locales-text.std.mjs';
 
-// Keep upstream messages intact and add independently owned Collie shards.
-export function loadLocaleMessages(localeDir) {
+// Keep upstream messages intact, rebrand them dynamically, and add independently
+// owned Collie shards without modifying shard text.
+export function loadLocaleMessages(
+  localeDir,
+  locale = path.basename(localeDir)
+) {
   const shardDir = path.join(localeDir, 'collie');
   const shards = fs.existsSync(shardDir)
     ? fs
@@ -19,7 +24,8 @@ export function loadLocaleMessages(localeDir) {
     ...shards.map(name => path.join(shardDir, name)),
   ];
   const result = Object.create(null);
-  for (const file of files) {
+  for (const [index, file] of files.entries()) {
+    const isBaseMessages = index === 0;
     const source = fs.readFileSync(file, 'utf8');
     const messages = JSON.parse(source);
     if (!messages || Array.isArray(messages) || typeof messages !== 'object') {
@@ -45,7 +51,9 @@ export function loadLocaleMessages(localeDir) {
       if (Object.hasOwn(result, key)) {
         throw new Error(`Duplicate locale key ${key} in ${file}`);
       }
-      result[key] = messages[key];
+      result[key] = isBaseMessages
+        ? rebrandLocaleMessageEntry(messages[key], { key, locale })
+        : messages[key];
     }
   }
   return result;

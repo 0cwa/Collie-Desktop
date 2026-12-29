@@ -11,7 +11,10 @@ import fs from 'node:fs';
 // Make sure to sync up the values in `util/nsis` with upstream
 // `app-builder-lib`.
 import { REQUIRED_LANGUAGES, LCID } from './utils/nsis.mts';
-import { loadEnglishMessages } from './utils/load-english-messages.mjs';
+import {
+  loadEnglishMessages,
+  loadLocaleMessages,
+} from './utils/load-english-messages.mjs';
 
 const STRING_VARS = new Map([
   [
@@ -56,23 +59,21 @@ for (const lang of REQUIRED_LANGUAGES) {
   if (lang === 'zh_TW') {
     fallbacks.unshift('zh-Hant');
   }
-  let json: Buffer<ArrayBuffer> | undefined;
+  let messages: Record<string, { messageformat: string }> | undefined;
   for (const f of fallbacks) {
-    try {
-      json = fs.readFileSync(path.join(LOCALES_DIR, f, 'messages.json'));
-      if (f !== folder) {
-        console.error(`Fallback from ${folder} to ${f}`);
-      }
-      break;
-    } catch {
-      // no-op
+    const localeDir = path.join(LOCALES_DIR, f);
+    if (!fs.existsSync(path.join(localeDir, 'messages.json'))) {
+      continue;
     }
+    messages = loadLocaleMessages(localeDir);
+    if (f !== folder) {
+      console.error(`Fallback from ${folder} to ${f}`);
+    }
+    break;
   }
-  if (!json) {
+  if (!messages) {
     throw new Error(`No messages for ${folder}`);
   }
-
-  const messages = JSON.parse(json.toString());
 
   nsisStrings.push(`# ${lang}`);
   for (const [varName, { id, replacements }] of STRING_VARS) {
@@ -80,6 +81,9 @@ for (const lang of REQUIRED_LANGUAGES) {
     if (!message) {
       console.error(`No string for ${id} in ${folder}, using english version`);
       message = fallbackMessages[id];
+    }
+    if (!message) {
+      throw new Error(`Missing English fallback string for ${id}`);
     }
 
     const intl = createIntl({

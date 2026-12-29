@@ -4,20 +4,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { mergeCollieLocaleShards } from '../../../app/collie/localeShards.node.ts';
+import type { LocaleMessagesType } from '../../types/I18N.std.ts';
 import { setupI18n } from '../../util/setupI18nMain.std.ts';
 import { shouldNeverBeCalled } from '../../util/shouldNeverBeCalled.std.ts';
 
-const PATH = join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  '_locales',
-  'en',
-  'messages.json'
-);
+const ROOT_DIR = join(__dirname, '..', '..', '..');
+const PATH = join(ROOT_DIR, '_locales', 'en', 'messages.json');
 
-export const enMessages = JSON.parse(readFileSync(PATH, 'utf8'));
+export const enMessages = mergeCollieLocaleShards(
+  ROOT_DIR,
+  'en',
+  JSON.parse(readFileSync(PATH, 'utf8')) as LocaleMessagesType
+);
 
 export default setupI18n('en', enMessages, {
   renderEmojify: shouldNeverBeCalled,

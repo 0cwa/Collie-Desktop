@@ -5,22 +5,27 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LocaleMessagesType } from '../../ts/types/I18N.std.ts';
+import { rebrandLocaleMessages } from '../../tooling/rebrand-locales-text.std.mjs';
 
 /**
- * Merges `_locales/<locale>/collie/*.json` shards into unpackaged messages so dev
- * and test-mock runs match packaged compact-locale builds.
+ * Dynamically rebrands upstream base messages and merges
+ * `_locales/<locale>/collie/*.json` shards into unpackaged messages so dev and
+ * test-mock runs match packaged compact-locale builds.
  */
 export function mergeCollieLocaleShards(
   rootDir: string,
   locale: string,
   baseMessages: LocaleMessagesType
 ): LocaleMessagesType {
+  const merged: LocaleMessagesType = rebrandLocaleMessages(
+    baseMessages,
+    locale
+  );
   const shardDir = join(rootDir, '_locales', locale, 'collie');
   if (!existsSync(shardDir)) {
-    return baseMessages;
+    return merged;
   }
 
-  const merged: LocaleMessagesType = { ...baseMessages };
   const shards = readdirSync(shardDir)
     .filter(name => name.endsWith('.json'))
     .sort();

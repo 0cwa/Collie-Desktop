@@ -11,128 +11,26 @@ import {
 import { join } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import {
+  rebrandLocaleMessageEntry,
+  rebrandLocaleMessages,
+  rebrandText,
+} from './rebrand-locales-text.std.mjs';
 
-const PROTECTED_PATTERNS = [
-  /<\/?[A-Za-z][A-Za-z0-9_-]*>/g,
-  /Signal Protocol/g,
-  /\bsignal\.(?:group|me|art|link)\b/gi,
-];
+export { rebrandLocaleMessageEntry, rebrandLocaleMessages, rebrandText };
 
 /**
- * Replace user-facing Signal brand mentions with Collie while preserving
- * ICU tags (`<linkToSignal>`), technical protocol names (`Signal Protocol`),
- * protocol domains (`signal.group`, `signal.me`, `signal.art`, `signal.link`),
- * and generic lowercase English words (`cellular signal`).
+ * Rebrand static packaging and store metadata files in repoRoot.
  *
- * @param {string} input
- * @param {{ key?: string; locale?: string }} [options]
- * @returns {string}
- */
-export function rebrandText(input, options = {}) {
-  const { key, locale } = options;
-
-  if (key === 'icu:signalNonProfit' && locale === 'en') {
-    return 'Collie is free and open-source software';
-  }
-
-  /** @type {Array<string>} */
-  const placeholders = [];
-  let text = input;
-
-  for (const pattern of PROTECTED_PATTERNS) {
-    text = text.replace(pattern, match => {
-      const token = `\uE000PROTECTED_${placeholders.length}\uE001`;
-      placeholders.push(match);
-      return token;
-    });
-  }
-
-  text = text.replace(
-    /https?:\/\/signal\.org\/download\/?/gi,
-    'https://collie.im'
-  );
-  text = text.replace(/\bsignal\.org\/download\b/gi, 'collie.im');
-  text = text.replace(
-    /https?:\/\/signal\.org\/donate\/?/gi,
-    'https://liberapay.com/Collie'
-  );
-  text = text.replace(/\bsignal\.org\/donate\b/gi, 'liberapay.com/Collie');
-
-  if (key === 'icu:databaseError__safeStorageBackendChangeWithPreviousFlag') {
-    text = text.replace(/\bsignal\b/g, 'collie-desktop');
-  }
-
-  // Replace Latin brand name (handles inflected forms across European locales
-  // and occasional upstream casing typos like SIgnal or SIGNAL).
-  text = text.replace(/Signal|SIgnal|SIGNAL/g, 'Collie');
-
-  // Replace non-Latin transliterations used in Arabic, Persian, and Tamil locales.
-  text = text.replace(/سيجنال/g, 'Collie');
-  text = text.replace(/سیگنال/g, 'Collie');
-  text = text.replace(/சிக்னல்/g, 'Collie');
-  text = text.replace(/சிக்னல/g, 'Collie-');
-
-  text = text.replace(/\uE000PROTECTED_(\d+)\uE001/g, (_, idx) => {
-    return placeholders[Number(idx)] ?? '';
-  });
-
-  return text;
-}
-
-/**
- * Rebrand all locale message JSON files and packaging string files in repoRoot.
+ * Upstream `_locales/<locale>/messages.json` files are intentionally kept
+ * unmutated in Git and rebranded dynamically at load and build time via
+ * `rebrandLocaleMessageEntry()` / `rebrandLocaleMessages()`.
  *
  * @param {string} repoRoot
  */
 export function rebrandRepositoryLocales(repoRoot) {
-  const localesDir = join(repoRoot, '_locales');
-  const localeEntries = readdirSync(localesDir, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name)
-    .sort();
-
   let updatedFiles = 0;
   let updatedMessages = 0;
-
-  for (const locale of localeEntries) {
-    const filePath = join(localesDir, locale, 'messages.json');
-    let raw;
-    try {
-      raw = readFileSync(filePath, 'utf8');
-    } catch {
-      continue;
-    }
-
-    const parsed = JSON.parse(raw);
-    let fileChanged = false;
-
-    for (const [key, entry] of Object.entries(parsed)) {
-      if (!entry || typeof entry !== 'object') {
-        continue;
-      }
-      if (typeof entry.messageformat === 'string') {
-        const next = rebrandText(entry.messageformat, { key, locale });
-        if (next !== entry.messageformat) {
-          entry.messageformat = next;
-          fileChanged = true;
-          updatedMessages += 1;
-        }
-      }
-      if (typeof entry.message === 'string') {
-        const next = rebrandText(entry.message, { key, locale });
-        if (next !== entry.message) {
-          entry.message = next;
-          fileChanged = true;
-          updatedMessages += 1;
-        }
-      }
-    }
-
-    if (fileChanged) {
-      writeFileSync(filePath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
-      updatedFiles += 1;
-    }
-  }
 
   // Rebrand MAS metadata files under _locales/en/
   const masTextFiles = [
@@ -148,6 +46,7 @@ export function rebrandRepositoryLocales(repoRoot) {
       if (next !== raw) {
         writeFileSync(absPath, next, 'utf8');
         updatedFiles += 1;
+        updatedMessages += 1;
       }
     } catch {
       // Optional file
@@ -165,6 +64,7 @@ export function rebrandRepositoryLocales(repoRoot) {
         if (next !== entry.messageformat) {
           entry.messageformat = next;
           changed = true;
+          updatedMessages += 1;
         }
       }
     }
@@ -184,13 +84,24 @@ export function rebrandRepositoryLocales(repoRoot) {
   const nsisPath = join(repoRoot, 'build/SignalStrings.nsh');
   try {
     const raw = readFileSync(nsisPath, 'utf8');
+    let lineUpdates = 0;
     const next = raw
       .split('\n')
-      .map(line => (line.startsWith('LangString ') ? rebrandText(line) : line))
+      .map(line => {
+        if (!line.startsWith('LangString ')) {
+          return line;
+        }
+        const rebranded = rebrandText(line);
+        if (rebranded !== line) {
+          lineUpdates += 1;
+        }
+        return rebranded;
+      })
       .join('\n');
     if (next !== raw) {
       writeFileSync(nsisPath, next, 'utf8');
       updatedFiles += 1;
+      updatedMessages += lineUpdates;
     }
   } catch {
     // Optional file
@@ -212,6 +123,7 @@ export function rebrandRepositoryLocales(repoRoot) {
       if (next !== raw) {
         writeFileSync(absPath, next, 'utf8');
         updatedFiles += 1;
+        updatedMessages += 1;
       }
     }
   } catch {
@@ -221,10 +133,20 @@ export function rebrandRepositoryLocales(repoRoot) {
   return { updatedFiles, updatedMessages };
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
-) {
+function isDirectCliRun() {
+  if (!process.argv[1]) {
+    return false;
+  }
+  try {
+    return (
+      import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+    );
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectCliRun()) {
   const repoRoot = process.argv[2] ?? process.cwd();
   const { updatedFiles, updatedMessages } = rebrandRepositoryLocales(repoRoot);
   process.stdout.write(
