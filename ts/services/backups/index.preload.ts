@@ -138,6 +138,7 @@ import {
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { onUserChanged } from '../../textsecure/storage/User.std.ts';
 import { addSensitivePath } from '../../util/privacy.node.ts';
+import { LOCKED_EVENT } from '../../passphraseLock/types.std.ts';
 import { LOCAL_BACKUP_VERSION } from './constants.std.ts';
 import { getTimestampForFolder } from '../../util/timestamp.std.ts';
 import { MEBIBYTE } from '../../types/AttachmentSize.std.ts';
@@ -150,6 +151,13 @@ import {
 } from '../../types/LocalExport.std.ts';
 import { getFreeDiskSpace } from '../../util/getFreeDiskSpace.node.ts';
 import { Purpose } from '@signalapp/libsignal-client/dist/MessageBackup.js';
+
+function isPassphraseLocked(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    (window.IPC?.passphraseLock?.isLocked?.() ?? false)
+  );
+}
 
 async function verifySnapshotOwner(snapshotDir: string): Promise<void> {
   await verifyLocalBackupMetadata({
@@ -1180,28 +1188,60 @@ export class BackupsService {
     return itemStorage.get('cloudBackupStatus');
   }
 
-  async pickLocalBackupFolder(): Promise<string | undefined> {
-    const selected = await this.#withLocalBackupLock(() =>
-      itemStorage.updateLocalBackupFolder(async (previous, checkCurrent) => {
-        const { canceled, dirPath } = await window.IPC.showOpenFolderDialog({
-          useMainWindow: true,
-        });
-        if (canceled || !dirPath) {
-          return undefined;
-        }
-        checkCurrent();
-        const folders = await prepareBackupFolder(
-          dirPath,
-          await readBackupFolders(previous),
-          verifySnapshotOwner
-        );
-        if (folders?.current) {
-          addSensitivePath(folders.current.path);
-        }
-        return folders;
-      })
-    );
-    return selected?.current?.path;
+  async pickLocalBackupFolder(
+    signal?: AbortSignal
+  ): Promise<string | undefined> {
+    let lockedDuringPick = false;
+    const onLocked = () => {
+      lockedDuringPick = true;
+    };
+    const isCanceled = () =>
+      (signal?.aborted ?? false) || lockedDuringPick || isPassphraseLocked();
+    if (isCanceled()) {
+      return undefined;
+    }
+    const eventTarget =
+      typeof window !== 'undefined' &&
+      typeof window.addEventListener === 'function' &&
+      typeof window.removeEventListener === 'function'
+        ? window
+        : undefined;
+    eventTarget?.addEventListener(LOCKED_EVENT, onLocked);
+    try {
+      const selected = await this.#withLocalBackupLock(() =>
+        itemStorage.updateLocalBackupFolder(async (previous, checkCurrent) => {
+          if (isCanceled()) {
+            return undefined;
+          }
+          const { canceled, dirPath } = await window.IPC.showOpenFolderDialog({
+            useMainWindow: true,
+          });
+          if (canceled || !dirPath || isCanceled()) {
+            return undefined;
+          }
+          checkCurrent();
+          const previousFolders = await readBackupFolders(previous);
+          if (isCanceled()) {
+            return undefined;
+          }
+          const folders = await prepareBackupFolder(
+            dirPath,
+            previousFolders,
+            verifySnapshotOwner
+          );
+          if (isCanceled()) {
+            return undefined;
+          }
+          if (folders?.current) {
+            addSensitivePath(folders.current.path);
+          }
+          return folders;
+        }, isCanceled)
+      );
+      return selected?.current?.path;
+    } finally {
+      eventTarget?.removeEventListener(LOCKED_EVENT, onLocked);
+    }
   }
 
   async disableLocalBackups({

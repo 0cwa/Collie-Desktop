@@ -91,7 +91,7 @@ export function PreferencesLocalBackups({
   openFileInFolder: (path: string) => void;
   osName: 'linux' | 'macos' | 'windows' | undefined;
   settingsLocation: SettingsLocation;
-  pickLocalBackupFolder: () => Promise<string | undefined>;
+  pickLocalBackupFolder: (signal?: AbortSignal) => Promise<string | undefined>;
   previouslyViewedBackupKeyHash: string | undefined;
   promptOSAuth: (
     reason: PromptOSAuthReasonType
@@ -110,17 +110,27 @@ export function PreferencesLocalBackups({
   const [folderError, setFolderError] = useState(false);
   const lockGenerationRef = useRef(0);
   const isMountedRef = useRef(true);
+  const pickerControllersRef = useRef<Set<AbortController>>(new Set());
 
   useEffect(() => {
     isMountedRef.current = true;
+    const controllers = pickerControllersRef.current;
     return () => {
       isMountedRef.current = false;
       lockGenerationRef.current += 1;
+      for (const controller of controllers) {
+        controller.abort();
+      }
+      controllers.clear();
     };
   }, []);
 
   usePassphraseLockListener(() => {
     lockGenerationRef.current += 1;
+    for (const controller of pickerControllersRef.current) {
+      controller.abort();
+    }
+    pickerControllersRef.current.clear();
     setChoosing(false);
     setFolderError(false);
   });
@@ -134,15 +144,19 @@ export function PreferencesLocalBackups({
       return undefined;
     }
     const startGen = lockGenerationRef.current;
+    const abortController = new AbortController();
+    pickerControllersRef.current.add(abortController);
     setChoosing(true);
     setFolderError(false);
     let folder: string | undefined;
     try {
-      folder = await pickLocalBackupFolder();
+      folder = await pickLocalBackupFolder(abortController.signal);
     } catch {
+      pickerControllersRef.current.delete(abortController);
       if (
         !isMountedRef.current ||
         lockGenerationRef.current !== startGen ||
+        abortController.signal.aborted ||
         isPassphraseLocked()
       ) {
         return undefined;
@@ -150,9 +164,11 @@ export function PreferencesLocalBackups({
       // File system errors can contain private paths.
       setFolderError(true);
     }
+    pickerControllersRef.current.delete(abortController);
     if (
       !isMountedRef.current ||
       lockGenerationRef.current !== startGen ||
+      abortController.signal.aborted ||
       isPassphraseLocked()
     ) {
       return undefined;

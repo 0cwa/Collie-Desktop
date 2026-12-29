@@ -651,7 +651,11 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
     });
 
     const pendingFolder = Promise.withResolvers<string | undefined>();
-    const pickLocalBackupFolder = vi.fn(() => pendingFolder.promise);
+    const signals: Array<AbortSignal | undefined> = [];
+    const pickLocalBackupFolder = vi.fn((signal?: AbortSignal) => {
+      signals.push(signal);
+      return pendingFolder.promise;
+    });
     const locations: Array<SettingsLocation> = [];
 
     function SetupHarness() {
@@ -699,8 +703,10 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
     await expect.poll(() => pickLocalBackupFolder.mock.calls.length).toBe(1);
 
     // Lock while folder picker is open, then unlock before it resolves.
+    expect(signals[0]?.aborted).toBe(false);
     locked = true;
     window.dispatchEvent(new Event(LOCKED_EVENT));
+    expect(signals[0]?.aborted).toBe(true);
     await expect.element(page.getByText('Backups screen')).toBeVisible();
 
     locked = false;
@@ -708,6 +714,7 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
     await Promise.resolve();
     await Promise.resolve();
 
+    expect(signals[0]?.aborted).toBe(true);
     expect(locations).toEqual([{ page: SettingsPage.Backups }]);
     await expect
       .element(page.getByRole('textbox', { name: 'Recovery key' }))
@@ -734,7 +741,11 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
     });
 
     const pendingFolder = Promise.withResolvers<string | undefined>();
-    const pickLocalBackupFolder = vi.fn(() => pendingFolder.promise);
+    const signals: Array<AbortSignal | undefined> = [];
+    const pickLocalBackupFolder = vi.fn((signal?: AbortSignal) => {
+      signals.push(signal);
+      return pendingFolder.promise;
+    });
     const setSettingsLocation = vi.fn();
 
     const { rerender } = await renderAxo(
@@ -765,8 +776,10 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
       .click();
     await expect.poll(() => pickLocalBackupFolder.mock.calls.length).toBe(1);
 
+    expect(signals[0]?.aborted).toBe(false);
     locked = true;
     window.dispatchEvent(new Event(LOCKED_EVENT));
+    expect(signals[0]?.aborted).toBe(true);
     await expect
       .element(
         page.getByRole('button', {

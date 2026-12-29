@@ -235,7 +235,8 @@ export class Storage implements StorageInterface {
     select: (
       previous: Access['localBackupFolder'],
       checkCurrent: () => void
-    ) => Promise<LocalBackupFolders | undefined>
+    ) => Promise<LocalBackupFolders | undefined>,
+    isCanceled?: () => boolean
   ): Promise<LocalBackupFolders | undefined> {
     const items = this.#items;
     const previous = items.localBackupFolder;
@@ -257,21 +258,26 @@ export class Storage implements StorageInterface {
     };
     checkCurrent();
     const value = await select(previous, checkCurrent);
-    if (!value || value === previous) {
+    if (!value || value === previous || isCanceled?.()) {
       return undefined;
     }
+    let committed = false;
     await this.#backupFolderWrites.add(async () => {
       checkCurrent();
+      if (isCanceled?.()) {
+        return;
+      }
       await this.#getDataWriter().createOrUpdateItem({
         id: 'localBackupFolder',
         value,
       });
+      committed = true;
       if (items === this.#items) {
         items.localBackupFolder = value;
         window.reduxActions?.items.putItemExternal('localBackupFolder', value);
       }
     });
-    return value;
+    return committed ? value : undefined;
   }
 
   public async updateChatFolderRules(

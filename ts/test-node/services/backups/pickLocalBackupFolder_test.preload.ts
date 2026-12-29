@@ -1,0 +1,224 @@
+// Copyright 2026 Collie Desktop contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
+
+import { assert } from 'chai';
+import * as sinon from 'sinon';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { LOCKED_EVENT } from '../../../passphraseLock/types.std.ts';
+import { backupsService } from '../../../services/backups/index.preload.ts';
+import { LOCAL_BACKUP_DIR_NAME } from '../../../services/backups/util/localBackup.node.ts';
+import type { Storage } from '../../../textsecure/Storage.dom.ts';
+import { itemStorage } from '../../../textsecure/Storage.dom.ts';
+import { generateAci } from '../../../test-helpers/serviceIdUtils.std.ts';
+import { getLocalBackupFolder } from '../../../types/LocalExport.std.ts';
+import { TEMP_PATH } from '../../../util/basePaths.preload.ts';
+
+describe('pickLocalBackupFolder lock cancellation', () => {
+  const sandbox = sinon.createSandbox();
+  let rootDir: string;
+  let previousDir: string;
+  let nextDir: string;
+  let locked: boolean;
+  let createOrUpdateItemSpy: sinon.SinonSpy;
+  let originalIPC: typeof window.IPC;
+  let originalAddEventListener: typeof window.addEventListener | undefined;
+  let originalRemoveEventListener:
+    | typeof window.removeEventListener
+    | undefined;
+  let originalDispatchEvent: typeof window.dispatchEvent | undefined;
+  let eventTarget: EventTarget;
+
+  beforeEach(async () => {
+    await mkdir(TEMP_PATH, { recursive: true });
+    rootDir = await mkdtemp(join(TEMP_PATH, 'collie-picker-lock-'));
+    previousDir = join(rootDir, LOCAL_BACKUP_DIR_NAME);
+    nextDir = join(rootDir, 'next');
+    await mkdir(previousDir, { recursive: true });
+    await mkdir(nextDir, { recursive: true });
+
+    locked = false;
+    eventTarget = new EventTarget();
+    originalIPC = window.IPC;
+    originalAddEventListener = window.addEventListener;
+    originalRemoveEventListener = window.removeEventListener;
+    originalDispatchEvent = window.dispatchEvent;
+
+    window.addEventListener = eventTarget.addEventListener.bind(eventTarget);
+    window.removeEventListener =
+      eventTarget.removeEventListener.bind(eventTarget);
+    window.dispatchEvent = eventTarget.dispatchEvent.bind(eventTarget);
+    window.IPC = {
+      ...originalIPC,
+      showOpenFolderDialog: async () => ({ canceled: true }),
+      passphraseLock: {
+        ...originalIPC?.passphraseLock,
+        isLocked: () => locked,
+      },
+    };
+
+    const aci = generateAci();
+    const items = new Map<string, unknown>([
+      ['uuid_id', `${aci}.2`],
+      ['chromiumRegistrationDone', ''],
+      ['localBackupFolder', previousDir],
+    ]);
+    const fakeReader = {
+      getAllItems: async () => Object.fromEntries(items.entries()),
+    } as unknown as Parameters<Storage['fetch']>[0]['DataReader'];
+    createOrUpdateItemSpy = sandbox.spy(
+      async ({ id, value }: { id: string; value: unknown }) => {
+        items.set(id, value);
+      }
+    );
+    const fakeWriter = {
+      createOrUpdateItem: createOrUpdateItemSpy,
+      removeItemById: async (id: string) => {
+        items.delete(id);
+      },
+    } as unknown as Parameters<Storage['fetch']>[0]['DataWriter'];
+
+    await itemStorage.fetch({
+      DataReader: fakeReader,
+      DataWriter: fakeWriter,
+    });
+    createOrUpdateItemSpy.resetHistory();
+  });
+
+  afterEach(async () => {
+    sandbox.restore();
+    window.IPC = originalIPC;
+    if (originalAddEventListener) {
+      window.addEventListener = originalAddEventListener;
+    } else {
+      Reflect.deleteProperty(window, 'addEventListener');
+    }
+    if (originalRemoveEventListener) {
+      window.removeEventListener = originalRemoveEventListener;
+    } else {
+      Reflect.deleteProperty(window, 'removeEventListener');
+    }
+    if (originalDispatchEvent) {
+      window.dispatchEvent = originalDispatchEvent;
+    } else {
+      Reflect.deleteProperty(window, 'dispatchEvent');
+    }
+    await rm(rootDir, { recursive: true, force: true });
+  });
+
+  it('returns undefined without opening dialog when already locked or aborted', async () => {
+    const show = sandbox
+      .stub(window.IPC, 'showOpenFolderDialog')
+      .resolves({ canceled: false, dirPath: nextDir });
+
+    locked = true;
+    assert.isUndefined(await backupsService.pickLocalBackupFolder());
+    sinon.assert.notCalled(show);
+
+    locked = false;
+    const controller = new AbortController();
+    controller.abort();
+    assert.isUndefined(
+      await backupsService.pickLocalBackupFolder(controller.signal)
+    );
+    sinon.assert.notCalled(show);
+    sinon.assert.notCalled(createOrUpdateItemSpy);
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      previousDir
+    );
+    assert.deepEqual(await readdir(nextDir), []);
+  });
+
+  it('skips folder preparation and durable write when signal aborts before dialog resolves', async () => {
+    const dialog = Promise.withResolvers<{
+      canceled: boolean;
+      dirPath: string;
+    }>();
+    sandbox.stub(window.IPC, 'showOpenFolderDialog').returns(dialog.promise);
+
+    const controller = new AbortController();
+    const pending = backupsService.pickLocalBackupFolder(controller.signal);
+
+    controller.abort();
+    dialog.resolve({ canceled: false, dirPath: nextDir });
+
+    assert.isUndefined(await pending);
+    assert.isFalse(existsSync(join(nextDir, LOCAL_BACKUP_DIR_NAME)));
+    assert.deepEqual(await readdir(nextDir), []);
+    sinon.assert.notCalled(createOrUpdateItemSpy);
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      previousDir
+    );
+  });
+
+  it('skips folder preparation and durable write when LOCKED_EVENT fires even if unlocked before dialog resolves', async () => {
+    const dialog = Promise.withResolvers<{
+      canceled: boolean;
+      dirPath: string;
+    }>();
+    sandbox.stub(window.IPC, 'showOpenFolderDialog').returns(dialog.promise);
+
+    const pending = backupsService.pickLocalBackupFolder();
+
+    locked = true;
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+    locked = false;
+    dialog.resolve({ canceled: false, dirPath: nextDir });
+
+    assert.isUndefined(await pending);
+    assert.isFalse(existsSync(join(nextDir, LOCAL_BACKUP_DIR_NAME)));
+    assert.deepEqual(await readdir(nextDir), []);
+    sinon.assert.notCalled(createOrUpdateItemSpy);
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      previousDir
+    );
+  });
+
+  it('skips durable write if canceled after folder selection completes in updateLocalBackupFolder', async () => {
+    const result = await itemStorage.updateLocalBackupFolder(
+      async () => {
+        locked = true;
+        return {
+          current: {
+            path: join(nextDir, LOCAL_BACKUP_DIR_NAME),
+            identity: 'new-id',
+          },
+          excluded: [],
+        };
+      },
+      () => locked
+    );
+
+    assert.isUndefined(result);
+    sinon.assert.notCalled(createOrUpdateItemSpy);
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      previousDir
+    );
+  });
+
+  it('still prepares and persists the selected folder when unlocked and not aborted', async () => {
+    sandbox
+      .stub(window.IPC, 'showOpenFolderDialog')
+      .resolves({ canceled: false, dirPath: nextDir });
+
+    const expected = join(nextDir, LOCAL_BACKUP_DIR_NAME);
+    const selected = await backupsService.pickLocalBackupFolder(
+      new AbortController().signal
+    );
+
+    assert.equal(selected, expected);
+    assert.isTrue(existsSync(expected));
+    sinon.assert.calledOnce(createOrUpdateItemSpy);
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      expected
+    );
+  });
+});

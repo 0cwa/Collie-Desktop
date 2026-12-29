@@ -101,7 +101,7 @@ export function PreferencesBackups({
   }) => Promise<void>;
   pauseBackupMediaDownload: () => void;
   resumeBackupMediaDownload: () => void;
-  pickLocalBackupFolder: () => Promise<string | undefined>;
+  pickLocalBackupFolder: (signal?: AbortSignal) => Promise<string | undefined>;
   previouslyViewedBackupKeyHash: string | undefined;
   promptOSAuth: (
     reason: PromptOSAuthReasonType
