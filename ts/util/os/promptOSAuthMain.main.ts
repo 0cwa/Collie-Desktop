@@ -12,6 +12,11 @@ import { createLogger } from '../../logging/log.std.ts';
 import OS from './osMain.node.ts';
 import { missingCaseError } from '../missingCaseError.std.ts';
 import { toLogFormat } from '../../types/errors.std.ts';
+import {
+  classifyLinuxPkactionOutcome,
+  classifyLinuxPkcheckOutcome,
+  runLinuxCommand,
+} from './collieLinuxOSAuth.node.ts';
 
 const log = createLogger('promptOSAuthMain');
 
@@ -128,19 +133,8 @@ async function promptOSAuthLinux(
     throw missingCaseError(reason);
   }
 
-  return new Promise(resolve => {
-    exec(command).on('exit', code => {
-      if (code === 0) {
-        resolve('success');
-      } else if (code === 3) {
-        // pkcheck exits with 3 when the user dismisses the dialog
-        resolve('canceled');
-      } else {
-        log.warn(`promptOSAuthLinux: Got code ${code} from call to pkcheck`);
-        resolve('error');
-      }
-    });
-  });
+  const { code, stderr } = await runLinuxCommand(command);
+  return classifyLinuxPkcheckOutcome(reason, code, stderr);
 }
 
 async function isPromptOSAuthAvailableLinux(
@@ -170,27 +164,19 @@ async function isPromptOSAuthAvailableLinux(
     throw missingCaseError(reason);
   }
 
-  const isActionRegistered = await new Promise<boolean>((resolve, _reject) => {
-    exec(actionCommand).on('exit', code => {
-      resolve(code === 0);
-    });
+  const actionResult = await runLinuxCommand(actionCommand, {
+    env: { ...process.env, LC_ALL: 'C' },
   });
-
-  if (!isActionRegistered) {
-    if (!app.isPackaged) {
-      log.info(
-        'isPromptOsAuthAvailable: action not registered due to non-packaged app'
-      );
-    } else if (OS.isAppImage()) {
-      log.warn(
-        'isPromptOsAuthAvailable: action not registered due to AppImage'
-      );
-    } else {
-      throw new Error(
-        `isPromptOsAuthAvailable: ${reason} action not registered`
-      );
-    }
+  const outcome = classifyLinuxPkactionOutcome({
+    reason,
+    code: actionResult.code,
+    stderr: actionResult.stderr,
+    isPackaged: app.isPackaged,
+    isAppImage: OS.isAppImage(),
+  });
+  if (outcome === 'error') {
+    throw new Error(`isPromptOsAuthAvailable: ${reason} action not registered`);
   }
 
-  return isActionRegistered;
+  return outcome === 'available';
 }

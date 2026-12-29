@@ -153,11 +153,13 @@ export default defineConfig(({ mode }) => ({
             'ts/components/AvatarEditor.dom.test.tsx',
             'ts/components/CompositionInput.dom.test.tsx',
             'ts/components/installScreen/InstallScreenUpdateDialog.dom.test.tsx',
+            'ts/components/PreferencesBackups.dom.test.tsx',
             'ts/components/PreferencesLocalBackups.dom.test.tsx',
             'ts/components/PreferencesPhoneNumber.dom.test.tsx',
             'ts/components/collie/GroupAdmissionSettings.dom.test.tsx',
             'ts/components/conversation/TimelineSurfaces.dom.test.tsx',
             'ts/components/preferences/PassphraseLockSettings.dom.test.tsx',
+            'ts/components/preferences/SignalAccountKeysButton.dom.test.tsx',
           ],
           // Reruns failed tests to record a trace, see `trace` above
           retry: IS_CI ? 1 : 0,

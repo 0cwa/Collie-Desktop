@@ -29,6 +29,10 @@ export type PassphraseLockErrorType =
   | 'durability-uncertain'
   | 'failed';
 
+export type PassphraseCheckResultType = Readonly<
+  { ok: true } | { ok: false; error: PassphraseLockErrorType }
+>;
+
 export type PassphraseLockResultType = Readonly<
   | { ok: true; status: PassphraseLockStatusType }
   | {
@@ -55,6 +59,7 @@ export type PassphraseLockApiType = Readonly<{
     settings: RunningLockSettingsType
   ) => Promise<PassphraseLockResultType>;
   turnOnFingerprint: (current: string) => Promise<PassphraseLockResultType>;
+  checkPassphrase: (passphrase: string) => Promise<PassphraseCheckResultType>;
   lockNow: () => Promise<void>;
   // Whether Collie is locked while it runs.
   isLocked: () => boolean;
@@ -109,6 +114,7 @@ export const PassphraseLockIpc = {
   disable: 'passphrase-lock:disable',
   setRunning: 'passphrase-lock:set-running',
   turnOnFingerprint: 'passphrase-lock:turn-on-fingerprint',
+  checkPassphrase: 'passphrase-lock:check-passphrase',
   lockNow: 'passphrase-lock:lock-now',
   locked: 'passphrase-lock:locked',
   windowInfo: 'passphrase-lock:window-info',

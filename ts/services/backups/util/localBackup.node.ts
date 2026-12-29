@@ -97,15 +97,29 @@ export async function withBackupDirectory<T>(
   }
 }
 
-export async function openBackupFile(
+export function openBackupFile(
   path: string,
   check?: CheckBackupDirectory
-): Promise<FileHandle> {
+): Promise<FileHandle>;
+export function openBackupFile(
+  path: string,
+  check: CheckBackupDirectory,
+  isCanceled: (() => boolean) | undefined
+): Promise<FileHandle | undefined>;
+export async function openBackupFile(
+  path: string,
+  check?: CheckBackupDirectory,
+  isCanceled?: () => boolean
+): Promise<FileHandle | undefined> {
   if (!check) {
     return open(path, 'wx', 0o600);
   }
   const parent = dirname(path);
   return withBackupDirectory(parent, check, async directory => {
+    // Directory validation can yield. Check immediately before exclusive creation.
+    if (isCanceled?.()) {
+      return undefined;
+    }
     const file = await open(join(directory, basename(path)), 'wx', 0o600);
     try {
       await check(parent);

@@ -5,7 +5,6 @@ import type { ChangeEvent, JSX } from 'react';
 import {
   useCallback,
   useEffect,
-  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -42,6 +41,13 @@ import { LocalBackupsConfirmKeyDialog } from './LocalBackupsConfirmKeyDialog.dom
 import { LocalBackupsSetupIcon } from './LocalBackupsSetupIcon.dom.tsx';
 import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
+import {
+  BackupPassphraseDialog,
+  isPassphraseLocked,
+  useBackupKeyReferenceAuth,
+  usePassphraseLockListener,
+  useRevokeBackupSetupOnLock,
+} from './collie/BackupAuthGate.dom.tsx';
 import {
   LOCAL_BACKUP_MEDIA_CATEGORIES,
   type LocalBackupMediaSelection,
@@ -85,7 +91,7 @@ export function PreferencesLocalBackups({
   openFileInFolder: (path: string) => void;
   osName: 'linux' | 'macos' | 'windows' | undefined;
   settingsLocation: SettingsLocation;
-  pickLocalBackupFolder: () => Promise<string | undefined>;
+  pickLocalBackupFolder: (signal?: AbortSignal) => Promise<string | undefined>;
   previouslyViewedBackupKeyHash: string | undefined;
   promptOSAuth: (
     reason: PromptOSAuthReasonType
@@ -102,16 +108,70 @@ export function PreferencesLocalBackups({
   const folderLabelId = useId();
   const [choosing, setChoosing] = useState(false);
   const [folderError, setFolderError] = useState(false);
+  const lockGenerationRef = useRef(0);
+  const isMountedRef = useRef(true);
+  const pickerControllersRef = useRef<Set<AbortController>>(new Set());
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    const controllers = pickerControllersRef.current;
+    return () => {
+      isMountedRef.current = false;
+      lockGenerationRef.current += 1;
+      for (const controller of controllers) {
+        controller.abort();
+      }
+      controllers.clear();
+    };
+  }, []);
+
+  usePassphraseLockListener(() => {
+    lockGenerationRef.current += 1;
+    for (const controller of pickerControllersRef.current) {
+      controller.abort();
+    }
+    pickerControllersRef.current.clear();
+    setChoosing(false);
+    setFolderError(false);
+  });
+
+  if (useRevokeBackupSetupOnLock(settingsLocation, setSettingsLocation)) {
+    return null;
+  }
 
   async function chooseFolder() {
+    if (isPassphraseLocked()) {
+      return undefined;
+    }
+    const startGen = lockGenerationRef.current;
+    const abortController = new AbortController();
+    pickerControllersRef.current.add(abortController);
     setChoosing(true);
     setFolderError(false);
     let folder: string | undefined;
     try {
-      folder = await pickLocalBackupFolder();
+      folder = await pickLocalBackupFolder(abortController.signal);
     } catch {
+      pickerControllersRef.current.delete(abortController);
+      if (
+        !isMountedRef.current ||
+        lockGenerationRef.current !== startGen ||
+        abortController.signal.aborted ||
+        isPassphraseLocked()
+      ) {
+        return undefined;
+      }
       // File system errors can contain private paths.
       setFolderError(true);
+    }
+    pickerControllersRef.current.delete(abortController);
+    if (
+      !isMountedRef.current ||
+      lockGenerationRef.current !== startGen ||
+      abortController.signal.aborted ||
+      isPassphraseLocked()
+    ) {
+      return undefined;
     }
     setChoosing(false);
     return folder;
@@ -132,8 +192,14 @@ export function PreferencesLocalBackups({
         <LocalBackupsSetupFolderPicker
           i18n={i18n}
           pickLocalBackupFolder={async () => {
+            const startGen = lockGenerationRef.current;
             const folder = await chooseFolder();
-            if (folder) {
+            if (
+              folder &&
+              isMountedRef.current &&
+              lockGenerationRef.current === startGen &&
+              !isPassphraseLocked()
+            ) {
               setSettingsLocation({ page: SettingsPage.LocalBackupsSetupKey });
             }
           }}
@@ -437,46 +503,10 @@ function LocalBackupKeyReferenceGate({
   ) => Promise<PromptOSAuthResultType>;
   showToast: ShowToastAction;
 }): JSX.Element {
-  const [result, setResult] = useState<PromptOSAuthResultType>();
-  const [attempt, setAttempt] = useState(0);
-  const prompt = useRef<{
-    attempt: number;
-    request: Promise<PromptOSAuthResultType>;
-  }>(undefined);
-  const authenticate = useEffectEvent(() => promptOSAuth('view-aep'));
+  const { result, retry, onPassphraseCancel, onPassphraseVerified } =
+    useBackupKeyReferenceAuth(promptOSAuth);
 
-  useEffect(() => {
-    let active = true;
-    // Reuse the request when StrictMode replays the effect for this visit.
-    if (prompt.current?.attempt !== attempt) {
-      prompt.current = { attempt, request: authenticate() };
-    }
-    const { request } = prompt.current;
-
-    async function applyAuthResult() {
-      try {
-        const authResult = await request;
-        if (active) {
-          setResult(authResult);
-        }
-      } catch (error) {
-        if (active) {
-          log.error(
-            'Error thrown when requesting OS auth for viewing AEP',
-            toLogFormat(error)
-          );
-          setResult('error');
-        }
-      }
-    }
-
-    void applyAuthResult();
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
-  if (result === 'success' || result === 'unsupported') {
+  if (result === 'authorized') {
     return (
       <LocalBackupsBackupKeyViewer
         backupKey={backupKey}
@@ -499,13 +529,17 @@ function LocalBackupKeyReferenceGate({
         variant="strong-primary"
         size="lg"
         pending={result == null}
-        onClick={() => {
-          setResult(undefined);
-          setAttempt(value => value + 1);
-        }}
+        onClick={retry}
       >
         {i18n('icu:Preferences__view-key')}
       </AxoButton.Root>
+      <BackupPassphraseDialog
+        i18n={i18n}
+        open={result === 'passphrase-required'}
+        reason="view-aep"
+        onCancel={onPassphraseCancel}
+        onVerified={onPassphraseVerified}
+      />
     </div>
   );
 }

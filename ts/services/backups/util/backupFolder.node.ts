@@ -423,8 +423,12 @@ export async function deleteBackupFolder(
 export async function prepareBackupFolder(
   selectedParent: string,
   folders: LocalBackupFolders,
-  verify: VerifySnapshot
+  verify: VerifySnapshot,
+  isCanceled?: () => boolean
 ): Promise<LocalBackupFolders | undefined> {
+  if (isCanceled?.()) {
+    return undefined;
+  }
   const parent = await realpath(selectedParent);
   const target = join(parent, LOCAL_BACKUP_DIR_NAME);
   const { current } = folders;
@@ -457,6 +461,9 @@ export async function prepareBackupFolder(
     }
   }
 
+  if (isCanceled?.()) {
+    return undefined;
+  }
   try {
     await mkdir(target, { mode: 0o700 });
   } catch (error) {
@@ -501,11 +508,21 @@ export async function prepareBackupFolder(
   };
   await checkContents();
   await checkBackupRoot(root);
+  if (isCanceled?.()) {
+    return undefined;
+  }
   const probe = join(target, `.write-test-${randomUUID()}`);
   const check = () => checkBackupRoot(root);
-  const file = await openBackupFile(probe, check);
+  const file = await openBackupFile(probe, check, isCanceled);
+  if (!file) {
+    return undefined;
+  }
+  // Once created, always close and remove the probe, even after cancellation.
   try {
     try {
+      if (isCanceled?.()) {
+        return undefined;
+      }
       await file.writeFile('test');
     } finally {
       await file.close();
@@ -513,12 +530,18 @@ export async function prepareBackupFolder(
   } finally {
     await removeBackupFile(probe, check);
   }
+  if (isCanceled?.()) {
+    return undefined;
+  }
 
   await checkContents();
   if (!resume && (await realpath(target)) !== target) {
     throw new Error('Backup directory changed during validation');
   }
   await checkBackupRoot(root);
+  if (isCanceled?.()) {
+    return undefined;
+  }
   if (resume) {
     // Older exclusions still apply even if an earlier tree was mounted
     // inside this one when backups were turned off.

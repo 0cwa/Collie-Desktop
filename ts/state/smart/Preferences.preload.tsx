@@ -385,7 +385,8 @@ export function SmartPreferences(): JSX.Element | null {
   };
 
   const validateBackup = () => backupsService._internalValidate();
-  const pickLocalBackupFolder = () => backupsService.pickLocalBackupFolder();
+  const pickLocalBackupFolder = (signal?: AbortSignal) =>
+    backupsService.pickLocalBackupFolder(signal);
 
   const refreshCloudBackupStatus =
     backupsService.throttledFetchCloudBackupStatus;

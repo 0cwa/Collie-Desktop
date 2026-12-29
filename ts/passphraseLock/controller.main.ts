@@ -35,6 +35,7 @@ import {
   MAX_PASSPHRASE_GRAPHEMES,
   MIN_PASSPHRASE_GRAPHEMES,
   PassphraseLockIpc,
+  type PassphraseCheckResultType,
   type PassphraseLockErrorType,
   type PassphraseLockResultType,
   type PassphraseLockStatusType,
@@ -260,9 +261,9 @@ export class PassphraseLockController {
       withMainWindowIpcSender(() => this.#getStatus())
     );
 
-    const handle = (
+    const handle = <ResultType extends PassphraseCheckResultType>(
       channel: string,
-      fn: (...args: Array<unknown>) => Promise<PassphraseLockResultType>
+      fn: (...args: Array<unknown>) => Promise<ResultType>
     ) => {
       ipcMain.handle(
         channel,
@@ -301,6 +302,9 @@ export class PassphraseLockController {
     handle(PassphraseLockIpc.setRunning, value => this.#setRunning(value));
     handle(PassphraseLockIpc.turnOnFingerprint, current =>
       this.#turnOnFingerprint(current)
+    );
+    handle(PassphraseLockIpc.checkPassphrase, current =>
+      this.#checkPassphrase(current)
     );
     ipcMain.handle(
       PassphraseLockIpc.lockNow,
@@ -386,6 +390,16 @@ export class PassphraseLockController {
       fingerprint: true,
     });
     return this.#ok();
+  }
+
+  async #checkPassphrase(current: unknown): Promise<PassphraseCheckResultType> {
+    if (!this.isEnabled()) {
+      return failure('failed');
+    }
+    if (!(await this.checkPassphrase(current))) {
+      return failure('wrong-passphrase');
+    }
+    return { ok: true };
   }
 
   #writeRunningSettings(settings: RunningLockSettingsType): void {

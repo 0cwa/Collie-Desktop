@@ -397,6 +397,16 @@ marker = { file = "ts/services/backups/types.std.ts", text = "LOCAL_BACKUP_MEDIA
 [layers.backup-security]
 kind = "feature"
 about = "Authenticate before showing the local backup recovery key"
+paths = [
+  "_locales/en/collie/backup-security.json",
+  "ts/components/PreferencesBackups.dom.test.tsx",
+  "ts/components/collie/BackupAuthGate.dom.tsx",
+  "ts/components/preferences/SignalAccountKeysButton.dom.test.tsx",
+  "ts/test-node/services/backups/backupFolderCancellation_test.node.ts",
+  "ts/test-node/services/backups/pickLocalBackupFolder_test.preload.ts",
+  "ts/test-node/util/collieLinuxOSAuth_test.node.ts",
+  "ts/util/os/collieLinuxOSAuth.node.ts",
+]
 marker = { file = "ts/components/PreferencesLocalBackups.dom.tsx", text = "promptOSAuth" }
 
 [layers.save-profile-photos]
