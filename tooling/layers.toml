@@ -75,6 +75,7 @@ kind = "feature"
 about = "The Collie settings screen and the italic title for Collie settings elsewhere"
 paths = [
   "ts/components/CollieSettingTitle.dom.tsx",
+  "ts/components/collie/ColliePreferencesProps.std.ts",
   "ts/components/preferences/CollieSettings.dom.tsx",
   "ts/components/preferences/SettingsPane.dom.tsx",
   "_locales/en/collie/settings.json",
