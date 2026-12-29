@@ -159,6 +159,7 @@ export default defineConfig(({ mode }) => ({
             'ts/components/collie/GroupAdmissionSettings.dom.test.tsx',
             'ts/components/conversation/TimelineSurfaces.dom.test.tsx',
             'ts/components/preferences/PassphraseLockSettings.dom.test.tsx',
+            'ts/components/preferences/SignalAccountKeysButton.dom.test.tsx',
           ],
           // Reruns failed tests to record a trace, see `trace` above
           retry: IS_CI ? 1 : 0,

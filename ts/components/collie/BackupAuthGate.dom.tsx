@@ -2,19 +2,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
-import type { JSX } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import type { JSX, ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 import { AxoDialog } from '@signalapp/axo/AxoDialog';
 import { AxoPasswordField } from '@signalapp/axo/AxoPasswordField';
 import { tw } from '@signalapp/axo/tw';
 import { createLogger } from '../../logging/log.std.ts';
 import {
+  LOCKED_EVENT,
   MAX_PASSPHRASE_BYTES,
   MAX_PASSPHRASE_GRAPHEMES,
   type PassphraseLockErrorType,
 } from '../../passphraseLock/types.std.ts';
 import { toLogFormat } from '../../types/errors.std.ts';
+import type { LoggerType } from '../../types/Logging.std.ts';
+import { SettingsPage, type SettingsLocation } from '../../types/Nav.std.ts';
 import type { LocalizerType } from '../../types/Util.std.ts';
 
 const log = createLogger('BackupAuthGate');
@@ -43,13 +53,24 @@ export type BackupPassphraseDialogProps = Readonly<{
   onVerified: () => void;
 }>;
 
+function isPassphraseLocked(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    (window.IPC?.passphraseLock?.isLocked?.() ?? false)
+  );
+}
+
 /**
  * Resolves an OS authentication result with Collie's database passphrase lock
  * fallback when OS authentication is unsupported on this system.
+ * Fails closed whenever preload IPC is missing, invalid, or rejects.
  */
 export async function resolveBackupOSAuthResult(
   authResult: OSAuthResultValue
 ): Promise<BackupOSAuthResult> {
+  if (isPassphraseLocked()) {
+    return 'canceled';
+  }
   if (authResult === 'success') {
     return 'authorized';
   }
@@ -57,14 +78,12 @@ export async function resolveBackupOSAuthResult(
     return authResult;
   }
 
-  const ipc = typeof window !== 'undefined' ? window.IPC : undefined;
-  if (ipc == null) {
-    // Isolated component tests and stories render without preload IPC.
-    return 'authorized';
-  }
-
-  const passphraseLock = ipc.passphraseLock;
-  if (passphraseLock?.getStatus == null) {
+  const passphraseLock =
+    typeof window !== 'undefined' ? window.IPC?.passphraseLock : undefined;
+  if (
+    passphraseLock?.getStatus == null ||
+    passphraseLock?.checkPassphrase == null
+  ) {
     log.error(
       'Passphrase lock IPC is unavailable when OS auth returned unsupported'
     );
@@ -73,6 +92,13 @@ export async function resolveBackupOSAuthResult(
 
   try {
     const status = await passphraseLock.getStatus();
+    if (isPassphraseLocked()) {
+      return 'canceled';
+    }
+    if (typeof status?.enabled !== 'boolean') {
+      log.error('Passphrase lock status was invalid during backup auth');
+      return 'error';
+    }
     return status.enabled ? 'passphrase-required' : 'authorized';
   } catch (error) {
     log.error(
@@ -81,6 +107,315 @@ export async function resolveBackupOSAuthResult(
     );
     return 'error';
   }
+}
+
+export function usePassphraseLockListener(onLocked: () => void): void {
+  const handleLocked = useEffectEvent(onLocked);
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+    const listener = () => {
+      handleLocked();
+    };
+    window.addEventListener(LOCKED_EVENT, listener);
+    return () => {
+      window.removeEventListener(LOCKED_EVENT, listener);
+    };
+  }, []);
+}
+
+/**
+ * Runs `onRevoke` when Collie locks while `active` is true (or immediately if
+ * Collie is already locked while `active` is true).
+ */
+export function useRevokeOnPassphraseLock(
+  active: boolean,
+  onRevoke: () => void
+): void {
+  const revoke = useEffectEvent(onRevoke);
+
+  useEffect(() => {
+    if (!active || typeof window === 'undefined') {
+      return undefined;
+    }
+    if (isPassphraseLocked()) {
+      revoke();
+      return undefined;
+    }
+    const listener = () => {
+      revoke();
+    };
+    window.addEventListener(LOCKED_EVENT, listener);
+    return () => {
+      window.removeEventListener(LOCKED_EVENT, listener);
+    };
+  }, [active]);
+}
+
+/**
+ * Revokes local backup setup screens (`LocalBackupsSetupKey` and
+ * `LocalBackupsSetupFolder`) on `LOCKED_EVENT` so a revealed setup recovery key
+ * or authorized setup session cannot survive a lock/unlock cycle.
+ */
+export function useRevokeBackupSetupOnLock(
+  settingsLocation: SettingsLocation,
+  setSettingsLocation: (settingsLocation: SettingsLocation) => void
+): boolean {
+  const isSetupPage =
+    settingsLocation.page === SettingsPage.LocalBackupsSetupKey ||
+    settingsLocation.page === SettingsPage.LocalBackupsSetupFolder;
+  const [revokedLocation, setRevokedLocation] = useState<SettingsLocation>();
+
+  useRevokeOnPassphraseLock(isSetupPage, () => {
+    setRevokedLocation(settingsLocation);
+    setSettingsLocation({ page: SettingsPage.Backups });
+  });
+
+  return (
+    isSetupPage &&
+    (revokedLocation === settingsLocation || isPassphraseLocked())
+  );
+}
+
+/**
+ * Shared authentication gate for backup setup and Account Keys entry points.
+ * Combines OS authentication with the database passphrase fallback and revokes
+ * in-flight requests and open prompts whenever Collie locks.
+ */
+export function useBackupAuthGate({
+  i18n,
+  reason,
+  promptOSAuth,
+  onAuthorized,
+  logger = log,
+  errorReturnedMessage,
+  errorThrownMessage,
+  reportUnauthorizedAsError = false,
+}: Readonly<{
+  i18n: LocalizerType;
+  reason: BackupPassphraseReason;
+  promptOSAuth: (reason: BackupPassphraseReason) => Promise<OSAuthResultValue>;
+  onAuthorized: () => void;
+  logger?: LoggerType;
+  errorReturnedMessage?: string;
+  errorThrownMessage: string;
+  reportUnauthorizedAsError?: boolean;
+}>): Readonly<{
+  isAuthPending: boolean;
+  authError: 'error' | 'unauthorized' | undefined;
+  clearAuthError: () => void;
+  requestAuth: () => Promise<void>;
+  passphraseDialog: ReactNode;
+}> {
+  const [isAuthPending, setIsAuthPending] = useState(false);
+  const [authError, setAuthError] = useState<'error' | 'unauthorized'>();
+  const [isPassphrasePromptOpen, setIsPassphrasePromptOpen] = useState(false);
+  const generationRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      generationRef.current += 1;
+    };
+  }, []);
+
+  usePassphraseLockListener(() => {
+    generationRef.current += 1;
+    setIsAuthPending(false);
+    setIsPassphrasePromptOpen(false);
+    setAuthError(undefined);
+  });
+
+  const requestAuth = async () => {
+    if (isPassphraseLocked()) {
+      return;
+    }
+
+    const requestGen = generationRef.current + 1;
+    generationRef.current = requestGen;
+    setAuthError(undefined);
+    setIsAuthPending(true);
+
+    try {
+      const osResult = await promptOSAuth(reason);
+      if (generationRef.current !== requestGen || isPassphraseLocked()) {
+        return;
+      }
+
+      const gateResult = await resolveBackupOSAuthResult(osResult);
+      if (generationRef.current !== requestGen || isPassphraseLocked()) {
+        return;
+      }
+
+      if (gateResult === 'authorized') {
+        onAuthorized();
+      } else if (gateResult === 'passphrase-required') {
+        setIsPassphrasePromptOpen(true);
+      } else if (gateResult === 'error') {
+        if (osResult === 'error' && errorReturnedMessage) {
+          logger.error(errorReturnedMessage);
+        }
+        setAuthError('error');
+      } else if (gateResult === 'unauthorized' && reportUnauthorizedAsError) {
+        setAuthError('unauthorized');
+      }
+    } catch (error) {
+      if (generationRef.current !== requestGen || isPassphraseLocked()) {
+        return;
+      }
+      logger.error(errorThrownMessage, toLogFormat(error));
+      setAuthError('error');
+    }
+
+    if (generationRef.current === requestGen) {
+      setIsAuthPending(false);
+    }
+  };
+
+  const clearAuthError = useCallback(() => {
+    setAuthError(undefined);
+  }, []);
+
+  const passphraseDialog = (
+    <BackupPassphraseDialog
+      i18n={i18n}
+      open={isPassphrasePromptOpen}
+      reason={reason}
+      onCancel={() => setIsPassphrasePromptOpen(false)}
+      onVerified={() => {
+        if (isPassphraseLocked()) {
+          setIsPassphrasePromptOpen(false);
+          return;
+        }
+        setIsPassphrasePromptOpen(false);
+        onAuthorized();
+      }}
+    />
+  );
+
+  return {
+    isAuthPending,
+    authError,
+    clearAuthError,
+    requestAuth,
+    passphraseDialog,
+  };
+}
+
+/**
+ * Authentication state for the local backup recovery key reference screen.
+ * Reuses the in-flight prompt across StrictMode replays, supports retry, and
+ * revokes both in-flight checks and revealed keys on `LOCKED_EVENT`.
+ */
+export function useBackupKeyReferenceAuth(
+  promptOSAuth: (reason: 'view-aep') => Promise<OSAuthResultValue>
+): Readonly<{
+  result: BackupOSAuthResult | undefined;
+  retry: () => void;
+  onPassphraseCancel: () => void;
+  onPassphraseVerified: () => void;
+}> {
+  const [result, setResult] = useState<BackupOSAuthResult | undefined>(() =>
+    isPassphraseLocked() ? 'canceled' : undefined
+  );
+  const [attempt, setAttempt] = useState(0);
+  const generationRef = useRef(0);
+  const promptRef = useRef<{
+    attempt: number;
+    generation: number;
+    request: Promise<OSAuthResultValue>;
+  }>(undefined);
+  const authenticate = useEffectEvent(() => promptOSAuth('view-aep'));
+
+  usePassphraseLockListener(() => {
+    generationRef.current += 1;
+    promptRef.current = undefined;
+    setResult('canceled');
+  });
+
+  useEffect(() => {
+    if (isPassphraseLocked()) {
+      return undefined;
+    }
+
+    let active = true;
+    const generation = generationRef.current;
+
+    // Reuse the request when StrictMode replays the effect for this visit.
+    if (
+      promptRef.current?.attempt !== attempt ||
+      promptRef.current.generation !== generation
+    ) {
+      promptRef.current = { attempt, generation, request: authenticate() };
+    }
+    const { request } = promptRef.current;
+
+    async function applyAuthResult() {
+      try {
+        const authResult = await request;
+        if (
+          !active ||
+          generationRef.current !== generation ||
+          isPassphraseLocked()
+        ) {
+          return;
+        }
+        const resolved = await resolveBackupOSAuthResult(authResult);
+        if (
+          active &&
+          generationRef.current === generation &&
+          !isPassphraseLocked()
+        ) {
+          setResult(resolved);
+        }
+      } catch (error) {
+        if (
+          active &&
+          generationRef.current === generation &&
+          !isPassphraseLocked()
+        ) {
+          log.error(
+            'Error thrown when requesting OS auth for viewing AEP',
+            toLogFormat(error)
+          );
+          setResult('error');
+        }
+      }
+    }
+
+    void applyAuthResult();
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    if (isPassphraseLocked()) {
+      setResult('canceled');
+      return;
+    }
+    setResult(undefined);
+    setAttempt(value => value + 1);
+  }, []);
+
+  const onPassphraseCancel = useCallback(() => {
+    setResult('canceled');
+  }, []);
+
+  const onPassphraseVerified = useCallback(() => {
+    if (isPassphraseLocked()) {
+      setResult('canceled');
+      return;
+    }
+    setResult('authorized');
+  }, []);
+
+  return {
+    result,
+    retry,
+    onPassphraseCancel,
+    onPassphraseVerified,
+  };
 }
 
 function getVerificationErrorMessage(
@@ -117,6 +452,7 @@ function BackupPassphraseDialogContent({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const activeRef = useRef(true);
+  const generationRef = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const formId = useId();
@@ -125,8 +461,17 @@ function BackupPassphraseDialogContent({
     activeRef.current = true;
     return () => {
       activeRef.current = false;
+      generationRef.current += 1;
     };
   }, []);
+
+  usePassphraseLockListener(() => {
+    generationRef.current += 1;
+    setPassphrase('');
+    setError(undefined);
+    setPending(false);
+    onCancel();
+  });
 
   const handleCancel = () => {
     if (pending) {
@@ -138,10 +483,12 @@ function BackupPassphraseDialogContent({
   };
 
   const handleSubmit = async () => {
-    if (pending || passphrase.length === 0) {
+    if (pending || passphrase.length === 0 || isPassphraseLocked()) {
       return;
     }
 
+    const submitGen = generationRef.current + 1;
+    generationRef.current = submitGen;
     const candidate = passphrase;
     setPending(true);
     setError(undefined);
@@ -153,7 +500,7 @@ function BackupPassphraseDialogContent({
           : undefined;
       if (!checkPassphrase) {
         log.error('Passphrase check IPC is unavailable during backup auth');
-        if (activeRef.current) {
+        if (activeRef.current && generationRef.current === submitGen) {
           setError(i18n('icu:BackupSecurity__verify-failed'));
           setPending(false);
         }
@@ -161,7 +508,11 @@ function BackupPassphraseDialogContent({
       }
 
       const result = await checkPassphrase(candidate);
-      if (!activeRef.current) {
+      if (
+        !activeRef.current ||
+        generationRef.current !== submitGen ||
+        isPassphraseLocked()
+      ) {
         return;
       }
 
@@ -173,17 +524,14 @@ function BackupPassphraseDialogContent({
       }
 
       setError(getVerificationErrorMessage(result.error, i18n));
-    } catch (err) {
-      log.error(
-        'Error verifying database passphrase for backup auth',
-        toLogFormat(err)
-      );
-      if (activeRef.current) {
+    } catch {
+      if (activeRef.current && generationRef.current === submitGen) {
+        log.error('Error verifying database passphrase for backup auth');
         setError(i18n('icu:BackupSecurity__verify-failed'));
       }
     }
 
-    if (activeRef.current) {
+    if (activeRef.current && generationRef.current === submitGen) {
       setPending(false);
       inputRef.current?.focus();
     }

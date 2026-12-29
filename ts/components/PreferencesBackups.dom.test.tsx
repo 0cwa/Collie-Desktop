@@ -8,9 +8,10 @@ import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { AxoList } from '@signalapp/axo/AxoList';
 import { PreferencesBackups } from './PreferencesBackups.dom.tsx';
 import { DEFAULT_RUNNING_LOCK_SETTINGS } from '../passphraseLock/runningLockPolicy.std.ts';
-import type {
-  PassphraseLockResultType,
-  PassphraseLockStatusType,
+import {
+  LOCKED_EVENT,
+  type PassphraseCheckResultType,
+  type PassphraseLockStatusType,
 } from '../passphraseLock/types.std.ts';
 import { SettingsPage, type SettingsLocation } from '../types/Nav.std.ts';
 import { Environment, setEnvironment } from '../environment.std.ts';
@@ -169,15 +170,12 @@ describe('local backup setup passphrase gate when OS auth is unsupported', () =>
       .fn<PassphraseLockIPC['checkPassphrase']>()
       .mockImplementation(async (candidate: string) => {
         if (candidate === 'correct horse battery staple') {
-          return {
-            ok: true,
-            status: makePassphraseStatus(true),
-          } satisfies PassphraseLockResultType;
+          return { ok: true } satisfies PassphraseCheckResultType;
         }
         return {
           ok: false,
           error: 'wrong-passphrase',
-        } satisfies PassphraseLockResultType;
+        } satisfies PassphraseCheckResultType;
       });
     mockPassphraseLockIPC({ getStatus, checkPassphrase });
     const setSettingsLocation = vi.fn();
@@ -239,6 +237,56 @@ describe('local backup setup passphrase gate when OS auth is unsupported', () =>
 
     const errorDialog = page.getByRole('alertdialog');
     await expect.element(errorDialog).toBeVisible();
+    expect(setSettingsLocation).not.toHaveBeenCalled();
+  });
+
+  test('fails closed when preload IPC is missing', async () => {
+    setSuppressLogError(true);
+    vi.stubGlobal('IPC', undefined);
+    const setSettingsLocation = vi.fn();
+
+    await renderBackups({
+      promptOSAuth: vi.fn(async () => 'unsupported' as const),
+      setSettingsLocation,
+    });
+
+    await page.getByRole('button', { name: 'Set up' }).click();
+
+    await expect.element(page.getByRole('alertdialog')).toBeVisible();
+    expect(setSettingsLocation).not.toHaveBeenCalled();
+  });
+
+  test('discards in-flight setup verification when LOCKED_EVENT fires', async () => {
+    const pendingCheck = Promise.withResolvers<PassphraseCheckResultType>();
+    const getStatus = vi
+      .fn<PassphraseLockIPC['getStatus']>()
+      .mockResolvedValue(makePassphraseStatus(true));
+    const checkPassphrase = vi
+      .fn<PassphraseLockIPC['checkPassphrase']>()
+      .mockReturnValue(pendingCheck.promise);
+    mockPassphraseLockIPC({ getStatus, checkPassphrase });
+    const setSettingsLocation = vi.fn();
+
+    await renderBackups({
+      promptOSAuth: vi.fn(async () => 'unsupported' as const),
+      setSettingsLocation,
+    });
+
+    await page.getByRole('button', { name: 'Set up' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect.element(dialog).toBeVisible();
+    await dialog
+      .getByRole('textbox', { name: 'Database passphrase', exact: true })
+      .fill('correct horse battery staple');
+    await dialog.getByRole('button', { name: 'Verify' }).click();
+    await expect.poll(() => checkPassphrase.mock.calls.length).toBe(1);
+
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    pendingCheck.resolve({ ok: true });
+    await Promise.resolve();
     expect(setSettingsLocation).not.toHaveBeenCalled();
   });
 });

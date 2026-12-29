@@ -1,18 +1,18 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useId, useCallback, useState } from 'react';
+import { useId } from 'react';
 import type { ReactNode } from 'react';
 
 import { tw } from '@signalapp/axo/tw';
 import { createLogger } from '../../logging/log.std.ts';
 import type { LocalizerType } from '../../types/Util.std.ts';
-import { toLogFormat } from '../../types/errors.std.ts';
 import type {
   PromptOSAuthReasonType,
   PromptOSAuthResultType,
 } from '../../util/os/promptOSAuthMain.main.ts';
 import { AxoItem } from '@signalapp/axo/AxoItem';
+import { useBackupAuthGate } from '../collie/BackupAuthGate.dom.tsx';
 import { OSAuthErrorDialog } from './OSAuthErrorDialog.dom.tsx';
 
 type SignalAccountKeysButtonPropsType = Readonly<{
@@ -32,34 +32,21 @@ export function SignalAccountKeysButton({
 }: SignalAccountKeysButtonPropsType): ReactNode {
   const id = useId();
 
-  const [authError, setAuthError] =
-    useState<
-      Exclude<PromptOSAuthResultType, 'success' | 'unsupported' | 'canceled'>
-    >();
-  const [isAuthPending, setIsAuthPending] = useState<boolean>(false);
-
-  const onClick = useCallback(async () => {
-    setAuthError(undefined);
-
-    try {
-      setIsAuthPending(true);
-      const result = await promptOSAuth('view-aep');
-      if (result === 'success' || result === 'unsupported') {
-        showAccountKeys();
-      } else if (result === 'error' || result === 'unauthorized') {
-        setAuthError(result);
-      }
-    } catch (e) {
-      log.error(
-        'Error thrown when requesting OS auth for viewing AEP',
-        toLogFormat(e)
-      );
-      setAuthError('error');
-      // oxlint-disable-next-line react/todo
-    } finally {
-      setIsAuthPending(false);
-    }
-  }, [promptOSAuth, showAccountKeys]);
+  const {
+    isAuthPending,
+    authError,
+    clearAuthError,
+    requestAuth: onClick,
+    passphraseDialog,
+  } = useBackupAuthGate({
+    i18n,
+    reason: 'view-aep',
+    promptOSAuth,
+    onAuthorized: showAccountKeys,
+    logger: log,
+    errorThrownMessage: 'Error thrown when requesting OS auth for viewing AEP',
+    reportUnauthorizedAsError: true,
+  });
 
   return (
     <>
@@ -86,11 +73,14 @@ export function SignalAccountKeysButton({
           </AxoItem.Trailing>
         </AxoItem.Content>
       </AxoItem.Root>
+      {passphraseDialog}
       <OSAuthErrorDialog
         i18n={i18n}
         open={authError != null}
         onOpenChange={newOpen => {
-          setAuthError(newOpen ? 'error' : undefined);
+          if (!newOpen) {
+            clearAuthError();
+          }
         }}
       />
     </>

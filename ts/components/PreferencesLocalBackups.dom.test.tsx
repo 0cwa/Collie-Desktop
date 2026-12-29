@@ -7,9 +7,10 @@ import { page, userEvent } from 'vitest/browser';
 import { renderAxo } from '@signalapp/axo/test-helpers/render';
 import { PreferencesLocalBackups } from './PreferencesLocalBackups.dom.tsx';
 import { DEFAULT_RUNNING_LOCK_SETTINGS } from '../passphraseLock/runningLockPolicy.std.ts';
-import type {
-  PassphraseLockResultType,
-  PassphraseLockStatusType,
+import {
+  LOCKED_EVENT,
+  type PassphraseCheckResultType,
+  type PassphraseLockStatusType,
 } from '../passphraseLock/types.std.ts';
 import { SettingsPage } from '../types/Nav.std.ts';
 import type { SettingsLocation } from '../types/Nav.std.ts';
@@ -103,6 +104,11 @@ function mockPassphraseLockIPC(
 
 describe('local backup recovery key authentication', () => {
   test('challenges once per visit, allows retry, and drops late results', async () => {
+    const getStatus = vi
+      .fn<PassphraseLockIPC['getStatus']>()
+      .mockResolvedValue(makePassphraseStatus(false));
+    mockPassphraseLockIPC({ getStatus, checkPassphrase: vi.fn() });
+
     const prompts: Array<PromiseWithResolvers<PromptOSAuthResultType>> = [];
     const promptOSAuth = vi.fn(() => {
       const request = Promise.withResolvers<PromptOSAuthResultType>();
@@ -167,13 +173,17 @@ describe('local backup recovery key authentication', () => {
     ) {
       const prompt = prompts[index];
       expect(prompt).toBeDefined();
-      vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+      const previousActEnv = Reflect.get(
+        globalThis,
+        'IS_REACT_ACT_ENVIRONMENT'
+      );
+      Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
       try {
         await act(async () => {
           prompt?.resolve(result);
         });
       } finally {
-        vi.unstubAllGlobals();
+        Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousActEnv);
       }
     }
 
@@ -320,15 +330,12 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
       .fn<PassphraseLockIPC['checkPassphrase']>()
       .mockImplementation(async (candidate: string) => {
         if (candidate === 'correct horse battery staple') {
-          return {
-            ok: true,
-            status: makePassphraseStatus(true),
-          } satisfies PassphraseLockResultType;
+          return { ok: true } satisfies PassphraseCheckResultType;
         }
         return {
           ok: false,
           error: 'wrong-passphrase',
-        } satisfies PassphraseLockResultType;
+        } satisfies PassphraseCheckResultType;
       });
     mockPassphraseLockIPC({ getStatus, checkPassphrase });
     const promptOSAuth = vi.fn(async () => 'unsupported' as const);
@@ -399,6 +406,41 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
     expect(promptOSAuth).toHaveBeenCalledTimes(2);
   });
 
+  test('fails closed when preload IPC is missing', async () => {
+    setSuppressLogError(true);
+    vi.stubGlobal('IPC', undefined);
+
+    await renderAxo(
+      <PreferencesLocalBackups
+        backupKey="01234567890123456789012345678901"
+        backupKeyHash="original"
+        disableLocalBackups={vi.fn(async () => undefined)}
+        i18n={i18n}
+        lastLocalBackup={undefined}
+        localBackupFolder="/backup"
+        openFileInFolder={vi.fn()}
+        osName="linux"
+        onBackupKeyViewed={vi.fn()}
+        settingsLocation={{ page: SettingsPage.LocalBackupsKeyReference }}
+        pickLocalBackupFolder={vi.fn(async () => undefined)}
+        previouslyViewedBackupKeyHash="original"
+        promptOSAuth={vi.fn(async () => 'unsupported' as const)}
+        setSettingsLocation={vi.fn()}
+        showToast={vi.fn()}
+        startLocalBackupExport={vi.fn()}
+      />
+    );
+
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        i18n('icu:Preferences__local-backups-auth-error--unauthorized')
+      );
+    await expect
+      .element(page.getByRole('textbox', { name: 'Recovery key' }))
+      .not.toBeInTheDocument();
+  });
+
   test('fails closed when passphrase status check rejects', async () => {
     setSuppressLogError(true);
     const getStatus = vi
@@ -448,7 +490,7 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
       .mockResolvedValue(makePassphraseStatus(true));
     const checkPassphrase = vi
       .fn<PassphraseLockIPC['checkPassphrase']>()
-      .mockRejectedValue(new Error('verification-boom'));
+      .mockRejectedValue(new Error(`verification-boom: ${secret}`));
     mockPassphraseLockIPC({ getStatus, checkPassphrase });
 
     await renderAxo(
@@ -486,5 +528,109 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
       .not.toBeInTheDocument();
     expect(recordedErrors.length).toBeGreaterThan(0);
     expect(JSON.stringify(recordedErrors)).not.toContain(secret);
+  });
+
+  test('revokes revealed key and discards in-flight verification on LOCKED_EVENT', async () => {
+    const pendingCheck = Promise.withResolvers<PassphraseCheckResultType>();
+    const getStatus = vi
+      .fn<PassphraseLockIPC['getStatus']>()
+      .mockResolvedValue(makePassphraseStatus(true));
+    const checkPassphrase = vi
+      .fn<PassphraseLockIPC['checkPassphrase']>()
+      .mockReturnValueOnce(pendingCheck.promise)
+      .mockResolvedValueOnce({ ok: true });
+    mockPassphraseLockIPC({ getStatus, checkPassphrase });
+    const promptOSAuth = vi.fn(async () => 'unsupported' as const);
+
+    await renderAxo(
+      <PreferencesLocalBackups
+        backupKey="01234567890123456789012345678901"
+        backupKeyHash="original"
+        disableLocalBackups={vi.fn(async () => undefined)}
+        i18n={i18n}
+        lastLocalBackup={undefined}
+        localBackupFolder="/backup"
+        openFileInFolder={vi.fn()}
+        osName="linux"
+        onBackupKeyViewed={vi.fn()}
+        settingsLocation={{ page: SettingsPage.LocalBackupsKeyReference }}
+        pickLocalBackupFolder={vi.fn(async () => undefined)}
+        previouslyViewedBackupKeyHash="original"
+        promptOSAuth={promptOSAuth}
+        setSettingsLocation={vi.fn()}
+        showToast={vi.fn()}
+        startLocalBackupExport={vi.fn()}
+      />
+    );
+
+    const dialog = page.getByRole('dialog');
+    const recoveryKey = page.getByRole('textbox', { name: 'Recovery key' });
+    await expect.element(dialog).toBeVisible();
+
+    await dialog
+      .getByRole('textbox', { name: 'Database passphrase', exact: true })
+      .fill('correct horse battery staple');
+    await dialog.getByRole('button', { name: 'Verify' }).click();
+    await expect.poll(() => checkPassphrase.mock.calls.length).toBe(1);
+
+    // Lock while verification is still in flight.
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    // Resolving the stale verification must not reveal the recovery key.
+    pendingCheck.resolve({ ok: true });
+    await Promise.resolve();
+    await expect.element(recoveryKey).not.toBeInTheDocument();
+
+    // Re-authenticating reveals the key, and locking revokes it again.
+    await page.getByRole('button', { name: 'View key' }).click();
+    await expect.element(dialog).toBeVisible();
+    await dialog
+      .getByRole('textbox', { name: 'Database passphrase', exact: true })
+      .fill('correct horse battery staple');
+    await userEvent.keyboard('{Enter}');
+    await expect.element(recoveryKey).toBeVisible();
+
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+    await expect.element(recoveryKey).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole('button', { name: 'View key' }))
+      .toBeVisible();
+    expect(promptOSAuth).toHaveBeenCalledTimes(2);
+  });
+
+  test('revokes local backup setup key screen on LOCKED_EVENT', async () => {
+    const setSettingsLocation = vi.fn();
+
+    await renderAxo(
+      <PreferencesLocalBackups
+        backupKey="01234567890123456789012345678901"
+        backupKeyHash="original"
+        disableLocalBackups={vi.fn(async () => undefined)}
+        i18n={i18n}
+        lastLocalBackup={undefined}
+        localBackupFolder="/backup"
+        openFileInFolder={vi.fn()}
+        osName="linux"
+        onBackupKeyViewed={vi.fn()}
+        settingsLocation={{ page: SettingsPage.LocalBackupsSetupKey }}
+        pickLocalBackupFolder={vi.fn(async () => undefined)}
+        previouslyViewedBackupKeyHash={undefined}
+        promptOSAuth={vi.fn(async () => 'unsupported' as const)}
+        setSettingsLocation={setSettingsLocation}
+        showToast={vi.fn()}
+        startLocalBackupExport={vi.fn()}
+      />
+    );
+
+    const recoveryKey = page.getByRole('textbox', { name: 'Recovery key' });
+    await expect.element(recoveryKey).toBeVisible();
+
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+
+    await expect.element(recoveryKey).not.toBeInTheDocument();
+    expect(setSettingsLocation).toHaveBeenCalledWith({
+      page: SettingsPage.Backups,
+    });
   });
 });

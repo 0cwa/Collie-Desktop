@@ -2,15 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ChangeEvent, JSX } from 'react';
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import lodash from 'lodash';
 
 import type { LocalizerType } from '../types/I18N.std.ts';
@@ -44,8 +36,8 @@ import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import {
   BackupPassphraseDialog,
-  resolveBackupOSAuthResult,
-  type BackupOSAuthResult,
+  useBackupKeyReferenceAuth,
+  useRevokeBackupSetupOnLock,
 } from './collie/BackupAuthGate.dom.tsx';
 import {
   LOCAL_BACKUP_MEDIA_CATEGORIES,
@@ -107,6 +99,9 @@ export function PreferencesLocalBackups({
   const folderLabelId = useId();
   const [choosing, setChoosing] = useState(false);
   const [folderError, setFolderError] = useState(false);
+  if (useRevokeBackupSetupOnLock(settingsLocation, setSettingsLocation)) {
+    return null;
+  }
 
   async function chooseFolder() {
     setChoosing(true);
@@ -442,48 +437,8 @@ function LocalBackupKeyReferenceGate({
   ) => Promise<PromptOSAuthResultType>;
   showToast: ShowToastAction;
 }): JSX.Element {
-  const [result, setResult] = useState<BackupOSAuthResult>();
-  const [attempt, setAttempt] = useState(0);
-  const prompt = useRef<{
-    attempt: number;
-    request: Promise<PromptOSAuthResultType>;
-  }>(undefined);
-  const authenticate = useEffectEvent(() => promptOSAuth('view-aep'));
-
-  useEffect(() => {
-    let active = true;
-    // Reuse the request when StrictMode replays the effect for this visit.
-    if (prompt.current?.attempt !== attempt) {
-      prompt.current = { attempt, request: authenticate() };
-    }
-    const { request } = prompt.current;
-
-    async function applyAuthResult() {
-      try {
-        const authResult = await request;
-        if (!active) {
-          return;
-        }
-        const resolved = await resolveBackupOSAuthResult(authResult);
-        if (active) {
-          setResult(resolved);
-        }
-      } catch (error) {
-        if (active) {
-          log.error(
-            'Error thrown when requesting OS auth for viewing AEP',
-            toLogFormat(error)
-          );
-          setResult('error');
-        }
-      }
-    }
-
-    void applyAuthResult();
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+  const { result, retry, onPassphraseCancel, onPassphraseVerified } =
+    useBackupKeyReferenceAuth(promptOSAuth);
 
   if (result === 'authorized') {
     return (
@@ -498,36 +453,28 @@ function LocalBackupKeyReferenceGate({
   }
 
   return (
-    <>
-      <div className="Preferences__padding">
-        {result === 'error' || result === 'unauthorized' ? (
-          <p
-            role="alert"
-            className={tw('mb-3 type-body-small text-destructive')}
-          >
-            {i18n('icu:Preferences__local-backups-auth-error--unauthorized')}
-          </p>
-        ) : null}
-        <AxoButton.Root
-          variant="strong-primary"
-          size="lg"
-          pending={result == null}
-          onClick={() => {
-            setResult(undefined);
-            setAttempt(value => value + 1);
-          }}
-        >
-          {i18n('icu:Preferences__view-key')}
-        </AxoButton.Root>
-      </div>
+    <div className="Preferences__padding">
+      {result === 'error' || result === 'unauthorized' ? (
+        <p role="alert" className={tw('mb-3 type-body-small text-destructive')}>
+          {i18n('icu:Preferences__local-backups-auth-error--unauthorized')}
+        </p>
+      ) : null}
+      <AxoButton.Root
+        variant="strong-primary"
+        size="lg"
+        pending={result == null}
+        onClick={retry}
+      >
+        {i18n('icu:Preferences__view-key')}
+      </AxoButton.Root>
       <BackupPassphraseDialog
         i18n={i18n}
         open={result === 'passphrase-required'}
         reason="view-aep"
-        onCancel={() => setResult('canceled')}
-        onVerified={() => setResult('authorized')}
+        onCancel={onPassphraseCancel}
+        onVerified={onPassphraseVerified}
       />
-    </>
+    </div>
   );
 }
 

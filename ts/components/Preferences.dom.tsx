@@ -125,6 +125,7 @@ import { CallingDeviceSelectionItems } from './CallingDeviceSelectionItems.dom.t
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import { CollieSettings } from './preferences/CollieSettings.dom.tsx';
 import type { ColliePreferencesProps } from './collie/ColliePreferencesProps.std.ts';
+import { useRevokeOnPassphraseLock } from './collie/BackupAuthGate.dom.tsx';
 import {
   SettingsPaneBack,
   SettingsPaneBackContext,
@@ -787,6 +788,11 @@ export function Preferences({
   const handleCloseLanguageDialog = useCallback(() => {
     setLanguageDialogOpen(false);
   }, []);
+
+  useRevokeOnPassphraseLock(
+    settingsLocation.page === SettingsPage.AccountKeys,
+    () => setSettingsLocation({ page: SettingsPage.Account })
+  );
 
   if (settingsLocation.page === SettingsPage.Internal && !isInternalUser) {
     setSettingsLocation({ page: SettingsPage.General });
