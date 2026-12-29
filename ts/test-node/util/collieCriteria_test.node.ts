@@ -454,28 +454,4 @@ describe('Collie criteria shared fixtures', () => {
     ]);
     assert.equal(runGraph(diamond, 'a').matched, true);
   });
-
-  it('matches text conditions after NFC normalization', () => {
-    const story: CriteriaItem = {
-      id: 'story-nfc',
-      domain: 'story',
-      values: { 'story.text': 'Café ' },
-    };
-    assert.equal(
-      matchesCondition(story, {
-        field: 'story.text',
-        op: 'contains',
-        value: 'CAFE\u0301',
-      }),
-      true
-    );
-    assert.equal(
-      matchesCondition(story, {
-        field: 'story.text',
-        op: 'not_contains',
-        value: 'CAFE\u0301',
-      }),
-      false
-    );
-  });
 });

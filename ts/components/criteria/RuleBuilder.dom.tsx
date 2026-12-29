@@ -136,6 +136,11 @@ function describeCondition(
       lng: value.lng,
       radius: value.radiusMeters,
     });
+  } else if (
+    (value.min != null && !Number.isFinite(value.min)) ||
+    (value.max != null && !Number.isFinite(value.max))
+  ) {
+    argument = i18n('icu:CollieCriteria__Unknown');
   } else if (value.min != null && value.max != null) {
     argument = i18n('icu:CollieCriteria__Range', {
       min: value.min,
@@ -234,7 +239,7 @@ function initialCondition(
       value = NaN;
       break;
     case 'between':
-      value = { min: NaN, max: NaN };
+      value = {};
       break;
     case 'contains':
     case 'not_contains':
@@ -255,16 +260,36 @@ function initialCondition(
   };
 }
 
-function formatNumberDraft(value: number): string {
-  return Number.isFinite(value) ? String(value) : '';
+function formatNumberDraft(value: number | null | undefined): string {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? String(value)
+    : '';
+}
+
+function updateBounds(
+  bounds: Readonly<{ min?: number | null; max?: number | null }>,
+  key: 'min' | 'max',
+  nextValue: number | undefined
+): Readonly<{ min?: number | null; max?: number | null }> {
+  const otherKey = key === 'min' ? 'max' : 'min';
+  const other = bounds[otherKey];
+  const next: { min?: number | null; max?: number | null } = {};
+  if (other != null) {
+    next[otherKey] = other;
+  }
+  if (nextValue !== undefined) {
+    next[key] = nextValue;
+  }
+  return next;
 }
 
 function NumberControl(
   props: Readonly<{
     i18n: LocalizerType;
     label: string;
-    value: number;
+    value: number | null | undefined;
     onChange: (value: number) => void;
+    onClear?: () => void;
     inline?: boolean;
   }>
 ): JSX.Element {
@@ -277,6 +302,11 @@ function NumberControl(
 
   function handleChange(text: string): void {
     const trimmed = text.trim();
+    if (trimmed === '' && props.onClear != null) {
+      setDraft({ text, canonical: '' });
+      props.onClear();
+      return;
+    }
     const parsed = trimmed === '' ? NaN : Number(trimmed);
     setDraft({
       text,
@@ -506,22 +536,25 @@ function ConditionValueControl({
     const bounds =
       value != null &&
       typeof value === 'object' &&
-      ('min' in value || 'max' in value)
+      !isStringList(value) &&
+      !('lat' in value)
         ? value
-        : { min: NaN, max: NaN };
+        : {};
     return (
       <div className={tw('flex flex-wrap gap-2')}>
         <NumberControl
           i18n={i18n}
           label={i18n('icu:CollieCriteria__Min')}
-          value={bounds.min ?? NaN}
-          onChange={min => onChange({ ...bounds, min })}
+          value={bounds.min}
+          onChange={min => onChange(updateBounds(bounds, 'min', min))}
+          onClear={() => onChange(updateBounds(bounds, 'min', undefined))}
         />
         <NumberControl
           i18n={i18n}
           label={i18n('icu:CollieCriteria__Max')}
-          value={bounds.max ?? NaN}
-          onChange={max => onChange({ ...bounds, max })}
+          value={bounds.max}
+          onChange={max => onChange(updateBounds(bounds, 'max', max))}
+          onClear={() => onChange(updateBounds(bounds, 'max', undefined))}
         />
       </div>
     );
