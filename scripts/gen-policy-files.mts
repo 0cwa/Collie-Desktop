@@ -5,7 +5,10 @@ import path from 'node:path';
 import { glob } from 'tinyglobby';
 import lodash from 'lodash';
 import { assert } from './utils/assert.mts';
-import { loadEnglishMessages } from './utils/load-english-messages.mjs';
+import {
+  loadEnglishMessages,
+  loadLocaleMessages,
+} from './utils/load-english-messages.mjs';
 
 const { escape } = lodash;
 const ROOT_DIR = path.join(import.meta.dirname, '..');
@@ -76,13 +79,7 @@ for (const template of templates) {
 
   for (const dirEntry of dirEntries) {
     const locale = path.basename(dirEntry);
-    const data = JSON.parse(
-      // oxlint-disable-next-line no-await-in-loop
-      await fs.readFile(
-        path.join(ROOT_DIR, '_locales', locale, 'messages.json'),
-        'utf8'
-      )
-    );
+    const data = loadLocaleMessages(path.join(ROOT_DIR, '_locales', locale));
 
     const localeName = locale.replace('-', '_');
     const description =
