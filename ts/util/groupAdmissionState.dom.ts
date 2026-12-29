@@ -6,31 +6,34 @@ import { itemStorage } from '../textsecure/Storage.dom.ts';
 import type { AciString } from '../types/ServiceId.std.ts';
 import { isGroupV2 } from './whatTypeOfConversation.dom.ts';
 import {
+  getGroupAdmissionPolicy,
   getKnownJoinRevision,
   type GroupAdmissionDocument,
+  type GroupAdmissionPolicy,
   type GroupApproval,
 } from './groupAdmission.std.ts';
 
 export const activeUpdates = new Map<
   string,
-  { policy: GroupAdmissionDocument; committed: boolean }
+  { policy: GroupAdmissionPolicy; committed: boolean }
 >();
 
-export function getPolicy(): GroupAdmissionDocument | undefined {
-  const policy = itemStorage.get('groupAdmission');
-  if (
-    policy?.mode === 'contacts' &&
-    policy.ownerAci === itemStorage.user.getAci()
-  ) {
-    return policy;
-  }
-  return undefined;
+/** Includes a list of chosen people kept while review is off. */
+export function getOwnDocument(): GroupAdmissionDocument | undefined {
+  const document = itemStorage.get('groupAdmission');
+  return document != null && document.ownerAci === itemStorage.user.getAci()
+    ? document
+    : undefined;
+}
+
+export function getPolicy(): GroupAdmissionPolicy | undefined {
+  return getGroupAdmissionPolicy(getOwnDocument());
 }
 
 export function isSamePolicy(
-  current: GroupAdmissionDocument | undefined,
-  previous: GroupAdmissionDocument
-): current is GroupAdmissionDocument {
+  current: GroupAdmissionPolicy | undefined,
+  previous: GroupAdmissionPolicy
+): current is GroupAdmissionPolicy {
   return (
     current != null &&
     current.ownerAci === previous.ownerAci &&
@@ -40,7 +43,7 @@ export function isSamePolicy(
 
 export function isUpdating(
   groupId: string,
-  policy: GroupAdmissionDocument
+  policy: GroupAdmissionPolicy
 ): boolean {
   const update = activeUpdates.get(groupId);
   return update?.committed === false && isSamePolicy(update.policy, policy);
@@ -73,7 +76,7 @@ export function isCurrentFullMember(
 
 export function getApproval(
   group: ConversationAttributesType,
-  policy: GroupAdmissionDocument
+  policy: GroupAdmissionPolicy
 ): GroupApproval | undefined {
   const { groupId } = group;
   if (groupId == null || isUpdating(groupId, policy)) {

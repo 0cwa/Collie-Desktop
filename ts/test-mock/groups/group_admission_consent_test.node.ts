@@ -41,9 +41,13 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
   let page: Page;
 
   beforeEach(async () => {
-    bootstrap = new Bootstrap({ contactCount: 0, unknownContactCount: 1 });
+    bootstrap = new Bootstrap({
+      appArgs: ['--enable-dev-tools'],
+      contactCount: 0,
+      unknownContactCount: 1,
+    });
     await bootstrap.init();
-    app = await bootstrap.link({ extraConfig: { devTools: true } });
+    app = await bootstrap.link();
     page = await app.getWindow();
     await page.evaluate(async ownerAci => {
       await window.SignalDebug.putStorageItem('groupAdmission', {
@@ -157,7 +161,7 @@ describe('groups/local admission consent', function (this: Mocha.Suite) {
       });
 
     await app.close();
-    app = await bootstrap.startApp({ devTools: true });
+    app = await bootstrap.startApp();
     page = await app.getWindow();
     await page.getByTestId('NavTabsItem--Chats').click();
     await openGroup(title);

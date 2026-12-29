@@ -2,13 +2,173 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
+import { isAciString } from './isAciString.std.ts';
+import { missingCaseError } from './missingCaseError.std.ts';
+
+// Stored names, shared with Collie for Android. Never rename them.
+export const GROUP_ADMISSION_MODES = [
+  'SIGNAL_DEFAULT',
+  'DEVICE_CONTACTS',
+  'SELECTED_PEOPLE',
+  'ASK_EVERY_TIME',
+] as const;
+export type GroupAdmissionMode = (typeof GROUP_ADMISSION_MODES)[number];
+
+export type GroupAdmissionSettings = Readonly<{
+  mode: GroupAdmissionMode;
+  allowedPeople: ReadonlyArray<AciString>;
+}>;
 
 export type GroupAdmissionDocument = Readonly<{
   ownerAci: AciString;
-  mode: 'contacts';
+  // Before there were four modes, 'contacts' was the only stored value.
+  mode: GroupAdmissionMode | 'contacts';
+  // Kept while another mode is active, so choosing it again restores the list.
+  allowedPeople?: ReadonlyArray<AciString>;
   generation?: string;
   groups: Readonly<Record<string, GroupAdmissionRecord>>;
 }>;
+
+/** A stored document whose mode holds groups for review. */
+export type GroupAdmissionPolicy = Omit<
+  GroupAdmissionDocument,
+  'mode' | 'allowedPeople'
+> &
+  Readonly<{
+    mode: Exclude<GroupAdmissionMode, 'SIGNAL_DEFAULT'>;
+    allowedPeople: ReadonlyArray<AciString>;
+  }>;
+
+export function getGroupAdmissionSettings(
+  document: GroupAdmissionDocument | undefined
+): GroupAdmissionSettings {
+  if (document == null) {
+    return { mode: 'SIGNAL_DEFAULT', allowedPeople: [] };
+  }
+  const allowedPeople = document.allowedPeople ?? [];
+  if (document.mode === 'contacts') {
+    return { mode: 'DEVICE_CONTACTS', allowedPeople };
+  }
+  if (!GROUP_ADMISSION_MODES.includes(document.mode)) {
+    // Someone asked for review in a way this version can't read.
+    return { mode: 'ASK_EVERY_TIME', allowedPeople };
+  }
+  return { mode: document.mode, allowedPeople };
+}
+
+export function getGroupAdmissionPolicy(
+  document: GroupAdmissionDocument | undefined
+): GroupAdmissionPolicy | undefined {
+  const { mode, allowedPeople } = getGroupAdmissionSettings(document);
+  if (document == null || mode === 'SIGNAL_DEFAULT') {
+    return undefined;
+  }
+  return { ...document, mode, allowedPeople };
+}
+
+/**
+ * Turning review on starts with no approvals and turning it off clears them.
+ * Moving between review modes keeps every approval and hold already recorded.
+ */
+export function withGroupAdmissionMode(
+  document: GroupAdmissionDocument | undefined,
+  {
+    mode,
+    ownerAci,
+    generation,
+  }: Readonly<{
+    mode: GroupAdmissionMode;
+    ownerAci: AciString;
+    generation: string;
+  }>
+): GroupAdmissionDocument | undefined {
+  const { allowedPeople } = getGroupAdmissionSettings(document);
+  if (mode === 'SIGNAL_DEFAULT') {
+    return allowedPeople.length > 0
+      ? { ownerAci, mode, allowedPeople, groups: {} }
+      : undefined;
+  }
+  const policy = getGroupAdmissionPolicy(document);
+  return policy
+    ? { ...policy, mode }
+    : { ownerAci, mode, allowedPeople, generation, groups: {} };
+}
+
+export function withGroupAdmissionAllowedPeople(
+  document: GroupAdmissionDocument | undefined,
+  {
+    allowedPeople,
+    ownerAci,
+  }: Readonly<{
+    allowedPeople: ReadonlyArray<AciString>;
+    ownerAci: AciString;
+  }>
+): GroupAdmissionDocument | undefined {
+  const { mode } = getGroupAdmissionSettings(document);
+  if (mode === 'SIGNAL_DEFAULT' && allowedPeople.length === 0) {
+    return undefined;
+  }
+  return {
+    ...(document ?? { ownerAci, groups: {} }),
+    mode,
+    allowedPeople: [...new Set(allowedPeople)],
+  };
+}
+
+/**
+ * Shared by the picker, the stored list, and the decision itself. Returns the
+ * identity that may add us without review, if this person can have one.
+ */
+export function getEligibleInviterAci(
+  person: Readonly<{
+    isIndividual: boolean;
+    isMe: boolean;
+    isBlocked: boolean;
+    isHidden: boolean;
+    isUnregistered: boolean;
+    isReserved: boolean;
+    serviceId: ServiceIdString | undefined;
+  }>
+): AciString | undefined {
+  if (
+    !person.isIndividual ||
+    person.isMe ||
+    person.isBlocked ||
+    person.isHidden ||
+    person.isUnregistered ||
+    person.isReserved ||
+    !isAciString(person.serviceId)
+  ) {
+    return undefined;
+  }
+  return person.serviceId;
+}
+
+export type GroupAdmissionInviter = Readonly<{
+  aci: AciString;
+  isDeviceContact: boolean;
+}>;
+
+/** An undefined inviter is someone unknown or ineligible. */
+export function canInviterSkipReview(
+  { mode, allowedPeople }: GroupAdmissionSettings,
+  inviter: GroupAdmissionInviter | undefined
+): boolean {
+  if (inviter == null) {
+    return false;
+  }
+  switch (mode) {
+    case 'DEVICE_CONTACTS':
+      return inviter.isDeviceContact;
+    case 'SELECTED_PEOPLE':
+      return allowedPeople.includes(inviter.aci);
+    case 'ASK_EVERY_TIME':
+    case 'SIGNAL_DEFAULT':
+      return false;
+    default:
+      throw missingCaseError(mode);
+  }
+}
 
 export type GroupApproval = Readonly<{
   id?: string;
@@ -127,7 +287,8 @@ export function evaluateGroupAdmission({
   evidence,
   finalRevision,
   finalJoin,
-  isAddressBookContact,
+  settings,
+  getInviter,
   now,
   newApprovalId,
 }: {
@@ -137,7 +298,8 @@ export function evaluateGroupAdmission({
   evidence: ReadonlyArray<GroupAdmissionEvidence>;
   finalRevision: number | undefined;
   finalJoin: number | undefined;
-  isAddressBookContact: (aci: AciString) => boolean;
+  settings: GroupAdmissionSettings;
+  getInviter: (aci: AciString) => GroupAdmissionInviter | undefined;
   now: number;
   newApprovalId?: string;
 }): GroupAdmissionRecord {
@@ -199,7 +361,7 @@ export function evaluateGroupAdmission({
         observation.revision != null &&
         observation.revision > 0 &&
         observation.addedBy &&
-        isAddressBookContact(observation.addedBy)
+        canInviterSkipReview(settings, getInviter(observation.addedBy))
       ) {
         approval = {
           ...(newApprovalId && { id: newApprovalId }),

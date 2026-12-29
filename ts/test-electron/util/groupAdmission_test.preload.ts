@@ -17,7 +17,10 @@ import { ConversationModel } from '../../models/conversations.preload.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
 import { senderCertificateService } from '../../services/senderCertificate.preload.ts';
-import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
+import {
+  generateAci,
+  generatePni,
+} from '../../test-helpers/serviceIdUtils.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { isSelfRemovalRequest } from '../../util/groupSelfRemoval.preload.ts';
@@ -25,12 +28,15 @@ import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
+  addGroupAdmissionAllowedPeople,
   beginGroupAdmissionUpdate,
   canReplaySavedGroupMessage,
   getGroupAdmissionEffectGuard,
+  GroupAdmissionSelectionChangedError,
   isGroupAdmissionHeld,
   isGroupRepairHeld,
-  setGroupAdmissionEnabled,
+  removeGroupAdmissionAllowedPerson,
+  setGroupAdmissionMode,
 } from '../../util/groupAdmission.preload.ts';
 import {
   deriveGroupID,
@@ -153,10 +159,10 @@ describe('group admission durability and replay', () => {
     }
 
     try {
-      assert.isTrue(await setGroupAdmissionEnabled(false));
+      assert.isTrue(await setGroupAdmissionMode('SIGNAL_DEFAULT'));
       assert.isUndefined((await DataReader.getAllItems()).groupAdmission);
       assert.doesNotThrow(beforeHold);
-      assert.isTrue(await setGroupAdmissionEnabled(true));
+      assert.isTrue(await setGroupAdmissionMode('DEVICE_CONTACTS'));
       update.evidence.push({
         kind: 'change',
         source: 'notary',
@@ -178,14 +184,149 @@ describe('group admission durability and replay', () => {
   });
 
   it('checks a previously unguarded group effect after the setting is enabled', async () => {
-    assert.isTrue(await setGroupAdmissionEnabled(false));
+    assert.isTrue(await setGroupAdmissionMode('SIGNAL_DEFAULT'));
     const beforeTransport = getGroupAdmissionEffectGuard(group);
     if (!beforeTransport) {
       throw new Error('Group transport must check live policy');
     }
     assert.doesNotThrow(beforeTransport);
-    assert.isTrue(await setGroupAdmissionEnabled(true));
+    assert.isTrue(await setGroupAdmissionMode('DEVICE_CONTACTS'));
     assert.throws(beforeTransport, GroupAdmissionSendError);
+  });
+
+  function stubPerson(
+    attributes: Partial<ConversationAttributesType> = {}
+  ): ConversationModel {
+    const person = new ConversationModel({
+      id: 'group-admission-inviter',
+      type: 'private',
+      version: 2,
+      expireTimerVersion: 1,
+      serviceId: recipient,
+      ...attributes,
+    });
+    sandbox.stub(window.ConversationController, 'getOurConversation').returns(
+      new ConversationModel({
+        id: 'group-admission-self',
+        type: 'private',
+        version: 2,
+        expireTimerVersion: 1,
+        serviceId: ownerAci,
+      })
+    );
+    const get = sandbox.stub(window.ConversationController, 'get');
+    get.withArgs(person.id).returns(person);
+    get.withArgs(recipient).returns(person);
+    return person;
+  }
+
+  async function reAddBy(
+    addedBy: typeof recipient,
+    whileUpdating?: () => Promise<unknown>
+  ) {
+    const update = await beginGroupAdmissionUpdate(group);
+    if (!update) {
+      throw new Error('Expected the enabled admission policy');
+    }
+    try {
+      await whileUpdating?.();
+      update.evidence.push({
+        kind: 'change',
+        source: 'notary',
+        revision: 6,
+        membershipChanged: true,
+        incomplete: false,
+        addedBy,
+      });
+      const updated = {
+        ...group,
+        revision: 6,
+        membersV2: [
+          {
+            aci: ownerAci,
+            joinedAtVersion: 6,
+            role: Proto.Member.Role.DEFAULT,
+          },
+        ],
+      };
+      await update.persist(updated);
+      return isGroupAdmissionHeld(updated) ? 'held' : 'admitted';
+    } finally {
+      update.finish();
+    }
+  }
+
+  it('keeps stored approvals when moving a legacy policy between review modes', async () => {
+    assert.isFalse(await setGroupAdmissionMode('ASK_EVERY_TIME'));
+    assert.isFalse(isGroupAdmissionHeld(group));
+    const stored = (await DataReader.getAllItems()).groupAdmission;
+    assert.strictEqual(stored?.mode, 'ASK_EVERY_TIME');
+    assert.deepEqual(stored?.groups, { [groupId]: admitted });
+  });
+
+  it('follows a mode chosen while a group update is running', async () => {
+    stubPerson({ systemGivenName: 'Synced' });
+    assert.strictEqual(
+      await reAddBy(recipient, () => setGroupAdmissionMode('ASK_EVERY_TIME')),
+      'held'
+    );
+    await setGroupAdmissionMode('DEVICE_CONTACTS');
+    assert.strictEqual(await reAddBy(recipient), 'admitted');
+  });
+
+  it('admits only additions by chosen people who are still eligible', async () => {
+    const person = stubPerson();
+    await setGroupAdmissionMode('SELECTED_PEOPLE');
+    assert.strictEqual(await reAddBy(recipient), 'held');
+
+    await addGroupAdmissionAllowedPeople([
+      { conversationId: person.id, aci: recipient },
+    ]);
+    assert.strictEqual(await reAddBy(recipient), 'admitted');
+
+    person.set({ removalStage: 'justNotification' });
+    assert.strictEqual(await reAddBy(recipient), 'held');
+    person.set({ removalStage: undefined });
+
+    await removeGroupAdmissionAllowedPerson(recipient);
+    assert.strictEqual(await reAddBy(recipient), 'held');
+  });
+
+  it('adds no one when a chosen identity was replaced or became ineligible', async () => {
+    const person = stubPerson();
+    const selection = { conversationId: person.id, aci: recipient };
+    const isBlocked = sandbox.stub(person, 'isBlocked').returns(false);
+    const expectRejected = async () => {
+      await assert.isRejected(
+        addGroupAdmissionAllowedPeople([selection]),
+        GroupAdmissionSelectionChangedError
+      );
+      assert.isUndefined(
+        (await DataReader.getAllItems()).groupAdmission?.allowedPeople
+      );
+    };
+
+    person.set({ serviceId: generateAci() });
+    await expectRejected();
+    person.set({ serviceId: generatePni() });
+    await expectRejected();
+    person.set({ serviceId: ownerAci });
+    await expectRejected();
+    person.set({ serviceId: recipient });
+    isBlocked.returns(true);
+    await expectRejected();
+    isBlocked.returns(false);
+    person.set({ removalStage: 'justNotification' });
+    await expectRejected();
+    person.set({ removalStage: undefined, type: 'group' });
+    await expectRejected();
+
+    person.set({ type: 'private' });
+    await addGroupAdmissionAllowedPeople([selection]);
+    assert.deepEqual(
+      (await DataReader.getAllItems()).groupAdmission?.allowedPeople,
+      [recipient]
+    );
   });
 
   it('skips member profile discovery when opening or refreshing a held group', async () => {

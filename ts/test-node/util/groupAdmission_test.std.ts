@@ -3,12 +3,23 @@
 
 import { assert } from 'chai';
 
-import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 import {
+  generateAci,
+  generatePni,
+} from '../../test-helpers/serviceIdUtils.std.ts';
+import {
+  canInviterSkipReview,
   evaluateGroupAdmission,
+  getEligibleInviterAci,
+  getGroupAdmissionPolicy,
+  getGroupAdmissionSettings,
   getKnownJoinRevision,
   hasVerifiedCurrentMembership,
+  withGroupAdmissionAllowedPeople,
+  withGroupAdmissionMode,
+  type GroupAdmissionDocument,
   type GroupAdmissionEvidence,
+  type GroupAdmissionMode,
 } from '../../util/groupAdmission.std.ts';
 
 const contact = generateAci();
@@ -27,7 +38,8 @@ function evaluate(
     finalRevision: 6,
     finalJoin: 3,
     evidence: [change(6)],
-    isAddressBookContact: aci => aci === contact,
+    settings: { mode: 'DEVICE_CONTACTS', allowedPeople: [] },
+    getInviter: aci => ({ aci, isDeviceContact: aci === contact }),
     now: 456,
     ...options,
   });
@@ -274,5 +286,232 @@ describe('group admission evidence', () => {
         { kind: 'held' }
       );
     }
+  });
+});
+
+describe('group admission modes', () => {
+  const ownerAci = generateAci();
+  const chosen = generateAci();
+  const admitted = {
+    kind: 'admitted' as const,
+    approval: { revision: 5, joinedAtRevision: 3, approvedAt: 123 },
+  };
+  const legacy: GroupAdmissionDocument = {
+    ownerAci,
+    mode: 'contacts',
+    generation: 'legacy-generation',
+    groups: { group: admitted },
+  };
+  const allModes: ReadonlyArray<GroupAdmissionMode> = [
+    'SIGNAL_DEFAULT',
+    'DEVICE_CONTACTS',
+    'SELECTED_PEOPLE',
+    'ASK_EVERY_TIME',
+  ];
+
+  function reAdd(
+    mode: GroupAdmissionMode,
+    addedBy: typeof contact,
+    previous: Parameters<typeof evaluateGroupAdmission>[0]['previous']
+  ) {
+    return evaluate({
+      previous,
+      settings: { mode, allowedPeople: [chosen] },
+      evidence: [
+        change(6, { membershipChanged: true, addedBy }),
+        snapshot(6, 6),
+      ],
+      finalJoin: 6,
+    }).kind;
+  }
+
+  it('reads a document stored before there were four modes', () => {
+    assert.deepEqual(getGroupAdmissionSettings(legacy), {
+      mode: 'DEVICE_CONTACTS',
+      allowedPeople: [],
+    });
+    assert.deepEqual(getGroupAdmissionPolicy(legacy), {
+      ...legacy,
+      mode: 'DEVICE_CONTACTS',
+      allowedPeople: [],
+    });
+  });
+
+  it('is off without a document and asks every time for an unreadable mode', () => {
+    assert.isUndefined(getGroupAdmissionPolicy(undefined));
+    assert.strictEqual(
+      getGroupAdmissionSettings(undefined).mode,
+      'SIGNAL_DEFAULT'
+    );
+    const unreadable = {
+      ...legacy,
+      mode: 'FROM_A_LATER_VERSION',
+    } as unknown as GroupAdmissionDocument;
+    assert.strictEqual(
+      getGroupAdmissionPolicy(unreadable)?.mode,
+      'ASK_EVERY_TIME'
+    );
+  });
+
+  it('only lets the people each mode names skip review', () => {
+    const expected: Record<GroupAdmissionMode, ReadonlyArray<boolean>> = {
+      // contact, chosen, stranger
+      SIGNAL_DEFAULT: [false, false, false],
+      DEVICE_CONTACTS: [true, false, false],
+      SELECTED_PEOPLE: [false, true, false],
+      ASK_EVERY_TIME: [false, false, false],
+    };
+    for (const mode of allModes) {
+      const settings = { mode, allowedPeople: [chosen] };
+      assert.deepEqual(
+        [contact, chosen, stranger].map(aci =>
+          canInviterSkipReview(settings, {
+            aci,
+            isDeviceContact: aci === contact,
+          })
+        ),
+        expected[mode],
+        mode
+      );
+      assert.isFalse(canInviterSkipReview(settings, undefined), mode);
+    }
+  });
+
+  it('holds every new add and re-add when asking every time, even by a contact', () => {
+    for (const previous of [undefined, { kind: 'held' as const }, admitted]) {
+      for (const addedBy of [contact, chosen, stranger]) {
+        assert.strictEqual(reAdd('ASK_EVERY_TIME', addedBy, previous), 'held');
+      }
+    }
+    // An approval already given still follows ordinary group changes.
+    assert.strictEqual(
+      evaluate({ settings: { mode: 'ASK_EVERY_TIME', allowedPeople: [] } })
+        .kind,
+      'admitted'
+    );
+  });
+
+  it('admits an add by a chosen person and holds one by an unchosen contact', () => {
+    assert.strictEqual(
+      reAdd('SELECTED_PEOPLE', chosen, { kind: 'held' }),
+      'admitted'
+    );
+    assert.strictEqual(
+      reAdd('SELECTED_PEOPLE', contact, { kind: 'held' }),
+      'held'
+    );
+  });
+
+  it('holds an add by a chosen person who is no longer eligible', () => {
+    assert.strictEqual(
+      evaluate({
+        previous: { kind: 'held' },
+        settings: { mode: 'SELECTED_PEOPLE', allowedPeople: [chosen] },
+        getInviter: () => undefined,
+        evidence: [
+          change(6, { membershipChanged: true, addedBy: chosen }),
+          snapshot(6, 6),
+        ],
+        finalJoin: 6,
+      }).kind,
+      'held'
+    );
+  });
+
+  it('only accepts the ACI of another reachable person', () => {
+    const person = {
+      isIndividual: true,
+      isMe: false,
+      isBlocked: false,
+      isHidden: false,
+      isUnregistered: false,
+      isReserved: false,
+      serviceId: chosen,
+    };
+    assert.strictEqual(getEligibleInviterAci(person), chosen);
+    for (const ineligible of [
+      { isIndividual: false },
+      { isMe: true },
+      { isBlocked: true },
+      { isHidden: true },
+      { isUnregistered: true },
+      { isReserved: true },
+      { serviceId: undefined },
+      { serviceId: generatePni() },
+    ]) {
+      assert.isUndefined(
+        getEligibleInviterAci({ ...person, ...ineligible }),
+        JSON.stringify(ineligible)
+      );
+    }
+  });
+
+  it('starts empty when review turns on', () => {
+    for (const mode of allModes.slice(1)) {
+      assert.deepEqual(
+        withGroupAdmissionMode(undefined, {
+          mode,
+          ownerAci,
+          generation: 'new',
+        }),
+        { ownerAci, mode, allowedPeople: [], generation: 'new', groups: {} }
+      );
+    }
+  });
+
+  it('keeps approvals and in-flight updates when moving between review modes', () => {
+    for (const mode of allModes.slice(1)) {
+      assert.deepEqual(
+        withGroupAdmissionMode(legacy, { mode, ownerAci, generation: 'new' }),
+        { ...legacy, mode, allowedPeople: [] }
+      );
+    }
+  });
+
+  it('clears approvals when review turns off, but keeps chosen people', () => {
+    const off = { mode: 'SIGNAL_DEFAULT' as const, ownerAci, generation: 'x' };
+    assert.isUndefined(withGroupAdmissionMode(legacy, off));
+
+    const stored = withGroupAdmissionMode(
+      { ...legacy, mode: 'SELECTED_PEOPLE', allowedPeople: [chosen] },
+      off
+    );
+    assert.deepEqual(stored, {
+      ownerAci,
+      mode: 'SIGNAL_DEFAULT',
+      allowedPeople: [chosen],
+      groups: {},
+    });
+    assert.isUndefined(getGroupAdmissionPolicy(stored));
+    assert.deepEqual(
+      withGroupAdmissionMode(stored, {
+        mode: 'SELECTED_PEOPLE',
+        ownerAci,
+        generation: 'new',
+      }),
+      {
+        ownerAci,
+        mode: 'SELECTED_PEOPLE',
+        allowedPeople: [chosen],
+        generation: 'new',
+        groups: {},
+      }
+    );
+  });
+
+  it('changes the chosen people without touching approvals', () => {
+    assert.deepEqual(
+      withGroupAdmissionAllowedPeople(legacy, {
+        ownerAci,
+        allowedPeople: [chosen, chosen],
+      }),
+      { ...legacy, mode: 'DEVICE_CONTACTS', allowedPeople: [chosen] }
+    );
+    assert.isUndefined(
+      withGroupAdmissionAllowedPeople(undefined, {
+        ownerAci,
+        allowedPeople: [],
+      })
+    );
   });
 });

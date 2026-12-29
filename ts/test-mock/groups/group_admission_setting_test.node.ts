@@ -10,6 +10,7 @@ import {
   type PrimaryDevice,
 } from '@signalapp/mock-server';
 import { assert } from 'chai';
+import type { Page } from 'playwright';
 import { expect } from 'playwright/test';
 
 import { MINUTE } from '../../util/durations/index.std.ts';
@@ -34,9 +35,14 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
 
   let bootstrap: Bootstrap;
   let app: App | undefined;
+  let page: Page;
 
   beforeEach(async () => {
-    bootstrap = new Bootstrap({ contactCount: 0, unknownContactCount: 4 });
+    bootstrap = new Bootstrap({
+      appArgs: ['--enable-dev-tools'],
+      contactCount: 0,
+      unknownContactCount: 4,
+    });
     await bootstrap.init();
     const [trusted, profileOnly] = bootstrap.unknownContacts;
     assert.isDefined(trusted);
@@ -54,7 +60,7 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
         whitelisted: true,
       });
     await phone.setStorageState(state);
-    app = await bootstrap.link({ extraConfig: { devTools: true } });
+    app = await bootstrap.link();
   });
 
   afterEach(async function (this: Mocha.Context) {
@@ -115,6 +121,69 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     );
   }
 
+  const request = () => page.getByTestId('message-request-actions');
+  const goToChats = () => page.getByTestId('NavTabsItem--Chats').click();
+  const openGroup = (title: string) =>
+    page.locator('#LeftPane').getByText(title, { exact: true }).click();
+  const getPolicy = () =>
+    page.evaluate(() => window.SignalDebug.getStorageItem('groupAdmission'));
+  const getDecision = async (id: string) => (await getPolicy())?.groups[id];
+  const waitForRevision = (revision: number) =>
+    expect
+      .poll(() =>
+        page.evaluate(
+          () => window.SignalDebug.getSelectedConversation()?.revision
+        )
+      )
+      .toBe(revision);
+
+  async function createIncomingGroup(
+    actor: PrimaryDevice,
+    title: string
+  ): Promise<Group> {
+    const { desktop, phone } = bootstrap;
+    const group = await actor.createGroup({ title, members: [actor, phone] });
+    await actor.sendText(desktop, 'Initial group content', {
+      group,
+      timestamp: bootstrap.getTimestamp(),
+    });
+    await openGroup(title);
+    return group;
+  }
+
+  // Removes and adds this account again, ending two revisions later.
+  async function reAdd(
+    actor: PrimaryDevice,
+    group: Group,
+    revision = 0
+  ): Promise<void> {
+    const { phone, server } = bootstrap;
+    await sendSignedChange(group, actor, revision + 1, {
+      deleteMembers: [
+        { deletedUserId: group.encryptServiceId(phone.device.aci) },
+      ],
+    });
+    await waitForRevision(revision + 1);
+    const presentation = await server.getProfileKeyPresentation({
+      aci: phone.device.aci,
+      profileKey: phone.profileKey,
+      groupParams: group.secretParams,
+    });
+    await sendSignedChange(group, actor, revision + 2, {
+      addMembers: [
+        {
+          added: {
+            ...Proto.Member.decode(new Uint8Array()),
+            role: Proto.Member.Role.DEFAULT,
+            presentation: presentation.serialize(),
+          },
+          joinFromInviteLink: false,
+        },
+      ],
+    });
+    await waitForRevision(revision + 2);
+  }
+
   it('is off by default, uses synced contacts, and keeps independent choices across restart', async () => {
     assert.isDefined(app);
     const [trusted, profileOnly, unknown, discarded] =
@@ -123,65 +192,12 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     assert.isDefined(profileOnly);
     assert.isDefined(unknown);
     assert.isDefined(discarded);
-    const { desktop, phone, server } = bootstrap;
-    let page = await app.getWindow();
-    const request = () => page.getByTestId('message-request-actions');
-    const goToChats = () => page.getByTestId('NavTabsItem--Chats').click();
-    const openGroup = (title: string) =>
-      page.locator('#LeftPane').getByText(title, { exact: true }).click();
+    const { desktop } = bootstrap;
+    page = await app.getWindow();
     const discardSetting = () =>
       page.getByRole('switch', {
         name: 'Discard first messages from unknown senders',
       });
-    const getDecision = (id: string) =>
-      page.evaluate(
-        groupId =>
-          window.SignalDebug.getStorageItem('groupAdmission')?.groups[groupId],
-        id
-      );
-    const waitForRevision = (revision: number) =>
-      expect
-        .poll(() =>
-          page.evaluate(
-            () => window.SignalDebug.getSelectedConversation()?.revision
-          )
-        )
-        .toBe(revision);
-    const createIncomingGroup = async (actor: PrimaryDevice, title: string) => {
-      const group = await actor.createGroup({ title, members: [actor, phone] });
-      await actor.sendText(desktop, 'Initial group content', {
-        group,
-        timestamp: bootstrap.getTimestamp(),
-      });
-      await openGroup(title);
-      return group;
-    };
-    const reAdd = async (actor: PrimaryDevice, group: Group) => {
-      await sendSignedChange(group, actor, 1, {
-        deleteMembers: [
-          { deletedUserId: group.encryptServiceId(phone.device.aci) },
-        ],
-      });
-      await waitForRevision(1);
-      const presentation = await server.getProfileKeyPresentation({
-        aci: phone.device.aci,
-        profileKey: phone.profileKey,
-        groupParams: group.secretParams,
-      });
-      await sendSignedChange(group, actor, 2, {
-        addMembers: [
-          {
-            added: {
-              ...Proto.Member.decode(new Uint8Array()),
-              role: Proto.Member.Role.DEFAULT,
-              presentation: presentation.serialize(),
-            },
-            joinFromInviteLink: false,
-          },
-        ],
-      });
-      await waitForRevision(2);
-    };
 
     await expect(await openGroupAdmissionSetting(page)).not.toBeChecked();
     await expect(discardSetting()).not.toBeChecked();
@@ -232,7 +248,7 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     await goToChats();
 
     await app.close();
-    app = await bootstrap.startApp({ devTools: true });
+    app = await bootstrap.startApp();
     page = await app.getWindow();
     const afterRestart = await openGroupAdmissionSetting(page);
     await expect(afterRestart).toBeChecked();
@@ -245,9 +261,12 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     await openGroup(trustedTitle);
     await waitForEnabledComposer(page);
 
-    const turnOff = await openGroupAdmissionSetting(page);
+    const turnOff = await openGroupAdmissionSetting(
+      page,
+      'Existing Signal behavior'
+    );
     await turnOff.click();
-    await expect(turnOff).not.toBeChecked();
+    await expect(turnOff).toBeChecked();
     await expect(discardSetting()).toBeChecked();
     await expect.poll(() => getDecision(trustedGroup.id)).toBeUndefined();
     await goToChats();
@@ -268,5 +287,98 @@ describe('groups/local admission setting', function (this: Mocha.Suite) {
     ).toHaveCount(0);
     await openGroup(profileTitle);
     await waitForEnabledComposer(page);
+  });
+
+  it('admits only additions by chosen people, and none when asking every time', async () => {
+    assert.isDefined(app);
+    const [trusted, chosen] = bootstrap.unknownContacts;
+    assert.isDefined(trusted);
+    assert.isDefined(chosen);
+    page = await app.getWindow();
+    const { aci } = chosen.device;
+    const expectDecision = (group: Group, decision: Record<string, unknown>) =>
+      expect.poll(() => getDecision(group.id)).toMatchObject(decision);
+
+    const onlyChosen = await openGroupAdmissionSetting(
+      page,
+      'Only people I choose'
+    );
+    await onlyChosen.click();
+    await expect(onlyChosen).toBeChecked();
+    await expect(page.getByText('No one chosen.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Choose people' }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose people' });
+    // Neither people who never shared a profile nor this account are offered.
+    await expect(picker.getByRole('checkbox')).toHaveCount(2);
+    await picker.getByRole('searchbox').fill(chosen.profileName);
+    await expect(picker.getByRole('checkbox')).toHaveCount(1);
+    await picker.getByRole('checkbox', { name: chosen.profileName }).click();
+    await picker.getByRole('button', { name: 'Add' }).click();
+    await expect(picker).toBeHidden();
+    const remove = () =>
+      page.getByRole('button', {
+        name: `Remove ${chosen.profileName} from chosen people`,
+      });
+    await expect(remove()).toBeVisible();
+    assert.deepEqual((await getPolicy())?.allowedPeople, [aci]);
+
+    await goToChats();
+    const chosenTitle = 'Group from a chosen person';
+    const chosenGroup = await createIncomingGroup(chosen, chosenTitle);
+    await reAdd(chosen, chosenGroup);
+    await expectDecision(chosenGroup, {
+      kind: 'admitted',
+      approval: { revision: 2, joinedAtRevision: 2 },
+    });
+    await waitForEnabledComposer(page);
+
+    // A synced phone contact is not enough unless they were chosen.
+    const contactTitle = 'Group from an unchosen contact';
+    const contactGroup = await createIncomingGroup(trusted, contactTitle);
+    await reAdd(trusted, contactGroup);
+    await expectDecision(contactGroup, {
+      kind: 'held',
+      review: { revision: 2 },
+    });
+    await expect(request()).toBeVisible();
+
+    // Asking every time keeps the approval above, then holds the next re-add.
+    const ask = await openGroupAdmissionSetting(page, 'Ask every time');
+    await ask.click();
+    await expect(ask).toBeChecked();
+    await goToChats();
+    await openGroup(chosenTitle);
+    await waitForEnabledComposer(page);
+    await reAdd(chosen, chosenGroup, 2);
+    await expectDecision(chosenGroup, {
+      kind: 'held',
+      review: { revision: 4 },
+    });
+    await openGroup(contactTitle);
+    await reAdd(trusted, contactGroup, 2);
+    await expectDecision(contactGroup, {
+      kind: 'held',
+      review: { revision: 4 },
+    });
+
+    await app.close();
+    app = await bootstrap.startApp();
+    page = await app.getWindow();
+    await expect(
+      await openGroupAdmissionSetting(page, 'Ask every time')
+    ).toBeChecked();
+    // Turning review off keeps the list for next time.
+    for (const choice of ['Existing Signal behavior', 'Only people I choose']) {
+      // oxlint-disable-next-line no-await-in-loop
+      const radio = await openGroupAdmissionSetting(page, choice);
+      // oxlint-disable-next-line no-await-in-loop
+      await radio.click();
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(radio).toBeChecked();
+    }
+    await remove().click();
+    await expect(page.getByText('No one chosen.')).toBeVisible();
+    assert.deepEqual((await getPolicy())?.allowedPeople, []);
   });
 });

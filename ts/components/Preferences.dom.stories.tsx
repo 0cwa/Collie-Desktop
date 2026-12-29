@@ -48,6 +48,8 @@ import {
   SVC_DEFAULT_MODE,
   SVC_DEFAULT_MODE_FOR_SCREENSHARE,
 } from '../calling/constants.std.ts';
+import { GroupAdmissionSettings } from './collie/GroupAdmissionSettings.dom.tsx';
+import type { GroupAdmissionMode } from '../util/groupAdmission.std.ts';
 import { PreferencesBlocked } from './preferences/PreferencesBlocked.dom.tsx';
 import { CurrentChatFolders } from '../types/CurrentChatFolders.std.ts';
 
@@ -476,6 +478,24 @@ function renderNotificationProfilesHome(
   );
 }
 
+function GroupAdmissionSettingsStory(): JSX.Element {
+  const [mode, setMode] = useState<GroupAdmissionMode>('SIGNAL_DEFAULT');
+  return (
+    <GroupAdmissionSettings
+      i18n={i18n}
+      theme={ThemeType.light}
+      getPreferredBadge={() => undefined}
+      mode={mode}
+      people={[]}
+      candidates={conversations}
+      isSaving={false}
+      onModeChange={setMode}
+      onAdd={async () => 'added'}
+      onRemovePerson={action('onRemovePerson')}
+    />
+  );
+}
+
 export default {
   title: 'Components/Preferences',
   component: Preferences,
@@ -524,9 +544,7 @@ export default {
         onDiscardUnknownDirectMessagesChange: action(
           'onDiscardUnknownDirectMessagesChange'
         ),
-        groupAdmissionEnabled: false,
-        groupAdmissionSaving: false,
-        onGroupAdmissionChange: action('onGroupAdmissionChange'),
+        groupAdmissionSettings: <GroupAdmissionSettingsStory />,
         deviceCallingDisabled: false,
         allowIncomingDirectCalls: true,
         allowIncomingGroupCalls: true,

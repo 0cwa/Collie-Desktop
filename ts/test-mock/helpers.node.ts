@@ -20,12 +20,13 @@ import type { Emoji } from '@signalapp/emoji';
 
 const debug = createDebug('mock:test:helpers');
 
-export async function openGroupAdmissionSetting(page: Page): Promise<Locator> {
+export async function openGroupAdmissionSetting(
+  page: Page,
+  choice = 'Contacts on my phone'
+): Promise<Locator> {
   await page.getByTestId('NavTabsItem--Settings').click();
   await page.getByRole('button', { name: 'Collie', exact: true }).click();
-  return page.getByRole('switch', {
-    name: 'Review group membership on this device',
-  });
+  return page.getByRole('radio', { name: choice });
 }
 
 export function bufferToUuid(buffer: Buffer<ArrayBuffer>): string {

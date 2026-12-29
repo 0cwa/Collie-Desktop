@@ -10,16 +10,24 @@ import type { ConversationAttributesType } from '../model-types.std.ts';
 import type { SignalService as Proto } from '../protobuf/index.std.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
-import { isGroupV2 } from './whatTypeOfConversation.dom.ts';
+import { isGroupV2, isMe } from './whatTypeOfConversation.dom.ts';
+import { isReservedConversation } from './isReservedConversation.dom.ts';
 import { isInSystemContacts } from './isInSystemContacts.std.ts';
 import { deriveGroupID, deriveGroupSecretParams } from './zkgroup.node.ts';
 import {
   evaluateGroupAdmission,
+  getEligibleInviterAci,
+  getGroupAdmissionSettings,
   getGroupApprovalId,
   hasVerifiedCurrentMembership,
+  withGroupAdmissionAllowedPeople,
+  withGroupAdmissionMode,
   type GroupAdmissionDocument,
   type GroupAdmissionEvidence,
+  type GroupAdmissionInviter,
   type GroupAdmissionMembership,
+  type GroupAdmissionMode,
+  type GroupAdmissionPolicy,
   type GroupAdmissionRecord,
   type GroupAdmissionReview,
   type GroupApproval,
@@ -30,6 +38,7 @@ import {
   getApproval,
   getGroupAdmissionPermission,
   getMemberJoin,
+  getOwnDocument,
   getPolicy,
   isCurrentFullMember,
   isSamePolicy,
@@ -46,30 +55,104 @@ export function isGroupAdmissionEnabled(): boolean {
   return getPolicy() != null;
 }
 
-export async function setGroupAdmissionEnabled(
-  enabled: boolean
-): Promise<boolean> {
+async function updateDocument(
+  update: (
+    current: GroupAdmissionDocument | undefined,
+    ownerAci: AciString
+  ) => GroupAdmissionDocument | undefined
+): Promise<void> {
   const ownerAci = itemStorage.user.getCheckedAci();
-  return (
-    (await writes.add(async () => {
-      if (itemStorage.user.getAci() !== ownerAci) {
-        throw new Error('Group admission account changed');
+  await writes.add(async () => {
+    if (itemStorage.user.getAci() !== ownerAci) {
+      throw new Error('Group admission account changed');
+    }
+    const next = update(getOwnDocument(), ownerAci);
+    if (next) {
+      await itemStorage.putGroupAdmission(next);
+    } else {
+      await itemStorage.removeGroupAdmission();
+    }
+  });
+}
+
+/** Returns whether review turned on or off, which changes every group. */
+export async function setGroupAdmissionMode(
+  mode: GroupAdmissionMode
+): Promise<boolean> {
+  let changedReview = false;
+  await updateDocument((current, ownerAci) => {
+    const wasOff = getGroupAdmissionSettings(current).mode === 'SIGNAL_DEFAULT';
+    changedReview = wasOff !== (mode === 'SIGNAL_DEFAULT');
+    return withGroupAdmissionMode(current, {
+      mode,
+      ownerAci,
+      generation: generateUuid(),
+    });
+  });
+  return changedReview;
+}
+
+function getEligibleInviter(
+  conversationIdOrAci: string
+): GroupAdmissionInviter | undefined {
+  const person = window.ConversationController.get(conversationIdOrAci);
+  const aci =
+    person &&
+    getEligibleInviterAci({
+      isIndividual: person.get('type') === 'private',
+      isMe: isMe(person.attributes),
+      isBlocked: person.isBlocked(),
+      isHidden: person.get('removalStage') != null,
+      isUnregistered: person.isUnregistered(),
+      isReserved: isReservedConversation(person.attributes),
+      serviceId: person.getServiceId(),
+    });
+  return aci && { aci, isDeviceContact: isInSystemContacts(person.attributes) };
+}
+
+/** The identity shown when someone was chosen, not whoever has the chat now. */
+export type GroupAdmissionSelection = Readonly<{
+  conversationId: string;
+  aci: AciString;
+}>;
+
+export class GroupAdmissionSelectionChangedError extends Error {
+  constructor() {
+    super('A chosen group inviter is no longer eligible');
+    this.name = 'GroupAdmissionSelectionChangedError';
+  }
+}
+
+/** One changed identity rejects everyone, so a replacement is never allowed. */
+export async function addGroupAdmissionAllowedPeople(
+  selections: ReadonlyArray<GroupAdmissionSelection>
+): Promise<void> {
+  await updateDocument((current, ownerAci) => {
+    for (const { conversationId, aci } of selections) {
+      if (getEligibleInviter(conversationId)?.aci !== aci) {
+        throw new GroupAdmissionSelectionChangedError();
       }
-      if (enabled === isGroupAdmissionEnabled()) {
-        return false;
-      }
-      if (enabled) {
-        await itemStorage.putGroupAdmission({
-          generation: generateUuid(),
-          groups: {},
-          mode: 'contacts',
-          ownerAci,
-        });
-      } else {
-        await itemStorage.removeGroupAdmission();
-      }
-      return true;
-    })) ?? false
+    }
+    return withGroupAdmissionAllowedPeople(current, {
+      ownerAci,
+      allowedPeople: [
+        ...getGroupAdmissionSettings(current).allowedPeople,
+        ...selections.map(({ aci }) => aci),
+      ],
+    });
+  });
+}
+
+export async function removeGroupAdmissionAllowedPerson(
+  aci: AciString
+): Promise<void> {
+  await updateDocument((current, ownerAci) =>
+    withGroupAdmissionAllowedPeople(current, {
+      ownerAci,
+      allowedPeople: getGroupAdmissionSettings(current).allowedPeople.filter(
+        allowed => allowed !== aci
+      ),
+    })
   );
 }
 
@@ -149,7 +232,7 @@ function getCurrentMembership(
 
 function getReview(
   group: ConversationAttributesType,
-  policy: GroupAdmissionDocument
+  policy: GroupAdmissionPolicy
 ): GroupAdmissionReview | undefined {
   const { groupId } = group;
   if (!isGroupV2(group) || !groupId || isUpdating(groupId, policy)) {
@@ -397,7 +480,7 @@ export async function beginGroupAdmissionUpdate(
   const evidence: Array<GroupAdmissionEvidence> = [];
   let previous: GroupAdmissionRecord | undefined;
   const write = async (
-    getRecord: (current: GroupAdmissionDocument) => GroupAdmissionRecord
+    getRecord: (current: GroupAdmissionPolicy) => GroupAdmissionRecord
   ) => {
     await writes.add(async () => {
       const current = getPolicy();
@@ -440,7 +523,7 @@ export async function beginGroupAdmissionUpdate(
       if (finalGroup.groupId !== groupId) {
         throw new Error('Group admission update changed groups');
       }
-      await write(() => {
+      await write(current => {
         const now = Date.now();
         const finalJoin = getMemberJoin(finalGroup, policy.ownerAci);
         const previousReview =
@@ -495,15 +578,11 @@ export async function beginGroupAdmissionUpdate(
           evidence,
           finalRevision: finalGroup.revision,
           finalJoin,
-          isAddressBookContact(aci) {
-            const contact = window.ConversationController.get(aci);
-            return Boolean(
-              contact &&
-              contact.getServiceId() === aci &&
-              !contact.isBlocked() &&
-              !contact.get('removalStage') &&
-              isInSystemContacts(contact.attributes)
-            );
+          // The choice may have changed since this update began.
+          settings: current,
+          getInviter(aci) {
+            const inviter = getEligibleInviter(aci);
+            return inviter?.aci === aci ? inviter : undefined;
           },
           now,
           newApprovalId: generateUuid(),

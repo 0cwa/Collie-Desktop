@@ -1,0 +1,110 @@
+{
+  "icu:GroupAdmissionSettings__title": {
+    "messageformat": "Who can add me to groups without review?",
+    "description": "Heading above the four choices in Settings > Collie for reviewing new group additions"
+  },
+  "icu:GroupAdmissionSettings__signal-default": {
+    "messageformat": "Existing Signal behavior",
+    "description": "Choice that leaves group additions to Signal’s own checks"
+  },
+  "icu:GroupAdmissionSettings__signal-default-description": {
+    "messageformat": "Use Signal’s usual checks for people and groups you trust.",
+    "description": "Explains the Existing Signal behavior choice"
+  },
+  "icu:GroupAdmissionSettings__contacts": {
+    "messageformat": "Contacts on my phone",
+    "description": "Choice that lets people from the phone’s synced contacts add you to groups without review"
+  },
+  "icu:GroupAdmissionSettings__contacts-description": {
+    "messageformat": "Allow additions from people saved in your phone’s contacts. Other additions need your review.",
+    "description": "Explains the Contacts on my phone choice"
+  },
+  "icu:GroupAdmissionSettings__selected": {
+    "messageformat": "Only people I choose",
+    "description": "Choice that lets only people on a list you make add you to groups without review"
+  },
+  "icu:GroupAdmissionSettings__selected-description": {
+    "messageformat": "Allow additions only from people you choose. Everyone else needs your review.",
+    "description": "Explains the Only people I choose choice"
+  },
+  "icu:GroupAdmissionSettings__ask": {
+    "messageformat": "Ask every time",
+    "description": "Choice that holds every new group addition for review"
+  },
+  "icu:GroupAdmissionSettings__ask-description": {
+    "messageformat": "Review each new group addition before using the group on this device.",
+    "description": "Explains the Ask every time choice"
+  },
+  "icu:GroupAdmissionSettings__help-off": {
+    "messageformat": "Applies only to Collie on this device. If you choose another option, groups you’re already in need your review once.",
+    "description": "Shown below the choices while Existing Signal behavior is selected"
+  },
+  "icu:GroupAdmissionSettings__help-on": {
+    "messageformat": "Applies only to Collie on this device. If Collie can’t identify who added you, the group needs your review. Groups already held stay held until you review them. Going back to existing Signal behavior clears your group approvals.",
+    "description": "Shown below the choices while any option that reviews group additions is selected"
+  },
+  "icu:GroupAdmissionSettings__chosen-people": {
+    "messageformat": "Chosen people",
+    "description": "Heading of the list of people who may add you to groups without review"
+  },
+  "icu:GroupAdmissionSettings__chosen-people-help": {
+    "messageformat": "Choosing someone never overrides blocking.",
+    "description": "Shown below the list of people who may add you to groups without review"
+  },
+  "icu:GroupAdmissionSettings__choose-people": {
+    "messageformat": "Choose people",
+    "description": "Button that opens the picker for people who may add you to groups without review"
+  },
+  "icu:GroupAdmissionSettings__empty": {
+    "messageformat": "No one chosen. New group additions will need your review.",
+    "description": "Shown when the list of chosen people is empty"
+  },
+  "icu:GroupAdmissionSettings__unavailable-person": {
+    "messageformat": "Unavailable contact",
+    "description": "Name shown for a chosen person this device no longer has a contact for"
+  },
+  "icu:GroupAdmissionSettings__ineligible": {
+    "messageformat": "Not currently eligible. Additions from this person still need review.",
+    "description": "Shown under a chosen person who is blocked, removed, or no longer registered"
+  },
+  "icu:GroupAdmissionSettings__remove-person": {
+    "messageformat": "Remove {name} from chosen people",
+    "description": "Accessibility label for the button that removes a person from the list"
+  },
+  "icu:GroupAdmissionPeoplePicker__title": {
+    "messageformat": "Choose people",
+    "description": "Title of the dialog for choosing who may add you to groups without review"
+  },
+  "icu:GroupAdmissionPeoplePicker__description": {
+    "messageformat": "They can add you to groups without review. They won’t be told.",
+    "description": "Explains what choosing people in this dialog does"
+  },
+  "icu:GroupAdmissionPeoplePicker__search": {
+    "messageformat": "Search contacts",
+    "description": "Placeholder and label of the search field in the choose people dialog"
+  },
+  "icu:GroupAdmissionPeoplePicker__no-contacts": {
+    "messageformat": "No one else to choose.",
+    "description": "Shown in the choose people dialog when every eligible contact is already chosen or there are none"
+  },
+  "icu:GroupAdmissionPeoplePicker__no-results": {
+    "messageformat": "No contacts found",
+    "description": "Shown in the choose people dialog when the search matches no one"
+  },
+  "icu:GroupAdmissionPeoplePicker__selected": {
+    "messageformat": "{count, plural, one {# person selected} other {# people selected}}",
+    "description": "How many people are selected in the choose people dialog"
+  },
+  "icu:GroupAdmissionPeoplePicker__add": {
+    "messageformat": "Add",
+    "description": "Button that adds the selected people to the list"
+  },
+  "icu:GroupAdmissionPeoplePicker__identity-changed": {
+    "messageformat": "Someone you selected has changed or is no longer available, so no one was added. Choose again.",
+    "description": "Error in the choose people dialog when a selected person’s identity or eligibility changed before saving"
+  },
+  "icu:GroupAdmissionPeoplePicker__save-failed": {
+    "messageformat": "Couldn’t save your choices. Try again.",
+    "description": "Error in the choose people dialog when saving failed"
+  }
+}
