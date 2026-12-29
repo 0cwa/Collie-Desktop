@@ -5,7 +5,10 @@ import type { AciString, ServiceIdString } from '../types/ServiceId.std.ts';
 import { isAciString } from './isAciString.std.ts';
 import { missingCaseError } from './missingCaseError.std.ts';
 
-// Stored names, shared with Collie for Android. Never rename them.
+// A valid UUID, but Signal uses it for an unknown identity.
+const UNKNOWN_ACI = '00000000-0000-0000-0000-000000000000';
+
+// Names shared with Collie for Android. Never rename them.
 export const GROUP_ADMISSION_MODES = [
   'SIGNAL_DEFAULT',
   'DEVICE_CONTACTS',
@@ -21,8 +24,9 @@ export type GroupAdmissionSettings = Readonly<{
 
 export type GroupAdmissionDocument = Readonly<{
   ownerAci: AciString;
-  // Before there were four modes, 'contacts' was the only stored value.
-  mode: GroupAdmissionMode | 'contacts';
+  // Builds from before there were four modes only review groups when this is
+  // 'contacts', so DEVICE_CONTACTS is always stored under that name.
+  mode: Exclude<GroupAdmissionMode, 'DEVICE_CONTACTS'> | 'contacts';
   // Kept while another mode is active, so choosing it again restores the list.
   allowedPeople?: ReadonlyArray<AciString>;
   generation?: string;
@@ -38,6 +42,12 @@ export type GroupAdmissionPolicy = Omit<
     mode: Exclude<GroupAdmissionMode, 'SIGNAL_DEFAULT'>;
     allowedPeople: ReadonlyArray<AciString>;
   }>;
+
+function toStoredMode(
+  mode: GroupAdmissionMode
+): GroupAdmissionDocument['mode'] {
+  return mode === 'DEVICE_CONTACTS' ? 'contacts' : mode;
+}
 
 export function getGroupAdmissionSettings(
   document: GroupAdmissionDocument | undefined
@@ -66,6 +76,18 @@ export function getGroupAdmissionPolicy(
   return { ...document, mode, allowedPeople };
 }
 
+export function withGroupAdmissionRecord(
+  policy: GroupAdmissionPolicy,
+  groupId: string,
+  record: GroupAdmissionRecord
+): GroupAdmissionDocument {
+  return {
+    ...policy,
+    mode: toStoredMode(policy.mode),
+    groups: { ...policy.groups, [groupId]: record },
+  };
+}
+
 /**
  * Turning review on starts with no approvals and turning it off clears them.
  * Moving between review modes keeps every approval and hold already recorded.
@@ -89,9 +111,16 @@ export function withGroupAdmissionMode(
       : undefined;
   }
   const policy = getGroupAdmissionPolicy(document);
+  const storedMode = toStoredMode(mode);
   return policy
-    ? { ...policy, mode }
-    : { ownerAci, mode, allowedPeople, generation, groups: {} };
+    ? { ...policy, mode: storedMode }
+    : {
+        ownerAci,
+        mode: storedMode,
+        allowedPeople,
+        generation,
+        groups: {},
+      };
 }
 
 export function withGroupAdmissionAllowedPeople(
@@ -110,7 +139,7 @@ export function withGroupAdmissionAllowedPeople(
   }
   return {
     ...(document ?? { ownerAci, groups: {} }),
-    mode,
+    mode: toStoredMode(mode),
     allowedPeople: [...new Set(allowedPeople)],
   };
 }
@@ -137,7 +166,8 @@ export function getEligibleInviterAci(
     person.isHidden ||
     person.isUnregistered ||
     person.isReserved ||
-    !isAciString(person.serviceId)
+    !isAciString(person.serviceId) ||
+    person.serviceId === UNKNOWN_ACI
   ) {
     return undefined;
   }

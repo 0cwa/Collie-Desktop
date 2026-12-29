@@ -22,6 +22,7 @@ import {
   hasVerifiedCurrentMembership,
   withGroupAdmissionAllowedPeople,
   withGroupAdmissionMode,
+  withGroupAdmissionRecord,
   type GroupAdmissionDocument,
   type GroupAdmissionEvidence,
   type GroupAdmissionInviter,
@@ -103,7 +104,7 @@ function getEligibleInviter(
       isMe: isMe(person.attributes),
       isBlocked: person.isBlocked(),
       isHidden: person.get('removalStage') != null,
-      isUnregistered: person.isUnregistered(),
+      isUnregistered: person.isEverUnregistered(),
       isReserved: isReservedConversation(person.attributes),
       serviceId: person.getServiceId(),
     });
@@ -182,21 +183,17 @@ export function prepareLocalGroupAdmission():
       if (!isSamePolicy(current, policy) || current.groups[groupId]) {
         return;
       }
-      await itemStorage.putGroupAdmission({
-        ...current,
-        groups: {
-          ...current.groups,
-          [groupId]: {
-            kind: 'admitted',
-            approval: {
-              id: generateUuid(),
-              revision: 0,
-              approvedAt: Date.now(),
-              createdLocally: true,
-            },
+      await itemStorage.putGroupAdmission(
+        withGroupAdmissionRecord(current, groupId, {
+          kind: 'admitted',
+          approval: {
+            id: generateUuid(),
+            revision: 0,
+            approvedAt: Date.now(),
+            createdLocally: true,
           },
-        },
-      });
+        })
+      );
     });
   };
 }
@@ -284,21 +281,17 @@ export async function approveGroupAdmission(
       throw new Error('Full group membership required for local approval');
     }
 
-    await itemStorage.putGroupAdmission({
-      ...policy,
-      groups: {
-        ...policy.groups,
-        [group.groupId]: {
-          kind: 'admitted',
-          approval: {
-            id: review.id,
-            revision: review.revision,
-            joinedAtRevision: review.membership.joinedAtRevision,
-            approvedAt: Date.now(),
-          },
+    await itemStorage.putGroupAdmission(
+      withGroupAdmissionRecord(policy, group.groupId, {
+        kind: 'admitted',
+        approval: {
+          id: review.id,
+          revision: review.revision,
+          joinedAtRevision: review.membership.joinedAtRevision,
+          approvedAt: Date.now(),
         },
-      },
-    });
+      })
+    );
   });
 }
 
@@ -495,11 +488,9 @@ export async function beginGroupAdmissionUpdate(
         // group state and evaluate effects against the current policy.
         return;
       }
-      const record = getRecord(current);
-      await itemStorage.putGroupAdmission({
-        ...current,
-        groups: { ...current.groups, [groupId]: record },
-      });
+      await itemStorage.putGroupAdmission(
+        withGroupAdmissionRecord(current, groupId, getRecord(current))
+      );
     });
   };
 

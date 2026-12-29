@@ -26,6 +26,7 @@ import { GroupAdmissionSendError } from '../../textsecure/Errors.std.ts';
 import { isSelfRemovalRequest } from '../../util/groupSelfRemoval.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { MessageRequestResponseSource } from '../../types/MessageRequestResponseEvent.std.ts';
+import { HOUR } from '../../util/durations/index.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import {
   addGroupAdmissionAllowedPeople,
@@ -146,6 +147,11 @@ describe('group admission durability and replay', () => {
     try {
       await retry.persist({ ...group, revision: 6 });
       assert.isFalse(isGroupAdmissionHeld({ ...group, revision: 6 }));
+      // Earlier builds only review groups when they read this name.
+      assert.strictEqual(
+        (await DataReader.getAllItems()).groupAdmission?.mode,
+        'contacts'
+      );
     } finally {
       retry.finish();
     }
@@ -286,7 +292,13 @@ describe('group admission durability and replay', () => {
 
     person.set({ removalStage: 'justNotification' });
     assert.strictEqual(await reAddBy(recipient), 'held');
-    person.set({ removalStage: undefined });
+    person.set({
+      removalStage: undefined,
+      discoveredUnregisteredAt: Date.now() - 7 * HOUR,
+    });
+    assert.strictEqual(await reAddBy(recipient), 'held');
+    person.set({ discoveredUnregisteredAt: undefined });
+    assert.strictEqual(await reAddBy(recipient), 'admitted');
 
     await removeGroupAdmissionAllowedPerson(recipient);
     assert.strictEqual(await reAddBy(recipient), 'held');
@@ -318,7 +330,13 @@ describe('group admission durability and replay', () => {
     isBlocked.returns(false);
     person.set({ removalStage: 'justNotification' });
     await expectRejected();
-    person.set({ removalStage: undefined, type: 'group' });
+    // Send retries resume after six hours, but the account may still be gone.
+    person.set({
+      removalStage: undefined,
+      discoveredUnregisteredAt: Date.now() - 7 * HOUR,
+    });
+    await expectRejected();
+    person.set({ discoveredUnregisteredAt: undefined, type: 'group' });
     await expectRejected();
 
     person.set({ type: 'private' });

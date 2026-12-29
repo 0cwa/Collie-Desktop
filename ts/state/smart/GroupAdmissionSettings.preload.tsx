@@ -27,7 +27,7 @@ import {
   getGroupAdmissionSettings,
   type GroupAdmissionMode,
 } from '../../util/groupAdmission.std.ts';
-import { isConversationUnregistered } from '../../util/isConversationUnregistered.std.ts';
+import { isConversationEverUnregistered } from '../../util/isConversationEverUnregistered.std.ts';
 import { isReservedConversation } from '../../util/isReservedConversation.dom.ts';
 import { isGroupV2 } from '../../util/whatTypeOfConversation.dom.ts';
 import type { ConversationType } from '../ducks/conversations.preload.ts';
@@ -48,7 +48,7 @@ function getEligibleAci(person: ConversationType): AciString | undefined {
     isMe: person.isMe,
     isBlocked: person.isBlocked ?? false,
     isHidden: person.removalStage != null,
-    isUnregistered: isConversationUnregistered(person),
+    isUnregistered: isConversationEverUnregistered(person),
     isReserved: isReservedConversation(person),
     serviceId: person.serviceId,
   });

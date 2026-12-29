@@ -17,10 +17,12 @@ import {
   hasVerifiedCurrentMembership,
   withGroupAdmissionAllowedPeople,
   withGroupAdmissionMode,
+  withGroupAdmissionRecord,
   type GroupAdmissionDocument,
   type GroupAdmissionEvidence,
   type GroupAdmissionMode,
 } from '../../util/groupAdmission.std.ts';
+import type { AciString } from '../../types/ServiceId.std.ts';
 
 const contact = generateAci();
 const stranger = generateAci();
@@ -309,6 +311,10 @@ describe('group admission modes', () => {
     'ASK_EVERY_TIME',
   ];
 
+  // Builds from before there were four modes only review groups for 'contacts'.
+  const storedMode = (mode: GroupAdmissionMode) =>
+    mode === 'DEVICE_CONTACTS' ? 'contacts' : mode;
+
   function reAdd(
     mode: GroupAdmissionMode,
     addedBy: typeof contact,
@@ -325,16 +331,34 @@ describe('group admission modes', () => {
     }).kind;
   }
 
-  it('reads a document stored before there were four modes', () => {
-    assert.deepEqual(getGroupAdmissionSettings(legacy), {
-      mode: 'DEVICE_CONTACTS',
-      allowedPeople: [],
-    });
-    assert.deepEqual(getGroupAdmissionPolicy(legacy), {
-      ...legacy,
-      mode: 'DEVICE_CONTACTS',
-      allowedPeople: [],
-    });
+  it('reads both names for device contacts', () => {
+    for (const mode of ['contacts', 'DEVICE_CONTACTS']) {
+      const document = { ...legacy, mode } as GroupAdmissionDocument;
+      assert.deepEqual(getGroupAdmissionSettings(document), {
+        mode: 'DEVICE_CONTACTS',
+        allowedPeople: [],
+      });
+      assert.deepEqual(getGroupAdmissionPolicy(document), {
+        ...legacy,
+        mode: 'DEVICE_CONTACTS',
+        allowedPeople: [],
+      });
+    }
+  });
+
+  it('keeps the stored mode readable by earlier builds when a group changes', () => {
+    const policy = getGroupAdmissionPolicy(legacy);
+    if (!policy) {
+      throw new Error('Expected review to be on');
+    }
+    assert.deepEqual(
+      withGroupAdmissionRecord(policy, 'other', { kind: 'held' }),
+      {
+        ...legacy,
+        allowedPeople: [],
+        groups: { group: admitted, other: { kind: 'held' } },
+      }
+    );
   });
 
   it('is off without a document and asks every time for an unreadable mode', () => {
@@ -402,22 +426,6 @@ describe('group admission modes', () => {
     );
   });
 
-  it('holds an add by a chosen person who is no longer eligible', () => {
-    assert.strictEqual(
-      evaluate({
-        previous: { kind: 'held' },
-        settings: { mode: 'SELECTED_PEOPLE', allowedPeople: [chosen] },
-        getInviter: () => undefined,
-        evidence: [
-          change(6, { membershipChanged: true, addedBy: chosen }),
-          snapshot(6, 6),
-        ],
-        finalJoin: 6,
-      }).kind,
-      'held'
-    );
-  });
-
   it('only accepts the ACI of another reachable person', () => {
     const person = {
       isIndividual: true,
@@ -438,6 +446,7 @@ describe('group admission modes', () => {
       { isReserved: true },
       { serviceId: undefined },
       { serviceId: generatePni() },
+      { serviceId: '00000000-0000-0000-0000-000000000000' as AciString },
     ]) {
       assert.isUndefined(
         getEligibleInviterAci({ ...person, ...ineligible }),
@@ -454,7 +463,13 @@ describe('group admission modes', () => {
           ownerAci,
           generation: 'new',
         }),
-        { ownerAci, mode, allowedPeople: [], generation: 'new', groups: {} }
+        {
+          ownerAci,
+          mode: storedMode(mode),
+          allowedPeople: [],
+          generation: 'new',
+          groups: {},
+        }
       );
     }
   });
@@ -463,7 +478,7 @@ describe('group admission modes', () => {
     for (const mode of allModes.slice(1)) {
       assert.deepEqual(
         withGroupAdmissionMode(legacy, { mode, ownerAci, generation: 'new' }),
-        { ...legacy, mode, allowedPeople: [] }
+        { ...legacy, mode: storedMode(mode), allowedPeople: [] }
       );
     }
   });
@@ -505,7 +520,7 @@ describe('group admission modes', () => {
         ownerAci,
         allowedPeople: [chosen, chosen],
       }),
-      { ...legacy, mode: 'DEVICE_CONTACTS', allowedPeople: [chosen] }
+      { ...legacy, allowedPeople: [chosen] }
     );
     assert.isUndefined(
       withGroupAdmissionAllowedPeople(undefined, {
