@@ -46,6 +46,7 @@ jobs:
           fetch-depth: 2
           sparse-checkout: /.github/scripts/paths-filter.mjs
           sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Retry checkout code
         if: ${{ steps.checkout.outcome == 'failure' }}
@@ -118,6 +119,7 @@ jobs:
         continue-on-error: true
         with: &dependencies-checkout-with
           filter: blob:none
+          persist-credentials: false
 
       - name: Retry checkout code
         if: ${{ steps.checkout.outcome == 'failure' }}
@@ -321,6 +323,7 @@ jobs:
         continue-on-error: true
         with: &macos-checkout-with
           filter: blob:none
+          persist-credentials: false
 
       - name: Retry checkout code
         if: ${{ steps.checkout.outcome == 'failure' }}
@@ -922,6 +925,7 @@ jobs:
             /pnpm-lock.yaml
             /.github/scripts/min-os-version/
           sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Retry checkout code
         if: ${{ steps.checkout.outcome == 'failure' }}
