@@ -78,7 +78,7 @@ type Location = GeoPoint &
     radiusMeters: number;
   }>;
 
-type Bounds = Readonly<{ min: number; max: number }>;
+type Bounds = Readonly<{ min?: number | null; max?: number | null }>;
 export type ConditionValue =
   | string
   | ReadonlyArray<string>
@@ -112,6 +112,11 @@ export type CollieCriteriaSpec = Readonly<{
   sort: SortSpec;
 }>;
 
+export type CriteriaEvaluationOptions = Readonly<{
+  folderId?: string;
+  visiting?: ReadonlySet<string>;
+}>;
+
 type ActualValue = string | boolean | number | ReadonlyArray<string> | null;
 export type CriteriaItem = Readonly<{
   id: string;
@@ -120,7 +125,8 @@ export type CriteriaItem = Readonly<{
   expiresAtMs?: number;
   values: Partial<Record<CriteriaField, ActualValue>>;
   resolveFolderMembership?: (
-    ids: ReadonlyArray<string> | undefined
+    ids: ReadonlyArray<string> | undefined,
+    visiting?: ReadonlySet<string>
   ) => ReadonlyArray<string> | undefined;
   tags?: Readonly<{
     original: ReadonlyArray<string>;
@@ -209,6 +215,42 @@ function stringArray(value: unknown): value is ReadonlyArray<string> {
   return Array.isArray(value) && value.every(text => typeof text === 'string');
 }
 
+function isOptionalFiniteNumber(
+  value: unknown
+): value is number | null | undefined {
+  return value == null || (typeof value === 'number' && Number.isFinite(value));
+}
+
+function readBound(value: object, key: 'min' | 'max'): unknown {
+  return Object.hasOwn(value, key) ? Reflect.get(value, key) : undefined;
+}
+
+function isBounds(value: unknown): value is Bounds {
+  if (typeof value !== 'object' || value == null || Array.isArray(value)) {
+    return false;
+  }
+  const min = readBound(value, 'min');
+  const max = readBound(value, 'max');
+  if (!isOptionalFiniteNumber(min) || !isOptionalFiniteNumber(max)) {
+    return false;
+  }
+  if (min == null && max == null) {
+    return false;
+  }
+  return min == null || max == null || min <= max;
+}
+
+function initialVisiting(
+  options?: CriteriaEvaluationOptions
+): ReadonlySet<string> | undefined {
+  if (options?.folderId == null) {
+    return options?.visiting;
+  }
+  const visiting = new Set(options.visiting);
+  visiting.add(options.folderId);
+  return visiting;
+}
+
 export function isValidCondition(condition: Condition): boolean {
   const { field, op, value, scope } = condition;
   const kind = FIELDS[field];
@@ -228,7 +270,7 @@ export function isValidCondition(condition: Condition): boolean {
     case 'eq':
       return typeof value === 'number' && Number.isFinite(value);
     case 'between':
-      return hasNumbers(value, 'min', 'max') && value.min <= value.max;
+      return isBounds(value);
     case 'has_any':
     case 'has_all':
     case 'has_none':
@@ -318,7 +360,8 @@ function getTags(
 
 export function matchesCondition(
   item: CriteriaItem,
-  condition: Condition
+  condition: Condition,
+  options?: CriteriaEvaluationOptions
 ): boolean {
   if (
     !isValidCondition(condition) ||
@@ -326,17 +369,23 @@ export function matchesCondition(
   ) {
     return false;
   }
+  const visiting = initialVisiting(options);
   const { field, op, value } = condition;
   let actual = item.values[field];
   if (field === 'story.tags') {
     actual = getTags(item, condition.scope);
-  } else if (
-    field === 'chat.inFolder' &&
-    item.resolveFolderMembership != null
-  ) {
-    actual = item.resolveFolderMembership(
-      stringArray(value) ? value : undefined
-    );
+  } else if (field === 'chat.inFolder') {
+    const requestedIds = stringArray(value) ? value : undefined;
+    if (
+      visiting != null &&
+      requestedIds != null &&
+      requestedIds.some(id => visiting.has(id))
+    ) {
+      return false;
+    }
+    if (item.resolveFolderMembership != null) {
+      actual = item.resolveFolderMembership(requestedIds, visiting);
+    }
   }
   switch (op) {
     case 'within_area':
@@ -407,9 +456,9 @@ export function matchesCondition(
       }
       if (op === 'between') {
         return (
-          hasNumbers(value, 'min', 'max') &&
-          actual >= value.min &&
-          actual <= value.max
+          isBounds(value) &&
+          (value.min == null || actual >= value.min) &&
+          (value.max == null || actual <= value.max)
         );
       }
       if (typeof value !== 'number') {
@@ -427,7 +476,8 @@ export function matchesCondition(
 
 function overrideDecision(
   item: CriteriaItem,
-  spec: CollieCriteriaSpec
+  spec: CollieCriteriaSpec,
+  options?: CriteriaEvaluationOptions
 ): CriteriaReason | undefined {
   if (item.domain !== spec.domain) {
     return { decision: 'no_group', conditionResults: [] };
@@ -439,34 +489,44 @@ function overrideDecision(
     return { decision: 'include_id' };
   }
   const exceptIndex = spec.except.findIndex(condition =>
-    matchesCondition(item, condition)
+    matchesCondition(item, condition, options)
   );
   return exceptIndex >= 0 ? { decision: 'except', exceptIndex } : undefined;
 }
 
 export function matchesCriteria(
   item: CriteriaItem,
-  spec: CollieCriteriaSpec
+  spec: CollieCriteriaSpec,
+  options?: CriteriaEvaluationOptions
 ): boolean {
-  const reason = overrideDecision(item, spec);
+  const visiting = initialVisiting(options);
+  const nextOptions = visiting != null ? { visiting } : undefined;
+  const reason = overrideDecision(item, spec, nextOptions);
   if (reason != null) {
     return reason.decision === 'include_id';
   }
   return spec.matchGroups.some(group =>
-    group.conditions.every(condition => matchesCondition(item, condition))
+    group.conditions.every(condition =>
+      matchesCondition(item, condition, nextOptions)
+    )
   );
 }
 
 export function explainCriteria(
   item: CriteriaItem,
-  spec: CollieCriteriaSpec
+  spec: CollieCriteriaSpec,
+  options?: CriteriaEvaluationOptions
 ): CriteriaReason {
-  const override = overrideDecision(item, spec);
+  const visiting = initialVisiting(options);
+  const nextOptions = visiting != null ? { visiting } : undefined;
+  const override = overrideDecision(item, spec, nextOptions);
   if (override != null) {
     return override;
   }
   const conditionResults = spec.matchGroups.map(group =>
-    group.conditions.map(condition => matchesCondition(item, condition))
+    group.conditions.map(condition =>
+      matchesCondition(item, condition, nextOptions)
+    )
   );
   const firstGroup = conditionResults.findIndex(results =>
     results.every(Boolean)

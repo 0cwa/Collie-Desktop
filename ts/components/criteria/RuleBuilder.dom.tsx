@@ -95,6 +95,10 @@ function list(
   return new Intl.ListFormat(i18n.getLocale(), { type }).format(values);
 }
 
+function isStringList(value: unknown): value is ReadonlyArray<string> {
+  return Array.isArray(value);
+}
+
 function describeCondition(
   i18n: LocalizerType,
   condition: Condition,
@@ -120,20 +124,37 @@ function describeCondition(
     argument = label(value);
   } else if (typeof value === 'number') {
     argument = i18n.getIntl().formatNumber(value);
-  } else if ('min' in value) {
-    argument = i18n('icu:CollieCriteria__Range', value);
+  } else if (isStringList(value)) {
+    argument = list(
+      i18n,
+      value.map(label),
+      op === 'has_all' ? 'conjunction' : 'disjunction'
+    );
   } else if ('lat' in value) {
     argument = i18n('icu:CollieCriteria__Area', {
       lat: value.lat,
       lng: value.lng,
       radius: value.radiusMeters,
     });
+  } else if (value.min != null && value.max != null) {
+    argument = i18n('icu:CollieCriteria__Range', {
+      min: value.min,
+      max: value.max,
+    });
+  } else if (value.min != null) {
+    return i18n('icu:CollieCriteria__Clause', {
+      ...parameters,
+      operator: i18n(operators.gte),
+      value: i18n.getIntl().formatNumber(value.min),
+    });
+  } else if (value.max != null) {
+    return i18n('icu:CollieCriteria__Clause', {
+      ...parameters,
+      operator: i18n(operators.lte),
+      value: i18n.getIntl().formatNumber(value.max),
+    });
   } else {
-    argument = list(
-      i18n,
-      value.map(label),
-      op === 'has_all' ? 'conjunction' : 'disjunction'
-    );
+    argument = i18n('icu:CollieCriteria__Unknown');
   }
   if (scope != null && field === 'story.tags') {
     argument = `${argument} (${i18n(scopes[scope])})`;
@@ -483,7 +504,9 @@ function ConditionValueControl({
 
   if (op === 'between') {
     const bounds =
-      value != null && typeof value === 'object' && 'min' in value
+      value != null &&
+      typeof value === 'object' &&
+      ('min' in value || 'max' in value)
         ? value
         : { min: NaN, max: NaN };
     return (
@@ -491,13 +514,13 @@ function ConditionValueControl({
         <NumberControl
           i18n={i18n}
           label={i18n('icu:CollieCriteria__Min')}
-          value={bounds.min}
+          value={bounds.min ?? NaN}
           onChange={min => onChange({ ...bounds, min })}
         />
         <NumberControl
           i18n={i18n}
           label={i18n('icu:CollieCriteria__Max')}
-          value={bounds.max}
+          value={bounds.max ?? NaN}
           onChange={max => onChange({ ...bounds, max })}
         />
       </div>
