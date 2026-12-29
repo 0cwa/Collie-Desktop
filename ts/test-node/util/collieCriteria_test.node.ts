@@ -8,6 +8,7 @@ import { strict as assert } from 'node:assert';
 import {
   compareCriteriaItems,
   explainCriteria,
+  isValidCondition,
   matchesCondition,
   matchesCriteria,
   type CollieCriteriaSpec,
@@ -266,5 +267,191 @@ describe('Collie criteria shared fixtures', () => {
         ['a', 'z', 'b', 'c']
       );
     }
+  });
+
+  it('supports open-ended between bounds and rejects empty, non-finite, or inverted bounds', () => {
+    const groupOfFour: CriteriaItem = {
+      id: 'grp-4',
+      domain: 'chat',
+      values: { 'chat.groupMemberCount': 4 },
+    };
+    const absentGroup: CriteriaItem = {
+      id: 'grp-none',
+      domain: 'chat',
+      values: {},
+    };
+    const zeroGroup: CriteriaItem = {
+      id: 'grp-0',
+      domain: 'chat',
+      values: { 'chat.groupMemberCount': 0 },
+    };
+
+    const minOnly = {
+      field: 'chat.groupMemberCount',
+      op: 'between',
+      value: { min: 4 },
+    } as const;
+    const minOnlyNullMax = {
+      field: 'chat.groupMemberCount',
+      op: 'between',
+      value: { min: 4, max: null },
+    } as const;
+    const maxOnly = {
+      field: 'chat.groupMemberCount',
+      op: 'between',
+      value: { max: 4 },
+    } as const;
+    const maxOnlyNullMin = {
+      field: 'chat.groupMemberCount',
+      op: 'between',
+      value: { min: null, max: 4 },
+    } as const;
+
+    for (const cond of [minOnly, minOnlyNullMax, maxOnly, maxOnlyNullMin]) {
+      assert.equal(isValidCondition(cond), true);
+      assert.equal(matchesCondition(groupOfFour, cond), true);
+      assert.equal(matchesCondition(absentGroup, cond), false);
+      assert.equal(matchesCondition(zeroGroup, cond), false);
+    }
+    assert.equal(
+      matchesCondition(groupOfFour, {
+        field: 'chat.groupMemberCount',
+        op: 'between',
+        value: { min: 5 },
+      }),
+      false
+    );
+    assert.equal(
+      matchesCondition(groupOfFour, {
+        field: 'chat.groupMemberCount',
+        op: 'between',
+        value: { max: 3 },
+      }),
+      false
+    );
+
+    const invalidBounds = [
+      {},
+      { min: null, max: null },
+      { min: undefined, max: undefined },
+      { min: Number.NaN, max: 6 },
+      { min: 2, max: Number.NaN },
+      { min: Number.NaN, max: Number.NaN },
+      { min: Number.POSITIVE_INFINITY },
+      { max: Number.NEGATIVE_INFINITY },
+      { min: 6, max: 2 },
+    ];
+    for (const value of invalidBounds) {
+      const cond = {
+        field: 'chat.groupMemberCount',
+        op: 'between',
+        value,
+      } as const;
+      assert.equal(isValidCondition(cond), false);
+      assert.equal(matchesCondition(groupOfFour, cond), false);
+    }
+  });
+
+  it('stops safely and fails closed on cyclic chat.inFolder chains while allowing diamonds', () => {
+    const sort: SortSpec = {
+      primary: 'default',
+      direction: 'desc',
+      pinnedFirst: false,
+    };
+    const makeSpec = (
+      id: string,
+      op: 'has_any' | 'has_all' | 'has_none',
+      targets: ReadonlyArray<string>
+    ): CollieCriteriaSpec => ({
+      schemaVersion: 1,
+      domain: 'chat',
+      matchGroups: [
+        {
+          id: `in-${id}`,
+          conditions: [{ field: 'chat.inFolder', op, value: targets }],
+        },
+      ],
+      except: [],
+      alwaysIncludeIds: [],
+      alwaysExcludeIds: [],
+      sort,
+    });
+
+    const runGraph = (
+      folders: ReadonlyMap<string, CollieCriteriaSpec>,
+      rootId: string
+    ): { matched: boolean; reason: CriteriaReason } => {
+      const item: CriteriaItem = {
+        id: 'chat-1',
+        domain: 'chat',
+        values: { 'chat.type': 'direct' },
+        resolveFolderMembership(ids, visiting) {
+          if (ids == null) {
+            return undefined;
+          }
+          const matched: Array<string> = [];
+          for (const target of ids) {
+            const targetSpec = folders.get(target);
+            if (targetSpec == null || visiting?.has(target)) {
+              return undefined;
+            }
+            if (
+              matchesCriteria(item, targetSpec, { folderId: target, visiting })
+            ) {
+              matched.push(target);
+            }
+          }
+          return matched;
+        },
+      };
+      const spec = folders.get(rootId);
+      assert.ok(spec != null, `missing folder spec for ${rootId}`);
+      return {
+        matched: matchesCriteria(item, spec, { folderId: rootId }),
+        reason: explainCriteria(item, spec, { folderId: rootId }),
+      };
+    };
+
+    // Self-cycle fails closed even for has_none.
+    for (const op of ['has_any', 'has_all', 'has_none'] as const) {
+      const selfCycle = new Map([['a', makeSpec('a', op, ['a'])]]);
+      const result = runGraph(selfCycle, 'a');
+      assert.equal(result.matched, false);
+      assert.deepEqual(result.reason, {
+        decision: 'no_group',
+        conditionResults: [[false]],
+      });
+    }
+
+    // Multi-hop cycle (a -> b -> c -> a) terminates without stack overflow and fails closed.
+    const chainCycle = new Map([
+      ['a', makeSpec('a', 'has_any', ['b'])],
+      ['b', makeSpec('b', 'has_any', ['c'])],
+      ['c', makeSpec('c', 'has_none', ['a'])],
+    ]);
+    assert.equal(runGraph(chainCycle, 'a').matched, false);
+
+    // Diamond DAG (a -> [b, c], both -> d) is not a cycle and matches.
+    const leaf: CollieCriteriaSpec = {
+      schemaVersion: 1,
+      domain: 'chat',
+      matchGroups: [
+        {
+          id: 'direct',
+          conditions: [{ field: 'chat.type', op: 'is', value: 'direct' }],
+        },
+      ],
+      except: [],
+      alwaysIncludeIds: [],
+      alwaysExcludeIds: [],
+      sort,
+    };
+    const diamond = new Map([
+      ['a', makeSpec('a', 'has_all', ['b', 'c'])],
+      ['b', makeSpec('b', 'has_any', ['d'])],
+      ['c', makeSpec('c', 'has_any', ['d'])],
+      ['d', leaf],
+    ]);
+    assert.equal(runGraph(diamond, 'a').matched, true);
   });
 });
