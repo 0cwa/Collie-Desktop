@@ -5,7 +5,7 @@
 import { assert } from 'chai';
 import * as sinon from 'sinon';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { LOCKED_EVENT } from '../../../passphraseLock/types.std.ts';
@@ -220,5 +220,89 @@ describe('pickLocalBackupFolder lock cancellation', () => {
       getLocalBackupFolder(itemStorage.get('localBackupFolder')),
       expected
     );
+  });
+
+  it('skips mkdir and durable write when LOCKED_EVENT fires inside prepareBackupFolder before directory creation', async () => {
+    let dialogResolved = false;
+    let postDialogChecks = 0;
+    let dispatchedLock = false;
+    window.IPC.passphraseLock = {
+      ...window.IPC.passphraseLock,
+      isLocked: () => {
+        if (dialogResolved) {
+          postDialogChecks += 1;
+          // 1: after dialog, 2: after readBackupFolders, 3: prepare entry, 4: before mkdir
+          if (postDialogChecks === 4) {
+            dispatchedLock = true;
+            locked = true;
+            window.dispatchEvent(new Event(LOCKED_EVENT));
+            locked = false;
+          }
+        }
+        return locked;
+      },
+    };
+    sandbox.stub(window.IPC, 'showOpenFolderDialog').callsFake(async () => {
+      dialogResolved = true;
+      return { canceled: false, dirPath: nextDir };
+    });
+
+    const selected = await backupsService.pickLocalBackupFolder();
+
+    assert.isTrue(dispatchedLock);
+    assert.isUndefined(selected);
+    assert.isFalse(existsSync(join(nextDir, LOCAL_BACKUP_DIR_NAME)));
+    assert.deepEqual(await readdir(nextDir), []);
+    sinon.assert.notCalled(createOrUpdateItemSpy);
+    assert.equal(
+      getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+      previousDir
+    );
+  });
+
+  it('skips write probe and durable write when LOCKED_EVENT fires inside prepareBackupFolder before probing', async function () {
+    if (process.platform === 'win32' || process.getuid?.() === 0) {
+      this.skip();
+    }
+    const target = join(nextDir, LOCAL_BACKUP_DIR_NAME);
+    await mkdir(target, { mode: 0o500 });
+    try {
+      let dialogResolved = false;
+      let postDialogChecks = 0;
+      let dispatchedLock = false;
+      window.IPC.passphraseLock = {
+        ...window.IPC.passphraseLock,
+        isLocked: () => {
+          if (dialogResolved) {
+            postDialogChecks += 1;
+            // 1: after dialog, 2: after readBackupFolders, 3: prepare entry, 4: before mkdir, 5: before probe
+            if (postDialogChecks === 5) {
+              dispatchedLock = true;
+              locked = true;
+              window.dispatchEvent(new Event(LOCKED_EVENT));
+              locked = false;
+            }
+          }
+          return locked;
+        },
+      };
+      sandbox.stub(window.IPC, 'showOpenFolderDialog').callsFake(async () => {
+        dialogResolved = true;
+        return { canceled: false, dirPath: nextDir };
+      });
+
+      const selected = await backupsService.pickLocalBackupFolder();
+
+      assert.isTrue(dispatchedLock);
+      assert.isUndefined(selected);
+      assert.deepEqual(await readdir(target), []);
+      sinon.assert.notCalled(createOrUpdateItemSpy);
+      assert.equal(
+        getLocalBackupFolder(itemStorage.get('localBackupFolder')),
+        previousDir
+      );
+    } finally {
+      await chmod(target, 0o700);
+    }
   });
 });

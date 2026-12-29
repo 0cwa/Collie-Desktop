@@ -741,4 +741,53 @@ describe('localBackup/prepareBackupFolder', () => {
     await chmod(target, 0o700);
     assert.equal(await choose(next, previous), await realpath(target));
   });
+
+  it('returns undefined without creating the backup directory when canceled before mkdir', async () => {
+    let checks = 0;
+    const isCanceled = () => {
+      checks += 1;
+      return checks >= 2;
+    };
+    const result = await prepareBackupFolder(
+      next,
+      { current: await identifyBackupRoot(previous), excluded: [] },
+      rejectUnexpectedSnapshot,
+      isCanceled
+    );
+    assert.isUndefined(result);
+    assert.equal(checks, 2);
+    assert.isFalse(existsSync(target));
+    assert.deepEqual(await readdir(next), []);
+  });
+
+  it('returns undefined without running the write probe when canceled during validation', async function () {
+    if (process.platform === 'win32' || process.getuid?.() === 0) {
+      this.skip();
+    }
+    const snapshotName = 'signal-backup-2026-01-01-00-00-00';
+    const snapshotDir = path.join(target, snapshotName);
+    await mkdir(snapshotDir, { recursive: true });
+    await writeFile(path.join(snapshotDir, 'main'), 'main');
+    await writeFile(path.join(snapshotDir, 'metadata'), 'metadata');
+    await writeFile(path.join(snapshotDir, 'files'), 'files');
+    await chmod(target, 0o500);
+    try {
+      let canceled = false;
+      let reachedVerify = false;
+      const result = await prepareBackupFolder(
+        next,
+        { excluded: [] },
+        async () => {
+          reachedVerify = true;
+          canceled = true;
+        },
+        () => canceled
+      );
+      assert.isTrue(reachedVerify);
+      assert.isUndefined(result);
+      assert.deepEqual(await readdir(target), [snapshotName]);
+    } finally {
+      await chmod(target, 0o700);
+    }
+  });
 });

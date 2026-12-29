@@ -1195,8 +1195,16 @@ export class BackupsService {
     const onLocked = () => {
       lockedDuringPick = true;
     };
-    const isCanceled = () =>
-      (signal?.aborted ?? false) || lockedDuringPick || isPassphraseLocked();
+    const isCanceled = () => {
+      if (signal?.aborted || lockedDuringPick) {
+        return true;
+      }
+      // Re-read synchronous cancellation flags in case isPassphraseLocked()
+      // triggers LOCKED_EVENT or abort while being queried.
+      return (
+        isPassphraseLocked() || lockedDuringPick || (signal?.aborted ?? false)
+      );
+    };
     if (isCanceled()) {
       return undefined;
     }
@@ -1227,7 +1235,8 @@ export class BackupsService {
           const folders = await prepareBackupFolder(
             dirPath,
             previousFolders,
-            verifySnapshotOwner
+            verifySnapshotOwner,
+            isCanceled
           );
           if (isCanceled()) {
             return undefined;
