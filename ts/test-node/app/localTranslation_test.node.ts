@@ -7,13 +7,11 @@ import { setImmediate } from 'node:timers/promises';
 import { assert } from 'chai';
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron';
 
-import {
-  MAX_QUEUED_LOCAL_TRANSLATION_REQUESTS,
-  registerLocalTranslationSession,
-} from '../../../app/collie/localTranslationSession.std.ts';
+import { registerLocalTranslationSession } from '../../../app/collie/localTranslationSession.std.ts';
 import type { LocalTranslationFiles } from '../../../app/localTranslationWorker.node.ts';
 import type { MainSQL } from '../../../ts/sql/main.main.ts';
 import type { ReadonlyMessageAttributesType } from '../../../ts/model-types.std.ts';
+import { DAY } from '../../../ts/util/durations/constants.std.ts';
 import { LocalTranslationChannel } from '../../../ts/util/localTranslation.std.ts';
 
 const CONV_1 = '11111111-1111-4111-8111-111111111111';
@@ -138,6 +136,7 @@ type Harness = Readonly<{
   setGetInstalledFiles: (
     fn: () => Promise<typeof FAKE_FILES | undefined>
   ) => void;
+  setMessageAgeLimitDays: (days: number | undefined) => void;
 }>;
 
 function createHarness(): Harness {
@@ -154,6 +153,7 @@ function createHarness(): Harness {
   let maxConcurrentWorkers = 0;
   let getFilesImpl: () => Promise<typeof FAKE_FILES | undefined> = async () =>
     FAKE_FILES;
+  let messageAgeLimitDays: number | undefined;
 
   const fakeSql = {
     sqlRead: async (method: string, id: string) => {
@@ -178,7 +178,7 @@ function createHarness(): Harness {
       },
     },
     getInstalledFiles: () => getFilesImpl(),
-    getMessageAgeLimitDays: () => undefined,
+    getMessageAgeLimitDays: () => messageAgeLimitDays,
     runTranslation: async (_files, getCurrentText, signal) => {
       const text = await getCurrentText();
       if (!text) {
@@ -308,15 +308,19 @@ function createHarness(): Harness {
     setGetInstalledFiles: fn => {
       getFilesImpl = fn;
     },
+    setMessageAgeLimitDays: days => {
+      messageAgeLimitDays = days;
+    },
   };
 }
 
 describe('registerLocalTranslationSession request queue', () => {
-  it('serializes overlapping requests FIFO with concurrency 1 and completes all', async () => {
+  it('serializes overlapping requests FIFO with concurrency 1 and drops queued messages that age out', async () => {
     const h = createHarness();
+    const recentSentAt = Date.now();
     h.messages.set(MSG_A, makeMessage(MSG_A, CONV_1, 'Hola A'));
     h.messages.set(MSG_B, makeMessage(MSG_B, CONV_1, 'Hola B'));
-    h.messages.set(MSG_C, makeMessage(MSG_C, CONV_1, 'Hola C'));
+    h.messages.set(MSG_C, makeMessage(MSG_C, CONV_1, 'Hola C', recentSentAt));
     h.messages.set(MSG_D, makeMessage(MSG_D, CONV_1, 'Hola D'));
     await h.enableConsent(CONV_1);
 
@@ -325,7 +329,7 @@ describe('registerLocalTranslationSession request queue', () => {
     assert.strictEqual(callA.text, 'Hola A');
 
     const reqB = h.request(REQ_B, CONV_1, MSG_B);
-    const reqC = h.request(REQ_C, CONV_1, MSG_C);
+    const reqC = h.request(REQ_C, CONV_1, MSG_C, recentSentAt);
     await setImmediate();
 
     // B and C stay queued without touching SQL or spawning another worker.
@@ -346,18 +350,24 @@ describe('registerLocalTranslationSession request queue', () => {
 
     const callC = await h.waitForWorkerCall(2);
     assert.strictEqual(callC.text, 'Hola C');
+    const reqD = h.request(REQ_D, CONV_1, MSG_D);
+    // D becomes ineligible under the age limit while waiting in the queue.
+    h.setMessageAgeLimitDays(1);
     callC.finish('Hello C');
-    assert.deepEqual(await reqC, { text: 'Hello C', expiresAt: undefined });
+    assert.deepEqual(await reqC, {
+      text: 'Hello C',
+      expiresAt: recentSentAt + DAY,
+    });
 
+    assert.isUndefined(await reqD);
+    assert.include(h.sqlCalls, MSG_D);
+    assert.strictEqual(h.workerCalls.length, 3);
+    assert.notInclude(
+      h.workerCalls.map(call => call.text),
+      'Hola D'
+    );
     assert.strictEqual(h.getMaxConcurrentWorkers(), 1);
     assert.strictEqual(h.getActiveWorkers(), 0);
-
-    // No leaked in-flight state after the queue drains.
-    const reqD = h.request(REQ_D, CONV_1, MSG_D);
-    const callD = await h.waitForWorkerCall(3);
-    assert.strictEqual(callD.text, 'Hola D');
-    callD.finish('Hello D');
-    assert.deepEqual(await reqD, { text: 'Hello D', expiresAt: undefined });
   });
 
   it('cancelling the active request waits for exit before running the next queued request', async () => {
@@ -504,6 +514,35 @@ describe('registerLocalTranslationSession request queue', () => {
     }
   });
 
+  it('rejects requests delivered while blurred even before the cancelled worker exits', async () => {
+    const h = createHarness();
+    h.messages.set(MSG_A, makeMessage(MSG_A, CONV_1, 'Hola A'));
+    h.messages.set(MSG_B, makeMessage(MSG_B, CONV_1, 'Hola B'));
+    await h.enableConsent(CONV_1);
+
+    const reqA = h.request(REQ_A, CONV_1, MSG_A);
+    const callA = await h.waitForWorkerCall(0);
+
+    h.win.blur();
+    assert.isTrue(callA.signal.aborted);
+
+    // Delivered right after blur while the cancelled worker is still exiting.
+    const reqB = h.request(REQ_B, CONV_1, MSG_B);
+    assert.isUndefined(await reqB);
+    assert.notInclude(h.sqlCalls, MSG_B);
+    assert.strictEqual(h.workerCalls.length, 1);
+
+    // Returning focus before A finishes exiting must not revive B.
+    h.win.setFocused(true);
+    callA.finish('Late A');
+    assert.isUndefined(await reqA);
+    await setImmediate();
+
+    assert.notInclude(h.sqlCalls, MSG_B);
+    assert.strictEqual(h.workerCalls.length, 1);
+    assert.strictEqual(h.getActiveWorkers(), 0);
+  });
+
   it('enforces a bounded queue and rejects duplicate active or queued request IDs', async () => {
     const h = createHarness();
     h.messages.set(MSG_A, makeMessage(MSG_A, CONV_1, 'Hola A'));
@@ -516,28 +555,26 @@ describe('registerLocalTranslationSession request queue', () => {
     // Duplicate of active ID returns undefined without disturbing A.
     assert.isUndefined(await h.request(REQ_A, CONV_1, MSG_B));
 
-    // Fill all queued slots.
+    // Enqueue one request and check duplicate queued-ID rejection while slots remain.
     const queuedPromises: Array<
       Promise<{ text: string; expiresAt?: number } | undefined>
-    > = [];
-    for (let i = 1; i <= MAX_QUEUED_LOCAL_TRANSLATION_REQUESTS; i += 1) {
+    > = [h.request(reqUuid(1), CONV_1, MSG_B)];
+    assert.isUndefined(await h.request(reqUuid(1), CONV_1, MSG_B));
+
+    // Fill the remaining waiting slots up to 8.
+    for (let i = 2; i <= 8; i += 1) {
       queuedPromises.push(h.request(reqUuid(i), CONV_1, MSG_B));
     }
 
-    // Duplicate of queued ID returns undefined.
-    assert.isUndefined(await h.request(reqUuid(1), CONV_1, MSG_B));
-
-    // Next queued request is rejected cleanly because the queue is full.
-    const overflowId = MAX_QUEUED_LOCAL_TRANSLATION_REQUESTS + 1;
-    assert.isUndefined(await h.request(reqUuid(overflowId), CONV_1, MSG_B));
+    // Next queued request is rejected cleanly because the 8 waiting slots are full.
+    assert.isUndefined(await h.request(reqUuid(9), CONV_1, MSG_B));
 
     // Finishing A promotes slot 1 and frees a slot for one more request.
     callA.finish('Hello A');
     assert.deepEqual(await reqA, { text: 'Hello A', expiresAt: undefined });
-    const extraId = MAX_QUEUED_LOCAL_TRANSLATION_REQUESTS + 2;
-    const reqExtra = h.request(reqUuid(extraId), CONV_1, MSG_B);
+    const reqExtra = h.request(reqUuid(10), CONV_1, MSG_B);
 
-    for (let i = 1; i <= MAX_QUEUED_LOCAL_TRANSLATION_REQUESTS + 1; i += 1) {
+    for (let i = 1; i <= 9; i += 1) {
       // oxlint-disable-next-line no-await-in-loop -- Drain serialized worker calls in order.
       const call = await h.waitForWorkerCall(i);
       call.finish(`Hello ${i}`);
@@ -551,7 +588,7 @@ describe('registerLocalTranslationSession request queue', () => {
       });
     }
     assert.deepEqual(await reqExtra, {
-      text: `Hello ${MAX_QUEUED_LOCAL_TRANSLATION_REQUESTS + 1}`,
+      text: 'Hello 9',
       expiresAt: undefined,
     });
     assert.strictEqual(h.getMaxConcurrentWorkers(), 1);

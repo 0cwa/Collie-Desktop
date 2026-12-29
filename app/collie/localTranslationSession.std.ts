@@ -118,18 +118,15 @@ export function registerLocalTranslationSession({
   }
 
   function startNextRequest(): void {
-    while (!currentRequest && queuedRequests.length > 0) {
-      const next = queuedRequests.shift();
-      if (!next) {
-        break;
-      }
-      if (next.controller.signal.aborted) {
-        next.resolve(undefined);
-        continue;
-      }
-      currentRequest = next;
-      void runQueuedRequest(next);
+    if (currentRequest || queuedRequests.length === 0) {
+      return;
     }
+    const next = queuedRequests.shift();
+    if (!next) {
+      return;
+    }
+    currentRequest = next;
+    void runQueuedRequest(next);
   }
 
   function canUse({ sender, senderFrame }: IpcMainInvokeEvent): boolean {
@@ -256,6 +253,7 @@ export function registerLocalTranslationSession({
     ): Promise<LocalTranslationReply | undefined> => {
       if (
         !canUse(event) ||
+        getMainWindow()?.isFocused() !== true ||
         !isValidUuid(id) ||
         !isValidUuid(conversationId) ||
         !isValidUuid(messageId) ||
