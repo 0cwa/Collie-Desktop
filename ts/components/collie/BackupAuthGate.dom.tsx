@@ -561,14 +561,14 @@ function BackupPassphraseDialogContent({
         <AxoDialog.Body padding="md">
           <form
             id={formId}
-            className={tw('flex flex-col gap-4')}
+            className={tw('flex flex-col gap-4 pb-1')}
             onSubmit={event => {
               event.preventDefault();
               void handleSubmit();
             }}
           >
             <AxoDialog.Description>{description}</AxoDialog.Description>
-            <div className={tw('flex flex-col gap-1')}>
+            <div className={tw('flex flex-col gap-2')}>
               <label htmlFor={inputId} className={tw('type-body-small')}>
                 {i18n('icu:BackupSecurity__passphrase-label')}
               </label>
