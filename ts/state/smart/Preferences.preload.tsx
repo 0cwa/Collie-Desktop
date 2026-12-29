@@ -91,6 +91,7 @@ import { DAY } from '../../util/durations/index.std.ts';
 import { sendSyncRequests } from '../../textsecure/syncRequests.preload.ts';
 import { SmartUpdateDialog } from './UpdateDialog.dom.tsx';
 import { Preferences } from '../../components/Preferences.dom.tsx';
+import type { ColliePreferencesProps } from '../../components/collie/ColliePreferencesProps.std.ts';
 import { SmartMessageTextFiltersRow } from './MessageTextFiltersRow.dom.tsx';
 import { SmartMessageAgeLimitSettings } from './MessageAgeLimitSettings.preload.tsx';
 import { useUpdatesActions } from '../ducks/updates.dom.ts';
@@ -1239,11 +1240,50 @@ export function SmartPreferences(): JSX.Element | null {
     });
   };
 
+  const collie: ColliePreferencesProps = {
+    settings: {
+      messageTextFiltersRow: <SmartMessageTextFiltersRow />,
+      hasWebLinkPreviewImages,
+      onWebLinkPreviewImagesChange,
+      discardUnknownDirectMessages: discardUnknownDirectMessagesAfter != null,
+      onDiscardUnknownDirectMessagesChange,
+      groupAdmissionEnabled: isGroupAdmissionEnabled(),
+      groupAdmissionSaving,
+      onGroupAdmissionChange,
+      deviceCallingDisabled,
+      allowIncomingDirectCalls,
+      allowIncomingGroupCalls,
+      callPermissionSaving,
+      audioOnlyCallPip,
+      onDeviceCallingDisabledChange,
+      onAllowIncomingDirectCallsChange: enabled =>
+        onCallPermissionChange('allowIncomingDirectCalls', enabled),
+      onAllowIncomingGroupCallsChange: enabled =>
+        onCallPermissionChange('allowIncomingGroupCalls', enabled),
+      onAudioOnlyCallPipChange,
+      hasSaveDebugLogsToDisk,
+      onSaveDebugLogsToDiskChange,
+    },
+    appearancePalette,
+    onAppearancePaletteChange,
+    pureBlack,
+    onPureBlackChange,
+    composerTextSize,
+    onComposerTextSizeChange,
+    messageTextSize,
+    onMessageTextSizeChange: size => {
+      void putItem('messageTextSize', size);
+    },
+    hasReactionNotificationSound,
+    onReactionNotificationSoundChange,
+    messageAgeLimitSettings: <SmartMessageAgeLimitSettings />,
+    renderStarredMessages,
+  };
+
   return (
     <AppProvider>
       <Preferences
-        messageTextFiltersRow={<SmartMessageTextFiltersRow />}
-        messageAgeLimitSettings={<SmartMessageAgeLimitSettings />}
+        collie={collie}
         backupKey={backupKey}
         backupKeyHash={backupKeyHash}
         addCustomColor={addCustomColor}
@@ -1271,9 +1311,6 @@ export function SmartPreferences(): JSX.Element | null {
         customChatColors={customChatColors}
         defaultBubbleColor={defaultBubbleColor}
         deviceName={deviceName}
-        discardUnknownDirectMessages={discardUnknownDirectMessagesAfter != null}
-        groupAdmissionEnabled={isGroupAdmissionEnabled()}
-        groupAdmissionSaving={groupAdmissionSaving}
         disableLocalBackups={options =>
           backupsService.disableLocalBackups(options)
         }
@@ -1303,16 +1340,10 @@ export function SmartPreferences(): JSX.Element | null {
         hasFailedStorySends={hasFailedStorySends}
         hasHideMenuBar={hasHideMenuBar}
         hasIncomingCallNotifications={hasIncomingCallNotifications}
-        deviceCallingDisabled={deviceCallingDisabled}
-        allowIncomingDirectCalls={allowIncomingDirectCalls}
-        allowIncomingGroupCalls={allowIncomingGroupCalls}
-        callPermissionSaving={callPermissionSaving}
         hasKeyTransparencyDisabled={hasKeyTransparencyDisabled}
         hasLinkPreviews={hasLinkPreviews}
-        hasWebLinkPreviewImages={hasWebLinkPreviewImages}
         hasMediaCameraPermissions={hasMediaCameraPermissions}
         hasMediaPermissions={hasMediaPermissions}
-        hasSaveDebugLogsToDisk={hasSaveDebugLogsToDisk}
         hasMessageAudio={hasMessageAudio}
         hasMinimizeToAndStartInSystemTray={hasMinimizeToAndStartInSystemTray}
         hasMinimizeToSystemTray={hasMinimizeToSystemTray}
@@ -1321,18 +1352,14 @@ export function SmartPreferences(): JSX.Element | null {
         hasPinReminders={hasPinReminders}
         hasPreferContactAvatars={hasPreferContactAvatars}
         hasReactionNotifications={hasReactionNotifications}
-        hasReactionNotificationSound={hasReactionNotificationSound}
         hasReadReceipts={hasReadReceipts}
         hasRegistrationLock={hasRegistrationLock}
-        audioOnlyCallPip={audioOnlyCallPip}
         hasRelayCalls={hasRelayCalls}
         hasSealedSenderIndicators={hasSealedSenderIndicators}
         hasSpellCheck={hasSpellCheck}
         hasStoriesDisabled={hasStoriesDisabled}
         hasSvrPin={hasSvrPin}
         hasTextFormatting={hasTextFormatting}
-        composerTextSize={composerTextSize}
-        messageTextSize={messageTextSize}
         hasTypingIndicators={hasTypingIndicators}
         hasUnreadReminders={hasUnreadReminders}
         i18n={i18n}
@@ -1381,25 +1408,12 @@ export function SmartPreferences(): JSX.Element | null {
         onHasStoriesDisabledChanged={onHasStoriesDisabledChanged}
         onHideMenuBarChange={onHideMenuBarChange}
         onIncomingCallNotificationsChange={onIncomingCallNotificationsChange}
-        onDeviceCallingDisabledChange={onDeviceCallingDisabledChange}
-        onAllowIncomingDirectCallsChange={enabled =>
-          onCallPermissionChange('allowIncomingDirectCalls', enabled)
-        }
-        onAllowIncomingGroupCallsChange={enabled =>
-          onCallPermissionChange('allowIncomingGroupCalls', enabled)
-        }
         onKeepMutedChatsArchivedChange={onKeepMutedChatsArchivedChange}
         onLastSyncTimeChange={onLastSyncTimeChange}
         onLinkPreviewsChange={onLinkPreviewsChange}
-        onDiscardUnknownDirectMessagesChange={
-          onDiscardUnknownDirectMessagesChange
-        }
-        onGroupAdmissionChange={onGroupAdmissionChange}
-        onWebLinkPreviewImagesChange={onWebLinkPreviewImagesChange}
         onLocaleChange={onLocaleChange}
         onMediaCameraPermissionsChange={onMediaCameraPermissionsChange}
         onMediaPermissionsChange={onMediaPermissionsChange}
-        onSaveDebugLogsToDiskChange={onSaveDebugLogsToDiskChange}
         onMessageAudioChange={onMessageAudioChange}
         onMinimizeToAndStartInSystemTrayChange={
           onMinimizeToAndStartInSystemTrayChange
@@ -1412,12 +1426,10 @@ export function SmartPreferences(): JSX.Element | null {
         onStartUpdate={startUpdate}
         onPreferContactAvatarsChange={onPreferContactAvatarsChange}
         onReactionNotificationsChange={onReactionNotificationsChange}
-        onReactionNotificationSoundChange={onReactionNotificationSoundChange}
         onReadReceiptsChange={enabled =>
           drop(changePrivacySetting('read-receipt-setting', enabled))
         }
         onRegistrationLockChange={onRegistrationLockChange}
-        onAudioOnlyCallPipChange={onAudioOnlyCallPipChange}
         onRelayCallsChange={onRelayCallsChange}
         onResetNotificationSettings={onResetNotificationSettings}
         onSealedSenderIndicatorsChange={onSealedSenderIndicatorsChange}
@@ -1427,16 +1439,8 @@ export function SmartPreferences(): JSX.Element | null {
         onSentMediaQualityChange={onSentMediaQualityChange}
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
-        onComposerTextSizeChange={onComposerTextSizeChange}
-        onMessageTextSizeChange={size => {
-          void putItem('messageTextSize', size);
-        }}
         onThemeChange={onThemeChange}
-        appearancePalette={appearancePalette}
-        onAppearancePaletteChange={onAppearancePaletteChange}
         onHourCycleOverrideChange={setHourCycleOverride}
-        onPureBlackChange={onPureBlackChange}
-        pureBlack={pureBlack}
         onToggleNavTabsCollapse={toggleNavTabsCollapse}
         onTypingIndicatorsChange={enabled =>
           drop(changePrivacySetting('typingIndicators', enabled))
@@ -1463,7 +1467,6 @@ export function SmartPreferences(): JSX.Element | null {
           renderNotificationProfilesCreateFlow
         }
         renderProfileEditor={renderProfileEditor}
-        renderStarredMessages={renderStarredMessages}
         renderToastManager={renderToastManagerWithoutMegaphone}
         renderUpdateDialog={renderUpdateDialog}
         renderPreferencesBlockedPage={renderPreferencesBlockedPage}

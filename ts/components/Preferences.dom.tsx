@@ -14,10 +14,7 @@ import classNames from 'classnames';
 import type { MutableRefObject, ReactNode, JSX, CSSProperties } from 'react';
 import type { RowType } from '@signalapp/sqlcipher';
 import type { BackupLevel } from '@signalapp/libsignal-client/zkgroup.js';
-import {
-  type AppearancePalette,
-  parseCustomAppearanceColor,
-} from '../util/appearancePalette.std.ts';
+import { parseCustomAppearanceColor } from '../util/appearancePalette.std.ts';
 import { AppearancePalettePicker } from './AppearancePalettePicker.dom.tsx';
 import { CustomAppearanceColorDialog } from './CustomAppearanceColorDialog.dom.tsx';
 import { ChatColorPicker } from './ChatColorPicker.dom.tsx';
@@ -57,7 +54,6 @@ import type { ValidationResultType as BackupValidationResultType } from '../serv
 import type {
   AutoDownloadAttachmentType,
   ComposerTextSizeType,
-  MessageTextSize,
   UnreadCountBadgeType,
   NotificationSettingType,
   SentMediaQualitySettingType,
@@ -128,6 +124,7 @@ import { PinLearnMoreLink } from './standaloneRegistration/util/StepComponents.d
 import { CallingDeviceSelectionItems } from './CallingDeviceSelectionItems.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import { CollieSettings } from './preferences/CollieSettings.dom.tsx';
+import type { ColliePreferencesProps } from './collie/ColliePreferencesProps.std.ts';
 import {
   SettingsPaneBack,
   SettingsPaneBackContext,
@@ -145,8 +142,7 @@ type CheckboxChangeHandlerType = (value: boolean) => unknown;
 type SelectChangeHandlerType<T = string | number> = (value: T) => unknown;
 
 export type PropsDataType = {
-  messageTextFiltersRow?: ReactNode;
-  messageAgeLimitSettings?: ReactNode;
+  collie: ColliePreferencesProps;
   // Settings
   backupKey: string | undefined;
   backupKeyHash: string | undefined;
@@ -168,9 +164,6 @@ export type PropsDataType = {
   customChatColors: ReadonlyArray<ChatStyle.CustomChatColor>;
   defaultBubbleColor: ChatStyle['bubbleColor'];
   deviceName?: string;
-  discardUnknownDirectMessages: boolean;
-  groupAdmissionEnabled: boolean;
-  groupAdmissionSaving: boolean;
   emojiSkinToneDefault: Emoji.SkinTone;
   hasAllowSealedSenderFromAnyone: boolean;
   hasAnyCurrentCustomChatFolders: boolean;
@@ -183,17 +176,11 @@ export type PropsDataType = {
   hasCountMutedConversations: boolean;
   hasHideMenuBar?: boolean;
   hasIncomingCallNotifications: boolean;
-  deviceCallingDisabled: boolean;
-  allowIncomingDirectCalls: boolean;
-  allowIncomingGroupCalls: boolean;
-  callPermissionSaving: boolean;
   hasKeyTransparencyDisabled: boolean;
   hasPinReminders: boolean | undefined;
   hasLinkPreviews: boolean;
-  hasWebLinkPreviewImages: boolean;
   hasMediaCameraPermissions: boolean | undefined;
   hasMediaPermissions: boolean | undefined;
-  hasSaveDebugLogsToDisk: boolean | undefined;
   hasMessageAudio: boolean;
   hasSealedSenderIndicators: boolean;
   hasMinimizeToAndStartInSystemTray: boolean | undefined;
@@ -202,17 +189,13 @@ export type PropsDataType = {
   hasNotifications: boolean;
   hasPreferContactAvatars: boolean;
   hasReactionNotifications: boolean;
-  hasReactionNotificationSound: boolean;
   hasReadReceipts: boolean;
   hasRegistrationLock: boolean | undefined;
-  audioOnlyCallPip: boolean;
   hasRelayCalls?: boolean;
   hasSpellCheck: boolean | undefined;
   hasStoriesDisabled: boolean;
   hasSvrPin: boolean;
   hasTextFormatting: boolean;
-  composerTextSize: ComposerTextSizeType;
-  messageTextSize: MessageTextSize;
   hasTypingIndicators: boolean;
   hasUnreadReminders: boolean;
   hasKeepMutedChatsArchived: boolean;
@@ -224,10 +207,6 @@ export type PropsDataType = {
   osName: 'linux' | 'macos' | 'windows' | undefined;
   sentMediaQualitySetting: SentMediaQualitySettingType;
   themeSetting: ThemeSettingType | undefined;
-  appearancePalette: AppearancePalette | undefined;
-  onAppearancePaletteChange: (value: AppearancePalette) => void;
-  pureBlack: boolean | undefined;
-  onPureBlackChange: (value: boolean) => void;
   universalExpireTimer: DurationInSeconds;
   unreadCountBadgeType: UnreadCountBadgeType;
   whoCanFindMe: PhoneNumberDiscoverability;
@@ -296,7 +275,6 @@ type PropsFunctionType = {
   renderNotificationProfilesCreateFlow: (
     props: SmartNotificationProfilesProps
   ) => JSX.Element;
-  renderStarredMessages: () => JSX.Element;
   renderProfileEditor: () => JSX.Element;
   renderToastManager: (
     _: Readonly<{ containerWidthBreakpoint: WidthBreakpoint }>
@@ -389,19 +367,12 @@ type PropsFunctionType = {
   onHasStoriesDisabledChanged: SelectChangeHandlerType<boolean>;
   onHideMenuBarChange: CheckboxChangeHandlerType;
   onIncomingCallNotificationsChange: CheckboxChangeHandlerType;
-  onDeviceCallingDisabledChange: CheckboxChangeHandlerType;
-  onAllowIncomingDirectCallsChange: CheckboxChangeHandlerType;
-  onAllowIncomingGroupCallsChange: CheckboxChangeHandlerType;
   onKeepMutedChatsArchivedChange: CheckboxChangeHandlerType;
   onLastSyncTimeChange: (time: number) => unknown;
   onLinkPreviewsChange: CheckboxChangeHandlerType;
-  onDiscardUnknownDirectMessagesChange: CheckboxChangeHandlerType;
-  onGroupAdmissionChange: CheckboxChangeHandlerType;
-  onWebLinkPreviewImagesChange: CheckboxChangeHandlerType;
   onLocaleChange: (locale: string | null | undefined) => void;
   onMediaCameraPermissionsChange: CheckboxChangeHandlerType;
   onMediaPermissionsChange: CheckboxChangeHandlerType;
-  onSaveDebugLogsToDiskChange: CheckboxChangeHandlerType;
   onMessageAudioChange: CheckboxChangeHandlerType;
   onMinimizeToAndStartInSystemTrayChange: CheckboxChangeHandlerType;
   onMinimizeToSystemTrayChange: CheckboxChangeHandlerType;
@@ -415,10 +386,8 @@ type PropsFunctionType = {
   onPinRemindersChange: CheckboxChangeHandlerType;
   onPreferContactAvatarsChange: CheckboxChangeHandlerType;
   onReactionNotificationsChange: CheckboxChangeHandlerType;
-  onReactionNotificationSoundChange: CheckboxChangeHandlerType;
   onReadReceiptsChange: CheckboxChangeHandlerType;
   onRegistrationLockChange: CheckboxChangeHandlerType;
-  onAudioOnlyCallPipChange: CheckboxChangeHandlerType;
   onRelayCallsChange: CheckboxChangeHandlerType;
   onResetNotificationSettings: () => unknown;
   onSealedSenderIndicatorsChange: CheckboxChangeHandlerType;
@@ -428,8 +397,6 @@ type PropsFunctionType = {
   onSentMediaQualityChange: SelectChangeHandlerType<SentMediaQualityType>;
   onSpellCheckChange: CheckboxChangeHandlerType;
   onTextFormattingChange: CheckboxChangeHandlerType;
-  onComposerTextSizeChange: SelectChangeHandlerType<ComposerTextSizeType>;
-  onMessageTextSizeChange: SelectChangeHandlerType<MessageTextSize>;
   onThemeChange: SelectChangeHandlerType<ThemeType>;
   onHourCycleOverrideChange: (value: HourCycleOverride) => void;
   onToggleNavTabsCollapse: (navTabsCollapsed: boolean) => void;
@@ -524,10 +491,8 @@ export function Preferences({
   cloudBackupStatus,
   customChatColors,
   defaultBubbleColor,
+  collie,
   deviceName = '',
-  discardUnknownDirectMessages,
-  groupAdmissionEnabled,
-  groupAdmissionSaving,
   disableLocalBackups,
   disableSignalPin,
   prepareDeleteData,
@@ -549,16 +514,10 @@ export function Preferences({
   hasFailedStorySends,
   hasHideMenuBar,
   hasIncomingCallNotifications,
-  deviceCallingDisabled,
-  allowIncomingDirectCalls,
-  allowIncomingGroupCalls,
-  callPermissionSaving,
   hasKeyTransparencyDisabled,
   hasLinkPreviews,
-  hasWebLinkPreviewImages,
   hasMediaCameraPermissions,
   hasMediaPermissions,
-  hasSaveDebugLogsToDisk,
   hasMessageAudio,
   hasMinimizeToAndStartInSystemTray,
   hasMinimizeToSystemTray,
@@ -567,24 +526,18 @@ export function Preferences({
   hasPinReminders,
   hasPreferContactAvatars,
   hasReactionNotifications,
-  hasReactionNotificationSound,
   hasReadReceipts,
   hasRegistrationLock,
-  audioOnlyCallPip,
   hasRelayCalls,
   hasSealedSenderIndicators,
   hasSpellCheck,
   hasStoriesDisabled,
   hasSvrPin,
   hasTextFormatting,
-  composerTextSize,
-  messageTextSize,
   hasTypingIndicators,
   hasUnreadReminders,
   hasKeepMutedChatsArchived,
   i18n,
-  messageTextFiltersRow,
-  messageAgeLimitSettings,
   initialSpellCheckSetting,
   isAutoDownloadUpdatesSupported,
   isAutoLaunchSupported,
@@ -621,19 +574,12 @@ export function Preferences({
   onHasStoriesDisabledChanged,
   onHideMenuBarChange,
   onIncomingCallNotificationsChange,
-  onDeviceCallingDisabledChange,
-  onAllowIncomingDirectCallsChange,
-  onAllowIncomingGroupCallsChange,
   onKeepMutedChatsArchivedChange,
   onLastSyncTimeChange,
   onLinkPreviewsChange,
-  onDiscardUnknownDirectMessagesChange,
-  onGroupAdmissionChange,
-  onWebLinkPreviewImagesChange,
   onLocaleChange,
   onMediaCameraPermissionsChange,
   onMediaPermissionsChange,
-  onSaveDebugLogsToDiskChange,
   onMessageAudioChange,
   onMinimizeToAndStartInSystemTrayChange,
   onMinimizeToSystemTrayChange,
@@ -644,10 +590,8 @@ export function Preferences({
   onPinRemindersChange,
   onPreferContactAvatarsChange,
   onReactionNotificationsChange,
-  onReactionNotificationSoundChange,
   onReadReceiptsChange,
   onRegistrationLockChange,
-  onAudioOnlyCallPipChange,
   onRelayCallsChange,
   onResetNotificationSettings,
   onSealedSenderIndicatorsChange,
@@ -657,8 +601,6 @@ export function Preferences({
   onSentMediaQualityChange,
   onSpellCheckChange,
   onTextFormattingChange,
-  onComposerTextSizeChange,
-  onMessageTextSizeChange,
   onThemeChange,
   onHourCycleOverrideChange,
   onToggleNavTabsCollapse,
@@ -681,7 +623,6 @@ export function Preferences({
   renderDonationsPane,
   renderNotificationProfilesCreateFlow,
   renderNotificationProfilesHome,
-  renderStarredMessages,
   renderProfileEditor,
   renderToastManager,
   renderUpdateDialog,
@@ -712,10 +653,6 @@ export function Preferences({
   hourCycleOverride,
   theme,
   themeSetting,
-  appearancePalette,
-  onAppearancePaletteChange,
-  pureBlack,
-  onPureBlackChange,
   universalExpireTimer,
   unreadCountBadgeType,
   validateBackup,
@@ -762,7 +699,9 @@ export function Preferences({
   >();
   const [customAppearanceColorOpen, setCustomAppearanceColorOpen] =
     useState(false);
-  const customAppearanceColor = parseCustomAppearanceColor(appearancePalette);
+  const customAppearanceColor = parseCustomAppearanceColor(
+    collie.appearancePalette
+  );
   const [phoneNumberRevealedAt, setPhoneNumberRevealedAt] =
     useState<SettingsLocation>();
   const openDeleteDataDialog = () => {
@@ -907,7 +846,7 @@ export function Preferences({
   if (settingsLocation.page === SettingsPage.Profile) {
     content = renderProfileEditor();
   } else if (settingsLocation.page === SettingsPage.StarredMessages) {
-    content = renderStarredMessages();
+    content = collie.renderStarredMessages();
   } else if (settingsLocation.page === SettingsPage.Account) {
     const pageContents = (
       <AxoList.Group>
@@ -1381,8 +1320,8 @@ export function Preferences({
           />
           <AppearancePalettePicker
             i18n={i18n}
-            appearancePalette={appearancePalette}
-            onSelectPalette={onAppearancePaletteChange}
+            appearancePalette={collie.appearancePalette}
+            onSelectPalette={collie.onAppearancePaletteChange}
             onOpenCustomColor={() => setCustomAppearanceColorOpen(true)}
           />
           {customAppearanceColorOpen && (
@@ -1390,7 +1329,7 @@ export function Preferences({
               i18n={i18n}
               initialColor={customAppearanceColor}
               onClose={() => setCustomAppearanceColorOpen(false)}
-              onSave={onAppearancePaletteChange}
+              onSave={collie.onAppearancePaletteChange}
             />
           )}
           <AxoSwitchItem.Root
@@ -1399,9 +1338,9 @@ export function Preferences({
                 {i18n('icu:themePureBlack')}
               </CollieSettingTitle>
             }
-            checked={pureBlack ?? false}
-            disabled={pureBlack === undefined}
-            onCheckedChange={onPureBlackChange}
+            checked={collie.pureBlack ?? false}
+            disabled={collie.pureBlack === undefined}
+            onCheckedChange={collie.onPureBlackChange}
           />
           <AxoClickableItem.Root
             symbol="palette"
@@ -1433,14 +1372,14 @@ export function Preferences({
               </CollieSettingTitle>
             }
             description={i18n('icu:Preferences--messageTextSizeDescription')}
-            value={String(messageTextSize)}
+            value={String(collie.messageTextSize)}
             placeholder=""
             onValueChange={value => {
               const size = MESSAGE_TEXT_SIZES.find(
                 option => String(option) === value
               );
               if (size !== undefined) {
-                onMessageTextSizeChange(size);
+                collie.onMessageTextSizeChange(size);
               }
             }}
             options={MESSAGE_TEXT_SIZES.map(size => ({
@@ -1525,10 +1464,12 @@ export function Preferences({
             description={i18n(
               'icu:Preferences__composer-text-size--description'
             )}
-            value={String(composerTextSize)}
+            value={String(collie.composerTextSize)}
             placeholder=""
             onValueChange={value => {
-              onComposerTextSizeChange(Number(value) as ComposerTextSizeType);
+              collie.onComposerTextSizeChange(
+                Number(value) as ComposerTextSizeType
+              );
             }}
             options={[14, 16, 22, 28].map(size => ({
               label: `${size} px`,
@@ -1832,8 +1773,8 @@ export function Preferences({
               'icu:Preferences__reaction-notification-sound-description'
             )}
             disabled={!hasNotifications || !hasReactionNotifications}
-            checked={hasReactionNotificationSound}
-            onCheckedChange={onReactionNotificationSoundChange}
+            checked={collie.hasReactionNotificationSound}
+            onCheckedChange={collie.onReactionNotificationSoundChange}
           />
           <AxoSwitchItem.Root
             label={i18n('icu:Preferences__message-audio-title')}
@@ -2216,8 +2157,8 @@ export function Preferences({
   } else if (settingsLocation.page === SettingsPage.DataUsage) {
     const pageContents = (
       <AxoList.Group>
-        {messageAgeLimitSettings && (
-          <PreferencesList>{messageAgeLimitSettings}</PreferencesList>
+        {collie.messageAgeLimitSettings && (
+          <PreferencesList>{collie.messageAgeLimitSettings}</PreferencesList>
         )}
         <PreferencesList
           label={i18n('icu:Preferences__media-auto-download')}
@@ -2659,28 +2600,8 @@ export function Preferences({
       <CollieSettings
         i18n={i18n}
         backButton={<SettingsPaneBack />}
-        messageTextFiltersRow={messageTextFiltersRow}
         hasLinkPreviews={hasLinkPreviews}
-        hasWebLinkPreviewImages={hasWebLinkPreviewImages}
-        onWebLinkPreviewImagesChange={onWebLinkPreviewImagesChange}
-        discardUnknownDirectMessages={discardUnknownDirectMessages}
-        onDiscardUnknownDirectMessagesChange={
-          onDiscardUnknownDirectMessagesChange
-        }
-        groupAdmissionEnabled={groupAdmissionEnabled}
-        groupAdmissionSaving={groupAdmissionSaving}
-        onGroupAdmissionChange={onGroupAdmissionChange}
-        deviceCallingDisabled={deviceCallingDisabled}
-        allowIncomingDirectCalls={allowIncomingDirectCalls}
-        allowIncomingGroupCalls={allowIncomingGroupCalls}
-        callPermissionSaving={callPermissionSaving}
-        audioOnlyCallPip={audioOnlyCallPip}
-        onDeviceCallingDisabledChange={onDeviceCallingDisabledChange}
-        onAllowIncomingDirectCallsChange={onAllowIncomingDirectCallsChange}
-        onAllowIncomingGroupCallsChange={onAllowIncomingGroupCallsChange}
-        onAudioOnlyCallPipChange={onAudioOnlyCallPipChange}
-        hasSaveDebugLogsToDisk={hasSaveDebugLogsToDisk}
-        onSaveDebugLogsToDiskChange={onSaveDebugLogsToDiskChange}
+        {...collie.settings}
       />
     );
   } else if (settingsLocation.page === SettingsPage.Internal) {
