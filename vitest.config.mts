@@ -153,6 +153,7 @@ export default defineConfig(({ mode }) => ({
             'ts/components/AvatarEditor.dom.test.tsx',
             'ts/components/CompositionInput.dom.test.tsx',
             'ts/components/installScreen/InstallScreenUpdateDialog.dom.test.tsx',
+            'ts/components/PreferencesBackups.dom.test.tsx',
             'ts/components/PreferencesLocalBackups.dom.test.tsx',
             'ts/components/PreferencesPhoneNumber.dom.test.tsx',
             'ts/components/collie/GroupAdmissionSettings.dom.test.tsx',

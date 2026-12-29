@@ -43,6 +43,11 @@ import { LocalBackupsSetupIcon } from './LocalBackupsSetupIcon.dom.tsx';
 import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import {
+  BackupPassphraseDialog,
+  resolveBackupOSAuthResult,
+  type BackupOSAuthResult,
+} from './collie/BackupAuthGate.dom.tsx';
+import {
   LOCAL_BACKUP_MEDIA_CATEGORIES,
   type LocalBackupMediaSelection,
 } from '../services/backups/types.std.ts';
@@ -437,7 +442,7 @@ function LocalBackupKeyReferenceGate({
   ) => Promise<PromptOSAuthResultType>;
   showToast: ShowToastAction;
 }): JSX.Element {
-  const [result, setResult] = useState<PromptOSAuthResultType>();
+  const [result, setResult] = useState<BackupOSAuthResult>();
   const [attempt, setAttempt] = useState(0);
   const prompt = useRef<{
     attempt: number;
@@ -456,8 +461,12 @@ function LocalBackupKeyReferenceGate({
     async function applyAuthResult() {
       try {
         const authResult = await request;
+        if (!active) {
+          return;
+        }
+        const resolved = await resolveBackupOSAuthResult(authResult);
         if (active) {
-          setResult(authResult);
+          setResult(resolved);
         }
       } catch (error) {
         if (active) {
@@ -476,7 +485,7 @@ function LocalBackupKeyReferenceGate({
     };
   }, [attempt]);
 
-  if (result === 'success' || result === 'unsupported') {
+  if (result === 'authorized') {
     return (
       <LocalBackupsBackupKeyViewer
         backupKey={backupKey}
@@ -489,24 +498,36 @@ function LocalBackupKeyReferenceGate({
   }
 
   return (
-    <div className="Preferences__padding">
-      {result === 'error' || result === 'unauthorized' ? (
-        <p role="alert" className={tw('mb-3 type-body-small text-destructive')}>
-          {i18n('icu:Preferences__local-backups-auth-error--unauthorized')}
-        </p>
-      ) : null}
-      <AxoButton.Root
-        variant="strong-primary"
-        size="lg"
-        pending={result == null}
-        onClick={() => {
-          setResult(undefined);
-          setAttempt(value => value + 1);
-        }}
-      >
-        {i18n('icu:Preferences__view-key')}
-      </AxoButton.Root>
-    </div>
+    <>
+      <div className="Preferences__padding">
+        {result === 'error' || result === 'unauthorized' ? (
+          <p
+            role="alert"
+            className={tw('mb-3 type-body-small text-destructive')}
+          >
+            {i18n('icu:Preferences__local-backups-auth-error--unauthorized')}
+          </p>
+        ) : null}
+        <AxoButton.Root
+          variant="strong-primary"
+          size="lg"
+          pending={result == null}
+          onClick={() => {
+            setResult(undefined);
+            setAttempt(value => value + 1);
+          }}
+        >
+          {i18n('icu:Preferences__view-key')}
+        </AxoButton.Root>
+      </div>
+      <BackupPassphraseDialog
+        i18n={i18n}
+        open={result === 'passphrase-required'}
+        reason="view-aep"
+        onCancel={() => setResult('canceled')}
+        onVerified={() => setResult('authorized')}
+      />
+    </>
   );
 }
 

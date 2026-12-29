@@ -302,6 +302,9 @@ export class PassphraseLockController {
     handle(PassphraseLockIpc.turnOnFingerprint, current =>
       this.#turnOnFingerprint(current)
     );
+    handle(PassphraseLockIpc.checkPassphrase, current =>
+      this.#checkPassphrase(current)
+    );
     ipcMain.handle(
       PassphraseLockIpc.lockNow,
       withMainWindowIpcSender(() => this.#runningLock?.lock('user'))
@@ -385,6 +388,16 @@ export class PassphraseLockController {
       ...this.getRunningSettings(),
       fingerprint: true,
     });
+    return this.#ok();
+  }
+
+  async #checkPassphrase(current: unknown): Promise<PassphraseLockResultType> {
+    if (!this.isEnabled()) {
+      return failure('failed');
+    }
+    if (!(await this.checkPassphrase(current))) {
+      return failure('wrong-passphrase');
+    }
     return this.#ok();
   }
 

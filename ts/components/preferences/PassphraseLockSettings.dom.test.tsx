@@ -15,10 +15,11 @@ import type {
 } from '../../passphraseLock/types.std.ts';
 import { Environment, setEnvironment } from '../../environment.std.ts';
 import { setupI18n } from '../../util/setupI18n.dom.tsx';
+import collieSettings from '../../../_locales/en/collie/settings.json';
 import messages from '../../../_locales/en/messages.json';
 
 setEnvironment(Environment.Test, false);
-const i18n = setupI18n('en', messages);
+const i18n = setupI18n('en', { ...messages, ...collieSettings });
 
 type PassphraseLockIPC = typeof window.IPC.passphraseLock;
 
@@ -31,7 +32,11 @@ const RUNNING = {
 function mockPassphraseLockIPC(
   ipc: Omit<
     PassphraseLockIPC,
-    'setRunning' | 'turnOnFingerprint' | 'lockNow' | 'isLocked'
+    | 'setRunning'
+    | 'turnOnFingerprint'
+    | 'checkPassphrase'
+    | 'lockNow'
+    | 'isLocked'
   > &
     Partial<PassphraseLockIPC>
 ): void {
@@ -40,6 +45,7 @@ function mockPassphraseLockIPC(
     passphraseLock: {
       setRunning: vi.fn(),
       turnOnFingerprint: vi.fn(),
+      checkPassphrase: vi.fn(),
       lockNow: vi.fn(),
       isLocked: () => false,
       ...ipc,
@@ -213,6 +219,7 @@ describe('PassphraseLockSettings', () => {
       mode: 'cover',
       idleMinutes: 0,
       withComputer: true,
+      fingerprint: false,
     });
     await page.getByRole('combobox', { name: 'When Collie locks' }).click();
     await page.getByRole('option', { name: 'Close chats' }).click();
@@ -220,6 +227,7 @@ describe('PassphraseLockSettings', () => {
       mode: 'close',
       idleMinutes: 0,
       withComputer: true,
+      fingerprint: false,
     });
     await page.getByRole('button', { name: 'Lock now' }).click();
     expect(lockNow).toHaveBeenCalledOnce();

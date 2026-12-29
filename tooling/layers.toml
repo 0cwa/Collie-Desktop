@@ -397,6 +397,10 @@ marker = { file = "ts/services/backups/types.std.ts", text = "LOCAL_BACKUP_MEDIA
 [layers.backup-security]
 kind = "feature"
 about = "Authenticate before showing the local backup recovery key"
+paths = [
+  "_locales/en/collie/backup-security.json",
+  "ts/components/collie/BackupAuthGate.dom.tsx",
+]
 marker = { file = "ts/components/PreferencesLocalBackups.dom.tsx", text = "promptOSAuth" }
 
 [layers.save-profile-photos]

@@ -1,0 +1,30 @@
+{
+  "icu:BackupSecurity__verify-passphrase-title": {
+    "messageformat": "Verify database passphrase",
+    "description": "Dialog title when verifying the Collie database passphrase before accessing backup controls"
+  },
+  "icu:BackupSecurity__view-key-description": {
+    "messageformat": "Enter your database passphrase to view your recovery key.",
+    "description": "Prompt shown before revealing the local backup recovery key when OS authentication is unavailable"
+  },
+  "icu:BackupSecurity__enable-backups-description": {
+    "messageformat": "Enter your database passphrase to set up local backups.",
+    "description": "Prompt shown before starting local backup setup when OS authentication is unavailable"
+  },
+  "icu:BackupSecurity__passphrase-label": {
+    "messageformat": "Database passphrase",
+    "description": "Label for the database passphrase input in backup security verification"
+  },
+  "icu:BackupSecurity__verify-button": {
+    "messageformat": "Verify",
+    "description": "Submit button in the database passphrase verification dialog"
+  },
+  "icu:BackupSecurity__wrong-passphrase": {
+    "messageformat": "That passphrase is incorrect.",
+    "description": "Inline error shown when the entered database passphrase does not match"
+  },
+  "icu:BackupSecurity__verify-failed": {
+    "messageformat": "Collie could not verify your passphrase. Try again.",
+    "description": "Inline error shown when passphrase verification fails unexpectedly"
+  }
+}

@@ -1,7 +1,7 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useState, type JSX } from 'react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 
 import type {
   BackupMediaDownloadStatusType,
@@ -32,6 +32,10 @@ import { AxoItem } from '@signalapp/axo/AxoItem';
 import { AxoList } from '@signalapp/axo/AxoList';
 import { tw } from '@signalapp/axo/tw';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
+import {
+  BackupPassphraseDialog,
+  resolveBackupOSAuthResult,
+} from './collie/BackupAuthGate.dom.tsx';
 
 export const SIGNAL_BACKUPS_LEARN_MORE_URL =
   'https://support.signal.org/hc/articles/360007059752-Backup-and-Restore-Messages';
@@ -114,6 +118,16 @@ export function PreferencesBackups({
 }): JSX.Element | null {
   const [isAuthPending, setIsAuthPending] = useState<boolean>(false);
   const [authError, setAuthError] = useState<boolean>(false);
+  const [isPassphrasePromptOpen, setIsPassphrasePromptOpen] =
+    useState<boolean>(false);
+  const isMountedRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (settingsLocation.page === SettingsPage.Backups) {
@@ -274,20 +288,28 @@ export function PreferencesBackups({
                     try {
                       setIsAuthPending(true);
                       const result = await promptOSAuth('enable-backups');
-                      if (result === 'success' || result === 'unsupported') {
+                      const gateResult =
+                        await resolveBackupOSAuthResult(result);
+                      if (!isMountedRef.current) {
+                        return;
+                      }
+                      if (gateResult === 'authorized') {
                         setSettingsLocation({
                           page: SettingsPage.LocalBackupsSetupFolder,
                         });
-                      }
-
-                      if (result === 'error') {
+                      } else if (gateResult === 'passphrase-required') {
+                        setIsPassphrasePromptOpen(true);
+                      } else if (gateResult === 'error') {
                         logger.error(
                           'Error returned when requesting OS auth for enabling backups'
                         );
                         setAuthError(true);
                       }
-                      // We don't show an error when result is unauthorized
+                      // We don't show an error when result is unauthorized or canceled
                     } catch (e) {
+                      if (!isMountedRef.current) {
+                        return;
+                      }
                       logger.error(
                         'Error thrown when requesting OS auth for enabling backups',
                         toLogFormat(e)
@@ -295,7 +317,9 @@ export function PreferencesBackups({
                       setAuthError(true);
                       // oxlint-disable-next-line react/todo
                     } finally {
-                      setIsAuthPending(false);
+                      if (isMountedRef.current) {
+                        setIsAuthPending(false);
+                      }
                     }
                   }
                 }}
@@ -320,6 +344,18 @@ export function PreferencesBackups({
         {renderRemoteBackups()}
         {renderLocalBackups()}
       </AxoList.Group>
+      <BackupPassphraseDialog
+        i18n={i18n}
+        open={isPassphrasePromptOpen}
+        reason="enable-backups"
+        onCancel={() => setIsPassphrasePromptOpen(false)}
+        onVerified={() => {
+          setIsPassphrasePromptOpen(false);
+          setSettingsLocation({
+            page: SettingsPage.LocalBackupsSetupFolder,
+          });
+        }}
+      />
       {authError ? (
         <AxoAlertDialog.Root
           open
