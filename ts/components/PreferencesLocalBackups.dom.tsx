@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ChangeEvent, JSX } from 'react';
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import lodash from 'lodash';
 
 import type { LocalizerType } from '../types/I18N.std.ts';
@@ -36,7 +43,9 @@ import { CollieSettingTitle } from './CollieSettingTitle.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
 import {
   BackupPassphraseDialog,
+  isPassphraseLocked,
   useBackupKeyReferenceAuth,
+  usePassphraseLockListener,
   useRevokeBackupSetupOnLock,
 } from './collie/BackupAuthGate.dom.tsx';
 import {
@@ -99,19 +108,54 @@ export function PreferencesLocalBackups({
   const folderLabelId = useId();
   const [choosing, setChoosing] = useState(false);
   const [folderError, setFolderError] = useState(false);
+  const lockGenerationRef = useRef(0);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      lockGenerationRef.current += 1;
+    };
+  }, []);
+
+  usePassphraseLockListener(() => {
+    lockGenerationRef.current += 1;
+    setChoosing(false);
+    setFolderError(false);
+  });
+
   if (useRevokeBackupSetupOnLock(settingsLocation, setSettingsLocation)) {
     return null;
   }
 
   async function chooseFolder() {
+    if (isPassphraseLocked()) {
+      return undefined;
+    }
+    const startGen = lockGenerationRef.current;
     setChoosing(true);
     setFolderError(false);
     let folder: string | undefined;
     try {
       folder = await pickLocalBackupFolder();
     } catch {
+      if (
+        !isMountedRef.current ||
+        lockGenerationRef.current !== startGen ||
+        isPassphraseLocked()
+      ) {
+        return undefined;
+      }
       // File system errors can contain private paths.
       setFolderError(true);
+    }
+    if (
+      !isMountedRef.current ||
+      lockGenerationRef.current !== startGen ||
+      isPassphraseLocked()
+    ) {
+      return undefined;
     }
     setChoosing(false);
     return folder;
@@ -132,8 +176,14 @@ export function PreferencesLocalBackups({
         <LocalBackupsSetupFolderPicker
           i18n={i18n}
           pickLocalBackupFolder={async () => {
+            const startGen = lockGenerationRef.current;
             const folder = await chooseFolder();
-            if (folder) {
+            if (
+              folder &&
+              isMountedRef.current &&
+              lockGenerationRef.current === startGen &&
+              !isPassphraseLocked()
+            ) {
               setSettingsLocation({ page: SettingsPage.LocalBackupsSetupKey });
             }
           }}

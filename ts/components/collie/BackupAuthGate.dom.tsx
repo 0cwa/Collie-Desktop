@@ -53,7 +53,7 @@ export type BackupPassphraseDialogProps = Readonly<{
   onVerified: () => void;
 }>;
 
-function isPassphraseLocked(): boolean {
+export function isPassphraseLocked(): boolean {
   return (
     typeof window !== 'undefined' &&
     (window.IPC?.passphraseLock?.isLocked?.() ?? false)
@@ -165,17 +165,14 @@ export function useRevokeBackupSetupOnLock(
   const isSetupPage =
     settingsLocation.page === SettingsPage.LocalBackupsSetupKey ||
     settingsLocation.page === SettingsPage.LocalBackupsSetupFolder;
-  const [revokedLocation, setRevokedLocation] = useState<SettingsLocation>();
+  const [revoked, setRevoked] = useState(false);
 
   useRevokeOnPassphraseLock(isSetupPage, () => {
-    setRevokedLocation(settingsLocation);
+    setRevoked(true);
     setSettingsLocation({ page: SettingsPage.Backups });
   });
 
-  return (
-    isSetupPage &&
-    (revokedLocation === settingsLocation || isPassphraseLocked())
-  );
+  return isSetupPage && (revoked || isPassphraseLocked());
 }
 
 /**

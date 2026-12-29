@@ -633,4 +633,181 @@ describe('local backup key passphrase gate when OS auth is unsupported', () => {
       page: SettingsPage.Backups,
     });
   });
+
+  test('discards folder picker resolved after LOCKED_EVENT and unlock without reopening setup key', async () => {
+    let locked = false;
+    mockPassphraseLockIPC({
+      getStatus: vi
+        .fn<PassphraseLockIPC['getStatus']>()
+        .mockResolvedValue(makePassphraseStatus(true)),
+      checkPassphrase: vi.fn(),
+    });
+    vi.stubGlobal('IPC', {
+      ...window.IPC,
+      passphraseLock: {
+        ...window.IPC.passphraseLock,
+        isLocked: () => locked,
+      },
+    });
+
+    const pendingFolder = Promise.withResolvers<string | undefined>();
+    const pickLocalBackupFolder = vi.fn(() => pendingFolder.promise);
+    const locations: Array<SettingsLocation> = [];
+
+    function SetupHarness() {
+      const [location, setLocation] = useState<SettingsLocation>({
+        page: SettingsPage.LocalBackupsSetupFolder,
+      });
+      const handleSetLocation = (next: SettingsLocation) => {
+        locations.push(next);
+        setLocation(next);
+      };
+
+      if (location.page === SettingsPage.Backups) {
+        return <div>Backups screen</div>;
+      }
+
+      return (
+        <PreferencesLocalBackups
+          backupKey="01234567890123456789012345678901"
+          backupKeyHash="original"
+          disableLocalBackups={vi.fn(async () => undefined)}
+          i18n={i18n}
+          lastLocalBackup={undefined}
+          localBackupFolder={undefined}
+          openFileInFolder={vi.fn()}
+          osName="linux"
+          onBackupKeyViewed={vi.fn()}
+          settingsLocation={location}
+          pickLocalBackupFolder={pickLocalBackupFolder}
+          previouslyViewedBackupKeyHash={undefined}
+          promptOSAuth={vi.fn(async () => 'unsupported' as const)}
+          setSettingsLocation={handleSetLocation}
+          showToast={vi.fn()}
+          startLocalBackupExport={vi.fn()}
+        />
+      );
+    }
+
+    await renderAxo(<SetupHarness />);
+
+    await page
+      .getByRole('button', {
+        name: i18n('icu:Preferences__button--choose-folder'),
+      })
+      .click();
+    await expect.poll(() => pickLocalBackupFolder.mock.calls.length).toBe(1);
+
+    // Lock while folder picker is open, then unlock before it resolves.
+    locked = true;
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+    await expect.element(page.getByText('Backups screen')).toBeVisible();
+
+    locked = false;
+    pendingFolder.resolve('/chosen/backup-folder');
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(locations).toEqual([{ page: SettingsPage.Backups }]);
+    await expect
+      .element(page.getByRole('textbox', { name: 'Recovery key' }))
+      .not.toBeInTheDocument();
+  });
+
+  test('does not transition or render setup key after LOCKED_EVENT even if parent stays mounted', async () => {
+    let locked = false;
+    vi.stubGlobal('IPC', {
+      ...window.IPC,
+      passphraseLock: {
+        enable: vi.fn(),
+        change: vi.fn(),
+        disable: vi.fn(),
+        setRunning: vi.fn(),
+        turnOnFingerprint: vi.fn(),
+        lockNow: vi.fn(),
+        getStatus: vi
+          .fn<PassphraseLockIPC['getStatus']>()
+          .mockResolvedValue(makePassphraseStatus(true)),
+        checkPassphrase: vi.fn(),
+        isLocked: () => locked,
+      },
+    });
+
+    const pendingFolder = Promise.withResolvers<string | undefined>();
+    const pickLocalBackupFolder = vi.fn(() => pendingFolder.promise);
+    const setSettingsLocation = vi.fn();
+
+    const { rerender } = await renderAxo(
+      <PreferencesLocalBackups
+        backupKey="01234567890123456789012345678901"
+        backupKeyHash="original"
+        disableLocalBackups={vi.fn(async () => undefined)}
+        i18n={i18n}
+        lastLocalBackup={undefined}
+        localBackupFolder={undefined}
+        openFileInFolder={vi.fn()}
+        osName="linux"
+        onBackupKeyViewed={vi.fn()}
+        settingsLocation={{ page: SettingsPage.LocalBackupsSetupFolder }}
+        pickLocalBackupFolder={pickLocalBackupFolder}
+        previouslyViewedBackupKeyHash={undefined}
+        promptOSAuth={vi.fn(async () => 'unsupported' as const)}
+        setSettingsLocation={setSettingsLocation}
+        showToast={vi.fn()}
+        startLocalBackupExport={vi.fn()}
+      />
+    );
+
+    await page
+      .getByRole('button', {
+        name: i18n('icu:Preferences__button--choose-folder'),
+      })
+      .click();
+    await expect.poll(() => pickLocalBackupFolder.mock.calls.length).toBe(1);
+
+    locked = true;
+    window.dispatchEvent(new Event(LOCKED_EVENT));
+    await expect
+      .element(
+        page.getByRole('button', {
+          name: i18n('icu:Preferences__button--choose-folder'),
+        })
+      )
+      .not.toBeInTheDocument();
+
+    // Unlock and resolve stale folder picker while parent never unmounted.
+    locked = false;
+    pendingFolder.resolve('/chosen/backup-folder');
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setSettingsLocation).toHaveBeenCalledExactlyOnceWith({
+      page: SettingsPage.Backups,
+    });
+
+    // Even if a new LocalBackupsSetupKey location object is passed without remounting, stay revoked.
+    await rerender(
+      <PreferencesLocalBackups
+        backupKey="01234567890123456789012345678901"
+        backupKeyHash="original"
+        disableLocalBackups={vi.fn(async () => undefined)}
+        i18n={i18n}
+        lastLocalBackup={undefined}
+        localBackupFolder={undefined}
+        openFileInFolder={vi.fn()}
+        osName="linux"
+        onBackupKeyViewed={vi.fn()}
+        settingsLocation={{ page: SettingsPage.LocalBackupsSetupKey }}
+        pickLocalBackupFolder={pickLocalBackupFolder}
+        previouslyViewedBackupKeyHash={undefined}
+        promptOSAuth={vi.fn(async () => 'unsupported' as const)}
+        setSettingsLocation={setSettingsLocation}
+        showToast={vi.fn()}
+        startLocalBackupExport={vi.fn()}
+      />
+    );
+    await expect
+      .element(page.getByRole('textbox', { name: 'Recovery key' }))
+      .not.toBeInTheDocument();
+  });
 });

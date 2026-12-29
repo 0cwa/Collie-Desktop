@@ -59,6 +59,41 @@ export function isBackupPolkitPolicyMissing(
   );
 }
 
+export type LinuxPkactionOutcome = 'available' | 'error' | 'unsupported';
+
+export function classifyLinuxPkactionOutcome({
+  reason,
+  code,
+  stderr,
+  isPackaged,
+  isAppImage,
+}: Readonly<{
+  reason: LinuxOSAuthReasonType;
+  code: number | null;
+  stderr: string;
+  isPackaged: boolean;
+  isAppImage: boolean;
+}>): LinuxPkactionOutcome {
+  if (code === 0) {
+    return 'available';
+  }
+  if (!isPackaged) {
+    log.info(
+      'isPromptOsAuthAvailable: action not registered due to non-packaged app'
+    );
+    return 'unsupported';
+  }
+  if (isBackupPolkitPolicyMissing(reason, stderr)) {
+    log.warn(
+      isAppImage
+        ? `isPromptOsAuthAvailable: ${reason} polkit policy is not registered (AppImage); falling back`
+        : `isPromptOsAuthAvailable: ${reason} polkit policy is not registered; falling back`
+    );
+    return 'unsupported';
+  }
+  return 'error';
+}
+
 export function classifyLinuxPkcheckOutcome(
   reason: LinuxOSAuthReasonType,
   code: number | null,

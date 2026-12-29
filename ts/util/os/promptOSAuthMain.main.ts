@@ -13,8 +13,8 @@ import OS from './osMain.node.ts';
 import { missingCaseError } from '../missingCaseError.std.ts';
 import { toLogFormat } from '../../types/errors.std.ts';
 import {
+  classifyLinuxPkactionOutcome,
   classifyLinuxPkcheckOutcome,
-  isBackupPolkitPolicyMissing,
   runLinuxCommand,
 } from './collieLinuxOSAuth.node.ts';
 
@@ -167,27 +167,16 @@ async function isPromptOSAuthAvailableLinux(
   const actionResult = await runLinuxCommand(actionCommand, {
     env: { ...process.env, LC_ALL: 'C' },
   });
-  const isActionRegistered = actionResult.code === 0;
-
-  if (!isActionRegistered) {
-    if (!app.isPackaged) {
-      log.info(
-        'isPromptOsAuthAvailable: action not registered due to non-packaged app'
-      );
-    } else if (OS.isAppImage()) {
-      log.warn(
-        'isPromptOsAuthAvailable: action not registered due to AppImage'
-      );
-    } else if (isBackupPolkitPolicyMissing(reason, actionResult.stderr)) {
-      log.warn(
-        `isPromptOsAuthAvailable: ${reason} polkit policy is not registered; falling back`
-      );
-    } else {
-      throw new Error(
-        `isPromptOsAuthAvailable: ${reason} action not registered`
-      );
-    }
+  const outcome = classifyLinuxPkactionOutcome({
+    reason,
+    code: actionResult.code,
+    stderr: actionResult.stderr,
+    isPackaged: app.isPackaged,
+    isAppImage: OS.isAppImage(),
+  });
+  if (outcome === 'error') {
+    throw new Error(`isPromptOsAuthAvailable: ${reason} action not registered`);
   }
 
-  return isActionRegistered;
+  return outcome === 'available';
 }

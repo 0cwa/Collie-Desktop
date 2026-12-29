@@ -5,6 +5,7 @@
 import { assert } from 'chai';
 
 import {
+  classifyLinuxPkactionOutcome,
   classifyLinuxPkcheckOutcome,
   isBackupPolkitPolicyMissing,
   isPolkitPolicyMissingError,
@@ -69,6 +70,111 @@ describe('collieLinuxOSAuth', () => {
         'plaintext-export',
         'No action with action id org.signalapp.plaintext-export\n'
       )
+    );
+  });
+
+  it('classifies pkaction outcomes for AppImage, packaged, and unpackaged builds', () => {
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'view-aep',
+        code: 0,
+        stderr: '',
+        isPackaged: true,
+        isAppImage: true,
+      }),
+      'available'
+    );
+
+    // Unpackaged builds still fall back to unsupported during development.
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'link-device',
+        code: 1,
+        stderr: 'Error getting authority: daemon unavailable',
+        isPackaged: false,
+        isAppImage: false,
+      }),
+      'unsupported'
+    );
+
+    // AppImage falls back to unsupported only for recognized missing-policy errors on backup prompts.
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'enable-backups',
+        code: 1,
+        stderr: 'No action with action id org.signalapp.enable-backups\n',
+        isPackaged: true,
+        isAppImage: true,
+      }),
+      'unsupported'
+    );
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'view-aep',
+        code: 1,
+        stderr:
+          'GDBus.Error:org.freedesktop.PolicyKit1.Error.Failed: Action org.signalapp.view-aep is not registered',
+        isPackaged: true,
+        isAppImage: true,
+      }),
+      'unsupported'
+    );
+
+    // AppImage must fail closed on daemon errors even for backup prompts.
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'view-aep',
+        code: 1,
+        stderr:
+          'Error getting authority: Error initializing authority: Could not connect',
+        isPackaged: true,
+        isAppImage: true,
+      }),
+      'error'
+    );
+
+    // AppImage must fail closed for non-backup prompts even when policy is missing.
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'link-device',
+        code: 1,
+        stderr: 'No action with action id org.signalapp.link-device\n',
+        isPackaged: true,
+        isAppImage: true,
+      }),
+      'error'
+    );
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'plaintext-export',
+        code: 1,
+        stderr: 'Action org.signalapp.plaintext-export is not registered\n',
+        isPackaged: true,
+        isAppImage: true,
+      }),
+      'error'
+    );
+
+    // Non-AppImage packaged builds follow the same strict rule.
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'enable-backups',
+        code: 1,
+        stderr: 'No action with action id org.signalapp.enable-backups\n',
+        isPackaged: true,
+        isAppImage: false,
+      }),
+      'unsupported'
+    );
+    assert.strictEqual(
+      classifyLinuxPkactionOutcome({
+        reason: 'enable-backups',
+        code: 1,
+        stderr: 'Error getting authority: Could not connect to D-Bus\n',
+        isPackaged: true,
+        isAppImage: false,
+      }),
+      'error'
     );
   });
 
