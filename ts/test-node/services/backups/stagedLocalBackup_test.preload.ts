@@ -3,52 +3,95 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { assert } from 'chai';
-import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { BackupsService } from '../../../services/backups/index.preload.ts';
+import { InstallScreenStep } from '../../../types/InstallScreen.std.ts';
 import { TEMP_PATH } from '../../../util/basePaths.preload.ts';
 
 describe('staged local backup', () => {
-  it('stops linking if the archive disappears and accepts a fresh selection', async () => {
-    const service = new BackupsService();
+  let service: BackupsService;
+  let snapshot: string;
+  let originalIPC: typeof window.IPC;
+  let originalAlert: typeof window.alert;
+  let alerts: number;
+
+  beforeEach(async () => {
+    service = new BackupsService();
+    originalIPC = window.IPC;
+    originalAlert = window.alert;
+    alerts = 0;
+    window.IPC = {
+      ...originalIPC,
+      getMessageAgeLimitDays: async () => undefined,
+    };
+    window.alert = () => {
+      alerts += 1;
+    };
     await mkdir(TEMP_PATH, { recursive: true });
-    const snapshot = await mkdtemp(join(TEMP_PATH, 'restore-'));
-    const originalIPC = window.IPC;
-    const originalAlert = window.alert;
-    let alerts = 0;
+    snapshot = await mkdtemp(join(TEMP_PATH, 'restore-'));
+    await Promise.all(
+      ['main', 'metadata', 'files'].map(file =>
+        writeFile(join(snapshot, file), 'synthetic')
+      )
+    );
+    assert.isTrue((await service.stageLocalBackupForImport(snapshot)).success);
+  });
+
+  afterEach(async () => {
+    window.IPC = originalIPC;
+    window.alert = originalAlert;
+    await rm(snapshot, { recursive: true, force: true });
+  });
+
+  it('stops linking if the archive disappears and accepts a fresh selection', async () => {
+    await rename(join(snapshot, 'main'), join(snapshot, 'unavailable'));
+    assert.isFalse(await service.confirmStagedLocalBackupBeforeLink());
+    assert.isFalse(service.isLocalBackupStaged());
+    assert.equal(alerts, 1);
+
+    await rename(join(snapshot, 'unavailable'), join(snapshot, 'main'));
+    assert.isTrue((await service.stageLocalBackupForImport(snapshot)).success);
+    assert.isTrue(await service.confirmStagedLocalBackupBeforeLink());
+    assert.isTrue(service.isLocalBackupStaged());
+  });
+
+  it('rejects a directory in place of a required file', async () => {
+    await rm(join(snapshot, 'metadata'));
+    await mkdir(join(snapshot, 'metadata'));
+    assert.isFalse(await service.confirmStagedLocalBackupBeforeLink());
+    assert.isFalse(service.isLocalBackupStaged());
+  });
+
+  it('stops linking if the archive is no longer readable', async function () {
+    if (process.platform === 'win32' || process.getuid?.() === 0) {
+      this.skip();
+    }
+    await chmod(join(snapshot, 'main'), 0o000);
+    assert.isFalse(await service.confirmStagedLocalBackupBeforeLink());
+    assert.isFalse(service.isLocalBackupStaged());
+  });
+
+  it('ignores a folder choice returned after registration starts', async () => {
+    const originalStore = window.reduxStore;
+    let step = InstallScreenStep.QrCodeNotScanned;
     try {
-      window.IPC = {
-        ...originalIPC,
-        getMessageAgeLimitDays: async () => undefined,
+      window.reduxStore = {
+        getState: () => ({ installer: { step } }),
+      } as typeof window.reduxStore;
+      window.IPC.showOpenFolderDialog = async () => {
+        step = InstallScreenStep.LinkInProgress;
+        return { canceled: false, dirPath: join(snapshot, 'missing') };
       };
-      window.alert = () => {
-        alerts += 1;
-      };
-      await Promise.all(
-        ['main', 'metadata', 'files'].map(file =>
-          writeFile(join(snapshot, file), 'synthetic')
-        )
-      );
-      assert.isTrue(
-        (await service.stageLocalBackupForImport(snapshot)).success
-      );
-      await rename(join(snapshot, 'main'), join(snapshot, 'unavailable'));
-
-      assert.isFalse(await service.confirmStagedLocalBackupBeforeLink());
-      assert.isFalse(service.isLocalBackupStaged());
-      assert.equal(alerts, 1);
-
-      await rename(join(snapshot, 'unavailable'), join(snapshot, 'main'));
-      assert.isTrue(
-        (await service.stageLocalBackupForImport(snapshot)).success
-      );
       assert.isTrue(await service.confirmStagedLocalBackupBeforeLink());
+      assert.isFalse(
+        (await service._internalStageLocalBackupForImport()).success
+      );
       assert.isTrue(service.isLocalBackupStaged());
+      assert.equal(alerts, 0);
     } finally {
-      window.IPC = originalIPC;
-      window.alert = originalAlert;
-      await rm(snapshot, { recursive: true, force: true });
+      window.reduxStore = originalStore;
     }
   });
 });

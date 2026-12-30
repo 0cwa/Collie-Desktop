@@ -658,12 +658,20 @@ export async function validateLocalBackupStructure(
 
   for (const file of ['main', 'metadata', 'files']) {
     try {
+      const path = join(snapshotDir, file);
+      // A file can be present without being readable by this account.
       // oxlint-disable-next-line no-await-in-loop
-      await stat(join(snapshotDir, file));
+      if (!(await stat(path)).isFile()) {
+        throw new Error('Expected a regular file');
+      }
+      // oxlint-disable-next-line no-await-in-loop
+      const handle = await open(path, 'r');
+      // oxlint-disable-next-line no-await-in-loop
+      await handle.close();
     } catch (error) {
       return {
         success: false,
-        error: `Snapshot directory does not contain ${file} file`,
+        error: `Snapshot directory does not contain a readable ${file} file`,
         snapshotDir,
       };
     }

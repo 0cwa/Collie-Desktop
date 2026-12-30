@@ -41,6 +41,7 @@ import type { ErrorDialogDecision } from '../../state/ducks/installer.preload.ts
 import { CipherType, HashType } from '../../types/Crypto.std.ts';
 import {
   InstallScreenBackupStep,
+  InstallScreenStep,
   InstallScreenBackupError,
 } from '../../types/InstallScreen.std.ts';
 import * as Errors from '../../types/errors.std.ts';
@@ -1041,7 +1042,13 @@ export class BackupsService {
       return result;
     } finally {
       this.#isStagingLocalBackup = false;
-      if (replacing && !this.#stagedLocalBackup && !isTestOrMockEnvironment()) {
+      if (
+        replacing &&
+        !this.#stagedLocalBackup &&
+        !isTestOrMockEnvironment() &&
+        window.reduxStore.getState().installer.step ===
+          InstallScreenStep.QrCodeNotScanned
+      ) {
         // The previous QR code omitted link & sync for the staged import.
         window.reduxActions.installer.startInstaller();
       }
@@ -1357,8 +1364,27 @@ export class BackupsService {
 
   // Test harness
   public async _internalStageLocalBackupForImport(): Promise<ValidateLocalBackupStructureResultType> {
+    const isLinking = () => {
+      const { step } = window.reduxStore.getState().installer;
+      return (
+        step === InstallScreenStep.LinkInProgress ||
+        step === InstallScreenStep.BackupImport
+      );
+    };
+    const linking = {
+      success: false,
+      error: 'Device linking has already started',
+      snapshotDir: undefined,
+    } as const;
+    if (isLinking()) {
+      return linking;
+    }
     const { canceled, dirPath: snapshotDir } =
       await window.IPC.showOpenFolderDialog();
+    // The setup menu stays active until registration finishes.
+    if (isLinking()) {
+      return linking;
+    }
     if (canceled || !snapshotDir) {
       return {
         success: false,
