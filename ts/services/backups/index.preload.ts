@@ -1364,27 +1364,31 @@ export class BackupsService {
 
   // Test harness
   public async _internalStageLocalBackupForImport(): Promise<ValidateLocalBackupStructureResultType> {
-    const isLinking = () => {
-      const { step } = window.reduxStore.getState().installer;
-      return (
-        step === InstallScreenStep.LinkInProgress ||
-        step === InstallScreenStep.BackupImport
-      );
+    const getSetupAttempt = () => {
+      const installer = window.reduxStore.getState().installer;
+      if (
+        installer.step === InstallScreenStep.LinkInProgress ||
+        installer.step === InstallScreenStep.BackupImport
+      ) {
+        return undefined;
+      }
+      // QR rotation keeps the same baton. A new setup attempt replaces it.
+      return installer.step === InstallScreenStep.QrCodeNotScanned
+        ? installer.baton
+        : installer;
     };
-    const linking = {
-      success: false,
-      error: 'Device linking has already started',
-      snapshotDir: undefined,
-    } as const;
-    if (isLinking()) {
-      return linking;
+    const attempt = getSetupAttempt();
+    const selection = attempt
+      ? await window.IPC.showOpenFolderDialog()
+      : undefined;
+    if (!selection || attempt !== getSetupAttempt()) {
+      return {
+        success: false,
+        error: 'Backup selection is no longer active',
+        snapshotDir: undefined,
+      };
     }
-    const { canceled, dirPath: snapshotDir } =
-      await window.IPC.showOpenFolderDialog();
-    // The setup menu stays active until registration finishes.
-    if (isLinking()) {
-      return linking;
-    }
+    const { canceled, dirPath: snapshotDir } = selection;
     if (canceled || !snapshotDir) {
       return {
         success: false,

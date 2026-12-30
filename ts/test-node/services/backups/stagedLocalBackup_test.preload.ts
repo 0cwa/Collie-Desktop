@@ -73,15 +73,15 @@ describe('staged local backup', () => {
     assert.isFalse(service.isLocalBackupStaged());
   });
 
-  it('ignores a folder choice returned after registration starts', async () => {
+  async function checkLateSelection(step: InstallScreenStep) {
     const originalStore = window.reduxStore;
-    let step = InstallScreenStep.QrCodeNotScanned;
+    let installer = { step: InstallScreenStep.QrCodeNotScanned, baton: {} };
     try {
       window.reduxStore = {
-        getState: () => ({ installer: { step } }),
+        getState: () => ({ installer }),
       } as typeof window.reduxStore;
       window.IPC.showOpenFolderDialog = async () => {
-        step = InstallScreenStep.LinkInProgress;
+        installer = { step, baton: {} };
         return { canceled: false, dirPath: join(snapshot, 'missing') };
       };
       assert.isTrue(await service.confirmStagedLocalBackupBeforeLink());
@@ -93,5 +93,14 @@ describe('staged local backup', () => {
     } finally {
       window.reduxStore = originalStore;
     }
-  });
+  }
+
+  for (const step of [
+    InstallScreenStep.LinkInProgress,
+    InstallScreenStep.Error,
+    InstallScreenStep.QrCodeNotScanned,
+  ]) {
+    it(`ignores the old picker when setup changes to ${step}`, () =>
+      checkLateSelection(step));
+  }
 });
