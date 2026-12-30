@@ -159,6 +159,20 @@ function isPassphraseLocked(): boolean {
   );
 }
 
+async function validateSnapshotForImport(
+  snapshotDir: string
+): Promise<ValidateLocalBackupStructureResultType> {
+  const result = await validateLocalBackupStructure(snapshotDir);
+  if (!result.success) {
+    // oxlint-disable-next-line no-alert
+    window.alert(
+      'Invalid backup snapshot directory; make sure you choose a snapshot directory (e.g. `signal-backup-2026-01-01-12-00-00`)'
+    );
+    log.info(`Invalid backup snapshot: ${result.error}`);
+  }
+  return result;
+}
+
 async function verifySnapshotOwner(snapshotDir: string): Promise<void> {
   await verifyLocalBackupMetadata({
     snapshotDir,
@@ -981,17 +995,12 @@ export class BackupsService {
     }
 
     this.#isStagingLocalBackup = true;
+    // Once a replacement is selected, never silently import the previous choice.
+    const replacing = this.isLocalBackupStaged();
+    this.#stagedLocalBackup = undefined;
     try {
-      const result = await validateLocalBackupStructure(snapshotDir);
+      const result = await validateSnapshotForImport(snapshotDir);
       if (!result.success) {
-        this.#stagedLocalBackup = undefined;
-        // oxlint-disable-next-line no-alert
-        window.alert(
-          'Invalid backup snapshot directory; make sure you choose a snapshot directory (e.g. `signal-backup-2026-01-01-12-00-00`)'
-        );
-        log.info(
-          `stageLocalBackupForImport: Invalid snapshot ${snapshotDir}. Error: ${result.error}.`
-        );
         return result;
       }
 
@@ -1006,6 +1015,12 @@ export class BackupsService {
             error: 'Backup import cancelled',
             snapshotDir: undefined,
           };
+        }
+
+        // The snapshot may have gone away while the dialog was open.
+        const recheck = await validateSnapshotForImport(snapshotDir);
+        if (!recheck.success) {
+          return recheck;
         }
       }
 
@@ -1026,6 +1041,10 @@ export class BackupsService {
       return result;
     } finally {
       this.#isStagingLocalBackup = false;
+      if (replacing && !this.#stagedLocalBackup && !isTestOrMockEnvironment()) {
+        // The previous QR code omitted link & sync for the staged import.
+        window.reduxActions.installer.startInstaller();
+      }
     }
   }
 
@@ -1039,23 +1058,32 @@ export class BackupsService {
     }
 
     const stagedBackup = this.#stagedLocalBackup;
-    if (!stagedBackup || stagedBackup.messageAgeLimitDays !== undefined) {
+    if (!stagedBackup) {
       return true;
     }
 
     this.#isStagingLocalBackup = true;
     try {
-      const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
-      if (deviceLimitDays === undefined) {
-        return true;
+      const { snapshotDir, messageAgeLimitDays } = stagedBackup;
+      const deviceLimitDays =
+        messageAgeLimitDays === undefined
+          ? await getMessageAgeLimitDaysForBackup()
+          : undefined;
+      if (deviceLimitDays !== undefined) {
+        const days = await showLocalBackupAgeLimitDialog(deviceLimitDays);
+        if (days === undefined) {
+          this.#stagedLocalBackup = undefined;
+          return false;
+        }
+        this.#stagedLocalBackup = { snapshotDir, messageAgeLimitDays: days };
       }
 
-      const days = await showLocalBackupAgeLimitDialog(deviceLimitDays);
-      this.#stagedLocalBackup =
-        days === undefined
-          ? undefined
-          : { ...stagedBackup, messageAgeLimitDays: days };
-      return days !== undefined;
+      // Removable storage can disappear while waiting for the scan or consent.
+      const result = await validateSnapshotForImport(snapshotDir);
+      if (!result.success) {
+        this.#stagedLocalBackup = undefined;
+      }
+      return result.success;
     } finally {
       this.#isStagingLocalBackup = false;
     }
