@@ -38,6 +38,7 @@ import { HOUR, SECOND } from '../../util/durations/index.std.ts';
 import type { ExplodePromiseResultType } from '../../util/explodePromise.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import type { ErrorDialogDecision } from '../../state/ducks/installer.preload.ts';
+import { AppViewType } from '../../types/app.std.ts';
 import { CipherType, HashType } from '../../types/Crypto.std.ts';
 import {
   InstallScreenBackupStep,
@@ -1364,9 +1365,12 @@ export class BackupsService {
 
   // Test harness
   public async _internalStageLocalBackupForImport(): Promise<ValidateLocalBackupStructureResultType> {
+    const openingView = window.reduxStore.getState().app.appView;
     const getSetupAttempt = () => {
-      const installer = window.reduxStore.getState().installer;
+      const { app, installer } = window.reduxStore.getState();
       if (
+        app.appView === AppViewType.Inbox ||
+        app.appView !== openingView ||
         installer.step === InstallScreenStep.LinkInProgress ||
         installer.step === InstallScreenStep.BackupImport
       ) {

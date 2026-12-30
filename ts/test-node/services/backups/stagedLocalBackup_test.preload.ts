@@ -7,6 +7,7 @@ import { chmod, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { BackupsService } from '../../../services/backups/index.preload.ts';
+import { AppViewType } from '../../../types/app.std.ts';
 import { InstallScreenStep } from '../../../types/InstallScreen.std.ts';
 import { TEMP_PATH } from '../../../util/basePaths.preload.ts';
 
@@ -73,15 +74,25 @@ describe('staged local backup', () => {
     assert.isFalse(service.isLocalBackupStaged());
   });
 
-  async function checkLateSelection(step: InstallScreenStep) {
+  async function checkLateSelection(
+    next: InstallScreenStep | AppViewType.Inbox
+  ) {
     const originalStore = window.reduxStore;
-    let installer = { step: InstallScreenStep.QrCodeNotScanned, baton: {} };
+    const standalone = next === AppViewType.Inbox;
+    let appView = standalone ? AppViewType.Standalone : AppViewType.Installer;
+    let installer = standalone
+      ? { step: InstallScreenStep.NotStarted }
+      : { step: InstallScreenStep.QrCodeNotScanned, baton: {} };
     try {
       window.reduxStore = {
-        getState: () => ({ installer }),
+        getState: () => ({ app: { appView }, installer }),
       } as typeof window.reduxStore;
       window.IPC.showOpenFolderDialog = async () => {
-        installer = { step, baton: {} };
+        if (standalone) {
+          appView = AppViewType.Inbox;
+        } else {
+          installer = { step: next, baton: {} };
+        }
         return { canceled: false, dirPath: join(snapshot, 'missing') };
       };
       assert.isTrue(await service.confirmStagedLocalBackupBeforeLink());
@@ -94,6 +105,9 @@ describe('staged local backup', () => {
       window.reduxStore = originalStore;
     }
   }
+
+  it('ignores a stale folder after standalone registration opens the inbox', () =>
+    checkLateSelection(AppViewType.Inbox));
 
   for (const step of [
     InstallScreenStep.LinkInProgress,
