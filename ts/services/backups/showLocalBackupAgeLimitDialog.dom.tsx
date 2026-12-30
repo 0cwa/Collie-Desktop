@@ -50,7 +50,7 @@ function LocalBackupAgeLimitDialog({
           </AxoDialog.Description>
           <form
             id={formId}
-            className={tw('mt-4 flex flex-col gap-1.5')}
+            className={tw('mt-4 flex flex-col gap-2 pb-1')}
             onSubmit={event => {
               event.preventDefault();
               if (isValid) {
