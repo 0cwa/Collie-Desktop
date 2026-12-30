@@ -326,6 +326,7 @@ paths = [
   "ts/sql/migrations/1930-message-age-limit.std.ts",
   "ts/state/smart/MessageAgeLimitSettings.preload.tsx",
   "ts/util/messageAgeLimit.std.ts",
+  "ts/test-node/services/backups/stagedLocalBackup_test.preload.ts",
 ]
 
 [layers.passphrase]

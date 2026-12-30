@@ -38,9 +38,11 @@ import { HOUR, SECOND } from '../../util/durations/index.std.ts';
 import type { ExplodePromiseResultType } from '../../util/explodePromise.std.ts';
 import { explodePromise } from '../../util/explodePromise.std.ts';
 import type { ErrorDialogDecision } from '../../state/ducks/installer.preload.ts';
+import { AppViewType } from '../../types/app.std.ts';
 import { CipherType, HashType } from '../../types/Crypto.std.ts';
 import {
   InstallScreenBackupStep,
+  InstallScreenStep,
   InstallScreenBackupError,
 } from '../../types/InstallScreen.std.ts';
 import * as Errors from '../../types/errors.std.ts';
@@ -157,6 +159,20 @@ function isPassphraseLocked(): boolean {
     typeof window !== 'undefined' &&
     (window.IPC?.passphraseLock?.isLocked?.() ?? false)
   );
+}
+
+async function validateSnapshotForImport(
+  snapshotDir: string
+): Promise<ValidateLocalBackupStructureResultType> {
+  const result = await validateLocalBackupStructure(snapshotDir);
+  if (!result.success) {
+    // oxlint-disable-next-line no-alert
+    window.alert(
+      'Invalid backup snapshot directory; make sure you choose a snapshot directory (e.g. `signal-backup-2026-01-01-12-00-00`)'
+    );
+    log.info(`Invalid backup snapshot: ${result.error}`);
+  }
+  return result;
 }
 
 async function verifySnapshotOwner(snapshotDir: string): Promise<void> {
@@ -981,17 +997,12 @@ export class BackupsService {
     }
 
     this.#isStagingLocalBackup = true;
+    // Once a replacement is selected, never silently import the previous choice.
+    const replacing = this.isLocalBackupStaged();
+    this.#stagedLocalBackup = undefined;
     try {
-      const result = await validateLocalBackupStructure(snapshotDir);
+      const result = await validateSnapshotForImport(snapshotDir);
       if (!result.success) {
-        this.#stagedLocalBackup = undefined;
-        // oxlint-disable-next-line no-alert
-        window.alert(
-          'Invalid backup snapshot directory; make sure you choose a snapshot directory (e.g. `signal-backup-2026-01-01-12-00-00`)'
-        );
-        log.info(
-          `stageLocalBackupForImport: Invalid snapshot ${snapshotDir}. Error: ${result.error}.`
-        );
         return result;
       }
 
@@ -1006,6 +1017,12 @@ export class BackupsService {
             error: 'Backup import cancelled',
             snapshotDir: undefined,
           };
+        }
+
+        // The snapshot may have gone away while the dialog was open.
+        const recheck = await validateSnapshotForImport(snapshotDir);
+        if (!recheck.success) {
+          return recheck;
         }
       }
 
@@ -1026,6 +1043,16 @@ export class BackupsService {
       return result;
     } finally {
       this.#isStagingLocalBackup = false;
+      if (
+        replacing &&
+        !this.#stagedLocalBackup &&
+        !isTestOrMockEnvironment() &&
+        window.reduxStore.getState().installer.step ===
+          InstallScreenStep.QrCodeNotScanned
+      ) {
+        // The previous QR code omitted link & sync for the staged import.
+        window.reduxActions.installer.startInstaller();
+      }
     }
   }
 
@@ -1039,23 +1066,32 @@ export class BackupsService {
     }
 
     const stagedBackup = this.#stagedLocalBackup;
-    if (!stagedBackup || stagedBackup.messageAgeLimitDays !== undefined) {
+    if (!stagedBackup) {
       return true;
     }
 
     this.#isStagingLocalBackup = true;
     try {
-      const deviceLimitDays = await getMessageAgeLimitDaysForBackup();
-      if (deviceLimitDays === undefined) {
-        return true;
+      const { snapshotDir, messageAgeLimitDays } = stagedBackup;
+      const deviceLimitDays =
+        messageAgeLimitDays === undefined
+          ? await getMessageAgeLimitDaysForBackup()
+          : undefined;
+      if (deviceLimitDays !== undefined) {
+        const days = await showLocalBackupAgeLimitDialog(deviceLimitDays);
+        if (days === undefined) {
+          this.#stagedLocalBackup = undefined;
+          return false;
+        }
+        this.#stagedLocalBackup = { snapshotDir, messageAgeLimitDays: days };
       }
 
-      const days = await showLocalBackupAgeLimitDialog(deviceLimitDays);
-      this.#stagedLocalBackup =
-        days === undefined
-          ? undefined
-          : { ...stagedBackup, messageAgeLimitDays: days };
-      return days !== undefined;
+      // Removable storage can disappear while waiting for the scan or consent.
+      const result = await validateSnapshotForImport(snapshotDir);
+      if (!result.success) {
+        this.#stagedLocalBackup = undefined;
+      }
+      return result.success;
     } finally {
       this.#isStagingLocalBackup = false;
     }
@@ -1329,8 +1365,34 @@ export class BackupsService {
 
   // Test harness
   public async _internalStageLocalBackupForImport(): Promise<ValidateLocalBackupStructureResultType> {
-    const { canceled, dirPath: snapshotDir } =
-      await window.IPC.showOpenFolderDialog();
+    const openingView = window.reduxStore.getState().app.appView;
+    const getSetupAttempt = () => {
+      const { app, installer } = window.reduxStore.getState();
+      if (
+        app.appView === AppViewType.Inbox ||
+        app.appView !== openingView ||
+        installer.step === InstallScreenStep.LinkInProgress ||
+        installer.step === InstallScreenStep.BackupImport
+      ) {
+        return undefined;
+      }
+      // QR rotation keeps the same baton. A new setup attempt replaces it.
+      return installer.step === InstallScreenStep.QrCodeNotScanned
+        ? installer.baton
+        : installer;
+    };
+    const attempt = getSetupAttempt();
+    const selection = attempt
+      ? await window.IPC.showOpenFolderDialog()
+      : undefined;
+    if (!selection || attempt !== getSetupAttempt()) {
+      return {
+        success: false,
+        error: 'Backup selection is no longer active',
+        snapshotDir: undefined,
+      };
+    }
+    const { canceled, dirPath: snapshotDir } = selection;
     if (canceled || !snapshotDir) {
       return {
         success: false,

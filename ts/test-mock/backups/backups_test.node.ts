@@ -19,7 +19,7 @@ import * as Bytes from '../../Bytes.std.ts';
 import { generateStoryDistributionId } from '../../types/StoryDistributionId.std.ts';
 import { MY_STORY_ID } from '../../types/Stories.std.ts';
 import { generateBackup } from '../../test-helpers/generateBackup.node.ts';
-import { APPLICATION_OCTET_STREAM, IMAGE_JPEG } from '../../types/MIME.std.ts';
+import { APPLICATION_OCTET_STREAM, IMAGE_PNG } from '../../types/MIME.std.ts';
 import { uuidToBytes } from '../../util/uuidToBytes.std.ts';
 import * as durations from '../../util/durations/index.std.ts';
 import type { App } from '../playwright.node.ts';
@@ -191,7 +191,7 @@ describe('backups', function (this: Mocha.Suite) {
 
     const photo = await bootstrap.encryptAndStoreAttachmentOnCDN(
       await readFile(CAT_PATH),
-      IMAGE_JPEG
+      IMAGE_PNG
     );
     const old = await send({ body: 'Older history' });
     const intermediate = await send({ body: 'Between four and five days old' });
@@ -263,6 +263,9 @@ describe('backups', function (this: Mocha.Suite) {
       }, days);
     }
 
+    // Cancel a new selection after previously staging without a limit.
+    // The earlier choice must not carry over to the next link.
+    await app.stageLocalBackupForImport(snapshotDir);
     await configureDeviceAgeLimit(sourcePage);
     const beforeCancel = await readFile(join(snapshotDir, 'main'));
     const [cancel, cancelClick] = await Promise.allSettled([
@@ -569,7 +572,7 @@ describe('backups', function (this: Mocha.Suite) {
     const plaintextCat = await readFile(CAT_PATH);
     const ciphertextCat = await bootstrap.encryptAndStoreAttachmentOnCDN(
       plaintextCat,
-      IMAGE_JPEG
+      IMAGE_PNG
     );
     sends.push(
       sendTextMessage({
@@ -774,7 +777,7 @@ describe('backups', function (this: Mocha.Suite) {
     const [photo, file] = await Promise.all([
       bootstrap.encryptAndStoreAttachmentOnCDN(
         await readFile(CAT_PATH),
-        IMAGE_JPEG
+        IMAGE_PNG
       ),
       bootstrap.encryptAndStoreAttachmentOnCDN(
         Buffer.from('Synthetic backup test attachment'),
