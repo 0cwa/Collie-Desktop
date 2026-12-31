@@ -32,6 +32,7 @@ type PropsType = {
   i18n: LocalizerType;
   id: string;
   isEditedMessage?: boolean;
+  sendStopped?: boolean;
   isPinned: boolean;
   isStarred?: boolean;
   isSMS?: boolean;
@@ -87,6 +88,7 @@ export const MessageMetadata = forwardRef<HTMLDivElement, Readonly<PropsType>>(
       i18n,
       id,
       isEditedMessage,
+      sendStopped,
       isPinned,
       isStarred,
       isSMS,
@@ -123,7 +125,9 @@ export const MessageMetadata = forwardRef<HTMLDivElement, Readonly<PropsType>>(
       if (isError || isPartiallySent || isPaused) {
         let statusInfo: ReactNode;
         if (isError) {
-          if (deletedForEveryone && canRetryDeleteForEveryone) {
+          if (sendStopped && !deletedForEveryone) {
+            statusInfo = i18n('icu:CancelSend__stopped');
+          } else if (deletedForEveryone && canRetryDeleteForEveryone) {
             statusInfo = (
               <button
                 type="button"

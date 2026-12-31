@@ -50,6 +50,7 @@ export type PropsData = {
   canEditMessage: boolean;
   canEndPoll: boolean;
   canForward: boolean;
+  cancelSendTimestamp?: number;
   canRetry: boolean;
   canRetryDeleteForEveryone: boolean;
   canReact: boolean;
@@ -69,6 +70,7 @@ export type PropsActions = {
   canStarMessage: boolean;
   isStarred: boolean;
   onToggleStarred: () => void;
+  onCancelSend?: () => void;
   onTranslate?: () => void;
   onHideTranslation?: () => void;
   onPinnedMessageRemove: (messageId: string) => void;
@@ -136,6 +138,7 @@ export function TimelineMessage(props: Props): JSX.Element {
     canStarMessage,
     isStarred,
     onToggleStarred,
+    onCancelSend,
     onTranslate,
     containerElementRef,
     containerWidthBreakpoint,
@@ -351,6 +354,7 @@ export function TimelineMessage(props: Props): JSX.Element {
           onReplyPrivately={canReplyPrivately ? () => replyPrivately(id) : null}
           onReact={handleReact}
           onEndPoll={canEndPoll ? () => endPoll(id) : null}
+          onCancelSend={onCancelSend}
           onRetryMessageSend={canRetry ? () => retryMessageSend(id) : null}
           onRetryDeleteForEveryone={
             canRetryDeleteForEveryone ? () => retryDeleteForEveryone(id) : null
@@ -409,6 +413,7 @@ export function TimelineMessage(props: Props): JSX.Element {
       canStarMessage,
       isStarred,
       onToggleStarred,
+      onCancelSend,
       onTranslate,
       canReplyPrivately,
       canRetry,

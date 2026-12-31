@@ -12,6 +12,7 @@ import type { SendMessageChallengeData } from './textsecure/Errors.std.ts';
 import type { ProfileNameChangeType } from './util/getStringForProfileChange.std.ts';
 import type { CapabilitiesType } from './types/Capabilities.d.ts';
 import type { ReadStatus } from './messages/MessageReadStatus.std.ts';
+import type { LocalSend } from './messages/cancelSend.std.ts';
 import type { SendStateByConversationId } from './messages/MessageSendState.std.ts';
 import type { GroupNameCollisionsWithIdsByTitle } from './util/groupMemberNameCollisions.std.ts';
 
@@ -326,6 +327,9 @@ export type MessageAttributesType = {
   readStatus?: ReadStatus;
   // Used for all kinds of notifications, as well as incoming messages
   seenStatus?: SeenStatus;
+
+  // Local queue identity, keyed by the original or edit timestamp.
+  localSends?: Record<number, LocalSend>;
 
   // Should only be present for outgoing messages
   sendStateByConversationId?: SendStateByConversationId;

@@ -201,8 +201,9 @@ export async function sendEditedMessage(
     message: tmpMessage,
   });
 
-  // Reset send state prior to send
-  targetMessage.set({ sendStateByConversationId });
+  if (targetMessage.get('editMessageTimestamp') !== timestamp) {
+    return;
+  }
 
   // Inserting the send into a job and saving it to the message
   await timeAndLogIfTooLong(
@@ -221,6 +222,13 @@ export async function sendEditedMessage(
           log.info(
             `${idLog}: saving message ${targetMessageId} and job ${jobToInsert.id}`
           );
+          targetMessage.set({
+            sendStateByConversationId,
+            localSends: {
+              ...targetMessage.get('localSends'),
+              [timestamp]: { jobId: jobToInsert.id, phase: 'queued' },
+            },
+          });
           await window.MessageCache.saveMessage(targetMessage.attributes, {
             jobToInsert,
           });

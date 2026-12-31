@@ -682,17 +682,23 @@ async function saveMessage(
   {
     forceSave,
     jobToInsert,
+    cancelJobId,
+    canceledEditTimestamp,
     ourAci,
     postSaveUpdates,
   }: {
     forceSave?: boolean;
     jobToInsert?: Readonly<StoredJob>;
+    cancelJobId?: string;
+    canceledEditTimestamp?: number;
     ourAci: AciString;
     postSaveUpdates: () => Promise<void>;
   }
 ): Promise<string> {
   const id = await writableChannel.saveMessage(_cleanMessageData(data), {
     forceSave,
+    cancelJobId,
+    canceledEditTimestamp,
     jobToInsert: jobToInsert && formatJobForInsert(jobToInsert),
     ourAci,
   });

@@ -3,6 +3,7 @@
 
 import { useRef, type ReactNode, type JSX } from 'react';
 import type { LocalizerType } from '../../types/I18N.std.ts';
+import { tw } from '@signalapp/axo/tw';
 import { AxoMenuBuilder } from '@signalapp/axo/AxoMenuBuilder';
 import { isInternalFeaturesEnabled } from '../../util/isInternalFeaturesEnabled.std.ts';
 
@@ -14,6 +15,7 @@ type MessageContextMenuProps = Readonly<{
   shouldShowAdditional: boolean;
   onDebugMessage: (() => void) | null;
   onDownload: (() => void) | null;
+  onCancelSend?: () => void;
   onEdit: (() => void) | null;
   onReplyToMessage: (() => void) | null;
   onReplyPrivately: (() => void) | null;
@@ -44,6 +46,7 @@ export function MessageContextMenu({
   shouldShowAdditional,
   onDebugMessage,
   onDownload,
+  onCancelSend,
   onEdit,
   onFavoriteSticker,
   onUnfavoriteSticker,
@@ -79,6 +82,17 @@ export function MessageContextMenu({
           }
         }}
       >
+        {onCancelSend && (
+          <AxoMenuBuilder.Item symbol="x-circle" onSelect={onCancelSend}>
+            <span
+              className={tw(
+                'max-[420px]:flex max-[420px]:min-h-8 max-[420px]:items-center'
+              )}
+            >
+              {i18n('icu:CancelSend__action')}
+            </span>
+          </AxoMenuBuilder.Item>
+        )}
         {shouldShowAdditional && (
           <>
             {onDownload && (

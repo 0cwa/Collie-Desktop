@@ -89,6 +89,7 @@ import {
   canSendDeleteForEveryone,
   canRetrySendDeleteForEveryone,
 } from '../../util/canDeleteForEveryone.dom.ts';
+import { cancelableTimestamp } from '../../messages/cancelSend.std.ts';
 import { isAdminDeleteSendEnabled } from '../../util/isAdminDeleteEnabled.dom.ts';
 import { isPrivateReplySendEnabled } from '../../util/isPrivateReplySendEnabled.dom.ts';
 import { isGroupV2 } from '../../util/whatTypeOfConversation.dom.ts';
@@ -984,6 +985,9 @@ const getPropsForMessage = (
   message: MessageWithUIFieldsType,
   options: GetPropsForMessageOptions
 ): MessagePropsType => {
+  const sendStopped =
+    message.localSends?.[message.editMessageTimestamp ?? message.sent_at]
+      ?.phase === 'stopped';
   const attachmentDroppedDueToSize = message.attachments?.some(
     item => item.wasTooBig
   );
@@ -1071,6 +1075,11 @@ const getPropsForMessage = (
       }
     : undefined;
 
+  const status = getMessagePropStatus(
+    message,
+    ourConversationId,
+    options.showReadReceipts
+  );
   const bubbleColor = bubbleColorResolver(conversation.bubbleColor);
 
   return {
@@ -1111,7 +1120,11 @@ const getPropsForMessage = (
     canReact: canReact(message, ourConversationId, conversationSelector),
     canReply: canReply(message, ourConversationId, conversationSelector),
     canReplyPrivately: canReplyPrivately(message, conversationSelector),
-    canRetry: hasErrors(message),
+    cancelSendTimestamp: ourConversationId
+      ? cancelableTimestamp(message, ourConversationId)
+      : undefined,
+    sendStopped,
+    canRetry: hasErrors(message) && !sendStopped,
     canRetryDeleteForEveryone: canRetryDeleteForEveryone(message, {
       conversation,
       ourAci,
@@ -1171,11 +1184,10 @@ const getPropsForMessage = (
       isVoiceMessagePlayed(message, ourConversationId),
     readStatus: message.readStatus ?? ReadStatus.Read,
     selectedReaction,
-    status: getMessagePropStatus(
-      message,
-      ourConversationId,
-      options.showReadReceipts
-    ),
+    status:
+      sendStopped && status === 'sending' && !message.deletedForEveryone
+        ? 'error'
+        : status,
     stickerRef,
     text: message.body,
     textDirection: getTextDirection(message.body),

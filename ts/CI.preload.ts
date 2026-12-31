@@ -41,6 +41,7 @@ import type { StandaloneInstallerActionType } from './state/ducks/standaloneInst
 import type { MessageAttributesType } from './model-types.std.ts';
 import type { SocketStatuses } from './textsecure/SocketManager.preload.ts';
 import {
+  logout,
   requestUnlink,
   type RestoreResponseType,
 } from './textsecure/WebAPI.preload.ts';
@@ -71,6 +72,7 @@ export type CIType = {
     receivedAt: number
   ) => Promise<void>;
   getPendingEventCount: (event: string) => number;
+  disconnectForTest: () => Promise<void>;
   getSocketStatus: () => SocketStatuses;
   handleEvent: (event: string, data: unknown) => unknown;
   setProvisioningURL: (url: string) => unknown;
@@ -613,6 +615,7 @@ export function getCI({
     getMessagesBySentAt,
     getMessagesInDBBySentAt,
     setMessageReceivedAtForTest,
+    disconnectForTest: logout,
     getSocketStatus,
     handleEvent,
     setProvisioningURL,

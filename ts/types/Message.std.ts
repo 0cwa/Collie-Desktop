@@ -82,6 +82,7 @@ const messageAttributesEraseBehavior: Record<
   decrypted_at: 'erase',
   droppedGV2MemberIds: 'erase',
   editHistory: 'erase',
+  localSends: 'erase',
   expirationTimerUpdate: 'erase',
   flags: 'erase',
   giftBadge: 'erase',

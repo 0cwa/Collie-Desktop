@@ -184,6 +184,7 @@ export default class OutgoingMessage {
 
   sendLogCallback?: SendLogCallbackType;
 
+  readonly #sendAttempt: SendOptionsType['sendAttempt'];
   readonly #beforeSend: (() => void) | undefined;
 
   constructor({
@@ -230,6 +231,7 @@ export default class OutgoingMessage {
     this.sendMetadata = options?.sendMetadata;
     this.online = options?.online;
     this.#beforeSend = options?.beforeSend;
+    this.#sendAttempt = options?.sendAttempt;
   }
 
   numberCompleted(): void {
@@ -388,6 +390,7 @@ export default class OutgoingMessage {
     sealedSenderAuth: SealedSenderAuth
   ): Promise<void> {
     this.#beforeSend?.();
+    this.#sendAttempt?.onRequest();
     const useLibsignal = isFeaturedEnabledNoRedux({
       betaKey: 'desktop.sendMessageViaLibsignal.beta',
       prodKey: 'desktop.sendMessageViaLibsignal.prod',
@@ -432,6 +435,7 @@ export default class OutgoingMessage {
     timestamp: number
   ): Promise<void> {
     this.#beforeSend?.();
+    this.#sendAttempt?.onRequest();
     const useLibsignal = isFeaturedEnabledNoRedux({
       betaKey: 'desktop.sendMessageViaLibsignal.beta',
       prodKey: 'desktop.sendMessageViaLibsignal.prod',
@@ -624,6 +628,7 @@ export default class OutgoingMessage {
                 this.recipients[serviceId] = deviceIds;
                 this.unidentifiedDeliveries.push(serviceId);
                 this.successfulServiceIds.push(serviceId);
+                this.#sendAttempt?.onAccepted(serviceId);
                 this.numberCompleted();
 
                 if (this.sendLogCallback) {
@@ -673,6 +678,7 @@ export default class OutgoingMessage {
             // oxlint-disable-next-line signal-desktop/no-then
           ).then(() => {
             this.successfulServiceIds.push(serviceId);
+            this.#sendAttempt?.onAccepted(serviceId);
             this.recipients[serviceId] = deviceIds;
             this.numberCompleted();
 

@@ -148,6 +148,7 @@ import {
 } from '../selectors/message.preload.ts';
 import { getActiveCall, getActiveCallState } from '../selectors/calling.std.ts';
 import { sendDeleteForEveryoneMessage } from '../../util/sendDeleteForEveryoneMessage.preload.ts';
+import { getChangesForPropAtTimestamp } from '../../util/editHelpers.std.ts';
 import type { ShowToastActionType } from './toast.dom.ts';
 import { SHOW_TOAST } from './toast.dom.ts';
 import { ToastType } from '../../types/Toast.std.ts';
@@ -2659,6 +2660,11 @@ function retryMessageSend(messageId: string): AsyncStateThunk<NoopActionType> {
     const conversation = window.ConversationController.get(
       message.attributes.conversationId
     )!;
+    const editTimestamp = message.get('editMessageTimestamp');
+    const targetTimestamp = editTimestamp ?? message.get('sent_at');
+    if (message.get('localSends')?.[targetTimestamp]?.phase === 'stopped') {
+      return;
+    }
     const groupSendApproval = getGroupSendApproval(conversation.id);
 
     let currentConversationRecipients: Set<string> | undefined;
@@ -2715,7 +2721,15 @@ function retryMessageSend(messageId: string): AsyncStateThunk<NoopActionType> {
       );
     }
 
-    message.set({ sendStateByConversationId: newSendStateByConversationId });
+    message.set(
+      getChangesForPropAtTimestamp({
+        log,
+        message: message.attributes,
+        targetTimestamp,
+        prop: 'sendStateByConversationId',
+        value: newSendStateByConversationId,
+      }) ?? {}
+    );
 
     if (isStory(message.attributes)) {
       await conversationJobQueue.add(
@@ -2739,10 +2753,17 @@ function retryMessageSend(messageId: string): AsyncStateThunk<NoopActionType> {
           type: conversationQueueJobEnum.enum.NormalMessage,
           conversationId: conversation.id,
           messageId: message.id,
+          editedMessageTimestamp: editTimestamp,
           revision: conversation.get('revision'),
           groupSendApproval,
         },
         async jobToInsert => {
+          message.set({
+            localSends: {
+              ...message.get('localSends'),
+              [targetTimestamp]: { jobId: jobToInsert.id, phase: 'started' },
+            },
+          });
           await window.MessageCache.saveMessage(message.attributes, {
             jobToInsert,
           });

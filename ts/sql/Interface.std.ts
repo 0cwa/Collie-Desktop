@@ -1792,6 +1792,8 @@ export type ServerWritableDirectInterface = WritableInterface & {
     data: ReadonlyDeep<MessageType>,
     options: {
       jobToInsert?: StoredJob;
+      cancelJobId?: string;
+      canceledEditTimestamp?: number;
       forceSave?: boolean;
       ourAci: AciString;
     }
@@ -1910,6 +1912,8 @@ export type ClientOnlyWritableInterface = ClientInterfaceWrap<{
     data: ReadonlyDeep<MessageType>,
     options: {
       jobToInsert?: StoredJob;
+      cancelJobId?: string;
+      canceledEditTimestamp?: number;
       forceSave?: boolean;
       ourAci: AciString;
       postSaveUpdates: () => Promise<void>;

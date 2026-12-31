@@ -4843,6 +4843,10 @@ export class ConversationModel {
         log.info(
           `enqueueMessageForSend: saving message ${model.id} and job ${jobToInsert.id}`
         );
+        model.set(
+          { localSends: { [now]: { jobId: jobToInsert.id, phase: 'queued' } } },
+          { noTrigger: true }
+        );
         await window.MessageCache.saveMessage(model, {
           jobToInsert,
           forceSave: true,

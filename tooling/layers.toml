@@ -501,3 +501,14 @@ paths = ["codemagic.yaml", "tooling/flatpak/**", "tooling/packaging/**"]
 kind = "upstream"
 about = "Merging a Signal Desktop release"
 paths = ["tooling/upstream/**"]
+
+[layers.cancel-sending]
+kind = "feature"
+about = "Stop a pending outgoing message or edit on this device"
+paths = [
+  "_locales/en/collie/cancel-sending.json",
+  "ts/messages/cancelSend.std.ts",
+  "ts/messages/cancelSend.preload.ts",
+  "ts/test-node/messages/cancelSend_test.std.ts",
+  "ts/test-mock/messaging/cancel_sending_test.node.ts",
+]

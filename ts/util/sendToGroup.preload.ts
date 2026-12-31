@@ -467,7 +467,9 @@ async function sendToGroupViaSenderKey(
             story: sendTarget.getGroupId() ? false : story,
             urgent,
           },
-          sendOptions ? { ...sendOptions, online: false } : undefined
+          sendOptions
+            ? { ...sendOptions, online: false, sendAttempt: undefined }
+            : undefined
         ),
         { messageIds: [], sendType: 'senderKeyDistributionMessage' }
       );
@@ -554,12 +556,18 @@ async function sendToGroupViaSenderKey(
     });
 
     sendOptions?.beforeSend?.();
+    sendOptions?.sendAttempt?.onRequest();
     const result = await sendMulti(messageBuffer, groupSendToken, timestamp, {
       beforeRequest: sendOptions?.beforeSend,
       online,
       story,
       urgent,
     });
+    for (const serviceId of senderKeyRecipients) {
+      if (!result.uuids404.includes(serviceId)) {
+        sendOptions?.sendAttempt?.onAccepted(serviceId);
+      }
+    }
     if (result.uuids404.length > 0) {
       await waitForAll({
         tasks: result.uuids404.map(
@@ -732,7 +740,11 @@ async function sendToGroupViaSenderKey(
   );
 
   // 11. Return early if there are no normal send recipients
-  if (normalSendRecipients.length === 0) {
+  // Report the accepted batch for sync even if later recipients were canceled.
+  if (
+    normalSendRecipients.length === 0 ||
+    (sendOptions?.sendAttempt?.stopped && sentSenderKeyRecipients.length > 0)
+  ) {
     return {
       dataMessage: contentMessage.content?.dataMessage
         ? Proto.DataMessage.encode(contentMessage.content.dataMessage)
