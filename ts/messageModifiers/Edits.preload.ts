@@ -6,6 +6,7 @@ import * as Errors from '../types/errors.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { DataReader } from '../sql/Client.dom.ts';
 import { drop } from '../util/drop.std.ts';
+import { revisionQueues } from '../messages/cancelSend.preload.ts';
 import { getAuthorId } from '../messages/sources.dom.ts';
 import { handleEditMessage } from '../util/handleEditMessage.preload.ts';
 import { getMessageSentTimestamp } from '../util/getMessageSentTimestamp.std.ts';
@@ -28,27 +29,52 @@ export type EditAttributesType = {
 };
 
 const edits = new Map<string, EditAttributesType>();
+// Keep arrival order in edits, even when a lookup or a missing parent delays
+// an envelope. Remember ready edits across failed writes and queue retries.
+const queuedTargets = new WeakMap<
+  EditAttributesType,
+  { messageId: string; depth: number }
+>();
 
-function remove(edit: EditAttributesType): void {
-  edits.delete(edit.envelopeId);
-  edit.removeFromMessageReceiverCache();
+export async function onEditSaved(
+  message: MessageModel,
+  replayDepth?: number
+): Promise<void> {
+  const children = forMessage(message.attributes);
+  for (const child of children) {
+    queuedTargets.set(child, {
+      messageId: message.id,
+      depth: (replayDepth ?? 0) + 1,
+    });
+  }
+  // During replay the existing loop will pick up these children in arrival
+  // order alongside edits targeting other revisions of this message.
+  if (replayDepth == null && children.length > 0) {
+    await applyPendingEdits(message, message.attributes);
+  }
+}
+
+async function applyPendingEdits(
+  message: MessageModel,
+  saved: MessageAttributesType
+): Promise<void> {
+  let [edit] = forMessage(saved, { nextQueued: true });
+  while (edit) {
+    const depth = queuedTargets.get(edit)?.depth ?? 0;
+    // oxlint-disable-next-line no-await-in-loop
+    await handleEditMessage(message.attributes, edit, depth);
+    if (edits.get(edit.envelopeId) === edit) {
+      edits.delete(edit.envelopeId);
+      edit.removeFromMessageReceiverCache();
+    }
+    [edit] = forMessage(message.attributes, { nextQueued: true });
+  }
 }
 
 export function forMessage(
-  messageAttributes: Pick<
-    MessageAttributesType,
-    | 'conversationId'
-    | 'editMessageTimestamp'
-    | 'sent_at'
-    | 'source'
-    | 'sourceServiceId'
-    | 'timestamp'
-    | 'type'
-  >
+  messageAttributes: MessageAttributesType,
+  { nextQueued = false } = {}
 ): Array<EditAttributesType> {
-  const sentAt = getMessageSentTimestamp(messageAttributes, { log });
-  const editValues = Array.from(edits.values());
-
   if (!isAttachmentDownloadQueueEmpty()) {
     log.info(
       'forMessage attachmentDownloadQueue not empty, not processing edits'
@@ -57,31 +83,46 @@ export function forMessage(
     return [];
   }
 
-  const matchingEdits = editValues.filter(item => {
-    return (
-      item.targetSentTimestamp === sentAt &&
-      item.conversationId === messageAttributes.conversationId &&
-      item.fromId === getAuthorId(messageAttributes)
-    );
-  });
+  // After saving a revision, only look for children of that revision.
+  // A queued job can resume work across any still-present revision of the
+  // same message, including later envelopes left pending by a failed write.
+  const targets = nextQueued
+    ? new Set([
+        messageAttributes.sent_at,
+        ...(messageAttributes.editHistory ?? []).map(edit => edit.timestamp),
+      ])
+    : new Set([getMessageSentTimestamp(messageAttributes, { log })]);
+  const matchingEdits: Array<EditAttributesType> = [];
+  for (const item of edits.values()) {
+    const queued = queuedTargets.get(item);
+    if (
+      !targets.has(item.targetSentTimestamp) ||
+      item.conversationId !== messageAttributes.conversationId ||
+      item.fromId !== getAuthorId(messageAttributes) ||
+      (queued && queued.messageId !== messageAttributes.id)
+    ) {
+      continue;
+    }
+    // A queued job also covers earlier matching envelopes whose lookups
+    // are still pending. Leave later arrivals to their own jobs.
+    if (nextQueued && queued) {
+      return [matchingEdits[0] ?? item];
+    }
+    matchingEdits.push(item);
+  }
+  if (nextQueued) {
+    return [];
+  }
 
   if (matchingEdits.length > 0) {
-    const editsLogIds: Array<number> = [];
-
-    const result = matchingEdits.map(item => {
-      editsLogIds.push(item.message.sent_at);
-      remove(item);
-      return item;
-    });
-
+    const editsLogIds = matchingEdits.map(item => item.message.sent_at);
     log.info(
       `forMessage(${messageAttributes.sent_at}): ` +
         `Found early edits for message ${editsLogIds.join(', ')}`
     );
-    return result;
   }
 
-  return [];
+  return matchingEdits;
 }
 
 async function flushEdits(): Promise<void> {
@@ -105,51 +146,62 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
   }
 
   try {
-    // The conversation the edited message was in; we have to find it in the database
-    //   to to figure that out.
-    const targetConversation =
-      await window.ConversationController.getConversationForTargetMessage(
-        edit.fromId,
-        edit.targetSentTimestamp
-      );
-
-    if (!targetConversation) {
+    const target = await window.MessageCache.findBySentAt(
+      edit.targetSentTimestamp,
+      m =>
+        m.get('conversationId') === edit.conversationId &&
+        getAuthorId(m.attributes) === edit.fromId
+    );
+    const conversation = window.ConversationController.get(edit.conversationId);
+    if (!target || !conversation) {
       log.info(`${logId}: No message found`);
       return;
     }
 
-    // Do not await, since this can deadlock the queue
-    drop(
-      targetConversation.queueJob('Edits.onEdit', async () => {
-        log.info(`${logId}: Handling edit`);
+    const apply = async () => {
+      // Cancellation may have removed the target while we waited.
+      const messages = await DataReader.getMessagesBySentAt(
+        edit.targetSentTimestamp
+      );
+      const targetMessage = messages.find(
+        m =>
+          m.id === target.id &&
+          edit.conversationId === m.conversationId &&
+          edit.fromId === getAuthorId(m)
+      );
+      if (!targetMessage) {
+        log.info(`${logId}: No message`);
+        return;
+      }
 
-        const messages = await DataReader.getMessagesBySentAt(
-          edit.targetSentTimestamp
-        );
+      const message = window.MessageCache.register(
+        new MessageModel(targetMessage)
+      );
+      await applyPendingEdits(message, targetMessage);
+    };
 
-        // Verify authorship
-        const targetMessage = messages.find(
-          m =>
-            edit.conversationId === m.conversationId &&
-            edit.fromId === getAuthorId(m)
-        );
-
-        if (!targetMessage) {
-          log.info(`${logId}: No message`);
-          return;
+    const run = async (after?: Promise<void>): Promise<void> => {
+      try {
+        if (after) {
+          await after;
         }
-
-        const message = window.MessageCache.register(
-          new MessageModel(targetMessage)
-        );
-
-        await handleEditMessage(message.attributes, edit);
-
-        remove(edit);
-      })
-    );
+        await conversation.queueJob('Edits.onEdit', async () => {
+          // A send may already hold this queue, or cancellation may need it
+          // to finish. Never hold either queue while waiting to enter the other.
+          queuedTargets.set(edit, { messageId: target.id, depth: 0 });
+          const queue = revisionQueues.get(target.id);
+          if (queue.pending || queue.size) {
+            drop(run(queue.onIdle()));
+            return;
+          }
+          await queue.add(apply);
+        });
+      } catch (error) {
+        log.error(`${logId}: Failed to apply edit`, Errors.toLogFormat(error));
+      }
+    };
+    drop(run());
   } catch (error) {
-    remove(edit);
     log.error(`${logId} error:`, Errors.toLogFormat(error));
   }
 }

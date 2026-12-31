@@ -1,6 +1,11 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { markDispatchStarted } from '../../messages/cancelSend.preload.ts';
+import {
+  runSendAttempt,
+  type SendAttempt,
+} from '../../messages/cancelSend.std.ts';
 import lodash from 'lodash';
 import PQueue from 'p-queue';
 import { ContentHint } from '@signalapp/libsignal-client';
@@ -82,6 +87,21 @@ const MAX_CONCURRENT_ATTACHMENT_UPLOADS = 5;
 
 export async function sendNormalMessage(
   conversation: ConversationModel,
+  bundle: ConversationQueueJobBundle,
+  data: NormalMessageSendJobData
+): Promise<void> {
+  const message = await getMessageById(data.messageId);
+  if (!message) {
+    return;
+  }
+  const timestamp = data.editedMessageTimestamp ?? message.get('sent_at');
+  await runSendAttempt(message.attributes, timestamp, attempt =>
+    sendRevision(conversation, bundle, data, message, attempt)
+  );
+}
+
+async function sendRevision(
+  conversation: ConversationModel,
   {
     beforeGroupSend,
     isFinalAttempt,
@@ -90,17 +110,15 @@ export async function sendNormalMessage(
     timeRemaining,
     log,
   }: ConversationQueueJobBundle,
-  data: NormalMessageSendJobData
+  data: NormalMessageSendJobData,
+  message: MessageModel,
+  attempt: SendAttempt
 ): Promise<void> {
   const { messageId, revision, editedMessageTimestamp } = data;
-  const message = await getMessageById(messageId);
-  if (!message) {
-    log.info(
-      `message ${messageId} was not found, maybe because it was deleted. Giving up on sending it`
-    );
-    return;
-  }
-
+  const beforeSend = (recipients?: ReadonlyArray<ServiceIdString>) => {
+    attempt.check();
+    beforeGroupSend?.(recipients);
+  };
   const messageConversation = window.ConversationController.get(
     message.get('conversationId')
   );
@@ -184,7 +202,7 @@ export async function sendNormalMessage(
   let originalError: Error | undefined;
 
   try {
-    beforeGroupSend?.();
+    beforeSend();
     const {
       allRecipientServiceIds,
       recipientServiceIdsWithoutMe,
@@ -234,9 +252,15 @@ export async function sendNormalMessage(
       log,
       message,
       targetTimestamp,
-      upload: attachment =>
-        uploadAttachment(attachment, { beforeRequest: beforeGroupSend }),
+      upload: async attachment => {
+        const uploaded = await uploadAttachment(attachment, {
+          beforeRequest: beforeSend,
+        });
+        attempt.check();
+        return uploaded;
+      },
     });
+    beforeSend();
 
     if (reaction) {
       strictAssert(
@@ -324,7 +348,10 @@ export async function sendNormalMessage(
         pollCreate: poll,
       });
       messageSendPromise = sendSyncMessageOnly(message, {
-        beforeSend: beforeGroupSend,
+        beforeSend: () => {
+          beforeSend();
+          attempt.onRequest();
+        },
         dataMessage,
         saveErrors,
         targetTimestamp,
@@ -376,13 +403,11 @@ export async function sendNormalMessage(
                 timestamp: targetTimestamp,
               },
               messageId,
-              sendOptions: beforeGroupSend
-                ? {
-                    ...sendOptions,
-                    beforeSend: () =>
-                      beforeGroupSend(recipientServiceIdsWithoutMe),
-                  }
-                : sendOptions,
+              sendOptions: {
+                ...sendOptions,
+                beforeSend: () => beforeSend(recipientServiceIdsWithoutMe),
+                sendAttempt: attempt,
+              },
               sendTarget: conversation.toSenderKeyTarget(),
               sendType: 'message',
               story: Boolean(storyContext),
@@ -433,7 +458,7 @@ export async function sendNormalMessage(
               },
               contentHint: ContentHint.Resendable,
               groupId: undefined,
-              options: sendOptions,
+              options: { ...sendOptions, beforeSend, sendAttempt: attempt },
               // Note: 1:1 story replies should not set story=true -   they aren't group sends
               urgent: true,
               includePniSignatureMessage: true,
@@ -491,6 +516,9 @@ export async function sendNormalMessage(
       await eraseMessageContents(message, 'view-once-sent');
     }
   } catch (thrownError: unknown) {
+    if (attempt.stopped) {
+      return;
+    }
     if (
       isGroupAdmissionSendError(thrownError) ||
       isGroupAdmissionSendError(originalError)
@@ -504,6 +532,7 @@ export async function sendNormalMessage(
     }
     const errors = [thrownError, ...messageSendErrors];
     await handleMultipleSendErrors({
+      signal: attempt.cancellation.signal,
       errors,
       isFinalAttempt,
       log,
@@ -728,8 +757,15 @@ async function getMessageSendData({
     }),
     uploadMessageSticker(message, uploadQueue, upload),
     storyId ? getMessageById(storyId) : undefined,
-  ]);
+  ]).finally(async () => {
+    // addAll rejects on the first failure. Sibling transcodes can still
+    // save the message, so keep the attempt active until they drain.
+    if (message.get('localSends')?.[targetTimestamp]) {
+      await uploadQueue.onIdle();
+    }
+  });
 
+  markDispatchStarted(message, targetTimestamp);
   // Save message after uploading attachments
   await window.MessageCache.saveMessage(message.attributes);
 

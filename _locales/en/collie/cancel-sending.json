@@ -1,0 +1,38 @@
+{
+  "icu:CancelSend__action": {
+    "messageformat": "Cancel sending",
+    "description": "Cancel sending a pending message or edit: action."
+  },
+  "icu:CancelSend__message": {
+    "messageformat": "Message canceled.",
+    "description": "Cancel sending a pending message or edit: message."
+  },
+  "icu:CancelSend__edit": {
+    "messageformat": "Edit canceled.",
+    "description": "Cancel sending a pending message or edit: edit."
+  },
+  "icu:CancelSend__accepted": {
+    "messageformat": "The server received the message before it could be canceled.",
+    "description": "Cancel sending a pending message or edit: accepted."
+  },
+  "icu:CancelSend__acceptedEdit": {
+    "messageformat": "The server received the edit before it could be canceled.",
+    "description": "Cancel sending a pending message or edit: acceptedEdit."
+  },
+  "icu:CancelSend__partial": {
+    "messageformat": "The server received it for some recipients. Further attempts stopped.",
+    "description": "Cancel sending a pending message or edit: partial."
+  },
+  "icu:CancelSend__unknown": {
+    "messageformat": "Further attempts stopped. Server receipt is unknown.",
+    "description": "Cancel sending a pending message or edit: unknown."
+  },
+  "icu:CancelSend__unavailable": {
+    "messageformat": "Couldn’t confirm cancellation. Check the message status.",
+    "description": "Cancel sending a pending message or edit: unavailable."
+  },
+  "icu:CancelSend__stopped": {
+    "messageformat": "Sending stopped",
+    "description": "Cancel sending a pending message or edit: stopped."
+  }
+}

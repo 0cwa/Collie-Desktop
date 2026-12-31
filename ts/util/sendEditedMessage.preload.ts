@@ -32,6 +32,7 @@ import {
 } from './iterables.std.ts';
 import { getConversationIdForLogging } from './idForLogging.dom.ts';
 import { isQuoteAMatch } from '../messages/quotes.dom.ts';
+import { revisionQueues } from '../messages/cancelSend.preload.ts';
 import { getMessageById } from '../messages/getMessageById.dom.ts';
 import { handleEditMessage } from './handleEditMessage.preload.ts';
 import { incrementMessageCounter } from './incrementMessageCounter.dom.ts';
@@ -52,7 +53,16 @@ const log = createLogger('sendEditedMessage');
 
 const SEND_REPORT_THRESHOLD_MS = 25;
 
-export async function sendEditedMessage(
+export function sendEditedMessage(
+  conversationId: string,
+  options: Parameters<typeof enqueueEdit>[1]
+): Promise<void> {
+  return revisionQueues
+    .get(options.targetMessageId)
+    .add(() => enqueueEdit(conversationId, options));
+}
+
+async function enqueueEdit(
   conversationId: string,
   {
     body,
@@ -83,7 +93,14 @@ export async function sendEditedMessage(
   )})`;
 
   const targetMessage = await getMessageById(targetMessageId);
-  strictAssert(targetMessage, 'could not find message to edit');
+  if (!targetMessage) {
+    // The original was canceled while this edit waited. Leave the text in
+    // the composer and do not increment its send counter.
+    throw new ErrorWithToast(
+      'Missing edit target',
+      ToastType.OriginalMessageNotFound
+    );
+  }
 
   if (isGroupV1(conversation.attributes)) {
     log.warn(`${idLog}: can't send to gv1`);
@@ -201,8 +218,9 @@ export async function sendEditedMessage(
     message: tmpMessage,
   });
 
-  // Reset send state prior to send
-  targetMessage.set({ sendStateByConversationId });
+  if (targetMessage.get('editMessageTimestamp') !== timestamp) {
+    return;
+  }
 
   // Inserting the send into a job and saving it to the message
   await timeAndLogIfTooLong(
@@ -221,6 +239,13 @@ export async function sendEditedMessage(
           log.info(
             `${idLog}: saving message ${targetMessageId} and job ${jobToInsert.id}`
           );
+          targetMessage.set({
+            sendStateByConversationId,
+            localSends: {
+              ...targetMessage.get('localSends'),
+              [timestamp]: { jobId: jobToInsert.id, phase: 'queued' },
+            },
+          });
           await window.MessageCache.saveMessage(targetMessage.attributes, {
             jobToInsert,
           });

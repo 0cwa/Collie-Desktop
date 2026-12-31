@@ -56,6 +56,11 @@ function getToast(toastType: ToastType): AnyToast {
       };
     case ToastType.CallQualitySurveySuccess:
       return { toastType: ToastType.CallQualitySurveySuccess };
+    case ToastType.CancelSend:
+      return {
+        toastType: ToastType.CancelSend,
+        parameters: { result: 'canceled', edit: false },
+      };
     case ToastType.CannotEditMessage:
       return { toastType: ToastType.CannotEditMessage };
     case ToastType.CannotForwardEmptyMessage:

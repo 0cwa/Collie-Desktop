@@ -132,6 +132,11 @@ export type SendOptionsType = {
   sendMetadata?: SendMetadataType;
   online?: boolean;
   beforeSend?: () => void;
+  sendAttempt?: {
+    readonly stopped: boolean;
+    onRequest: () => void;
+    onAccepted: (serviceId: ServiceIdString) => void;
+  };
 };
 
 export type OutgoingQuoteAttachmentType = Readonly<{

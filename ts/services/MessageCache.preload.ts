@@ -41,6 +41,8 @@ export class MessageCache {
     options?: {
       forceSave?: boolean;
       jobToInsert?: Readonly<StoredJob>;
+      cancelJobId?: string;
+      canceledEditTimestamp?: number;
     }
   ): Promise<string> {
     const attributes =

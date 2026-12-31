@@ -224,6 +224,7 @@ export type PropsData = {
   textDirection: TextDirection;
   textAttachment?: AttachmentForUIType;
   isEditedMessage?: boolean;
+  sendStopped?: boolean;
   isSticker?: boolean;
   isTargeted: boolean;
   isTargetedCounter: number | null;
@@ -1104,6 +1105,7 @@ export class Message extends PureComponent<Props, State> {
         hasText={Boolean(text || attachmentDroppedDueToSize)}
         i18n={i18n}
         id={id}
+        sendStopped={this.props.sendStopped}
         isEditedMessage={isEditedMessage}
         isPinned={isPinned}
         isStarred={isStarred}

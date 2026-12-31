@@ -24,6 +24,7 @@ export async function handleMultipleSendErrors({
   isFinalAttempt,
   log,
   markFailed,
+  signal,
   timeRemaining,
   toThrow,
 }: Readonly<{
@@ -31,6 +32,7 @@ export async function handleMultipleSendErrors({
   isFinalAttempt: boolean;
   log: Pick<LoggerType, 'info'>;
   markFailed?: (() => void) | (() => Promise<void>);
+  signal?: AbortSignal;
   timeRemaining: number;
   toThrow: unknown;
 }>): Promise<void> {
@@ -74,10 +76,13 @@ export async function handleMultipleSendErrors({
   if (retryAfterError && !isFinalAttempt) {
     await sleepForRateLimitRetryAfterTime({
       err: retryAfterError,
+      signal,
       log,
       timeRemaining,
     });
   }
 
-  throw toThrow;
+  if (!signal?.aborted) {
+    throw toThrow;
+  }
 }

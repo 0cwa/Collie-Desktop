@@ -8,10 +8,12 @@ import { findRetryAfterTimeFromError } from './findRetryAfterTimeFromError.std.t
 export async function sleepForRateLimitRetryAfterTime({
   err,
   log,
+  signal,
   timeRemaining,
 }: Readonly<{
   err: unknown;
   log: Pick<LoggerType, 'info'>;
+  signal?: AbortSignal;
   timeRemaining: number;
 }>): Promise<void> {
   if (timeRemaining <= 0) {
@@ -27,6 +29,6 @@ export async function sleepForRateLimitRetryAfterTime({
   await sleeper.sleep(
     retryAfter,
     'sleepForRateLimitRetryAfterTime: Got a 413 or 429 response code',
-    { resolveOnShutdown: false }
+    { resolveOnShutdown: false, signal }
   );
 }

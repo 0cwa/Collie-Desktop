@@ -1,7 +1,9 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { CancelResult } from '../messages/cancelSend.std.ts';
 export enum ToastType {
+  CancelSend = 'CancelSend',
   AddingUserToGroup = 'AddingUserToGroup',
   AddedUsersToCall = 'AddedUsersToCall',
   AlreadyGroupMember = 'AlreadyGroupMember',
@@ -122,6 +124,10 @@ export enum ToastType {
 }
 
 export type AnyToast =
+  | {
+      toastType: ToastType.CancelSend;
+      parameters: { result: CancelResult; edit: boolean };
+    }
   | { toastType: ToastType.AddingUserToGroup; parameters: { contact: string } }
   | {
       toastType: ToastType.AddedUsersToCall;

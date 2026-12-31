@@ -3445,6 +3445,8 @@ function saveMessage(
     alreadyInTransaction?: boolean;
     forceSave?: boolean;
     jobToInsert?: StoredJob;
+    cancelJobId?: string;
+    canceledEditTimestamp?: number;
     ourAci: AciString;
     _testOnlyAvoidNormalizingAttachments?: boolean;
   }
@@ -3457,6 +3459,15 @@ function saveMessage(
         alreadyInTransaction: true,
       });
     })();
+  }
+
+  if (options.cancelJobId) {
+    deleteJob(db, options.cancelJobId);
+  }
+  if (options.canceledEditTimestamp != null) {
+    db.prepare(
+      'DELETE FROM edited_messages WHERE messageId = ? AND sentAt = ?'
+    ).run([message.id, options.canceledEditTimestamp]);
   }
 
   if (

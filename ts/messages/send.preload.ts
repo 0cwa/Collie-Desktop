@@ -22,6 +22,7 @@ import {
   notifyStorySendFailed,
   saveErrorsOnMessage,
 } from '../test-node/util/messageFailures.dom.ts';
+import { completedLocalSend } from './cancelSend.std.ts';
 import { isCustomError } from './helpers.std.ts';
 import {
   SendActionType,
@@ -246,7 +247,15 @@ export async function send(
     value: sendStateByConversationId,
   });
 
-  message.set({ ...attributesToUpdate, ...additionalProps });
+  message.set({
+    ...attributesToUpdate,
+    ...additionalProps,
+    ...completedLocalSend(
+      message.attributes,
+      targetTimestamp,
+      sendStateByConversationId
+    ),
+  });
   if (saveErrors) {
     saveErrors(errorsToSave);
   } else {
@@ -471,6 +480,11 @@ async function sendSyncMessage(
         : null;
 
       message.set({
+        ...completedLocalSend(
+          message.attributes,
+          targetTimestamp,
+          newSendStateByConversationId
+        ),
         ...(isSendingEdit ? {} : { synced: true }),
         dataMessage: null,
         ...attributesForUpdate,

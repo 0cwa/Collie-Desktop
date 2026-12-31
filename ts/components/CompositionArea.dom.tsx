@@ -632,7 +632,8 @@ export const CompositionArea = memo(function CompositionArea({
         draftEditMessage?.editHistoryLength
     ) {
       inputApiRef.current.setContents(
-        draftEditMessageBody ?? '',
+        // A canceled send can leave the edit text as an ordinary draft.
+        draftEditMessageBody ?? draftText ?? '',
         draftBodyRanges ?? undefined,
         true
       );
@@ -643,7 +644,7 @@ export const CompositionArea = memo(function CompositionArea({
           }
         : null;
     }
-  }, [draftBodyRanges, draftEditMessageBody, draftEditMessage]);
+  }, [draftBodyRanges, draftEditMessageBody, draftEditMessage, draftText]);
 
   const setDraftTextRef = useRef<{
     conversationId: string;

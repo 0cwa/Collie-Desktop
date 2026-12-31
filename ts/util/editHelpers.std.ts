@@ -4,6 +4,15 @@
 import lodash from 'lodash';
 import type { ReadonlyDeep } from 'type-fest';
 
+import {
+  isSent,
+  maxStatus,
+  SendActionType,
+  type SendStateByConversationId,
+  sendStateReducer,
+  SendStatus,
+} from '../messages/MessageSendState.std.ts';
+import { getOwn } from './getOwn.std.ts';
 import { strictAssert } from './assert.std.ts';
 
 import type {
@@ -31,7 +40,14 @@ export function getTargetOfThisEditTimestamp({
   }
 
   const sentItems = editHistory.filter(item => {
-    return item.timestamp <= targetTimestamp;
+    // A stopped edit can be in local history without being known to every
+    // recipient. Keep it visible but never make it a prerequisite for edits.
+    return (
+      item.timestamp === originalTimestamp ||
+      item.timestamp === targetTimestamp ||
+      (item.timestamp < targetTimestamp &&
+        message.localSends?.[item.timestamp]?.phase !== 'stopped')
+    );
   });
   const mostRecent = sortBy(
     sentItems,
@@ -148,6 +164,102 @@ export function getChangesForPropAtTimestamp<T extends keyof EditHistoryType>({
   }
 
   return partialProps;
+}
+
+// A legacy linked edit may have inherited the original's visible states.
+// The sender's own Sent entry is stamped with the transcript timestamp.
+// With the original sender stamp, a receipt during edit preparation and
+// an early receipt for the edit could leave identical visible-only delivery
+// states. Neither the receipt time nor a missing history entry resolves that.
+export function getEditSendStates(
+  message: MessageAttributesType,
+  edit: EditHistoryType,
+  authorId: string | undefined
+): SendStateByConversationId {
+  const states = { ...edit.sendStateByConversationId };
+  if (message.editMessageTimestamp !== edit.timestamp) {
+    return states;
+  }
+
+  const visible = message.sendStateByConversationId ?? {};
+  const sender = authorId == null ? undefined : getOwn(visible, authorId);
+  const matchesEdit =
+    sender?.status === SendStatus.Sent && sender.updatedAt === edit.timestamp;
+  for (const [id, state] of Object.entries(visible)) {
+    const prior = getOwn(states, id);
+    if (!prior) {
+      // A direct transcript can omit its peer.
+      if (id === message.conversationId) {
+        states[id] = state;
+      }
+    } else if (
+      matchesEdit &&
+      isSent(prior.status) &&
+      state.status !== SendStatus.Skipped &&
+      maxStatus(prior.status, state.status) !== prior.status
+    ) {
+      states[id] = state;
+    }
+  }
+  return states;
+}
+
+// A retry after a lost response may send a full transcript instead of a
+// recipient update. Both acknowledge only the revision they were sent for.
+export function getRecipientUpdateChanges({
+  log,
+  authorId,
+  message,
+  targetTimestamp,
+  recipientIds,
+  unidentifiedDeliveries,
+}: {
+  log: LoggerType;
+  authorId: string | undefined;
+  message: MessageAttributesType;
+  targetTimestamp: number;
+  recipientIds: ReadonlyArray<string>;
+  unidentifiedDeliveries: ReadonlyArray<string>;
+}): Partial<MessageAttributesType> | undefined {
+  const { editHistory } = message;
+  const edit = editHistory?.find(item => item.timestamp === targetTimestamp);
+  // If the revision is gone, the edit helpers' top-level fallback would
+  // credit a different send.
+  if (
+    !recipientIds.length ||
+    (editHistory ? !edit : message.sent_at !== targetTimestamp)
+  ) {
+    return undefined;
+  }
+
+  const states = edit
+    ? getEditSendStates(message, edit, authorId)
+    : { ...message.sendStateByConversationId };
+  for (const id of recipientIds) {
+    const previous = getOwn(states, id);
+    states[id] = previous
+      ? sendStateReducer(previous, {
+          type: SendActionType.Sent,
+          updatedAt: targetTimestamp,
+        })
+      : { status: SendStatus.Sent, updatedAt: targetTimestamp };
+  }
+
+  const changes = getChangesForPropAtTimestamp({
+    log,
+    message,
+    prop: 'sendStateByConversationId',
+    targetTimestamp,
+    value: states,
+  });
+  // Unidentified deliveries are stored only for the current revision.
+  if (changes?.sendStateByConversationId && unidentifiedDeliveries.length) {
+    changes.unidentifiedDeliveries = lodash.union(
+      message.unidentifiedDeliveries,
+      unidentifiedDeliveries
+    );
+  }
+  return changes;
 }
 
 export function updateAttachment({

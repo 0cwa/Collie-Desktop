@@ -7,6 +7,8 @@ import { shallowEqual, useSelector } from 'react-redux';
 
 import { TimelineItem } from '../../components/conversation/TimelineItem.dom.tsx';
 import type { WidthBreakpoint } from '../../components/_util.std.ts';
+import { cancelSend } from '../../messages/cancelSend.preload.ts';
+import { ToastType } from '../../types/Toast.std.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import { useComposerActions } from '../ducks/composer.preload.ts';
 import { useGlobalModalActions } from '../ducks/globalModals.preload.ts';
@@ -137,6 +139,19 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
   );
   const messageData =
     itemFromSelector?.type === 'message' ? itemFromSelector.data : undefined;
+  const cancelTimestamp = messageData?.cancelSendTimestamp;
+  const onCancelSend = useCallback(async () => {
+    if (cancelTimestamp == null) {
+      return;
+    }
+    const result = await cancelSend(messageId, cancelTimestamp).catch(
+      () => 'unavailable' as const
+    );
+    window.reduxActions.toast.showToast({
+      toastType: ToastType.CancelSend,
+      parameters: { result, edit: Boolean(messageData?.isEditedMessage) },
+    });
+  }, [messageId, cancelTimestamp, messageData?.isEditedMessage]);
   const canStarMessage = Boolean(
     messageData &&
     (messageData.direction === 'incoming' ||
@@ -461,6 +476,7 @@ export const SmartTimelineItem = memo(function SmartTimelineItem(
       onPinnedMessageRemove={onPinnedMessageRemove}
       scrollToPinnedMessage={scrollToPinnedMessage}
       retryDeleteForEveryone={retryDeleteForEveryone}
+      onCancelSend={cancelTimestamp == null ? undefined : onCancelSend}
       retryMessageSend={retryMessageSend}
       sendPollVote={sendPollVote}
       renderItem={renderItem}

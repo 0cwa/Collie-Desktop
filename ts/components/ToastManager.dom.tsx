@@ -82,6 +82,22 @@ function renderToast({
 
   const { toastType } = toast;
 
+  if (toastType === ToastType.CancelSend) {
+    const { result, edit } = toast.parameters;
+    const label = {
+      canceled: edit
+        ? i18n('icu:CancelSend__edit')
+        : i18n('icu:CancelSend__message'),
+      accepted: edit
+        ? i18n('icu:CancelSend__acceptedEdit')
+        : i18n('icu:CancelSend__accepted'),
+      unknown: i18n('icu:CancelSend__unknown'),
+      partial: i18n('icu:CancelSend__partial'),
+      unavailable: i18n('icu:CancelSend__unavailable'),
+    }[result];
+    return <Toast onClose={hideToast}>{label}</Toast>;
+  }
+
   if (toastType === ToastType.AddingUserToGroup) {
     return (
       <Toast onClose={hideToast} timeout={SHORT_TIMEOUT}>

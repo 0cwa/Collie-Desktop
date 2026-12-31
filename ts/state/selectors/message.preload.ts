@@ -89,6 +89,11 @@ import {
   canSendDeleteForEveryone,
   canRetrySendDeleteForEveryone,
 } from '../../util/canDeleteForEveryone.dom.ts';
+import {
+  cancelableTimestamp,
+  stoppedSendStatus,
+  type LocalSendFields,
+} from '../../messages/cancelSend.std.ts';
 import { isAdminDeleteSendEnabled } from '../../util/isAdminDeleteEnabled.dom.ts';
 import { isPrivateReplySendEnabled } from '../../util/isPrivateReplySendEnabled.dom.ts';
 import { isGroupV2 } from '../../util/whatTypeOfConversation.dom.ts';
@@ -984,6 +989,9 @@ const getPropsForMessage = (
   message: MessageWithUIFieldsType,
   options: GetPropsForMessageOptions
 ): MessagePropsType => {
+  const sendStopped =
+    message.localSends?.[message.editMessageTimestamp ?? message.sent_at]
+      ?.phase === 'stopped';
   const attachmentDroppedDueToSize = message.attachments?.some(
     item => item.wasTooBig
   );
@@ -1111,7 +1119,11 @@ const getPropsForMessage = (
     canReact: canReact(message, ourConversationId, conversationSelector),
     canReply: canReply(message, ourConversationId, conversationSelector),
     canReplyPrivately: canReplyPrivately(message, conversationSelector),
-    canRetry: hasErrors(message),
+    cancelSendTimestamp: ourConversationId
+      ? cancelableTimestamp(message, ourConversationId)
+      : undefined,
+    sendStopped,
+    canRetry: hasErrors(message) && !sendStopped,
     canRetryDeleteForEveryone: canRetryDeleteForEveryone(message, {
       conversation,
       ourAci,
@@ -2249,7 +2261,8 @@ export function getMessagePropStatus(
     | 'errors'
     | 'sendStateByConversationId'
     | 'type'
-  >,
+  > &
+    LocalSendFields,
   ourConversationId: string | undefined,
   showReadReceipts = true
 ): LastMessageStatus | undefined {
@@ -2280,6 +2293,12 @@ export function getMessagePropStatus(
 
   if (!isOutgoing(message)) {
     return hasErrors(message) ? 'error' : undefined;
+  }
+
+  const stopped =
+    !deletedForEveryone && stoppedSendStatus(message, ourConversationId);
+  if (stopped) {
+    return stopped;
   }
 
   if (getLastChallengeError(message)) {

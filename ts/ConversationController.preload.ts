@@ -1862,6 +1862,7 @@ export class ConversationController {
             // Hydrate contactCollection, now that initial fetch is complete
             conversation.fetchContacts();
 
+            const savedEdit = conversation.get('draftEditMessage');
             const isChanged = maybeDeriveGroupV2Id(conversation);
             if (isChanged) {
               await updateConversation(conversation.attributes);
@@ -1886,6 +1887,25 @@ export class ConversationController {
               log.info(
                 `Cleaning up conversation(${serviceId}) with invalid e164`
               );
+            }
+
+            // Cancellation can commit the deletion before the batched draft
+            // update. Keep the saved text and formatting as an unsent draft.
+            if (savedEdit) {
+              const target = await DataReader.getMessageById(
+                savedEdit.targetMessageId
+              );
+              if (
+                target === undefined &&
+                this.get(conversation.id) === conversation &&
+                conversation.get('draftEditMessage') === savedEdit
+              ) {
+                conversation.set({
+                  draftEditMessage: undefined,
+                  draftChanged: true,
+                });
+                await updateConversation(conversation.attributes);
+              }
             }
           } catch (error) {
             log.error(
