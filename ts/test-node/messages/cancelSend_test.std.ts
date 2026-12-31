@@ -15,6 +15,7 @@ import {
   stopSendAttempt,
   stoppedSendStatus,
 } from '../../messages/cancelSend.std.ts';
+import { getTargetOfThisEditTimestamp } from '../../util/editHelpers.std.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 
 const pending = { status: SendStatus.Pending } as const;
@@ -52,6 +53,25 @@ describe('Cancel sending a revision', () => {
         'me'
       )
     );
+  });
+
+  it('skips consecutive stopped edits but resumes chaining after a confirmed replacement', () => {
+    const message: MessageAttributesType = {
+      ...outgoing(),
+      localSends: {
+        3: { jobId: 'stopped-1', phase: 'stopped' },
+        4: { jobId: 'stopped-2', phase: 'stopped' },
+      },
+      editHistory: [6, 5, 4, 3, 2, 1].map(timestamp => ({
+        timestamp,
+        received_at: timestamp,
+      })),
+    };
+    const target = (targetTimestamp: number) =>
+      getTargetOfThisEditTimestamp({ message, targetTimestamp });
+    assert.equal(target(2), 1);
+    assert.equal(target(5), 2);
+    assert.equal(target(6), 5);
   });
 
   it('does not count skipped recipients or a linked-device sync as server acceptance', () => {

@@ -31,7 +31,14 @@ export function getTargetOfThisEditTimestamp({
   }
 
   const sentItems = editHistory.filter(item => {
-    return item.timestamp <= targetTimestamp;
+    // A stopped edit can be in local history without being known to every
+    // recipient. Keep it visible but never make it a prerequisite for edits.
+    return (
+      item.timestamp === originalTimestamp ||
+      item.timestamp === targetTimestamp ||
+      (item.timestamp < targetTimestamp &&
+        message.localSends?.[item.timestamp]?.phase !== 'stopped')
+    );
   });
   const mostRecent = sortBy(
     sentItems,

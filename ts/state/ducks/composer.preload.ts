@@ -322,6 +322,7 @@ export const actions = {
   addAttachment,
   addPendingAttachment,
   cancelJoinRequest,
+  detachCanceledEdit,
   endPoll,
   incrementSendCounter,
   onClearDraft,
@@ -664,6 +665,23 @@ async function withPreSendChecks(
   conversation.clearTypingTimers();
 }
 
+function detachCanceledEdit(
+  conversationId: string,
+  messageId: string
+): SyncStateThunk {
+  return () => {
+    const conversation = window.ConversationController.get(conversationId);
+    if (conversation?.get('draftEditMessage')?.targetMessageId !== messageId) {
+      return;
+    }
+    // Edit text and formatting already use the regular draft fields. Commit
+    // the last keystrokes before removing just the edit target.
+    debouncedSaveDraft.flush();
+    conversation.set({ draftEditMessage: undefined, draftChanged: true });
+    drop(DataWriter.updateConversation(conversation.attributes));
+  };
+}
+
 function sendEditedMessage(
   conversationId: string,
   options: WithPreSendChecksOptions & {
@@ -706,6 +724,14 @@ function sendEditedMessage(
         });
         dispatch(incrementSendCounter(conversationId));
       } catch (error) {
+        if (
+          error.toastType === ToastType.OriginalMessageNotFound &&
+          conversation.get('draftEditMessage')?.targetMessageId !==
+            targetMessageId
+        ) {
+          // Cancellation detached the draft while this submission waited.
+          return;
+        }
         log.error('sendEditedMessage', Errors.toLogFormat(error));
         if (error.toastType) {
           dispatch({
@@ -1562,7 +1588,12 @@ function onEditorStateChange({
       return;
     }
 
-    debouncedSaveDraft(conversationId, messageText, bodyRanges);
+    debouncedSaveDraft(
+      conversationId,
+      messageText,
+      bodyRanges,
+      conversation.get('draftEditMessage')?.targetMessageId
+    );
 
     // If we have attachments, don't add link preview
     if (
@@ -1918,11 +1949,21 @@ const debouncedSaveDraft = debounce(saveDraft, 100);
 function saveDraft(
   conversationId: string,
   messageText: string,
-  bodyRanges: DraftBodyRanges
+  bodyRanges: DraftBodyRanges,
+  editTargetId: string | undefined
 ) {
   const conversation = window.ConversationController.get(conversationId);
   if (!conversation) {
     throw new Error('saveDraft: Unable to find conversation');
+  }
+
+  // A delayed keystroke must not restore a submitted or discarded edit
+  // as a new draft after its target was cleared.
+  if (
+    editTargetId &&
+    conversation.get('draftEditMessage')?.targetMessageId !== editTargetId
+  ) {
+    return;
   }
 
   const trimmed =

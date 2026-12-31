@@ -130,6 +130,10 @@ async function cancelRevision(
     } else {
       await DataWriter.removeMessagesById([id], { cleanupMessages });
       await DataWriter.deleteJob(local.jobId);
+      window.reduxActions.composer.detachCanceledEdit(
+        message.get('conversationId'),
+        id
+      );
     }
   } else {
     for (const [recipient, state] of Object.entries(states)) {

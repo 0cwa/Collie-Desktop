@@ -3,7 +3,7 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { join } from 'node:path';
-import { StorageState } from '@signalapp/mock-server';
+import { Proto, StorageState } from '@signalapp/mock-server';
 import { expect } from 'playwright/test';
 import { Bootstrap, type App } from '../bootstrap.node.ts';
 import {
@@ -163,6 +163,11 @@ describe('Cancel sending', function (this: Mocha.Suite) {
         .toBe('stopped');
       await openEdit(id, held);
       await input.fill(replacement);
+      if (!cancelEdit) {
+        await input.press('ControlOrMeta+a');
+        await input.press('ControlOrMeta+b');
+        await input.press('ArrowRight');
+      }
       await input.press('Enter');
       const composer = page.getByTestId('CompositionInput');
       await expect(composer).toHaveAttribute('data-enabled', 'false');
@@ -181,9 +186,24 @@ describe('Cancel sending', function (this: Mocha.Suite) {
           'At noon',
         ]);
       } else {
+        await expect(composer.getByText('Edit message')).toHaveCount(0);
         await expect(input).toHaveText(replacement);
         expect(await app.getMessagesInDBBySentAt(id)).toHaveLength(0);
         expect(friend.getMessageQueueSize()).toBe(0);
+        expect(friend.getEditQueueSize()).toBe(0);
+        await input.press('Enter');
+        await expect.poll(() => friend.getMessageQueueSize()).toBe(1);
+        const { dataMessage } = await friend.waitForMessage();
+        expect(Number(dataMessage.timestamp)).not.toBe(id);
+        expect(dataMessage.body).toBe(replacement);
+        expect(dataMessage.bodyRanges).toMatchObject([
+          {
+            start: 0,
+            length: replacement.length,
+            associatedValue: { style: Proto.BodyRange.Style.BOLD },
+          },
+        ]);
+        expect(friend.getEditQueueSize()).toBe(0);
       }
     } finally {
       await app.executeInPreload('window.releaseSend()');
@@ -194,11 +214,16 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     await submitDuringCancellation(true);
   });
 
-  it('keeps the replacement draft when the original is canceled', async () => {
+  it('sends the formatted replacement as a new message only on explicit resubmission', async () => {
     await submitDuringCancellation(false);
   });
 
-  const outcomes = ['accepted', 'lost response', 'accepted edit'] as const;
+  const outcomes = [
+    'accepted',
+    'lost response',
+    'accepted edit',
+    'lost edit response',
+  ] as const;
   function checkResponse(outcome: (typeof outcomes)[number]): void {
     it(`handles cancellation while awaiting the server (${outcome})`, async () => {
       await link();
@@ -211,7 +236,8 @@ describe('Cancel sending', function (this: Mocha.Suite) {
       await clickOnConversation(page, friend);
       await friend.waitForMessage();
       const input = await waitForEnabledComposer(page);
-      const edit = outcome === 'accepted edit';
+      const edit =
+        outcome === 'accepted edit' || outcome === 'lost edit response';
       let originalId: number | undefined;
       if (edit) {
         await typeIntoInput(input, 'At noon', '');
@@ -269,7 +295,7 @@ describe('Cancel sending', function (this: Mocha.Suite) {
               ]?.phase
           )
           .toBe('stopped');
-        if (outcome === 'lost response') {
+        if (outcome === 'lost response' || outcome === 'lost edit response') {
           await page.evaluate(() =>
             globalThis.window.SignalCI?.disconnectForTest()
           );
@@ -282,11 +308,44 @@ describe('Cancel sending', function (this: Mocha.Suite) {
             'The server received the edit before it could be canceled.',
           'lost response':
             'Further attempts stopped. Server receipt is unknown.',
+          'lost edit response':
+            'Further attempts stopped. Server receipt is unknown.',
         }[outcome];
         await expect(page.getByText(notice, { exact: true })).toBeVisible();
         await expect(bubble).toContainText(
           edit ? 'At noon tomorrow' : 'At noon'
         );
+        if (outcome === 'lost edit response') {
+          await friend.waitForEditMessage();
+          server.handlePreparedMultiDeviceMessage = original;
+          await app.close();
+          app = await bootstrap.startApp();
+          const next = await app.getWindow();
+          await clickOnConversation(next, friend);
+          await next
+            .getByTestId(String(id))
+            .getByRole('button', { name: 'More actions' })
+            .click();
+          await next
+            .getByRole('menuitem', { name: 'Edit', exact: true })
+            .click();
+          const sendEdit = next.getByRole('button', {
+            name: 'Send edited message',
+          });
+          await expect(sendEdit).toBeVisible();
+          const composer = await waitForEnabledComposer(next);
+          await typeIntoInput(composer, ' instead', 'At noon tomorrow');
+          await sendEdit.click({ timeout: 5000 });
+          await expect.poll(() => friend.getEditQueueSize()).toBe(1);
+          const { editMessage } = await friend.waitForEditMessage();
+          expect(Number(editMessage.targetSentTimestamp)).toBe(id);
+          const [saved] = await app.getMessagesInDBBySentAt(id);
+          expect(saved?.editHistory?.map(item => item.body)).toEqual([
+            'At noon tomorrow instead',
+            'At noon tomorrow',
+            'At noon',
+          ]);
+        }
       } finally {
         release.resolve();
       }
@@ -297,7 +356,7 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     checkResponse(outcome);
   }
 
-  it('preserves partial group acceptance when a recipient is unavailable', async () => {
+  it('targets the shared original after only one group recipient got the stopped edit', async () => {
     bootstrap = new Bootstrap({ contactCount: 2 });
     await bootstrap.init();
     const { phone, contacts, server } = bootstrap;
@@ -324,7 +383,24 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     // Establish sessions and distribute sender keys before holding the batch.
     await typeIntoInput(input, 'Good morning', '');
     await input.press('Enter');
-    await Promise.all([first.waitForMessage(), second.waitForMessage()]);
+    const [one, two] = await Promise.all([
+      first.waitForMessage(),
+      second.waitForMessage(),
+    ]);
+    const id = Number(one.dataMessage.timestamp);
+    expect(two.dataMessage.timestamp).toBe(one.dataMessage.timestamp);
+    const bubble = page.getByTestId(String(id));
+    const edit = async (before: string, after: string) => {
+      await bubble.getByRole('button', { name: 'More actions' }).click();
+      await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+      const sendEdit = page.getByRole('button', {
+        name: 'Send edited message',
+      });
+      await expect(sendEdit).toBeVisible();
+      await expect(input).toHaveText(before);
+      await input.fill(after);
+      await sendEdit.click({ timeout: 5000 });
+    };
     const prepare = server.prepareMultiDeviceMessage.bind(server);
     const received = Promise.withResolvers<number>();
     const release = Promise.withResolvers<void>();
@@ -336,9 +412,7 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     ) => {
       if (
         target === second.device.aci &&
-        (await app.getMessagesBySentAt(Number(timestamp)))[0]?.localSends?.[
-          Number(timestamp)
-        ]
+        (await app.getMessagesBySentAt(id))[0]?.localSends?.[Number(timestamp)]
       ) {
         received.resolve(Number(timestamp));
         await release.promise;
@@ -347,16 +421,15 @@ describe('Cancel sending', function (this: Mocha.Suite) {
       return prepare(source, target, messages, timestamp);
     };
     try {
-      await typeIntoInput(input, 'Meet at the bridge', '');
-      await input.press('Enter');
-      const id = await received.promise;
-      const bubble = page.getByTestId(String(id));
+      await edit('Good morning', 'Meet at the bridge');
+      const stopped = await received.promise;
       await bubble.getByRole('button', { name: 'More actions' }).click();
       await page.getByRole('menuitem', { name: 'Cancel sending' }).click();
       await expect
         .poll(
           async () =>
-            (await app.getMessagesInDBBySentAt(id))[0]?.localSends?.[id]?.phase
+            (await app.getMessagesInDBBySentAt(id))[0]?.localSends?.[stopped]
+              ?.phase
         )
         .toBe('stopped');
       release.resolve();
@@ -366,10 +439,38 @@ describe('Cancel sending', function (this: Mocha.Suite) {
           { exact: true }
         )
       ).toBeVisible();
-      expect((await first.waitForMessage()).dataMessage.body).toBe(
-        'Meet at the bridge'
-      );
-      expect(second.getMessageQueueSize()).toBe(0);
+      expect(
+        (await first.waitForEditMessage()).editMessage.dataMessage?.body
+      ).toBe('Meet at the bridge');
+      expect(second.getEditQueueSize()).toBe(0);
+      server.prepareMultiDeviceMessage = prepare;
+      // The unregistered peer returns. A message from that peer restores
+      // eligibility for the next group send.
+      await second.sendText(bootstrap.desktop, 'Back online', {
+        group,
+        timestamp: bootstrap.getTimestamp(),
+      });
+      await expect(
+        getTimelineMessageWithText(page, 'Back online')
+      ).toBeVisible();
+      await edit('Meet at the bridge', 'Meet at the station');
+      await expect
+        .poll(() => [first.getEditQueueSize(), second.getEditQueueSize()])
+        .toEqual([1, 1]);
+      const edits = await Promise.all([
+        first.waitForEditMessage(),
+        second.waitForEditMessage(),
+      ]);
+      for (const { editMessage } of edits) {
+        expect(Number(editMessage.targetSentTimestamp)).toBe(id);
+        expect(editMessage.dataMessage?.body).toBe('Meet at the station');
+      }
+      const [saved] = await app.getMessagesInDBBySentAt(id);
+      expect(saved?.editHistory?.map(item => item.body)).toEqual([
+        'Meet at the station',
+        'Meet at the bridge',
+        'Good morning',
+      ]);
     } finally {
       release.resolve();
     }
