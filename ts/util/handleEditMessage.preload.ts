@@ -136,6 +136,7 @@ export async function handleEditMessage(
         .map(([id]) => id);
       const changes = getRecipientUpdateChanges({
         log,
+        authorId: editAttributes.fromId,
         message: mainMessageModel.attributes,
         targetTimestamp: transcript.timestamp,
         recipientIds,
@@ -173,7 +174,11 @@ export async function handleEditMessage(
     ? {
         ...latest,
         ...(isOutgoing(beforeEdit) && {
-          sendStateByConversationId: getEditSendStates(beforeEdit, latest),
+          sendStateByConversationId: getEditSendStates(
+            beforeEdit,
+            latest,
+            editAttributes.fromId
+          ),
         }),
       }
     : {

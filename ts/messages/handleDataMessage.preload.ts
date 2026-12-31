@@ -196,6 +196,7 @@ export async function handleDataMessage(
 
         const changes = getRecipientUpdateChanges({
           log,
+          authorId: fromContact?.id,
           message: toUpdate.attributes,
           targetTimestamp: message.attributes.sent_at,
           recipientIds,

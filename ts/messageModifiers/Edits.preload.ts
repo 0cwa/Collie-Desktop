@@ -29,6 +29,9 @@ export type EditAttributesType = {
 };
 
 const edits = new Map<string, EditAttributesType>();
+// Only include jobs that have reached the conversation queue. A deferred
+// edit keeps its place in edits even when its job rejoins at the tail.
+const queuedTargets = new WeakMap<EditAttributesType, string>();
 
 export async function applyPendingEdits(
   message: MessageModel,
@@ -50,23 +53,9 @@ export async function applyPendingEdits(
 }
 
 export function forMessage(
-  messageAttributes: Pick<
-    MessageAttributesType,
-    | 'conversationId'
-    | 'editMessageTimestamp'
-    | 'sent_at'
-    | 'source'
-    | 'sourceServiceId'
-    | 'timestamp'
-    | 'type'
-  >,
-  through?: EditAttributesType
+  messageAttributes: MessageAttributesType,
+  { queuedOnly = false } = {}
 ): Array<EditAttributesType> {
-  const sentAt =
-    through?.targetSentTimestamp ??
-    getMessageSentTimestamp(messageAttributes, { log });
-  const editValues = Array.from(edits.values());
-
   if (!isAttachmentDownloadQueueEmpty()) {
     log.info(
       'forMessage attachmentDownloadQueue not empty, not processing edits'
@@ -75,21 +64,22 @@ export function forMessage(
     return [];
   }
 
-  // A deferred job can rejoin the conversation queue behind a later edit.
-  // Keep the receiver's insertion order, stopping at this job's envelope.
-  const matchingEdits: Array<EditAttributesType> = [];
-  for (const item of editValues) {
-    if (
-      item.targetSentTimestamp === sentAt &&
+  // During recursive replay, only look for children of the new revision.
+  // A queued job can resume work across any still-present revision of the
+  // same message, including later envelopes left pending by a failed write.
+  const targets = queuedOnly
+    ? new Set([
+        messageAttributes.sent_at,
+        ...(messageAttributes.editHistory ?? []).map(edit => edit.timestamp),
+      ])
+    : new Set([getMessageSentTimestamp(messageAttributes, { log })]);
+  const matchingEdits = Array.from(edits.values()).filter(
+    item =>
+      (!queuedOnly || queuedTargets.get(item) === messageAttributes.id) &&
+      targets.has(item.targetSentTimestamp) &&
       item.conversationId === messageAttributes.conversationId &&
       item.fromId === getAuthorId(messageAttributes)
-    ) {
-      matchingEdits.push(item);
-    }
-    if (item === through) {
-      break;
-    }
-  }
+  );
 
   if (matchingEdits.length > 0) {
     const editsLogIds = matchingEdits.map(item => item.message.sent_at);
@@ -154,13 +144,8 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
       const message = window.MessageCache.register(
         new MessageModel(targetMessage)
       );
-      if (edits.get(edit.envelopeId) === edit) {
-        await applyPendingEdits(
-          message,
-          forMessage(message.attributes, edit),
-          0
-        );
-      }
+      const pending = forMessage(targetMessage, { queuedOnly: true });
+      await applyPendingEdits(message, pending, 0);
     };
 
     const run = async (after?: Promise<void>): Promise<void> => {
@@ -171,6 +156,7 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
         await conversation.queueJob('Edits.onEdit', async () => {
           // A send may already hold this queue, or cancellation may need it
           // to finish. Never hold either queue while waiting to enter the other.
+          queuedTargets.set(edit, target.id);
           const queue = revisionQueues.get(target.id);
           if (queue.pending || queue.size) {
             drop(run(queue.onIdle()));

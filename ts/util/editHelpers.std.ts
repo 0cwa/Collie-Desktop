@@ -166,42 +166,37 @@ export function getChangesForPropAtTimestamp<T extends keyof EditHistoryType>({
   return partialProps;
 }
 
-// Older clients sometimes recorded a receipt only on the visible edit.
-// Preserve the stronger state for known recipients of that same revision.
-// Only a direct chat can infer a missing recipient from the conversation.
+// A legacy linked edit may have inherited the original's visible states.
+// The sender's own Sent entry is stamped with the transcript timestamp.
+// Recipient receipt times can be shared across edits and cannot identify one.
 export function getEditSendStates(
   message: MessageAttributesType,
-  edit: EditHistoryType
+  edit: EditHistoryType,
+  authorId: string | undefined
 ): SendStateByConversationId {
   const states = { ...edit.sendStateByConversationId };
-  if (message.editMessageTimestamp === edit.timestamp) {
-    for (const [id, visible] of Object.entries(
-      message.sendStateByConversationId ?? {}
-    )) {
-      const prior = getOwn(states, id);
-      if (!prior) {
-        if (id === message.conversationId) {
-          states[id] = visible;
-        }
-      } else if (
-        isSent(prior.status) &&
-        visible.status !== SendStatus.Skipped &&
-        maxStatus(prior.status, visible.status) !== prior.status &&
-        // A linked edit could also leave the previous send's state visible.
-        // Its receipt can postdate this edit, so check the history as well.
-        visible.updatedAt != null &&
-        visible.updatedAt >= edit.timestamp &&
-        !message.editHistory?.some(older => {
-          const state = older.sendStateByConversationId?.[id];
-          return (
-            older.timestamp !== edit.timestamp &&
-            state?.status === visible.status &&
-            state.updatedAt === visible.updatedAt
-          );
-        })
-      ) {
-        states[id] = visible;
+  if (message.editMessageTimestamp !== edit.timestamp) {
+    return states;
+  }
+
+  const visible = message.sendStateByConversationId ?? {};
+  const sender = authorId == null ? undefined : getOwn(visible, authorId);
+  const matchesEdit =
+    sender?.status === SendStatus.Sent && sender.updatedAt === edit.timestamp;
+  for (const [id, state] of Object.entries(visible)) {
+    const prior = getOwn(states, id);
+    if (!prior) {
+      // A direct transcript can omit its peer.
+      if (id === message.conversationId) {
+        states[id] = state;
       }
+    } else if (
+      matchesEdit &&
+      isSent(prior.status) &&
+      state.status !== SendStatus.Skipped &&
+      maxStatus(prior.status, state.status) !== prior.status
+    ) {
+      states[id] = state;
     }
   }
   return states;
@@ -211,12 +206,14 @@ export function getEditSendStates(
 // recipient update. Both acknowledge only the revision they were sent for.
 export function getRecipientUpdateChanges({
   log,
+  authorId,
   message,
   targetTimestamp,
   recipientIds,
   unidentifiedDeliveries,
 }: {
   log: LoggerType;
+  authorId: string | undefined;
   message: MessageAttributesType;
   targetTimestamp: number;
   recipientIds: ReadonlyArray<string>;
@@ -234,7 +231,7 @@ export function getRecipientUpdateChanges({
   }
 
   const states = edit
-    ? getEditSendStates(message, edit)
+    ? getEditSendStates(message, edit, authorId)
     : { ...message.sendStateByConversationId };
   for (const id of recipientIds) {
     const previous = getOwn(states, id);
