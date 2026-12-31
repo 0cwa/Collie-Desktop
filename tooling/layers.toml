@@ -390,6 +390,15 @@ paths = [
   "ts/test-electron/services/backupFolder_test.preload.ts",
 ]
 
+[layers.history-transfer]
+kind = "feature"
+about = "Transfer retained history from an explicitly approved linked phone"
+paths = [
+  "docs/HISTORY-TRANSFER.md",
+  "ts/services/backups/historyTransferPolicy.std.ts",
+  "ts/test-node/services/backups/historyTransferPolicy_test.std.ts",
+]
+
 [layers.backup-media-selection]
 kind = "feature"
 about = "Choose media categories for each local backup"
