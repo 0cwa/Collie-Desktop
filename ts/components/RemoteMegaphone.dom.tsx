@@ -3,7 +3,10 @@
 
 import { useCallback, type JSX } from 'react';
 
-import type { RemoteActionableMegaphoneType } from '../types/Megaphone.std.ts';
+import {
+  MegaphoneCtaId,
+  type RemoteActionableMegaphoneType,
+} from '../types/Megaphone.std.ts';
 import type { LocalizerType } from '../types/Util.std.ts';
 import { Megaphone } from './Megaphone.dom.tsx';
 
@@ -40,15 +43,27 @@ export function RemoteMegaphone({
     return null;
   }, [remoteMegaphoneId, secondaryCtaId, onInteractWithMegaphone]);
 
+  const isDonation =
+    primaryCtaId === MegaphoneCtaId.Donate ||
+    secondaryCtaId === MegaphoneCtaId.Donate;
+
   return (
     <Megaphone
       i18n={i18n}
-      title={title}
-      body={body}
-      imagePath={imagePath}
+      title={isDonation ? i18n('icu:CollieDonations__calloutTitle') : title}
+      body={isDonation ? i18n('icu:CollieDonations__calloutBody') : body}
+      imagePath={isDonation ? 'images/collie-donate-heart.svg' : imagePath}
       isFullSize={isFullSize}
-      primaryCtaText={primaryCtaText}
-      secondaryCtaText={secondaryCtaText}
+      primaryCtaText={
+        primaryCtaId === MegaphoneCtaId.Donate
+          ? i18n('icu:PreferencesDonations__donate-button')
+          : primaryCtaText
+      }
+      secondaryCtaText={
+        secondaryCtaId === MegaphoneCtaId.Donate
+          ? i18n('icu:PreferencesDonations__donate-button')
+          : secondaryCtaText
+      }
       testId="RemoteMegaphone"
       onClickNarrowMegaphone={onClickNarrowMegaphone}
       onClickPrimaryCta={primaryCtaId ? onClickPrimaryCta : null}

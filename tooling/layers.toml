@@ -87,6 +87,7 @@ about = "Support Collie and donation entry points"
 paths = [
   "ts/components/collie/CollieDonations.dom.tsx",
   "_locales/en/collie/donations.json",
+  "images/collie-donate-heart.svg",
 ]
 
 [layers.signal-donation-removal]

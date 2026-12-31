@@ -1,4 +1,12 @@
 {
+  "icu:CollieDonations__calloutTitle": {
+    "messageformat": "Support Collie",
+    "description": "Title of the donation reminder in the chat list"
+  },
+  "icu:CollieDonations__calloutBody": {
+    "messageformat": "Your donation helps keep Collie free and open source.",
+    "description": "Tagline below the donation reminder title"
+  },
   "icu:CollieDonations__title": {
     "messageformat": "Donate to Collie",
     "description": "Heading shown on the Collie donations settings screen"
