@@ -8091,8 +8091,8 @@ packages:
     peerDependencies:
       tslib: '2'
 
-  glob@14.0.6:
-    resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==, tarball: https://registry.npmjs.org/glob/-/glob-14.0.6.tgz}
+  glob@14.0.9:
+    resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==, tarball: https://registry.npmjs.org/glob/-/glob-14.0.9.tgz}
     engines: {node: 18 || 20 || >=22}
 
   glob@7.2.3:
@@ -19514,7 +19514,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  glob@14.0.6:
+  glob@14.0.9:
     dependencies:
       minimatch: 11.0.10
       minipass: 7.1.3
@@ -21085,7 +21085,7 @@ snapshots:
       diff: 8.0.4
       escape-string-regexp: 4.0.0
       find-up: 5.0.0
-      glob: 14.0.6
+      glob: 14.0.9
       he: 1.2.0
       is-path-inside: 3.0.3
       js-yaml: 4.3.2
