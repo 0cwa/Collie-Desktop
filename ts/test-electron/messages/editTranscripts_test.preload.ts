@@ -190,25 +190,38 @@ describe('edit transcripts', () => {
     );
   });
 
-  it('preserves a delivery recorded only on the visible edit by an older client', async () => {
-    const { b, transcript, receive, load, model, peer } = await setupEdits();
-    await receive(transcript(b, 'B'));
-    const delivered = { status: SendStatus.Delivered, updatedAt: b + 10 };
-    model.set({
-      sendStateByConversationId: {
-        ...model.get('sendStateByConversationId'),
-        [peer.id]: delivered,
-      },
+  for (const stamp of ['A', 'B']) {
+    it(`only credits visible delivery to B with B's sender stamp (saved ${stamp})`, async () => {
+      const { b, transcript, receive, load, model, peer } = await setupEdits();
+      const original = model.get('sendStateByConversationId');
+      await receive(transcript(b, 'B'));
+      const delivered = { status: SendStatus.Delivered, updatedAt: b + 10 };
+      // With A's stamp the draft saved this same record for an A delivery
+      // during B's schema upgrade and a B delivery before B was indexed.
+      const visible =
+        stamp === 'A' ? original : model.get('sendStateByConversationId');
+      model.set({
+        sendStateByConversationId: {
+          ...visible,
+          [peer.id]: delivered,
+        },
+      });
+      await window.MessageCache.saveMessage(model);
+      await receive(transcript(b, 'retry'));
+      const saved = await load();
+      const expected =
+        stamp === 'B' ? delivered : { status: SendStatus.Sent, updatedAt: b };
+      assert.deepEqual(saved?.sendStateByConversationId?.[peer.id], expected);
+      assert.deepEqual(
+        saved?.editHistory?.[0]?.sendStateByConversationId?.[peer.id],
+        expected
+      );
+      assert.strictEqual(
+        saved?.editHistory?.[1]?.sendStateByConversationId?.[peer.id]?.status,
+        SendStatus.Sent
+      );
     });
-    await window.MessageCache.saveMessage(model);
-    await receive(transcript(b, 'retry'));
-    const saved = await load();
-    assert.deepEqual(saved?.sendStateByConversationId?.[peer.id], delivered);
-    assert.deepEqual(
-      saved?.editHistory?.[0]?.sendStateByConversationId?.[peer.id],
-      delivered
-    );
-  });
+  }
 
   for (const duplicate of [true, false]) {
     it(`keeps A's delivery off B when ${duplicate ? 'retrying B' : 'receiving C'} on a legacy message`, async () => {
@@ -507,82 +520,106 @@ describe('edit transcripts', () => {
   }
 
   for (const target of ['A', 'B']) {
-    for (const failFirst of [false, true]) {
-      it(`applies deferred C before D targeting ${target}${failFirst ? ' after C fails once' : ''}`, async () => {
-        const {
-          a,
-          b,
-          c,
-          model,
-          conversation,
-          sender,
-          transcript,
-          load,
-          receive,
-        } = await setupEdits();
-        await receive(transcript(b, 'B'));
-        const releaseRevision = Promise.withResolvers<void>();
-        const revisions = revisionQueues.get(model.id);
-        const revision = revisions.add(() => releaseRevision.promise);
-        const order: Array<string> = [];
-        const queue = (timestamp: number, body: string) =>
-          onEdit({
-            ...sender,
-            message: transcript(timestamp, body),
-            targetSentTimestamp: body === 'D' && target === 'B' ? b : a,
-            envelopeId: generateUuid(),
-            removeFromMessageReceiverCache: () => {
-              order.push(body);
-            },
-          });
+    for (const delay of ['lookup', 'revision']) {
+      for (const failFirst of [false, true]) {
+        it(`applies C before D targeting ${target} after a delayed ${delay}${failFirst ? ' and a failed write' : ''}`, async () => {
+          const {
+            a,
+            b,
+            c,
+            model,
+            conversation,
+            sender,
+            transcript,
+            load,
+            receive,
+          } = await setupEdits();
+          await receive(transcript(b, 'B'));
+          const order: Array<string> = [];
+          const queue = (timestamp: number, body: string) =>
+            onEdit({
+              ...sender,
+              message: transcript(timestamp, body),
+              targetSentTimestamp: body === 'D' && target === 'B' ? b : a,
+              envelopeId: generateUuid(),
+              removeFromMessageReceiverCache: () => {
+                order.push(body);
+              },
+            });
 
-        const { invoke, sql } = stubSql();
-        const saves = invoke.withArgs('write', 'saveEditedMessage');
-        try {
-          if (failFirst) {
-            saves.onFirstCall().rejects(new Error('C write failed'));
-          }
-          await queue(c, 'C');
-          // Let D enter the conversation queue before the revision releases C.
-          const entered = Promise.withResolvers<void>();
-          const resume = Promise.withResolvers<void>();
-          const busy = conversation.queueJob('wait for D', async () => {
-            entered.resolve();
-            await resume.promise;
-          });
+          const { invoke, sql } = stubSql();
+          const saves = invoke.withArgs('write', 'saveEditedMessage');
           try {
-            await entered.promise;
-            await queue(c + 1, 'D');
+            if (failFirst) {
+              saves.onFirstCall().rejects(new Error('C write failed'));
+            }
+            if (delay === 'lookup') {
+              const resume = Promise.withResolvers<void>();
+              const cache = window.MessageCache;
+              const find = cache.findBySentAt.bind(cache);
+              const lookup = sinon.stub(cache, 'findBySentAt').callThrough();
+              lookup.onFirstCall().callsFake(async (...args) => {
+                await resume.promise;
+                return find(...args);
+              });
+              const earlier = queue(c, 'C');
+              try {
+                await queue(c + 1, 'D');
+                await conversation.queueJob(
+                  'wait for D',
+                  async () => undefined
+                );
+              } finally {
+                lookup.restore();
+                resume.resolve();
+                await earlier;
+              }
+            } else {
+              const releaseRevision = Promise.withResolvers<void>();
+              const revisions = revisionQueues.get(model.id);
+              const revision = revisions.add(() => releaseRevision.promise);
+              await queue(c, 'C');
+              // Let D enter the conversation queue before the revision releases C.
+              const entered = Promise.withResolvers<void>();
+              const resume = Promise.withResolvers<void>();
+              const busy = conversation.queueJob('wait for D', async () => {
+                entered.resolve();
+                await resume.promise;
+              });
+              try {
+                await entered.promise;
+                await queue(c + 1, 'D');
+              } finally {
+                releaseRevision.resolve();
+                await revision;
+                await revisions.onIdle();
+                resume.resolve();
+                await busy;
+              }
+            }
+            await conversation.queueJob(
+              'wait for both edit jobs',
+              async () => undefined
+            );
           } finally {
-            releaseRevision.resolve();
-            await revision;
-            await revisions.onIdle();
-            resume.resolve();
-            await busy;
+            sql.restore();
           }
-
-          await conversation.queueJob(
-            'wait for both edit jobs',
-            async () => undefined
+          assert.deepEqual(
+            saves.getCalls().map(({ args }) => {
+              const [message] = args[2] as [MessageAttributesType];
+              return message.body;
+            }),
+            failFirst ? ['C', 'C', 'D'] : ['C', 'D']
           );
-        } finally {
-          sql.restore();
-        }
-        assert.deepEqual(
-          saves.getCalls().map(({ args }) => {
-            const [message] = args[2] as [MessageAttributesType];
-            return message.body;
-          }),
-          failFirst ? ['C', 'C', 'D'] : ['C', 'D']
-        );
-        assert.deepEqual(order, ['C', 'D']);
-        const saved = await load();
-        assert.strictEqual(saved?.body, 'D');
-        assert.deepEqual(
-          saved?.editHistory?.map(edit => edit.body),
-          ['D', 'C', 'B', 'A']
-        );
-      });
+          assert.deepEqual(order, ['C', 'D']);
+          const saved = await load();
+          assert.strictEqual(saved?.body, 'D');
+          assert.deepEqual(
+            saved?.editHistory?.map(edit => edit.body),
+            ['D', 'C', 'B', 'A']
+          );
+        });
+      }
     }
   }
 

@@ -29,8 +29,8 @@ export type EditAttributesType = {
 };
 
 const edits = new Map<string, EditAttributesType>();
-// Only include jobs that have reached the conversation queue. A deferred
-// edit keeps its place in edits even when its job rejoins at the tail.
+// The map above records arrival order, before asynchronous target lookups.
+// Remember which jobs reached the conversation queue even across retries.
 const queuedTargets = new WeakMap<EditAttributesType, string>();
 
 export async function applyPendingEdits(
@@ -54,7 +54,7 @@ export async function applyPendingEdits(
 
 export function forMessage(
   messageAttributes: MessageAttributesType,
-  { queuedOnly = false } = {}
+  { throughLastQueued = false } = {}
 ): Array<EditAttributesType> {
   if (!isAttachmentDownloadQueueEmpty()) {
     log.info(
@@ -67,7 +67,7 @@ export function forMessage(
   // During recursive replay, only look for children of the new revision.
   // A queued job can resume work across any still-present revision of the
   // same message, including later envelopes left pending by a failed write.
-  const targets = queuedOnly
+  const targets = throughLastQueued
     ? new Set([
         messageAttributes.sent_at,
         ...(messageAttributes.editHistory ?? []).map(edit => edit.timestamp),
@@ -75,11 +75,20 @@ export function forMessage(
     : new Set([getMessageSentTimestamp(messageAttributes, { log })]);
   const matchingEdits = Array.from(edits.values()).filter(
     item =>
-      (!queuedOnly || queuedTargets.get(item) === messageAttributes.id) &&
       targets.has(item.targetSentTimestamp) &&
       item.conversationId === messageAttributes.conversationId &&
-      item.fromId === getAuthorId(messageAttributes)
+      item.fromId === getAuthorId(messageAttributes) &&
+      (!queuedTargets.has(item) ||
+        queuedTargets.get(item) === messageAttributes.id)
   );
+  if (throughLastQueued) {
+    // An earlier lookup may still be pending. Include it when the saved
+    // message proves the target, but leave later arrivals to their jobs.
+    const last = matchingEdits.findLastIndex(
+      item => queuedTargets.get(item) === messageAttributes.id
+    );
+    matchingEdits.splice(last + 1);
+  }
 
   if (matchingEdits.length > 0) {
     const editsLogIds = matchingEdits.map(item => item.message.sent_at);
@@ -144,7 +153,7 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
       const message = window.MessageCache.register(
         new MessageModel(targetMessage)
       );
-      const pending = forMessage(targetMessage, { queuedOnly: true });
+      const pending = forMessage(targetMessage, { throughLastQueued: true });
       await applyPendingEdits(message, pending, 0);
     };
 

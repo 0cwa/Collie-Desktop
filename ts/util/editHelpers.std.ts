@@ -168,7 +168,9 @@ export function getChangesForPropAtTimestamp<T extends keyof EditHistoryType>({
 
 // A legacy linked edit may have inherited the original's visible states.
 // The sender's own Sent entry is stamped with the transcript timestamp.
-// Recipient receipt times can be shared across edits and cannot identify one.
+// With the original sender stamp, a receipt during edit preparation and
+// an early receipt for the edit could leave identical visible-only delivery
+// states. Neither the receipt time nor a missing history entry resolves that.
 export function getEditSendStates(
   message: MessageAttributesType,
   edit: EditHistoryType,
