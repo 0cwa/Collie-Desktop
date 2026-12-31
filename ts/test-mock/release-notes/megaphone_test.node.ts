@@ -71,11 +71,23 @@ describe('megaphone', function (this: Mocha.Suite) {
     const megaphoneEl = secondWindow.getByTestId('RemoteMegaphone');
     await megaphoneEl.waitFor();
 
-    await expect(megaphoneEl.locator('text=/Donate Today/')).toBeVisible();
-    await expect(megaphoneEl.locator('img')).toBeVisible();
+    await expect(
+      megaphoneEl.getByRole('heading', { name: 'Support Collie' })
+    ).toBeVisible();
+    await expect(megaphoneEl).toContainText(
+      'Your donation helps keep Collie free and open source.'
+    );
+    await expect(megaphoneEl.locator('img')).toHaveAttribute(
+      'src',
+      'images/collie-donate-heart.svg'
+    );
     await expect(
       megaphoneEl.getByText('Donate', { exact: true })
     ).toBeVisible();
     await expect(megaphoneEl.locator('text=/Not now/')).toBeVisible();
+    await megaphoneEl.getByRole('button', { name: 'Donate' }).click();
+    await expect(
+      secondWindow.getByTestId('collie-donations-page')
+    ).toBeVisible();
   });
 });
