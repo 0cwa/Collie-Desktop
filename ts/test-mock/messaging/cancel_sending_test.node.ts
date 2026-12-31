@@ -218,6 +218,65 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     await submitDuringCancellation(false);
   });
 
+  it('recovers a formatted edit draft after interrupted cancellation on restart', async () => {
+    await link();
+    const [friend] = bootstrap.contacts;
+    strictAssert(friend, 'Missing contact');
+    const page = await app.getWindow();
+    await friend.sendText(bootstrap.desktop, 'When shall we meet?', {
+      timestamp: bootstrap.getTimestamp(),
+    });
+    await clickOnConversation(page, friend);
+    await friend.waitForMessage();
+    await page.evaluate(() => globalThis.window.SignalCI?.disconnectForTest());
+    const input = await waitForEnabledComposer(page);
+    await typeIntoInput(input, 'On Monday', '');
+    await input.press('Enter');
+    const bubble = getTimelineMessageWithText(page, 'On Monday');
+    await bubble.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    await expect(input).toHaveText('On Monday');
+    await input.fill('On Tuesday');
+    await input.press('ControlOrMeta+a');
+    await input.press('ControlOrMeta+b');
+    await input.press('ArrowRight');
+    // Simulate exit between the message deletion and the batched draft
+    // update. Leave the old edit target in the saved conversation.
+    await app.executeInPreload(`(() => {
+      window.reduxActions.composer.detachCanceledEdit = () => {};
+    })()`);
+    await bubble.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Cancel sending' }).click();
+    await expect(bubble).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Send edited message' })
+    ).toBeVisible();
+    await app.close();
+    app = await bootstrap.startApp();
+    const next = await app.getWindow();
+    await clickOnConversation(next, friend);
+    const draft = await waitForEnabledComposer(next);
+    await expect(getTimelineMessageWithText(next, 'On Monday')).toHaveCount(0);
+    await expect(
+      next.getByRole('button', { name: 'Send edited message' })
+    ).toHaveCount(0);
+    await expect(draft).toHaveText('On Tuesday');
+    expect(friend.getMessageQueueSize()).toBe(0);
+    expect(friend.getEditQueueSize()).toBe(0);
+    await draft.press('Enter');
+    await expect.poll(() => friend.getMessageQueueSize()).toBe(1);
+    const { dataMessage } = await friend.waitForMessage();
+    expect(dataMessage.body).toBe('On Tuesday');
+    expect(dataMessage.bodyRanges).toMatchObject([
+      {
+        start: 0,
+        length: 10,
+        associatedValue: { style: Proto.BodyRange.Style.BOLD },
+      },
+    ]);
+    expect(friend.getEditQueueSize()).toBe(0);
+  });
+
   const outcomes = [
     'accepted',
     'lost response',
