@@ -519,6 +519,28 @@ describe('edit transcripts', () => {
     });
   }
 
+  async function delayFirstLookup(
+    earlier: () => Promise<void>,
+    later: () => Promise<void>
+  ) {
+    const resume = Promise.withResolvers<void>();
+    const cache = window.MessageCache;
+    const find = cache.findBySentAt.bind(cache);
+    const lookup = sinon.stub(cache, 'findBySentAt').callThrough();
+    lookup.onFirstCall().callsFake(async (...args) => {
+      await resume.promise;
+      return find(...args);
+    });
+    const first = earlier();
+    try {
+      await later();
+    } finally {
+      lookup.restore();
+      resume.resolve();
+      await first;
+    }
+  }
+
   for (const target of ['A', 'B']) {
     for (const delay of ['lookup', 'revision']) {
       for (const failFirst of [false, true]) {
@@ -554,26 +576,16 @@ describe('edit transcripts', () => {
               saves.onFirstCall().rejects(new Error('C write failed'));
             }
             if (delay === 'lookup') {
-              const resume = Promise.withResolvers<void>();
-              const cache = window.MessageCache;
-              const find = cache.findBySentAt.bind(cache);
-              const lookup = sinon.stub(cache, 'findBySentAt').callThrough();
-              lookup.onFirstCall().callsFake(async (...args) => {
-                await resume.promise;
-                return find(...args);
-              });
-              const earlier = queue(c, 'C');
-              try {
-                await queue(c + 1, 'D');
-                await conversation.queueJob(
-                  'wait for D',
-                  async () => undefined
-                );
-              } finally {
-                lookup.restore();
-                resume.resolve();
-                await earlier;
-              }
+              await delayFirstLookup(
+                () => queue(c, 'C'),
+                async () => {
+                  await queue(c + 1, 'D');
+                  await conversation.queueJob(
+                    'wait for D',
+                    async () => undefined
+                  );
+                }
+              );
             } else {
               const releaseRevision = Promise.withResolvers<void>();
               const revisions = revisionQueues.get(model.id);
@@ -621,6 +633,70 @@ describe('edit transcripts', () => {
         });
       }
     }
+  }
+
+  for (const failAt of [undefined, 'C', 'D', 'E']) {
+    it(`replays E targeting C after D targeting B${failAt ? ` when ${failAt} fails once` : ''}`, async () => {
+      const { a, b, c, conversation, sender, transcript, receive, load } =
+        await setupEdits();
+      await receive(transcript(b, 'B'));
+      const confirmed: Array<string> = [];
+      const queue = (
+        timestamp: number,
+        body: string,
+        targetSentTimestamp: number
+      ) =>
+        onEdit({
+          ...sender,
+          message: transcript(timestamp, body),
+          targetSentTimestamp,
+          envelopeId: generateUuid(),
+          removeFromMessageReceiverCache: () => confirmed.push(body),
+        });
+
+      const { invoke, sql } = stubSql();
+      const saves = invoke.withArgs('write', 'saveEditedMessage');
+      const order = ['C', 'D', 'E'];
+      const beforeRetry = failAt
+        ? order.slice(0, order.indexOf(failAt))
+        : order;
+      if (failAt) {
+        saves
+          .onCall(beforeRetry.length)
+          .rejects(new Error('edit write failed'));
+      }
+      try {
+        await delayFirstLookup(
+          () => queue(c, 'C', a),
+          async () => {
+            // D reaches the queue first. E has no target until C is saved.
+            await conversation.queueJob('hold D', async () => {
+              await queue(c + 1, 'D', b);
+              await queue(c + 2, 'E', c);
+            });
+            await conversation.queueJob('wait for D', async () => undefined);
+            assert.deepEqual(confirmed, beforeRetry);
+          }
+        );
+        await conversation.queueJob('wait for C', async () => undefined);
+      } finally {
+        sql.restore();
+      }
+      assert.deepEqual(
+        saves.getCalls().map(({ args }) => {
+          const [message] = args[2] as [MessageAttributesType];
+          return message.body;
+        }),
+        order.flatMap(body => (body === failAt ? [body, body] : [body]))
+      );
+      assert.deepEqual(confirmed, order);
+      const saved = await load();
+      assert.strictEqual(saved?.body, 'E');
+      assert.deepEqual(
+        saved?.editHistory?.map(edit => edit.body),
+        ['E', 'D', 'C', 'B', 'A']
+      );
+    });
   }
 
   it('keeps all recipients when a full C and smaller retry arrive before B', async () => {

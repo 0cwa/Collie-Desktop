@@ -29,32 +29,51 @@ export type EditAttributesType = {
 };
 
 const edits = new Map<string, EditAttributesType>();
-// The map above records arrival order, before asynchronous target lookups.
-// Remember which jobs reached the conversation queue even across retries.
-const queuedTargets = new WeakMap<EditAttributesType, string>();
+// Keep arrival order in edits, even when a lookup or a missing parent delays
+// an envelope. Remember ready edits across failed writes and queue retries.
+const queuedTargets = new WeakMap<
+  EditAttributesType,
+  { messageId: string; depth: number }
+>();
 
-export async function applyPendingEdits(
+export async function onEditSaved(
   message: MessageModel,
-  pending: ReadonlyArray<EditAttributesType>,
-  recursionCount: number
+  replayDepth?: number
 ): Promise<void> {
-  for (const edit of pending) {
-    // Another queued job may have handled or replaced this envelope.
-    if (edits.get(edit.envelopeId) !== edit) {
-      continue;
-    }
+  const children = forMessage(message.attributes);
+  for (const child of children) {
+    queuedTargets.set(child, {
+      messageId: message.id,
+      depth: (replayDepth ?? 0) + 1,
+    });
+  }
+  // During replay the existing loop will pick up these children in arrival
+  // order alongside edits targeting other revisions of this message.
+  if (replayDepth == null && children.length > 0) {
+    await applyPendingEdits(message, message.attributes);
+  }
+}
+
+async function applyPendingEdits(
+  message: MessageModel,
+  saved: MessageAttributesType
+): Promise<void> {
+  let [edit] = forMessage(saved, { nextQueued: true });
+  while (edit) {
+    const depth = queuedTargets.get(edit)?.depth ?? 0;
     // oxlint-disable-next-line no-await-in-loop
-    await handleEditMessage(message.attributes, edit, recursionCount);
+    await handleEditMessage(message.attributes, edit, depth);
     if (edits.get(edit.envelopeId) === edit) {
       edits.delete(edit.envelopeId);
       edit.removeFromMessageReceiverCache();
     }
+    [edit] = forMessage(message.attributes, { nextQueued: true });
   }
 }
 
 export function forMessage(
   messageAttributes: MessageAttributesType,
-  { throughLastQueued = false } = {}
+  { nextQueued = false } = {}
 ): Array<EditAttributesType> {
   if (!isAttachmentDownloadQueueEmpty()) {
     log.info(
@@ -64,30 +83,35 @@ export function forMessage(
     return [];
   }
 
-  // During recursive replay, only look for children of the new revision.
+  // After saving a revision, only look for children of that revision.
   // A queued job can resume work across any still-present revision of the
   // same message, including later envelopes left pending by a failed write.
-  const targets = throughLastQueued
+  const targets = nextQueued
     ? new Set([
         messageAttributes.sent_at,
         ...(messageAttributes.editHistory ?? []).map(edit => edit.timestamp),
       ])
     : new Set([getMessageSentTimestamp(messageAttributes, { log })]);
-  const matchingEdits = Array.from(edits.values()).filter(
-    item =>
-      targets.has(item.targetSentTimestamp) &&
-      item.conversationId === messageAttributes.conversationId &&
-      item.fromId === getAuthorId(messageAttributes) &&
-      (!queuedTargets.has(item) ||
-        queuedTargets.get(item) === messageAttributes.id)
-  );
-  if (throughLastQueued) {
-    // An earlier lookup may still be pending. Include it when the saved
-    // message proves the target, but leave later arrivals to their jobs.
-    const last = matchingEdits.findLastIndex(
-      item => queuedTargets.get(item) === messageAttributes.id
-    );
-    matchingEdits.splice(last + 1);
+  const matchingEdits: Array<EditAttributesType> = [];
+  for (const item of edits.values()) {
+    const queued = queuedTargets.get(item);
+    if (
+      !targets.has(item.targetSentTimestamp) ||
+      item.conversationId !== messageAttributes.conversationId ||
+      item.fromId !== getAuthorId(messageAttributes) ||
+      (queued && queued.messageId !== messageAttributes.id)
+    ) {
+      continue;
+    }
+    // A queued job also covers earlier matching envelopes whose lookups
+    // are still pending. Leave later arrivals to their own jobs.
+    if (nextQueued && queued) {
+      return [matchingEdits[0] ?? item];
+    }
+    matchingEdits.push(item);
+  }
+  if (nextQueued) {
+    return [];
   }
 
   if (matchingEdits.length > 0) {
@@ -153,8 +177,7 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
       const message = window.MessageCache.register(
         new MessageModel(targetMessage)
       );
-      const pending = forMessage(targetMessage, { throughLastQueued: true });
-      await applyPendingEdits(message, pending, 0);
+      await applyPendingEdits(message, targetMessage);
     };
 
     const run = async (after?: Promise<void>): Promise<void> => {
@@ -165,7 +188,7 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
         await conversation.queueJob('Edits.onEdit', async () => {
           // A send may already hold this queue, or cancellation may need it
           // to finish. Never hold either queue while waiting to enter the other.
-          queuedTargets.set(edit, target.id);
+          queuedTargets.set(edit, { messageId: target.id, depth: 0 });
           const queue = revisionQueues.get(target.id);
           if (queue.pending || queue.size) {
             drop(run(queue.onIdle()));

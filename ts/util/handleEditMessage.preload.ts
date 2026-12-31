@@ -45,7 +45,7 @@ import { itemStorage } from '../textsecure/Storage.dom.ts';
 
 const log = createLogger('handleEditMessage');
 
-const RECURSION_LIMIT = 15;
+const EDIT_DEPTH_LIMIT = 15;
 
 export async function handleEditMessage(
   mainMessage: MessageAttributesType,
@@ -53,14 +53,14 @@ export async function handleEditMessage(
     EditAttributesType,
     'message' | 'conversationId' | 'fromDevice' | 'fromId'
   >,
-  recursionCount = 0
+  replayDepth?: number
 ): Promise<void> {
   const idLog = `handleEditMessage(edit=${
     editAttributes.message.timestamp
   },original=${getMessageIdForLogging(mainMessage)})`;
 
-  if (recursionCount >= RECURSION_LIMIT) {
-    log.warn(`${idLog}: Too much recursion`);
+  if (replayDepth != null && replayDepth >= EDIT_DEPTH_LIMIT) {
+    log.warn(`${idLog}: Too many nested edits`);
     return;
   }
 
@@ -419,12 +419,5 @@ export async function handleEditMessage(
     );
   }
 
-  // Apply any other pending edits that target this message
-  const edits = Edits.forMessage({
-    ...mainMessageModel.attributes,
-    sent_at: editedMessage.timestamp,
-    timestamp: editedMessage.timestamp,
-  });
-  log.info(`${idLog}: ${edits.length} edits`);
-  await Edits.applyPendingEdits(mainMessageModel, edits, recursionCount + 1);
+  await Edits.onEditSaved(mainMessageModel, replayDepth);
 }
