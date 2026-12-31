@@ -28,7 +28,11 @@ import { isAciString } from './isAciString.std.ts';
 import { getMessageIdForLogging } from './idForLogging.dom.ts';
 import { hasErrors } from '../state/selectors/message.preload.ts';
 import { isIncoming, isOutgoing, isStory } from '../messages/helpers.std.ts';
-import { isDirectConversation } from './whatTypeOfConversation.dom.ts';
+import { processEarlyReceipts } from '../messageModifiers/MessageReceipts.preload.ts';
+import { rollbackEdit } from '../messages/cancelSend.std.ts';
+import { getRecipientUpdateChanges } from './editHelpers.std.ts';
+import { SendStatus } from '../messages/MessageSendState.std.ts';
+import { isDirectConversation, isGroup } from './whatTypeOfConversation.dom.ts';
 import { isTooOldToEditMessage } from './isTooOldToEditMessage.std.ts';
 import { queueAttachmentDownloads } from './queueAttachmentDownloads.preload.ts';
 import { modifyTargetMessage } from './modifyTargetMessage.preload.ts';
@@ -100,17 +104,6 @@ export async function handleEditMessage(
     return;
   }
 
-  const { serverTimestamp } = editAttributes.message;
-
-  if (
-    serverTimestamp &&
-    !isMessageNoteToSelf(mainMessage) &&
-    isTooOldToEditMessage(serverTimestamp, mainMessage)
-  ) {
-    log.warn(`${idLog}: cannot edit message older than 48h`, serverTimestamp);
-    return;
-  }
-
   const mainMessageModel = window.MessageCache.register(
     new MessageModel(mainMessage)
   );
@@ -135,19 +128,54 @@ export async function handleEditMessage(
     },
   ];
 
-  // Race condition prevention check here. If we already have the timestamp
-  // recorded as an edit we can safely drop handling this edit.
-  const editedMessageExists = editHistory.some(
-    edit => edit.timestamp === editAttributes.message.timestamp
+  const conversation = window.ConversationController.get(
+    editAttributes.conversationId
   );
-  if (editedMessageExists) {
-    log.warn(`${idLog}: edited message is duplicate. Dropping.`);
+
+  const transcript = editAttributes.message;
+  const isOutgoingTranscript =
+    isOutgoing(mainMessage) &&
+    isOutgoing(transcript) &&
+    transcript.sourceServiceId === senderAci;
+  const isGroupTranscript =
+    isOutgoingTranscript && conversation && isGroup(conversation.attributes);
+  if (editHistory.some(edit => edit.timestamp === transcript.timestamp)) {
+    if (isGroupTranscript) {
+      const recipientIds = Object.entries(
+        transcript.sendStateByConversationId ?? {}
+      )
+        .filter(([, state]) => state.status === SendStatus.Sent)
+        .map(([id]) => id);
+      const changes = getRecipientUpdateChanges({
+        log,
+        message: mainMessageModel.attributes,
+        targetTimestamp: transcript.timestamp,
+        recipientIds,
+        unidentifiedDeliveries: transcript.unidentifiedDeliveries ?? [],
+      });
+      if (changes) {
+        mainMessageModel.set(changes);
+        await window.MessageCache.saveMessage(mainMessageModel.attributes);
+        await processEarlyReceipts(transcript.timestamp);
+      }
+    }
+    log.info(`${idLog}: skipping duplicate edit content`);
     return;
   }
 
-  const upgradedEditedMessageData = await upgradeMessageSchema(
-    editAttributes.message
-  );
+  // The edit window limits new content. A retry can still acknowledge
+  // recipients of an edit we already accepted.
+  const { serverTimestamp } = transcript;
+  if (
+    serverTimestamp &&
+    !isMessageNoteToSelf(mainMessage) &&
+    isTooOldToEditMessage(serverTimestamp, mainMessage)
+  ) {
+    log.warn(`${idLog}: cannot edit message older than 48h`, serverTimestamp);
+    return;
+  }
+
+  const upgradedEditedMessageData = await upgradeMessageSchema(transcript);
 
   const incomingPreview = upgradedEditedMessageData.preview ?? [];
   const validatedPreview = getValidLinkPreviews(
@@ -218,9 +246,20 @@ export async function handleEditMessage(
       upgradedEditedMessageData.unidentifiedDeliveryReceived,
   };
 
+  // A direct transcript can omit the peer. Keep the existing fallback
+  // unless this edit supplies the peer's own state.
+  const hasEditRecipients =
+    isGroupTranscript ||
+    (isOutgoingTranscript &&
+      editedMessage.sendStateByConversationId?.[mainMessage.conversationId] !=
+        null);
+
   // The edit history works like a queue where the newest edits are at the top.
   // Here we unshift the latest edit onto the edit history.
-  editHistory = [editedMessage, ...editHistory];
+  editHistory = [
+    editedMessage,
+    ...(mainMessageModel.get('editHistory') ?? editHistory),
+  ];
 
   // Update all the editable attributes on the main message also updating the
   // edit history.
@@ -231,43 +270,89 @@ export async function handleEditMessage(
     bodyRanges: editedMessage.bodyRanges,
     editHistory,
     editMessageTimestamp: editedMessage.timestamp,
+    // A linked device's edit has its own recipients, even on first receipt.
+    ...(hasEditRecipients && {
+      sendStateByConversationId: editedMessage.sendStateByConversationId,
+      unidentifiedDeliveries: transcript.unidentifiedDeliveries,
+    }),
     editMessageReceivedAt: editedMessage.received_at,
     editMessageReceivedAtMs: editedMessage.received_at_ms,
     preview: editedMessage.preview,
     quote: editedMessage.quote,
   });
 
-  const conversation = window.ConversationController.get(
-    editAttributes.conversationId
-  );
+  const published = mainMessageModel.attributes;
+  try {
+    // Queue up any downloads in case they're different, update the fields if so.
+    // Like new messages, only auto-download if we've accepted the conversation or
+    // the message is outgoing; accepting the conversation will queue them later.
+    let wasUpdated = false;
+    if (
+      conversation?.getAccepted() ||
+      isOutgoing(mainMessageModel.attributes)
+    ) {
+      wasUpdated = await queueAttachmentDownloads(mainMessageModel, {
+        isManualDownload: false,
+      });
+    }
 
-  // Queue up any downloads in case they're different, update the fields if so.
-  // Like new messages, only auto-download if we've accepted the conversation or
-  // the message is outgoing; accepting the conversation will queue them later.
-  let wasUpdated = false;
-  if (conversation?.getAccepted() || isOutgoing(mainMessageModel.attributes)) {
-    wasUpdated = await queueAttachmentDownloads(mainMessageModel, {
-      isManualDownload: false,
-    });
-  }
+    // If we've scheduled a bodyAttachment download, we need that edit to know about it
+    if (wasUpdated && mainMessageModel.get('bodyAttachment')) {
+      const existing = mainMessageModel.get('editHistory') || [];
 
-  // If we've scheduled a bodyAttachment download, we need that edit to know about it
-  if (wasUpdated && mainMessageModel.get('bodyAttachment')) {
-    const existing = mainMessageModel.get('editHistory') || [];
+      mainMessageModel.set({
+        editHistory: existing.map(item => {
+          if (item.timestamp !== editedMessage.timestamp) {
+            return item;
+          }
 
-    mainMessageModel.set({
-      editHistory: existing.map(item => {
-        if (item.timestamp !== editedMessage.timestamp) {
-          return item;
-        }
+          return {
+            ...item,
+            attachments: mainMessageModel.get('attachments'),
+            bodyAttachment: mainMessageModel.get('bodyAttachment'),
+          };
+        }),
+      });
+    }
 
-        return {
-          ...item,
-          attachments: mainMessageModel.get('attachments'),
-          bodyAttachment: mainMessageModel.get('bodyAttachment'),
-        };
-      }),
-    });
+    // For incoming edits, we mark the message as unread so that we're able to
+    // send a read receipt for the message. In case we had already sent one for
+    // the original message.
+    const readStatus = isOutgoing(mainMessageModel.attributes)
+      ? ReadStatus.Read
+      : ReadStatus.Unread;
+
+    // Save both the main message and the edited message for fast lookups
+    await DataWriter.saveEditedMessage(
+      mainMessageModel.attributes,
+      itemStorage.user.getCheckedAci(),
+      {
+        conversationId: editAttributes.conversationId,
+        messageId: mainMessage.id,
+        readStatus,
+        sentAt: upgradedEditedMessageData.timestamp,
+      }
+    );
+  } catch (error) {
+    // A retry must prepare and index this edit again. Restore the live
+    // history so receipts for earlier revisions survive the failed write.
+    const current = mainMessageModel.attributes;
+    const previous = rollbackEdit(current, editedMessage.timestamp);
+    if (previous && !current.deletedForEveryone && !current.isErased) {
+      mainMessageModel.set({
+        ...previous,
+        localSends: current.localSends,
+        errors: current.errors,
+        dataMessage: current.dataMessage,
+        unidentifiedDeliveries: mainMessage.unidentifiedDeliveries,
+      });
+      // A concurrent receipt may already have saved the unindexed edit.
+      // Keep that receipt on disk without making a restart skip the retry.
+      if (current !== published) {
+        await window.MessageCache.saveMessage(mainMessageModel);
+      }
+    }
+    throw error;
   }
 
   // Send delivery receipts, but only for non-story sealed sender messages
@@ -299,25 +384,6 @@ export async function handleEditMessage(
     );
   }
 
-  // For incoming edits, we mark the message as unread so that we're able to
-  // send a read receipt for the message. In case we had already sent one for
-  // the original message.
-  const readStatus = isOutgoing(mainMessageModel.attributes)
-    ? ReadStatus.Read
-    : ReadStatus.Unread;
-
-  // Save both the main message and the edited message for fast lookups
-  await DataWriter.saveEditedMessage(
-    mainMessageModel.attributes,
-    itemStorage.user.getCheckedAci(),
-    {
-      conversationId: editAttributes.conversationId,
-      messageId: mainMessage.id,
-      readStatus,
-      sentAt: upgradedEditedMessageData.timestamp,
-    }
-  );
-
   if (conversation) {
     // Clear typing indicator
     const typingToken = `${editAttributes.fromId}.${editAttributes.fromDevice}`;
@@ -347,9 +413,5 @@ export async function handleEditMessage(
     timestamp: editedMessage.timestamp,
   });
   log.info(`${idLog}: ${edits.length} edits`);
-  await Promise.all(
-    edits.map(edit =>
-      handleEditMessage(mainMessageModel.attributes, edit, recursionCount + 1)
-    )
-  );
+  await Edits.applyPendingEdits(mainMessageModel, edits, recursionCount + 1);
 }

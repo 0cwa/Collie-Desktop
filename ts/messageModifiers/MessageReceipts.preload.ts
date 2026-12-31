@@ -260,6 +260,11 @@ async function updateMessageWithReceipts(
       return false;
     }
 
+    // The edit also checks for early receipts after indexing. Claim this
+    // one in memory so only the batch confirms it after saving.
+    if (message.get('editMessageTimestamp') != null) {
+      cachedReceipts.delete(receipt.syncTaskId);
+    }
     return true;
   });
 
@@ -450,7 +455,16 @@ export async function forMessage(
 
   const sentAt = getMessageSentTimestamp(message, { log });
   const result = receiptValues.filter(
-    item => item.receiptSync.messageSentAt === sentAt
+    ({ receiptSync }) =>
+      receiptSync.messageSentAt === sentAt &&
+      // A retry can add a missing group recipient. Keep their receipt until
+      // then, while preserving the original direct conversation fallback.
+      (message.editMessageTimestamp == null ||
+        receiptSync.sourceConversationId === message.conversationId ||
+        Object.hasOwn(
+          message.sendStateByConversationId ?? {},
+          receiptSync.sourceConversationId
+        ))
   );
   if (result.length > 0) {
     log.info(`${logId}: found early receipts for message ${sentAt}`);

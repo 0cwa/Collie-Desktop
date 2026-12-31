@@ -25,7 +25,7 @@ import {
 import { canConversationBeUnarchived } from './canConversationBeUnarchived.dom.ts';
 import { receiveDeleteForEveryone } from './deleteForEveryone.preload.ts';
 import { drop } from './drop.std.ts';
-import { handleEditMessage } from './handleEditMessage.preload.ts';
+import { getChangesForPropAtTimestamp } from './editHelpers.std.ts';
 import { isGroup } from './whatTypeOfConversation.dom.ts';
 import { isStory, isTapToView } from '../state/selectors/message.preload.ts';
 import { getOwn } from './getOwn.std.ts';
@@ -171,8 +171,20 @@ export async function modifyTargetMessage(
       oldSendStateByConversationId
     );
 
-    if (!isEqual(oldSendStateByConversationId, newSendStateByConversationId)) {
-      message.set({ sendStateByConversationId: newSendStateByConversationId });
+    const [firstReceipt] = receipts;
+    if (
+      firstReceipt &&
+      !isEqual(oldSendStateByConversationId, newSendStateByConversationId)
+    ) {
+      message.set({
+        ...getChangesForPropAtTimestamp({
+          log,
+          message: message.attributes,
+          targetTimestamp: firstReceipt.receiptSync.messageSentAt,
+          prop: 'sendStateByConversationId',
+          value: newSendStateByConversationId,
+        }),
+      });
       changed = true;
     }
   }
@@ -369,13 +381,9 @@ export async function modifyTargetMessage(
   if (!isFirstRun && !skipEdits) {
     const edits = Edits.forMessage(message.attributes);
     log.info(`${logId}: ${edits.length} edits in second run`);
-    edits.map(editAttributes =>
-      drop(
-        conversation.queueJob('modifyTargetMessage/edits', () =>
-          handleEditMessage(message.attributes, editAttributes)
-        )
-      )
-    );
+    for (const edit of edits) {
+      drop(Edits.onEdit(edit));
+    }
   }
 
   return changed

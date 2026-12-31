@@ -4,6 +4,12 @@
 import lodash from 'lodash';
 import type { ReadonlyDeep } from 'type-fest';
 
+import {
+  SendActionType,
+  sendStateReducer,
+  SendStatus,
+} from '../messages/MessageSendState.std.ts';
+import { getOwn } from './getOwn.std.ts';
 import { strictAssert } from './assert.std.ts';
 
 import type {
@@ -155,6 +161,60 @@ export function getChangesForPropAtTimestamp<T extends keyof EditHistoryType>({
   }
 
   return partialProps;
+}
+
+// A retry after a lost response may send a full transcript instead of a
+// recipient update. Both acknowledge only the revision they were sent for.
+export function getRecipientUpdateChanges({
+  log,
+  message,
+  targetTimestamp,
+  recipientIds,
+  unidentifiedDeliveries,
+}: {
+  log: LoggerType;
+  message: MessageAttributesType;
+  targetTimestamp: number;
+  recipientIds: ReadonlyArray<string>;
+  unidentifiedDeliveries: ReadonlyArray<string>;
+}): Partial<MessageAttributesType> | undefined {
+  const { editHistory } = message;
+  const edit = editHistory?.find(item => item.timestamp === targetTimestamp);
+  // If the revision is gone, the edit helpers' top-level fallback would
+  // credit a different send.
+  if (
+    !recipientIds.length ||
+    (editHistory ? !edit : message.sent_at !== targetTimestamp)
+  ) {
+    return undefined;
+  }
+
+  const states = { ...(edit ?? message).sendStateByConversationId };
+  for (const id of recipientIds) {
+    const previous = getOwn(states, id);
+    states[id] = previous
+      ? sendStateReducer(previous, {
+          type: SendActionType.Sent,
+          updatedAt: targetTimestamp,
+        })
+      : { status: SendStatus.Sent, updatedAt: targetTimestamp };
+  }
+
+  const changes = getChangesForPropAtTimestamp({
+    log,
+    message,
+    prop: 'sendStateByConversationId',
+    targetTimestamp,
+    value: states,
+  });
+  // Unidentified deliveries are stored only for the current revision.
+  if (changes?.sendStateByConversationId && unidentifiedDeliveries.length) {
+    changes.unidentifiedDeliveries = lodash.union(
+      message.unidentifiedDeliveries,
+      unidentifiedDeliveries
+    );
+  }
+  return changes;
 }
 
 export function updateAttachment({

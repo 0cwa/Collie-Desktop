@@ -9,7 +9,7 @@ import { createLogger } from '../logging/log.std.ts';
 import * as Errors from '../types/errors.std.ts';
 
 import { isIncomingStory, isStory } from './helpers.std.ts';
-import { getAuthor } from './sources.dom.ts';
+import { getAuthor, getSourceServiceId } from './sources.dom.ts';
 import { messageHasPaymentEvent } from './payments.std.ts';
 import { getMessageIdForLogging } from '../util/idForLogging.dom.ts';
 import {
@@ -17,12 +17,8 @@ import {
   deliveryReceiptBatcher,
 } from '../util/deliveryReceipt.preload.ts';
 import { upgradeMessageSchema } from '../util/migrations.preload.ts';
-import { getOwn } from '../util/getOwn.std.ts';
-import {
-  SendActionType,
-  sendStateReducer,
-  SendStatus,
-} from './MessageSendState.std.ts';
+import { processEarlyReceipts } from '../messageModifiers/MessageReceipts.preload.ts';
+import { getRecipientUpdateChanges } from '../util/editHelpers.std.ts';
 import { DataReader, DataWriter } from '../sql/Client.dom.ts';
 import { eraseMessageContents } from '../util/cleanup.preload.ts';
 import {
@@ -131,9 +127,17 @@ export async function handleDataMessage(
 
     // First, check for duplicate messages. We dedupe by senderAci + timestamp, in the
     // same way we address messages in the Signal ecosystem.
+    const isGroupTranscript =
+      type === 'outgoing' && data != null && isGroup(conversation.attributes);
     const existingMessage = await window.MessageCache.findBySentAt(
       message.attributes.sent_at,
-      msg => msg.attributes.sourceServiceId === sourceServiceId
+      msg =>
+        isGroupTranscript
+          ? msg.get('type') === 'outgoing' &&
+            msg.get('conversationId') === conversationId &&
+            (msg.get('sourceServiceId') ??
+              getSourceServiceId(msg.attributes)) === sourceServiceId
+          : msg.attributes.sourceServiceId === sourceServiceId
     );
 
     const isUpdate = Boolean(data && data.isRecipientUpdate);
@@ -155,19 +159,15 @@ export async function handleDataMessage(
     }
 
     if (type === 'outgoing') {
-      if (isUpdate && existingMessage) {
+      if ((isUpdate || isGroupTranscript) && existingMessage) {
         log.info(
           `${idLog}: Updating message ${getMessageIdForLogging(message.attributes)} with received transcript`
         );
 
         const toUpdate = window.MessageCache.register(existingMessage);
 
-        const unidentifiedDeliveriesSet = new Set<string>(
-          toUpdate.get('unidentifiedDeliveries') ?? []
-        );
-        const sendStateByConversationId = {
-          ...toUpdate.get('sendStateByConversationId'),
-        };
+        const recipientIds: Array<string> = [];
+        const unidentifiedDeliveries: Array<string> = [];
 
         const unidentifiedStatus: Array<ProcessedUnidentifiedDeliveryStatus> =
           data && Array.isArray(data.unidentifiedStatus)
@@ -188,33 +188,24 @@ export async function handleDataMessage(
             return;
           }
 
-          const updatedAt: number = data?.timestamp ?? Date.now();
-
-          const previousSendState = getOwn(
-            sendStateByConversationId,
-            destinationConversation.id
-          );
-          sendStateByConversationId[destinationConversation.id] =
-            previousSendState
-              ? sendStateReducer(previousSendState, {
-                  type: SendActionType.Sent,
-                  updatedAt,
-                })
-              : {
-                  status: SendStatus.Sent,
-                  updatedAt,
-                };
-
+          recipientIds.push(destinationConversation.id);
           if (unidentified) {
-            unidentifiedDeliveriesSet.add(destinationServiceId);
+            unidentifiedDeliveries.push(destinationServiceId);
           }
         });
 
-        toUpdate.set({
-          sendStateByConversationId,
-          unidentifiedDeliveries: [...unidentifiedDeliveriesSet],
+        const changes = getRecipientUpdateChanges({
+          log,
+          message: toUpdate.attributes,
+          targetTimestamp: message.attributes.sent_at,
+          recipientIds,
+          unidentifiedDeliveries,
         });
-        await window.MessageCache.saveMessage(toUpdate.attributes);
+        if (changes) {
+          toUpdate.set(changes);
+          await window.MessageCache.saveMessage(toUpdate.attributes);
+          await processEarlyReceipts(message.attributes.sent_at);
+        }
 
         confirm();
         return;

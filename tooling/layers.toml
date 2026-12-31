@@ -510,5 +510,6 @@ paths = [
   "ts/messages/cancelSend.std.ts",
   "ts/messages/cancelSend.preload.ts",
   "ts/test-node/messages/cancelSend_test.std.ts",
+  "ts/test-electron/messages/editTranscripts_test.preload.ts",
   "ts/test-mock/messaging/cancel_sending_test.node.ts",
 ]

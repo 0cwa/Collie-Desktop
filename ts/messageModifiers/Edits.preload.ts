@@ -6,6 +6,7 @@ import * as Errors from '../types/errors.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { DataReader } from '../sql/Client.dom.ts';
 import { drop } from '../util/drop.std.ts';
+import { revisionQueues } from '../messages/cancelSend.preload.ts';
 import { getAuthorId } from '../messages/sources.dom.ts';
 import { handleEditMessage } from '../util/handleEditMessage.preload.ts';
 import { getMessageSentTimestamp } from '../util/getMessageSentTimestamp.std.ts';
@@ -29,9 +30,23 @@ export type EditAttributesType = {
 
 const edits = new Map<string, EditAttributesType>();
 
-function remove(edit: EditAttributesType): void {
-  edits.delete(edit.envelopeId);
-  edit.removeFromMessageReceiverCache();
+export async function applyPendingEdits(
+  message: MessageModel,
+  pending: ReadonlyArray<EditAttributesType>,
+  recursionCount: number
+): Promise<void> {
+  for (const edit of pending) {
+    // Another queued job may have handled or replaced this envelope.
+    if (edits.get(edit.envelopeId) !== edit) {
+      continue;
+    }
+    // oxlint-disable-next-line no-await-in-loop
+    await handleEditMessage(message.attributes, edit, recursionCount);
+    if (edits.get(edit.envelopeId) === edit) {
+      edits.delete(edit.envelopeId);
+      edit.removeFromMessageReceiverCache();
+    }
+  }
 }
 
 export function forMessage(
@@ -66,22 +81,14 @@ export function forMessage(
   });
 
   if (matchingEdits.length > 0) {
-    const editsLogIds: Array<number> = [];
-
-    const result = matchingEdits.map(item => {
-      editsLogIds.push(item.message.sent_at);
-      remove(item);
-      return item;
-    });
-
+    const editsLogIds = matchingEdits.map(item => item.message.sent_at);
     log.info(
       `forMessage(${messageAttributes.sent_at}): ` +
         `Found early edits for message ${editsLogIds.join(', ')}`
     );
-    return result;
   }
 
-  return [];
+  return matchingEdits;
 }
 
 async function flushEdits(): Promise<void> {
@@ -105,35 +112,32 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
   }
 
   try {
-    // The conversation the edited message was in; we have to find it in the database
-    //   to to figure that out.
-    const targetConversation =
-      await window.ConversationController.getConversationForTargetMessage(
-        edit.fromId,
-        edit.targetSentTimestamp
-      );
-
-    if (!targetConversation) {
+    const target = await window.MessageCache.findBySentAt(
+      edit.targetSentTimestamp,
+      m =>
+        m.get('conversationId') === edit.conversationId &&
+        getAuthorId(m.attributes) === edit.fromId
+    );
+    const conversation = window.ConversationController.get(edit.conversationId);
+    if (!target || !conversation) {
       log.info(`${logId}: No message found`);
       return;
     }
 
-    // Do not await, since this can deadlock the queue
-    drop(
-      targetConversation.queueJob('Edits.onEdit', async () => {
-        log.info(`${logId}: Handling edit`);
-
+    // Cancellation may be waiting for transport on the conversation queue.
+    // Wait for the revision first, and never block the caller's queue.
+    const apply = () =>
+      conversation.queueJob('Edits.onEdit', async () => {
+        // Cancellation may have removed the target while we waited.
         const messages = await DataReader.getMessagesBySentAt(
           edit.targetSentTimestamp
         );
-
-        // Verify authorship
         const targetMessage = messages.find(
           m =>
+            m.id === target.id &&
             edit.conversationId === m.conversationId &&
             edit.fromId === getAuthorId(m)
         );
-
         if (!targetMessage) {
           log.info(`${logId}: No message`);
           return;
@@ -142,14 +146,19 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
         const message = window.MessageCache.register(
           new MessageModel(targetMessage)
         );
+        await applyPendingEdits(message, [edit], 0);
+      });
 
-        await handleEditMessage(message.attributes, edit);
-
-        remove(edit);
-      })
-    );
+    const queue = revisionQueues.get(target.id);
+    async function run(): Promise<void> {
+      try {
+        await queue.add(apply);
+      } catch (error) {
+        log.error(`${logId}: Failed to apply edit`, Errors.toLogFormat(error));
+      }
+    }
+    drop(run());
   } catch (error) {
-    remove(edit);
     log.error(`${logId} error:`, Errors.toLogFormat(error));
   }
 }

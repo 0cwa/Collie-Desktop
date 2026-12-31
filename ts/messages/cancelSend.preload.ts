@@ -21,7 +21,7 @@ import {
 
 const log = createLogger('cancelSend');
 
-// Serialize only local edits and cancellation of the same bubble. The send
+// Serialize local and linked edits with cancellation of the same bubble. The send
 // queue itself must remain free to finish the attempt cancellation awaits.
 export const revisionQueues = new InMemoryQueues();
 
