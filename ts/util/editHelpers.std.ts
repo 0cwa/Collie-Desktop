@@ -186,7 +186,19 @@ export function getEditSendStates(
       } else if (
         isSent(prior.status) &&
         visible.status !== SendStatus.Skipped &&
-        maxStatus(prior.status, visible.status) !== prior.status
+        maxStatus(prior.status, visible.status) !== prior.status &&
+        // A linked edit could also leave the previous send's state visible.
+        // Its receipt can postdate this edit, so check the history as well.
+        visible.updatedAt != null &&
+        visible.updatedAt >= edit.timestamp &&
+        !message.editHistory?.some(older => {
+          const state = older.sendStateByConversationId?.[id];
+          return (
+            older.timestamp !== edit.timestamp &&
+            state?.status === visible.status &&
+            state.updatedAt === visible.updatedAt
+          );
+        })
       ) {
         states[id] = visible;
       }

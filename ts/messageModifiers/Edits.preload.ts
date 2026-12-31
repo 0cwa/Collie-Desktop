@@ -59,9 +59,12 @@ export function forMessage(
     | 'sourceServiceId'
     | 'timestamp'
     | 'type'
-  >
+  >,
+  through?: EditAttributesType
 ): Array<EditAttributesType> {
-  const sentAt = getMessageSentTimestamp(messageAttributes, { log });
+  const sentAt =
+    through?.targetSentTimestamp ??
+    getMessageSentTimestamp(messageAttributes, { log });
   const editValues = Array.from(edits.values());
 
   if (!isAttachmentDownloadQueueEmpty()) {
@@ -72,13 +75,21 @@ export function forMessage(
     return [];
   }
 
-  const matchingEdits = editValues.filter(item => {
-    return (
+  // A deferred job can rejoin the conversation queue behind a later edit.
+  // Keep the receiver's insertion order, stopping at this job's envelope.
+  const matchingEdits: Array<EditAttributesType> = [];
+  for (const item of editValues) {
+    if (
       item.targetSentTimestamp === sentAt &&
       item.conversationId === messageAttributes.conversationId &&
       item.fromId === getAuthorId(messageAttributes)
-    );
-  });
+    ) {
+      matchingEdits.push(item);
+    }
+    if (item === through) {
+      break;
+    }
+  }
 
   if (matchingEdits.length > 0) {
     const editsLogIds = matchingEdits.map(item => item.message.sent_at);
@@ -143,7 +154,13 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
       const message = window.MessageCache.register(
         new MessageModel(targetMessage)
       );
-      await applyPendingEdits(message, [edit], 0);
+      if (edits.get(edit.envelopeId) === edit) {
+        await applyPendingEdits(
+          message,
+          forMessage(message.attributes, edit),
+          0
+        );
+      }
     };
 
     const run = async (after?: Promise<void>): Promise<void> => {

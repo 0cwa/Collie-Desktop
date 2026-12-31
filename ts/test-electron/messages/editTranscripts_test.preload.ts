@@ -207,6 +207,42 @@ describe('edit transcripts', () => {
     );
   });
 
+  for (const duplicate of [true, false]) {
+    it(`keeps A's delivery off B when ${duplicate ? 'retrying B' : 'receiving C'} on a legacy message`, async () => {
+      const { a, b, c, transcript, receive, load, model, peer, sender } =
+        await setupEdits();
+      // The receipt arrives after B's timestamp but before its transcript.
+      await deliver(a);
+      const original = model.get('sendStateByConversationId');
+      assert.strictEqual(original?.[peer.id]?.status, SendStatus.Delivered);
+      await receive(transcript(b, 'B'));
+      // Older clients left A's recipients on the visible message.
+      model.set({ sendStateByConversationId: original });
+      await window.MessageCache.saveMessage(model);
+      window.MessageCache.unregister(model.id);
+      const legacy = await load();
+      assert.isDefined(legacy);
+
+      await handleEditMessage(legacy, {
+        ...sender,
+        message: duplicate ? transcript(b, 'retry') : transcript(c, 'C'),
+      });
+      const saved = await load();
+      assert.strictEqual(
+        saved?.sendStateByConversationId?.[peer.id]?.status,
+        SendStatus.Sent
+      );
+      assert.deepEqual(
+        saved?.editHistory?.map(
+          edit => edit.sendStateByConversationId?.[peer.id]?.status
+        ),
+        duplicate
+          ? [SendStatus.Sent, SendStatus.Delivered]
+          : [SendStatus.Sent, SendStatus.Sent, SendStatus.Delivered]
+      );
+    });
+  }
+
   it('retains the direct peer after rolling back a failed edit', async () => {
     const { b, c, transcript, receive, model, peer } = await setupEdits(true);
     await receive(transcript(b, 'B', false));
@@ -412,6 +448,57 @@ describe('edit transcripts', () => {
       }
     });
   }
+
+  it('applies C before D when C yields the conversation queue to a revision', async () => {
+    const { a, c, model, conversation, sender, transcript, load } =
+      await setupEdits();
+    const releaseRevision = Promise.withResolvers<void>();
+    const revision = revisionQueues
+      .get(model.id)
+      .add(() => releaseRevision.promise);
+    const order: Array<string> = [];
+    const both = Promise.withResolvers<void>();
+    const queue = (timestamp: number, body: string) =>
+      onEdit({
+        ...sender,
+        message: transcript(timestamp, body),
+        targetSentTimestamp: a,
+        envelopeId: generateUuid(),
+        removeFromMessageReceiverCache: () => {
+          order.push(body);
+          if (order.length === 2) {
+            both.resolve();
+          }
+        },
+      });
+
+    await queue(c, 'C');
+    // Let D enter the conversation queue before the revision releases C.
+    const entered = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    const busy = conversation.queueJob('wait for D', async () => {
+      entered.resolve();
+      await resume.promise;
+    });
+    try {
+      await entered.promise;
+      await queue(c + 1, 'D');
+    } finally {
+      releaseRevision.resolve();
+      await revision;
+      resume.resolve();
+      await busy;
+    }
+
+    await both.promise;
+    assert.deepEqual(order, ['C', 'D']);
+    const saved = await load();
+    assert.strictEqual(saved?.body, 'D');
+    assert.deepEqual(
+      saved?.editHistory?.map(edit => edit.body),
+      ['D', 'C', 'A']
+    );
+  });
 
   it('keeps all recipients when a full C and smaller retry arrive before B', async () => {
     const { b, c, sender, transcript, receive, load } = await setupEdits();
