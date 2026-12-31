@@ -89,7 +89,11 @@ import {
   canSendDeleteForEveryone,
   canRetrySendDeleteForEveryone,
 } from '../../util/canDeleteForEveryone.dom.ts';
-import { cancelableTimestamp } from '../../messages/cancelSend.std.ts';
+import {
+  cancelableTimestamp,
+  stoppedSendStatus,
+  type LocalSendFields,
+} from '../../messages/cancelSend.std.ts';
 import { isAdminDeleteSendEnabled } from '../../util/isAdminDeleteEnabled.dom.ts';
 import { isPrivateReplySendEnabled } from '../../util/isPrivateReplySendEnabled.dom.ts';
 import { isGroupV2 } from '../../util/whatTypeOfConversation.dom.ts';
@@ -1075,11 +1079,6 @@ const getPropsForMessage = (
       }
     : undefined;
 
-  const status = getMessagePropStatus(
-    message,
-    ourConversationId,
-    options.showReadReceipts
-  );
   const bubbleColor = bubbleColorResolver(conversation.bubbleColor);
 
   return {
@@ -1184,10 +1183,11 @@ const getPropsForMessage = (
       isVoiceMessagePlayed(message, ourConversationId),
     readStatus: message.readStatus ?? ReadStatus.Read,
     selectedReaction,
-    status:
-      sendStopped && status === 'sending' && !message.deletedForEveryone
-        ? 'error'
-        : status,
+    status: getMessagePropStatus(
+      message,
+      ourConversationId,
+      options.showReadReceipts
+    ),
     stickerRef,
     text: message.body,
     textDirection: getTextDirection(message.body),
@@ -2261,7 +2261,8 @@ export function getMessagePropStatus(
     | 'errors'
     | 'sendStateByConversationId'
     | 'type'
-  >,
+  > &
+    LocalSendFields,
   ourConversationId: string | undefined,
   showReadReceipts = true
 ): LastMessageStatus | undefined {
@@ -2292,6 +2293,12 @@ export function getMessagePropStatus(
 
   if (!isOutgoing(message)) {
     return hasErrors(message) ? 'error' : undefined;
+  }
+
+  const stopped =
+    !deletedForEveryone && stoppedSendStatus(message, ourConversationId);
+  if (stopped) {
+    return stopped;
   }
 
   if (getLastChallengeError(message)) {

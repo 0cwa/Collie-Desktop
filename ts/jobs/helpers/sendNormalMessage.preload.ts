@@ -1,6 +1,7 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { markDispatchStarted } from '../../messages/cancelSend.preload.ts';
 import {
   runSendAttempt,
   type SendAttempt,
@@ -531,6 +532,7 @@ async function sendRevision(
     }
     const errors = [thrownError, ...messageSendErrors];
     await handleMultipleSendErrors({
+      signal: attempt.cancellation.signal,
       errors,
       isFinalAttempt,
       log,
@@ -755,22 +757,15 @@ async function getMessageSendData({
     }),
     uploadMessageSticker(message, uploadQueue, upload),
     storyId ? getMessageById(storyId) : undefined,
-  ]);
+  ]).finally(async () => {
+    // addAll rejects on the first failure. Sibling transcodes can still
+    // save the message, so keep the attempt active until they drain.
+    if (message.get('localSends')?.[targetTimestamp]) {
+      await uploadQueue.onIdle();
+    }
+  });
 
-  // The existing post-upload save is the durable boundary before dispatch.
-  // After restart we must assume that a previous request may have made it.
-  const local = message.get('localSends')?.[targetTimestamp];
-  if (local?.phase === 'queued') {
-    message.set(
-      {
-        localSends: {
-          ...message.get('localSends'),
-          [targetTimestamp]: { ...local, phase: 'started' },
-        },
-      },
-      { noTrigger: true }
-    );
-  }
+  markDispatchStarted(message, targetTimestamp);
   // Save message after uploading attachments
   await window.MessageCache.saveMessage(message.attributes);
 

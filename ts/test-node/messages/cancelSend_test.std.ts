@@ -3,6 +3,8 @@
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
 import { assert } from 'chai';
+import { useFakeTimers } from 'sinon';
+import { handleMultipleSendErrors } from '../../jobs/helpers/handleMultipleSendErrors.std.ts';
 import type { MessageAttributesType } from '../../model-types.std.ts';
 import { SendStatus } from '../../messages/MessageSendState.std.ts';
 import {
@@ -11,6 +13,7 @@ import {
   rollbackEdit,
   runSendAttempt,
   stopSendAttempt,
+  stoppedSendStatus,
 } from '../../messages/cancelSend.std.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
 
@@ -96,7 +99,91 @@ describe('Cancel sending a revision', () => {
     );
   });
 
-  it('does not roll back an ambiguous previous attempt after restart', async () => {
+  it('dispatches both the original and a valid edit for a legacy job without local tracking', async () => {
+    const message = {
+      ...outgoing(),
+      localSends: undefined,
+      editMessageTimestamp: 2,
+      editHistory: [
+        { timestamp: 2, received_at: 2 },
+        { timestamp: 1, received_at: 1 },
+      ],
+    };
+    const dispatched: Array<number> = [];
+    await runSendAttempt(message, 1, async attempt => {
+      attempt.onRequest();
+      dispatched.push(1);
+    });
+    await runSendAttempt(message, 2, async attempt => {
+      attempt.onRequest();
+      dispatched.push(2);
+    });
+    assert.deepEqual(dispatched, [1, 2]);
+  });
+
+  it('reports a persisted stop with one acknowledged peer as partial even before final cleanup', () => {
+    const message = {
+      ...outgoing(),
+      localSends: { 1: { jobId: 'a', phase: 'stopped' as const } },
+      sendStateByConversationId: {
+        me: sent,
+        peer: { status: SendStatus.Delivered as const },
+        other: pending,
+      },
+    };
+    assert.equal(stoppedSendStatus(message, 'me'), 'partial-sent');
+    assert.equal(
+      stoppedSendStatus(
+        { ...message, sendStateByConversationId: { me: sent, peer: pending } },
+        'me'
+      ),
+      'error'
+    );
+    assert.isUndefined(
+      stoppedSendStatus({ ...message, editMessageTimestamp: 2 }, 'me')
+    );
+    assert.isUndefined(
+      stoppedSendStatus(
+        { ...message, sendStateByConversationId: { me: pending, peer: sent } },
+        'me'
+      )
+    );
+  });
+
+  it('interrupts only the stopped job during Retry-After and releases its timer', async () => {
+    const clock = useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const rateLimited = (id: string, code: number) =>
+        runSendAttempt(
+          { ...outgoing(), localSends: { 1: { jobId: id, phase: 'started' } } },
+          1,
+          attempt =>
+            handleMultipleSendErrors({
+              errors: [{ code, responseHeaders: { 'retry-after': '90' } }],
+              signal: attempt.cancellation.signal,
+              isFinalAttempt: false,
+              log: { info: () => undefined },
+              timeRemaining: 120000,
+              toThrow: new Error('Retry'),
+            })
+        );
+      const stopped = rateLimited('a', 429);
+      const other = assert.isRejected(rateLimited('b', 413), 'Retry');
+      assert.equal(clock.countTimers(), 2);
+      stopSendAttempt('a');
+      await stopped;
+      assert.equal(clock.countTimers(), 1);
+      await clock.tickAsync(89999);
+      assert.equal(clock.countTimers(), 1);
+      await clock.tickAsync(1);
+      await other;
+      assert.equal(clock.countTimers(), 0);
+    } finally {
+      clock.restore();
+    }
+  });
+
+  it('treats a previously started attempt without acknowledgment as uncertain', async () => {
     await runSendAttempt(
       { ...outgoing(), localSends: { 1: { jobId: 'a', phase: 'started' } } },
       1,

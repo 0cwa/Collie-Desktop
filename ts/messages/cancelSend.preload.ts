@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // oxlint-disable signal-desktop/enforce-license-comments -- Collie owns this file.
 
+import { InMemoryQueues } from '../jobs/helpers/InMemoryQueues.std.ts';
+import type { MessageModel } from '../models/messages.dom.ts';
 import { DataWriter } from '../sql/Client.dom.ts';
 import { cleanupMessages } from '../util/cleanup.preload.ts';
 import { getChangesForPropAtTimestamp } from '../util/editHelpers.std.ts';
@@ -19,7 +21,37 @@ import {
 
 const log = createLogger('cancelSend');
 
-export async function cancelSend(
+// Serialize only local edits and cancellation of the same bubble. The send
+// queue itself must remain free to finish the attempt cancellation awaits.
+export const revisionQueues = new InMemoryQueues();
+
+export function cancelSend(
+  id: string,
+  timestamp: number
+): Promise<CancelResult> {
+  return revisionQueues.get(id).add(() => cancelRevision(id, timestamp));
+}
+
+export function markDispatchStarted(
+  message: MessageModel,
+  timestamp: number
+): void {
+  // The post-upload save is the durable boundary before a possible request.
+  const local = message.get('localSends')?.[timestamp];
+  if (local?.phase === 'queued') {
+    message.set(
+      {
+        localSends: {
+          ...message.get('localSends'),
+          [timestamp]: { ...local, phase: 'started' },
+        },
+      },
+      { noTrigger: true }
+    );
+  }
+}
+
+async function cancelRevision(
   id: string,
   timestamp: number
 ): Promise<CancelResult> {
@@ -57,7 +89,10 @@ export async function cancelSend(
     await attempt.done.promise;
   }
 
+  const current = message.get('localSends')?.[timestamp];
   if (
+    current?.jobId !== local.jobId ||
+    current.phase !== 'stopped' ||
     message.get('isErased') ||
     message.get('deletedForEveryone') ||
     (message.get('editMessageTimestamp') ?? message.get('sent_at')) !==

@@ -33,7 +33,7 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     await bootstrap.teardown();
   });
 
-  it('stops an upload before submission and lets the next queued message through', async () => {
+  it('drains both uploads before cleanup and lets the next queued message through', async () => {
     await link();
     const [friend] = bootstrap.contacts;
     strictAssert(friend, 'Missing contact');
@@ -45,29 +45,38 @@ describe('Cancel sending', function (this: Mocha.Suite) {
     await friend.waitForMessage();
     const { server } = bootstrap;
     const original = server.getAttachmentUploadForm.bind(server);
-    const started = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
+    const first = Promise.withResolvers<void>();
+    const sibling = Promise.withResolvers<void>();
+    let uploads = 0;
     server.getAttachmentUploadForm = async (folder, key) => {
       if (folder === 'attachments') {
-        started.resolve();
-        await release.promise;
+        uploads += 1;
+        await (uploads === 1 ? first : sibling).promise;
       }
       return original(folder, key);
     };
     try {
       await composerAttachFiles(page, [
         join(__dirname, '../../../fixtures/cat-screenshot.png'),
+        join(__dirname, '../../../fixtures/cat-screenshot-3x4.png'),
       ]);
       const input = await waitForEnabledComposer(page);
       await typeIntoInput(input, 'Photo from yesterday', '');
       await input.press('Enter');
-      await started.promise;
+      await expect.poll(() => uploads).toBe(2);
       const bubble = getTimelineMessageWithText(page, 'Photo from yesterday');
-      await bubble.click({ button: 'right' });
+      await bubble.getByRole('button', { name: 'More actions' }).click();
       await page.getByRole('menuitem', { name: 'Cancel sending' }).click();
+      await expect(bubble).toContainText('Sending stopped');
+      first.resolve();
       await typeIntoInput(input, 'I will check', '');
       await input.press('Enter');
-      release.resolve();
+      await expect(
+        getTimelineMessageWithText(page, 'I will check')
+      ).toBeVisible();
+      await expect(bubble).toBeVisible();
+      expect(friend.getMessageQueueSize()).toBe(0);
+      sibling.resolve();
       await expect(
         page.getByText('Message canceled.', { exact: true })
       ).toBeVisible();
@@ -76,8 +85,117 @@ describe('Cancel sending', function (this: Mocha.Suite) {
         'I will check'
       );
     } finally {
-      release.resolve();
+      first.resolve();
+      sibling.resolve();
     }
+  });
+
+  // Hold the existing post-upload save just before dispatch. The test can
+  // then submit an edit while Cancel sending is waiting for the active job.
+  async function submitDuringCancellation(cancelEdit: boolean): Promise<void> {
+    await link();
+    const [friend] = bootstrap.contacts;
+    strictAssert(friend, 'Missing contact');
+    const page = await app.getWindow();
+    await friend.sendText(bootstrap.desktop, 'When shall we meet?', {
+      timestamp: bootstrap.getTimestamp(),
+    });
+    await clickOnConversation(page, friend);
+    await friend.waitForMessage();
+    const input = await waitForEnabledComposer(page);
+    const openEdit = async (id: number, text: string) => {
+      await page
+        .getByTestId(String(id))
+        .getByRole('button', { name: 'More actions' })
+        .click();
+      await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+      await expect(input).toHaveText(text);
+    };
+    let confirmed: bigint | null | undefined;
+    if (cancelEdit) {
+      await typeIntoInput(input, 'At noon', '');
+      await input.press('Enter');
+      const id = Number((await friend.waitForMessage()).dataMessage.timestamp);
+      await openEdit(id, 'At noon');
+      await typeIntoInput(input, ' tomorrow', 'At noon');
+      await input.press('Enter');
+      confirmed = (await friend.waitForEditMessage()).editMessage.dataMessage
+        ?.timestamp;
+      strictAssert(confirmed, 'Missing confirmed timestamp');
+      await openEdit(id, 'At noon tomorrow');
+    }
+
+    await app.executeInPreload(`(() => {
+      const cache = window.MessageCache;
+      const save = cache.saveMessage.bind(cache);
+      const gate = Promise.withResolvers();
+      window.releaseSend = gate.resolve;
+      cache.saveMessage = async (message, options) => {
+        const value = message.attributes ?? message;
+        const timestamp = value.editMessageTimestamp ?? value.sent_at;
+        if (value.localSends?.[timestamp]?.phase !== 'started') {
+          return save(message, options);
+        }
+        cache.saveMessage = save;
+        const result = await save(message, options);
+        document.body.dataset.heldSend = String(value.sent_at);
+        await gate.promise;
+        return result;
+      };
+    })()`);
+    const held = 'On Monday';
+    const replacement = 'On Tuesday';
+    try {
+      await input.fill(held);
+      await input.press('Enter');
+      const marker = page.locator('body[data-held-send]');
+      await marker.waitFor();
+      const id = Number(await marker.getAttribute('data-held-send'));
+      const bubble = page.getByTestId(String(id));
+      await bubble.getByRole('button', { name: 'More actions' }).click();
+      await page.getByRole('menuitem', { name: 'Cancel sending' }).click();
+      await expect
+        .poll(async () => {
+          const [message] = await app.getMessagesInDBBySentAt(id);
+          return message?.localSends?.[message.editMessageTimestamp ?? id]
+            ?.phase;
+        })
+        .toBe('stopped');
+      await openEdit(id, held);
+      await input.fill(replacement);
+      await input.press('Enter');
+      const composer = page.getByTestId('CompositionInput');
+      await expect(composer).toHaveAttribute('data-enabled', 'false');
+      await expect(composer).toContainText(replacement);
+      await expect(bubble).toBeVisible();
+      await app.executeInPreload('window.releaseSend()');
+      await expect(composer).toHaveAttribute('data-enabled', 'true');
+      if (cancelEdit) {
+        const { editMessage } = await friend.waitForEditMessage();
+        expect(editMessage.dataMessage?.body).toBe(replacement);
+        expect(editMessage.targetSentTimestamp).toBe(confirmed);
+        const [saved] = await app.getMessagesInDBBySentAt(id);
+        expect(saved?.editHistory?.map(item => item.body)).toEqual([
+          replacement,
+          'At noon tomorrow',
+          'At noon',
+        ]);
+      } else {
+        await expect(input).toHaveText(replacement);
+        expect(await app.getMessagesInDBBySentAt(id)).toHaveLength(0);
+        expect(friend.getMessageQueueSize()).toBe(0);
+      }
+    } finally {
+      await app.executeInPreload('window.releaseSend()');
+    }
+  }
+
+  it('targets the last confirmed edit when a replacement waits for cancellation', async () => {
+    await submitDuringCancellation(true);
+  });
+
+  it('keeps the replacement draft when the original is canceled', async () => {
+    await submitDuringCancellation(false);
   });
 
   const outcomes = ['accepted', 'lost response', 'accepted edit'] as const;

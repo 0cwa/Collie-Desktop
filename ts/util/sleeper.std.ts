@@ -20,7 +20,7 @@ class Sleeper {
   sleep(
     ms: number,
     reason: string,
-    options?: { resolveOnShutdown?: boolean }
+    options?: { resolveOnShutdown?: boolean; signal?: AbortSignal }
   ): Promise<void> {
     log.info(`sleeping for ${ms}ms. Reason: ${reason}`);
     const resolveOnShutdown = options?.resolveOnShutdown ?? true;
@@ -29,7 +29,15 @@ class Sleeper {
       // oxlint-disable-next-line prefer-const
       let timeout: NodeJS.Timeout | undefined;
 
+      const { signal } = options ?? {};
+      const finish = () => {
+        clearTimeout(timeout);
+        signal?.removeEventListener('abort', finish);
+        this.#removeShutdownCallback(shutdownCallback);
+        resolve();
+      };
       const shutdownCallback = () => {
+        signal?.removeEventListener('abort', finish);
         if (timeout) {
           clearTimeout(timeout);
         }
@@ -59,10 +67,12 @@ class Sleeper {
         return;
       }
 
-      timeout = setTimeout(() => {
+      if (signal?.aborted) {
         resolve();
-        this.#removeShutdownCallback(shutdownCallback);
-      }, ms);
+        return;
+      }
+      signal?.addEventListener('abort', finish, { once: true });
+      timeout = setTimeout(finish, ms);
 
       this.#addShutdownCallback(shutdownCallback);
     });

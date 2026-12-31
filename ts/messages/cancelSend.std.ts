@@ -25,7 +25,12 @@ export type CancelResult =
   | 'unknown'
   | 'unavailable';
 
-function recipients(message: ReadonlyMessageAttributesType, ourId: string) {
+type RecipientStates = Pick<
+  ReadonlyMessageAttributesType,
+  'sendStateByConversationId'
+>;
+
+function recipients(message: RecipientStates, ourId: string) {
   const entries = Object.entries(message.sendStateByConversationId ?? {});
   // The sync copy is not evidence that the peer's send was accepted.
   return entries.filter(([id]) => id !== ourId || entries.length === 1);
@@ -53,7 +58,7 @@ export function cancelableTimestamp(
 }
 
 export function cancellationResult(
-  message: ReadonlyMessageAttributesType,
+  message: RecipientStates,
   ourId: string,
   attempted: boolean
 ): CancelResult {
@@ -65,6 +70,34 @@ export function cancellationResult(
     return successes.length === targets.length ? 'accepted' : 'partial';
   }
   return attempted ? 'unknown' : 'canceled';
+}
+
+export type LocalSendFields = Partial<
+  Pick<
+    ReadonlyMessageAttributesType,
+    'localSends' | 'sent_at' | 'editMessageTimestamp'
+  >
+>;
+
+// A crash can leave a durable stop between the initial save and settlement
+// of in-flight requests. A single receipt must not hide unconfirmed peers.
+export function stoppedSendStatus(
+  message: RecipientStates & LocalSendFields,
+  ourId: string | undefined
+): 'partial-sent' | 'error' | undefined {
+  const timestamp = message.editMessageTimestamp ?? message.sent_at;
+  if (
+    !ourId ||
+    timestamp == null ||
+    message.localSends?.[timestamp]?.phase !== 'stopped'
+  ) {
+    return undefined;
+  }
+  const result = cancellationResult(message, ourId, true);
+  if (result === 'accepted') {
+    return undefined;
+  }
+  return result === 'partial' ? 'partial-sent' : 'error';
 }
 
 export function withoutLocalSend(
@@ -81,8 +114,11 @@ export function completedLocalSend(
   timestamp: number,
   states: SendStateByConversationId | undefined
 ): Partial<MessageAttributesType> | undefined {
+  // Cancellation owns final settlement, including skipped recipients.
+  const local = message.localSends?.[timestamp];
   if (
-    message.localSends?.[timestamp] &&
+    local &&
+    local.phase !== 'stopped' &&
     states &&
     Object.values(states).every(state => isSent(state.status))
   ) {
@@ -129,7 +165,11 @@ const active = new Map<string, SendAttempt>();
 export class SendAttempt {
   readonly done = Promise.withResolvers<void>();
   readonly accepted = new Set<ServiceIdString>();
-  stopped = false;
+  readonly cancellation = new AbortController();
+
+  get stopped(): boolean {
+    return this.cancellation.signal.aborted;
+  }
   attempted: boolean;
 
   constructor(previousAttempt: boolean) {
@@ -184,7 +224,7 @@ export async function runSendAttempt(
 export function stopSendAttempt(jobId: string): SendAttempt | undefined {
   const attempt = active.get(jobId);
   if (attempt) {
-    attempt.stopped = true;
+    attempt.cancellation.abort();
   }
   return attempt;
 }
