@@ -5,7 +5,10 @@ import lodash from 'lodash';
 import type { ReadonlyDeep } from 'type-fest';
 
 import {
+  isSent,
+  maxStatus,
   SendActionType,
+  type SendStateByConversationId,
   sendStateReducer,
   SendStatus,
 } from '../messages/MessageSendState.std.ts';
@@ -163,6 +166,35 @@ export function getChangesForPropAtTimestamp<T extends keyof EditHistoryType>({
   return partialProps;
 }
 
+// Older clients sometimes recorded a receipt only on the visible edit.
+// Preserve the stronger state for known recipients of that same revision.
+// Only a direct chat can infer a missing recipient from the conversation.
+export function getEditSendStates(
+  message: MessageAttributesType,
+  edit: EditHistoryType
+): SendStateByConversationId {
+  const states = { ...edit.sendStateByConversationId };
+  if (message.editMessageTimestamp === edit.timestamp) {
+    for (const [id, visible] of Object.entries(
+      message.sendStateByConversationId ?? {}
+    )) {
+      const prior = getOwn(states, id);
+      if (!prior) {
+        if (id === message.conversationId) {
+          states[id] = visible;
+        }
+      } else if (
+        isSent(prior.status) &&
+        visible.status !== SendStatus.Skipped &&
+        maxStatus(prior.status, visible.status) !== prior.status
+      ) {
+        states[id] = visible;
+      }
+    }
+  }
+  return states;
+}
+
 // A retry after a lost response may send a full transcript instead of a
 // recipient update. Both acknowledge only the revision they were sent for.
 export function getRecipientUpdateChanges({
@@ -189,7 +221,9 @@ export function getRecipientUpdateChanges({
     return undefined;
   }
 
-  const states = { ...(edit ?? message).sendStateByConversationId };
+  const states = edit
+    ? getEditSendStates(message, edit)
+    : { ...message.sendStateByConversationId };
   for (const id of recipientIds) {
     const previous = getOwn(states, id);
     states[id] = previous

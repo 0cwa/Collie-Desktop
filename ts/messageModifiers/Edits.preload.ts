@@ -124,39 +124,47 @@ export async function onEdit(edit: EditAttributesType): Promise<void> {
       return;
     }
 
-    // Cancellation may be waiting for transport on the conversation queue.
-    // Wait for the revision first, and never block the caller's queue.
-    const apply = () =>
-      conversation.queueJob('Edits.onEdit', async () => {
-        // Cancellation may have removed the target while we waited.
-        const messages = await DataReader.getMessagesBySentAt(
-          edit.targetSentTimestamp
-        );
-        const targetMessage = messages.find(
-          m =>
-            m.id === target.id &&
-            edit.conversationId === m.conversationId &&
-            edit.fromId === getAuthorId(m)
-        );
-        if (!targetMessage) {
-          log.info(`${logId}: No message`);
-          return;
-        }
+    const apply = async () => {
+      // Cancellation may have removed the target while we waited.
+      const messages = await DataReader.getMessagesBySentAt(
+        edit.targetSentTimestamp
+      );
+      const targetMessage = messages.find(
+        m =>
+          m.id === target.id &&
+          edit.conversationId === m.conversationId &&
+          edit.fromId === getAuthorId(m)
+      );
+      if (!targetMessage) {
+        log.info(`${logId}: No message`);
+        return;
+      }
 
-        const message = window.MessageCache.register(
-          new MessageModel(targetMessage)
-        );
-        await applyPendingEdits(message, [edit], 0);
-      });
+      const message = window.MessageCache.register(
+        new MessageModel(targetMessage)
+      );
+      await applyPendingEdits(message, [edit], 0);
+    };
 
-    const queue = revisionQueues.get(target.id);
-    async function run(): Promise<void> {
+    const run = async (after?: Promise<void>): Promise<void> => {
       try {
-        await queue.add(apply);
+        if (after) {
+          await after;
+        }
+        await conversation.queueJob('Edits.onEdit', async () => {
+          // A send may already hold this queue, or cancellation may need it
+          // to finish. Never hold either queue while waiting to enter the other.
+          const queue = revisionQueues.get(target.id);
+          if (queue.pending || queue.size) {
+            drop(run(queue.onIdle()));
+            return;
+          }
+          await queue.add(apply);
+        });
       } catch (error) {
         log.error(`${logId}: Failed to apply edit`, Errors.toLogFormat(error));
       }
-    }
+    };
     drop(run());
   } catch (error) {
     log.error(`${logId} error:`, Errors.toLogFormat(error));

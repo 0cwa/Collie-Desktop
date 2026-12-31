@@ -30,7 +30,10 @@ import { hasErrors } from '../state/selectors/message.preload.ts';
 import { isIncoming, isOutgoing, isStory } from '../messages/helpers.std.ts';
 import { processEarlyReceipts } from '../messageModifiers/MessageReceipts.preload.ts';
 import { rollbackEdit } from '../messages/cancelSend.std.ts';
-import { getRecipientUpdateChanges } from './editHelpers.std.ts';
+import {
+  getEditSendStates,
+  getRecipientUpdateChanges,
+} from './editHelpers.std.ts';
 import { SendStatus } from '../messages/MessageSendState.std.ts';
 import { isDirectConversation, isGroup } from './whatTypeOfConversation.dom.ts';
 import { isTooOldToEditMessage } from './isTooOldToEditMessage.std.ts';
@@ -108,26 +111,6 @@ export async function handleEditMessage(
     new MessageModel(mainMessage)
   );
 
-  // Pull out the edit history from the main message. If this is the first edit
-  // then the original message becomes the first item in the edit history.
-  let editHistory: ReadonlyArray<EditHistoryType> = mainMessage.editHistory || [
-    {
-      attachments: mainMessage.attachments,
-      body: mainMessage.body,
-      bodyAttachment: mainMessage.bodyAttachment,
-      bodyRanges: mainMessage.bodyRanges,
-      preview: mainMessage.preview,
-      quote: mainMessage.quote,
-      sendStateByConversationId: { ...mainMessage.sendStateByConversationId },
-      timestamp: mainMessage.timestamp,
-      received_at: mainMessage.received_at,
-      received_at_ms: mainMessage.received_at_ms,
-      serverTimestamp: mainMessage.serverTimestamp,
-      readStatus: mainMessage.readStatus,
-      unidentifiedDeliveryReceived: mainMessage.unidentifiedDeliveryReceived,
-    },
-  ];
-
   const conversation = window.ConversationController.get(
     editAttributes.conversationId
   );
@@ -139,7 +122,12 @@ export async function handleEditMessage(
     transcript.sourceServiceId === senderAci;
   const isGroupTranscript =
     isOutgoingTranscript && conversation && isGroup(conversation.attributes);
-  if (editHistory.some(edit => edit.timestamp === transcript.timestamp)) {
+  if (
+    mainMessage.timestamp === transcript.timestamp ||
+    mainMessageModel
+      .get('editHistory')
+      ?.some(edit => edit.timestamp === transcript.timestamp)
+  ) {
     if (isGroupTranscript) {
       const recipientIds = Object.entries(
         transcript.sendStateByConversationId ?? {}
@@ -177,6 +165,33 @@ export async function handleEditMessage(
 
   const upgradedEditedMessageData = await upgradeMessageSchema(transcript);
 
+  // Schema preparation can yield to a receipt for the original or latest edit.
+  // Snapshot the registered model only once we're ready to publish this edit.
+  const beforeEdit = mainMessageModel.attributes;
+  const [latest, ...older] = beforeEdit.editHistory ?? [];
+  const previousEdit = latest
+    ? {
+        ...latest,
+        ...(isOutgoing(beforeEdit) && {
+          sendStateByConversationId: getEditSendStates(beforeEdit, latest),
+        }),
+      }
+    : {
+        attachments: beforeEdit.attachments,
+        body: beforeEdit.body,
+        bodyAttachment: beforeEdit.bodyAttachment,
+        bodyRanges: beforeEdit.bodyRanges,
+        preview: beforeEdit.preview,
+        quote: beforeEdit.quote,
+        sendStateByConversationId: { ...beforeEdit.sendStateByConversationId },
+        timestamp: beforeEdit.timestamp,
+        received_at: beforeEdit.received_at,
+        received_at_ms: beforeEdit.received_at_ms,
+        serverTimestamp: beforeEdit.serverTimestamp,
+        readStatus: beforeEdit.readStatus,
+        unidentifiedDeliveryReceived: beforeEdit.unidentifiedDeliveryReceived,
+      };
+
   const incomingPreview = upgradedEditedMessageData.preview ?? [];
   const validatedPreview = getValidLinkPreviews(
     incomingPreview,
@@ -193,7 +208,7 @@ export async function handleEditMessage(
   }
 
   const previewSignatures = new Map<string, AttachmentType>();
-  mainMessage.preview?.forEach(preview => {
+  beforeEdit.preview?.forEach(preview => {
     if (!preview.image) {
       return;
     }
@@ -222,19 +237,19 @@ export async function handleEditMessage(
 
   const editMessageHasQuote = Boolean(upgradedEditedMessageData.quote);
 
-  if (!editMessageHasQuote && mainMessage.quote) {
+  if (!editMessageHasQuote && beforeEdit.quote) {
     log.info(`${idLog}: dropping quote`);
   }
 
   const editedMessage: EditHistoryType = {
     // attachments are copied from main message
-    attachments: mainMessage.attachments,
+    attachments: beforeEdit.attachments,
     body: upgradedEditedMessageData.body,
     bodyAttachment: upgradedEditedMessageData.bodyAttachment,
     bodyRanges: upgradedEditedMessageData.bodyRanges,
     preview: nextEditedMessagePreview,
     // quote can be removed but not modified
-    quote: editMessageHasQuote ? mainMessage.quote : undefined,
+    quote: editMessageHasQuote ? beforeEdit.quote : undefined,
     sendStateByConversationId:
       upgradedEditedMessageData.sendStateByConversationId,
     timestamp: upgradedEditedMessageData.timestamp,
@@ -251,15 +266,8 @@ export async function handleEditMessage(
   const hasEditRecipients =
     isGroupTranscript ||
     (isOutgoingTranscript &&
-      editedMessage.sendStateByConversationId?.[mainMessage.conversationId] !=
+      editedMessage.sendStateByConversationId?.[beforeEdit.conversationId] !=
         null);
-
-  // The edit history works like a queue where the newest edits are at the top.
-  // Here we unshift the latest edit onto the edit history.
-  editHistory = [
-    editedMessage,
-    ...(mainMessageModel.get('editHistory') ?? editHistory),
-  ];
 
   // Update all the editable attributes on the main message also updating the
   // edit history.
@@ -268,7 +276,7 @@ export async function handleEditMessage(
     body: editedMessage.body,
     bodyAttachment: editedMessage.bodyAttachment,
     bodyRanges: editedMessage.bodyRanges,
-    editHistory,
+    editHistory: [editedMessage, previousEdit, ...older],
     editMessageTimestamp: editedMessage.timestamp,
     // A linked device's edit has its own recipients, even on first receipt.
     ...(hasEditRecipients && {
@@ -344,7 +352,7 @@ export async function handleEditMessage(
         localSends: current.localSends,
         errors: current.errors,
         dataMessage: current.dataMessage,
-        unidentifiedDeliveries: mainMessage.unidentifiedDeliveries,
+        unidentifiedDeliveries: beforeEdit.unidentifiedDeliveries,
       });
       // A concurrent receipt may already have saved the unindexed edit.
       // Keep that receipt on disk without making a restart skip the retry.

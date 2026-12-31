@@ -154,6 +154,84 @@ describe('edit transcripts', () => {
     });
   }
 
+  it('preserves a receipt for A received during preparation of B', async () => {
+    const { a, b, transcript, receive, load, peer } = await setupEdits();
+    const { invoke, originalInvoke, sql } = stubSql();
+    let edit: Promise<void> | undefined;
+    try {
+      // Start schema preparation as the receipt lookup for A returns.
+      invoke
+        .withArgs('read', 'getMessagesBySentAt')
+        .onFirstCall()
+        .callsFake(async (...args) => {
+          const rows = await originalInvoke(...args);
+          edit = receive(transcript(b, 'B'));
+          return rows;
+        });
+      await deliver(a);
+      assert.isDefined(edit);
+      await edit;
+      sinon.assert.calledOnce(invoke.withArgs('write', 'removeSyncTaskById'));
+    } finally {
+      sql.restore();
+    }
+
+    const saved = await load();
+    assert.strictEqual(
+      saved?.editHistory?.[1]?.sendStateByConversationId?.[peer.id]?.status,
+      SendStatus.Delivered
+    );
+    assert.strictEqual(
+      saved?.sendStateByConversationId?.[peer.id]?.status,
+      SendStatus.Sent
+    );
+  });
+
+  it('preserves a delivery recorded only on the visible edit by an older client', async () => {
+    const { b, transcript, receive, load, model, peer } = await setupEdits();
+    await receive(transcript(b, 'B'));
+    const delivered = { status: SendStatus.Delivered, updatedAt: b + 10 };
+    model.set({
+      sendStateByConversationId: {
+        ...model.get('sendStateByConversationId'),
+        [peer.id]: delivered,
+      },
+    });
+    await window.MessageCache.saveMessage(model);
+    await receive(transcript(b, 'retry'));
+    const saved = await load();
+    assert.deepEqual(saved?.sendStateByConversationId?.[peer.id], delivered);
+    assert.deepEqual(
+      saved?.editHistory?.[0]?.sendStateByConversationId?.[peer.id],
+      delivered
+    );
+  });
+
+  it('retains the direct peer after rolling back a failed edit', async () => {
+    const { b, c, transcript, receive, model, peer } = await setupEdits(true);
+    await receive(transcript(b, 'B', false));
+    const previous = model.get('sendStateByConversationId')?.[peer.id];
+    assert.isDefined(previous);
+    const { invoke, sql } = stubSql();
+    try {
+      invoke
+        .withArgs('write', 'saveEditedMessage')
+        .rejects(new Error('edit write failed'));
+      await assert.isRejected(receive(transcript(c, 'C')), 'edit write failed');
+    } finally {
+      sql.restore();
+    }
+    assert.strictEqual(model.get('body'), 'B');
+    assert.deepEqual(
+      model.get('editHistory')?.[0]?.sendStateByConversationId?.[peer.id],
+      previous
+    );
+    assert.deepEqual(
+      model.get('sendStateByConversationId')?.[peer.id],
+      previous
+    );
+  });
+
   it('keeps an early delivery receipt for B through a duplicate transcript', async () => {
     const { b, transcript, receive, load } = await setupEdits();
     await deliver(b);
@@ -207,30 +285,72 @@ describe('edit transcripts', () => {
     );
   });
 
+  async function setupPendingEdit() {
+    const edits = await setupEdits();
+    const { b, model, peer, transcript, receive } = edits;
+    const pending = { status: SendStatus.Pending, updatedAt: b };
+    await receive({
+      ...transcript(b, 'B'),
+      sendStateByConversationId: { [peer.id]: pending },
+    });
+    model.set({
+      localSends: { [b]: { jobId: generateUuid(), phase: 'queued' } },
+    });
+    await window.MessageCache.saveMessage(model);
+    return edits;
+  }
+
+  it('can cancel B before transport when a linked edit queues behind the send', async () => {
+    const { a, b, c, conversation, model, transcript, sender, load } =
+      await setupPendingEdit();
+    const started = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    const transport = sinon.spy();
+    const send = runSendAttempt(model.attributes, b, attempt =>
+      conversation.queueJob('send B', async () => {
+        attempt.cancellation.signal.addEventListener(
+          'abort',
+          () => resume.resolve(),
+          { once: true }
+        );
+        started.resolve();
+        await resume.promise;
+        if (!attempt.stopped) {
+          attempt.onRequest();
+          transport();
+        }
+      })
+    );
+    await started.promise;
+    const confirmed = Promise.withResolvers<void>();
+    await onEdit({
+      ...sender,
+      message: transcript(c, 'C'),
+      targetSentTimestamp: a,
+      envelopeId: generateUuid(),
+      removeFromMessageReceiverCache: () => confirmed.resolve(),
+    });
+    const cancel = cancelSend(model.id, b);
+    const timer = setTimeout(resume.resolve, 1000);
+    try {
+      await send;
+      const result = await cancel;
+      await confirmed.promise;
+      sinon.assert.notCalled(transport);
+      assert.strictEqual(result, 'canceled');
+      assert.deepEqual(
+        (await load())?.editHistory?.map(edit => edit.body),
+        ['C', 'A']
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
   for (const canceledTarget of [false, true]) {
     it(`lets queued transport settle cancellation before checking a ${canceledTarget ? 'canceled' : 'retained'} edit target`, async () => {
-      const {
-        a,
-        b,
-        c,
-        conversation,
-        model,
-        peer,
-        transcript,
-        receive,
-        sender,
-        load,
-      } = await setupEdits();
-      const pending = { status: SendStatus.Pending, updatedAt: b };
-      await receive({
-        ...transcript(b, 'B'),
-        sendStateByConversationId: { [peer.id]: pending },
-      });
-      model.set({
-        localSends: { [b]: { jobId: generateUuid(), phase: 'queued' } },
-        sendStateByConversationId: { [peer.id]: pending },
-      });
-      await window.MessageCache.saveMessage(model);
+      const { a, b, c, conversation, model, transcript, sender, load } =
+        await setupPendingEdit();
       const stopped = Promise.withResolvers<void>();
       const startTransport = Promise.withResolvers<void>();
       const unblock = Promise.withResolvers<void>();
@@ -257,21 +377,32 @@ describe('edit transcripts', () => {
         envelopeId: generateUuid(),
         removeFromMessageReceiverCache: confirmed,
       });
+      // A canceled target is never confirmed. Observe the actual recheck
+      // before asserting that the edit left the message untouched.
+      const rechecked = Promise.withResolvers<void>();
+      const { invoke, originalInvoke, sql } = stubSql();
+      invoke
+        .withArgs('read', 'getMessagesBySentAt')
+        .callsFake(async (...args) => {
+          const rows = await originalInvoke(...args);
+          rechecked.resolve();
+          return rows;
+        });
       startTransport.resolve();
       const timer = setTimeout(unblock.resolve, 1000);
       try {
         await send;
         sinon.assert.calledOnce(transport);
-      } finally {
-        clearTimeout(timer);
-        await cancel;
-        await revisionQueues.get(model.id).onIdle();
+        assert.strictEqual(await cancel, 'canceled');
+        await rechecked.promise;
         await conversation.queueJob(
           'wait for transcript',
           async () => undefined
         );
+      } finally {
+        clearTimeout(timer);
+        sql.restore();
       }
-      assert.strictEqual(await cancel, 'canceled');
       const saved = await load();
       assert.strictEqual(saved?.body, canceledTarget ? 'A' : 'C');
       if (canceledTarget) {
@@ -313,7 +444,7 @@ describe('edit transcripts', () => {
   });
 
   it('retries failed and unattempted edits after a queued transcript fails to save', async () => {
-    const { b, c, model, sender, transcript, receive, load } =
+    const { b, c, conversation, sender, transcript, receive, load } =
       await setupEdits();
     const envelope = (message: MessageAttributesType) => ({
       ...sender,
@@ -350,7 +481,7 @@ describe('edit transcripts', () => {
     // The receiver redelivers unconfirmed envelopes with the same IDs.
     await onEdit({ ...full });
     await onEdit({ ...retry });
-    await revisionQueues.get(model.id).onIdle();
+    await conversation.queueJob('wait for both retries', async () => undefined);
     sinon.assert.calledOnce(full.removeFromMessageReceiverCache);
     sinon.assert.calledOnce(retry.removeFromMessageReceiverCache);
     assert.isEmpty(forMessage(savedB));
